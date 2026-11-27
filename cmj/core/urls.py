@@ -177,4 +177,11 @@ urlpatterns = (
     ]
 )
 
-urlpatterns += AutoCrudConstructor.get_urls()
+# AutoCrud em teste: namespace aninhado para não colidir com os nomes do CepCrud do
+# legado
+urlpatterns += [
+    re_path(
+        r"^sistema/autocrud/",
+        include((AutoCrudConstructor.get_urls("core"), "autocrud")),
+    ),
+]

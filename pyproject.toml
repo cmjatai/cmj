@@ -5,6 +5,7 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 testpaths = [
     "autoapi",
+    "autocrud",
     "sapl",
     "cmj",
     "_tests",

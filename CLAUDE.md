@@ -77,6 +77,7 @@ Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 | `sapl/materia`, `sessao`, `norma`, `parlamentares`, `comissoes`, `protocoloadm`, `compilacao`, `audiencia`, `painel`, `base` | Núcleo legislativo |
 | `sapl/api/urls.py` | Rotas `/api/` de SAPL **e** CMJ, schema e autenticação |
 | `autoapi/` | Geração de ViewSets, serializers e filtros por model |
+| `autocrud/` | Geração de CRUD por model (views, rotas por app, form e filterset padrão); em construção |
 | `_templates/v2018/<app_label>/` | Templates Django e `layouts.yaml` (a maioria do HTML) |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) |
 | `_templates/v8/` | `base_v8.html` na raiz; layouts, shell, parciais e páginas do v8 em `v8/` |
@@ -138,6 +139,11 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 - **Camadas**: no legado, a lógica fica em views, models, forms e signals; não a mova sem pedido.
   Funcionalidade nova concentra a regra de negócio em `<app>/services/s_*.py`, no app mais
   adequado, e views, API, forms e frontend fazem só o essencial. Detalhes na skill `spec-nova`.
+- **Classes e padrões de projeto**: código Python novo não cria funções soltas nos módulos, nem
+  closures que montam classes dentro de métodos. Planeje antes e organize em classes com padrões
+  consagrados (Registry, Builder, Strategy, Template Method, Decorator, Null Object), cada uma com
+  uma responsabilidade. Exceções: o que o Django ou o pytest exigem como função (teste, fixture,
+  template tag, filtro, migration). Não refatore o legado sem pedido.
 - **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`.
 - **Estilo Python**: black (padrão, sem config no repo) e isort com `--profile black`.
 
