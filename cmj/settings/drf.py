@@ -45,6 +45,12 @@ AUTOAPI = {
     "GLOBAL_FILTERSET_MIXIN": "cmj.api.forms.CmjFilterSetMixin",
 }
 
+# Contrato do serviço do model (docs/specs/servico/contrato.md): serviço nulo dos
+# geradores (autoapi e autocrud) para model sem serviço próprio
+AUTOBASE = {
+    "GLOBAL_SERVICE": "cmj.core.services.s_model.CmjServicoDoModel",
+}
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "PortalCMJ API - docs",
     "DESCRIPTION": "API de dados abertos do PortalCMJ. Documentação dos modelos, seus atributos, filtros de busca e endpoint's de comunicação RestFULL.",

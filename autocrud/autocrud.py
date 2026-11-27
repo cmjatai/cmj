@@ -8,27 +8,27 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
   das cinco views aninhadas.
 - ``CrudBuilder`` (Builder): monta o CRUD de um model a partir de uma declaração e
   estende um CRUD montado com a classe de ``customize_crud``.
-- ``ConfiguredClassResolver`` (Strategy): acha a classe própria de um model pelo nome,
-  nos módulos configurados, ou devolve a base global.
-- ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe achada, a
-  classe do model com o ``Meta`` completo.
-- ``CrudBaseMixin`` (Template Method): o que as views leem do contêiner na hora da
-  requisição.
+- ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe achada pelo
+  ``ConfiguredClassResolver`` do ``autobase``, a classe do model com o ``Meta``
+  completo.
+- ``CrudBaseMixin`` (Template Method): o que as views leem do contêiner e do serviço do
+  model na hora da requisição.
+- ``ServicoFormMixin`` (Template Method): liga qualquer form do CRUD ao serviço do model.
 - ``customize_crud`` (Decorator): estende o CRUD registrado de um model.
 
-O pacote é genérico: não importa nada de ``sapl`` nem de ``cmj``.
+As regras de negócio ficam no serviço do model, que segue o contrato do ``autobase``
+(docs/specs/servico/contrato.md). O pacote é genérico: não importa nada de ``sapl`` nem
+de ``cmj``.
 """
-
-import importlib
-import inspect
 
 import django_filters
 from django import forms
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models.base import ModelBase
+from django.http import HttpResponseRedirect
 from django.urls import include, re_path, reverse
 from django.views.generic import (
     CreateView,
@@ -37,6 +37,9 @@ from django.views.generic import (
     ListView,
     UpdateView,
 )
+
+from autobase.resolvers import ConfiguredClassResolver
+from autobase.services import ResolvedorDeServico
 
 ACTION_LIST, ACTION_DETAIL, ACTION_CREATE, ACTION_UPDATE, ACTION_DELETE = (
     "list",
@@ -59,6 +62,60 @@ RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE, RP_DELETE = (
 MISSING = object()
 
 
+class ServicoFormMixin:
+    """Liga qualquer form do CRUD ao serviço do model (Template Method; SRV-CTR-017).
+
+    Recebe da view o usuário e o serviço. As escolhas dos campos de relação vêm do
+    ``opcoes`` do serviço, e um valor fora delas é recusado pelo próprio campo
+    (SRV-CTR-023). O ``validar`` roda no ``_post_clean``, quando o Django já montou a
+    instância com os dados, e só se os campos estiverem válidos: o serviço vê dados
+    coerentes. A recusa vai para os campos (SRV-CTR-025).
+    """
+
+    def __init__(self, *args, usuario=None, servico=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.usuario = usuario
+        self.servico = servico or ResolvedorDeServico.from_settings().servico(
+            self._meta.model
+        )
+        self.restringir_opcoes()
+
+    def restringir_opcoes(self):
+        for nome, campo in self.fields.items():
+            if getattr(campo, "queryset", None) is not None:
+                campo.queryset = self.servico.opcoes(self.usuario, nome, campo.queryset)
+
+    def relacoes(self):
+        """``{campo_m2m: [objetos]}`` com os dados limpos do form."""
+        return {
+            campo.name: self.cleaned_data[campo.name]
+            for campo in self._meta.model._meta.many_to_many
+            if campo.name in self.cleaned_data
+        }
+
+    def _post_clean(self):
+        super()._post_clean()
+        if self.errors:
+            return
+        try:
+            self.servico.validar(
+                self.usuario,
+                self.instance,
+                self.relacoes(),
+                self.instance._state.adding,
+            )
+        except ValidationError as erro:
+            self.adicionar_erros(erro)
+
+    def adicionar_erros(self, erro):
+        """Erro de um campo que o form não tem vai para os erros gerais do form."""
+        if not hasattr(erro, "error_dict"):
+            self.add_error(None, erro)
+            return
+        for campo, erros in erro.error_dict.items():
+            self.add_error(campo if campo in self.fields else None, erros)
+
+
 class CrudBaseMixin(PermissionRequiredMixin):
     """Base das views do CRUD (Template Method).
 
@@ -68,13 +125,18 @@ class CrudBaseMixin(PermissionRequiredMixin):
 
     A permissão é fechada por padrão: cada view declara em ``permission_required`` os
     radicais ``RP_*`` da sua ação, e só o que o contêiner declara em ``public`` sai da
-    conferência.
+    conferência. Depois dela, o ``pode`` do serviço só restringe: pela ação, nas views
+    sem registro, e pelo registro, nas demais (SRV-CTR-007 e 022). Os registros que a
+    view alcança são os ``visiveis`` do serviço (SRV-CTR-020 e 021). O serviço recebe
+    sempre o usuário da requisição (SRV-CTR-024).
     """
 
     crud = None
     action = None
     permission_required = ()
     url_regex = None
+    # a ação é sobre um registro: o pode é perguntado com ele, no get_object
+    acts_on_object = False
 
     @classmethod
     def url_name(cls, suffix):
@@ -95,6 +157,10 @@ class CrudBaseMixin(PermissionRequiredMixin):
             return ((regex, ""),)
         return tuple(regex)
 
+    @property
+    def servico(self):
+        return self.crud.get_servico()
+
     def get_permission_required(self):
         public = set(self.crud.public)
         return tuple(
@@ -102,6 +168,20 @@ class CrudBaseMixin(PermissionRequiredMixin):
             for radical in self.permission_required
             if radical not in public
         )
+
+    def has_permission(self):
+        if not super().has_permission():
+            return False
+        return self.acts_on_object or self.servico.pode(self.request.user, self.action)
+
+    def get_queryset(self):
+        return self.servico.visiveis(self.request.user, super().get_queryset())
+
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset)
+        if not self.servico.pode(self.request.user, self.action, obj):
+            raise PermissionDenied
+        return obj
 
     def get_crud_url(self, action, **kwargs):
         """URL de outra ação do mesmo CRUD, no namespace em que a requisição chegou."""
@@ -123,11 +203,29 @@ class CrudBaseMixin(PermissionRequiredMixin):
 
 
 class CrudFormViewMixin:
-    """Criação e alteração: o form é o do contêiner, e o sucesso leva ao detalhe, ou à
-    lista quando o CRUD não tem detalhe."""
+    """Criação e alteração: o form é o do contêiner e recebe o usuário e o serviço
+    (SRV-CTR-017); a gravação é a do serviço (SRV-CTR-011), e o sucesso leva ao detalhe,
+    ou à lista quando o CRUD não tem detalhe."""
 
     def get_form_class(self):
         return self.crud.form_class
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs.update(usuario=self.request.user, servico=self.servico)
+        return kwargs
+
+    def form_valid(self, form):
+        criando = form.instance._state.adding
+        try:
+            self.object = self.servico.salvar(
+                self.request.user, form.instance, form.relacoes(), criando
+            )
+        except ValidationError as erro:
+            # recusa tardia, na gravação: aparece como a do validar
+            form.adicionar_erros(erro)
+            return self.form_invalid(form)
+        return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
         if self.crud.has_view(ACTION_DETAIL):
@@ -161,6 +259,7 @@ class CrudDetailView(CrudBaseMixin, DetailView):
     action = ACTION_DETAIL
     permission_required = (RP_DETAIL,)
     url_regex = r"^(?P<pk>\d+)$"
+    acts_on_object = True
 
 
 class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
@@ -168,20 +267,34 @@ class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
     permission_required = (RP_ADD,)
     url_regex = r"^novo$"
 
+    def get_initial(self):
+        return {**super().get_initial(), **self.servico.iniciais(self.request.user)}
+
 
 class CrudUpdateView(CrudFormViewMixin, CrudBaseMixin, UpdateView):
     action = ACTION_UPDATE
     permission_required = (RP_CHANGE,)
     url_regex = r"^(?P<pk>\d+)/editar$"
+    acts_on_object = True
 
 
 class CrudDeleteView(CrudBaseMixin, DeleteView):
     action = ACTION_DELETE
     permission_required = (RP_DELETE,)
     url_regex = r"^(?P<pk>\d+)/apagar$"
+    acts_on_object = True
 
     def get_success_url(self):
         return self.get_crud_url(ACTION_LIST)
+
+    def form_valid(self, form):
+        success_url = self.get_success_url()
+        try:
+            self.servico.excluir(self.request.user, self.object)
+        except ValidationError as erro:
+            form.add_error(None, erro.messages)
+            return self.form_invalid(form)
+        return HttpResponseRedirect(success_url)
 
 
 class CrudType:
@@ -224,6 +337,11 @@ class CrudType:
         return CrudBuilder.from_settings(crud_type=cls).build(model)
 
     @classmethod
+    def get_servico(cls):
+        """Serviço do model, ou o serviço nulo se o model não adere ao contrato."""
+        return cls.builder.servicos.servico(cls.model)
+
+    @classmethod
     def permission(cls, radical):
         if radical.endswith("_"):
             meta = cls.model._meta
@@ -257,83 +375,6 @@ class CrudType:
         return urls
 
 
-class ConfiguredClassResolver:
-    """Strategy: acha, pelo nome ``<Model><sufixo>``, a classe própria de um model nos
-    módulos configurados; sem ela, vale a base global.
-
-    As garantias são as do ``autoapi``: um módulo ou uma base configurada que não
-    importa, ou um módulo que ainda está sendo importado (importação circular),
-    interrompe a montagem (API-GER-040); e uma classe achada pelo nome não serve a um
-    model diferente do que ela declara em ``Meta.model`` (API-GER-041).
-    """
-
-    def __init__(self, suffix, modules=None, default=None):
-        self.suffix = suffix
-        self.default = (
-            self.import_class(default) if isinstance(default, str) else default
-        )
-        self.classes = self.collect_classes(modules)
-
-    def resolve(self, model):
-        found = self.classes.get(f"{model._meta.object_name}{self.suffix}")
-        if found is None:
-            return self.default
-        self.check_declared_model(found, model)
-        return found
-
-    def collect_classes(self, modules):
-        if not modules:
-            return {}
-        if isinstance(modules, str):
-            modules = modules.split(",")
-        classes = {}
-        for name in modules:
-            module = self.import_module(name)
-            classes.update(
-                (member_name, member)
-                for member_name, member in inspect.getmembers(module, inspect.isclass)
-                if member_name.endswith(self.suffix)
-            )
-        return classes
-
-    @staticmethod
-    def import_module(name):
-        name = name.strip()
-        try:
-            module = importlib.import_module(name)
-        except Exception as e:
-            raise ImproperlyConfigured(
-                f"autocrud: o módulo configurado '{name}' não pôde ser importado: {e}"
-            ) from e
-        if getattr(getattr(module, "__spec__", None), "_initializing", False):
-            raise ImproperlyConfigured(
-                f"autocrud: o módulo configurado '{name}' ainda está sendo "
-                "importado. Ele não pode importar, direta ou indiretamente, um módulo "
-                "que chama build_class."
-            )
-        return module
-
-    @classmethod
-    def import_class(cls, dotted_path):
-        module_name, _sep, class_name = dotted_path.strip().rpartition(".")
-        module = cls.import_module(module_name)
-        try:
-            return getattr(module, class_name)
-        except AttributeError as e:
-            raise ImproperlyConfigured(
-                f"autocrud: a classe configurada '{dotted_path}' não existe."
-            ) from e
-
-    @staticmethod
-    def check_declared_model(found_class, model):
-        declared = getattr(getattr(found_class, "Meta", None), "model", None)
-        if declared is not None and declared is not model:
-            raise ImproperlyConfigured(
-                f"autocrud: {found_class.__module__}.{found_class.__name__} declara o "
-                f"model {declared._meta.label} e foi usada para {model._meta.label}."
-            )
-
-
 class ModelClassFactory:
     """Strategy: deriva da classe base (a declarada, ou a que o
     ``ConfiguredClassResolver`` achar) a classe do model, com o ``Meta`` completo: o
@@ -347,13 +388,16 @@ class ModelClassFactory:
 
     def build(self, model, base=None):
         base = base or self.resolver.resolve(model)
-        self.resolver.check_declared_model(base, model)
+        self.resolver.check_declared_model(base, model, self.resolver.origem)
         meta_base = getattr(base, "Meta", object)
         meta = type("Meta", (meta_base,), self.meta_attrs(model, meta_base))
         name = f"{model._meta.object_name}{self.resolver.suffix}"
         # a classe nasce aqui, e não no módulo da base
         attrs = {"Meta": meta, "__module__": __name__, "__qualname__": name}
-        return type(name, (base,), attrs)
+        return type(name, self.bases(base), attrs)
+
+    def bases(self, base):
+        return (base,)
 
     def meta_attrs(self, model, meta_base):
         attrs = {}
@@ -369,6 +413,12 @@ class FormFactory(ModelClassFactory):
     entra depois, como outra estratégia."""
 
     default_fields = "__all__"
+
+    def bases(self, base):
+        """O form, seja qual for a base, leva o mixin do contrato (SRV-CTR-017)."""
+        if issubclass(base, ServicoFormMixin):
+            return (base,)
+        return (ServicoFormMixin, base)
 
 
 class FilterSetFactory(ModelClassFactory):
@@ -386,10 +436,11 @@ class CrudBuilder:
     criam classes novas, e as views apontam para o contêiner a que pertencem.
     """
 
-    def __init__(self, crud_type, form_factory, filterset_factory):
+    def __init__(self, crud_type, form_factory, filterset_factory, servicos):
         self.crud_type = crud_type
         self.form_factory = form_factory
         self.filterset_factory = filterset_factory
+        self.servicos = servicos
 
     @classmethod
     def from_settings(
@@ -407,6 +458,7 @@ class CrudBuilder:
             "Form",
             modules=form_module or config.get("DEFAULT_FORM_MODULE"),
             default=form_mixin or config.get("GLOBAL_FORM_MIXIN") or forms.ModelForm,
+            origem="autocrud",
         )
         filterset_resolver = ConfiguredClassResolver(
             "FilterSet",
@@ -414,11 +466,13 @@ class CrudBuilder:
             default=filterset_mixin
             or config.get("GLOBAL_FILTERSET_MIXIN")
             or django_filters.FilterSet,
+            origem="autocrud",
         )
         return cls(
             crud_type or CrudType,
             FormFactory(form_resolver),
             FilterSetFactory(filterset_resolver),
+            ResolvedorDeServico.from_settings(),
         )
 
     def build(self, model, declaration=None):

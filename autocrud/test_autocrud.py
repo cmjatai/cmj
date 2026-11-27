@@ -1,20 +1,11 @@
 import ast
-import sys
-import types
 from pathlib import Path
 
 import django_filters
 import pytest
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
-from django.urls import (
-    Resolver404,
-    clear_url_caches,
-    include,
-    re_path,
-    resolve,
-    reverse,
-)
+from django.urls import Resolver404, resolve, reverse
 
 from autocrud.autocrud import RP_DETAIL, RP_LIST, AutoCrudConstructor, customize_crud
 from cmj.core.models import Distrito, RegiaoMunicipal
@@ -22,114 +13,11 @@ from sapl.base.models import TipoAutor
 
 pytestmark = pytest.mark.django_db
 
-# Templates mínimos: as telas do AutoCrud ainda não têm template, e o form não é
-# renderizado (o FORM_RENDERER do projeto procura os templates dos widgets nas pastas
-# do portal)
-TEMPLATES_DE_TESTE = {
-    "autocrud/list.html": "{% for o in object_list %}{{ o.nome }};{% endfor %}",
-    "autocrud/detail.html": "{{ object.nome }}",
-    "autocrud/create.html": "{% for campo in form %}{{ campo.name }};{% endfor %}",
-    "autocrud/update.html": "{% for campo in form %}{{ campo.name }};{% endfor %}",
-    "autocrud/delete.html": "apagar {{ object.nome }}",
-}
-
 LISTA = "/sistema/regiaomunicipal/"
 NOVO = "/sistema/regiaomunicipal/novo"
 DETALHE = "/sistema/regiaomunicipal/{pk}"
 EDITAR = "/sistema/regiaomunicipal/{pk}/editar"
 APAGAR = "/sistema/regiaomunicipal/{pk}/apagar"
-
-
-class UrlconfDeTeste:
-    """Urlconf só com as rotas do AutoCrud de um app, montado depois do registro e das
-    customizações feitas no teste, no namespace ``teste``."""
-
-    nome = "autocrud_urlconf_de_teste"
-
-    def __init__(self, settings):
-        self.settings = settings
-
-    def montar(self, app_label="core"):
-        modulo = types.ModuleType(self.nome)
-        modulo.urlpatterns = [
-            re_path(
-                r"^sistema/",
-                include((AutoCrudConstructor.get_urls(app_label), "teste")),
-            ),
-        ]
-        sys.modules[self.nome] = modulo
-        self.settings.ROOT_URLCONF = self.nome
-        clear_url_caches()
-
-    def desmontar(self):
-        sys.modules.pop(self.nome, None)
-        clear_url_caches()
-
-
-class ModuloConfigurado:
-    """Módulo criado no teste com forms e filtersets, achado pelo nome como os módulos
-    de ``settings.AUTOCRUD``."""
-
-    nome = "autocrud_modulo_de_teste"
-
-    def __init__(self, monkeypatch, settings):
-        self.monkeypatch = monkeypatch
-        self.settings = settings
-
-    def configurar(self, *classes):
-        modulo = types.ModuleType(self.nome)
-        for classe in classes:
-            setattr(modulo, classe.__name__, classe)
-        self.monkeypatch.setitem(sys.modules, self.nome, modulo)
-        self.settings.AUTOCRUD = {
-            "DEFAULT_FORM_MODULE": self.nome,
-            "DEFAULT_FILTER_MODULE": self.nome,
-        }
-
-
-@pytest.fixture
-def registro(monkeypatch):
-    """Registro vazio durante o teste: o do AutoCrud é estado global de classe."""
-    monkeypatch.setattr(AutoCrudConstructor, "_built_sets", {})
-    return AutoCrudConstructor
-
-
-@pytest.fixture
-def urlconf(settings, registro):
-    settings.TEMPLATES = [
-        {
-            "BACKEND": "django.template.backends.django.DjangoTemplates",
-            "APP_DIRS": False,
-            "OPTIONS": {
-                "loaders": [
-                    ("django.template.loaders.locmem.Loader", TEMPLATES_DE_TESTE)
-                ],
-                "context_processors": ["django.template.context_processors.request"],
-            },
-        }
-    ]
-    montador = UrlconfDeTeste(settings)
-    yield montador
-    montador.desmontar()
-
-
-@pytest.fixture
-def modulo_configurado(monkeypatch, settings):
-    return ModuloConfigurado(monkeypatch, settings)
-
-
-@pytest.fixture
-def superusuario(django_user_model):
-    return django_user_model.objects.create_superuser(
-        email="super@autocrud.teste", password="senha-de-teste"
-    )
-
-
-@pytest.fixture
-def usuario_comum(django_user_model):
-    return django_user_model.objects.create_user(
-        email="comum@autocrud.teste", password="senha-de-teste"
-    )
 
 
 def test_registro_guarda_o_crud_montado_e_as_rotas_saem_dele(registro):
@@ -443,7 +331,8 @@ def test_autocrud_nao_tem_funcao_solta():
     """Código novo em classes, com padrões de projeto (CLAUDE.md, Convenções do
     backend)."""
     for arquivo in Path(__file__).parent.glob("*.py"):
-        if arquivo.name.startswith("test_"):
+        # testes e fixtures são funções que o pytest exige
+        if arquivo.name.startswith("test_") or arquivo.name == "conftest.py":
             continue
         arvore = ast.parse(arquivo.read_text())
         soltas = [

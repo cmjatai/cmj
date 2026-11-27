@@ -77,6 +77,7 @@ Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 | `sapl/materia`, `sessao`, `norma`, `parlamentares`, `comissoes`, `protocoloadm`, `compilacao`, `audiencia`, `painel`, `base` | Núcleo legislativo |
 | `sapl/api/urls.py` | Rotas `/api/` de SAPL **e** CMJ, schema e autenticação |
 | `autoapi/` | Geração de ViewSets, serializers e filtros por model |
+| `autobase/` | Base comum dos geradores: contrato do serviço do model (`ServicoDoModel`) e resolução de classes configuradas |
 | `autocrud/` | Geração de CRUD por model (views, rotas por app, form e filterset padrão); em construção |
 | `_templates/v2018/<app_label>/` | Templates Django e `layouts.yaml` (a maioria do HTML) |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) |
@@ -275,6 +276,10 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/v2018/README.md`: índice das specs do v2018 (estrutura do projeto webpack e
   infraestrutura de testes). Leia antes de mexer em `vue.config.js`, nas entradas ou em
   `_frontend/v2018/tests`.
+- `docs/specs/servico/contrato.md`: contrato do serviço do model (`Model.service`): métodos,
+  serviço nulo, camada do projeto (`cmj/core/services/s_model.py`) e como o CRUD gerado o
+  aplica; a API gerada é a etapa 2. Leia antes de criar o serviço de um model ou de mexer em
+  `autobase` e `autocrud`.
 - `docs/specs/loa/fases-emenda.md`: comportamento atual das fases da emenda. Leia antes de alterá-las.
 - `docs/specs/loa/edicao-emenda.md`: telas de criação e edição da emenda, API usada por elas e
   autosave. Leia antes de alterar essas telas.
