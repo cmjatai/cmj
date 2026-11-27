@@ -22,6 +22,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.api.serializers import (
     ArqClasseSerializer,
     ArqDocSerializer,
@@ -33,7 +34,6 @@ from cmj.arq.services.s_draft import DraftService
 from cmj.globalrules import GROUP_ARQ_OPERADOR
 from cmj.settings.project import DEBUG
 from cmj.utils.utils_files import TIPOS_MIDIAS_PERMITIDOS
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 from sapl.api.mixins import ResponseFileMixin
 
 logger = logging.getLogger(__name__)

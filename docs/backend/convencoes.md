@@ -133,7 +133,7 @@ class Meta:
 from django.apps.registry import apps
 from rest_framework.decorators import action
 
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 
 ApiViewSetConstrutor.build_class([apps.get_app_config("arq")])
 
@@ -162,10 +162,10 @@ class MeuModeloSerializer(CmjSerializerMixin):
 ```
 
 - `CmjSerializerMixin` acrescenta `link_detail_backend`.
-- Os serializers e filtros são procurados nos módulos definidos em `DRFAUTOAPI`
+- Os serializers e filtros são procurados nos módulos definidos em `AUTOAPI`
   (`cmj/settings/drf.py`).
 - Parâmetros da API: `expand`, `include`, `exclude`, `page`, `page_size` e `o`. A sintaxe está na
-  docstring de `DrfAutoApiSerializerMixin`.
+  docstring de `AutoapiSerializerMixin`.
 
 ## Permissões
 

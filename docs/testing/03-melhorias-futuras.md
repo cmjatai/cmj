@@ -23,7 +23,7 @@ Essas melhorias têm valor mas precisam de decisão antes de implementar.
 
 **O quê**: Criar registros default de AppConfig com modo, permissões, etc.
 
-**Por quê**: 
+**Por quê**:
 - Atualmente, `create_base_appconfig()` cria só o ID
 - Testes que checam permissões precisam de House.modo, Area.tipo, etc.
 
@@ -33,14 +33,14 @@ Essas melhorias têm valor mas precisam de decisão antes de implementar.
 def default_appconfig(django_db):
     """Cria AppConfig com defaults para testes"""
     from sapl.base.models import AppConfig
-    
+
     config = AppConfig.objects.first()
     config.modo_painel = 'legislativo'
     config.save()
     return config
 ```
 
-**Risco**: 
+**Risco**:
 - Pode ficar muito grande se replicar toda produção
 - Melhor: Mínimo viável para cada app
 
@@ -52,7 +52,7 @@ def default_appconfig(django_db):
 
 **O quê**: Criar estrutura padrão de LOA (Orçamento, Fases, Emendas, etc.)
 
-**Por quê**: 
+**Por quê**:
 - Leia antes: `docs/specs/loa/fases-emenda.md` (você pediu para gerar)
 - Muitos testes de LOA precisam de dados base
 
@@ -65,7 +65,7 @@ def loa_test_data(django_db, admin_user):
     # Crie: Orçamento 2024, Áreas, permissões
 ```
 
-**Recomendação**: 
+**Recomendação**:
 - Esperar até ter spec de LOA finalizada
 - Implementar como complemento da spec
 
@@ -92,7 +92,7 @@ def loa_test_data(django_db, admin_user):
 
 **O quê**: Adicionar hook `pytest_runtest_setup` para alertar se setup > 1s
 
-**Por quê**: 
+**Por quê**:
 - Algumas fixtures PostgreSQL são lentas
 - Detectar degradação cedo
 
@@ -120,7 +120,7 @@ def pytest_runtest_setup_finish(item):
 
 **O quê**: Limpar/resetar índice Solr antes de cada teste
 
-**Por quê**: 
+**Por quê**:
 - `USE_SOLR=True` em produção, mas não em testes
 - Testes que usam busca precisam de índice limpo
 
@@ -132,9 +132,9 @@ def _reset_solr_index(settings):
     if not settings.USE_SOLR:
         yield
         return
-    
+
     from haystack import connections
-    
+
     conn = connections['default']
     conn.clear()
     yield
@@ -149,7 +149,7 @@ def _reset_solr_index(settings):
 
 **O quê**: Testar com Redis real (além de DummyCache)
 
-**Por quê**: 
+**Por quê**:
 - Atualmente, testes com DummyCache (nenhuma cache)
 - Redis pode falhar de formas diferentes (timeout, eviction)
 - Produção usa Redis
@@ -167,7 +167,7 @@ def cache_backend(request, settings):
         settings.CACHES = {'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}}
     else:
         settings.CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
-    
+
     yield request.param
 ```
 
@@ -179,7 +179,7 @@ def cache_backend(request, settings):
 
 **O quê**: Interceptar tasks Celery para debug
 
-**Por quê**: 
+**Por quê**:
 - Atualmente, `task_always_eager=True` executa sync
 - Às vezes, precisa de logs/rastreamento de task
 - Ou replicar falha de task (timeout, retry)
@@ -190,9 +190,9 @@ def cache_backend(request, settings):
 def mock_celery_task(monkeypatch):
     """Intercepta task Celery para debug"""
     tasks_called = []
-    
+
     original_apply_async = None
-    
+
     def track_task(self, *args, **kwargs):
         tasks_called.append({
             'name': self.name,
@@ -201,7 +201,7 @@ def mock_celery_task(monkeypatch):
         })
         # Ainda executa sincronamente
         return self.apply_async(*args, **kwargs)
-    
+
     # monkeypatch celery.Task
     tasks_called.clear()
     return tasks_called
@@ -215,14 +215,14 @@ def mock_celery_task(monkeypatch):
 
 **O quê**: Adicionar `pytest-cov` com relatório por app
 
-**Por quê**: 
+**Por quê**:
 - Saber qual app tem menos testes
 - Priorizar testes críticos
 
 **Configuração em `pyproject.toml`**:
 ```toml
 [tool.coverage.run]
-source = ["cmj", "sapl", "drfautoapi"]
+source = ["cmj", "sapl", "autoapi"]
 
 [tool.coverage.report]
 exclude_lines = [
@@ -248,7 +248,7 @@ python -m pytest --cov=cmj --cov=sapl --cov-report=html
 
 **O quê**: Capturar e verificar eventos de auditoria em testes
 
-**Por quê**: 
+**Por quê**:
 - CLAUDE.md menciona `CmjAuditoriaModelMixin` que registra `owner`, `modifier`
 - Testes podem verificar auditoria automaticamente
 
@@ -258,11 +258,11 @@ python -m pytest --cov=cmj --cov=sapl --cov-report=html
 def audit_log(django_db):
     """Captura eventos de auditoria durante teste"""
     from cmj.core.models import AuditoriaLog  # (fictício)
-    
+
     initial_count = AuditoriaLog.objects.count()
-    
+
     yield lambda: AuditoriaLog.objects.all()[initial_count:]
-    
+
     # Teardown: limp opcional
 ```
 
@@ -274,7 +274,7 @@ def audit_log(django_db):
 
 **O quê**: Setup automático de permissões padrão por grupo
 
-**Por quê**: 
+**Por quê**:
 - Muitos testes precisam de permissões (RP_LIST, RP_DETAIL, etc.)
 - Permissões são criadas em `post_migrate`, mas testes `--no-migrations`
 
@@ -284,7 +284,7 @@ def audit_log(django_db):
 def default_permissions(django_db):
     """Cria grupos e permissões para testes"""
     from cmj.globalrules.models import RoleGroup
-    
+
     # Leia: cmj/globalrules/map_rules.py
     # Implemente mapeamento padrão
 ```

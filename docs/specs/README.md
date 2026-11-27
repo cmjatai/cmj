@@ -103,7 +103,7 @@ Para cada ponto de entrada (view, action, endpoint da API, consumer, task, comma
 1. **Acesso**: o que anônimo, autenticado sem vínculo, usuário de outro autor e operador conseguem
    ler ou gravar? Confira `public = [RP_LIST, RP_DETAIL]`, `permission_classes`, `@action` sem
    permissão própria, GET que altera estado e queryset sem filtro por dono (IDOR).
-2. **Dados pela API**: o `drfautoapi` serializa todos os campos. Há CPF, e-mail, telefone,
+2. **Dados pela API**: o `autoapi` serializa todos os campos. Há CPF, e-mail, telefone,
    endereço, `owner`, tokens ou campos internos expostos? Algum filtro permite enumerar dados
    pessoais?
 3. **Arquivos e volumes**: caminho montado com entrada do usuário, arquivo de mídia servido sem

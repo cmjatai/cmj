@@ -4,7 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from drfautoapi.drfautoapi import (
+from autoapi.autoapi import (
     ApiViewSetConstrutor,
     customize,
     wrapper_queryset_response_for_drf_action,

@@ -11,12 +11,12 @@ from django.utils import timezone
 from model_bakery import baker
 from rest_framework.test import APIClient, APIRequestFactory
 
+from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.agenda.models import Evento
 from cmj.arq.models import Draft, DraftMidia
 from cmj.core.models import AreaTrabalho, AuditLog, OperadorAreaTrabalho
 from cmj.loa.models import Loa
 from cmj.search.models import ChatMessage, ChatSession
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
 from sapl.api.permissions import ContainerPermission
 from sapl.base.models import Autor, OperadorAutor, TipoAutor
 from sapl.comissoes.models import Comissao

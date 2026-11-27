@@ -14,6 +14,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.api.serializers_painelset import (
     CronometroSerializer,
     CronometroTreeSerializer,
@@ -30,7 +31,6 @@ from cmj.painelset.models import (
     VisaoDePainel,
 )
 from cmj.painelset.tasks import SEND_MESSAGE_MICROPHONE
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 from sapl.api.mixins import ResponseFileMixin
 
 logger = logging.getLogger(__name__)

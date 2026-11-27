@@ -1,6 +1,6 @@
 from django.apps.registry import apps
 
-from drfautoapi.drfautoapi import (
+from autoapi.autoapi import (
     ApiViewSetConstrutor,
     customize,
     wrapper_queryset_response_for_drf_action,

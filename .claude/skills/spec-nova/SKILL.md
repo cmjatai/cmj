@@ -98,7 +98,7 @@ enquanto houver dúvida que afete a implementação.
 ### 5. Revisão de segurança do código escrito
 
 Reaplique a varredura ao diff, não ao plano. Procure pontos de escrita ou leitura que surgiram na
-implementação, campos expostos pelo `drfautoapi`, `@action` sem permissão própria e regra que ficou
+implementação, campos expostos pelo `autoapi`, `@action` sem permissão própria e regra que ficou
 fora do serviço.
 
 - Falha no código novo: corrija antes do commit e cubra com teste.

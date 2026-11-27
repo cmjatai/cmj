@@ -3,9 +3,9 @@ import logging
 from django.apps.registry import apps
 from rest_framework.exceptions import PermissionDenied
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.search.models import ChatMessage, ChatSession
 from cmj.search.services.s_chat import ChatHistoricoService
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 
 logger = logging.getLogger(__name__)
 

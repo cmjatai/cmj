@@ -7,8 +7,8 @@ from django.http.response import Http404
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.api.serializers import ChoiceSerializer
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 from sapl.api.forms import AutoresPossiveisFilterSet
 from sapl.base.models import Autor, TipoAutor
 from sapl.utils import SaplGenericRelation, models_with_gr_for_model

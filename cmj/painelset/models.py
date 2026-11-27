@@ -671,7 +671,7 @@ class Painel(models.Model):
         return None
 
     def ws_serialize(self):
-        from drfautoapi.drfautoapi import ApiViewSetConstrutor
+        from autoapi.autoapi import ApiViewSetConstrutor
 
         PainelSerializer = ApiViewSetConstrutor._built_sets[self._meta.app_config][
             self._meta.model
@@ -791,7 +791,7 @@ class VisaoDePainel(models.Model):
         )
 
     def ws_serialize(self):
-        from drfautoapi.drfautoapi import ApiViewSetConstrutor
+        from autoapi.autoapi import ApiViewSetConstrutor
 
         VisaoDePainelSerializer = ApiViewSetConstrutor._built_sets[
             self._meta.app_config

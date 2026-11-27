@@ -5,7 +5,7 @@ from django.http import QueryDict
 from model_bakery import baker
 from rest_framework.test import APIClient
 
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
+from autoapi.autoapi import ApiViewSetConstrutor
 from sapl.parlamentares.models import Filiacao, Parlamentar, Partido
 
 URL_PARLAMENTAR = "/api/parlamentares/parlamentar/"

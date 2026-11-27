@@ -2,7 +2,7 @@ import logging
 
 from django.apps.registry import apps
 
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
+from autoapi.autoapi import ApiViewSetConstrutor
 
 logger = logging.getLogger(__name__)
 

@@ -7,11 +7,11 @@ from rest_framework.exceptions import PermissionDenied as DRFPermissionDenied
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 
+from autoapi.autoapi import wrapper_queryset_response_for_drf_action
 from cmj.api.loa.views.emendaloa import EmendaLoaSearchSerializer, EmendaLoaViewSet
 from cmj.loa.models import Agrupamento, EmendaLoa
 from cmj.utils.genia.loa_agrupamento import IAEmentaEmendaColetivaError
 from cmj.utils.utils_report import make_pdf, pdf_base_url
-from drfautoapi.drfautoapi import wrapper_queryset_response_for_drf_action
 
 
 class AgrupamentoViewSet:

@@ -9,9 +9,9 @@ from django.utils.text import slugify
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.api.serializers import BiSerializer
 from cmj.core.models import AuditLog, Bi, CertidaoPublicacao
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 from sapl.api.mixins import ResponseFileMixin
 
 logger = logging.getLogger(__name__)

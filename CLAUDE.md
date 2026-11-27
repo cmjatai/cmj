@@ -2,7 +2,7 @@
 
 Portal legislativo da Câmara Municipal de Jataí-GO. Monolito Django 5.2 (Python 3.12) com
 PostgreSQL 18 + pgvector, SAPL modificado (`sapl/`), apps próprios e CMS SIGAD (`cmj/`), API REST
-gerada automaticamente (`drfautoapi/`) e três frontends Vue (`_frontend/`).
+gerada automaticamente (`autoapi/`) e três frontends Vue (`_frontend/`).
 Serviços: Redis (cache, broker, Channels), Solr 9.5 (Haystack), Celery + beat, Daphne (WebSocket).
 
 CI: `.github/workflows/ci.yml` roda o `specs_check` e os testes do v8 e do v2018 (`npm test`) no GitHub
@@ -76,7 +76,7 @@ Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 | `sapl/crud/base.py` | `Crud`, `CrudAux`, `MasterDetailCrud` |
 | `sapl/materia`, `sessao`, `norma`, `parlamentares`, `comissoes`, `protocoloadm`, `compilacao`, `audiencia`, `painel`, `base` | Núcleo legislativo |
 | `sapl/api/urls.py` | Rotas `/api/` de SAPL **e** CMJ, schema e autenticação |
-| `drfautoapi/` | Geração de ViewSets, serializers e filtros por model |
+| `autoapi/` | Geração de ViewSets, serializers e filtros por model |
 | `_templates/v2018/<app_label>/` | Templates Django e `layouts.yaml` (a maioria do HTML) |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) |
 | `_templates/v8/` | `base_v8.html` na raiz; layouts, shell, parciais e páginas do v8 em `v8/` |
@@ -256,7 +256,7 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   (`<frontend>.AAAA.MM.N`, incrementada pelo `prebuild` e gravada no service worker).
 - `docs/specs/api/login.md`: login por usuário e senha pela API (`/api/auth/session` e
   `/api/auth/token`): limite de tentativas e token CSRF. Leia antes de alterar essas rotas.
-- `docs/specs/api/`: comportamento atual da API gerada pelo `drfautoapi`, em seis specs. Leia a da
+- `docs/specs/api/`: comportamento atual da API gerada pelo `autoapi`, em seis specs. Leia a da
   parte que for alterar, e todas antes de expor um model novo na API: `gerador.md` (registro,
   `@customize`, rotas e `Last-Modified`), `acesso.md` (permissões, o que anônimo alcança e
   visibilidade dos registros), `serializacao.md` (campos por padrão, `expand`, `include` e

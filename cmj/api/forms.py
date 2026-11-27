@@ -3,13 +3,13 @@ import logging
 from django.db.models import Q
 from django_filters import CharFilter, ModelChoiceFilter
 
+from autoapi.autoapi import ApiFilterSetMixin
 from cmj.loa.models import (
     EmendaLoa,
     Entidade,
     Loa,
     RegistroAjusteLoa,
 )
-from drfautoapi.drfautoapi import ApiFilterSetMixin
 
 logger = logging.getLogger(__name__)
 

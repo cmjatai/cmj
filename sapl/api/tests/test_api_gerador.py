@@ -1,4 +1,4 @@
-"""Geração dos viewsets pelo drfautoapi (docs/specs/api/gerador.md)."""
+"""Geração dos viewsets pelo autoapi (docs/specs/api/gerador.md)."""
 
 import sys
 import types
@@ -14,8 +14,8 @@ from rest_framework import serializers
 from rest_framework.test import APIClient
 
 import sapl.api.urls  # noqa: F401  carrega os viewsets, como o URLconf faz
+from autoapi.autoapi import ApiFilterSetMixin, ApiViewSetConstrutor
 from cmj.loa.models import Orgao as OrgaoDaLoa
-from drfautoapi.drfautoapi import ApiFilterSetMixin, ApiViewSetConstrutor
 from sapl.base.models import Autor, TipoAutor
 from sapl.materia.models import Orgao as OrgaoDaMateria
 from sapl.materia.models import Proposicao
@@ -69,7 +69,7 @@ def test_modulo_ou_mixin_configurado_que_nao_importa_interrompe_a_geracao(
 ):
     antes = _viewset_gerado(registro, OrgaoDaMateria)
 
-    with pytest.raises(ImproperlyConfigured, match="drfautoapi"):
+    with pytest.raises(ImproperlyConfigured, match="autoapi"):
         ApiViewSetConstrutor.build_class([OrgaoDaMateria], **configuracao)
 
     assert _viewset_gerado(registro, OrgaoDaMateria) is antes

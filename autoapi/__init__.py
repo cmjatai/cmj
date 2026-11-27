@@ -5,7 +5,7 @@ from rest_framework.negotiation import DefaultContentNegotiation
 from rest_framework.renderers import BaseRenderer, JSONRenderer
 
 
-class DrfautoapiNegotiation(DefaultContentNegotiation):
+class AutoapiNegotiation(DefaultContentNegotiation):
 
     def filter_renderers(self, renderers, format):
 

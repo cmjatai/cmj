@@ -547,4 +547,4 @@ Código sem uso ou sem efeito, por leitura:
 - As regras de visibilidade e de campos internos da emenda na API: `listagem-emendas.md`
   (LOA-LST-083 e 091).
 - A estrutura do v2018 (entradas, roteador, stores, `App`): `docs/specs/v2018/estrutura.md`.
-- O `drfautoapi` (como `expand`, `include`, `exclude` e os filtros são gerados).
+- O `autoapi` (como `expand`, `include`, `exclude` e os filtros são gerados).

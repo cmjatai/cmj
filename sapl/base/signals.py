@@ -41,7 +41,7 @@ def get_text_fields(model):
 def signal_sanitize_textfields_pre_save_signal(sender, instance, **kwargs):
     """Remove HTML/JavaScript perigoso de todo TextField dos modelos do SAPL e do Portal CMJ.
 
-    Cobre forms, a API do drfautoapi, o admin e o shell num único ponto.
+    Cobre forms, a API do autoapi, o admin e o shell num único ponto.
     Ver sapl.sanitize para as políticas por campo.
     """
     # loaddata (inclusive dentro de migrations) grava o objeto literalmente

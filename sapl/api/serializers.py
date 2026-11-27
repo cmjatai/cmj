@@ -6,8 +6,8 @@ from django.core.exceptions import MultipleObjectsReturned, ObjectDoesNotExist
 from django.db.models import Q
 from rest_framework import serializers
 
+from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.api.serializers import CmjSerializerMixin, ModelChoiceObjectRelatedField
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
 from sapl.base.models import Autor, CasaLegislativa
 from sapl.materia.models import MateriaLegislativa, Tramitacao
 from sapl.parlamentares.models import Legislatura, Mandato, Parlamentar

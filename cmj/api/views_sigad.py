@@ -3,8 +3,8 @@ import logging
 from django.apps.registry import apps
 from django.db import models
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.sigad.models import RelacionamentoEntreClasses
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 
 logger = logging.getLogger(__name__)
 

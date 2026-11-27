@@ -2,13 +2,13 @@ from django.apps.registry import apps
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 
-from cmj.core.models import AreaTrabalho
-from drfautoapi.drfautoapi import (
+from autoapi.autoapi import (
     ApiViewSetConstrutor,
     BusinessRulesNotImplementedMixin,
     customize,
     wrapper_queryset_response_for_drf_action,
 )
+from cmj.core.models import AreaTrabalho
 from sapl.api.mixins import (
     ControlAccessFileForContainerMixin,
     RegistrosDaAreaDoOperadorMixin,

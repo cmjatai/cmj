@@ -13,8 +13,8 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.core.models import AuditLog
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
 
 logger = logging.getLogger(__name__)
 
@@ -181,7 +181,7 @@ SaplApiViewSetConstrutor.import_modules(
     4.3 - Caso exista GLOBAL_FILTERSET_MIXIN definido,
           utiliza este FilterSet para construir o genérico de 4.1
     4.4 - Caso não exista GLOBAL_FILTERSET_MIXIN, será aplicado
-          drfautoapi.drjautoapi.CmjFilterSetMixin que inclui parametro para:
+          autoapi.autoapi.ApiFilterSetMixin que inclui parametro para:
           - order_by: através do parâmetro "o"
           - amplia os lookups aceitos pelo FilterSet default
             para os aceitos pelo django sem a necessidade de criar

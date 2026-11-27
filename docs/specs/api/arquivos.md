@@ -4,7 +4,7 @@ Status: observado, com API-ARQ-020, 021, 022, 024, 025, 027, 029, 031 e 032 impl
 (acordadas em 2026-11-22, com teste) e API-ARQ-012, 026 e 028 acordadas
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
 Código principal: `sapl/api/mixins.py` (`ResponseFileMixin`,
-`ControlAccessFileForContainerMixin`), `drfautoapi/__init__.py` (negociação e renderers),
+`ControlAccessFileForContainerMixin`), `autoapi/__init__.py` (negociação e renderers),
 `cmj/settings/drf.py`, `sapl/api/views_protocoloadm.py`, `docker/nginx/cmj_docker.conf`
 Testes: `sapl/api/tests/test_api_arquivos.py`
 
@@ -31,18 +31,18 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
 - API-ARQ-001 [observado] As settings declaram cinco renderers: JSON e quatro de arquivo (PDF,
   PNG, JPG e JPEG). Os de arquivo não renderizam dado nenhum: uma resposta de dados pedida com
   sufixo de arquivo responde 404, e só a resposta de erro passa por eles (API-ARQ-031). Não há
-  renderer de API navegável. Evidência: `cmj/settings/drf.py:9-15`, `drfautoapi/__init__.py:21-47`.
+  renderer de API navegável. Evidência: `cmj/settings/drf.py:9-15`, `autoapi/__init__.py:21-47`.
 - API-ARQ-002 [retirada] Substituída por API-ARQ-032.
 - API-ARQ-032 [implementado] O formato pedido (sufixo `.<formato>` na URL ou parâmetro `format`)
   tem de casar por inteiro com o do renderer; sem renderer compatível, a resposta é 404. Numa rota
   de dados, `json` devolve JSON, e `jsonx`, `js`, `yaml` e `xml` respondem 404. Evidência:
-  `drfautoapi/__init__.py:8-18`.
+  `autoapi/__init__.py:8-18`.
 - API-ARQ-003 [observado] (executado) Numa rota de dados, `format=pdf` e `format=png` respondem
   404, assim como `Accept: image/png` e `Accept: application/x-yaml`. Evidência:
-  `drfautoapi/__init__.py:13-17`, `drfautoapi/__init__.py:26-31`.
+  `autoapi/__init__.py:13-17`, `autoapi/__init__.py:26-31`.
 - API-ARQ-004 [observado] Os renderers de imagem aceitam um prefixo alfanumérico antes da
   extensão (`c128.png`, `300.jpg`); é esse prefixo que pede a miniatura (API-ARQ-016). Evidência:
-  `drfautoapi/__init__.py:34-46`.
+  `autoapi/__init__.py:34-46`.
 - API-ARQ-005 [observado] As actions de arquivo devolvem um `HttpResponse` pronto, que não passa
   pelos renderers: os renderers de arquivo existem para a URL com sufixo ser aceita. (executado) Um
   PDF pedido com sufixo `.abc.png` é entregue como `application/pdf`. Evidência:
@@ -52,7 +52,7 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   em JSON, com o status dela: 401 para a página além da primeira sem autenticação (API-ARQ-027),
   403 para o arquivo original pedido por quem não é superusuário (API-ARQ-011), 400 para valor
   inválido (API-ARQ-029) e 404 para registro que não existe. Evidência:
-  `drfautoapi/__init__.py:21-31`, `sapl/api/mixins.py:280-286`.
+  `autoapi/__init__.py:21-31`, `sapl/api/mixins.py:280-286`.
 
 ### Entrega do arquivo
 

@@ -8,8 +8,8 @@ from model_bakery import baker
 from rest_framework.request import Request
 from rest_framework.test import APIClient, APIRequestFactory
 
+from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.core.models import AreaTrabalho
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
 from sapl.api.serializers import ParlamentarSerializer
 from sapl.base.models import Autor, OperadorAutor
 from sapl.compilacao.models import Nota, TextoArticulado

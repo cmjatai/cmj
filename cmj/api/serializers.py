@@ -16,6 +16,7 @@ from rest_framework.relations import (
     RelatedField,
 )
 
+from autoapi.autoapi import AutoapiSerializerMixin
 from cmj.arq.models import ArqClasse, ArqDoc, DraftMidia
 from cmj.core.models import Bi
 from cmj.sigad.models import (
@@ -24,10 +25,9 @@ from cmj.sigad.models import (
     Documento,
     ReferenciaEntreDocumentos,
 )
-from drfautoapi.drfautoapi import DrfAutoApiSerializerMixin
 
 
-class CmjSerializerMixin(DrfAutoApiSerializerMixin):
+class CmjSerializerMixin(AutoapiSerializerMixin):
     """Serializer padrão das rotas geradas (docs/specs/api/serializacao.md).
 
     Leitura, em qualquer caminho que use o serializer:
@@ -52,7 +52,7 @@ class CmjSerializerMixin(DrfAutoApiSerializerMixin):
 
     link_detail_backend = serializers.SerializerMethodField()
 
-    class Meta(DrfAutoApiSerializerMixin.Meta):
+    class Meta(AutoapiSerializerMixin.Meta):
         fields = "__all__"
 
     def get_extra_kwargs(self):

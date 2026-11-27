@@ -3,12 +3,12 @@ from django.db.models import Q
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from cmj.api.serializers import ChoiceSerializer
-from drfautoapi.drfautoapi import (
+from autoapi.autoapi import (
     ApiViewSetConstrutor,
     customize,
     wrapper_queryset_response_for_drf_action,
 )
+from cmj.api.serializers import ChoiceSerializer
 from sapl.api.mixins import ResponseFileMixin
 from sapl.sessao.models import (
     ExpedienteMateria,

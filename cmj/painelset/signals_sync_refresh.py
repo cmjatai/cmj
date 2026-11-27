@@ -25,7 +25,7 @@ regex_applabels_permitidos = [re.compile(label) for label in regex_applabels_per
 def restringe_por_registro(model):
     """O viewset do model na API restringe os registros por usuário
     (docs/specs/api/acesso.md). Model sem rota na API não restringe."""
-    from drfautoapi.drfautoapi import ApiViewSetConstrutor
+    from autoapi.autoapi import ApiViewSetConstrutor
 
     try:
         return ApiViewSetConstrutor.restricts_queryset(model)
@@ -48,7 +48,7 @@ def send_signal_for_websocket_sync_refresh(inst, **kwargs):
             if hasattr(inst, "ws_sync") and not inst.ws_sync():
                 return
 
-            from drfautoapi.drfautoapi import ApiViewSetConstrutor
+            from autoapi.autoapi import ApiViewSetConstrutor
 
             inst_serialize = None
             if hasattr(inst, "ws_serialize"):

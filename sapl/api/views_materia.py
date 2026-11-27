@@ -7,7 +7,7 @@ from rest_framework.exceptions import NotAuthenticated
 from rest_framework.response import Response
 from rest_framework.status import HTTP_201_CREATED, HTTP_409_CONFLICT
 
-from drfautoapi.drfautoapi import (
+from autoapi.autoapi import (
     ApiViewSetConstrutor,
     customize,
     wrapper_queryset_response_for_drf_action,

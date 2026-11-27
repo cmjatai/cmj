@@ -273,7 +273,7 @@ class BusinessRulesNotImplementedMixin:
         raise Exception(_("DELETE Delete não implementado"))
 
 
-class DrfautoapiRouter(DefaultRouter):
+class AutoapiRouter(DefaultRouter):
 
     def get_urls(self):
         """
@@ -334,7 +334,7 @@ class ApiViewSetConstrutor:
             importlib.import_module(m)
 
     @classmethod
-    def router(cls, router_class=DrfautoapiRouter):
+    def router(cls, router_class=AutoapiRouter):
         router = router_class()
         for app, built_sets in cls._built_sets.items():
             for model, viewset in built_sets.items():
@@ -358,11 +358,11 @@ class ApiViewSetConstrutor:
             module = importlib.import_module(name)
         except Exception as e:
             raise ImproperlyConfigured(
-                f"drfautoapi: o módulo configurado '{name}' não pôde ser importado: {e}"
+                f"autoapi: o módulo configurado '{name}' não pôde ser importado: {e}"
             ) from e
         if getattr(getattr(module, "__spec__", None), "_initializing", False):
             raise ImproperlyConfigured(
-                f"drfautoapi: o módulo configurado '{name}' ainda está sendo "
+                f"autoapi: o módulo configurado '{name}' ainda está sendo "
                 "importado. Ele não pode importar, direta ou indiretamente, um "
                 "módulo que chama build_class."
             )
@@ -377,7 +377,7 @@ class ApiViewSetConstrutor:
             return getattr(module, class_name)
         except AttributeError as e:
             raise ImproperlyConfigured(
-                f"drfautoapi: a classe configurada '{dotted_path}' não existe."
+                f"autoapi: a classe configurada '{dotted_path}' não existe."
             ) from e
 
     @staticmethod
@@ -387,7 +387,7 @@ class ApiViewSetConstrutor:
         declared = getattr(getattr(found_class, "Meta", None), "model", None)
         if declared is not None and declared is not model:
             raise ImproperlyConfigured(
-                f"drfautoapi: {found_class.__module__}.{found_class.__name__} declara "
+                f"autoapi: {found_class.__module__}.{found_class.__name__} declara "
                 f"o model {declared._meta.label} e foi achada pelo nome para "
                 f"{model._meta.label}."
             )
@@ -402,7 +402,7 @@ class ApiViewSetConstrutor:
         FILTERSET_MIXIN=None,
     ):
 
-        DRFAUTOAPI = settings.DRFAUTOAPI
+        AUTOAPI = settings.AUTOAPI
 
         serializers_classes = {}
         filters_classes = {}
@@ -411,17 +411,17 @@ class ApiViewSetConstrutor:
         global_filter_class = ApiFilterSetMixin
 
         SERIALIZER_MODULE = SERIALIZER_MODULE or (
-            DRFAUTOAPI and DRFAUTOAPI.get("DEFAULT_SERIALIZER_MODULE", None)
+            AUTOAPI and AUTOAPI.get("DEFAULT_SERIALIZER_MODULE", None)
         )
         FILTER_MODULE = FILTER_MODULE or (
-            DRFAUTOAPI and DRFAUTOAPI.get("DEFAULT_FILTER_MODULE", None)
+            AUTOAPI and AUTOAPI.get("DEFAULT_FILTER_MODULE", None)
         )
 
         SERIALIZER_MIXIN = SERIALIZER_MIXIN or (
-            DRFAUTOAPI and DRFAUTOAPI.get("GLOBAL_SERIALIZER_MIXIN", None)
+            AUTOAPI and AUTOAPI.get("GLOBAL_SERIALIZER_MIXIN", None)
         )
         FILTERSET_MIXIN = FILTERSET_MIXIN or (
-            DRFAUTOAPI and DRFAUTOAPI.get("GLOBAL_FILTERSET_MIXIN", None)
+            AUTOAPI and AUTOAPI.get("GLOBAL_FILTERSET_MIXIN", None)
         )
 
         # um módulo ou mixin configurado que não importa interrompe a geração:
@@ -635,7 +635,7 @@ class customize(object):
         return _ApiViewSet
 
 
-class DrfAutoApiSerializerMixin(rest_serializers.ModelSerializer):
+class AutoapiSerializerMixin(rest_serializers.ModelSerializer):
     """
     Mixin de Serializer que implementa expansão dinâmica de campos
     via parâmetros de query string:

@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from webpack_loader.utils import get_static
 
+from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.api.serializers import (
     DocumentoChoiceSerializer,
     DocumentoSerializer,
@@ -26,7 +27,6 @@ from cmj.api.serializers import (
 )
 from cmj.core.models import Bi
 from cmj.sigad.models import Documento, Midia, ReferenciaEntreDocumentos, VersaoDeMidia
-from drfautoapi.drfautoapi import ApiViewSetConstrutor
 from sapl.api.views import LastModifiedDecorator
 from sapl.utils import ratelimit_ip
 
@@ -250,7 +250,7 @@ class DocumentoViewSet(viewsets.ModelViewSet):
         if not len(self.request.FILES):
 
             rotate = self.request.data.get("rotate", 0)
-            try:    
+            try:
                 rotate = int(rotate)
             except ValueError:
                 rotate = 0

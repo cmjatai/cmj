@@ -8,12 +8,12 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_RENDERER_CLASSES": (
         "rest_framework.renderers.JSONRenderer",
-        "drfautoapi.PDFRenderer",
-        "drfautoapi.PngRenderer",
-        "drfautoapi.JpgRenderer",
-        "drfautoapi.JpegRenderer",
+        "autoapi.PDFRenderer",
+        "autoapi.PngRenderer",
+        "autoapi.JpgRenderer",
+        "autoapi.JpegRenderer",
     ),
-    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "drfautoapi.DrfautoapiNegotiation",
+    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "autoapi.AutoapiNegotiation",
     "DEFAULT_PERMISSION_CLASSES": ("sapl.api.permissions.SaplModelPermissions",),
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework.authentication.TokenAuthentication",
@@ -38,7 +38,7 @@ REST_FRAMEWORK = {
 # list_ do model (docs/specs/api/paginacao-custo.md)
 API_GET_ALL_MAX_ITEMS = config("API_GET_ALL_MAX_ITEMS", cast=int, default=2000)
 
-DRFAUTOAPI = {
+AUTOAPI = {
     "DEFAULT_SERIALIZER_MODULE": "cmj.api.serializers,sapl.api.serializers",
     "DEFAULT_FILTER_MODULE": "cmj.api.forms,sapl.api.forms",
     "GLOBAL_SERIALIZER_MIXIN": "cmj.api.serializers.CmjSerializerMixin",

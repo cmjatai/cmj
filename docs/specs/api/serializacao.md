@@ -3,7 +3,7 @@
 Status: observado, com API-SER-025 a 029, 032 a 034, 036 e 037 implementadas (acordadas em
 2026-11-21 e 22, com teste) e API-SER-030 e 035 acordadas
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
-Código principal: `drfautoapi/drfautoapi.py` (`DrfAutoApiSerializerMixin`),
+Código principal: `autoapi/autoapi.py` (`AutoapiSerializerMixin`),
 `cmj/api/serializers.py` (`CmjSerializerMixin`), `sapl/api/serializers.py`,
 `cmj/api/loa/serializers/__init__.py`, `sapl/api/views_parlamentares.py`
 Testes: `sapl/api/tests/test_api_serializacao.py`
@@ -32,50 +32,50 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
 - API-SER-001 [observado] O serializer gerado herda de `CmjSerializerMixin` e devolve todos os
   campos do model (`fields = "__all__"`). (executado) 200 das 215 rotas usam o mixin global sem
   serializer próprio. Evidência: `cmj/api/serializers.py:30-56`,
-  `drfautoapi/drfautoapi.py:513-514`.
+  `autoapi/autoapi.py:513-514`.
 - API-SER-002 [observado] Todo item ganha três campos calculados: `__str__` (`str(obj)`),
   `__label__` (nome da tabela no banco) e `link_detail_backend` (URL da tela de detalhe do model,
-  ou vazio se não houver). Evidência: `drfautoapi/drfautoapi.py:686-698`,
+  ou vazio se não houver). Evidência: `autoapi/autoapi.py:686-698`,
   `cmj/api/serializers.py:53`, `cmj/api/serializers.py:174-181`.
 - API-SER-003 [observado] Chave estrangeira sai como id e relação muitos-para-muitos como lista de
-  ids, salvo `expand`. Evidência: `drfautoapi/drfautoapi.py:832-868`.
+  ids, salvo `expand`. Evidência: `autoapi/autoapi.py:832-868`.
 - API-SER-004 [observado] O mesmo serializer serve à escrita: todo campo do model é gravável por
   quem passa na permissão, salvo `owner` e `modifier` (API-SER-033). (executado) Entre os
   serializers gerados, `metadata` é gravável em 55 (com a ressalva de API-SER-034), `user` em 15
   (8 deles só para superusuário, API-SER-028), `ip` em 8 (só para superusuário) e `search` em 6;
   nos models com busca, `search` é recalculado ao salvar. Evidência:
-  `drfautoapi/drfautoapi.py:501-518`.
+  `autoapi/autoapi.py:501-518`.
 
 ### `expand`, `include` e `exclude`
 
 - API-SER-005 [observado] Os três parâmetros usam a mesma sintaxe: `;` separa caminhos, `.` desce um
   nível de relação e `,` separa campos irmãos no último nível. Sem nenhum dos três, os campos não
-  mudam. Evidência: `drfautoapi/drfautoapi.py:704-746`.
+  mudam. Evidência: `autoapi/autoapi.py:704-746`.
 - API-SER-006 [observado] `expand` troca o id de uma relação pelo objeto serializado. O serializer
   usado é o que o viewset registrado para o model relacionado escolhe (`get_serializer_class`), em
-  modo somente leitura. Evidência: `drfautoapi/drfautoapi.py:832-868`.
+  modo somente leitura. Evidência: `autoapi/autoapi.py:832-868`.
 - API-SER-007 [retirada] Substituída por API-SER-025.
 - API-SER-008 [observado] Expandem chave estrangeira, um-para-um e muitos-para-muitos que estejam
   entre os campos do serializer. Não expandem: relação com o model de usuário, campo calculado
-  (`SerializerMethodField`) e relação reversa. Evidência: `drfautoapi/drfautoapi.py:796-827`.
+  (`SerializerMethodField`) e relação reversa. Evidência: `autoapi/autoapi.py:796-827`.
 - API-SER-009 [observado] Cada caminho de `expand` é cortado em 5 níveis. O número de caminhos tem
-  teto (API-SER-037). Evidência: `drfautoapi/drfautoapi.py:691`,
-  `drfautoapi/drfautoapi.py:770-775`.
+  teto (API-SER-037). Evidência: `autoapi/autoapi.py:691`,
+  `autoapi/autoapi.py:770-775`.
 - API-SER-037 [implementado] Uma requisição pede até 8 caminhos de `expand`. Cada trecho separado
   por ponto e vírgula é um caminho, e cada alternativa separada por vírgula num nível conta mais
   um. Acima do teto, a lista e o detalhe respondem 400 com a mensagem em `expand`. (executado) O
-  maior `expand` dos frontends pede 5 caminhos. Evidência: `drfautoapi/drfautoapi.py:692`,
-  `drfautoapi/drfautoapi.py:713-738`.
+  maior `expand` dos frontends pede 5 caminhos. Evidência: `autoapi/autoapi.py:692`,
+  `autoapi/autoapi.py:713-738`.
 - API-SER-010 [observado] `expand=all` expande todas as relações do nível, só para superusuário.
-  Evidência: `drfautoapi/drfautoapi.py:753-758`, `drfautoapi/drfautoapi.py:816-819`.
+  Evidência: `autoapi/autoapi.py:753-758`, `autoapi/autoapi.py:816-819`.
 - API-SER-011 [observado] `include` mantém no nível indicado só os campos listados, e `exclude`
   retira os listados; os dois podem ser combinados, e `exclude` é aplicado depois. Nenhum dos dois
   acrescenta campo que o serializer não tenha. Em subnível, só valem se o campo pai estiver
-  expandido. Evidência: `drfautoapi/drfautoapi.py:778-794`.
+  expandido. Evidência: `autoapi/autoapi.py:778-794`.
 - API-SER-012 [observado] Erro ao expandir um campo é registrado em log, e o campo segue como id.
-  Evidência: `drfautoapi/drfautoapi.py:865-868`.
+  Evidência: `autoapi/autoapi.py:865-868`.
 - API-SER-013 [observado] A expansão não acrescenta `select_related` nem `prefetch_related`.
-  Evidência: `drfautoapi/drfautoapi.py:683`.
+  Evidência: `autoapi/autoapi.py:683`.
 
 ### Serializers que escondem campos
 
@@ -92,12 +92,12 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
 - API-SER-025 [implementado] `expand` só troca o id pelo objeto se o usuário passar nas permissões
   de leitura do viewset do model relacionado, conferidas como numa listagem e como `GET`, qualquer
   que seja o método da requisição. Se não passar, ou se a conferência falhar, o campo segue como
-  id. Evidência: `drfautoapi/drfautoapi.py:839-843`, `drfautoapi/drfautoapi.py:872-922`.
+  id. Evidência: `autoapi/autoapi.py:839-843`, `autoapi/autoapi.py:872-922`.
 - API-SER-026 [implementado] Um objeto que o usuário não veria na rota do model relacionado, por
   estar fora do `get_queryset` do viewset dele, sai como id mesmo com `expand`, inclusive dentro de
   uma lista. A conferência só acontece quando o viewset tem `get_queryset` próprio ou queryset
   filtrado, custa uma consulta por objeto distinto na requisição, e erro conta como não visível.
-  Evidência: `drfautoapi/drfautoapi.py:319-325`, `drfautoapi/drfautoapi.py:920-921`, `drfautoapi/drfautoapi.py:928-961`.
+  Evidência: `autoapi/autoapi.py:319-325`, `autoapi/autoapi.py:920-921`, `autoapi/autoapi.py:928-961`.
 - API-SER-027 [implementado] O serializer de parlamentar segue o que a tela pública mostra. Retira
   13 campos pessoais para quem não tem `parlamentares.add_parlamentar`: `cpf`, `rg`,
   `titulo_eleitor`, `endereco_residencia`, `municipio_residencia`, `uf_residencia`,
@@ -167,15 +167,15 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   `import_fields`, em `loa/entidade`. `scrap.values` traz `CpfCnpjCredor` e `import_fields` traz
   `NU_CPF`: é a mesma decisão de transparência do painel de prestação de contas da LOA, que os
   aceitou como dado público (LOA-PCL-087 e 088). Os filtros gerados sobre `metadata` não devolvem
-  resultado para valor nenhum, salvo `isnull`. Evidência: `drfautoapi/drfautoapi.py:513-514`,
+  resultado para valor nenhum, salvo `isnull`. Evidência: `autoapi/autoapi.py:513-514`,
   `_frontend/v2018/src/modules/loa/pcl/tabs/PclTabEmpenhos.vue:202-208`.
 - API-SER-024 [observado] (executado) Outros campos internos em rotas públicas: `hash_code` em
   `materia/proposicao`, `cpfcnpj` em `loa/entidade` e `loa/empenho`, e `search` em `loa/empenho` e
   `loa/registroajusteloa`, que é o texto normalizado de campos que a rota já entrega. Evidência:
-  `drfautoapi/drfautoapi.py:513-514`.
+  `autoapi/autoapi.py:513-514`.
 - API-SER-035 [acordado] `__label__` faz parte da resposta: os três frontends o usam para saber de
   que model é cada item, e ele repete o que a URL da rota já diz (`<app>_<model>`). Evidência:
-  `drfautoapi/drfautoapi.py:697-698`, `_frontend/v6/src/modules/sessao/ItemDeSessao.vue:3-4`.
+  `autoapi/autoapi.py:697-698`, `_frontend/v6/src/modules/sessao/ItemDeSessao.vue:3-4`.
 
 ## Riscos de segurança
 

@@ -8,8 +8,8 @@ from django.utils.text import slugify
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.diarios.models import DiarioOficial
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 from sapl.api.mixins import ResponseFileMixin
 
 logger = logging.getLogger(__name__)

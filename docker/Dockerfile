@@ -24,7 +24,7 @@ RUN pip install -r /var/cmjatai/cmj/requirements.txt
 COPY requirements/ia-requirements.txt $HOME
 RUN pip install -r ia-requirements.txt
 
-ADD drfautoapi  /var/cmjatai/cmj/drfautoapi
+ADD autoapi  /var/cmjatai/cmj/autoapi
 ADD fonts       /var/cmjatai/cmj/fonts
 ADD scripts     /var/cmjatai/cmj/scripts
 ADD solr        /var/cmjatai/cmj/solr

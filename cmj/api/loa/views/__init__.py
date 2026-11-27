@@ -2,6 +2,7 @@ import logging
 
 from django.apps.registry import apps
 
+from autoapi.autoapi import ApiViewSetConstrutor, customize
 from cmj.api.loa.views.agrupamento import AgrupamentoViewSet
 from cmj.api.loa.views.agrupamentoemendaloa import AgrupamentoEmendaLoaViewSet
 from cmj.api.loa.views.agrupamentoregistrocontabil import (
@@ -38,7 +39,6 @@ from cmj.loa.models import (
 )
 from cmj.loa.models.m_financeiro_execucao import Empenho
 from cmj.loa.services.s_visibilidade import VisibilidadeLoaService
-from drfautoapi.drfautoapi import ApiViewSetConstrutor, customize
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ ApiViewSetConstrutor.build_class(
     [apps.get_app_config("loa")],
     SERIALIZER_MODULE=[
         "cmj.api.loa.serializers",
-    ]
+    ],
 )
 
 
