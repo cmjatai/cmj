@@ -1,17 +1,13 @@
 from django.conf import settings
-from django.contrib.auth import views as v_auth
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import (
     LogoutView,
-    PasswordResetCompleteView,
-    PasswordResetConfirmView,
-    PasswordResetDoneView,
 )
 from django.urls.conf import include, re_path
 from django.utils.translation import gettext_lazy as _
 from django.views.generic.base import TemplateView
 
-from cmj.core.forms_auth import NovaSenhaForm
+from autocrud.autocrud import AutoCrudConstructor
 from cmj.core.views import (
     AreaTrabalhoCrud,
     BairroCrud,
@@ -24,7 +20,6 @@ from cmj.core.views import (
     MediaPublicView,
     NotificacaoRedirectView,
     OperadorAreaTrabalhoCrud,
-    PartidoCrud,
     PesquisarAuditLogView,
     RegiaoMunicipalCrud,
     TipoLogradouroCrud,
@@ -181,3 +176,5 @@ urlpatterns = (
         ),
     ]
 )
+
+urlpatterns += AutoCrudConstructor.get_urls()

@@ -26,6 +26,7 @@ from rest_framework.authentication import BasicAuthentication, SessionAuthentica
 from rest_framework.permissions import IsAuthenticated
 from weasyprint import HTML
 
+from autocrud.autocrud import AutoCrudConstructor, customize_crud
 from cmj.core.forms import (
     AuditLogFilterSet,
     ImpressoEnderecamentoForm,
@@ -74,6 +75,17 @@ DistritoCrud = CrudAux.build(Distrito, "distrito")
 BairroCrud = CrudAux.build(Bairro, "")
 TipoLogradouroCrud = CrudAux.build(TipoLogradouro, "tipo_logradouro")
 LogradouroCrud = CrudAux.build(Logradouro, "logradouro")
+
+AutoCrudConstructor.build_class(
+    [
+        Cep,
+    ]
+)
+
+
+@customize_crud(Cep)
+class _Cep:
+    pass
 
 
 def template_render(request, template_name):
