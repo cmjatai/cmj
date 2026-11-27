@@ -143,13 +143,13 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   de documento, documento administrativo, documento acessório, tramitação e anexação) são só de
   leitura na API. `POST`, `PUT`, `PATCH` e `DELETE` respondem 401 a anônimo, 403 a autenticado sem
   a permissão do model e 405 a quem a tem; a leitura anônima continua respondendo 200. Evidência:
-  `sapl/api/views_protocoloadm.py:30-120`, `autoapi/autoapi.py:263-264`.
+  `sapl/api/views_protocoloadm.py:30-120`, `autoapi/autoapi.py:269-270`.
 
 ### Escrita pelos viewsets gerados
 
 - API-ACS-018 [acordado] Os métodos de escrita ficam abertos nas rotas geradas, menos em
   `contenttypes/contenttype` e nas cinco de `protocoloadm` que usam
-  `BusinessRulesNotImplementedMixin` (API-ACS-031). Evidência: `autoapi/autoapi.py:263-273`,
+  `BusinessRulesNotImplementedMixin` (API-ACS-031). Evidência: `autoapi/autoapi.py:269-279`,
   `sapl/api/views_base.py:25`.
 - API-ACS-019 [acordado] Quem tem `add_`, `change_` ou `delete_` de um model grava pela rota
   gerada com o que o serializer gerado validar; os forms das telas e as regras que eles aplicam
@@ -157,7 +157,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   concentrada em classes de serviço, chamadas do mesmo jeito pela API, pelos forms e pelas views,
   e fechar a escrita pela API seria uma barreira provisória. Enquanto a regra de um model não
   estiver num serviço, a gravação dele pela API não passa pelas validações do form da tela.
-  Evidência: `autoapi/autoapi.py:537-541`.
+  Evidência: `autoapi/autoapi.py:621-625`.
 - API-ACS-020 [retirada] Substituída por API-ACS-039.
 - API-ACS-039 [implementado] O model de usuário não tem rota na API: o app `core` é registrado sem
   ele, e `core/user` responde 404 a qualquer usuário, em qualquer método. Contas, senhas, grupos e
@@ -201,7 +201,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-024 [observado] (executado, inventário) Sem `get_queryset` próprio, o viewset gerado
   devolve `Model.objects.all()`. Quarenta e oito viewsets têm `get_queryset` próprio, conforme a
   tabela.
-  Evidência: `autoapi/autoapi.py:539`.
+  Evidência: `autoapi/autoapi.py:623`.
 
 | Rota | Restrição | Evidência |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-033 [acordado] A visibilidade dos registros de um model na API fica no `get_queryset`
   do seu viewset, e a regra de negócio fica numa classe de serviço do app do model, que recebe o
   usuário e o queryset. É esse o ponto que o `expand` e as actions de arquivo consultam. Evidência:
-  `autoapi/autoapi.py:946-961`, `sapl/api/mixins.py:290`,
+  `autoapi/autoapi.py:1117-1135`, `sapl/api/mixins.py:290`,
   `sapl/compilacao/services/s_visibilidade.py:15-22`.
 - API-ACS-034 [implementado] Um texto articulado só é consultado por quem o vê nas telas: texto
   "Público" ou "Imutável Público", por todos; os demais, pelo dono ou por quem tem a permissão do
@@ -288,12 +288,13 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   `parlamentares`, `materia`, `base` e `norma`, com app, model, id e hora. O registro vai junto
   só quando o viewset do model não restringe por registro, e o consumer o retira de quem não tem a
   permissão de detalhe do model (API-ACS-032). Quando o viewset restringe por registro
-  (`get_queryset` próprio ou queryset filtrado, o critério de API-SER-026), o aviso vai sem o
+  (`get_queryset` próprio, queryset filtrado ou serviço com `visiveis` ou `pode` próprios, o
+  critério de API-SER-026), o aviso vai sem o
   registro para todos, inclusive superusuário: quem pode vê-lo busca pela API, que aplica a
   visibilidade (API-ACS-033). (executado) Dos 93 models desses apps, só `materia/proposicao` está
   nessa condição; o v6 e o v8 já buscam pela API quando o aviso chega sem o registro. Evidência:
   `cmj/painelset/signals_sync_refresh.py:14-33`, `cmj/painelset/signals_sync_refresh.py:66-78`,
-  `autoapi/autoapi.py:319-325`, `cmj/painelset/consumers.py:165-199`,
+  `autoapi/autoapi.py:378-390`, `cmj/painelset/consumers.py:165-199`,
   `_frontend/v6/src/stores/SyncStore.js:213-235`.
 - API-ACS-048 [acordado] O nginx do container responde em `/api` com
   `Access-Control-Allow-Origin: *`, sem `Access-Control-Allow-Credentials`: a API é legível por

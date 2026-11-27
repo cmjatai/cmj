@@ -55,7 +55,7 @@ comparação.
   `_frontend/v6/src/modules/arq/admin/DocListLayout.vue:110`.
 - API-CUS-004 [observado] `get_all` vale também nas actions que devolvem lista pelo mesmo
   paginador. (executado) `norma/normajuridica/destaques/?get_all=true` devolve os 17 itens.
-  Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:605-610`.
+  Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:689-694`.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
@@ -78,13 +78,13 @@ comparação.
   com total, a resposta condicional custa uma consulta (API-GER-033) e o `get_all` tem o teto de
   API-CUS-020. Evidência: `sapl/api/pagination.py:13-17`, `sapl/api/pagination.py:19-45`.
 - API-CUS-007 [observado] O viewset gerado consulta `Model.objects.all()`, sem `select_related` nem
-  `prefetch_related`. Evidência: `autoapi/autoapi.py:539`.
+  `prefetch_related`. Evidência: `autoapi/autoapi.py:623`.
 - API-CUS-008 [observado] (executado) As consultas por item do caminho genérico vêm do campo
   `__str__`: o `__str__` do model lê objetos relacionados, uma consulta para cada um. Em
   `materia/tramitacao`, a página de 100 faz 305 consultas, e a mesma página com
-  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py:694-695`.
+  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py:859-860`.
 - API-CUS-009 [observado] (executado) Consultas por página de 100 itens, sem `expand`, conforme a
-  tabela. Evidência: `autoapi/autoapi.py:539`, `autoapi/autoapi.py:694-695`.
+  tabela. Evidência: `autoapi/autoapi.py:623`, `autoapi/autoapi.py:859-860`.
 
 | Rota | Linhas na tabela | Consultas | Por item | Tempo | Resposta |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ comparação.
   As duas da LOA com serializer próprio, `loa/emendaloa` e `loa/registroajusteloa`, custavam 13 por
   item e, desde 2026-11-23, têm custo fixo por página, porque o queryset carrega de uma vez o que o
   serializer lê (LOA-PCC-080); as linhas delas na tabela são dessa data. Evidência:
-  `cmj/api/loa/serializers/__init__.py:24-76`, `autoapi/autoapi.py:694-695`.
+  `cmj/api/loa/serializers/__init__.py:24-76`, `autoapi/autoapi.py:859-860`.
 
 ### `get_all` medido
 
@@ -140,7 +140,7 @@ comparação.
   Quando o viewset do model expandido restringe o queryset, há mais uma consulta por objeto
   distinto (API-SER-026): 21 numa página de 40 ajustes da LOA com `expand=emendaloa`. Nas rotas da
   tabela o número de consultas não mudou com essa conferência. Evidência:
-  `autoapi/autoapi.py:832-868`, `autoapi/autoapi.py:683`.
+  `autoapi/autoapi.py:997-1033`, `autoapi/autoapi.py:848`.
 
 | Requisição | Consultas | Tempo | Resposta |
 | --- | --- | --- | --- |
@@ -154,8 +154,8 @@ comparação.
 - API-CUS-014 [observado] (executado) Filtros e ordenação sobre colunas sem índice, em página de 1
   item: `texto__icontains` em `compilacao/dispositivo` (160 mil linhas) leva de 0,2 a 0,5 s;
   `texto__iregex`, 0,2 s; `o=?` em `materia/analisesimilaridade` (600 mil linhas), 0,2 s; a última
-  página de `materia/tramitacao`, 0,1 s. Evidência: `autoapi/autoapi.py:163-168`,
-  `autoapi/autoapi.py:182-227`.
+  página de `materia/tramitacao`, 0,1 s. Evidência: `autoapi/autoapi.py:169-174`,
+  `autoapi/autoapi.py:188-233`.
 - API-CUS-015 [retirada] Substituída por API-CUS-022.
 - API-CUS-022 [implementado] `GET /api/schema/` guarda no cache, por uma hora, a resposta já
   convertida, uma por formato e idioma. Enquanto ela está no cache, o esquema não é gerado nem

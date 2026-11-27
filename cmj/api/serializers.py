@@ -41,8 +41,9 @@ class CmjSerializerMixin(AutoapiSerializerMixin):
 
     Gravação:
 
-    - ``owner`` e ``modifier`` são preenchidos com o usuário da requisição,
-      e o que o cliente enviar neles é ignorado;
+    - ``owner`` e ``modifier`` são só de leitura aqui: quem os preenche é o
+      serviço do model, na gravação (docs/specs/servico/contrato.md,
+      SRV-CTR-014 e 029), e o que o cliente enviar neles é ignorado;
     - quem não é superusuário não cria, altera nem apaga as chaves de
       armazenamento de ``metadata``."""
 
@@ -80,12 +81,10 @@ class CmjSerializerMixin(AutoapiSerializerMixin):
         return data
 
     def create(self, validated_data):
-        self.preenche_auditoria(validated_data, criando=True)
         self.preserva_armazenamento(validated_data, None)
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
-        self.preenche_auditoria(validated_data, criando=False)
         self.preserva_armazenamento(validated_data, instance)
         return super().update(instance, validated_data)
 
@@ -135,14 +134,6 @@ class CmjSerializerMixin(AutoapiSerializerMixin):
         """``owner`` e ``modifier`` do model, quando apontam para o usuário."""
         relacoes = self.relacoes_com_usuario()
         return [campo for campo in self.CAMPOS_DE_AUDITORIA if campo in relacoes]
-
-    def preenche_auditoria(self, validated_data, criando):
-        user = self.usuario_da_requisicao()
-        if user is None or not user.is_authenticated:
-            return
-        for campo in self.campos_de_auditoria():
-            if criando or campo == "modifier":
-                validated_data[campo] = user
 
     def sem_chaves_de_armazenamento(self, metadata):
         return {

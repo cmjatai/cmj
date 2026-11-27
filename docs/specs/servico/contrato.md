@@ -1,12 +1,11 @@
 # Serviço do model: contrato
 
-Status: implementado na etapa 1 (CRUD gerado); SRV-CTR-013, 018, 026 e 027 acordadas para a
-etapa 2 (API gerada)
-Última verificação: 2026-11-27 (commit `31f8f427d`)
-Código principal: `autobase/`, `autocrud/autocrud.py`, `cmj/core/services/s_model.py`,
-`cmj/settings/drf.py`
+Status: implementado nas etapas 1 (CRUD gerado) e 2 (API gerada)
+Última verificação: 2026-11-27 (commit `46bd34de6`)
+Código principal: `autobase/`, `autocrud/autocrud.py`, `autoapi/autoapi.py`,
+`cmj/api/serializers.py`, `cmj/core/services/s_model.py`, `cmj/settings/drf.py`
 Testes: `autobase/test_autobase.py`, `autocrud/test_autocrud_servico.py`,
-`cmj/core/test_s_model.py`
+`autoapi/test_autoapi_servico.py`, `cmj/core/test_s_model.py`
 
 A regra de negócio de um model fica num só lugar, o serviço do model, e serve a qualquer
 interface: o CRUD gerado (`autocrud`), a API gerada (`autoapi`) e o form do legado. Para que os
@@ -25,16 +24,17 @@ mora no app do model) já estava decidida.
 - **Pontos de entrada, em etapas:**
   1. CRUD gerado (`autocrud/autocrud.py`): listagem, detalhe, criação, alteração e exclusão.
      Feita.
-  2. API gerada (`autoapi/autoapi.py`): `get_queryset`, `validate` do serializer, gravação,
-     exclusão, `expand`, resposta condicional e o WebSocket do painelset, que dependem do
-     `restricts_queryset`. Muda comportamento existente e as specs `docs/specs/api/acesso.md` e
-     `docs/specs/api/gerador.md`.
+  2. API gerada (`autoapi/autoapi.py`): `get_queryset`, validação do serializer, gravação,
+     exclusão, `expand`, resposta condicional e os WebSockets, que dependem do
+     `restricts_queryset`. Feita; mudou as specs `docs/specs/api/gerador.md` (API-GER-044),
+     `docs/specs/api/serializacao.md` (API-SER-026 e 033) e `docs/specs/api/acesso.md`.
   3. Form do legado de cada model, quando o model for migrado (D17).
-- **Legado tocado, sem mudança nesta etapa:**
+- **Legado tocado:**
   - os serviços da LOA, que aderem ao contrato quando o model deles for migrado; até lá, os
     geradores os tratam como model sem serviço, porque não herdam da base;
-  - o `CmjSerializerMixin`, que hoje preenche `owner` e `modifier` na gravação pela API;
-  - o `restricts_queryset` do `autoapi`, tratado na etapa 2.
+  - o `CmjSerializerMixin`, que deixou de preencher `owner` e `modifier`: isso passou ao
+    serviço (SRV-CTR-029);
+  - o `restricts_queryset` do `autoapi` (SRV-CTR-026).
 
 ## Regras
 
@@ -103,26 +103,29 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   contrato a qualquer form que use: o padrão, o achado pelo nome ou o declarado em
   `customize_crud`. Evidência: `autocrud/autocrud.py:65-116`, `autocrud/autocrud.py:213-216`,
   `autocrud/autocrud.py:417-421`.
-- SRV-CTR-018 [acordado] O serializer pega o usuário da requisição no próprio contexto e chama o
-  `validar` no `validate`, com uma cópia da instância com os dados aplicados (uma instância
-  nova, na criação). Sem requisição, o usuário é `None` e conta como anônimo. A API gerada junta
-  um mixin do contrato a qualquer serializer que use (etapa 2). Evidência:
-  `cmj/api/serializers.py:92-94`.
+- SRV-CTR-018 [implementado] O serializer pega o usuário da requisição no próprio contexto e
+  chama o `validar` depois da sua própria validação (`run_validation`, que roda o `validate` de
+  um serializer customizado antes), com uma cópia da instância com os dados aplicados (uma
+  instância nova, na criação). Só os campos do model entram na cópia. Sem requisição, o usuário é
+  `None` e conta como anônimo. O mixin do contrato é a base do `AutoapiSerializerMixin`
+  (SRV-CTR-031). Evidência: `autoapi/autoapi.py:722-767`, `autoapi/autoapi.py:788-800`.
 
 ### Recusa
 
-- SRV-CTR-013 [acordado] A recusa é `django.core.exceptions.ValidationError`, com um dicionário
-  `{campo: mensagem}` quando o erro é de um campo. O CRUD mostra o erro no campo
-  (SRV-CTR-017), e a API o devolve com o campo (etapa 2, D5). Hoje a emenda achata o erro com
-  `e.messages` e perde o campo. Evidência: `cmj/api/loa/views/emendaloa.py:119-125`,
-  `autocrud/autocrud.py:110-116`.
+- SRV-CTR-013 [implementado] A recusa é `django.core.exceptions.ValidationError`, com um
+  dicionário `{campo: mensagem}` quando o erro é de um campo. O CRUD mostra o erro no campo
+  (SRV-CTR-017), e a API o devolve com o campo, com resposta 400 (D5). A emenda, que ainda não
+  adere ao contrato, achata o erro com `e.messages` e perde o campo
+  (`cmj/api/loa/views/emendaloa.py:119-125`). Evidência: `autocrud/autocrud.py:110-116`,
+  `autoapi/autoapi.py:739-775`.
 
 ### Auditoria
 
 - SRV-CTR-014 [implementado] Em model com `owner` e `modifier` apontando para o usuário, o
   `salvar` da camada do projeto preenche `owner` na criação e `modifier` em toda gravação, com o
-  usuário recebido. Um `owner` vindo do cliente não vale: na alteração, fica o gravado, como a
-  API já faz (`cmj/api/serializers.py:139-145`). Evidência: `cmj/core/services/s_model.py:17-47`.
+  usuário recebido. Um `owner` vindo do cliente não vale: na alteração, fica o gravado. Na API, o
+  serializer ainda mantém os dois só de leitura (`cmj/api/serializers.py:59-63`). Evidência:
+  `cmj/core/services/s_model.py:17-47`.
 
 ### Onde mora
 
@@ -159,13 +162,42 @@ Etapa 1, CRUD gerado:
 
 Etapa 2, API gerada:
 
-- SRV-CTR-026 [acordado] O `restricts_queryset` reconhece o serviço com `visiveis` próprio. Com
-  isso, o `expand`, a resposta condicional e o WebSocket do painelset não entregam o conteúdo de
-  registros fora de `visiveis`. Hoje ele olha só o `get_queryset` do viewset. Item da varredura:
-  5. Evidência: `autoapi/autoapi.py:319-325`.
-- SRV-CTR-027 [acordado] A API aplica `validar` no `validate` do serializer, com resposta 400 e
-  os campos, e `pode` em PUT, PATCH e DELETE, com resposta 403. Item da varredura: 1. Evidência:
-  `autoapi/autoapi.py:538-541`, `cmj/api/serializers.py:82-90`.
+- SRV-CTR-026 [implementado] O `restricts_queryset` reconhece o serviço com `visiveis` ou `pode`
+  próprios, além do `get_queryset` próprio e do queryset filtrado. Com isso, o `expand`, a
+  resposta condicional e os WebSockets não entregam o conteúdo de um registro que o serviço
+  esconde pelo `visiveis` ou cuja leitura recusa pelo `pode`: o aviso de sincronização vai sem o
+  registro, e o `expand` entrega só o id. O `expand` pergunta o `pode` da lista ao montar a view
+  relacionada e o do detalhe a cada registro. Item da varredura: 5. Evidência:
+  `autoapi/autoapi.py:378-390`, `autoapi/autoapi.py:1086-1089`,
+  `autoapi/autoapi.py:1129-1132`.
+- SRV-CTR-027 [implementado] A API aplica `validar` na validação do serializer, com resposta 400
+  e os campos, e `pode` nas cinco ações, como o CRUD: lista e criação sem registro, depois da
+  permissão da rota; detalhe, alteração e exclusão com o registro. A recusa do `pode` responde
+  403 e não grava nada; sem a permissão da rota, o `pode` nem é perguntado. As actions próprias
+  de um viewset (`@action`) não passam pelo `pode` automaticamente (D7). Item da varredura: 1.
+  Evidência: `autoapi/autoapi.py:302-352`, `autoapi/autoapi.py:739-767`.
+- SRV-CTR-028 [implementado] O viewset gerado aplica `visiveis` no `get_queryset`, em todos os
+  métodos: a lista mostra só os registros visíveis, e detalhe, alteração e exclusão de um
+  registro fora deles respondem 404, como no CRUD (SRV-CTR-020 e 021). Item da varredura: 1.
+  Evidência: `autoapi/autoapi.py:328-334`, `autoapi/autoapi.py:359-360`.
+
+Regras da etapa 2:
+
+- SRV-CTR-029 [implementado] A gravação pela API passa pelo `salvar` do serviço, no lugar do
+  `create` e do `update` do `ModelSerializer`, em todos os models cujo serializer deriva do
+  `AutoapiSerializerMixin`, inclusive os sem serviço próprio, pelo serviço nulo. A auditoria
+  sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
+  `autoapi/autoapi.py:756-775`, `cmj/api/serializers.py:83-89`.
+- SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
+  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:368-369`), responde 400 com o campo, e
+  não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
+  (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
+  Evidência: `autoapi/autoapi.py:769-775`.
+- SRV-CTR-031 [implementado] O contrato entra no serializer pelo `AutoapiSerializerMixin`, base
+  de 213 dos 215 serializers da API. Os que não derivam dele (hoje `core.Bi` e `sigad.Documento`)
+  seguem como estão; um model que adere ao contrato com serializer fora dele interrompe a
+  montagem da API, com erro de configuração, em vez de ter o contrato ignorado (D8). Evidência:
+  `autoapi/autoapi.py:392-421`, `autoapi/autoapi.py:803`.
 
 Itens 2, 3, 4, 6 e 7 da varredura: o contrato não serializa campos, não toca arquivos, não executa
 comandos e não dispara tarefa cara. A única configuração lida é o caminho do serviço global, e um
@@ -220,7 +252,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27), no código que a etapa 1 t
   Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
 - D5. O que o `validar` recebe, quando roda e como o form e o serializer chegam ao usuário.
   Como cada camada recebe o usuário:
-  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:92-94`), e o DRF
+  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:91-93`), e o DRF
     converte em 400, com os campos, o `ValidationError` do Django levantado dentro do
     `validate`;
   - o form recebe o usuário da view por `get_form_kwargs`, como os forms da LOA
@@ -239,6 +271,38 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27), no código que a etapa 1 t
   - (c) o `validar` roda só dentro do `salvar`: form e serializer não o chamam, e os geradores
     convertem o erro da gravação em erro de campo;
   - (d) o `validar` recebe um dicionário com os dados e o objeto atual (nenhum na criação).
+
+  Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
+
+- D6. Alcance da gravação pela API pelo `salvar` (SRV-CTR-029). Opções:
+  - (a) todos os models cujo serializer deriva do `AutoapiSerializerMixin`, inclusive os sem
+    serviço próprio, que passam pelo serviço nulo (`CmjServicoDoModel`). É um caminho só
+    (SRV-CTR-003). Efeitos: a recusa do model na gravação passa de erro do servidor a 400
+    (SRV-CTR-030); a gravação fica numa transação; a auditoria sai do `CmjSerializerMixin` e fica
+    só no serviço; a alteração de model com `owner` faz uma consulta a mais;
+  - (b) só os models que aderem ao contrato; os demais seguem no `ModelSerializer`, como hoje,
+    com um `if` no gerador. Nada muda agora para os 213 models;
+  - (c) a API não usa o `salvar`: só o `validar` no `validate`. A orquestração que um serviço
+    puser no `salvar` não chega à API.
+
+  Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
+- D7. Onde a API pergunta o `pode` (SRV-CTR-027). Opções:
+  - (a) nas cinco ações, como no CRUD: lista e criação na permissão da rota
+    (`check_permissions`), e detalhe, alteração e exclusão na permissão do registro
+    (`check_object_permissions`);
+  - (b) só em PUT, PATCH e DELETE, como a SRV-CTR-027 diz hoje.
+
+  Em ambas, as actions próprias de um viewset (`@action`) não passam pelo `pode`
+  automaticamente: elas não são uma das cinco ações do contrato e decidem a própria
+  permissão. Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
+- D8. Serializer que não deriva do `AutoapiSerializerMixin` (SRV-CTR-031): hoje o de `core.Bi`
+  (`ModelSerializer` puro) e o `DocumentoSerializer`, que tem `create` e `update` próprios.
+  Opções:
+  - (a) o contrato vale para quem deriva do `AutoapiSerializerMixin`; um model que adere ao
+    contrato com serializer fora dele interrompe a montagem da API, com erro de configuração;
+  - (b) o gerador junta por cima um mixin só de validação; a gravação desses dois fica como
+    está;
+  - (c) os dois passam a derivar do `AutoapiSerializerMixin` nesta etapa.
 
   Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
 

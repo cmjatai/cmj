@@ -1,3 +1,4 @@
+import copy
 import importlib
 import inspect
 import logging
@@ -9,6 +10,7 @@ import django_filters
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models.base import ModelBase
 from django.db.models.fields import CharField, TextField
 from django.db.models.fields.files import FileField
@@ -24,11 +26,15 @@ from django_filters.filterset import FilterSet
 from django_filters.rest_framework.backends import DjangoFilterBackend
 from django_filters.utils import get_all_model_fields, resolve_field
 from rest_framework import serializers as rest_serializers
+from rest_framework.fields import empty
 from rest_framework.relations import ManyRelatedField
 from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 from rest_framework.urlpatterns import format_suffix_patterns
+from rest_framework.utils import model_meta
 from rest_framework.viewsets import ModelViewSet
+
+from autobase.services import ResolvedorDeServico, ServicoDoModel
 
 logger = logging.getLogger(__name__)
 
@@ -293,11 +299,64 @@ class AutoapiRouter(DefaultRouter):
         return urls
 
 
+class ServicoViewSetMixin:
+    """Liga o viewset gerado ao serviço do model (Template Method;
+    docs/specs/servico/contrato.md, SRV-CTR-027 e 028).
+
+    Os registros alcançados são os ``visiveis`` do serviço, em todos os métodos. Depois
+    das permissões da rota, o ``pode`` do serviço só restringe: sem registro, na lista e
+    na criação; com o registro, no detalhe, na alteração e na exclusão. As actions
+    próprias de um viewset não são ações do contrato e decidem a própria permissão.
+    """
+
+    ACOES_DO_CONTRATO = {
+        "list": "list",
+        "retrieve": "detail",
+        "create": "create",
+        "update": "update",
+        "partial_update": "update",
+        "destroy": "delete",
+    }
+    ACOES_SEM_REGISTRO = ("list", "create")
+
+    def get_servico(self):
+        return ResolvedorDeServico.from_settings().servico(self.queryset.model)
+
+    def acao_do_contrato(self):
+        return self.ACOES_DO_CONTRATO.get(getattr(self, "action", None))
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if getattr(self, "swagger_fake_view", False):
+            # geração do esquema, sem usuário
+            return queryset
+        usuario = getattr(self.request, "user", None)
+        return self.get_servico().visiveis(usuario, queryset)
+
+    def check_permissions(self, request):
+        super().check_permissions(request)
+        acao = self.acao_do_contrato()
+        if acao in self.ACOES_SEM_REGISTRO and not self.get_servico().pode(
+            request.user, acao
+        ):
+            self.permission_denied(request)
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        acao = self.acao_do_contrato()
+        if (
+            acao
+            and acao not in self.ACOES_SEM_REGISTRO
+            and not self.get_servico().pode(request.user, acao, obj)
+        ):
+            self.permission_denied(request)
+
+
 class ApiViewSetConstrutor:
 
     _built_sets = {}
 
-    class ApiViewSet(ModelViewSet):
+    class ApiViewSet(ServicoViewSetMixin, ModelViewSet):
         filter_backends = (DjangoFilterBackend,)
 
     class LastModifiedDecorator(object):
@@ -319,10 +378,34 @@ class ApiViewSetConstrutor:
     @classmethod
     def restricts_queryset(cls, model):
         """O viewset do model restringe os registros que entrega: tem
-        ``get_queryset`` próprio ou ``queryset`` filtrado."""
+        ``get_queryset`` próprio, ``queryset`` filtrado ou serviço com ``visiveis`` ou
+        ``pode`` próprios (SRV-CTR-026)."""
         viewset = cls.get_viewset_for_model(model)
-        overrides = viewset.get_queryset is not ModelViewSet.get_queryset
-        return overrides or bool(viewset.queryset.query.where)
+        overrides = viewset.get_queryset is not cls.ApiViewSet.get_queryset
+        servico = type(ResolvedorDeServico.from_settings().servico(model))
+        servico_restringe = (
+            servico.visiveis is not ServicoDoModel.visiveis
+            or servico.pode is not ServicoDoModel.pode
+        )
+        return overrides or bool(viewset.queryset.query.where) or servico_restringe
+
+    @classmethod
+    def check_service_contract(cls):
+        """Um model que adere ao contrato do serviço precisa de serializer que derive
+        do ``ServicoSerializerMixin``; sem ele, o contrato seria ignorado na gravação
+        (SRV-CTR-031)."""
+        for built_sets in cls._built_sets.values():
+            for model, viewset in built_sets.items():
+                adere = isinstance(getattr(model, "service", None), ServicoDoModel)
+                serializer_class = getattr(viewset, "serializer_class", None)
+                if adere and not (
+                    serializer_class
+                    and issubclass(serializer_class, ServicoSerializerMixin)
+                ):
+                    raise ImproperlyConfigured(
+                        f"autoapi: {model._meta.label} adere ao contrato do serviço, "
+                        f"mas o serializer da rota não deriva de ServicoSerializerMixin."
+                    )
 
     @classmethod
     def update(cls, other):
@@ -335,6 +418,7 @@ class ApiViewSetConstrutor:
 
     @classmethod
     def router(cls, router_class=AutoapiRouter):
+        cls.check_service_contract()
         router = router_class()
         for app, built_sets in cls._built_sets.items():
             for model, viewset in built_sets.items():
@@ -635,7 +719,88 @@ class customize(object):
         return _ApiViewSet
 
 
-class AutoapiSerializerMixin(rest_serializers.ModelSerializer):
+class ServicoSerializerMixin(rest_serializers.ModelSerializer):
+    """Liga o serializer ao serviço do model (Template Method;
+    docs/specs/servico/contrato.md, SRV-CTR-018, 029 e 030).
+
+    Depois da validação do próprio serializer, o ``validar`` do serviço recebe uma cópia
+    da instância com os dados aplicados (uma instância nova, na criação). A gravação é o
+    ``salvar`` do serviço, no lugar do ``create`` e do ``update`` do ``ModelSerializer``.
+    Uma recusa, do serviço ou do model, responde 400 com o campo.
+    """
+
+    def get_servico(self):
+        return ResolvedorDeServico.from_settings().servico(self.Meta.model)
+
+    def get_usuario(self):
+        """O usuário da requisição; sem requisição, ``None``, que conta como anônimo."""
+        return getattr(self.context.get("request", None), "user", None)
+
+    def run_validation(self, data=empty):
+        attrs = super().run_validation(data)
+        dados = dict(attrs)
+        relacoes = self.separar_relacoes(dados)
+        try:
+            self.get_servico().validar(
+                self.get_usuario(),
+                self.objeto_com_os_dados(dados),
+                relacoes,
+                self.instance is None,
+            )
+        except DjangoValidationError as erro:
+            raise rest_serializers.ValidationError(
+                detail=rest_serializers.as_serializer_error(erro)
+            )
+        return attrs
+
+    def create(self, validated_data):
+        rest_serializers.raise_errors_on_nested_writes("create", self, validated_data)
+        relacoes = self.separar_relacoes(validated_data)
+        obj = self.Meta.model(**validated_data)
+        return self.gravar_pelo_servico(obj, relacoes, True)
+
+    def update(self, instance, validated_data):
+        rest_serializers.raise_errors_on_nested_writes("update", self, validated_data)
+        relacoes = self.separar_relacoes(validated_data)
+        for nome, valor in validated_data.items():
+            setattr(instance, nome, valor)
+        return self.gravar_pelo_servico(instance, relacoes, False)
+
+    def gravar_pelo_servico(self, obj, relacoes, criando):
+        try:
+            return self.get_servico().salvar(self.get_usuario(), obj, relacoes, criando)
+        except DjangoValidationError as erro:
+            raise rest_serializers.ValidationError(
+                detail=rest_serializers.as_serializer_error(erro)
+            )
+
+    def separar_relacoes(self, dados):
+        """Tira de ``dados`` as relações para muitos, como o ``ModelSerializer`` faz,
+        e as devolve à parte."""
+        info = model_meta.get_field_info(self.Meta.model)
+        nomes = [
+            nome
+            for nome, relacao in info.relations.items()
+            if relacao.to_many and nome in dados
+        ]
+        return {nome: dados.pop(nome) for nome in nomes}
+
+    def objeto_com_os_dados(self, dados):
+        """Cópia da instância com os dados aplicados, ou uma instância nova. Só os
+        campos do model entram; os demais dados são do próprio serializer."""
+        opts = self.Meta.model._meta
+        campos = {campo.name for campo in opts.concrete_fields}
+        campos |= {campo.attname for campo in opts.concrete_fields}
+        do_model = {nome: valor for nome, valor in dados.items() if nome in campos}
+        if self.instance is None:
+            return self.Meta.model(**do_model)
+        obj = copy.copy(self.instance)
+        for nome, valor in do_model.items():
+            setattr(obj, nome, valor)
+        return obj
+
+
+class AutoapiSerializerMixin(ServicoSerializerMixin):
     """
     Mixin de Serializer que implementa expansão dinâmica de campos
     via parâmetros de query string:
@@ -917,6 +1082,12 @@ def build_expand_view(model, request):
         if not permission.has_permission(view.request, view):
             return None
 
+    # o pode do serviço restringe a leitura como numa listagem (SRV-CTR-026)
+    if isinstance(view, ServicoViewSetMixin) and not view.get_servico().pode(
+        view.request.user, "list"
+    ):
+        return None
+
     # só confere objeto a objeto quando o viewset restringe o queryset
     view.drf_expand_restricts_queryset = ApiViewSetConstrutor.restricts_queryset(model)
     return view
@@ -955,7 +1126,10 @@ def expand_object_is_visible(serializer, obj):
     key = (type(obj), obj.pk)
     if key not in visible:
         try:
-            visible[key] = view.get_queryset().filter(pk=obj.pk).exists()
+            visible[key] = view.get_queryset().filter(pk=obj.pk).exists() and (
+                not isinstance(view, ServicoViewSetMixin)
+                or view.get_servico().pode(view.request.user, "detail", obj)
+            )
         except Exception as e:
             logger.error(f"Erro ao conferir a visibilidade de {key} na expansão: {e}")
             visible[key] = False
