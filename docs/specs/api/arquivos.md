@@ -6,7 +6,7 @@ Status: observado, com API-ARQ-020, 021, 022, 024, 025, 027, 029, 031 e 032 impl
 Código principal: `sapl/api/mixins.py` (`ResponseFileMixin`,
 `ControlAccessFileForContainerMixin`), `autoapi/__init__.py` (negociação e renderers),
 `cmj/settings/drf.py`, `sapl/api/views_protocoloadm.py`, `docker/nginx/cmj_docker.conf`
-Testes: `sapl/api/tests/test_api_arquivos.py`
+Testes: `sapl/api/tests/test_api_arquivos.py`, `autoapi/test_autoapi.py`
 
 Como a API entrega os arquivos dos models (PDF, imagem), as conversões que faz a pedido do cliente
 (página de PDF em imagem, texto do PDF, miniatura) e como o formato da resposta é escolhido.

@@ -5,7 +5,8 @@ Status: observado, com API-GER-031 a 037 e 040 a 043 implementadas e API-GER-038
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
 Código principal: `autoapi/autoapi.py`, `sapl/api/views.py`, `cmj/api/views.py`,
 `sapl/api/urls.py`, `cmj/settings/drf.py`
-Testes: `sapl/api/tests/test_api_condicional.py`, `sapl/api/tests/test_api_gerador.py`
+Testes: `sapl/api/tests/test_api_condicional.py`, `sapl/api/tests/test_api_gerador.py`,
+`autoapi/test_autoapi.py`
 
 Como as rotas `/api/<app_label>/<model>/` nascem: o registro dos models, o viewset que cada um
 recebe, o mecanismo `@customize` e a resposta condicional (`Last-Modified`) aplicada a todos.
