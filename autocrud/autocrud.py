@@ -10,15 +10,19 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
   estende um CRUD montado com a classe de ``customize_crud``.
 - ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe achada pelo
   ``ConfiguredClassResolver`` do ``autobase``, a classe do model com o ``Meta``
-  completo.
+  completo, com os campos e os filtros tirados do layout da view.
 - ``CrudBaseMixin`` (Template Method): o que as views leem do contêiner e do serviço do
   model na hora da requisição.
-- ``ServicoFormMixin`` (Template Method): liga qualquer form do CRUD ao serviço do model.
+- ``ServicoFormMixin`` e ``ServicoFilterSetMixin`` (Template Method): ligam qualquer form
+  e qualquer filterset do CRUD ao serviço do model.
+- ``LayoutFormMixin`` e ``LayoutFilterSetMixin`` (Template Method): dão ao form e ao
+  filterset o diagrama da view, restrito aos campos que eles têm.
 - ``customize_crud`` (Decorator): estende o CRUD registrado de um model.
 
-As regras de negócio ficam no serviço do model, que segue o contrato do ``autobase``
-(docs/specs/servico/contrato.md). O pacote é genérico: não importa nada de ``sapl`` nem
-de ``cmj``.
+O layout de cada tela vem dos arquivos version 3 (``autocrud.layouts``,
+docs/specs/crud/layout.md). As regras de negócio ficam no serviço do model, que segue o
+contrato do ``autobase`` (docs/specs/servico/contrato.md). O pacote é genérico: não importa
+nada de ``sapl`` nem de ``cmj``.
 """
 
 import django_filters
@@ -30,16 +34,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models.base import ModelBase
 from django.http import HttpResponseRedirect
 from django.urls import include, re_path, reverse
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import CreateView, DeleteView, DetailView, UpdateView
+from django_filters.filters import QuerySetRequestMixin
+from django_filters.views import FilterView
 
 from autobase.resolvers import ConfiguredClassResolver
 from autobase.services import ResolvedorDeServico
+from autocrud.layouts import Diagram, LayoutSourceChain
+from autocrud.model_fields import FilterNames, ModelFields
 
 ACTION_LIST, ACTION_DETAIL, ACTION_CREATE, ACTION_UPDATE, ACTION_DELETE = (
     "list",
@@ -117,10 +119,66 @@ class ServicoFormMixin:
             self.add_error(campo if campo in self.fields else None, erros)
 
 
+class LayoutFormMixin:
+    """Dá ao form o diagrama da view (Template Method; CRUD-LAY-012 e 013).
+
+    O diagrama vem do layout (``crud_layout``, posto pela ``FormFactory``), restrito aos
+    campos visíveis que o form tem, e os campos que ele não cita entram no fim. O form que
+    define o próprio ``layout``, na classe ou no ``__init__``, fica com ele, como o
+    ``layout_key = None`` do legado. Por isso esta classe não declara ``layout``.
+    """
+
+    crud_layout = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if getattr(self, "layout", None) is None:
+            self.layout = (self.crud_layout or Diagram()).adjusted_to(
+                [campo.name for campo in self.visible_fields()]
+            )
+
+
+class ServicoFilterSetMixin:
+    """Liga qualquer filterset do CRUD ao serviço do model (Template Method;
+    CRUD-LAY-022): as escolhas de todo filtro de relação vêm do ``opcoes`` do serviço,
+    com o usuário da requisição, como nos forms (SRV-CTR-023)."""
+
+    def __init__(self, *args, servico=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.servico = servico or ResolvedorDeServico.from_settings().servico(
+            self._meta.model
+        )
+        self.restringir_opcoes()
+
+    def restringir_opcoes(self):
+        usuario = getattr(self.request, "user", None)
+        for filtro in self.filters.values():
+            if isinstance(filtro, QuerySetRequestMixin) and filtro.queryset is not None:
+                filtro.queryset = self.servico.opcoes(
+                    usuario, filtro.field_name, filtro.get_queryset(self.request)
+                )
+
+
+class LayoutFilterSetMixin:
+    """Dá ao filterset o diagrama da busca, restrito aos filtros que o form dele tem
+    (Template Method; CRUD-LAY-016). Vem antes do ``ServicoFilterSetMixin`` na herança:
+    o form é montado depois de as escolhas estarem restritas. O filterset que define o
+    próprio ``layout`` fica com ele."""
+
+    crud_layout = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if getattr(self, "layout", None) is None:
+            self.layout = (self.crud_layout or Diagram()).adjusted_to(
+                [campo.name for campo in self.form.visible_fields()]
+            )
+
+
 class CrudBaseMixin(PermissionRequiredMixin):
     """Base das views do CRUD (Template Method).
 
-    O que pertence ao contêiner (``public``, ``help_topic``, form, filterset) é lido
+    O que pertence ao contêiner (``public``, ``help_topic``, forms, filterset, layout) é lido
     de ``self.crud`` na hora da requisição, e não copiado para a view na montagem:
     assim uma customização do contêiner vale sem montar as views de novo.
 
@@ -204,12 +262,13 @@ class CrudBaseMixin(PermissionRequiredMixin):
 
 
 class CrudFormViewMixin:
-    """Criação e alteração: o form é o do contêiner e recebe o usuário e o serviço
-    (SRV-CTR-017); a gravação é a do serviço (SRV-CTR-011), e o sucesso leva ao detalhe,
-    ou à lista quando o CRUD não tem detalhe."""
+    """Criação e alteração: o form é o da ação, montado pelo contêiner do diagrama da
+    view (CRUD-LAY-011), e recebe o usuário e o serviço (SRV-CTR-017); a gravação é a do
+    serviço (SRV-CTR-011), e o sucesso leva ao detalhe, ou à lista quando o CRUD não tem
+    detalhe."""
 
     def get_form_class(self):
-        return self.crud.form_class
+        return self.crud.get_form_class(self.action)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -234,33 +293,40 @@ class CrudFormViewMixin:
         return self.get_crud_url(ACTION_LIST)
 
 
-class CrudListView(CrudBaseMixin, ListView):
+class CrudListView(CrudBaseMixin, FilterView):
+    """Listagem sobre o ``FilterView`` do django-filter (CRUD-LAY-014): o filterset do
+    contêiner, com os dados da query string, sobre os registros visíveis; com filtro
+    inválido, a lista sai vazia. O filterset vai ao contexto como ``filter``, e a tabela
+    do layout como ``table`` (CRUD-LAY-017)."""
+
     action = ACTION_LIST
     permission_required = (RP_LIST,)
     url_regex = r"^$"
 
-    def get_filterset(self, queryset):
-        return self.crud.filterset_class(
-            self.request.GET or None, queryset=queryset, request=self.request
-        )
+    def get_filterset_class(self):
+        return self.crud.filterset_class
 
-    def get_queryset(self):
-        # como o FilterView do django-filter: filtro inválido não lista nada
-        self.filterset = self.get_filterset(super().get_queryset())
-        if self.filterset.is_bound and not self.filterset.is_valid():
-            return self.filterset.queryset.none()
-        return self.filterset.qs
+    def get_filterset_kwargs(self, filterset_class):
+        kwargs = super().get_filterset_kwargs(filterset_class)
+        kwargs["servico"] = self.servico
+        return kwargs
 
     def get_context_data(self, **kwargs):
-        kwargs.setdefault("filterset", self.filterset)
+        kwargs.setdefault("table", self.crud.layout.listing.table)
         return super().get_context_data(**kwargs)
 
 
 class CrudDetailView(CrudBaseMixin, DetailView):
+    """O detalhe leva ao contexto o diagrama dele, como ``layout`` (CRUD-LAY-010)."""
+
     action = ACTION_DETAIL
     permission_required = (RP_DETAIL,)
     url_regex = r"^(?P<pk>\d+)$"
     acts_on_object = True
+
+    def get_context_data(self, **kwargs):
+        kwargs.setdefault("layout", self.crud.layout.detail)
+        return super().get_context_data(**kwargs)
 
 
 class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
@@ -303,6 +369,11 @@ class CrudType:
 
     As cinco views ficam aninhadas. ``None`` no lugar de uma view tira a ação do CRUD.
     ``BaseMixin`` entra em todas as views que ainda não o herdam.
+
+    Na declaração, ``form_class`` e ``filterset_class`` são as bases. No contêiner
+    montado, ``layout`` é o layout do model (``autocrud.layouts.ModelLayout``),
+    ``form_classes`` tem o form de cada ação de form, montado do diagrama dela, e
+    ``filterset_class`` é o filterset montado da busca.
     """
 
     model = None
@@ -314,6 +385,8 @@ class CrudType:
     template_dir = "autocrud"
     form_class = None
     filterset_class = None
+    layout = None
+    form_classes = None
 
     BaseMixin = CrudBaseMixin
     ListView = CrudListView
@@ -350,6 +423,10 @@ class CrudType:
         return radical
 
     @classmethod
+    def get_form_class(cls, action):
+        return cls.form_classes[action]
+
+    @classmethod
     def get_view(cls, action):
         return getattr(cls, dict(cls.VIEWS)[action])
 
@@ -379,54 +456,76 @@ class CrudType:
 class ModelClassFactory:
     """Strategy: deriva da classe base (a declarada, ou a que o
     ``ConfiguredClassResolver`` achar) a classe do model, com o ``Meta`` completo: o
-    model, se faltar, e os campos padrão, se a base não declarar ``fields`` nem
-    ``exclude``."""
+    model, se faltar, e os campos tirados do diagrama da view, se a base não declarar
+    ``fields`` nem ``exclude``. O diagrama vai junto, em ``crud_layout``, e os mixins de
+    ``bases`` entram na frente da base que ainda não os herda."""
 
-    default_fields = None
+    mixins = ()
 
     def __init__(self, resolver):
         self.resolver = resolver
 
-    def build(self, model, base=None):
+    def build(self, model, base=None, layout=None):
+        layout = layout or Diagram()
         base = base or self.resolver.resolve(model)
         self.resolver.check_declared_model(base, model, self.resolver.origem)
         meta_base = getattr(base, "Meta", object)
-        meta = type("Meta", (meta_base,), self.meta_attrs(model, meta_base))
+        meta = type("Meta", (meta_base,), self.meta_attrs(model, meta_base, layout))
         name = f"{model._meta.object_name}{self.resolver.suffix}"
         # a classe nasce aqui, e não no módulo da base
-        attrs = {"Meta": meta, "__module__": __name__, "__qualname__": name}
+        attrs = {
+            "Meta": meta,
+            "crud_layout": layout,
+            "__module__": __name__,
+            "__qualname__": name,
+        }
         return type(name, self.bases(base), attrs)
 
     def bases(self, base):
-        return (base,)
+        return (*(m for m in self.mixins if not issubclass(base, m)), base)
 
-    def meta_attrs(self, model, meta_base):
+    def meta_attrs(self, model, meta_base, layout):
         attrs = {}
         if getattr(meta_base, "model", None) is None:
             attrs["model"] = model
         if not hasattr(meta_base, "fields") and not hasattr(meta_base, "exclude"):
-            attrs["fields"] = self.default_fields
+            attrs["fields"] = self.default_fields(model, layout)
         return attrs
+
+    def default_fields(self, model, layout):
+        raise NotImplementedError
 
 
 class FormFactory(ModelClassFactory):
-    """Form padrão: todos os campos editáveis do model. O layout do ``layouts.yaml``
-    entra depois, como outra estratégia."""
+    """Form padrão: os nomes do diagrama que são campos editáveis do model, na ordem do
+    diagrama; os demais (relações reversas, caminhos, funções de exibição) ficam fora
+    (CRUD-LAY-011). O form, seja qual for a base, leva o mixin do contrato (SRV-CTR-017)
+    e o do layout."""
 
-    default_fields = "__all__"
+    mixins = (ServicoFormMixin, LayoutFormMixin)
 
-    def bases(self, base):
-        """O form, seja qual for a base, leva o mixin do contrato (SRV-CTR-017)."""
-        if issubclass(base, ServicoFormMixin):
-            return (base,)
-        return (ServicoFormMixin, base)
+    def __init__(self, resolver, fields=None):
+        super().__init__(resolver)
+        self.fields = fields or ModelFields()
+
+    def default_fields(self, model, layout):
+        editable = set(self.fields.editable(model))
+        return [name for name in dict.fromkeys(layout.names()) if name in editable]
 
 
 class FilterSetFactory(ModelClassFactory):
-    """Filterset padrão: nenhum filtro gerado sem declaração, o que evita erro com tipos
-    de campo que o django-filter não conhece."""
+    """Filterset padrão: um filtro para cada nome da busca no formato do django-filter,
+    ``campo`` ou ``campo__lookup`` (CRUD-LAY-015). O diagrama da busca vem antes do
+    contrato na herança (``LayoutFilterSetMixin``)."""
 
-    default_fields = ()
+    mixins = (LayoutFilterSetMixin, ServicoFilterSetMixin)
+
+    def __init__(self, resolver, filter_names=None):
+        super().__init__(resolver)
+        self.filter_names = filter_names or FilterNames()
+
+    def default_fields(self, model, layout):
+        return self.filter_names.fields_for(model, layout.names())
 
 
 class CrudBuilder:
@@ -435,13 +534,20 @@ class CrudBuilder:
 
     Nenhuma classe que já esteja no registro é alterada: toda montagem e toda extensão
     criam classes novas, e as views apontam para o contêiner a que pertencem.
+
+    Recebe as colaboradoras prontas: a declaração padrão, as fábricas de form e de
+    filterset, o resolvedor de serviço e a cadeia de layouts, que lê cada arquivo uma vez
+    por montagem (CRUD-LAY-003).
     """
 
-    def __init__(self, crud_type, form_factory, filterset_factory, servicos):
+    FORM_ACTIONS = (ACTION_CREATE, ACTION_UPDATE)
+
+    def __init__(self, crud_type, form_factory, filterset_factory, servicos, layouts):
         self.crud_type = crud_type
         self.form_factory = form_factory
         self.filterset_factory = filterset_factory
         self.servicos = servicos
+        self.layouts = layouts
 
     @classmethod
     def from_settings(
@@ -474,6 +580,7 @@ class CrudBuilder:
             FormFactory(form_resolver),
             FilterSetFactory(filterset_resolver),
             ResolvedorDeServico.from_settings(),
+            LayoutSourceChain.from_settings(),
         )
 
     def build(self, model, declaration=None):
@@ -482,16 +589,28 @@ class CrudBuilder:
         crud = self.new_class(
             name,
             (declaration,),
-            {"model": model, "builder": self},
+            {"model": model, "builder": self, "layout": self.layouts.layout_for(model)},
             declaration.__module__,
         )
-        crud.form_class = self.form_factory.build(model, declaration.form_class)
-        crud.filterset_class = self.filterset_factory.build(
-            model, declaration.filterset_class
-        )
+        crud.form_classes = self.build_forms(crud, declaration.form_class)
+        crud.filterset_class = self.build_filterset(crud, declaration.filterset_class)
         for _action, attr in crud.VIEWS:
             setattr(crud, attr, self.build_view(crud, getattr(declaration, attr)))
         return crud
+
+    def build_forms(self, crud, base):
+        """Um form para cada ação de form, do diagrama dela (CRUD-LAY-011)."""
+        return {
+            action: self.form_factory.build(
+                crud.model, base, crud.layout.for_action(action)
+            )
+            for action in self.FORM_ACTIONS
+        }
+
+    def build_filterset(self, crud, base):
+        return self.filterset_factory.build(
+            crud.model, base, crud.layout.listing.search
+        )
 
     def build_view(self, crud, view):
         if view is None:
@@ -507,14 +626,12 @@ class CrudBuilder:
             built.__name__, (declared, built), {}, declared.__module__
         )
 
-        factories = {
-            "form_class": self.form_factory,
-            "filterset_class": self.filterset_factory,
-        }
-        for attr, factory in factories.items():
-            own = self.declared_attr(declared, built, attr)
-            if own is not MISSING:
-                setattr(crud, attr, factory.build(built.model, own))
+        own_form = self.declared_attr(declared, built, "form_class")
+        if own_form is not MISSING:
+            crud.form_classes = self.build_forms(crud, own_form)
+        own_filterset = self.declared_attr(declared, built, "filterset_class")
+        if own_filterset is not MISSING:
+            crud.filterset_class = self.build_filterset(crud, own_filterset)
 
         for _action, attr in crud.VIEWS:
             view = self.extend_view(

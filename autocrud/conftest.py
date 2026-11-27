@@ -20,6 +20,45 @@ TEMPLATES_DE_TESTE = {
 }
 
 
+class TemplatesDeTeste:
+    """Templates do teste num carregador em memória: os mínimos das telas e os arquivos de
+    layout que o teste informar, achados pelos nomes do projeto (CRUD-LAY-001)."""
+
+    LAYOUT_TEMPLATES = (
+        "{app_label}/{model_name}_layouts.yaml",
+        "{app_label}/v8_layouts.yaml",
+    )
+    SERVER_FIELDS = ("ip", "search")
+
+    def __init__(self, settings):
+        self.settings = settings
+        self.settings.AUTOCRUD = {
+            "LAYOUT_TEMPLATES": self.LAYOUT_TEMPLATES,
+            "SERVER_FIELDS": self.SERVER_FIELDS,
+        }
+        self.usar({})
+
+    def usar(self, layouts):
+        """``layouts``: ``{"core/v8_layouts.yaml": conteúdo, ...}``."""
+        self.settings.TEMPLATES = [
+            {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                "APP_DIRS": False,
+                "OPTIONS": {
+                    "loaders": [
+                        (
+                            "django.template.loaders.locmem.Loader",
+                            {**TEMPLATES_DE_TESTE, **layouts},
+                        )
+                    ],
+                    "context_processors": [
+                        "django.template.context_processors.request"
+                    ],
+                },
+            }
+        ]
+
+
 class UrlconfDeTeste:
     """Urlconf só com as rotas do AutoCrud de um app, montado depois do registro e das
     customizações feitas no teste, no namespace ``teste``."""
@@ -75,19 +114,12 @@ def registro(monkeypatch):
 
 
 @pytest.fixture
-def urlconf(settings, registro):
-    settings.TEMPLATES = [
-        {
-            "BACKEND": "django.template.backends.django.DjangoTemplates",
-            "APP_DIRS": False,
-            "OPTIONS": {
-                "loaders": [
-                    ("django.template.loaders.locmem.Loader", TEMPLATES_DE_TESTE)
-                ],
-                "context_processors": ["django.template.context_processors.request"],
-            },
-        }
-    ]
+def templates(settings):
+    return TemplatesDeTeste(settings)
+
+
+@pytest.fixture
+def urlconf(settings, registro, templates):
     montador = UrlconfDeTeste(settings)
     yield montador
     montador.desmontar()

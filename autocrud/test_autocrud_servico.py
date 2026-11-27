@@ -287,8 +287,9 @@ def test_todo_form_do_crud_leva_o_mixin_do_contrato(registro, modulo_configurado
         form_class = FormDeclarado
 
     for model in (RegiaoMunicipal, Distrito, Bloco):
-        form_class = registro.get_crud_for_model(model).form_class
-        assert issubclass(form_class, ServicoFormMixin), model
+        crud = registro.get_crud_for_model(model)
+        for acao in ("create", "update"):
+            assert issubclass(crud.get_form_class(acao), ServicoFormMixin), model
 
 
 @pytest.mark.spec("SRV-CTR-011")

@@ -51,6 +51,18 @@ AUTOBASE = {
     "GLOBAL_SERVICE": "cmj.core.services.s_model.CmjServicoDoModel",
 }
 
+# CRUD gerado (autocrud), só no v8: layouts version 3 (docs/specs/crud/layout.md), no
+# arquivo próprio do model ou, sem ele, no arquivo geral do app, em _templates/v8/<app>/.
+# SERVER_FIELDS: campos que o servidor preenche (o ip de quem registrou e o search do
+# CmjSearchMixin); nunca entram no detalhe, nos forms nem na tabela, só na busca.
+AUTOCRUD = {
+    "LAYOUT_TEMPLATES": (
+        "{app_label}/{model_name}_layouts.yaml",
+        "{app_label}/v8_layouts.yaml",
+    ),
+    "SERVER_FIELDS": ("ip", "search"),
+}
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "PortalCMJ API - docs",
     "DESCRIPTION": "API de dados abertos do PortalCMJ. Documentação dos modelos, seus atributos, filtros de busca e endpoint's de comunicação RestFULL.",

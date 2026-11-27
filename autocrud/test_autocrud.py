@@ -225,9 +225,11 @@ def test_form_e_filterset_padrao(registro):
     registro.build_class([RegiaoMunicipal])
     crud = registro.get_crud_for_model(RegiaoMunicipal)
 
-    assert issubclass(crud.form_class, forms.ModelForm)
-    assert crud.form_class._meta.model is RegiaoMunicipal
-    assert list(crud.form_class.base_fields) == ["nome", "tipo"]
+    for acao in ("create", "update"):
+        form_class = crud.get_form_class(acao)
+        assert issubclass(form_class, forms.ModelForm)
+        assert form_class._meta.model is RegiaoMunicipal
+        assert list(form_class.base_fields) == ["nome", "tipo"]
 
     assert issubclass(crud.filterset_class, django_filters.FilterSet)
     assert crud.filterset_class._meta.model is RegiaoMunicipal
@@ -258,7 +260,7 @@ def test_listagem_aplica_o_filterset_declarado_no_customize(
     # filtro inválido não lista nada, como no FilterView do django-filter
     invalida = client.get(LISTA, {"id_minimo": "abc"})
     assert list(invalida.context["object_list"]) == []
-    assert invalida.context["filterset"].errors
+    assert invalida.context["filter"].errors
 
 
 def test_form_declarado_no_customize_chega_a_view(
@@ -277,7 +279,7 @@ def test_form_declarado_no_customize_chega_a_view(
     urlconf.montar()
     client.force_login(superusuario)
 
-    assert _Regiao.form_class._meta.model is RegiaoMunicipal
+    assert _Regiao.get_form_class("create")._meta.model is RegiaoMunicipal
     assert client.get(NOVO).content.decode() == "nome;"
 
 
@@ -296,14 +298,14 @@ def test_classes_achadas_pelo_nome_nos_modulos_configurados(
     registro.build_class([RegiaoMunicipal, Distrito])
 
     regiao = registro.get_crud_for_model(RegiaoMunicipal)
-    assert issubclass(regiao.form_class, RegiaoMunicipalForm)
-    assert list(regiao.form_class.base_fields) == ["tipo"]
+    assert issubclass(regiao.get_form_class("create"), RegiaoMunicipalForm)
+    assert list(regiao.get_form_class("create").base_fields) == ["tipo"]
     assert issubclass(regiao.filterset_class, RegiaoMunicipalFilterSet)
 
     # model sem classe própria fica com a base global
     distrito = registro.get_crud_for_model(Distrito)
-    assert not issubclass(distrito.form_class, RegiaoMunicipalForm)
-    assert list(distrito.form_class.base_fields) == ["nome"]
+    assert not issubclass(distrito.get_form_class("create"), RegiaoMunicipalForm)
+    assert list(distrito.get_form_class("create").base_fields) == ["nome"]
 
 
 def test_modulo_configurado_que_nao_importa_interrompe(registro, settings):

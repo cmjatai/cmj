@@ -78,8 +78,9 @@ Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 | `sapl/api/urls.py` | Rotas `/api/` de SAPL **e** CMJ, schema e autenticação |
 | `autoapi/` | Geração de ViewSets, serializers e filtros por model |
 | `autobase/` | Base comum dos geradores: contrato do serviço do model (`ServicoDoModel`) e resolução de classes configuradas |
-| `autocrud/` | Geração de CRUD por model (views, rotas por app, form e filterset padrão); em construção |
+| `autocrud/` | Geração de CRUD por model, só para o v8 (views, rotas por app, forms e filterset do layout version 3); em construção |
 | `_templates/v2018/<app_label>/` | Templates Django e `layouts.yaml` (a maioria do HTML) |
+| `_templates/v8/<app_label>/` | Layouts version 3 do CRUD gerado: `<model_name>_layouts.yaml` ou `v8_layouts.yaml` |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) |
 | `_templates/v8/` | `base_v8.html` na raiz; layouts, shell, parciais e páginas do v8 em `v8/` |
 | `_templates/vs/` | Só entra com `TEMPLATE_MODE=vs` |
@@ -97,7 +98,9 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 - **Telas CRUD**: use `sapl.crud.base`. `Crud.build(Model, "help")`, `CrudAux.build(...)` para
   tabelas auxiliares (exige `base.view_tabelas_auxiliares`), `MasterDetailCrud` para pai-filho.
 - **Formulários de CRUD**: os campos vêm de `_templates/v2018/<app_label>/layouts.yaml`. Model novo
-  em CRUD precisa de entrada nesse arquivo.
+  em CRUD precisa de entrada nesse arquivo. O CRUD gerado (`autocrud`) usa a version 3, em
+  `_templates/v8/<app_label>/` (`docs/specs/crud/layout.md`), e tem layout padrão para model sem
+  entrada.
 - **URLs**: `app_name = AppConfig.name`, logo o namespace é `sapl.materia` ou `cmj.loa`. Use
   `re_path` e registre o módulo em `cmj/urls.py`, antes de `cmj.sigad.urls`.
 - **Apps**: `AppConfig` com `name` (`cmj.x`) e `label` (`x`); registre em `SAPL_APPS` ou `CMJ_APPS`.
@@ -140,11 +143,16 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 - **Camadas**: no legado, a lógica fica em views, models, forms e signals; não a mova sem pedido.
   Funcionalidade nova concentra a regra de negócio em `<app>/services/s_*.py`, no app mais
   adequado, e views, API, forms e frontend fazem só o essencial. Detalhes na skill `spec-nova`.
-- **Classes e padrões de projeto**: código Python novo não cria funções soltas nos módulos, nem
-  closures que montam classes dentro de métodos. Planeje antes e organize em classes com padrões
-  consagrados (Registry, Builder, Strategy, Template Method, Decorator, Null Object), cada uma com
-  uma responsabilidade. Exceções: o que o Django ou o pytest exigem como função (teste, fixture,
-  template tag, filtro, migration). Não refatore o legado sem pedido.
+- **Classes e padrões de projeto**: código Python novo ou refatorado não cria funções soltas nos
+  módulos, nem closures que montam classes dentro de métodos. Planeje antes e organize em classes
+  com o padrão consagrado que melhor encaixa no problema, entre todos os catalogados (GoF, padrões
+  de arquitetura e de domínio); Registry, Builder, Strategy, Template Method, Decorator, Null
+  Object, Repository e Value Object são exemplos, não a lista permitida. Cada classe tem uma
+  responsabilidade, e o desenho proposto diz o padrão de cada uma. Desacople: a classe recebe as
+  colaboradoras de que depende no construtor (injeção de dependência), e quem lê settings, arquivo
+  ou banco é uma peça própria e trocável; um `from_settings()` monta a configuração padrão.
+  Exceções: o que o Django ou o pytest exigem como função (teste, fixture, template tag, filtro,
+  migration). Não refatore o legado sem pedido.
 - **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`.
 - **Estilo Python**: black (padrão, sem config no repo) e isort com `--profile black`.
 
@@ -187,7 +195,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - **Ordem das URLs importa**: quase tudo é incluído com prefixo vazio e `cmj.sigad.urls` é o
   catch-all final. `APPEND_SLASH = False`: a barra final precisa bater com o padrão.
 - **`_templates/v8` é consultado antes de `_templates/v2018`**: um arquivo como `base.html` ou
-  `404.html` na raiz dele encobre o do portal. Template do v8 vai em `_templates/v8/v8/`.
+  `404.html` na raiz dele encobre o do portal. Template do v8 vai em `_templates/v8/v8/`. A
+  exceção são os layouts do CRUD gerado, em `_templates/v8/<app_label>/`: os nomes
+  (`<model_name>_layouts.yaml`, `v8_layouts.yaml`) não existem em outra pasta e não encobrem nada.
 - **Signals globais**: auditoria e rede social escutam `post_save` de todos os models.
   `QuerySet.update()` e `bulk_*` não disparam signals nem atualizam `search`.
 - **Testes sem banco falham**: a fixture autouse de `conftest.py` acessa o banco, e teste sem
@@ -280,6 +290,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   serviço nulo, camada do projeto (`cmj/core/services/s_model.py`) e como o CRUD gerado o
   aplica; a API gerada é a etapa 2. Leia antes de criar o serviço de um model ou de mexer em
   `autobase` e `autocrud`.
+- `docs/specs/crud/layout.md`: layout version 3 do CRUD gerado (`autocrud`, só no v8): arquivos,
+  formato, forms por view, busca sobre o `FilterView`, tabela, layout padrão e campos que o
+  servidor preenche. Leia antes de escrever um layout ou de mexer em `autocrud`.
 - `docs/specs/loa/fases-emenda.md`: comportamento atual das fases da emenda. Leia antes de alterá-las.
 - `docs/specs/loa/edicao-emenda.md`: telas de criação e edição da emenda, API usada por elas e
   autosave. Leia antes de alterar essas telas.
