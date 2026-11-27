@@ -382,10 +382,9 @@ class ApiViewSetConstrutor:
         ``pode`` próprios (SRV-CTR-026)."""
         viewset = cls.get_viewset_for_model(model)
         overrides = viewset.get_queryset is not cls.ApiViewSet.get_queryset
-        servico = type(ResolvedorDeServico.from_settings().servico(model))
-        servico_restringe = (
-            servico.visiveis is not ServicoDoModel.visiveis
-            or servico.pode is not ServicoDoModel.pode
+        servico = ResolvedorDeServico.from_settings().servico(model)
+        servico_restringe = servico.sobrescreve("visiveis") or servico.sobrescreve(
+            "pode"
         )
         return overrides or bool(viewset.queryset.query.where) or servico_restringe
 
@@ -724,9 +723,10 @@ class ServicoSerializerMixin(rest_serializers.ModelSerializer):
     docs/specs/servico/contrato.md, SRV-CTR-018, 029 e 030).
 
     Depois da validação do próprio serializer, o ``validar`` do serviço recebe uma cópia
-    da instância com os dados aplicados (uma instância nova, na criação). A gravação é o
-    ``salvar`` do serviço, no lugar do ``create`` e do ``update`` do ``ModelSerializer``.
-    Uma recusa, do serviço ou do model, responde 400 com o campo.
+    da instância com os dados aplicados (uma instância nova, na criação), só quando o
+    serviço tem ``validar`` próprio: o padrão não recusa nada, e a cópia seria custo sem
+    efeito. A gravação é o ``salvar`` do serviço, no lugar do ``create`` e do ``update``
+    do ``ModelSerializer``. Uma recusa, do serviço ou do model, responde 400 com o campo.
     """
 
     def get_servico(self):
@@ -738,10 +738,13 @@ class ServicoSerializerMixin(rest_serializers.ModelSerializer):
 
     def run_validation(self, data=empty):
         attrs = super().run_validation(data)
+        servico = self.get_servico()
+        if not servico.sobrescreve("validar"):
+            return attrs
         dados = dict(attrs)
         relacoes = self.separar_relacoes(dados)
         try:
-            self.get_servico().validar(
+            servico.validar(
                 self.get_usuario(),
                 self.objeto_com_os_dados(dados),
                 relacoes,

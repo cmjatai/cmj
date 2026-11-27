@@ -34,7 +34,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
 
 - API-GER-001 [observado] `build_class` recebe uma lista de `AppConfig` ou de models. Para um app,
   gera um viewset para cada model de `app.get_models()`; para um model, só o dele. Evidência:
-  `autoapi/autoapi.py:633-648`.
+  `autoapi/autoapi.py:632-647`.
 - API-GER-002 [observado] O registro é um único dicionário de classe, `_built_sets`, indexado por
   app e model. `SaplApiViewSetConstrutor` e `CmjApiViewSetConstrutor` são a mesma classe e, por
   isso, o mesmo registro. Evidência: `autoapi/autoapi.py:357`, `sapl/api/views.py:144`,
@@ -64,7 +64,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
 ### Rotas
 
 - API-GER-005 [observado] `router()` registra cada viewset em `<app_label>/<model_name>`, com
-  basename `<app_label>_<model_name>`. Evidência: `autoapi/autoapi.py:420-430`.
+  basename `<app_label>_<model_name>`. Evidência: `autoapi/autoapi.py:419-429`.
 - API-GER-006 [retirada] Substituída por API-GER-043.
 - API-GER-044 [implementado] O viewset gerado (`ApiViewSet`) e a base dos serializers
   (`AutoapiSerializerMixin`) aplicam o contrato do serviço do model
@@ -73,14 +73,14 @@ aparece só como inventário em [acesso.md](./acesso.md).
   `ModelSerializer`. Uma recusa na gravação, do serviço ou do model, responde 400 com o campo; antes,
   o `ValidationError` do Django atravessava o DRF e virava erro do servidor. Model sem serviço
   próprio passa pelo serviço nulo e se comporta como antes. Evidência: `autoapi/autoapi.py:302-352`,
-  `autoapi/autoapi.py:359-360`, `autoapi/autoapi.py:722-800`.
+  `autoapi/autoapi.py:359-360`, `autoapi/autoapi.py:721-803`.
 - API-GER-045 [observado] O mixin da resposta condicional (API-GER-031) entra pelo gancho
   `LastModifiedDecorator`, lido quando cada viewset é montado. `sapl/api/views.py` e
   `cmj/api/views.py` configuram o gancho antes do `import_modules`; um `build_class` que rodasse
-  antes geraria viewsets sem o mixin, sem aviso. Evidência: `autoapi/autoapi.py:621`,
+  antes geraria viewsets sem o mixin, sem aviso. Evidência: `autoapi/autoapi.py:620`,
   `sapl/api/views.py:145`, `cmj/api/views.py:34`.
 - API-GER-046 [observado] Um segundo `build_class` para um model já registrado troca a entrada do
-  registro, e o `@customize` aplicado antes se perde. Evidência: `autoapi/autoapi.py:633-648`.
+  registro, e o `@customize` aplicado antes se perde. Evidência: `autoapi/autoapi.py:632-647`.
 - API-GER-043 [implementado] `sapl/api/urls.py` monta um router só a partir do registro e inclui
   nele `documento` (`DocumentoViewSet`, escrito à mão). (executado) São 1.072 padrões para 536
   nomes, cada um registrado uma vez. Evidência: `sapl/api/urls.py:16-21`.
@@ -93,28 +93,28 @@ aparece só como inventário em [acesso.md](./acesso.md).
 
 - API-GER-009 [observado] O viewset gerado é um `ModelViewSet` completo (lista, detalhe, criação,
   alteração e exclusão), com `queryset = Model.objects.all()` e os serializer e filterset gerados.
-  Evidência: `autoapi/autoapi.py:621-627`.
+  Evidência: `autoapi/autoapi.py:620-626`.
 - API-GER-010 [observado] O único backend de filtro do viewset gerado é o `DjangoFilterBackend`. O
   `SearchFilter` declarado em `DEFAULT_FILTER_BACKENDS` não vale para ele. Evidência:
   `autoapi/autoapi.py:359-360`, `cmj/settings/drf.py:24-27`.
 - API-GER-011 [observado] O serializer é procurado pelo nome `<Model>Serializer` nos módulos de
   `DEFAULT_SERIALIZER_MODULE` (`cmj.api.serializers` e `sapl.api.serializers`). Sem classe com esse
   nome, vale o `GLOBAL_SERIALIZER_MIXIN` (`CmjSerializerMixin`). A busca usa só o nome da classe do
-  model, sem o app. Evidência: `autoapi/autoapi.py:513-530`,
-  `autoapi/autoapi.py:562-565`, `cmj/settings/drf.py:41-46`.
+  model, sem o app. Evidência: `autoapi/autoapi.py:512-529`,
+  `autoapi/autoapi.py:561-564`, `cmj/settings/drf.py:41-46`.
 - API-GER-012 [observado] O filterset segue a mesma busca, pelo nome `<Model>FilterSet` em
   `cmj.api.forms` e `sapl.api.forms`, com `CmjFilterSetMixin` como padrão. Evidência:
-  `autoapi/autoapi.py:532-549`, `autoapi/autoapi.py:567-568`.
+  `autoapi/autoapi.py:531-548`, `autoapi/autoapi.py:566-567`.
 - API-GER-013 [observado] A classe gerada herda da encontrada e completa o `Meta`: põe o model se
   faltar, mantém `exclude` quando a base o declara e, sem `exclude` nem `fields`, usa `__all__`.
-  Evidência: `autoapi/autoapi.py:585-602`, `autoapi/autoapi.py:610-616`.
+  Evidência: `autoapi/autoapi.py:584-601`, `autoapi/autoapi.py:609-615`.
 - API-GER-014 [observado] O app `loa` chama `build_class` com `SERIALIZER_MODULE` próprio, que
   substitui os módulos padrão em vez de se somar a eles. Evidência:
-  `cmj/api/loa/views/__init__.py:44-49`, `autoapi/autoapi.py:497-499`.
+  `cmj/api/loa/views/__init__.py:44-49`, `autoapi/autoapi.py:496-498`.
 - API-GER-015 [observado] (executado) Cinco nomes de model se repetem entre apps registrados:
   `DocumentoAcessorio` (`materia`, `comissoes`), `Orgao` (`materia`, `loa`), `Painel` e `Cronometro`
   (`painel`, `painelset`) e `Evento` (`agenda`, `painelset`). Hoje nenhum deles tem serializer ou
-  filterset achado por nome (API-GER-041). Evidência: `autoapi/autoapi.py:562-568`.
+  filterset achado por nome (API-GER-041). Evidência: `autoapi/autoapi.py:561-567`.
 - API-GER-016 [retirada] Substituída por API-GER-040.
 - API-GER-040 [implementado] Um módulo de serializers ou de filtersets configurado, ou um mixin
   global, que não importa interrompe a geração com erro de configuração, e o mesmo vale para o
@@ -122,30 +122,30 @@ aparece só como inventário em [acesso.md](./acesso.md).
   sobe sem as classes próprias. Como as rotas são montadas com o URLconf, o `check` e o `migrate`
   falham com esse erro. (executado) Com a configuração atual nenhum módulo está nessa condição, e
   com um módulo inexistente o `migrate --check` termina com o erro. Evidência:
-  `autoapi/autoapi.py:432-466`, `autoapi/autoapi.py:511-555`.
+  `autoapi/autoapi.py:431-465`, `autoapi/autoapi.py:510-554`.
 - API-GER-041 [implementado] A classe própria continua sendo achada pelo nome do model, sem o app.
   Se a classe achada declara em `Meta.model` um model diferente do que está sendo gerado, que é o
   caso de models de mesmo nome em apps diferentes, a geração é interrompida com erro de
   configuração que nomeia a classe e os dois models. Classe sem `Meta.model` vale para qualquer
   model com aquele nome. (executado) Dos serializers e filtersets com nome de model registrado, os
-  16 e os 5 em uso servem ao model que declaram. Evidência: `autoapi/autoapi.py:467-477`,
-  `autoapi/autoapi.py:570-575`.
+  16 e os 5 em uso servem ao model que declaram. Evidência: `autoapi/autoapi.py:466-476`,
+  `autoapi/autoapi.py:569-574`.
 
 ### `@customize`
 
 - API-GER-017 [observado] `@customize(Model)` cria uma classe que herda da classe decorada e do
   viewset já registrado para o model, e a põe no lugar dele no registro. Sem `build_class` anterior
-  para o model, falha com `KeyError`. Evidência: `autoapi/autoapi.py:700-719`.
+  para o model, falha com `KeyError`. Evidência: `autoapi/autoapi.py:699-718`.
 - API-GER-018 [observado] Se a classe decorada tem o método `build`, o que vai para o registro é o
   retorno dele. O viewset de autor usa isso para criar uma action por tipo de autor. Evidência:
-  `autoapi/autoapi.py:713-714`, `sapl/api/views_base.py:71-93`.
+  `autoapi/autoapi.py:712-713`, `sapl/api/views_base.py:71-93`.
 - API-GER-019 [observado] (executado) 52 dos 215 viewsets passam por `@customize`; os outros 163
-  são só o que o gerador produz. Evidência: `autoapi/autoapi.py:716-718`.
+  são só o que o gerador produz. Evidência: `autoapi/autoapi.py:715-717`.
 - API-GER-020 [observado] `wrapper_queryset_response_for_drf_action(model)` faz uma action devolver
   registros de outro model: troca o queryset, o serializer e o filterset da instância pelos
   atributos de classe do viewset desse model, aplica os filtros da requisição, pagina e serializa.
   O `get_queryset` e o `get_serializer` usados continuam sendo os do viewset que hospeda a action,
-  não os do model devolvido. Evidência: `autoapi/autoapi.py:663-696`.
+  não os do model devolvido. Evidência: `autoapi/autoapi.py:662-695`.
 - API-GER-021 [retirada] Substituída por API-GER-042.
 - API-GER-042 [implementado] `parlamentares/parlamentar/<pk>/proposicoes/` responde a qualquer
   usuário, inclusive anônimo, com as proposições do parlamentar enviadas, recebidas e não
@@ -171,7 +171,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
   permissão e do limite de requisições: quem recebe 401 ou 403 não recebe data nem 304. As actions
   e os métodos de escrita não passam por ela; `If-Unmodified-Since` numa escrita é ignorado.
   Evidência: `sapl/api/views.py:38-66`, `sapl/api/views.py:77-83`, `sapl/api/views.py:135-141`,
-  `autoapi/autoapi.py:621`.
+  `autoapi/autoapi.py:620`.
 - API-GER-032 [implementado] No detalhe, a data é a do último registro de auditoria de criação ou
   alteração do objeto, buscado pelo tipo de conteúdo (app e model) e pelo id. Só há data quando o
   registro existe no `get_queryset` do viewset: id que não existe, ou que já foi excluído, responde

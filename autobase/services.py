@@ -8,6 +8,8 @@
 O pacote é genérico: não importa nada de ``sapl`` nem de ``cmj``.
 """
 
+from contextlib import nullcontext
+
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
@@ -31,6 +33,11 @@ class ServicoDoModel:
 
     def __set_name__(self, owner, name):
         self.model = owner
+
+    def sobrescreve(self, metodo):
+        """O serviço tem implementação própria de ``metodo``, e não a padrão da base.
+        Os geradores usam isto para não pagar pelo que o padrão não faz."""
+        return getattr(type(self), metodo) is not getattr(ServicoDoModel, metodo)
 
     def visiveis(self, usuario, queryset):
         """Registros que o usuário alcança."""
@@ -56,9 +63,12 @@ class ServicoDoModel:
 
     def salvar(self, usuario, obj, relacoes, criando):
         """Valida de novo, para cobrir quem grava fora de form e serializer, e grava o
-        objeto e as relações muitos-para-muitos numa transação."""
+        objeto. Com relações muitos-para-muitos a gravar, objeto e relações vão numa
+        transação; sem elas, a gravação é só a do model, sem transação, como no
+        autocommit do legado: os sinais do ``save`` rodam depois de o registro estar
+        gravado e nenhum bloqueio fica preso até o fim."""
         self.validar(usuario, obj, relacoes, criando)
-        with transaction.atomic():
+        with transaction.atomic() if relacoes else nullcontext():
             obj.save()
             for campo, objetos in relacoes.items():
                 getattr(obj, campo).set(objetos)

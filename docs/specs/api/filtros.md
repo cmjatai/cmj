@@ -55,7 +55,7 @@ Como o filterset é escolhido está em [gerador.md](./gerador.md) (`API-GER`).
   nenhum, em `materia/materialegislativa`, `materia/tramitacao` e `compilacao/dispositivo`;
   instanciar todos levava de 25 a 60 ms. A conferência dos campos legíveis (API-FIL-020, 021)
   acrescenta de 1 a 2 ms por requisição com filtro gerado e cerca de 6 ms na ordenação por
-  relação. Evidência: `autoapi/autoapi.py:119-137`, `autoapi/autoapi.py:1145-1172`.
+  relação. Evidência: `autoapi/autoapi.py:119-137`, `autoapi/autoapi.py:1148-1175`.
 - API-FIL-027 [implementado] Não há filtro gerado por expressão regular: `regex` e `iregex` ficam
   fora da geração, e o parâmetro com um desses sufixos é ignorado como qualquer parâmetro
   desconhecido (API-FIL-028). Evidência: `autoapi/autoapi.py:199-214`.
@@ -103,14 +103,14 @@ Como o filterset é escolhido está em [gerador.md](./gerador.md) (`API-GER`).
   usuário não recebe sai do filterset, e o parâmetro é ignorado como qualquer parâmetro
   desconhecido (API-FIL-011). Filtros declarados à mão num filterset próprio não passam por essa
   conferência. Se o serializer não puder ser montado, nenhum filtro gerado vale. Evidência:
-  `autoapi/autoapi.py:119-160`, `autoapi/autoapi.py:1145-1172`,
-  `autoapi/autoapi.py:871`.
+  `autoapi/autoapi.py:119-160`, `autoapi/autoapi.py:1148-1175`,
+  `autoapi/autoapi.py:874`.
 - API-FIL-021 [implementado] `o` só ordena por campo que o usuário recebe. Um caminho com relação
   (`materia__tipo__sigla`) só vale se cada passo for um campo legível e se o usuário puder ler a
   rota do model relacionado, pela mesma conferência do `expand` (API-SER-025); nunca atravessa o
   model de usuário. Basta um termo fora disso para a ordenação inteira ser ignorada. `?` (ordem
   aleatória) continua valendo. Evidência: `autoapi/autoapi.py:169-174`,
-  `autoapi/autoapi.py:1175-1222`.
+  `autoapi/autoapi.py:1178-1225`.
 - API-FIL-022 [implementado] Em `loa/emendaloa`, `owner`, `metadata` e `search` saem do serializer
   inteiro para quem não os vê em emenda nenhuma: anônimo e usuário sem permissão de edição e sem
   autor. Para esses usuários os três campos não valem como filtro nem como ordenação. Quem pode
@@ -131,7 +131,7 @@ Como o filterset é escolhido está em [gerador.md](./gerador.md) (`API-GER`).
   `expand` não mostraria ao usuário. Aceito em 2026-11-22: revela só a posição relativa, os filtros
   não atravessam relações (API-FIL-005), e barrar a ordenação para models com visibilidade por
   registro impediria ordenações em que a própria lista já vem restrita, como a de tramitações
-  administrativas pelo documento. Evidência: `autoapi/autoapi.py:1196-1222`.
+  administrativas pelo documento. Evidência: `autoapi/autoapi.py:1199-1225`.
 - API-FIL-023 [observado] (executado) Hoje têm filtros gerados sobre campos que o serializer não
   entrega: `parlamentares/parlamentar` (os 13 campos pessoais, para quem não tem
   `parlamentares.add_parlamentar`), `materia/materialegislativa` (`similaridades`),

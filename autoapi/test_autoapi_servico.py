@@ -6,7 +6,7 @@ import pytest
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from rest_framework.test import APIClient
 
-from autoapi.autoapi import ApiViewSetConstrutor
+from autoapi.autoapi import ApiViewSetConstrutor, ServicoSerializerMixin
 from autobase.services import ServicoDoModel
 from cmj.core.models import Bi, RegiaoMunicipal
 from cmj.painelset.signals_sync_refresh import restringe_por_registro
@@ -218,6 +218,38 @@ def test_gravacao_pela_api_passa_pelo_salvar(api, servico, superusuario):
     assert len(servico.chamadas_de("validar")) == 4
     regiao.refresh_from_db()
     assert regiao.nome == "Centro Novo"
+
+
+class ValidarPadraoContado:
+    """Conta as chamadas ao ``validar`` padrão da base, sem que ele passe a contar como
+    ``validar`` próprio de algum serviço."""
+
+    def __init__(self, monkeypatch):
+        self.chamadas = 0
+        contador = self
+
+        def validar(servico, usuario, obj, relacoes, criando):
+            contador.chamadas += 1
+
+        monkeypatch.setattr(ServicoDoModel, "validar", validar)
+
+
+@pytest.mark.spec("SRV-CTR-011", "SRV-CTR-018")
+def test_sem_validar_proprio_a_api_nao_monta_a_copia(api, monkeypatch):
+    def nao_deve_montar(self, dados):
+        raise AssertionError("a cópia só serve ao validar próprio de um serviço")
+
+    monkeypatch.setattr(ServicoSerializerMixin, "objeto_com_os_dados", nao_deve_montar)
+    contado = ValidarPadraoContado(monkeypatch)
+
+    criada = api.post(ROTA, {"nome": "Centro", "tipo": "AU"}, format="json")
+    alterada = api.patch(
+        DETALHE.format(pk=criada.json()["id"]), {"nome": "Centro Novo"}, format="json"
+    )
+
+    assert (criada.status_code, alterada.status_code) == (201, 200)
+    # o validar padrão roda só dentro do salvar, uma vez por gravação
+    assert contado.chamadas == 2
 
 
 @pytest.mark.spec("SRV-CTR-030", "API-GER-044")

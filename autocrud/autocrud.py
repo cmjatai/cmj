@@ -68,8 +68,9 @@ class ServicoFormMixin:
     Recebe da view o usuário e o serviço. As escolhas dos campos de relação vêm do
     ``opcoes`` do serviço, e um valor fora delas é recusado pelo próprio campo
     (SRV-CTR-023). O ``validar`` roda no ``_post_clean``, quando o Django já montou a
-    instância com os dados, e só se os campos estiverem válidos: o serviço vê dados
-    coerentes. A recusa vai para os campos (SRV-CTR-025).
+    instância com os dados, só se os campos estiverem válidos (o serviço vê dados
+    coerentes) e só quando o serviço tem ``validar`` próprio. A recusa vai para os
+    campos (SRV-CTR-025).
     """
 
     def __init__(self, *args, usuario=None, servico=None, **kwargs):
@@ -95,7 +96,7 @@ class ServicoFormMixin:
 
     def _post_clean(self):
         super()._post_clean()
-        if self.errors:
+        if self.errors or not self.servico.sobrescreve("validar"):
             return
         try:
             self.servico.validar(

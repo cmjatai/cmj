@@ -43,22 +43,22 @@ mora no app do model) já estava decidida.
 - SRV-CTR-001 [implementado] O serviço de um model é o atributo de classe `service` do model,
   instância de uma classe que herda da base do contrato. Toda interface o alcança por
   `Model.service` ou pelo objeto. Um `service` que não herda da base, como os da LOA, não adere
-  ao contrato. Evidência: `autobase/services.py:97-105`.
+  ao contrato. Evidência: `autobase/services.py:107-115`.
 - SRV-CTR-002 [implementado] A base implementa cada método do contrato com o comportamento
   padrão. Um serviço que não sobrescreve nada se comporta como um model sem serviço: todos os
-  registros, nenhuma restrição, nenhuma recusa. Evidência: `autobase/services.py:18-68`.
+  registros, nenhuma restrição, nenhuma recusa. Evidência: `autobase/services.py:20-78`.
 - SRV-CTR-003 [implementado] Para um model sem `service` que adira ao contrato, os geradores
   usam o serviço nulo, ligado ao model: a camada do projeto apontada nas settings
   (SRV-CTR-015) ou, sem essa configuração, a base genérica. Serviço global que não herda da base
   interrompe a montagem. O gerador tem um caminho só, sem `if` para o caso sem serviço.
-  Evidência: `autobase/services.py:71-105`, `autocrud/autocrud.py:340-342`.
+  Evidência: `autobase/services.py:81-115`, `autocrud/autocrud.py:341-343`.
 - SRV-CTR-004 [implementado] O serviço não guarda estado. Cada método recebe o usuário e o
   objeto como argumentos, nunca a requisição, o form ou o serializer. O usuário vem primeiro.
-  Evidência: `autobase/services.py:35-68`.
+  Evidência: `autobase/services.py:42-78`.
 - SRV-CTR-005 [implementado] O serviço conhece o model a que pertence (`service.model`). A
   ligação é feita quando o atributo é declarado na classe do model (`__set_name__`), sem a
   instância única por `__new__` dos serviços da LOA (`cmj/loa/services/s_emendaloa.py:25-28`).
-  Evidência: `autobase/services.py:32-33`.
+  Evidência: `autobase/services.py:34-35`.
 
 ### Métodos
 
@@ -66,49 +66,57 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
 `salvar`, na D5.
 
 - SRV-CTR-006 [implementado] `visiveis(usuario, queryset)` devolve os registros que o usuário
-  alcança. Padrão: o queryset inteiro. Evidência: `autobase/services.py:35-37`,
-  `autocrud/autocrud.py:177-178`.
+  alcança. Padrão: o queryset inteiro. Evidência: `autobase/services.py:42-44`,
+  `autocrud/autocrud.py:178-179`.
 - SRV-CTR-007 [implementado] `pode(usuario, acao, obj=None)` diz se o usuário pode fazer a ação
   (`list`, `detail`, `create`, `update`, `delete`) com o registro, ou com o model quando não há
   registro. Ele só restringe: a rota continua exigindo a permissão do model, e o `pode` é
   perguntado depois dela. Padrão: permite. O serviço nunca amplia o acesso; conceder além da
   permissão do model, se um dia for preciso, entra como método novo com padrão "não concede"
-  (D4). Evidência: `autobase/services.py:39-43`, `autocrud/autocrud.py:172-184`.
+  (D4). Evidência: `autobase/services.py:46-50`, `autocrud/autocrud.py:173-185`.
 - SRV-CTR-008 [implementado] `opcoes(usuario, campo, queryset)` devolve as escolhas de um campo
   de relação, pelo nome do campo. Padrão: o queryset recebido. Evidência:
-  `autobase/services.py:45-47`, `autocrud/autocrud.py:83-86`.
+  `autobase/services.py:52-54`, `autocrud/autocrud.py:84-87`.
 - SRV-CTR-009 [implementado] `iniciais(usuario)` devolve, num dicionário, os valores iniciais de
   um registro novo. Padrão: nenhum. O nome não é `novo` porque o método não cria nada.
-  Evidência: `autobase/services.py:49-51`, `autocrud/autocrud.py:270-271`.
+  Evidência: `autobase/services.py:56-58`, `autocrud/autocrud.py:271-272`.
 - SRV-CTR-010 [implementado] `validar(usuario, obj, relacoes, criando)` recusa a gravação
   levantando `ValidationError`. Padrão: não recusa nada. `obj` é o objeto com os dados já
   aplicados, ainda não salvo; `relacoes` é um dicionário `{campo_muitos_para_muitos:
   [objetos]}`; e `criando` é verdadeiro na criação. Ele roda no form e no serializer, para o erro
-  aparecer no campo (SRV-CTR-017 e 018). Evidência: `autobase/services.py:53-55`,
-  `autocrud/autocrud.py:96-108`.
+  aparecer no campo (SRV-CTR-017 e 018). Evidência: `autobase/services.py:60-62`,
+  `autocrud/autocrud.py:97-109`.
 - SRV-CTR-011 [implementado] `salvar(usuario, obj, relacoes, criando)` roda o `validar` de novo,
-  grava o objeto e as relações muitos-para-muitos numa transação e devolve o objeto. A nova
-  validação cobre quem grava fora de form e serializer, como task e command. O CRUD mostra um
-  erro levantado no `salvar` como erro de campo, igual ao do `validar`; a API, na etapa 2
-  (SRV-CTR-027). Evidência: `autobase/services.py:57-65`, `autocrud/autocrud.py:218-228`.
+  grava o objeto e devolve o objeto. Com relações muitos-para-muitos a gravar, objeto e relações
+  vão numa transação. Sem elas, a gravação é só a do model, sem transação, como no autocommit
+  do legado: os sinais do `save` (a invalidação do cache do cartão da LOA, por exemplo) rodam
+  depois de o registro estar gravado, e nenhum bloqueio fica preso até o fim do `save` (o
+  `update_disponibilidades` da emenda, por exemplo). A nova validação cobre quem grava fora de
+  form e serializer, como task e command. O CRUD mostra um erro levantado no `salvar` como erro
+  de campo, igual ao do `validar`; a API, com resposta 400 (SRV-CTR-030). Evidência:
+  `autobase/services.py:64-75`, `autocrud/autocrud.py:219-229`.
 - SRV-CTR-012 [implementado] `excluir(usuario, obj)` exclui o registro. Padrão: `obj.delete()`.
-  Evidência: `autobase/services.py:67-68`, `autocrud/autocrud.py:290-297`.
+  Evidência: `autobase/services.py:77-78`, `autocrud/autocrud.py:291-298`.
 
 ### Como form e serializer chegam ao serviço
 
 - SRV-CTR-017 [implementado] O form recebe o usuário e o serviço da view, por
   `get_form_kwargs`, e chama o `validar` no `_post_clean`, depois de o Django montar a instância
-  com os dados e só se os campos estiverem válidos. O erro em dicionário vai para os campos, e o
-  de um campo que o form não tem vai para os erros gerais. O CRUD gerado junta o mixin do
+  com os dados, só se os campos estiverem válidos e só quando o serviço tem `validar` próprio:
+  sem ele, o `validar` padrão roda uma vez, no `salvar`. O erro em dicionário vai para os campos,
+  e o de um campo que o form não tem vai para os erros gerais. O CRUD gerado junta o mixin do
   contrato a qualquer form que use: o padrão, o achado pelo nome ou o declarado em
-  `customize_crud`. Evidência: `autocrud/autocrud.py:65-116`, `autocrud/autocrud.py:213-216`,
-  `autocrud/autocrud.py:417-421`.
+  `customize_crud`. Evidência: `autocrud/autocrud.py:65-117`, `autocrud/autocrud.py:214-217`,
+  `autocrud/autocrud.py:418-422`.
 - SRV-CTR-018 [implementado] O serializer pega o usuário da requisição no próprio contexto e
   chama o `validar` depois da sua própria validação (`run_validation`, que roda o `validate` de
   um serializer customizado antes), com uma cópia da instância com os dados aplicados (uma
-  instância nova, na criação). Só os campos do model entram na cópia. Sem requisição, o usuário é
-  `None` e conta como anônimo. O mixin do contrato é a base do `AutoapiSerializerMixin`
-  (SRV-CTR-031). Evidência: `autoapi/autoapi.py:722-767`, `autoapi/autoapi.py:788-800`.
+  instância nova, na criação). Só os campos do model entram na cópia. Cópia e `validar` só
+  acontecem quando o serviço tem `validar` próprio (`sobrescreve`); sem ele, o `validar` padrão
+  roda uma vez, no `salvar`, e nenhum model sem serviço próprio paga pela cópia nem depende dela.
+  Sem requisição, o usuário é `None` e conta como anônimo. O mixin do contrato é a base do `AutoapiSerializerMixin`
+  (SRV-CTR-031). Evidência: `autoapi/autoapi.py:721-770`, `autoapi/autoapi.py:791-803`,
+  `autobase/services.py:37-40`.
 
 ### Recusa
 
@@ -116,8 +124,8 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   dicionário `{campo: mensagem}` quando o erro é de um campo. O CRUD mostra o erro no campo
   (SRV-CTR-017), e a API o devolve com o campo, com resposta 400 (D5). A emenda, que ainda não
   adere ao contrato, achata o erro com `e.messages` e perde o campo
-  (`cmj/api/loa/views/emendaloa.py:119-125`). Evidência: `autocrud/autocrud.py:110-116`,
-  `autoapi/autoapi.py:739-775`.
+  (`cmj/api/loa/views/emendaloa.py:119-125`). Evidência: `autocrud/autocrud.py:111-117`,
+  `autoapi/autoapi.py:739-778`.
 
 ### Auditoria
 
@@ -134,31 +142,31 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   projeto fica em `cmj/core/services/s_model.py`, herda da base genérica e acrescenta o que é do
   projeto, como a auditoria (SRV-CTR-014). Os geradores a recebem pelo caminho em
   `settings.AUTOBASE["GLOBAL_SERVICE"]`. Evidência: `cmj/settings/drf.py:48-52`,
-  `autobase/services.py:89-95`.
+  `autobase/services.py:99-105`.
 - SRV-CTR-016 [implementado] Os métodos do contrato têm nomes em português, como os serviços do
-  domínio. Evidência: `autobase/services.py:35-68`.
+  domínio. Evidência: `autobase/services.py:42-78`.
 
 ## Requisitos de segurança
 
 Etapa 1, CRUD gerado:
 
 - SRV-CTR-020 [implementado] A listagem mostra só os registros de `visiveis`. Item da
-  varredura: 1. Evidência: `autocrud/autocrud.py:177-178`.
+  varredura: 1. Evidência: `autocrud/autocrud.py:178-179`.
 - SRV-CTR-021 [implementado] Detalhe, alteração e exclusão de um registro fora de `visiveis`
   respondem 404, como se ele não existisse. Item da varredura: 1. Evidência:
-  `autocrud/autocrud.py:177-184`.
+  `autocrud/autocrud.py:178-185`.
 - SRV-CTR-022 [implementado] Criação, alteração e exclusão exigem a permissão da rota e o `pode`
   do serviço para a ação e o registro. A recusa do `pode` responde 403 e não grava nada; sem a
   permissão da rota, o `pode` nem é perguntado. Item da varredura: 1. Evidência:
-  `autocrud/autocrud.py:172-184`.
+  `autocrud/autocrud.py:173-185`.
 - SRV-CTR-023 [implementado] As escolhas de um campo de relação no form vêm de `opcoes`. Um valor
   enviado fora delas é recusado pelo form, e não apenas escondido da tela. Item da varredura: 1.
-  Evidência: `autocrud/autocrud.py:83-86`.
+  Evidência: `autocrud/autocrud.py:84-87`.
 - SRV-CTR-024 [implementado] O usuário passado ao serviço é sempre o da requisição, nunca um valor
-  vindo dos dados enviados. Item da varredura: 1. Evidência: `autocrud/autocrud.py:172-184`,
-  `autocrud/autocrud.py:213-228`.
+  vindo dos dados enviados. Item da varredura: 1. Evidência: `autocrud/autocrud.py:173-185`,
+  `autocrud/autocrud.py:214-229`.
 - SRV-CTR-025 [implementado] A recusa do `validar` devolve o form com os erros, sem gravar nada.
-  Item da varredura: 1. Evidência: `autocrud/autocrud.py:96-108`.
+  Item da varredura: 1. Evidência: `autocrud/autocrud.py:97-109`.
 
 Etapa 2, API gerada:
 
@@ -168,14 +176,14 @@ Etapa 2, API gerada:
   esconde pelo `visiveis` ou cuja leitura recusa pelo `pode`: o aviso de sincronização vai sem o
   registro, e o `expand` entrega só o id. O `expand` pergunta o `pode` da lista ao montar a view
   relacionada e o do detalhe a cada registro. Item da varredura: 5. Evidência:
-  `autoapi/autoapi.py:378-390`, `autoapi/autoapi.py:1086-1089`,
-  `autoapi/autoapi.py:1129-1132`.
+  `autoapi/autoapi.py:378-389`, `autoapi/autoapi.py:1089-1092`,
+  `autoapi/autoapi.py:1132-1135`.
 - SRV-CTR-027 [implementado] A API aplica `validar` na validação do serializer, com resposta 400
   e os campos, e `pode` nas cinco ações, como o CRUD: lista e criação sem registro, depois da
   permissão da rota; detalhe, alteração e exclusão com o registro. A recusa do `pode` responde
   403 e não grava nada; sem a permissão da rota, o `pode` nem é perguntado. As actions próprias
   de um viewset (`@action`) não passam pelo `pode` automaticamente (D7). Item da varredura: 1.
-  Evidência: `autoapi/autoapi.py:302-352`, `autoapi/autoapi.py:739-767`.
+  Evidência: `autoapi/autoapi.py:302-352`, `autoapi/autoapi.py:739-770`.
 - SRV-CTR-028 [implementado] O viewset gerado aplica `visiveis` no `get_queryset`, em todos os
   métodos: a lista mostra só os registros visíveis, e detalhe, alteração e exclusão de um
   registro fora deles respondem 404, como no CRUD (SRV-CTR-020 e 021). Item da varredura: 1.
@@ -187,17 +195,17 @@ Regras da etapa 2:
   `create` e do `update` do `ModelSerializer`, em todos os models cujo serializer deriva do
   `AutoapiSerializerMixin`, inclusive os sem serviço próprio, pelo serviço nulo. A auditoria
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
-  `autoapi/autoapi.py:756-775`, `cmj/api/serializers.py:83-89`.
+  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:83-89`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
   (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:368-369`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
   (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
-  Evidência: `autoapi/autoapi.py:769-775`.
+  Evidência: `autoapi/autoapi.py:772-778`.
 - SRV-CTR-031 [implementado] O contrato entra no serializer pelo `AutoapiSerializerMixin`, base
   de 213 dos 215 serializers da API. Os que não derivam dele (hoje `core.Bi` e `sigad.Documento`)
   seguem como estão; um model que adere ao contrato com serializer fora dele interrompe a
   montagem da API, com erro de configuração, em vez de ter o contrato ignorado (D8). Evidência:
-  `autoapi/autoapi.py:392-421`, `autoapi/autoapi.py:803`.
+  `autoapi/autoapi.py:391-420`, `autoapi/autoapi.py:806`.
 
 Itens 2, 3, 4, 6 e 7 da varredura: o contrato não serializa campos, não toca arquivos, não executa
 comandos e não dispara tarefa cara. A única configuração lida é o caminho do serviço global, e um
@@ -235,7 +243,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27), no código que a etapa 1 t
   2026-11-27). O responsável perguntou como o `clean` do form e o `validate` do serializer
   chegam ao usuário: tratado na D5.
 - D4. Como o `pode` se combina com a permissão do model. Hoje a rota do CRUD exige a permissão do
-  model (`autocrud/autocrud.py:98-104`), e a API, a do `SaplModelPermissions`. A emenda vai além:
+  model (`autocrud/autocrud.py:165-171`), e a API, a do `SaplModelPermissions`. A emenda vai além:
   concede a criação ao operador de autor sem `add_emendaloa`
   (`cmj/api/loa/views/emendaloa.py:43-45`) e restringe a edição por fase. Opções:
   - (a) a rota continua exigindo a permissão do model, e o `pode` só restringe, por ação e por

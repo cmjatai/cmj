@@ -97,6 +97,35 @@ def operador(registro, urlconf, servico, client, superusuario):
     return client
 
 
+class ValidarPadraoContado:
+    """Conta as chamadas ao ``validar`` padrão da base, sem que ele passe a contar como
+    ``validar`` próprio de algum serviço."""
+
+    def __init__(self, monkeypatch):
+        self.chamadas = 0
+        contador = self
+
+        def validar(servico, usuario, obj, relacoes, criando):
+            contador.chamadas += 1
+
+        monkeypatch.setattr(ServicoDoModel, "validar", validar)
+
+
+@pytest.mark.spec("SRV-CTR-017")
+def test_form_sem_validar_proprio_deixa_o_validar_so_para_o_salvar(
+    registro, urlconf, client, superusuario, monkeypatch
+):
+    registro.build_class([RegiaoMunicipal])
+    urlconf.montar()
+    client.force_login(superusuario)
+    contado = ValidarPadraoContado(monkeypatch)
+
+    resposta = client.post(NOVO, {"nome": "Centro", "tipo": "AU"})
+
+    assert resposta.status_code == 302
+    assert contado.chamadas == 1
+
+
 @pytest.mark.spec("SRV-CTR-003")
 def test_model_sem_servico_usa_a_camada_do_projeto(registro):
     registro.build_class([Distrito])

@@ -32,50 +32,50 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
 - API-SER-001 [observado] O serializer gerado herda de `CmjSerializerMixin` e devolve todos os
   campos do model (`fields = "__all__"`). (executado) 200 das 215 rotas usam o mixin global sem
   serializer próprio. Evidência: `cmj/api/serializers.py:30-57`,
-  `autoapi/autoapi.py:597-598`.
+  `autoapi/autoapi.py:596-597`.
 - API-SER-002 [observado] Todo item ganha três campos calculados: `__str__` (`str(obj)`),
   `__label__` (nome da tabela no banco) e `link_detail_backend` (URL da tela de detalhe do model,
-  ou vazio se não houver). Evidência: `autoapi/autoapi.py:851-863`,
+  ou vazio se não houver). Evidência: `autoapi/autoapi.py:854-866`,
   `cmj/api/serializers.py:54`, `cmj/api/serializers.py:165-172`.
 - API-SER-003 [observado] Chave estrangeira sai como id e relação muitos-para-muitos como lista de
-  ids, salvo `expand`. Evidência: `autoapi/autoapi.py:997-1033`.
+  ids, salvo `expand`. Evidência: `autoapi/autoapi.py:1000-1036`.
 - API-SER-004 [observado] O mesmo serializer serve à escrita: todo campo do model é gravável por
   quem passa na permissão, salvo `owner` e `modifier` (API-SER-033). (executado) Entre os
   serializers gerados, `metadata` é gravável em 55 (com a ressalva de API-SER-034), `user` em 15
   (8 deles só para superusuário, API-SER-028), `ip` em 8 (só para superusuário) e `search` em 6;
   nos models com busca, `search` é recalculado ao salvar. Evidência:
-  `autoapi/autoapi.py:585-602`.
+  `autoapi/autoapi.py:584-601`.
 
 ### `expand`, `include` e `exclude`
 
 - API-SER-005 [observado] Os três parâmetros usam a mesma sintaxe: `;` separa caminhos, `.` desce um
   nível de relação e `,` separa campos irmãos no último nível. Sem nenhum dos três, os campos não
-  mudam. Evidência: `autoapi/autoapi.py:869-911`.
+  mudam. Evidência: `autoapi/autoapi.py:872-914`.
 - API-SER-006 [observado] `expand` troca o id de uma relação pelo objeto serializado. O serializer
   usado é o que o viewset registrado para o model relacionado escolhe (`get_serializer_class`), em
-  modo somente leitura. Evidência: `autoapi/autoapi.py:997-1033`.
+  modo somente leitura. Evidência: `autoapi/autoapi.py:1000-1036`.
 - API-SER-007 [retirada] Substituída por API-SER-025.
 - API-SER-008 [observado] Expandem chave estrangeira, um-para-um e muitos-para-muitos que estejam
   entre os campos do serializer. Não expandem: relação com o model de usuário, campo calculado
-  (`SerializerMethodField`) e relação reversa. Evidência: `autoapi/autoapi.py:961-992`.
+  (`SerializerMethodField`) e relação reversa. Evidência: `autoapi/autoapi.py:964-995`.
 - API-SER-009 [observado] Cada caminho de `expand` é cortado em 5 níveis. O número de caminhos tem
-  teto (API-SER-037). Evidência: `autoapi/autoapi.py:856`,
-  `autoapi/autoapi.py:935-940`.
+  teto (API-SER-037). Evidência: `autoapi/autoapi.py:859`,
+  `autoapi/autoapi.py:938-943`.
 - API-SER-037 [implementado] Uma requisição pede até 8 caminhos de `expand`. Cada trecho separado
   por ponto e vírgula é um caminho, e cada alternativa separada por vírgula num nível conta mais
   um. Acima do teto, a lista e o detalhe respondem 400 com a mensagem em `expand`. (executado) O
-  maior `expand` dos frontends pede 5 caminhos. Evidência: `autoapi/autoapi.py:857`,
-  `autoapi/autoapi.py:878-903`.
+  maior `expand` dos frontends pede 5 caminhos. Evidência: `autoapi/autoapi.py:860`,
+  `autoapi/autoapi.py:881-906`.
 - API-SER-010 [observado] `expand=all` expande todas as relações do nível, só para superusuário.
-  Evidência: `autoapi/autoapi.py:918-923`, `autoapi/autoapi.py:981-984`.
+  Evidência: `autoapi/autoapi.py:921-926`, `autoapi/autoapi.py:984-987`.
 - API-SER-011 [observado] `include` mantém no nível indicado só os campos listados, e `exclude`
   retira os listados; os dois podem ser combinados, e `exclude` é aplicado depois. Nenhum dos dois
   acrescenta campo que o serializer não tenha. Em subnível, só valem se o campo pai estiver
-  expandido. Evidência: `autoapi/autoapi.py:943-959`.
+  expandido. Evidência: `autoapi/autoapi.py:946-962`.
 - API-SER-012 [observado] Erro ao expandir um campo é registrado em log, e o campo segue como id.
-  Evidência: `autoapi/autoapi.py:1030-1033`.
+  Evidência: `autoapi/autoapi.py:1033-1036`.
 - API-SER-013 [observado] A expansão não acrescenta `select_related` nem `prefetch_related`.
-  Evidência: `autoapi/autoapi.py:848`.
+  Evidência: `autoapi/autoapi.py:851`.
 
 ### Serializers que escondem campos
 
@@ -92,13 +92,13 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
 - API-SER-025 [implementado] `expand` só troca o id pelo objeto se o usuário passar nas permissões
   de leitura do viewset do model relacionado, conferidas como numa listagem e como `GET`, qualquer
   que seja o método da requisição. Se não passar, ou se a conferência falhar, o campo segue como
-  id. Evidência: `autoapi/autoapi.py:1004-1008`, `autoapi/autoapi.py:1037-1093`.
+  id. Evidência: `autoapi/autoapi.py:1007-1011`, `autoapi/autoapi.py:1040-1096`.
 - API-SER-026 [implementado] Um objeto que o usuário não veria na rota do model relacionado, por
   estar fora do `get_queryset` do viewset dele, sai como id mesmo com `expand`, inclusive dentro de
   uma lista. A conferência só acontece quando o viewset tem `get_queryset` próprio, queryset
   filtrado ou serviço do model com `visiveis` ou `pode` próprios (SRV-CTR-026), custa uma consulta por objeto
   distinto na requisição, e erro conta como não visível.
-  Evidência: `autoapi/autoapi.py:378-390`, `autoapi/autoapi.py:1091-1092`, `autoapi/autoapi.py:1099-1135`.
+  Evidência: `autoapi/autoapi.py:378-389`, `autoapi/autoapi.py:1094-1095`, `autoapi/autoapi.py:1102-1138`.
 - API-SER-027 [implementado] O serializer de parlamentar segue o que a tela pública mostra. Retira
   13 campos pessoais para quem não tem `parlamentares.add_parlamentar`: `cpf`, `rg`,
   `titulo_eleitor`, `endereco_residencia`, `municipio_residencia`, `uf_residencia`,
@@ -135,7 +135,7 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   são somente leitura para o cliente, e o valor enviado neles é ignorado, para qualquer usuário.
   Quem os preenche é o serviço do model, na gravação (SRV-CTR-014 e 029). Evidência:
   `cmj/api/serializers.py:59-63`, `cmj/api/serializers.py:133-136`,
-  `autoapi/autoapi.py:769-775`, `cmj/core/services/s_model.py:17-47`.
+  `autoapi/autoapi.py:772-778`, `cmj/core/services/s_model.py:17-47`.
 - API-SER-034 [implementado] Na gravação de `metadata` por quem não é superusuário, as chaves de
   armazenamento (API-SER-029) ficam como estão no registro: o cliente não as cria, não as altera
   e, ao devolver um `metadata` sem elas, não as apaga. As demais chaves são gravadas como
@@ -169,15 +169,15 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   `import_fields`, em `loa/entidade`. `scrap.values` traz `CpfCnpjCredor` e `import_fields` traz
   `NU_CPF`: é a mesma decisão de transparência do painel de prestação de contas da LOA, que os
   aceitou como dado público (LOA-PCL-087 e 088). Os filtros gerados sobre `metadata` não devolvem
-  resultado para valor nenhum, salvo `isnull`. Evidência: `autoapi/autoapi.py:597-598`,
+  resultado para valor nenhum, salvo `isnull`. Evidência: `autoapi/autoapi.py:596-597`,
   `_frontend/v2018/src/modules/loa/pcl/tabs/PclTabEmpenhos.vue:202-208`.
 - API-SER-024 [observado] (executado) Outros campos internos em rotas públicas: `hash_code` em
   `materia/proposicao`, `cpfcnpj` em `loa/entidade` e `loa/empenho`, e `search` em `loa/empenho` e
   `loa/registroajusteloa`, que é o texto normalizado de campos que a rota já entrega. Evidência:
-  `autoapi/autoapi.py:597-598`.
+  `autoapi/autoapi.py:596-597`.
 - API-SER-035 [acordado] `__label__` faz parte da resposta: os três frontends o usam para saber de
   que model é cada item, e ele repete o que a URL da rota já diz (`<app>_<model>`). Evidência:
-  `autoapi/autoapi.py:862-863`, `_frontend/v6/src/modules/sessao/ItemDeSessao.vue:3-4`.
+  `autoapi/autoapi.py:865-866`, `_frontend/v6/src/modules/sessao/ItemDeSessao.vue:3-4`.
 
 ## Riscos de segurança
 

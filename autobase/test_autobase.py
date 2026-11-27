@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.db import connection
 
 from autobase.services import ResolvedorDeServico, ServicoDoModel
 from cmj.core.models import RegiaoMunicipal
@@ -120,6 +121,60 @@ def test_salvar_grava_o_objeto_e_as_relacoes_numa_transacao():
             True,
         )
     assert not Bloco.objects.filter(nome="Outro").exists()
+
+
+class GravacaoObservada:
+    """Troca o ``save`` do model por um que anota quantos savepoints estão abertos na
+    hora da gravação. O teste já roda dentro de uma transação: uma transação aberta pelo
+    ``salvar`` aparece como um savepoint a mais."""
+
+    def __init__(self, monkeypatch, model):
+        self.niveis = []
+        original = model.save
+        observada = self
+
+        def save(obj, *args, **kwargs):
+            observada.niveis.append(len(connection.savepoint_ids))
+            return original(obj, *args, **kwargs)
+
+        monkeypatch.setattr(model, "save", save)
+
+
+@pytest.mark.spec("SRV-CTR-011")
+def test_salvar_sem_relacoes_grava_sem_transacao(monkeypatch):
+    observada = GravacaoObservada(monkeypatch, RegiaoMunicipal)
+    antes = len(connection.savepoint_ids)
+
+    ServicoDoModel().salvar(None, RegiaoMunicipal(nome="Centro", tipo="AU"), {}, True)
+
+    assert observada.niveis == [antes]
+    assert RegiaoMunicipal.objects.filter(nome="Centro").exists()
+
+
+@pytest.mark.spec("SRV-CTR-011")
+def test_salvar_com_relacoes_grava_numa_transacao(monkeypatch):
+    partido = Partido.objects.create(sigla="UM", nome="Um")
+    observada = GravacaoObservada(monkeypatch, Bloco)
+    antes = len(connection.savepoint_ids)
+
+    bloco = ServicoDoModel().salvar(
+        None,
+        Bloco(nome="Bloco", data_criacao=datetime.date(2026, 1, 1)),
+        {"partidos": [partido]},
+        True,
+    )
+
+    assert observada.niveis == [antes + 1]
+    assert list(bloco.partidos.all()) == [partido]
+
+
+@pytest.mark.spec("SRV-CTR-018", "SRV-CTR-026")
+def test_sobrescreve_distingue_o_metodo_proprio_do_padrao():
+    assert not ServicoDoModel().sobrescreve("validar")
+    assert not CmjServicoDoModel().sobrescreve("validar")
+    assert CmjServicoDoModel().sobrescreve("salvar")
+    assert ServicoQueRecusa().sobrescreve("validar")
+    assert not ServicoQueRecusa().sobrescreve("visiveis")
 
 
 @pytest.mark.spec("SRV-CTR-012")
