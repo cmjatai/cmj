@@ -10,9 +10,8 @@ from django.utils.translation import gettext_lazy as _
 
 from sapl.crud.base import PermissionRequiredForAppCrudMixin
 from sapl.rules.apps import get_rules
+from sapl.settings import SAPL_APPS
 from scripts.lista_urls import lista_urls
-
-from .settings import SAPL_APPS
 
 pytestmark = pytest.mark.django_db
 

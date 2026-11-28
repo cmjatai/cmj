@@ -17,7 +17,7 @@ from cmj.core.services.s_versao import VersaoError, calcular_versao, criar_tag
 
 pytestmark = pytest.mark.django_db
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[3]
 
 
 def git(repo, *args, data=None):

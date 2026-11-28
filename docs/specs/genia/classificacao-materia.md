@@ -5,7 +5,7 @@ Status: observado, exceto as regras marcadas como implementado
 Código principal: `cmj/utils/genia/classificacao.py`, `cmj/utils/genia/extracao.py`,
 `sapl/materia/views.py`, `sapl/base/tasks.py`,
 `sapl/materia/migrations/0003_remove_ia_model_name_do_prompt.py`
-Testes: `cmj/utils/genia/test_genia.py`
+Testes: `cmj/utils/tests/test_genia.py`
 
 As regras `[observado]` vêm da leitura do código, sem executar o fluxo nem chamar a API.
 

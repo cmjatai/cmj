@@ -17,7 +17,7 @@ from sapl.parlamentares.models import Bloco, Partido
 
 pytestmark = pytest.mark.django_db
 
-PACOTE = Path(__file__).parent
+PACOTE = Path(__file__).parents[1]
 
 ASSINATURAS = {
     "visiveis": ["usuario", "queryset"],

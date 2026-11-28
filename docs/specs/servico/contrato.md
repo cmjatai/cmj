@@ -4,8 +4,8 @@ Status: implementado nas etapas 1 (CRUD gerado) e 2 (API gerada)
 Última verificação: 2026-11-27 (commit `46bd34de6`)
 Código principal: `autobase/`, `autocrud/autocrud.py`, `autoapi/autoapi.py`,
 `cmj/api/serializers.py`, `cmj/core/services/s_model.py`, `cmj/settings/drf.py`
-Testes: `autobase/test_autobase.py`, `autocrud/test_autocrud_servico.py`,
-`autoapi/test_autoapi_servico.py`, `cmj/core/test_s_model.py`
+Testes: `autobase/tests/test_autobase.py`, `autocrud/tests/test_autocrud_servico.py`,
+`autoapi/tests/test_autoapi_servico.py`, `cmj/core/tests/test_s_model.py`
 
 A regra de negócio de um model fica num só lugar, o serviço do model, e serve a qualquer
 interface: o CRUD gerado (`autocrud`), a API gerada (`autoapi`) e o form do legado. Para que os

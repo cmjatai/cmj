@@ -4,7 +4,7 @@ Status: implementado
 Última verificação: 2026-11-27 (commit `0387c7b3b`, mais as mudanças desta spec)
 Código principal: `autocrud/layouts.py`, `autocrud/model_fields.py`, `autocrud/autocrud.py`,
 `cmj/settings/drf.py`
-Testes: `autocrud/test_autocrud_layout.py`
+Testes: `autocrud/tests/test_autocrud_layout.py`
 
 O CRUD gerado (`autocrud`) só é usado com o v8 (`_templates/v8` e `_frontend/v8`). Esta spec
 cria a version 3 dos layouts, que descreve, por model, o conteúdo de cada tela do CRUD gerado: a

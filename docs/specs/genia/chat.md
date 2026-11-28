@@ -4,7 +4,7 @@ Status: implementado
 Última verificação: 2026-11-19 (branch `refactor/genia`, sobre o commit `d6741e498`)
 Código principal: `cmj/utils/genia/chat.py`, `cmj/utils/genia/genia_system_instruction_v3.py`,
 `cmj/search/chat_manager.py`, `cmj/search/consumers.py`
-Testes: `cmj/utils/genia/test_genia.py`, `cmj/search/test_chat_manager.py`
+Testes: `cmj/utils/tests/test_genia.py`, `cmj/search/tests/test_chat_manager.py`
 
 ## Escopo
 
@@ -33,7 +33,7 @@ recuperação) está em `docs/tutorials/rag/04-chat-websocket-e-llm.md`.
   Evidência: `cmj/utils/genia/chat.py:33`, `cmj/search/consumers.py:153`.
 - GENIA-CHAT-005 [implementado] Cada mensagem abre um `Chat` novo na API com o histórico recebido e
   registra um consumo de peso 1 depois da resposta. Evidência: `cmj/utils/genia/chat.py:34-41`.
-  Teste: `cmj/search/test_chat_manager.py` (`test_chat_e_criado_a_cada_mensagem_e_cota_registrada`).
+  Teste: `cmj/search/tests/test_chat_manager.py` (`test_chat_e_criado_a_cada_mensagem_e_cota_registrada`).
 
 ### Limites de uso por usuário
 

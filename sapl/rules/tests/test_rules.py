@@ -14,7 +14,7 @@ from sapl.compilacao.models import (
 from sapl.materia.models import AcompanhamentoMateria
 from sapl.protocoloadm.models import AcompanhamentoDocumento
 from sapl.rules import SAPL_GROUPS, map_rules
-from sapl.test_urls import create_perms_post_migrate
+from sapl.tests.test_urls import create_perms_post_migrate
 from scripts.lista_permissions_in_decorators import lista_permissions_in_decorators
 from scripts.lista_urls import lista_urls
 

@@ -4,7 +4,7 @@ from django.db.models import CharField, TextField
 from django.db.models.fields import BooleanField
 from model_mommy import mommy
 
-from .settings import SAPL_APPS
+from sapl.settings import SAPL_APPS
 
 pytestmark = pytest.mark.django_db
 

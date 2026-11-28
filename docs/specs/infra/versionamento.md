@@ -4,7 +4,7 @@ Status: implementado
 Última verificação: 2026-11-23 (commit `288399c0c`)
 Código principal: `cmj/core/services/s_versao.py`, `cmj/settings/project.py`, `docker/Dockerfile`,
 `.github/workflows/ci.yml`, `_frontend/versao.mjs`
-Testes: `cmj/core/test_versao.py`, `_frontend/v8/tests/core/versao.spec.js`
+Testes: `cmj/core/tests/test_versao.py`, `_frontend/v8/tests/core/versao.spec.js`
 
 O backend tem a versão `vAAAA.MM.N`, calculada do histórico do git, e cada frontend tem a sua,
 `<frontend>.AAAA.MM.N`, incrementada a cada build. A versão do backend vira tag no GitHub; a de cada

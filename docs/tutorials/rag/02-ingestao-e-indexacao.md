@@ -217,7 +217,7 @@ Outros cenários (alterar modelo de embedding, formato do prefixo ou algoritmo d
 ## 2.6 Chunking v2 (por artigo)
 
 Código: [sapl/compilacao/chunking.py](../../../sapl/compilacao/chunking.py) (lógica **pura**, sem banco, testada em
-[test_chunking.py](../../../sapl/compilacao/test_chunking.py)) e `TextoArticulado.generate_chunks_v2()` (persistência).
+[test_chunking.py](../../../sapl/compilacao/tests/test_chunking.py)) e `TextoArticulado.generate_chunks_v2()` (persistência).
 Ativação: `RAG_CHUNK_STRATEGY=v2` (padrão `v1`); roteiro de adoção em [07 §7.4](./07-diagnostico-e-evolucao.md#74-como-adotar-o-v2).
 
 ### Unidade de busca

@@ -234,6 +234,9 @@ def test_incluir_norma(admin_client):
     assert response.status_code == 200
 ```
 
+- Os testes do app ficam em `<app>/tests/test_*.py`, nunca soltos no app nem num `tests.py`. A
+  pasta `tests/` nova leva `__init__.py`: sem ele, dois arquivos de teste de mesmo nome em apps
+  diferentes conflitam na coleta do pytest.
 - Marque o teste com `django_db`, inclusive quando ele não usa o banco diretamente: a fixture
   automática de `conftest.py` consulta `AppConfig`.
 - `model_mommy` é o padrão predominante; `model_bakery` aparece em poucos arquivos.
@@ -251,3 +254,4 @@ def test_incluir_norma(admin_client):
 6. Crie `_templates/v2018/<app>/layouts.yaml`.
 7. Registre as permissões no `map_rules.py` correspondente e rode `migrate`.
 8. Se houver API, crie o módulo em `cmj/api/` e inclua-o em `import_modules`.
+9. Crie `tests/__init__.py` e ponha os testes do app nessa pasta.

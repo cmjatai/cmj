@@ -3,7 +3,7 @@
 Status: implementado
 Última verificação: 2026-11-28 (commit `c5631ac51`, mais as mudanças desta spec)
 Código principal: `autocrud/autocrud.py`
-Testes: `autocrud/test_autocrud.py`, `autocrud/test_autocrud_customizacao.py`
+Testes: `autocrud/tests/test_autocrud.py`, `autocrud/tests/test_autocrud_customizacao.py`
 
 Como o CRUD gerado (`autocrud`) de um model nasce e como ele é customizado: o registro
 (`AutoCrudConstructor`), o contêiner das cinco views (`CrudType`) e o `customize_crud`. É a

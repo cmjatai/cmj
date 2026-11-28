@@ -13,8 +13,8 @@ leitura do código, `[acordado]` foi confirmado pelo responsável, `[desejado]` 
 | [similaridade.md](./similaridade.md) | `GENIA-SIM` | `IAAnaliseSimilaridadeService` | `similaridade.py` |
 | [ementa-emenda-coletiva.md](./ementa-emenda-coletiva.md) | `GENIA-LOA` | `IAEmentaEmendaColetiva` | `loa_agrupamento.py` |
 
-Testes: `python -m pytest cmj/utils/genia cmj/search/test_chat_manager.py cmj/search/test_embeddings.py`.
-Cada teste de `cmj/utils/genia/test_genia.py` aponta a regra com `@pytest.mark.spec("<ID>")`.
+Testes: `python -m pytest cmj/utils/tests/test_genia.py cmj/search/tests/test_chat_manager.py cmj/search/tests/test_embeddings.py`.
+Cada teste de `cmj/utils/tests/test_genia.py` aponta a regra com `@pytest.mark.spec("<ID>")`.
 
 ## Estrutura
 

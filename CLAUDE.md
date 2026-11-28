@@ -168,6 +168,8 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   ou banco é uma peça própria e trocável; um `from_settings()` monta a configuração padrão.
   Exceções: o que o Django ou o pytest exigem como função (teste, fixture, template tag, filtro,
   migration). Não refatore o legado sem pedido.
+- **Testes**: os testes Python de cada app ficam na pasta `tests/` dele (`<app>/tests/test_*.py`),
+  nunca soltos no app nem num `tests.py`. Pasta `tests/` nova leva `__init__.py`.
 - **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`.
 - **Estilo Python**: black (padrão, sem config no repo) e isort com `--profile black`.
 

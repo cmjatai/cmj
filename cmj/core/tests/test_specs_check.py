@@ -352,7 +352,7 @@ def test_filtro_por_spec(repo):
     assert [a.id for a in filtrados] == ["TST-OUT-001"]
 
 
-SCRIPT = Path(__file__).parent / "services" / "s_specs_check.py"
+SCRIPT = Path(__file__).parents[1] / "services" / "s_specs_check.py"
 
 
 def rodar_script(raiz):

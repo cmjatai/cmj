@@ -6,7 +6,7 @@ Código principal: `cmj/utils/genia/loa_agrupamento.py`, `cmj/utils/genia/prompt
 `cmj/loa/models/m_agrupamento.py`, `cmj/api/loa/views/agrupamento.py`,
 `cmj/api/loa/views/agrupamentoemendaloa.py`, `_templates/v2018/loa/pdf/agrupamento_preview.html`,
 `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js`
-Testes: `cmj/utils/genia/test_genia.py`, `cmj/loa/tests/test_agrupamento_ia.py`
+Testes: `cmj/utils/tests/test_genia.py`, `cmj/loa/tests/test_agrupamento_ia.py`
 
 ## Escopo
 

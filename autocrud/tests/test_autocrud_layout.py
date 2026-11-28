@@ -845,7 +845,7 @@ def test_arquivo_do_layout_vem_do_model_e_das_settings():
 
 def test_autocrud_nao_importa_sapl_nem_cmj():
     """O pacote é genérico, como o autoapi e o autobase."""
-    for arquivo in Path(__file__).parent.glob("*.py"):
+    for arquivo in Path(__file__).parents[1].glob("*.py"):
         if arquivo.name.startswith("test_") or arquivo.name == "conftest.py":
             continue
         for no in ast.walk(ast.parse(arquivo.read_text())):

@@ -1,4 +1,4 @@
-from .utils import listify
+from sapl.utils import listify
 
 
 def test_listify():

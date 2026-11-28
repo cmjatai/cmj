@@ -3,7 +3,7 @@
 Status: implementado, com duas regras acordadas sem teste (V2018-TST-007 e 008), que descrevem escopo
 Última verificação: 2026-11-21 (commit `dc27ae6d6`)
 Código principal: `_frontend/v2018/vitest.config.mjs`, `_frontend/v2018/tests/setup.js`, `_frontend/v2018/tests/apoio.js`, `_frontend/v2018/package.json`, `.github/workflows/ci.yml`
-Testes: `_frontend/v2018/tests/`, `cmj/core/test_specs_check.py`
+Testes: `_frontend/v2018/tests/`, `cmj/core/tests/test_specs_check.py`
 
 O v2018 continua em uso a médio e longo prazo e não tinha teste automatizado. Esta spec define a
 infraestrutura para rodá-los e os testes iniciais, que cobrem só a estrutura descrita em
@@ -21,7 +21,7 @@ infraestrutura para rodá-los e os testes iniciais, que cobrem só a estrutura d
 
 Os testes de estrutura apontam para as regras de `estrutura.md`. As regras desta spec são
 conferidas por `tests/sanidade.spec.js`, por `tests/estrutura/infra.spec.js` e, no caso do
-`specs_check`, por `cmj/core/test_specs_check.py`.
+`specs_check`, por `cmj/core/tests/test_specs_check.py`.
 
 ## Regras
 

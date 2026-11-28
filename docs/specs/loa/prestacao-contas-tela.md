@@ -8,8 +8,8 @@ Código principal: `cmj/loa/views/v_loa.py` (`LoaCrud.PrestacaoContaView`), `cmj
 `_templates/v2018/loa/prestacaocontaloa_emenda_print.html`,
 `_templates/v2018/loa/prestacaocontaloa_ajuste_print.html`, `_templates/v2018/crud/gate.html`,
 `_frontend/v2018/src/routers.js`
-Testes: `cmj/search/tests.py`, `cmj/loa/tests/test_prestacao_contas_tela.py`,
-`cmj/loa/tests/test_prestacao_contas_consulta.py`, `cmj/core/test_recaptcha.py`
+Testes: `cmj/search/tests/test_info_filter_mixin.py`, `cmj/loa/tests/test_prestacao_contas_tela.py`,
+`cmj/loa/tests/test_prestacao_contas_consulta.py`, `cmj/core/tests/test_recaptcha.py`
 
 Lado Django da URL `/loa/<pk>/prestacaoconta`: o que acontece do recebimento da requisição até a
 entrega da página ao v2018, e o caminho alternativo `?print=True`, que passa pelo reCAPTCHA e gera o
@@ -213,7 +213,7 @@ Não foi executado:
   caracteres de marcação convertidos em entidades. A marcação se limita ao negrito do título e dos
   rótulos e à quebra de linha entre os itens. Vale para as três telas que usam o método: este
   relatório e as buscas de matérias e de normas. Evidência: `cmj/search/views.py:111-114`,
-  `cmj/search/views.py:195`. Teste: `cmj/search/tests.py`.
+  `cmj/search/views.py:195`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
 
 ### Relatório: página
 

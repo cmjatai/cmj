@@ -349,7 +349,7 @@ def test_form_declarado_com_model_de_outro_model_interrompe(registro):
 def test_autocrud_nao_tem_funcao_solta():
     """Código novo em classes, com padrões de projeto (CLAUDE.md, Convenções do
     backend)."""
-    for arquivo in Path(__file__).parent.glob("*.py"):
+    for arquivo in Path(__file__).parents[1].glob("*.py"):
         # testes e fixtures são funções que o pytest exige
         if arquivo.name.startswith("test_") or arquivo.name == "conftest.py":
             continue

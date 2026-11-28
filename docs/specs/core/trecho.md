@@ -5,7 +5,7 @@ Status: implementado
 Código principal: `cmj/mixins.py`, `cmj/core/models.py`, `cmj/core/forms.py`, `cmj/core/views.py`,
 `cmj/core/urls.py`, `cmj/v8/urls_raiz.py`, `_templates/v8/yamls/core/trecho_layout.yaml`,
 `_templates/v2018/base_menu_right.html`, `_templates/v2018/cmj_sistema.html`, `cmj/settings/drf.py`
-Testes: `cmj/core/test_cmj_search_mixin.py`, `cmj/core/test_trecho_v8.py`
+Testes: `cmj/core/tests/test_cmj_search_mixin.py`, `cmj/core/tests/test_trecho_v8.py`
 
 O CRUD do legado do trecho de logradouro (`TrechoCrud`, um `CrudAux`) passa para o CRUD gerado do
 v8 (`docs/specs/crud/layout.md` e `docs/specs/crud/telas-v8.md`). Na migração, a regra que os

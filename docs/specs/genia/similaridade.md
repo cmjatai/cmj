@@ -4,7 +4,7 @@ Status: observado, exceto as regras marcadas como acordado ou implementado
 Última verificação: 2026-11-19 (branch `refactor/genia`, sobre o commit `d6741e498`)
 Código principal: `cmj/utils/genia/similaridade.py`, `cmj/utils/genia/prompts_similaridade.py`,
 `sapl/base/tasks.py`
-Testes: `cmj/utils/genia/test_genia.py` (o fluxo de batch não tem teste)
+Testes: `cmj/utils/tests/test_genia.py` (o fluxo de batch não tem teste)
 
 As regras `[observado]` vêm da leitura do código, sem executar o fluxo nem chamar a API. As
 `[acordado]` foram decididas e implementadas em 2026-11-19, ainda sem teste.

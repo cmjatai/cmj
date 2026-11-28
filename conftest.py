@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 # Testes que dependem de módulos removidos (scripts.lista_urls, etc.)
 # ou de views/models que foram reestruturados
 collect_ignore_glob = [
-    "sapl/test_urls.py",
+    "sapl/tests/test_urls.py",
     "sapl/rules/tests/test_rules.py",
     "cmj/globalrules/tests/test_rules.py",
     "sapl/sessao/tests/test_sessao_view.py",

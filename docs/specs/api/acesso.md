@@ -10,9 +10,9 @@ Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules
 `cmj/core/services/s_areatrabalho.py`, `cmj/loa/services/s_visibilidade.py`,
 `cmj/painelset/signals_sync_refresh.py`
 Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py`,
-`cmj/painelset/test_sync_refresh.py`,
-`sapl/compilacao/tests/test_visibilidade.py`, `cmj/search/test_chat_service.py`,
-`cmj/arq/test_draft_service.py`, `cmj/core/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
+`cmj/painelset/tests/test_sync_refresh.py`,
+`sapl/compilacao/tests/test_visibilidade.py`, `cmj/search/tests/test_chat_service.py`,
+`cmj/arq/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
 
 Quem alcança cada rota `/api/<app_label>/<model>/`, por qual método, e onde a visibilidade dos
 registros é decidida.
