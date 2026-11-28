@@ -113,7 +113,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   com o JavaScript desligado. Evidência: `_templates/v8/v8/demo/clientes.html:43`.
 - V8-ARQ-027 [implementado] As páginas renderizam o mesmo HTML com `DummyCache` e com cache real.
   Todo `{% cache %}` tem na chave tudo de que o trecho depende. Evidência:
-  `_templates/v8/v8/shell/menu.html:5`.
+  `_templates/v8/v8/shell/menu.html:6`.
 
 ### App Vue único
 
@@ -139,7 +139,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `_frontend/v8/src/core/IslandHost.vue:14`.
 - V8-ARQ-036 [implementado] `{% v8_island "nome" props %}...{% endv8_island %}` emite o elemento da
   ilha, o `json_script` das props com id único na página e o conteúdo do bloco como HTML de espera.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:171`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:173`.
 - V8-ARQ-037 [implementado] Há um único Vue Router. Numa página de zona, o boot importa só o módulo
   de rotas daquela zona e o registra sob o prefixo lido de `#v8-global`. O `<RouterView>` aparece em
   `[data-vue-zone]`. Evidência: `_frontend/v8/src/core/ZoneOutlet.vue:30`,
@@ -184,7 +184,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   aspas e `&` chega ao store idêntico ao original. Item da varredura: 4. Evidência:
   `cmj/v8/templatetags/v8_tags.py:76`.
 - V8-ARQ-063 [implementado] Texto com `{{ }}` ou `[[ ]]` vindo do servidor aparece literal e nunca é
-  avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:39`.
+  avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:47`.
 - V8-ARQ-064 [implementado] O nome em `data-vue-island` e o nome da zona só são resolvidos pelos
   registros do frontend. Nenhum caminho de importação é montado a partir de atributo, URL ou JSON.
   Item da varredura: 4. Evidência: `_frontend/v8/src/core/IslandHost.vue:90`,

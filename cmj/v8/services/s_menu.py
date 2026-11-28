@@ -19,7 +19,47 @@ from cmj.v8.services.s_menu_item import ItemMenu
 
 # Entra na chave de cache do HTML do menu. Aumente ao mudar uma árvore ou o
 # template do menu.
-VERSAO_MENU = 5
+VERSAO_MENU = 6
+
+# Itens da demonstração: o grupo dela no menu principal e a sidebar das páginas dela.
+MENU_DEMONSTRACAO = (
+    ItemMenu(
+        "demo-clientes",
+        "Clientes (página com ilhas)",
+        "/v8/demo/clientes/",
+        permissao=SUPERUSUARIO,
+    ),
+    ItemMenu(
+        "demo-spa",
+        "Clientes (zona SPA)",
+        "/v8/demo/spa/",
+        permissao=SUPERUSUARIO,
+    ),
+    ItemMenu(
+        "demo-layout-landing",
+        "Layout landing",
+        "/v8/demo/layouts/landing/",
+        permissao=SUPERUSUARIO,
+    ),
+    ItemMenu(
+        "demo-layout-app_topbar",
+        "Layout app_topbar",
+        "/v8/demo/layouts/app_topbar/",
+        permissao=SUPERUSUARIO,
+    ),
+    ItemMenu(
+        "demo-layout-app_sidebar",
+        "Layout app_sidebar",
+        "/v8/demo/layouts/app_sidebar/",
+        permissao=SUPERUSUARIO,
+    ),
+    ItemMenu(
+        "demo-layout-minimal",
+        "Layout minimal",
+        "/v8/demo/layouts/minimal/",
+        permissao=SUPERUSUARIO,
+    ),
+)
 
 # Menu principal, o do cabeçalho. Até o menu do site ser definido, é o do v8.
 MENU = (
@@ -29,44 +69,7 @@ MENU = (
         "Demonstração",
         icone="grade",
         permissao=SUPERUSUARIO,
-        filhos=(
-            ItemMenu(
-                "demo-clientes",
-                "Clientes (página com ilhas)",
-                "/v8/demo/clientes/",
-                permissao=SUPERUSUARIO,
-            ),
-            ItemMenu(
-                "demo-spa",
-                "Clientes (zona SPA)",
-                "/v8/demo/spa/",
-                permissao=SUPERUSUARIO,
-            ),
-            ItemMenu(
-                "demo-layout-landing",
-                "Layout landing",
-                "/v8/demo/layouts/landing/",
-                permissao=SUPERUSUARIO,
-            ),
-            ItemMenu(
-                "demo-layout-app_topbar",
-                "Layout app_topbar",
-                "/v8/demo/layouts/app_topbar/",
-                permissao=SUPERUSUARIO,
-            ),
-            ItemMenu(
-                "demo-layout-app_sidebar",
-                "Layout app_sidebar",
-                "/v8/demo/layouts/app_sidebar/",
-                permissao=SUPERUSUARIO,
-            ),
-            ItemMenu(
-                "demo-layout-minimal",
-                "Layout minimal",
-                "/v8/demo/layouts/minimal/",
-                permissao=SUPERUSUARIO,
-            ),
-        ),
+        filhos=MENU_DEMONSTRACAO,
     ),
     # Público (docs/specs/v8/ds.md, D1).
     ItemMenu(
@@ -81,11 +84,19 @@ MENU = (
 )
 
 
-# Registro das árvores, uma por contexto. A demonstração usa, na sidebar, o mesmo
-# menu do v8 que o cabeçalho mostra.
+# Título da primeira linha da sidebar de cada contexto (V8-SHELL-007): o mesmo texto
+# que a trilha da página do contexto mostra. Contexto sem título usa o padrão.
+TITULOS = {
+    CONTEXTO_DEMONSTRACAO: "Demonstração",
+    CONTEXTO_ADMINISTRACAO: "Administração",
+}
+TITULO_PADRAO = "Menu"
+
+# Registro das árvores, uma por contexto. O principal vai sempre ao cabeçalho; as
+# demais, à sidebar do app_sidebar.
 MENUS = {
     CONTEXTO_PRINCIPAL: MENU,
-    CONTEXTO_DEMONSTRACAO: MENU,
+    CONTEXTO_DEMONSTRACAO: MENU_DEMONSTRACAO,
     CONTEXTO_ADMINISTRACAO: MENU_ADMINISTRACAO,
 }
 
@@ -93,19 +104,24 @@ MENUS = {
 class MenuVisivel:
     """Strategy: a árvore de um contexto como o usuário a vê (V8-SHELL-002 e 003).
 
-    Recebe o registro das árvores e quem resolve o nome de rota de um item
-    (``ItemMenu.rota``), para os testes trocarem os dois. Item cuja rota não existe
-    no conjunto de rotas da requisição fica de fora, como o que o usuário não pode
-    ver: o menu não leva a página que não responde.
+    Recebe o registro das árvores, o dos títulos e quem resolve o nome de rota de
+    um item (``ItemMenu.rota``), para os testes trocarem os três. Item cuja rota não
+    existe no conjunto de rotas da requisição fica de fora, como o que o usuário não
+    pode ver: o menu não leva a página que não responde.
     """
 
-    def __init__(self, arvores, resolver_rota=reverse):
+    def __init__(self, arvores, titulos=None, resolver_rota=reverse):
         self.arvores = arvores
+        self.titulos = titulos or {}
         self.resolver_rota = resolver_rota
 
     def arvore(self, contexto):
         """A árvore declarada do contexto; vazia para contexto sem árvore."""
         return self.arvores.get(contexto, ())
+
+    def titulo(self, contexto):
+        """O título da primeira linha da sidebar do contexto."""
+        return self.titulos.get(contexto, TITULO_PADRAO)
 
     def tem_itens(self, usuario, contexto):
         """Diz se o usuário vê algum item do contexto, sem resolver as rotas."""

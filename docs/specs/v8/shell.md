@@ -8,12 +8,12 @@ Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`
 `_templates/v8/v8/shell/`, `_frontend/v8/src/core/shell.js`,
 `_frontend/v8/src/css/temas/oficial/shell.css`
 Testes: `cmj/v8/tests/test_shell.py`, `_frontend/v8/tests/core/shell.spec.js`,
-`_frontend/v8/tests/core/router.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
+`_frontend/v8/tests/core/menu_estreito.spec.js`, `_frontend/v8/tests/core/router.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
 `cmj/v8/tests/test_arquitetura.py`
 
 O shell é a moldura dos layouts `landing`, `app_topbar` e `app_sidebar` (`templates.md`): cabeçalho,
-menu, breadcrumbs e, no `app_sidebar`, a barra lateral com o menu do contexto da página. Quem o
-renderiza é o Django. O JavaScript só
+o menu principal, breadcrumbs e, no `app_sidebar`, a barra lateral com o menu do contexto da
+página. Quem o renderiza é o Django. O JavaScript só
 acrescenta o recolher da sidebar, a troca de modo (claro ou escuro), o menu em drawer na tela estreita e o fechar dos
 grupos do menu do cabeçalho e do menu do usuário.
 
@@ -21,7 +21,8 @@ grupos do menu do cabeçalho e do menu do usuário.
 
 - Serviço: `cmj/v8/services/s_menu.py`, com o item em `s_menu_item.py` e a árvore da
   Administração em `s_menu_administracao.py`.
-- Pontos de entrada: as tags `{% v8_menu %}` e `{% v8_menu_lateral %}`, os blocks de
+- Pontos de entrada: as tags `{% v8_menu %}` e `{% v8_menu_lateral %}`, o `boot.js` do drawer
+  do menu em tela estreita, os blocks de
   `v8/layouts/_shell.html` e de `v8/layouts/app_sidebar.html`, e a parcial `v8/shell/menu.html`.
 - Legado tocado: nenhum. O shell só aponta para as rotas existentes de login e logout, e a árvore
   da Administração, para as telas do portal; o `menu_tabelas_auxiliares.yaml` e o
@@ -36,31 +37,44 @@ grupos do menu do cabeçalho e do menu do usuário.
   tem `id`, único na árvore, rótulo, destino, ícone, permissão exigida (nenhuma, uma, ou lista em
   que basta uma) e filhos. O destino é uma URL do v8 ou um nome de rota do Django, resolvido ao
   montar o menu, para as telas do portal. Evidência: `cmj/v8/services/s_menu_item.py:7`,
-  `cmj/v8/services/s_menu.py:86`.
+  `cmj/v8/services/s_menu.py:97`.
 - V8-SHELL-002 [implementado] `menu_para(usuario, ativo, contexto)` devolve só os itens do contexto
   que o usuário pode ver. Item sem permissão exigida aparece para todos, inclusive anônimo. Grupo
   sem filho visível some, e também o item cuja rota não existe no conjunto de rotas da requisição:
-  o menu não leva a página que não responde. Evidência: `cmj/v8/services/s_menu.py:133-156`,
-  `cmj/v8/services/s_menu.py:159`.
+  o menu não leva a página que não responde. Evidência: `cmj/v8/services/s_menu.py:149-172`,
+  `cmj/v8/services/s_menu.py:175`.
 - V8-SHELL-003 [implementado] A view informa o item ativo pelo `id`. Esse item sai com
   `aria-current="page"`, e os grupos acima dele saem abertos. Evidência:
-  `cmj/v8/services/s_menu.py:151`, `_templates/v8/v8/shell/menu_itens.html:9`.
+  `cmj/v8/services/s_menu.py:167`, `_templates/v8/v8/shell/menu_itens.html:9`.
 - V8-SHELL-004 [implementado] O menu principal tem "Início", o grupo "Demonstração", com os itens de
   `demo.md`, só para superusuário, e o grupo "Design system", com os de `ds.md`, para todos. A
-  sidebar da demonstração usa a mesma árvore (D1). Evidência: `cmj/v8/services/s_menu.py:25`,
-  `cmj/v8/services/s_menu.py:86`.
-- V8-SHELL-005 [implementado] A página informa o contexto do menu (`dados_layout(...,
-  contexto=...)`), e a sidebar é sempre a do contexto (D1):
-  - no `app_sidebar`, a barra lateral mostra a árvore do contexto da página;
+  sidebar da demonstração tem só os itens do grupo "Demonstração" (D1). Evidência:
+  `cmj/v8/services/s_menu.py:65`, `cmj/v8/services/s_menu.py:25`, `cmj/v8/services/s_menu.py:97`.
+- V8-SHELL-005 [implementado] O menu principal está no cabeçalho de todo layout com shell; só o
+  `minimal` não o tem. A página informa o contexto do menu (`dados_layout(..., contexto=...)`), e a
+  sidebar é sempre a do contexto (D1):
+  - no `app_sidebar`, a barra lateral mostra a árvore do contexto da página, no `nav`
+    `#v8-menu-lateral` ("Menu da seção"), ao lado do menu principal, que é o `#v8-menu-principal`;
   - sem contexto, com contexto sem árvore ou com árvore sem item que o usuário veja, o
-    `app_sidebar` não tem barra lateral: o menu principal vai ao cabeçalho, como no `app_topbar`,
-    com o botão do menu em tela estreita, sem o botão da sidebar e sem `data-sidebar`;
-  - `app_topbar` e `landing` mostram sempre o menu principal, no cabeçalho;
+    `app_sidebar` não tem barra lateral nem `data-sidebar`;
+  - `app_topbar` e `landing` não têm barra lateral, qualquer que seja o contexto;
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
-  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-30`,
-  `cmj/v8/templatetags/v8_tags.py:113-121`, `cmj/v8/services/s_menu.py:110-112`,
-  `cmj/v8/views.py:35-52`.
+  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-27`,
+  `cmj/v8/templatetags/v8_tags.py:113-123`, `cmj/v8/services/s_menu.py:126-128`,
+  `cmj/v8/views.py:35-52`, `_templates/v8/v8/shell/menu.html:2-3`.
+- V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
+  negrito, e uma seta (D1). Detalhes:
+  - o título é o mesmo texto que a trilha da página do contexto mostra ("Administração",
+    "Demonstração"); contexto sem título registrado usa "Menu";
+  - em tela larga, o botão recolhe e expande a sidebar (V8-SHELL-031): expandida, a seta aponta
+    para a esquerda; recolhida, o título some e sobra a seta, para a direita;
+  - em tela estreita, a sidebar fica só com essa linha, uma barra no topo da página, que abre o
+    menu da seção como drawer, com o título dela (V8-SHELL-032);
+  - o cabeçalho fica com um botão de menu só, o do menu principal.
+
+  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:19-23`, `cmj/v8/services/s_menu.py:89-93`,
+  `cmj/v8/services/s_menu.py:122-124`, `_frontend/v8/src/css/temas/oficial/shell.css:280-317`, `_frontend/v8/src/css/temas/oficial/shell.css:323-362`.
 - V8-SHELL-006 [implementado] A árvore da Administração é o contexto da página Administração e das
   telas do CRUD gerado, e reproduz as tabelas auxiliares do v2018. Detalhes:
   - é a junção de `cmj_sistema.html` e `menu_tabelas_auxiliares.yaml`, na ordem da página
@@ -79,20 +93,21 @@ grupos do menu do cabeçalho e do menu do usuário.
 
 - V8-SHELL-010 [implementado] O HTML do menu fica em `{% cache %}` com chave formada pela versão do
   menu, por um hash do conjunto de permissões do usuário, pelo contexto e pelo `id` do item ativo.
-  Usuários com as mesmas permissões compartilham a entrada. Evidência: `_templates/v8/v8/shell/menu.html:5`.
+  Usuários com as mesmas permissões compartilham a entrada. Evidência: `_templates/v8/v8/shell/menu.html:6`.
 - V8-SHELL-011 [implementado] Mudança nas permissões de um usuário aparece no menu na requisição
   seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:218`.
 - V8-SHELL-012 [implementado] O trecho em cache não contém nome, avatar, token CSRF, mensagem nem
-  outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:5`,
+  outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:6`,
   `_templates/v8/v8/layouts/_shell.html:22`.
 
 ### Topbar e breadcrumbs
 
 - V8-SHELL-020 [implementado] A topbar tem a marca, o botão de modo e a área do usuário, e não fica
-  em cache. No layout `app_sidebar` com menu do contexto tem também o botão da sidebar, e em
-  `app_topbar`, `landing` e no `app_sidebar` sem menu do contexto, o botão do menu. Autenticado vê o avatar e o primeiro nome, que abrem o menu do usuário
+  em cache. Os três layouts com shell têm o botão do menu principal, que só aparece em tela
+  estreita; o botão da sidebar fica na própria sidebar (V8-SHELL-007). Autenticado vê o avatar e o
+  primeiro nome, que abrem o menu do usuário
   (V8-SHELL-024). Anônimo vê "Entrar", com retorno para a página atual. Evidência: `_templates/v8/v8/layouts/_shell.html:9`,
-  `_templates/v8/v8/layouts/app_sidebar.html:10`, `_templates/v8/v8/layouts/app_sidebar.html:14`.
+  `_templates/v8/v8/layouts/app_sidebar.html:6-10`.
 - V8-SHELL-021 [implementado] As breadcrumbs vêm da lista que a view informa, de pares rótulo e URL.
   O último item não é link e tem `aria-current="page"`. O layout `landing` não mostra breadcrumbs.
   Evidência: `_templates/v8/v8/layouts/_shell.html:58`.
@@ -112,7 +127,7 @@ grupos do menu do cabeçalho e do menu do usuário.
   - "Sair" é sempre a última opção.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:25-44`,
-  `cmj/v8/templatetags/v8_tags.py:125-129`, `_frontend/v8/src/css/temas/oficial/shell.css:90`.
+  `cmj/v8/templatetags/v8_tags.py:127-131`, `_frontend/v8/src/css/temas/oficial/shell.css:90`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu e com ESC,
   que devolve o foco ao gatilho. Evidência: `_frontend/v8/src/core/shell.js:20-23`,
@@ -126,27 +141,27 @@ grupos do menu do cabeçalho e do menu do usuário.
   certo. Sem cookie, vale `expandida`. Os outros layouts, e o `app_sidebar` sem barra lateral, não
   emitem o atributo. Evidência:
   `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:262`.
-- V8-SHELL-031 [implementado] O botão da sidebar alterna o estado, grava o cookie e atualiza o
-  atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:74`.
-- V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral. O mesmo botão a abre
-  como drawer, pelo componente de `overlays.md`, e não altera o cookie. Evidência:
-  `_frontend/v8/src/core/boot.js:20`, `_frontend/v8/src/core/shell.js:93`.
+- V8-SHELL-031 [implementado] O botão da sidebar, a primeira linha dela (V8-SHELL-007), alterna o
+  estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:74`.
+- V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral: fica só a primeira
+  linha, uma barra no topo da página. O mesmo botão abre o menu da seção (`#v8-menu-lateral`) como
+  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:20-31`, `_frontend/v8/src/core/shell.js:93`.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
-  `@media (scripting: none)`. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:371`.
+  `@media (scripting: none)`. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:438`.
 
 ### Menu no cabeçalho
 
-- V8-SHELL-034 [implementado] Em `app_topbar`, `landing` e no `app_sidebar` sem barra lateral
-  (V8-SHELL-005) o menu fica no cabeçalho, na horizontal,
-  com os filhos de cada grupo num painel suspenso. Em tela estreita ele sai do cabeçalho, e o botão
-  `data-v8-acao="menu"`, que só aparece nessa largura, o abre como drawer, sem gravar cookie.
+- V8-SHELL-034 [implementado] Em `app_topbar`, `landing` e `app_sidebar` o menu principal fica no
+  cabeçalho, na horizontal, com os filhos de cada grupo num painel suspenso (V8-SHELL-005). Em tela
+  estreita ele sai do cabeçalho, e o botão `data-v8-acao="menu"`, que só aparece nessa largura, o
+  abre como drawer, sem gravar cookie.
   Evidência: `_frontend/v8/src/core/shell.js:136`, `_frontend/v8/src/css/temas/oficial/shell.css:302`.
 - V8-SHELL-035 [implementado] No menu do cabeçalho, em tela larga, o grupo do item ativo começa
   fechado, embora o servidor o entregue aberto, para a sidebar. Um grupo aberto fecha ao clicar fora
   dele, ao abrir outro grupo ou com ESC, que devolve o foco ao rótulo do grupo. Os grupos da sidebar
   não são afetados. Evidência: `_frontend/v8/src/core/shell.js:101`,
-  `_frontend/v8/src/core/shell.js:111`, `_frontend/v8/src/css/temas/oficial/shell.css:357`.
+  `_frontend/v8/src/core/shell.js:111`, `_frontend/v8/src/css/temas/oficial/shell.css:424`.
 
 ### Modo claro e escuro
 
@@ -186,7 +201,17 @@ e logout.
   da página; contexto sem menu mostra o menu principal no cabeçalho, que será o menu principal do
   site, para anônimo (conteúdo ainda a definir). A página sem contexto vai ao cabeçalho (opção
   recomendada): as páginas da demonstração ganham o contexto dela, para o "Layout app_sidebar"
-  continuar demonstrando a sidebar, e o design system fica no cabeçalho.
+  continuar demonstrando a sidebar, e o design system fica no cabeçalho. Complemento do responsável,
+  no mesmo dia: o menu principal só não aparece no layout `minimal`; nos outros, está sempre no
+  cabeçalho, também ao lado da sidebar do contexto. Com isso a sidebar da demonstração deixou de
+  repetir o menu principal e ficou só com os itens dela. Segundo complemento do responsável, no
+  mesmo dia: dois botões de sanduíche no cabeçalho não é usual, e o do menu principal é o que
+  importa em tela estreita. O botão da sidebar vira a primeira linha dela, com o título do
+  contexto em negrito e a seta que a recolhe (V8-SHELL-007). Em tela estreita, a escolha foi a
+  opção recomendada: essa linha vira uma barra no topo da página, que abre o menu da seção como
+  drawer; a outra opção era pôr o menu da seção dentro do drawer do menu principal. Na mesma
+  revisão, o botão do menu principal, que aparecia também em tela larga porque o `.v8-btn` do
+  `componentes.css` vencia a regra que o escondia, passou a sumir de fato a partir de 64rem.
 
 ## Fora do escopo
 

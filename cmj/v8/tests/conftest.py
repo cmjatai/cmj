@@ -115,9 +115,23 @@ def templates_v8():
     return sorted(p for p in DIR_TEMPLATES_V8.rglob("*") if p.is_file())
 
 
-# Contexto de página com menu de sidebar no app_sidebar (V8-SHELL-005): sem ele, o menu
-# principal vai ao cabeçalho.
-COM_SIDEBAR = {"v8": {"contexto": "demonstracao"}}
+# Contexto de página com menu de sidebar no app_sidebar (V8-SHELL-005), registrado só nos
+# testes, com um item que até o anônimo vê: sem ele, não há barra lateral.
+CONTEXTO_DE_TESTE = "teste-lateral"
+COM_SIDEBAR = {"v8": {"contexto": CONTEXTO_DE_TESTE}}
+
+
+@pytest.fixture(autouse=True)
+def _contexto_de_teste_com_sidebar(monkeypatch):
+    from cmj.v8.services import s_menu
+    from cmj.v8.services.s_menu_item import ItemMenu
+
+    monkeypatch.setitem(
+        s_menu.MENUS,
+        CONTEXTO_DE_TESTE,
+        (ItemMenu("teste-lateral", "Item da seção", "/v8/secao/"),),
+    )
+    monkeypatch.setitem(s_menu.TITULOS, CONTEXTO_DE_TESTE, "Seção de teste")
 
 
 def renderizar(fonte, usuario=None, contexto=None, caminho="/v8/", cookies=None):

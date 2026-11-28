@@ -132,7 +132,7 @@ Regras de outras specs que mudam com esta (D2):
   `cmj/v8/services/s_global.py:158`.
 - V8-TEMA-044 [implementado] O trecho do menu em `{% cache %}` não depende do tema, e o CSS de todos
   os temas é o mesmo arquivo estático. Item da varredura: 5. Evidência:
-  `_templates/v8/v8/shell/menu.html:5`.
+  `_templates/v8/v8/shell/menu.html:6`.
 
 ## Riscos de segurança
 

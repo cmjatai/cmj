@@ -1,5 +1,6 @@
 {% load cache v8_tags %}
-<nav id="v8-menu-principal" class="v8-menu" aria-label="Menu principal">
+{# O menu principal, no cabeçalho, é #v8-menu-principal; o da sidebar do contexto, #v8-menu-lateral (V8-SHELL-005). #}
+<nav id="{{ v8_menu_id|default:'v8-menu-principal' }}" class="v8-menu" aria-label="{{ v8_menu_rotulo|default:'Menu principal' }}">
   {% v8_menu_versao as v8_versao %}{% v8_menu_chave as v8_chave %}
   {# A chave tem tudo de que o menu depende: versão, permissões, contexto e item ativo. Nada próprio de um usuário nem do layout entra neste trecho. #}
   {% cache 600 v8_menu v8_versao v8_chave v8_contexto_menu v8.menu_ativo %}

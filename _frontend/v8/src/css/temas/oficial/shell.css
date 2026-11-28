@@ -277,14 +277,55 @@
     padding-left: 0;
   }
 
-  /* Tela estreita: a sidebar sai da lateral e o botão a abre como drawer (V8-SHELL-032). */
+  /*
+   * Primeira linha da sidebar: o título do contexto e a seta, um botão só. Expandida, a seta
+   * aponta para a esquerda e recolhe; recolhida, sobra a seta, para a direita (V8-SHELL-007).
+   */
+  .v8-sidebar-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: calc(100% - 1rem);
+    margin: 0.5rem 0.5rem 0;
+    padding: 0.5rem 0.625rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: transparent;
+    color: var(--cor-texto);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .v8-sidebar-titulo:hover {
+    background: var(--cor-superficie-2);
+  }
+
+  .v8-sidebar-titulo .v8-icone {
+    transform: rotate(180deg);
+    transition: transform var(--duracao) var(--curva);
+  }
+
+  html[data-sidebar="recolhida"] .v8-sidebar-titulo {
+    justify-content: center;
+  }
+
+  html[data-sidebar="recolhida"] .v8-sidebar-titulo .v8-icone {
+    transform: none;
+  }
+
+  /*
+   * Tela estreita: a sidebar sai da lateral e fica só a primeira linha, uma barra no topo da
+   * página, que abre o menu da seção como drawer (V8-SHELL-032).
+   */
   @media (width < 64rem) {
     .v8-corpo {
       flex-direction: column;
     }
 
     .v8-sidebar {
-      display: none;
       position: static;
       width: auto;
       height: auto;
@@ -292,14 +333,40 @@
       border-bottom: 1px solid var(--cor-borda);
     }
 
+    .v8-sidebar > .v8-menu {
+      display: none;
+    }
+
     html[data-sidebar="recolhida"] .v8-sidebar {
       width: auto;
     }
+
+    .v8-sidebar-titulo,
+    html[data-sidebar="recolhida"] .v8-sidebar-titulo {
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .v8-sidebar-titulo .v8-icone,
+    html[data-sidebar="recolhida"] .v8-sidebar-titulo .v8-icone {
+      transform: none;
+    }
+
+    html[data-sidebar="recolhida"] .v8-sidebar-titulo .v8-menu-rotulo {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
   }
 
-  /* Botão do menu dos layouts com menu no cabeçalho: só aparece em tela estreita (V8-SHELL-034). */
+  /*
+   * Botão do menu principal: só aparece em tela estreita (V8-SHELL-034). O seletor leva a topbar
+   * para vencer o display do .v8-btn, que o componentes.css declara depois.
+   */
   @media (width >= 64rem) {
-    .v8-botao-menu {
+    .v8-topbar .v8-botao-menu {
       display: none;
     }
   }
@@ -369,11 +436,12 @@
 
   /* Sem JavaScript não há drawer: o menu fica visível em qualquer largura (V8-SHELL-033). */
   @media (scripting: none) {
-    .v8-sidebar {
+    .v8-sidebar,
+    .v8-sidebar > .v8-menu {
       display: block;
     }
 
-    .v8-botao-menu {
+    .v8-topbar .v8-botao-menu {
       display: none;
     }
   }

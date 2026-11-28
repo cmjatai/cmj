@@ -108,7 +108,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/_shell.html:16`, `_templates/v8/v8/layouts/_shell.html:22`.
 - V8-TPL-022 [implementado] Os layouts que estendem `_shell.html` não redefinem o block `layout`: só
   sobrescrevem blocks de região. A ordem das regiões é a mesma nos três. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:23`, `_templates/v8/v8/layouts/app_topbar.html:9`,
+  `_templates/v8/v8/layouts/app_sidebar.html:21`, `_templates/v8/v8/layouts/app_topbar.html:9`,
   `_templates/v8/v8/layouts/landing.html:13`.
 - V8-TPL-023 [implementado] Toda página de layout com shell tem um único `<main id="conteudo">`, com
   as docas `[data-v8-doca="left"]` e `[data-v8-doca="right"]` ao lado dele. Evidência:
@@ -120,24 +120,25 @@ Regras de outras specs que mudaram com esta (D9):
 
 ### Layouts concretos
 
-- V8-TPL-030 [implementado] `app_sidebar.html` é o layout operacional: preenche `aside` com a barra
-  lateral esquerda e o menu do contexto da página, `header_start` com o botão da sidebar e
-  `html_attrs` com `data-sidebar`. Sem menu do contexto, preenche `header_nav` e `header_start` como
-  o `app_topbar`, sem `aside` nem `data-sidebar` (`shell.md`, V8-SHELL-005). A área de trabalho
-  ocupa toda a largura que sobra. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:4`,
-  `_templates/v8/v8/layouts/app_sidebar.html:6-22`, `_templates/v8/v8/layouts/app_sidebar.html:23-30`.
+- V8-TPL-030 [implementado] `app_sidebar.html` é o layout operacional: preenche `header_nav` com o
+  menu principal e `header_start` com o botão que o abre em tela estreita, como o `app_topbar`. Com
+  menu do contexto da página (`shell.md`, V8-SHELL-005), preenche também `aside` com a barra
+  lateral esquerda, que começa pelo botão com o título do contexto (V8-SHELL-007) e segue com esse
+  menu, e `html_attrs` com `data-sidebar`. A área de trabalho ocupa toda a largura que sobra. Evidência:
+  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_templates/v8/v8/layouts/app_sidebar.html:6-13`,
+  `_templates/v8/v8/layouts/app_sidebar.html:14-27`.
 - V8-TPL-031 [implementado] `app_topbar.html` é o layout de navegação superior: preenche
   `header_nav` com o menu na horizontal e `header_start` com o botão que abre o menu em tela
   estreita, e deixa `aside` vazio. O conteúdo fica centralizado, com largura máxima dada por um
   token de `tokens.css`. Não emite `data-sidebar`. Evidência:
-  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:449`,
+  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:517`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:46`.
 - V8-TPL-032 [implementado] `landing.html` é o layout de capa: preenche `header_nav` e
   `header_start` como o `app_topbar`, e `footer` com a marca e uma linha de texto neutro, mais os
   sub-blocks `footer_nav` e `footer_info`, que nascem vazios. O `hero` ocupa a largura inteira da
   página, antes do conteúdo, e nasce vazio, para a página preencher. Não tem `aside` nem trilha, e
   não traz dado institucional. Evidência: `_templates/v8/v8/layouts/landing.html:10`,
-  `_templates/v8/v8/layouts/landing.html:14`, `_frontend/v8/src/css/temas/oficial/shell.css:460`.
+  `_templates/v8/v8/layouts/landing.html:14`, `_frontend/v8/src/css/temas/oficial/shell.css:528`.
 - V8-TPL-033 [implementado] `minimal.html` não tem cabeçalho, navegação, `aside`, rodapé nem docas:
   só o `<main id="conteudo">`, com os blocks `messages` e `content`. Evidência:
   `_templates/v8/v8/layouts/minimal.html:4`.
@@ -155,13 +156,13 @@ Regras de outras specs que mudaram com esta (D9):
   menu e as mensagens em `<noscript>`. O menu ocupa dois arquivos: `menu.html`, com o `{% cache %}`,
   e `menu_itens.html`, com a recursão dos itens. Marca, botão de modo, área do usuário e trilha não
   são parciais: ficam nos blocks de `_shell.html`. Evidência:
-  `_templates/v8/v8/shell/icones.html:1`, `_templates/v8/v8/shell/menu.html:5`,
+  `_templates/v8/v8/shell/icones.html:1`, `_templates/v8/v8/shell/menu.html:6`,
   `_templates/v8/v8/shell/menu_itens.html:6`, `_templates/v8/v8/shell/mensagens.html:4`.
-- V8-TPL-042 [implementado] A barra lateral de `app_sidebar` e o menu horizontal de `app_topbar` e
-  de `landing` incluem a mesma parcial de menu. No mesmo contexto usam a mesma entrada de cache: o
-  menu principal no cabeçalho dos três é um só. A diferença entre a lateral e o cabeçalho é só de
-  CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:21`,
-  `_templates/v8/v8/layouts/app_sidebar.html:27`,
+- V8-TPL-042 [implementado] A barra lateral de `app_sidebar` e o menu horizontal dos três layouts
+  incluem a mesma parcial de menu. O menu principal no cabeçalho dos três usa a mesma entrada de
+  cache; a barra lateral, a do contexto dela. A diferença entre a lateral e o cabeçalho é só de
+  CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:12`,
+  `_templates/v8/v8/layouts/app_sidebar.html:24`,
   `_templates/v8/v8/layouts/app_topbar.html:10`, `_templates/v8/v8/layouts/landing.html:10`.
 
 ### Nível 3: páginas
@@ -192,11 +193,11 @@ Regras de outras specs que mudaram com esta (D9):
   `cmj/v8/views.py:234`, `cmj/v8/urls.py:75`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.
-  Evidência: `_templates/v8/base_v8.html:16`, `_templates/v8/v8/shell/menu.html:5`.
+  Evidência: `_templates/v8/base_v8.html:16`, `_templates/v8/v8/shell/menu.html:6`.
 - V8-TPL-062 [implementado] O HTML do menu em cache é o mesmo em `app_sidebar`, `app_topbar` e
   `landing` e não contém nome, avatar, token, mensagem nem o nome do layout. Com cache real, dois
   usuários de permissões diferentes recebem menus diferentes nos três layouts. Item da varredura: 5.
-  Evidência: `_templates/v8/v8/shell/menu.html:5`.
+  Evidência: `_templates/v8/v8/shell/menu.html:6`.
 - V8-TPL-063 [implementado] Os blocks `meta`, `assets` e `scripts` não abrem exceção ao V8-ARQ-062:
   nenhum template do v8 escreve `<script`, `|safe`, `autoescape` nem atributo `on*`. A base não
   monta URL canônica nem `og:url` a partir do cabeçalho `Host`. Item da varredura: 4. Evidência:

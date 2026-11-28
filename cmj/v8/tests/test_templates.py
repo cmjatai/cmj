@@ -466,18 +466,25 @@ def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
     )
     assert '<html lang="pt-br" data-tema="oficial" data-sidebar="recolhida">' in html
     lateral = trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
-    assert '<nav id="v8-menu-principal" class="v8-menu"' in lateral
+    assert '<nav id="v8-menu-lateral" class="v8-menu"' in lateral
 
+    # A primeira linha da sidebar é o botão que a recolhe, com o título do contexto.
+    assert re.search(
+        r'<aside id="v8-sidebar" class="v8-sidebar">\s*'
+        r'<button type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar" '
+        r'aria-controls="v8-sidebar" aria-expanded="false">\s*'
+        r'<span class="v8-menu-rotulo">Seção de teste</span>',
+        html,
+    )
+    assert lateral.index("v8-sidebar-titulo") < lateral.index("v8-menu-lateral")
+
+    # O menu principal fica no cabeçalho, com o único botão de menu dele.
     cabecalho = trecho(html, '<header class="v8-topbar">', "</header>")
+    assert '<nav id="v8-menu-principal"' in cabecalho
     assert (
-        'data-v8-acao="sidebar" aria-controls="v8-sidebar" aria-expanded="false"'
-        in cabecalho
+        'data-v8-acao="menu"' in cabecalho and 'data-v8-acao="sidebar"' not in cabecalho
     )
-    assert cabecalho.index('data-v8-acao="sidebar"') < cabecalho.index(
-        "v8-topbar-marca"
-    )
-    assert "v8-menu-principal" not in cabecalho
-    assert 'data-v8-acao="menu"' not in html and "<footer" not in html
+    assert "<footer" not in html
 
 
 @pytest.mark.spec("V8-TPL-031")
@@ -609,7 +616,7 @@ def test_em_layout_e_em_pagina_todo_include_fica_dentro_de_block():
     html = pagina_no_layout(
         "app_sidebar", "{% block menu %}[menu]{% endblock %}", contexto=COM_SIDEBAR
     )
-    assert "[menu]" in html and "v8-menu-principal" not in html
+    assert "[menu]" in html and '<nav id="v8-menu-principal"' not in html
     html = pagina_no_layout("app_topbar", "{% block sprite %}{% endblock %}")
     assert '<svg class="v8-icones"' not in html
 

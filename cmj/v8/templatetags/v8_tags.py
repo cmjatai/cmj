@@ -111,14 +111,16 @@ def v8_menu(context, contexto=s_global.CONTEXTO_PRINCIPAL):
 
 @register.simple_tag(takes_context=True)
 def v8_menu_lateral(context):
-    """Contexto do menu da sidebar: o ``v8.contexto`` da página, se tem árvore com item
-    visível ao usuário, senão vazio, e o menu principal vai ao cabeçalho
-    (V8-SHELL-005)."""
+    """Menu da sidebar: ``{"contexto", "titulo"}`` do ``v8.contexto`` da página, se ele
+    tem árvore com item visível ao usuário, senão vazio, e a página fica sem barra
+    lateral (V8-SHELL-005 e 007)."""
     contexto = _dados_v8(context).get("contexto")
     if not contexto or contexto == s_global.CONTEXTO_PRINCIPAL:
         return ""
-    visivel = s_menu.MenuVisivel(s_menu.MENUS).tem_itens(_usuario(context), contexto)
-    return contexto if visivel else ""
+    menus = s_menu.MenuVisivel(s_menu.MENUS, s_menu.TITULOS)
+    if not menus.tem_itens(_usuario(context), contexto):
+        return ""
+    return {"contexto": contexto, "titulo": menus.titulo(contexto)}
 
 
 @register.filter

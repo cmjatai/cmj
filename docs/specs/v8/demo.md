@@ -102,7 +102,7 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
 - V8-DEMO-041 [implementado] A página da `landing` preenche `hero`, `footer_nav` e `footer_info` com
   texto de exemplo. As quatro páginas estão no grupo "Demonstração" do menu, e a página aberta sai
   como item ativo nos layouts que têm menu. Evidência:
-  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py:46`.
+  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py:38`.
 
 ## Requisitos de segurança
 

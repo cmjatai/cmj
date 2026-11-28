@@ -19,6 +19,7 @@ from cmj.v8.services.s_menu import ItemMenu
 from cmj.v8.templatetags.v8_tags import v8_primeiro_nome
 from cmj.v8.tests.conftest import (
     COM_SIDEBAR,
+    CONTEXTO_DE_TESTE,
     DIR_CSS_OFICIAL,
     DIR_TEMPLATES_V8,
     cliente_http,
@@ -109,8 +110,8 @@ def test_menu_e_uma_arvore_declarada_no_servico():
             assert not (item.url and item.rota)
             conferir(item.filhos, vistos)
 
-    # Uma árvore por contexto, cada uma com ids únicos.
-    assert set(s_menu.MENUS) == {
+    # Uma árvore por contexto, cada uma com ids únicos (o conftest registra uma de teste).
+    assert set(s_menu.MENUS) - {CONTEXTO_DE_TESTE} == {
         s_global.CONTEXTO_PRINCIPAL,
         s_global.CONTEXTO_DEMONSTRACAO,
         s_global.CONTEXTO_ADMINISTRACAO,
@@ -313,7 +314,7 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
-            s_global.CONTEXTO_DEMONSTRACAO,
+            s_global.CONTEXTO_PRINCIPAL,
             "demo-clientes",
         ],
     )
@@ -342,13 +343,11 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
 def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     anonimo = topbar_de(html_de(cliente_http().get("/v8/?a=1&b=dois")))
     assert '<a class="v8-topbar-marca" href="/v8/">PortalCMJ</a>' in anonimo
-    # O botão da sidebar só existe no layout que tem sidebar.
+    # O cabeçalho tem um botão de menu só, o do principal; o da sidebar fica nela.
     assert 'data-v8-acao="sidebar"' not in anonimo
-    assert (
-        '<button type="button" class="v8-btn v8-btn-icone" data-v8-acao="sidebar" '
-        'aria-controls="v8-sidebar" aria-expanded="true" aria-label="Menu">'
-        in topbar_de(pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR))
-    )
+    com_sidebar = topbar_de(pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR))
+    assert 'data-v8-acao="sidebar"' not in com_sidebar
+    assert com_sidebar.count('data-v8-acao="menu"') == 1
     assert (
         '<button type="button" class="v8-btn v8-btn-icone" data-v8-acao="modo" '
         'aria-pressed="false" aria-label="Modo escuro">' in anonimo
@@ -364,7 +363,8 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     cliente = cliente_http(superusuario)
     cliente.cookies["v8_modo"] = "escuro"
     cliente.cookies["v8_sidebar"] = "recolhida"
-    autenticado = topbar_de(html_de(cliente.get("/v8/demo/clientes/")))
+    pagina = html_de(cliente.get("/v8/demo/clientes/"))
+    autenticado = topbar_de(pagina)
     assert "Sofia Super" in autenticado
     assert 'href="#v8-i-usuario"' in autenticado
     assert re.search(
@@ -374,7 +374,8 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
         autenticado,
     )
     assert "Entrar" not in autenticado
-    assert 'aria-expanded="false"' in autenticado
+    # A sidebar recolhida, pelo cookie: o botão dela fica na primeira linha da sidebar.
+    assert 'aria-expanded="false"' in sidebar_de(pagina)
     assert 'aria-pressed="true"' in autenticado
 
     # Fora de cache: outro usuário, na mesma página, vê os próprios dados.
@@ -576,9 +577,11 @@ def test_menu_funciona_sem_javascript(superusuario):
     sem_script = "".join(
         re.findall(r"@media \(scripting: none\)[^{]*{(?:[^{}]*{[^}]*})*\s*}", css)
     )
-    assert re.search(r"\.v8-sidebar\s*{\s*display: block;", sem_script)
+    assert re.search(
+        r"\.v8-sidebar,\s*\.v8-sidebar > \.v8-menu\s*{\s*display: block;", sem_script
+    )
     assert re.search(r"\.v8-topbar \.v8-menu\s*{\s*display: block;", sem_script)
-    assert re.search(r"\.v8-botao-menu\s*{\s*display: none;", sem_script)
+    assert re.search(r"\.v8-topbar \.v8-botao-menu\s*{\s*display: none;", sem_script)
 
 
 @pytest.mark.spec("V8-SHELL-040")
@@ -713,7 +716,7 @@ def sidebar_de(html):
 
 
 @pytest.mark.spec("V8-SHELL-005")
-def test_app_sidebar_sem_menu_do_contexto_mostra_o_menu_principal_no_cabecalho(comum):
+def test_app_sidebar_sem_menu_do_contexto_fica_sem_barra_lateral(comum):
     for contexto in (None, {"v8": {}}, {"v8": {"contexto": "nao-existe"}}):
         html = pagina_no_layout("app_sidebar", contexto=contexto)
         cabecalho = topbar_de(html)
@@ -742,19 +745,32 @@ def test_app_sidebar_sem_menu_do_contexto_mostra_o_menu_principal_no_cabecalho(c
 
 
 @pytest.mark.spec("V8-SHELL-005")
-def test_contexto_com_menu_vai_a_sidebar_e_o_cabecalho_fica_sem_menu(superusuario):
+def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
+    superusuario,
+):
     html = pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR)
-    assert '<nav id="v8-menu-principal"' in sidebar_de(html)
-    assert "v8-menu" not in topbar_de(html)
-    assert 'data-v8-acao="sidebar"' in topbar_de(html)
+    lateral = sidebar_de(html)
+    assert (
+        '<nav id="v8-menu-lateral" class="v8-menu" aria-label="Menu da seção">'
+        in lateral
+    )
+    assert 'href="/v8/secao/"' in lateral and "v8-menu-principal" not in lateral
+    cabecalho = topbar_de(html)
+    assert 'href="/v8/ds/"' in menu_de(cabecalho)
+    assert 'data-v8-acao="menu"' in cabecalho and 'data-v8-acao="sidebar"' in lateral
+    assert html.count('id="v8-menu-principal"') == 1
+    assert html.count('id="v8-menu-lateral"') == 1
 
-    # As páginas da demonstração continuam com a sidebar.
+    # As páginas da demonstração têm na sidebar só os itens dela.
     demo = html_de(cliente_http(superusuario).get("/v8/demo/clientes/"))
-    assert 'href="/v8/demo/spa/"' in sidebar_de(demo)
+    lateral = sidebar_de(demo)
+    assert 'href="/v8/demo/spa/"' in lateral
+    assert 'href="/v8/ds/"' not in lateral and "v8-menu-grupo" not in lateral
+    assert 'href="/v8/ds/"' in menu_de(topbar_de(demo))
     zona = html_de(cliente_http(superusuario).get("/v8/demo/spa/clientes"))
     assert 'href="/v8/demo/clientes/"' in sidebar_de(zona)
 
-    # app_topbar e landing mostram sempre o menu principal, qualquer que seja o contexto.
+    # app_topbar e landing não têm sidebar, qualquer que seja o contexto.
     for layout in ("app_topbar", "landing"):
         outro = pagina_no_layout(
             layout,
@@ -764,6 +780,9 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_cabecalho_fica_sem_menu(superusuari
         assert "<aside" not in outro
         assert 'href="/v8/ds/"' in menu_de(topbar_de(outro)), layout
         assert "Endereços" not in outro, layout
+
+    # O minimal é o único sem o menu principal.
+    assert "v8-menu" not in pagina_no_layout("minimal", contexto=COM_SIDEBAR)
 
 
 @pytest.mark.spec("V8-SHELL-005")
@@ -786,10 +805,15 @@ def test_item_com_rota_que_nao_existe_fica_fora_do_menu(superusuario):
             ItemMenu("vazio", "Vazio", filhos=(ItemMenu("x", "X", rota="nao"),)),
         )
     }
-    menu = s_menu.MenuVisivel(arvores, resolver).itens(superusuario, "teste")
+    menu = s_menu.MenuVisivel(arvores, resolver_rota=resolver).itens(
+        superusuario, "teste"
+    )
     assert ids(menu) == [("grupo", [("sim", [])])]
     assert menu[0]["filhos"][0]["url"] == "/existe"
-    assert s_menu.MenuVisivel(arvores, resolver).itens(superusuario, "outro") == []
+    assert (
+        s_menu.MenuVisivel(arvores, resolver_rota=resolver).itens(superusuario, "outro")
+        == []
+    )
 
 
 def folhas(itens, grupo=None):
@@ -887,7 +911,8 @@ def test_administracao_e_crud_gerado_mostram_o_menu_da_administracao(
     assert "Endereços" in lateral and "Configurações Gerais" in lateral
     assert 'href="/admin/core/trecho"' in lateral
     assert 'href="/sistema/core/cep"' in lateral
-    assert "v8-menu" not in topbar_de(admin)
+    assert '<nav id="v8-menu-lateral"' in lateral
+    assert '<nav id="v8-menu-principal"' in topbar_de(admin)
 
     # Na tela do CRUD gerado, o item dela fica ativo e o grupo, aberto.
     lista = sidebar_de(html_de(cliente.get("/admin/core/trecho")))
@@ -907,3 +932,40 @@ def test_administracao_e_crud_gerado_mostram_o_menu_da_administracao(
     so_admin = html_de(com_portal(cliente_http(comum)).get("/admin"))
     assert "<aside" not in so_admin
     assert '<nav id="v8-menu-principal"' in topbar_de(so_admin)
+
+
+@pytest.mark.spec("V8-SHELL-007")
+def test_primeira_linha_da_sidebar_e_o_titulo_do_contexto_que_a_recolhe(
+    superusuario, monkeypatch
+):
+    def primeira_linha(html):
+        return trecho(
+            sidebar_de(html),
+            '<button type="button" class="v8-sidebar-titulo"',
+            "</button>",
+        )
+
+    admin = html_de(com_portal(cliente_http(superusuario)).get("/admin"))
+    linha = primeira_linha(admin)
+    assert '<span class="v8-menu-rotulo">Administração</span>' in linha
+    assert 'data-v8-acao="sidebar" aria-controls="v8-sidebar"' in linha
+    assert 'href="#v8-i-seta"' in linha
+    # O título é o mesmo texto da trilha da página do contexto.
+    assert '<li aria-current="page">Administração</li>' in admin
+
+    demo = html_de(cliente_http(superusuario).get("/v8/demo/clientes/"))
+    assert '<span class="v8-menu-rotulo">Demonstração</span>' in primeira_linha(demo)
+
+    # Contexto sem título registrado usa "Menu".
+    monkeypatch.delitem(s_menu.TITULOS, CONTEXTO_DE_TESTE)
+    html = pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR)
+    assert '<span class="v8-menu-rotulo">Menu</span>' in primeira_linha(html)
+
+    # Recolhida, o título some e fica a seta; em tela estreita, a linha é uma barra.
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
+    assert re.search(
+        r'html\[data-sidebar="recolhida"\] \.v8-sidebar \.v8-menu-rotulo \{\s*'
+        r"position: absolute;",
+        css,
+    )
+    assert re.search(r"\.v8-sidebar > \.v8-menu \{\s*display: none;", css)

@@ -13,12 +13,20 @@ import EventBus from '~@/utils/EventBus'
 
 export const ID_DO_APP = 'cmj-v8-app'
 const ID_DO_MENU = 'v8-menu-principal'
+const ID_DO_MENU_LATERAL = 'v8-menu-lateral'
 
 let inicio = null
 
-// Em tela estreita o menu do servidor abre como drawer, pela mesma pilha (V8-SHELL-032 e 034).
-function abrirMenuEstreito(botao) {
-  abrirElemento(ID_DO_MENU, { side: 'left', size: 'sm', title: 'Menu' }, botao)
+// Em tela estreita o menu do servidor abre como drawer, pela mesma pilha: a barra da sidebar abre o
+// menu da seção, com o título dela, e o botão do menu, o principal (V8-SHELL-032 e 034).
+export function abrirMenuEstreito(botao) {
+  const daSidebar = botao?.getAttribute?.('data-v8-acao') === 'sidebar'
+  const titulo = daSidebar ? botao.textContent.trim() || 'Menu da seção' : 'Menu'
+  abrirElemento(
+    daSidebar ? ID_DO_MENU_LATERAL : ID_DO_MENU,
+    { side: 'left', size: 'sm', title: titulo },
+    botao
+  )
 }
 
 async function montar() {

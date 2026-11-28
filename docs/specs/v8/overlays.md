@@ -214,7 +214,7 @@ Vale para modals e para drawers em modo `overlay`.
 - V8-OVL-102 [implementado] Fragmento que depende do usuário não usa cache compartilhado de
   resposta. Havendo `{% cache %}`, a chave inclui o usuário ou as permissões de que o conteúdo
   depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:138`,
-  `_templates/v8/v8/shell/menu.html:5`.
+  `_templates/v8/v8/shell/menu.html:6`.
 - V8-OVL-103 [implementado] O HTML do fragmento é inserido sem executar `<script>`, e o template do
   fragmento mantém o autoescape. Item da varredura: 4. Evidência:
   `_frontend/v8/src/overlays/FragmentContent.vue:30`.
