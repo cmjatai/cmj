@@ -208,8 +208,6 @@ class CmjAutoCrudFilterSet(FilterSet):
 
 
 class TrechoForm(forms.ModelForm):
-    """Form próprio do Trecho no CRUD gerado, achado pelo nome no forms.py do app."""
-
-    def __init__(self, *args, **kwargs):
-        print("estou aqui")
-        super().__init__(*args, **kwargs)
+    """Form próprio do Trecho no CRUD gerado, declarado na ``CreateView`` do
+    ``customize_crud`` do Trecho (``cmj/core/views.py``). Sem ``Meta.fields``, os campos
+    vêm do layout da criação (docs/specs/crud/gerador.md, CRUD-GER-008)."""
