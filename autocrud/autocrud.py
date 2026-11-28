@@ -48,7 +48,7 @@ from autobase.services import ResolvedorDeServico
 from autocrud.layouts import Diagram, LayoutSource
 from autocrud.model_fields import FilterNames, ModelFields
 from autocrud.values import FieldBinder, TablePresenter, ValueBinder, ValuePresenter
-from autocrud.widgets import NativeInputs
+from autocrud.widgets import InputClasses, NativeInputs
 
 ACTION_LIST, ACTION_DETAIL, ACTION_CREATE, ACTION_UPDATE, ACTION_DELETE = (
     "list",
@@ -136,9 +136,11 @@ class LayoutFormMixin:
     """
 
     crud_layout = None
+    crud_input_classes = InputClasses()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.crud_input_classes.apply(self.fields)
         if getattr(self, "layout", None) is None:
             self.layout = (self.crud_layout or Diagram()).adjusted_to(
                 [campo.name for campo in self.visible_fields()]
@@ -178,9 +180,11 @@ class LayoutFilterSetMixin:
     próprio ``layout`` fica com ele."""
 
     crud_layout = None
+    crud_input_classes = InputClasses()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.crud_input_classes.apply(self.form.fields)
         if getattr(self, "layout", None) is None:
             self.layout = (self.crud_layout or Diagram()).adjusted_to(
                 [campo.name for campo in self.form.visible_fields()]
@@ -603,8 +607,9 @@ class ModelClassFactory:
 
     mixins = ()
 
-    def __init__(self, resolver):
+    def __init__(self, resolver, input_classes=None):
         self.resolver = resolver
+        self.input_classes = input_classes or InputClasses()
 
     def build(self, model, base=None, layout=None):
         layout = layout or Diagram()
@@ -617,6 +622,7 @@ class ModelClassFactory:
         attrs = {
             "Meta": meta,
             "crud_layout": layout,
+            "crud_input_classes": self.input_classes,
             "__module__": __name__,
             "__qualname__": name,
         }
@@ -645,8 +651,8 @@ class FormFactory(ModelClassFactory):
 
     mixins = (ServicoFormMixin, LayoutFormMixin)
 
-    def __init__(self, resolver, fields=None, inputs=None):
-        super().__init__(resolver)
+    def __init__(self, resolver, fields=None, inputs=None, input_classes=None):
+        super().__init__(resolver, input_classes)
         self.fields = fields or ModelFields()
         self.inputs = inputs or NativeInputs()
 
@@ -673,8 +679,8 @@ class FilterSetFactory(ModelClassFactory):
 
     mixins = (LayoutFilterSetMixin, ServicoFilterSetMixin)
 
-    def __init__(self, resolver, filter_names=None, inputs=None):
-        super().__init__(resolver)
+    def __init__(self, resolver, filter_names=None, inputs=None, input_classes=None):
+        super().__init__(resolver, input_classes)
         self.filter_names = filter_names or FilterNames()
         self.inputs = inputs or NativeInputs()
 
@@ -739,10 +745,11 @@ class CrudBuilder:
             or django_filters.FilterSet,
             origem="autocrud",
         )
+        input_classes = InputClasses(config.get("INPUT_CLASS") or "")
         return cls(
             crud_type or cls.configured_crud_type(config),
-            FormFactory(form_resolver),
-            FilterSetFactory(filterset_resolver),
+            FormFactory(form_resolver, input_classes=input_classes),
+            FilterSetFactory(filterset_resolver, input_classes=input_classes),
             ResolvedorDeServico.from_settings(),
             LayoutSource.from_settings(),
         )

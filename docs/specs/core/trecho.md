@@ -106,7 +106,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 
 - CORE-TRE-020 [implementado] As telas exigem as permissões que o legado exigia, as do model
   (`core.list_trecho`, `detail_`, `add_`, `change_`, `delete_`). Anônimo vai ao login, e quem só
-  consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:290-301`.
+  consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:294-305`.
 - CORE-TRE-021 [implementado] Sem a troca de portal, nenhuma página do v2018 quebra pela rota
   retirada, nem mostra link para tela que não responde. Item da varredura: 1. Evidência:
   `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:11`.

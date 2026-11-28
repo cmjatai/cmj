@@ -8,6 +8,7 @@ from copy import deepcopy
 from textwrap import dedent
 
 import pytest
+from django import forms
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
@@ -21,6 +22,7 @@ import cmj.urls
 from autobase.services import ServicoDoModel
 from autocrud.autocrud import AutoCrudConstructor, CrudActions, customize_crud
 from autocrud.layouts import Cell
+from autocrud.widgets import InputClasses
 from cmj.core.models import Bairro, Cep, Municipio, RegiaoMunicipal, Trecho
 from cmj.middleware.breadcrumb import BreadCrumbMiddleware
 from cmj.v8 import urls_raiz
@@ -603,3 +605,68 @@ def test_template_e_layout_nao_vem_da_requisicao(montado, superusuario):
 def test_celula_compara_sem_o_valor_ligado():
     """A célula ligada continua igual à do layout: o valor não entra na comparação."""
     assert Cell(name="nome", bound="x") == Cell(name="nome")
+
+
+@pytest.mark.spec("CRUD-TEL-018")
+def test_classe_de_entrada_nos_campos_somada_a_do_form():
+    class Campos(forms.Form):
+        texto = forms.CharField()
+        numero = forms.IntegerField()
+        data = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+        area = forms.CharField(widget=forms.Textarea)
+        escolha = forms.ChoiceField(choices=[("a", "A")])
+        varias = forms.MultipleChoiceField(choices=[("a", "A")])
+        momento = forms.SplitDateTimeField()
+        propria = forms.CharField(widget=forms.TextInput(attrs={"class": "minha"}))
+        marca = forms.BooleanField()
+        radio = forms.ChoiceField(choices=[("a", "A")], widget=forms.RadioSelect)
+        arquivo = forms.FileField()
+        oculto = forms.CharField(widget=forms.HiddenInput)
+
+    form = Campos()
+    InputClasses("v8-entrada").apply(form.fields)
+
+    def classe(nome):
+        return form.fields[nome].widget.attrs.get("class")
+
+    for nome in ("texto", "numero", "data", "area", "escolha", "varias"):
+        assert classe(nome) == "v8-entrada", nome
+    assert [w.attrs.get("class") for w in form.fields["momento"].widget.widgets] == [
+        "v8-entrada",
+        "v8-entrada",
+    ]
+    # a classe se soma à que o form declara, sem repetir
+    assert classe("propria") == "minha v8-entrada"
+    InputClasses("v8-entrada").apply(form.fields)
+    assert classe("propria") == "minha v8-entrada"
+    for nome in ("marca", "radio", "arquivo", "oculto"):
+        assert classe(nome) is None, nome
+    # a classe fica na instância: o form seguinte nasce sem ela
+    assert Campos().fields["texto"].widget.attrs.get("class") is None
+
+
+@pytest.mark.spec("CRUD-TEL-018")
+def test_forms_e_busca_do_crud_gerado_saem_com_a_classe(montado, superusuario):
+    cliente = cliente_http(superusuario)
+
+    form = html_de(cliente.get("/t/core/bairro/novo/"))
+    assert re.search(r'<input type="text" name="nome"[^>]* class="v8-entrada"', form)
+    assert re.search(r'<textarea name="outros_nomes"[^>]* class="v8-entrada"', form)
+
+    trecho = html_de(cliente.get("/t/core/trecho/novo/"))
+    assert re.search(r'<select name="bairro" class="v8-entrada"', trecho)
+
+    busca = html_de(cliente.get("/t/parlamentares/bloco/"))
+    assert re.search(
+        r'<input type="date" name="data_criacao__gte" class="v8-entrada"', busca
+    )
+
+    class BairroForm(forms.ModelForm):
+        class Meta:
+            model = Bairro
+            fields = ["nome"]
+            widgets = {"nome": forms.TextInput(attrs={"class": "minha"})}
+
+    crud = montado.get_crud_for_model(Bairro)
+    proprio = crud.builder.build_forms(crud, BairroForm)["create"]()
+    assert proprio.fields["nome"].widget.attrs["class"] == "minha v8-entrada"

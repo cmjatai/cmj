@@ -1,8 +1,11 @@
-"""Campos de data e hora com o tipo nativo do HTML (docs/specs/crud/telas-v8.md).
+"""Widgets das telas do CRUD gerado (docs/specs/crud/telas-v8.md).
 
 - ``NativeInputs`` (Strategy): o widget de cada campo de data, de data e hora e de hora do
   model, com o valor em ISO, para o form padrão (``Meta.widgets``) e para os filtros gerados
   da busca (``Meta.filter_overrides``). Form e filterset próprios mantêm os seus widgets.
+- ``InputClasses`` (Strategy): a classe de entrada do frontend (``settings.AUTOCRUD
+  ["INPUT_CLASS"]``) nos campos de texto, número, data, seleção e área de texto, somada à que
+  o widget já tiver. Caixa de marcação, rádio, arquivo e campo oculto ficam sem ela.
 
 O pacote é genérico: não importa nada de ``sapl`` nem de ``cmj``.
 """
@@ -56,3 +59,30 @@ class NativeInputs:
 
     def filter_extra(self, model_field):
         return {"widget": self.widget_for(model_field)}
+
+
+class InputClasses:
+    """Põe ``css_class`` nos widgets de entrada de um form, somada à classe que o widget já
+    declara (CRUD-TEL-018). Sem classe configurada, não faz nada."""
+
+    SEM_CLASSE = ("checkbox", "radio", "file", "hidden")
+
+    def __init__(self, css_class=""):
+        self.css_class = css_class
+
+    def apply(self, fields):
+        if not self.css_class:
+            return
+        for field in fields.values():
+            self.apply_to(field.widget)
+
+    def apply_to(self, widget):
+        if isinstance(widget, forms.MultiWidget):
+            for subwidget in widget.widgets:
+                self.apply_to(subwidget)
+            return
+        if getattr(widget, "input_type", None) in self.SEM_CLASSE:
+            return
+        classes = widget.attrs.get("class", "").split()
+        if self.css_class not in classes:
+            widget.attrs["class"] = " ".join([*classes, self.css_class])

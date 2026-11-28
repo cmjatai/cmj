@@ -62,6 +62,8 @@ AUTOCRUD = {
     "CRUD_TYPE": "cmj.v8.autocrud.V8CrudType",
     # busca textual padrão no search do CmjSearchMixin (cmj.mixins.BuscaTextual)
     "GLOBAL_FILTERSET_MIXIN": "cmj.core.forms.CmjAutoCrudFilterSet",
+    # classe de entrada do design system do v8 nos campos dos forms e da busca
+    "INPUT_CLASS": "v8-entrada",
 }
 
 SPECTACULAR_SETTINGS = {
