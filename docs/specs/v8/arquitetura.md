@@ -48,8 +48,10 @@ na página inicial do v2018.
 - V8-ARQ-001 [implementado] Toda rota de `cmj/v8/urls.py` casa apenas com caminhos iniciados por
   `/v8/`. Evidência: `cmj/v8/urls.py:119`.
 - V8-ARQ-002 [implementado] As rotas que já existiam continuam resolvendo para as mesmas views:
-  `/v6/<slug>`, `/app/<slug>`, `/v8/service-worker.js`, `/v8/manifest.json`, `/admin/` e o catch-all
-  de `cmj.sigad` para caminhos fora de `/v8/`. Evidência: `cmj/urls.py:76`.
+  `/v6/<slug>`, `/app/<slug>`, `/v8/service-worker.js`, `/v8/manifest.json`, o admin do Django e
+  o catch-all de `cmj.sigad` para caminhos fora de `/v8/`. O admin saiu de `/admin/` para
+  `/django-admin/` em 2026-11-28 (`docs/specs/crud/telas-v8.md`, CRUD-TEL-047). Evidência:
+  `cmj/urls.py:72`, `cmj/urls.py:78`.
 - V8-ARQ-003 [implementado] Todo template novo fica em `_templates/v8/v8/` e é referido como
   `v8/...`. Na raiz de `_templates/v8/` só existem `base_v8.html` e as pastas `v8/` e `yamls/`;
   `yamls/` só tem o layout de cada model do CRUD gerado, `<app_label>/<model_name>_layout.yaml`

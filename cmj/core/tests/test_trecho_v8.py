@@ -1,4 +1,4 @@
-"""Trecho migrado para o CRUD gerado do v8 (docs/specs/core/trecho.md)."""
+"""Trecho no CRUD gerado do v8, ao lado do legado (docs/specs/core/trecho.md)."""
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -6,7 +6,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
-from django.urls import NoReverseMatch, reverse
+from django.urls import resolve, reverse
 
 from cmj.core.models import Cep, Municipio, Trecho
 from cmj.mixins import BuscaTextual
@@ -15,7 +15,8 @@ from cmj.v8.services import s_portal
 
 pytestmark = pytest.mark.django_db
 
-LISTA = "/sistema/core/trecho/"
+LISTA = "/admin/core/trecho/"
+LEGADO = "/sistema/core/trecho"
 
 
 @pytest.fixture
@@ -147,20 +148,31 @@ def test_telas_do_v8_com_as_permissoes_do_legado(client, trechos):
 
 
 @pytest.mark.spec("CORE-TRE-013", "CORE-TRE-021")
-def test_rota_do_legado_saiu_e_os_links_do_v2018_so_aparecem_com_o_v8(client):
-    with pytest.raises(NoReverseMatch):
-        reverse("cmj.core:trecho_list")
+def test_legado_e_v8_convivem_e_so_o_menu_do_v2018_segue_a_troca_de_portal(client):
+    assert reverse("cmj.core:trecho_list") == LEGADO
+    assert reverse("cmj.core:trecho_list", urlconf=urls_raiz) == LEGADO
     assert reverse("autocrud:core:trecho_list", urlconf=urls_raiz) == LISTA
+    # sem o cookie, o caminho do v8 não é tela nenhuma
+    assert resolve(LISTA).view_name == "cmj.sigad:path_view"
 
     super_ = Usuarios.criar("super", superusuario=True)
     client.force_login(super_)
     sem_v8 = client.get("/sistema/")
     assert sem_v8.status_code == 200
-    assert f'href="{LISTA}"' not in sem_v8.content.decode()
+    html = sem_v8.content.decode()
+    assert html.count(f'href="{LEGADO}"') == 2
+    assert f'href="{LISTA}"' not in html
+    assert client.get(LEGADO).status_code == 200
 
-    com = com_v8(client, super_).get("/sistema/")
+    cliente = com_v8(client, super_)
+    com = cliente.get("/sistema/")
     assert com.status_code == 200
-    assert com.content.decode().count(f'href="{LISTA}"') == 2
+    html = com.content.decode()
+    # o menu da direita leva ao v8; as tabelas auxiliares, só ao legado
+    assert html.count(f'href="{LISTA}"') == 1
+    assert html.count(f'href="{LEGADO}"') == 1
+    # com o cookie, o legado continua no ar, no caminho dele
+    assert cliente.get(LEGADO).status_code == 200
 
 
 @pytest.mark.spec("CORE-TRE-014")

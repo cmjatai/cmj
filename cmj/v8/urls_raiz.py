@@ -15,11 +15,13 @@ from cmj.v8 import views
 # Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
 # model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à
 # tela do v8. Os nomes ficam em ``autocrud:<app_label>``, fora dos namespaces do legado.
+# ``/admin/<app_label>/`` é o lugar das telas de um CRUD do legado que continua no ar: o
+# admin do Django responde em ``/django-admin/`` (``cmj/urls.py``).
 # O registro já está cheio: o ``import cmj.urls`` acima carrega as views dos apps.
 autocrud = [
     # core: Trecho (docs/specs/core/trecho.md)
     re_path(
-        r"^sistema/core/",
+        r"^admin/core/",
         include((AutoCrudConstructor.get_urls("core"), "core")),
     ),
 ]

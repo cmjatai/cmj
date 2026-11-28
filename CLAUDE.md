@@ -98,10 +98,12 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 
 - **Telas CRUD**: use `sapl.crud.base`. `Crud.build(Model, "help")`, `CrudAux.build(...)` para
   tabelas auxiliares (exige `base.view_tabelas_auxiliares`), `MasterDetailCrud` para pai-filho.
-  CRUD do legado migrado para o CRUD gerado do v8: a rota dele fica comentada no `urls.py` do app,
-  com o comentário padrão acima (`# MIGRADO PARA O AUTOCRUD: <app>.<Model> (<data>). ...`, como
-  em `cmj/core/urls.py`), a rota nova entra no `cmj/v8/urls_raiz.py`, e link do v2018 para ele
-  só aparece com `request.v8_portal`, marcado com o mesmo texto num `{% comment %}`.
+  CRUD do legado que ganha o CRUD gerado do v8: os dois convivem. A rota do legado continua no
+  `urls.py` do app, com o comentário padrão acima (`# CRUD GERADO NO V8: <app>.<Model>. ...`, como
+  em `cmj/core/urls.py`); a nova entra no `cmj/v8/urls_raiz.py`, sob `^admin/<app_label>/` (o
+  admin do Django fica em `/django-admin/`); e o link do menu do v2018 leva ao v8 com
+  `request.v8_portal` e ao legado sem ele, marcado com o mesmo texto num `{% comment %}`. A tela
+  de tabelas auxiliares (`cmj_sistema.html`) aponta só para o legado.
 - **Formulários de CRUD**: os campos vêm de `_templates/v2018/<app_label>/layouts.yaml`. Model novo
   em CRUD precisa de entrada nesse arquivo. O CRUD gerado (`autocrud`) usa a version 3, em
   `_templates/v8/yamls/<app_label>/<model_name>_layout.yaml`, um arquivo por model

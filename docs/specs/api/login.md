@@ -22,7 +22,7 @@ comportamento dessas rotas e da autenticação da API não tem spec.
 - API-AUTH-001 [implementado] `POST /api/auth/session` e `POST /api/auth/token` contam as tentativas
   por IP. Passado o limite de `RATE_LIMITER_RATE`, o mesmo da tela `/login/`, a resposta é 429 com
   `Retry-After`, e a credencial enviada não é avaliada. Evidência: `cmj/api/views.py:117`,
-  `cmj/urls.py:144`.
+  `cmj/urls.py:146`.
 - API-AUTH-002 [implementado] As duas rotas compartilham uma única contagem, a do grupo
   `cmj.api.login`. Evidência: `cmj/api/views.py:117`.
 - API-AUTH-003 [implementado] Só `POST` entra na contagem. Consultar a sessão (`GET`, `OPTIONS`) e

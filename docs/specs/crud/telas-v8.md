@@ -1,10 +1,10 @@
 # CRUD gerado: telas do v8
 
 Status: implementado
-Última verificação: 2026-11-27 (commit `7d9aa24fa`, mais as mudanças desta spec)
+Última verificação: 2026-11-28 (commit `95ebdb72a`, mais as mudanças desta spec)
 Código principal: `autocrud/autocrud.py`, `autocrud/values.py`, `autocrud/widgets.py`,
 `autocrud/layouts.py`, `cmj/v8/autocrud.py`, `cmj/v8/services/s_autocrud.py`,
-`cmj/v8/urls_raiz.py`, `cmj/middleware/breadcrumb.py`, `_templates/v8/v8/autocrud/`,
+`cmj/v8/urls_raiz.py`, `cmj/urls.py`, `cmj/middleware/breadcrumb.py`, `_templates/v8/v8/autocrud/`,
 `_templates/v8/v8/partials/autocrud/`
 Testes: `cmj/v8/tests/test_autocrud.py`
 
@@ -45,7 +45,8 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   - a troca de portal: o `cmj/v8/urls_raiz.py` tem as rotas do CRUD gerado antes do
     `include(cmj.urls)`, e a V8-PORTAL-002 ganhou a ressalva das páginas migradas;
   - a montagem de teste do `Cep` saiu do `cmj/core/urls.py` e foi para o `urls_raiz`; hoje a
-    montagem é a do `Trecho`, em `/sistema/core/`;
+    montagem é a do `Trecho`, em `/admin/core/`;
+  - o admin do Django, que saiu de `/admin/` para `/django-admin/` (CRUD-TEL-047);
   - as regras V8-ARQ-013 (URL terminada em `/`) e V8-ARQ-066 (página só com `GET` e `HEAD`) valem
     para as rotas de `cmj/v8/urls.py` e para as views de página do v8, e não alcançam as views do
     CRUD gerado, que gravam por `POST` (D3);
@@ -61,10 +62,14 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `include(cmj.urls)`: só respondem com o cookie `v8_portal` válido, e sem ele o legado continua
   respondendo nos mesmos caminhos. O prefixo de cada app ou model é escrito ali pelo responsável,
   e o gerador não impõe nenhum (D1). Caminho igual ao de uma página do legado leva, com o cookie, à
-  tela do v8. Evidência: `cmj/v8/urls_raiz.py:14-31`.
+  tela do v8. Evidência: `cmj/v8/urls_raiz.py:14-33`.
 - CRUD-TEL-007 [implementado] O namespace das rotas do CRUD gerado é `autocrud:<app_label>`,
   separado dos namespaces do legado: o `reverse` de um nome do legado devolve o mesmo caminho com e
-  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:19-29`.
+  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:21-31`.
+- CRUD-TEL-047 [implementado] O admin do Django responde em `/django-admin/`, e `/admin/` não é
+  dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
+  continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
+  é tela nenhuma (D8). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:18-26`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas terminam em `/`: `novo/`, `<pk>/`,
   `<pk>/editar/` e `<pk>/apagar/`. O regex de cada tela continua trocável pelo `customize_crud`.
   Evidência: `autocrud/autocrud.py:400-470`.
@@ -241,6 +246,11 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   nome)` do contêiner, declarados no `customize_crud` do model, que devolvem texto, escapado na
   tela, ou `format_html`; função citada no layout que o contêiner não tem interrompe a montagem.
   As comuns a vários models entram como mixin do contêiner (CRUD-TEL-022).
+- D8. O CRUD do legado no ar ao lado do gerado. Decisão do responsável (2026-11-28), ao manter o
+  `TrechoCrud` (D6 de `docs/specs/core/trecho.md`): o admin do Django vai para `/django-admin/`, e
+  `/admin/<app_label>/` fica para as telas do CRUD gerado que convivem com as do legado
+  (CRUD-TEL-047). Quem guardou `/admin/` recebe 404, que conta para o bloqueio de IP do proxy da
+  frente.
 
 ## Fora do escopo
 

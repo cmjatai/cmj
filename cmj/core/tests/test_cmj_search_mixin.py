@@ -98,3 +98,21 @@ def test_tela_do_v8_grava_o_cep_no_search(client, municipio, ceps):
 
     assert resposta.status_code == 302
     assert "75800-001" in Trecho.objects.get().search
+
+
+@pytest.mark.spec("CORE-TRE-012")
+def test_tela_do_legado_grava_o_cep_no_search_sem_view_propria(client, municipio, ceps):
+    um, _dois = ceps
+    client.force_login(
+        get_user_model().objects.create_superuser(
+            email="super@trecho.teste", password="senha-de-teste"
+        )
+    )
+
+    resposta = client.post(
+        reverse("cmj.core:trecho_create"),
+        {"municipio": municipio.pk, "lado": "AL", "cep": [um.pk]},
+    )
+
+    assert resposta.status_code == 302, resposta.context["form"].errors
+    assert "75800-001" in Trecho.objects.get().search

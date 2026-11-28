@@ -1,21 +1,25 @@
 # Core: Trecho no CRUD gerado do v8
 
 Status: implementado
-Última verificação: 2026-11-27 (commit `abaac2b1a`, mais as mudanças desta spec)
+Última verificação: 2026-11-28 (commit `95ebdb72a`, mais as mudanças desta spec)
 Código principal: `cmj/mixins.py`, `cmj/core/models.py`, `cmj/core/forms.py`, `cmj/core/views.py`,
-`cmj/core/urls.py`, `cmj/v8/urls_raiz.py`, `_templates/v8/yamls/core/trecho_layout.yaml`,
+`cmj/core/urls.py`, `cmj/urls.py`, `cmj/v8/urls_raiz.py`,
+`_templates/v8/yamls/core/trecho_layout.yaml`,
 `_templates/v2018/base_menu_right.html`, `_templates/v2018/cmj_sistema.html`, `cmj/settings/drf.py`
 Testes: `cmj/core/tests/test_cmj_search_mixin.py`, `cmj/core/tests/test_trecho_v8.py`
 
-O CRUD do legado do trecho de logradouro (`TrechoCrud`, um `CrudAux`) passa para o CRUD gerado do
-v8 (`docs/specs/crud/layout.md` e `docs/specs/crud/telas-v8.md`). Na migração, a regra que os
-dois FIXME do legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busca
-textual no `search` ganhou um padrão para todo model com o mixin.
+O trecho de logradouro ganha as telas do CRUD gerado do v8 (`docs/specs/crud/layout.md` e
+`docs/specs/crud/telas-v8.md`), que convivem com as do CRUD do legado (`TrechoCrud`, um
+`CrudAux`): o legado continua em `/sistema/core/trecho`, e o v8 responde em
+`/admin/core/trecho/`, só com a troca de portal (D6). Na migração, a regra que os dois FIXME do
+legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busca textual no
+`search` ganhou um padrão para todo model com o mixin.
 
 ## Escopo
 
 - **Pontos de entrada:**
-  - as telas do trecho no v8, em `/sistema/core/trecho/`, só com a troca de portal;
+  - as telas do trecho no v8, em `/admin/core/trecho/`, só com a troca de portal;
+  - as telas do legado, em `/sistema/core/trecho`, com e sem a troca de portal;
   - a busca de endereços do cerimonial (`/api/enderecos.json`, `TrechoJsonSearchView`);
   - os links do v2018 para a tela do trecho.
 - **Legado tocado:**
@@ -23,7 +27,9 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   - o `fields_search`, o `Meta.indexes` e a unicidade do `Trecho`, com as migrations `0011` e
     `0012` do `core`;
   - o `CmjCleanMixin`, que deixou de levantar erro do servidor com relação obrigatória vazia;
-  - o `TrechoCrud`, que perde as `CreateView` e `UpdateView` próprias e a rota;
+  - o `TrechoCrud`, que perde as `CreateView` e `UpdateView` próprias e continua no ar;
+  - o admin do Django, que sai de `/admin/` para `/django-admin/` (CRUD-TEL-047), e o link do
+    v2018 para ele em `_templates/v2018/sistema.html`;
   - o `TrechoJsonSearchView` e dois templates do v2018;
   - o auxiliar `paginas()` dos testes de templates do v8, com a ressalva na V8-TPL-050.
 
@@ -70,9 +76,9 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 
 ### Telas
 
-- CORE-TRE-010 [implementado] As telas do trecho são as do CRUD gerado, nos caminhos próprios do
-  v8 (`/sistema/core/trecho/`, `novo/`, `<pk>/`, `<pk>/editar/`, `<pk>/apagar/`), só com a troca
-  de portal, nos nomes `autocrud:core:trecho_*` (D1). Evidência: `cmj/v8/urls_raiz.py:19-25`.
+- CORE-TRE-010 [implementado] As telas do trecho no v8 são as do CRUD gerado, nos caminhos
+  próprios do v8 (`/admin/core/trecho/`, `novo/`, `<pk>/`, `<pk>/editar/`, `<pk>/apagar/`), só
+  com a troca de portal, nos nomes `autocrud:core:trecho_*` (D1 e D6). Evidência: `cmj/v8/urls_raiz.py:21-27`.
 - CORE-TRE-011 [implementado] O layout version 3 do trecho tem:
   - a tabela com as colunas do `list_field_names` do legado: tipo e logradouro na mesma célula,
     bairro, município e CEP;
@@ -81,7 +87,8 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 
   Evidência: `_templates/v8/yamls/core/trecho_layout.yaml:1-26`.
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
-  gerado bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e `UpdateView` dos FIXME.
+  gerado e as do `CrudAux` bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e
+  `UpdateView` dos FIXME.
   Evidência: `cmj/core/views.py:120-139`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
@@ -96,20 +103,22 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   ela vale também na validação: o form do v8 recusa com o erro do form, e a API gerada com 400,
   pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py:598-617`,
   `cmj/core/migrations/0012_alter_trecho_unique_together_and_more.py:1-35`.
-- CORE-TRE-013 [implementado] A rota do `TrechoCrud` fica comentada, com o comentário padrão de
-  migração. Os dois links do v2018 para a tela do trecho, no menu da direita e nas tabelas
-  auxiliares, apontam para a tela do v8 e só aparecem com a troca de portal (D2). Evidência:
+- CORE-TRE-013 [implementado] A rota do `TrechoCrud` continua no ar, em `/sistema/core/trecho`,
+  com e sem a troca de portal, e o comentário padrão dela aponta as telas do v8. O link do menu da
+  direita do v2018 leva à tela do v8 com a troca de portal e à do legado sem ela; o das tabelas
+  auxiliares leva só ao legado (D6). Evidência:
   `cmj/core/urls.py:155-157`, `_templates/v2018/base_menu_right.html:57-58`,
-  `_templates/v2018/cmj_sistema.html:10-11`.
+  `_templates/v2018/cmj_sistema.html:10`.
 
 ## Requisitos de segurança
 
 - CORE-TRE-020 [implementado] As telas exigem as permissões que o legado exigia, as do model
   (`core.list_trecho`, `detail_`, `add_`, `change_`, `delete_`). Anônimo vai ao login, e quem só
   consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:297-308`.
-- CORE-TRE-021 [implementado] Sem a troca de portal, nenhuma página do v2018 quebra pela rota
-  retirada, nem mostra link para tela que não responde. Item da varredura: 1. Evidência:
-  `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:11`.
+- CORE-TRE-021 [implementado] Sem a troca de portal, nenhuma página do v2018 mostra link para
+  tela que não responde: o link vai ao legado, e o caminho do v8 não é tela nenhuma. Item da
+  varredura: 1. Evidência:
+  `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:10`.
 - CORE-TRE-022 [implementado] A busca textual não monta SQL com o texto. As palavras vão como
   parâmetro do `LIKE`, e `%` e `_` valem como texto, não como curinga. Item da varredura: 4.
   Evidência: `cmj/mixins.py:526-533`.
@@ -125,11 +134,11 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 ## Dúvidas
 
 - D1. Caminhos das telas. Decisão do responsável (2026-11-27): caminhos próprios do v8,
-  `/sistema/core/trecho/` e os demais, ao lado dos do legado.
+  `/sistema/core/trecho/` e os demais, ao lado dos do legado. Revista pela D6: `/admin/core/trecho/`.
 - D2. A rota do legado. Decisão do responsável (2026-11-27): comentar a rota do `TrechoCrud` com
   um comentário padronizado de migração, e mostrar os links do v2018 só com a troca de portal.
   Consequência registrada: sem o cookie, ninguém tem a tela do trecho até a virada, nem os
-  operadores de contatos, que tinham lista e detalhe.
+  operadores de contatos, que tinham lista e detalhe. Revertida pela D6 (2026-11-28).
 - D3. O padrão de busca. Decisão do responsável (2026-11-27): o da `EmendaLoa` (índice GIN trigram e
   palavras no `search`) é o padrão para o `search` do `CmjSearchMixin`, na forma corrigida:
   índice sobre `UPPER(search)` e palavras sem acento no Python, para o índice ser usado. A
@@ -145,6 +154,13 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   sem ela o CEP sai do `search` e a busca de endereço por CEP do cerimonial deixa de achar o
   trecho. Decisão do responsável: corrigir o `save` do `CmjSearchMixin` (CORE-TRE-001 e 002),
   e aí as views dos FIXME deixam de ser necessárias.
+- D6. A convivência com o legado. Decisão do responsável (2026-11-28): reverter a D2 e manter o
+  `TrechoCrud` no ar. Com o cookie, o caminho do v8 (`/sistema/core/trecho/`) e o do legado
+  disputavam o mesmo espaço; para resolver, o admin do Django sai de `/admin/` para
+  `/django-admin/`, e as telas do v8 vão para `/admin/core/trecho/`, prefixo que vale também para
+  os próximos CRUDs do legado que ganharem o CRUD gerado (CRUD-TEL-047). O link do menu da direita
+  do v2018 leva ao v8 com a troca de portal e ao legado sem ela; a tela de tabelas auxiliares fica
+  só com o legado, por decisão do responsável no mesmo dia (CORE-TRE-013).
 
 ## Fora do escopo
 

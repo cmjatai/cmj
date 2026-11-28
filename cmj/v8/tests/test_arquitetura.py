@@ -78,7 +78,7 @@ def test_rotas_que_ja_existiam_continuam_nas_mesmas_views():
     assert resolve("/v8/service-worker.js").func is service_worker_proxy
     assert resolve("/v8/manifest.json").func is manifest
     assert resolve("/v6/manifest.json").func is manifest
-    assert resolve("/admin/").view_name == "admin:index"
+    assert resolve("/django-admin/").view_name == "admin:index"
     for fora_do_v8 in ["/um-caminho-do-portal", "/v8", "/v8x/pagina"]:
         assert resolve(fora_do_v8).view_name == "cmj.sigad:path_view"
 

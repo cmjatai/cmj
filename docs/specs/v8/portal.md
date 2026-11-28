@@ -36,7 +36,7 @@ rotas com outro conjunto, em que as páginas já migradas para o v8 vêm antes d
   são as páginas migradas: as telas do CRUD gerado, montadas antes do `include` nos prefixos
   escolhidos ali, no namespace `autocrud` (`docs/specs/crud/telas-v8.md`, CRUD-TEL-001 e 007). O
   `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos. Evidência:
-  `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:28`, `cmj/v8/urls_raiz.py:30`.
+  `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:30`, `cmj/v8/urls_raiz.py:32`.
 
 ### Cookie
 

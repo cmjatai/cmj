@@ -206,7 +206,7 @@ def rotulo(model, campo):
 
 @pytest.mark.spec("CRUD-TEL-001")
 def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
-    caminho = "/sistema/core/trecho/"
+    caminho = "/admin/core/trecho/"
     assert resolve(caminho, urlconf=urls_raiz).view_name == "autocrud:core:trecho_list"
     assert not resolve(caminho, urlconf=cmj.urls).view_name.startswith("autocrud")
 
@@ -225,10 +225,25 @@ def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
 @pytest.mark.spec("CRUD-TEL-007")
 def test_namespace_proprio_nao_muda_o_reverse_do_legado():
     assert reverse("autocrud:core:trecho_list", urlconf=urls_raiz) == (
-        "/sistema/core/trecho/"
+        "/admin/core/trecho/"
     )
-    for nome in ("cmj.core:cep_list", "cmj.core:bairro_list"):
+    for nome in ("cmj.core:cep_list", "cmj.core:bairro_list", "cmj.core:trecho_list"):
         assert reverse(nome, urlconf=urls_raiz) == reverse(nome, urlconf=cmj.urls)
+
+
+@pytest.mark.spec("CRUD-TEL-047")
+def test_admin_do_django_em_django_admin_e_admin_para_o_crud_gerado():
+    assert resolve("/django-admin/").view_name == "admin:index"
+    assert resolve("/django-admin/", urlconf=urls_raiz).view_name == "admin:index"
+    for urlconf in (cmj.urls, urls_raiz):
+        assert not resolve("/admin/", urlconf=urlconf).view_name.startswith("admin:")
+    assert resolve("/admin/core/trecho/", urlconf=urls_raiz).view_name == (
+        "autocrud:core:trecho_list"
+    )
+    # o CRUD do legado do mesmo model continua no caminho dele
+    assert resolve("/sistema/core/trecho", urlconf=urls_raiz).view_name == (
+        "cmj.core:trecho_list"
+    )
 
 
 @pytest.mark.spec("CRUD-TEL-002")
