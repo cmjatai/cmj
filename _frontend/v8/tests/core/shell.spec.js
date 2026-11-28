@@ -113,6 +113,30 @@ function montarMenuDoUsuario() {
     <main><p id="fora">fora</p></main>`
 }
 
+// A sidebar do app_sidebar como o Django a renderiza: a primeira linha e um grupo com ícone, cujo
+// filho não tem ícone, mais um link com ícone.
+function montarSidebar({ sidebar = 'recolhida' } = {}) {
+  html.removeAttribute('data-modo')
+  html.setAttribute('data-sidebar', sidebar)
+  document.body.innerHTML = `
+    <aside id="v8-sidebar" class="v8-sidebar">
+      <button id="titulo" type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar"
+        aria-expanded="${sidebar === 'expandida'}"><span class="v8-menu-rotulo">Administração</span></button>
+      <nav id="v8-menu-lateral" class="v8-menu">
+        <ul>
+          <li><a id="link" class="v8-menu-link" href="/x"><svg></svg><span class="v8-menu-rotulo">Início</span></a></li>
+          <li>
+            <details id="grupo-sidebar" class="v8-menu-grupo">
+              <summary id="rotulo-sidebar" class="v8-menu-link"><svg id="icone-grupo"></svg><span class="v8-menu-rotulo">Endereços</span></summary>
+              <ul><li><a class="v8-menu-link" href="/y"><span class="v8-menu-rotulo">CEP's</span></a></li></ul>
+            </details>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+    <main><p id="fora">fora</p></main>`
+}
+
 function grupo(id) {
   return document.getElementById(id)
 }
@@ -350,6 +374,90 @@ describe('shell', () => {
 
       expect(document.activeElement).toBe(document.getElementById('botao-menu'))
       expect(grupo('grupo-lateral').open).toBe(true)
+    })
+  })
+
+  describe('sidebar recolhida', () => {
+    it('V8-SHELL-036: em tela larga, clicar num grupo expande a sidebar e abre o grupo', () => {
+      ambiente({ telaLarga: true })
+      montarSidebar()
+      iniciar()
+
+      // O clique no ícone do grupo vale como clique no rótulo.
+      document
+        .getElementById('icone-grupo')
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+      expect(html.getAttribute('data-sidebar')).toBe('expandida')
+      expect(cookiesGravados()).toEqual([`v8_sidebar=expandida${SUFIXO_COOKIE}`])
+      expect(grupo('grupo-sidebar').open).toBe(true)
+      expect(document.getElementById('titulo').getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('V8-SHELL-036: com a sidebar expandida ou em tela estreita, o grupo não mexe na sidebar', () => {
+      ambiente({ telaLarga: true })
+      montarSidebar({ sidebar: 'expandida' })
+      iniciar()
+      clicar('rotulo-sidebar')
+      expect(html.getAttribute('data-sidebar')).toBe('expandida')
+      expect(cookiesGravados()).toEqual([])
+      parar()
+
+      ambiente({ telaLarga: false })
+      montarSidebar()
+      parar = iniciar()
+      clicar('rotulo-sidebar')
+      expect(html.getAttribute('data-sidebar')).toBe('recolhida')
+      expect(cookiesGravados()).toEqual([])
+    })
+
+    it('V8-SHELL-036: recolher a sidebar fecha o grupo que estiver aberto nela', () => {
+      ambiente({ telaLarga: true })
+      montarSidebar({ sidebar: 'expandida' })
+      iniciar()
+      grupo('grupo-sidebar').open = true
+
+      clicar('titulo')
+
+      expect(html.getAttribute('data-sidebar')).toBe('recolhida')
+      expect(grupo('grupo-sidebar').open).toBe(false)
+
+      // Expandir de novo não reabre nada.
+      clicar('titulo')
+      expect(html.getAttribute('data-sidebar')).toBe('expandida')
+      expect(grupo('grupo-sidebar').open).toBe(false)
+    })
+
+    it('V8-SHELL-036: a página que chega recolhida em tela larga começa com os grupos fechados', () => {
+      ambiente({ telaLarga: true })
+      montarSidebar()
+      grupo('grupo-sidebar').open = true
+      iniciar()
+      expect(grupo('grupo-sidebar').open).toBe(false)
+      parar()
+
+      // Em tela estreita o menu da seção abre no drawer: o grupo do item ativo fica aberto.
+      ambiente({ telaLarga: false })
+      montarSidebar()
+      grupo('grupo-sidebar').open = true
+      parar = iniciar()
+      expect(grupo('grupo-sidebar').open).toBe(true)
+    })
+
+    it('V8-SHELL-036: recolhida, cada item da sidebar tem o nome como dica; expandida, não', () => {
+      ambiente({ telaLarga: true })
+      montarSidebar()
+      iniciar()
+      expect(document.getElementById('link').getAttribute('title')).toBe('Início')
+      expect(document.getElementById('rotulo-sidebar').getAttribute('title')).toBe('Endereços')
+      expect(document.getElementById('titulo').getAttribute('title')).toBe('Administração')
+
+      aplicarSidebar('expandida')
+      expect(document.getElementById('link').hasAttribute('title')).toBe(false)
+      expect(document.getElementById('titulo').hasAttribute('title')).toBe(false)
+
+      aplicarSidebar('recolhida')
+      expect(document.getElementById('link').getAttribute('title')).toBe('Início')
     })
   })
 

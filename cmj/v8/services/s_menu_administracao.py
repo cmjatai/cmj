@@ -19,6 +19,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-enderecos",
         "Endereços",
+        icone="pino",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -43,6 +44,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-cerimonial-contatos",
         "Cerimonial / Contatos",
+        icone="contatos",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -100,6 +102,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-cerimonial-processos",
         "Cerimonial / Processos",
+        icone="pasta",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -122,6 +125,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-diarios-oficiais",
         "Diários Oficiais",
+        icone="jornal",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -134,6 +138,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-configuracoes-gerais",
         "Configurações Gerais",
+        icone="engrenagem",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -155,6 +160,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-parlamentares",
         "Parlamentares",
+        icone="pessoas",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -207,6 +213,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-mesa-diretora",
         "Mesa Diretora",
+        icone="martelo",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -224,6 +231,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-comissoes",
         "Comissões",
+        icone="grupo",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -246,6 +254,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-bancadas-parlamentares",
         "Bancadas Parlamentares",
+        icone="bandeira",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -278,6 +287,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-proposicoes",
         "Proposições",
+        icone="documento-mais",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -290,6 +300,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-materia-legislativa",
         "Matéria Legislativa",
+        icone="documento",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -334,6 +345,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-normas-juridicas",
         "Normas Jurídicas",
+        icone="balanca",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -356,6 +368,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-textos-articulados",
         "Textos Articulados",
+        icone="paragrafo",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -388,6 +401,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-sessao-plenaria",
         "Sessão Plenária",
+        icone="microfone",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(
@@ -425,6 +439,7 @@ MENU_ADMINISTRACAO = (
     ItemMenu(
         "tabaux-administrativo",
         "Administrativo",
+        icone="maleta",
         permissao=TABELAS_AUXILIARES,
         filhos=(
             ItemMenu(

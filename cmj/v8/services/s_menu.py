@@ -19,7 +19,7 @@ from cmj.v8.services.s_menu_item import ItemMenu
 
 # Entra na chave de cache do HTML do menu. Aumente ao mudar uma árvore ou o
 # template do menu.
-VERSAO_MENU = 6
+VERSAO_MENU = 7
 
 # Itens da demonstração: o grupo dela no menu principal e a sidebar das páginas dela.
 MENU_DEMONSTRACAO = (

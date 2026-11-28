@@ -84,6 +84,7 @@ grupos do menu do cabeçalho e do menu do usuário.
   - a tela migrada para o v8 leva à nova, como o Trecho, em `/admin/core/trecho`; o yaml do v2018
     não muda;
   - o grupo LexML fica de fora, porque as rotas dele não existem: o app não está instalado;
+  - cada grupo tem um ícone próprio do sprite, para aparecer na sidebar recolhida (D2);
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
 
   Evidência: `cmj/v8/services/s_menu_administracao.py:1-18`, `cmj/v8/views.py:205`,
@@ -131,7 +132,7 @@ grupos do menu do cabeçalho e do menu do usuário.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu e com ESC,
   que devolve o foco ao gatilho. Evidência: `_frontend/v8/src/core/shell.js:20-23`,
-  `_frontend/v8/src/core/shell.js:101`.
+  `_frontend/v8/src/core/shell.js:146`.
 
 ### Sidebar
 
@@ -142,13 +143,26 @@ grupos do menu do cabeçalho e do menu do usuário.
   emitem o atributo. Evidência:
   `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:262`.
 - V8-SHELL-031 [implementado] O botão da sidebar, a primeira linha dela (V8-SHELL-007), alterna o
-  estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:74`.
+  estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:77`.
 - V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral: fica só a primeira
   linha, uma barra no topo da página. O mesmo botão abre o menu da seção (`#v8-menu-lateral`) como
-  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:20-31`, `_frontend/v8/src/core/shell.js:93`.
+  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:20-31`, `_frontend/v8/src/core/shell.js:138`.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
   `@media (scripting: none)`. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:438`.
+
+- V8-SHELL-036 [implementado] Com a sidebar recolhida, que só mostra os ícones (D2):
+  - em tela larga, abrir um grupo dela, por clique, Enter ou Espaço, expande a sidebar, grava o
+    cookie e abre o grupo, em vez de abrir filhos que, sem ícone, não apareceriam;
+  - cada item e a primeira linha da sidebar levam o nome como dica ao passar o mouse; expandida, a
+    dica sai, porque o nome está à vista;
+  - recolher a sidebar fecha o grupo que estiver aberto nela, e a página que chega recolhida, em
+    tela larga, começa com os grupos fechados, embora o servidor abra o do item ativo; expandir de
+    novo não reabre nada. Em tela estreita os grupos não mudam, porque o menu da seção abre no
+    drawer.
+
+  Evidência: `_frontend/v8/src/core/shell.js:85-97`, `_frontend/v8/src/core/shell.js:99-127`,
+  `_frontend/v8/src/core/shell.js:169`, `_frontend/v8/src/core/shell.js:212-216`.
 
 ### Menu no cabeçalho
 
@@ -156,22 +170,22 @@ grupos do menu do cabeçalho e do menu do usuário.
   cabeçalho, na horizontal, com os filhos de cada grupo num painel suspenso (V8-SHELL-005). Em tela
   estreita ele sai do cabeçalho, e o botão `data-v8-acao="menu"`, que só aparece nessa largura, o
   abre como drawer, sem gravar cookie.
-  Evidência: `_frontend/v8/src/core/shell.js:136`, `_frontend/v8/src/css/temas/oficial/shell.css:302`.
+  Evidência: `_frontend/v8/src/core/shell.js:184`, `_frontend/v8/src/css/temas/oficial/shell.css:302`.
 - V8-SHELL-035 [implementado] No menu do cabeçalho, em tela larga, o grupo do item ativo começa
   fechado, embora o servidor o entregue aberto, para a sidebar. Um grupo aberto fecha ao clicar fora
   dele, ao abrir outro grupo ou com ESC, que devolve o foco ao rótulo do grupo. Os grupos da sidebar
-  não são afetados. Evidência: `_frontend/v8/src/core/shell.js:101`,
-  `_frontend/v8/src/core/shell.js:111`, `_frontend/v8/src/css/temas/oficial/shell.css:424`.
+  não são afetados. Evidência: `_frontend/v8/src/core/shell.js:146`,
+  `_frontend/v8/src/core/shell.js:156`, `_frontend/v8/src/css/temas/oficial/shell.css:424`.
 
 ### Modo claro e escuro
 
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
-  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:34`,
+  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:37`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:93`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
-  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:57`.
+  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:60`.
 - V8-SHELL-042 [retirada] Toda cor vinha de token com valor nos dois modos, e cor literal só existia
   em `src/css/tokens.css`. Substituída por V8-TEMA-012 e V8-TEMA-013.
 
@@ -183,7 +197,7 @@ grupos do menu do cabeçalho e do menu do usuário.
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
   `cmj/v8/services/s_global.py:218`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
-  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:56`.
+  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:59`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página
   atual, codificados, sem host. "Sair" usa a rota de logout existente. Item da varredura: 6.
   Evidência: `_templates/v8/v8/layouts/_shell.html:46`.
@@ -212,10 +226,16 @@ e logout.
   drawer; a outra opção era pôr o menu da seção dentro do drawer do menu principal. Na mesma
   revisão, o botão do menu principal, que aparecia também em tela larga porque o `.v8-btn` do
   `componentes.css` vencia a regra que o escondia, passou a sumir de fato a partir de 64rem.
+- D2. Ícones da Administração e grupo na sidebar recolhida. Recolhida, a sidebar só mostra ícones,
+  e os itens de dentro dos grupos não têm ícone. Decisão do responsável (2026-11-28): cada grupo
+  ganha um ícone do sprite (pino, contatos, pasta, jornal, engrenagem, pessoas, martelo, grupo,
+  bandeira, documento com "+", documento, balança, parágrafo, microfone e maleta), desenhados no
+  estilo dos que já existiam; e clicar num grupo com a sidebar recolhida a expande e abre o grupo
+  (opção recomendada; a outra era um painel suspenso ao lado da sidebar recolhida). Complemento
+  do responsável, no mesmo dia: ao recolher a sidebar expandida, o grupo aberto nela fecha.
 
 ## Fora do escopo
 
 - O conteúdo do menu principal, o do site para anônimo: por enquanto é o menu do v8 (D1).
-- Ícones dos grupos da Administração: sem ícone, a sidebar recolhida não mostra o grupo.
 - Preferências guardadas no perfil do usuário, no banco.
 - Busca e notificações na topbar.

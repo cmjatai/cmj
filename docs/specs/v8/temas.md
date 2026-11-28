@@ -50,7 +50,7 @@ Regras de outras specs que mudam com esta (D2):
 
 - V8-TEMA-001 [implementado] Tema é o design; modo é `claro` ou `escuro`. Todo tema define os dois
   modos. Trocar o tema não muda o modo, e trocar o modo não muda o tema. Evidência:
-  `cmj/v8/services/s_global.py:142`, `_frontend/v8/src/core/shell.js:165`.
+  `cmj/v8/services/s_global.py:142`, `_frontend/v8/src/core/shell.js:218`.
 - V8-TEMA-002 [implementado] Os temas são um registro fixo em `s_global.TEMAS`, de nome para rótulo,
   com `oficial` como padrão. O nome tem só minúsculas, dígitos e hífen, começa por letra e não é o
   nome de um modo. Registro fora dessas regras impede o projeto de subir. Evidência:
@@ -110,10 +110,10 @@ Regras de outras specs que mudam com esta (D2):
   Funciona sem JavaScript. Evidência: `cmj/v8/views.py:515`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-TEMA-024 [implementado] `/v8/ds/temas/` lista os temas do registro, na ordem dele, cada um com
   rótulo, link para a prévia e o botão de usar, e marca o tema em vigor. Evidência:
-  `cmj/v8/services/s_ds.py:108`, `_templates/v8/v8/ds/temas.html:6`.
+  `cmj/v8/services/s_ds.py:123`, `_templates/v8/v8/ds/temas.html:6`.
 - V8-TEMA-025 [implementado] Ao carregar a página e ao trocar o modo, `<meta name="theme-color">`
   recebe o valor de `--cor-barra-navegador` em vigor, que cada tema pode redefinir. Evidência:
-  `_frontend/v8/src/core/shell.js:165`.
+  `_frontend/v8/src/core/shell.js:218`.
 
 ## Requisitos de segurança
 

@@ -969,3 +969,23 @@ def test_primeira_linha_da_sidebar_e_o_titulo_do_contexto_que_a_recolhe(
         css,
     )
     assert re.search(r"\.v8-sidebar > \.v8-menu \{\s*display: none;", css)
+
+
+@pytest.mark.spec("V8-SHELL-006")
+def test_grupos_da_administracao_tem_icone_do_sprite():
+    sprite = (DIR_TEMPLATES_V8 / "v8" / "shell" / "icones.html").read_text("utf-8")
+    simbolos = set(re.findall(r'<symbol id="v8-i-([a-z-]+)"', sprite))
+
+    def icones(itens):
+        for item in itens:
+            if item.icone:
+                yield item.icone
+            yield from icones(item.filhos)
+
+    # Todo ícone citado num menu existe no sprite.
+    for contexto, arvore in s_menu.MENUS.items():
+        assert set(icones(arvore)) <= simbolos, contexto
+    # Cada grupo da Administração tem o seu, para a sidebar recolhida.
+    grupos = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    assert all(g.icone for g in grupos)
+    assert len({g.icone for g in grupos}) == len(grupos)

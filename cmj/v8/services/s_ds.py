@@ -74,6 +74,21 @@ ICONES = (
     "fechar",
     "historico",
     "paleta",
+    "pino",
+    "contatos",
+    "pasta",
+    "jornal",
+    "engrenagem",
+    "pessoas",
+    "martelo",
+    "grupo",
+    "bandeira",
+    "documento-mais",
+    "documento",
+    "balanca",
+    "paragrafo",
+    "microfone",
+    "maleta",
 )
 
 # Dados de amostra: nomes inventados e e-mails no domínio reservado ``.invalid``.

@@ -46,7 +46,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   elemento ou do token), sem texto explicativo. Evidência:
   `_templates/v8/v8/partials/ds/cores.html:4`, `_templates/v8/v8/partials/ds/avisos.html:3`.
 - V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py`.
-  Evidência: `cmj/v8/services/s_ds.py:80`, `cmj/v8/services/s_ds.py:88`.
+  Evidência: `cmj/v8/services/s_ds.py:95`, `cmj/v8/services/s_ds.py:103`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
   tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:3`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.

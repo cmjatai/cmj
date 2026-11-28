@@ -21,6 +21,9 @@ const SELETOR_GRUPO_ABERTO = [
   '.v8-topbar .v8-menu details[open]',
   '.v8-topbar .v8-usuario-menu[open]'
 ].join(', ')
+const SELETOR_GRUPO_DA_SIDEBAR = '.v8-sidebar .v8-menu summary'
+const SELETOR_GRUPO_ABERTO_DA_SIDEBAR = '.v8-sidebar .v8-menu details[open]'
+const SELETOR_COM_DICA = '.v8-sidebar .v8-menu-link, .v8-sidebar .v8-sidebar-titulo'
 const CONSULTA_ESCURO = '(prefers-color-scheme: dark)'
 const CONSULTA_TELA_LARGA = '(min-width: 64rem)'
 const TOKEN_BARRA_NAVEGADOR = '--cor-barra-navegador'
@@ -78,6 +81,48 @@ export function aplicarSidebar(estado) {
   document.documentElement.setAttribute('data-sidebar', estado)
   gravarCookieV8(COOKIE_SIDEBAR, estado)
   marcar(SELETOR_SIDEBAR, 'aria-expanded', estado === 'expandida')
+  marcarDicas(estado)
+  if (estado === 'recolhida') {
+    fecharGruposDaSidebar()
+  }
+  return true
+}
+
+// Recolhida, a sidebar só mostra ícones: os grupos dela ficam fechados, porque os filhos, sem
+// ícone, não apareceriam (V8-SHELL-036).
+function fecharGruposDaSidebar() {
+  document.querySelectorAll(SELETOR_GRUPO_ABERTO_DA_SIDEBAR).forEach(grupo => {
+    grupo.removeAttribute('open')
+  })
+}
+
+// Recolhida, a sidebar mostra só os ícones: o nome de cada item vira a dica ao passar o mouse.
+// Expandida, o nome está à vista e a dica sai (V8-SHELL-036).
+function marcarDicas(estado) {
+  document.querySelectorAll(SELETOR_COM_DICA).forEach(elemento => {
+    const rotulo = elemento.querySelector('.v8-menu-rotulo')?.textContent.trim()
+    if (estado === 'recolhida' && rotulo) {
+      elemento.setAttribute('title', rotulo)
+    } else {
+      elemento.removeAttribute('title')
+    }
+  })
+}
+
+// Com a sidebar recolhida, em tela larga, abrir um grupo dela expande a sidebar e abre o grupo, em
+// vez de abrir filhos que, sem ícone, não apareceriam (V8-SHELL-036).
+function expandirPeloGrupo(event) {
+  const rotulo = event.target?.closest?.(SELETOR_GRUPO_DA_SIDEBAR)
+  if (
+    !rotulo ||
+    sidebarEmVigor() !== 'recolhida' ||
+    !window.matchMedia(CONSULTA_TELA_LARGA).matches
+  ) {
+    return false
+  }
+  event.preventDefault()
+  aplicarSidebar('expandida')
+  rotulo.parentElement.open = true
   return true
 }
 
@@ -121,6 +166,9 @@ function prepararMenuDoCabecalho() {
 // Instala os ouvintes do shell, um de clique e um de teclado, e devolve a função que os remove.
 export function iniciarShell({ abrirMenuEstreito } = {}) {
   function aoClicar(event) {
+    if (expandirPeloGrupo(event)) {
+      return
+    }
     fecharGruposDoCabecalho(event.target)
     const botao = event.target?.closest?.(SELETOR_ACAO)
     if (!botao) {
@@ -161,6 +209,11 @@ export function iniciarShell({ abrirMenuEstreito } = {}) {
 
   // O servidor só conhece o cookie: sem ele, quem sabe o modo em vigor é o navegador.
   marcar(SELETOR_MODO, 'aria-pressed', modoEmVigor() === 'escuro')
+  marcarDicas(sidebarEmVigor())
+  // O servidor abre o grupo do item ativo; com a página recolhida em tela larga, ele começa fechado.
+  if (sidebarEmVigor() === 'recolhida' && window.matchMedia(CONSULTA_TELA_LARGA).matches) {
+    fecharGruposDaSidebar()
+  }
   // O HTML traz a cor do oficial; o tema e o modo em vigor podem ter outra (V8-TEMA-025).
   atualizarCorDaBarra()
 
