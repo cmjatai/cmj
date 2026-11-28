@@ -210,7 +210,7 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/urlSync.js:22`.
 - V8-OVL-101 [implementado] Cada view de fragmento confere autenticação e permissão por conta
   própria, e filtra pelo usuário os registros que devolve. Abrir o fragmento pela URL direta dá o
-  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:354`.
+  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:372`.
 - V8-OVL-102 [implementado] Fragmento que depende do usuário não usa cache compartilhado de
   resposta. Havendo `{% cache %}`, a chave inclui o usuário ou as permissões de que o conteúdo
   depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:133`,
@@ -224,7 +224,7 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/useToast.js:11`.
 - V8-OVL-105 [implementado] `data-confirm` não é proteção: ação que altera estado é `POST` com CSRF
   e o servidor a valida de novo. Nenhuma ação que altera estado é `GET`. Item da varredura: 1.
-  Evidência: `cmj/v8/views.py:315`.
+  Evidência: `cmj/v8/views.py:333`.
 - V8-OVL-106 [implementado] A resposta de fragmento leva `X-Robots-Tag: noindex`. Item da varredura:
   5. Evidência: `cmj/v8/views.py:146`.
 

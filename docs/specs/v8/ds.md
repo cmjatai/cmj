@@ -36,7 +36,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
 ### Vitrine
 
 - V8-DS-001 [implementado] `/v8/ds/` é uma página Django no layout `app_sidebar`, no tema e no modo
-  em vigor. Evidência: `cmj/v8/views.py:424`, `_templates/v8/v8/ds/vitrine.html:1`.
+  em vigor. Evidência: `cmj/v8/views.py:442`, `_templates/v8/v8/ds/vitrine.html:1`.
 - V8-DS-002 [implementado] As seções vêm de um registro em `s_ds.py`, com identificador, rótulo e
   parcial. Cada seção é uma parcial de `v8/partials/ds/`, com âncora `ds-<identificador>`, e o topo
   da página tem o índice das seções. Evidência: `cmj/v8/services/s_ds.py:42`,
@@ -73,7 +73,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   para todos, inclusive anônimo. Evidência: `cmj/v8/services/s_menu.py:80`.
 - V8-DS-013 [implementado] A prévia `/v8/ds/temas/<nome>/` é a mesma vitrine, no tema `<nome>`, com
   uma faixa no topo que traz o nome do tema, o botão "Usar este tema" e o link para a lista.
-  Evidência: `cmj/v8/views.py:457`, `_templates/v8/v8/ds/vitrine.html:4`.
+  Evidência: `cmj/v8/views.py:475`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-DS-014 [implementado] Os componentes base de `componentes.md` aparecem na seção "Componentes
   base", pela ilha `ds-componentes`. Evidência: `_templates/v8/v8/partials/ds/componentes.html:2`,
   `_frontend/v8/src/core/ilhas.js:6`.
@@ -93,10 +93,10 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
 - V8-DS-040 [implementado] A vitrine, a lista de temas e as prévias são públicas, inclusive para
   anônimo (D1), e respondem com `Cache-Control: private`. Só mostram dados fixos e fictícios e não
   disparam tarefa cara. O botão "Usar este tema" aparece para todos na lista e nas prévias
-  (`temas.md`, V8-TEMA-041). Itens da varredura: 1 e 7. Evidência: `cmj/v8/views.py:424`,
-  `cmj/v8/views.py:437`, `cmj/v8/services/s_ds.py:20`.
+  (`temas.md`, V8-TEMA-041). Itens da varredura: 1 e 7. Evidência: `cmj/v8/views.py:442`,
+  `cmj/v8/views.py:455`, `cmj/v8/services/s_ds.py:20`.
 - V8-DS-041 [implementado] A vitrine e a lista de temas aceitam só `GET` e `HEAD`. Item da
-  varredura: 1. Evidência: `cmj/v8/views.py:493`.
+  varredura: 1. Evidência: `cmj/v8/views.py:511`.
 - V8-DS-042 [implementado] Nada da requisição é renderizado na vitrine, e a parcial de cada seção
   sai só do registro. Item da varredura: 4. Evidência: `_templates/v8/v8/ds/vitrine.html:18`.
 - V8-DS-043 [implementado] Nenhuma rota do design system lê ou grava model, arquivo, cache

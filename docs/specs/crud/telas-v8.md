@@ -62,14 +62,15 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `include(cmj.urls)`: só respondem com o cookie `v8_portal` válido, e sem ele o legado continua
   respondendo nos mesmos caminhos. O prefixo de cada app ou model é escrito ali pelo responsável,
   e o gerador não impõe nenhum (D1). Caminho igual ao de uma página do legado leva, com o cookie, à
-  tela do v8. Evidência: `cmj/v8/urls_raiz.py:14-33`.
+  tela do v8. Evidência: `cmj/v8/urls_raiz.py:14-35`.
 - CRUD-TEL-007 [implementado] O namespace das rotas do CRUD gerado é `autocrud:<app_label>`,
   separado dos namespaces do legado: o `reverse` de um nome do legado devolve o mesmo caminho com e
-  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:21-31`.
+  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:21-33`.
 - CRUD-TEL-047 [implementado] O admin do Django responde em `/django-admin/`, e `/admin/` não é
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
-  é tela nenhuma (D8). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:18-26`.
+  é tela nenhuma (D8). Com o cookie, `/admin`, sem a barra, é a página de administração do v8
+  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:18-26`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
   legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
   telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o

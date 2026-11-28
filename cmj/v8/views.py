@@ -182,6 +182,24 @@ class InicioView(PaginaV8View):
         )
 
 
+class AdminV8View(PaginaV8View):
+    """Página "Administração", aberta pelo menu do usuário. Responde em ``/admin`` só
+    com a troca de portal, porque a rota fica em ``cmj/v8/urls_raiz.py``
+    (V8-PORTAL-013). Por enquanto não tem conteúdo."""
+
+    exige = s_global.AUTENTICADO
+
+    def get(self, request):
+        return responder_pagina(
+            request,
+            "v8/paginas/admin.html",
+            dados_layout(
+                "Administração",
+                trilha=[("Início", reverse("portal_inicio")), ("Administração", None)],
+            ),
+        )
+
+
 class ZonaV8View(PaginaV8View):
     """Entrega a página de uma zona SPA para o prefixo e qualquer subcaminho.
 

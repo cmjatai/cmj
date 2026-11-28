@@ -348,3 +348,31 @@ def test_servico_nao_recebe_a_requisicao():
     for nome, funcao in inspect.getmembers(s_portal, inspect.isfunction):
         if funcao.__module__ == s_portal.__name__:
             assert "request" not in inspect.signature(funcao).parameters, nome
+
+
+@pytest.mark.spec("V8-PORTAL-013")
+def test_administracao_em_admin_so_com_a_troca_de_portal_e_para_autenticado(
+    superusuario, comum
+):
+    assert resolve("/admin").view_name == "cmj.sigad:path_view"
+    assert resolve("/admin", urlconf=urls_raiz).func.view_class is views.AdminV8View
+    assert reverse("portal_admin", urlconf=urls_raiz) == "/admin"
+
+    anonimo = cliente_http()
+    anonimo.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
+    resposta = anonimo.get("/admin")
+    assert resposta.status_code == 302
+    assert resposta["Location"] == "/login/?next=/admin"
+
+    cliente = cliente_http(comum)
+    cliente.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
+    resposta = cliente.get("/admin")
+    assert resposta.status_code == 200
+    assert "v8/paginas/admin.html" in [t.name for t in resposta.templates]
+    html = html_de(resposta)
+    assert 'data-v8-layout="app_sidebar"' in html
+    assert "<title>Administração · PortalCMJ</title>" in html
+    assert '<li><a href="/">Início</a></li>' in html
+    assert '<li aria-current="page">Administração</li>' in html
+    assert "private" in resposta["Cache-Control"]
+    assert cliente.post("/admin").status_code == 405

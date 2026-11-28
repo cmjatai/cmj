@@ -28,6 +28,8 @@ autocrud = [
 
 urlpatterns = [
     re_path(r"^$", views.InicioView.as_view(), name="portal_inicio"),
+    # Administração do menu do usuário (docs/specs/v8/portal.md, V8-PORTAL-013)
+    re_path(r"^admin$", views.AdminV8View.as_view(), name="portal_admin"),
     re_path(r"", include((autocrud, "autocrud"))),
     re_path(r"", include(cmj.urls)),
 ]

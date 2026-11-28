@@ -84,6 +84,35 @@ function montarCabecalho({ aberto = true } = {}) {
     <main><p id="fora">fora</p></main>`
 }
 
+// O cabeçalho com o menu do usuário, como o Django o renderiza, ao lado de um grupo do menu.
+function montarMenuDoUsuario() {
+  html.removeAttribute('data-modo')
+  html.removeAttribute('data-sidebar')
+  document.body.innerHTML = `
+    <header class="v8-topbar">
+      <nav class="v8-menu">
+        <ul><li>
+          <details id="grupo-1" class="v8-menu-grupo">
+            <summary id="rotulo-1" tabindex="0">Grupo 1</summary>
+            <ul><li><button id="dentro-1" type="button">Filho 1</button></li></ul>
+          </details>
+        </li></ul>
+      </nav>
+      <div class="v8-usuario">
+        <details id="usuario" class="v8-usuario-menu">
+          <summary id="gatilho-usuario" tabindex="0">Sofia</summary>
+          <div class="v8-usuario-painel">
+            <p id="nome-completo">Sofia Super</p>
+            <ul class="v8-usuario-opcoes">
+              <li><button id="sair" type="button">Sair</button></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main><p id="fora">fora</p></main>`
+}
+
 function grupo(id) {
   return document.getElementById(id)
 }
@@ -321,6 +350,59 @@ describe('shell', () => {
 
       expect(document.activeElement).toBe(document.getElementById('botao-menu'))
       expect(grupo('grupo-lateral').open).toBe(true)
+    })
+  })
+
+  describe('menu do usuário', () => {
+    it('V8-SHELL-025: clique dentro do menu o mantém aberto, e clique fora o fecha', () => {
+      ambiente({ telaLarga: true })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('usuario').open = true
+
+      clicar('nome-completo')
+      expect(grupo('usuario').open).toBe(true)
+
+      clicar('fora')
+      expect(grupo('usuario').open).toBe(false)
+    })
+
+    it('V8-SHELL-025: abrir um grupo do menu do cabeçalho fecha o menu do usuário, e vice-versa', () => {
+      ambiente({ telaLarga: true })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('usuario').open = true
+
+      clicar('dentro-1')
+      expect(grupo('usuario').open).toBe(false)
+
+      grupo('grupo-1').open = true
+      clicar('sair')
+      expect(grupo('grupo-1').open).toBe(false)
+    })
+
+    it('V8-SHELL-025: ESC fecha o menu do usuário e devolve o foco ao gatilho', () => {
+      ambiente({ telaLarga: true })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('usuario').open = true
+      document.getElementById('sair').focus()
+
+      teclar('Escape')
+
+      expect(grupo('usuario').open).toBe(false)
+      expect(document.activeElement).toBe(document.getElementById('gatilho-usuario'))
+    })
+
+    it('V8-SHELL-025: em tela estreita o menu do usuário fecha do mesmo jeito', () => {
+      ambiente({ telaLarga: false })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('usuario').open = true
+
+      clicar('fora')
+
+      expect(grupo('usuario').open).toBe(false)
     })
   })
 

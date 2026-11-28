@@ -4,7 +4,8 @@ import { gravarCookieV8 } from '~@/core/cookies'
 //
 // O HTML já chega pronto: `<html data-tema>`, `data-modo` e `data-sidebar` vêm dos cookies, e os botões
 // trazem `data-v8-acao`. Aqui há um ouvinte de clique e um de teclado no documento: eles trocam os
-// atributos, gravam os cookies e fecham os grupos do menu do cabeçalho, sem recarregar a página.
+// atributos, gravam os cookies e fecham os grupos do menu do cabeçalho e o menu do usuário, sem
+// recarregar a página.
 
 export const MODOS = ['claro', 'escuro']
 export const ESTADOS_SIDEBAR = ['expandida', 'recolhida']
@@ -15,7 +16,11 @@ const SELETOR_ACAO = '[data-v8-acao]'
 const SELETOR_MODO = '[data-v8-acao="modo"]'
 const SELETOR_SIDEBAR = '[data-v8-acao="sidebar"]'
 const SELETOR_MENU_DO_CABECALHO = '.v8-topbar .v8-menu'
-const SELETOR_GRUPO_ABERTO = '.v8-topbar .v8-menu details[open]'
+// Os grupos do menu do cabeçalho e o menu do usuário fecham do mesmo jeito (V8-SHELL-035 e 025).
+const SELETOR_GRUPO_ABERTO = [
+  '.v8-topbar .v8-menu details[open]',
+  '.v8-topbar .v8-usuario-menu[open]'
+].join(', ')
 const CONSULTA_ESCURO = '(prefers-color-scheme: dark)'
 const CONSULTA_TELA_LARGA = '(min-width: 64rem)'
 const TOKEN_BARRA_NAVEGADOR = '--cor-barra-navegador'
@@ -91,7 +96,8 @@ function alternarSidebar(botao, abrirMenuEstreito) {
   }
 }
 
-// Fecha os grupos abertos do menu do cabeçalho, menos o que contém `exceto` (V8-SHELL-035).
+// Fecha os grupos abertos do menu do cabeçalho e o menu do usuário, menos o que contém `exceto`
+// (V8-SHELL-035 e V8-SHELL-025).
 function fecharGruposDoCabecalho(exceto = null) {
   document.querySelectorAll(SELETOR_GRUPO_ABERTO).forEach(grupo => {
     if (!exceto || !grupo.contains(exceto)) {

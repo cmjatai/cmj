@@ -105,6 +105,14 @@ def v8_menu(context):
 
 
 @register.filter
+def v8_primeiro_nome(nome):
+    """Primeira palavra do nome de exibição, para o gatilho do menu do usuário
+    (V8-SHELL-024)."""
+    palavras = str(nome or "").split()
+    return palavras[0] if palavras else ""
+
+
+@register.filter
 def v8_alerta(nivel):
     """Modificador de ``v8-alerta`` para o nível de uma mensagem do Django."""
     return _ALERTAS.get(nivel, "info")

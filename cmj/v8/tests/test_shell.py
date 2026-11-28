@@ -10,8 +10,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Permission
 from django.core.cache.utils import make_template_fragment_key
 
-from cmj.v8.services import s_global, s_menu
+from cmj.v8.services import s_global, s_menu, s_portal
 from cmj.v8.services.s_menu import ItemMenu
+from cmj.v8.templatetags.v8_tags import v8_primeiro_nome
 from cmj.v8.tests.conftest import (
     DIR_CSS_OFICIAL,
     cliente_http,
@@ -351,6 +352,56 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     outro = criar_usuario("outra", superusuario=True, first_name="Olga")
     outra_topbar = topbar_de(html_de(cliente_http(outro).get("/v8/")))
     assert "Olga" in outra_topbar and "Sofia" not in outra_topbar
+
+
+def opcoes_do_menu_do_usuario(topbar):
+    opcoes = trecho(topbar, '<ul class="v8-usuario-opcoes">', "</ul>")
+    return [item.strip() for item in re.findall(r"<li>(.*?)</li>", opcoes, re.S)]
+
+
+@pytest.mark.spec("V8-SHELL-024")
+def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuario):
+    topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
+
+    gatilho = trecho(topbar, '<summary class="v8-usuario-gatilho">', "</summary>")
+    assert '<span class="v8-usuario-nome">Sofia</span>' in gatilho
+    assert "Super" not in gatilho
+    assert 'href="#v8-i-usuario"' in gatilho
+    # a primeira linha do menu é o nome inteiro
+    assert re.search(
+        r'<details class="v8-usuario-menu">.*?<div class="v8-usuario-painel">\s*'
+        r'<p class="v8-usuario-nome-completo">Sofia Super</p>\s*'
+        r'<ul class="v8-usuario-opcoes">',
+        topbar,
+        re.S,
+    )
+    # sem a troca de portal, /admin não é página: só "Sair"
+    opcoes = opcoes_do_menu_do_usuario(topbar)
+    assert len(opcoes) == 1 and "Sair</button>" in opcoes[-1]
+    assert "Administração" not in topbar
+
+    assert "v8-usuario-menu" not in topbar_de(html_de(cliente_http().get("/v8/")))
+
+
+@pytest.mark.spec("V8-SHELL-024")
+def test_administracao_entra_no_menu_do_usuario_com_a_troca_de_portal(comum):
+    cliente = cliente_http(comum)
+    emissor = criar_usuario("emissor", superusuario=True)
+    cliente.cookies[s_portal.COOKIE_PORTAL] = s_portal.cookie_ativar(emissor)["value"]
+
+    opcoes = opcoes_do_menu_do_usuario(topbar_de(html_de(cliente.get("/v8/"))))
+
+    assert opcoes[0] == '<a class="v8-usuario-opcao" href="/admin">Administração</a>'
+    assert len(opcoes) == 2 and "Sair</button>" in opcoes[-1]
+
+
+@pytest.mark.spec("V8-SHELL-024")
+def test_primeiro_nome_e_a_primeira_palavra_do_nome_de_exibicao():
+    assert v8_primeiro_nome("Sofia Super") == "Sofia"
+    assert v8_primeiro_nome("  Ana   Maria  da Silva ") == "Ana"
+    assert v8_primeiro_nome("sem.nome") == "sem.nome"
+    assert v8_primeiro_nome("") == ""
+    assert v8_primeiro_nome(None) == ""
 
 
 @pytest.mark.spec("V8-SHELL-020")

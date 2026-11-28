@@ -1,7 +1,7 @@
 # V8: shell
 
 Status: implementado
-Última verificação: 2026-11-22 (branch `refact_v8`, sobre o commit `6b527f42a`)
+Última verificação: 2026-11-28 (branch `v8_migrate`, sobre o commit `4d590848a`)
 Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/templatetags/v8_tags.py`,
 `_templates/v8/v8/layouts/_shell.html`, `_templates/v8/v8/shell/`, `_frontend/v8/src/core/shell.js`,
 `_frontend/v8/src/css/temas/oficial/shell.css`
@@ -12,7 +12,7 @@ Testes: `cmj/v8/tests/test_shell.py`, `_frontend/v8/tests/core/shell.spec.js`,
 O shell é a moldura dos layouts `landing`, `app_topbar` e `app_sidebar` (`templates.md`): cabeçalho,
 menu, breadcrumbs e, no `app_sidebar`, a barra lateral. Quem o renderiza é o Django. O JavaScript só
 acrescenta o recolher da sidebar, a troca de modo (claro ou escuro), o menu em drawer na tela estreita e o fechar dos
-grupos do menu do cabeçalho.
+grupos do menu do cabeçalho e do menu do usuário.
 
 ## Escopo
 
@@ -52,18 +52,32 @@ grupos do menu do cabeçalho.
 
 - V8-SHELL-020 [implementado] A topbar tem a marca, o botão de modo e a área do usuário, e não fica
   em cache. No layout `app_sidebar` tem também o botão da sidebar, e em `app_topbar` e `landing`, o
-  botão do menu. Autenticado vê nome, avatar e "Sair". Anônimo vê "Entrar", com retorno para a
-  página atual. Evidência: `_templates/v8/v8/layouts/_shell.html:9`,
+  botão do menu. Autenticado vê o avatar e o primeiro nome, que abrem o menu do usuário
+  (V8-SHELL-024). Anônimo vê "Entrar", com retorno para a página atual. Evidência: `_templates/v8/v8/layouts/_shell.html:9`,
   `_templates/v8/v8/layouts/app_sidebar.html:8`.
 - V8-SHELL-021 [implementado] As breadcrumbs vêm da lista que a view informa, de pares rótulo e URL.
   O último item não é link e tem `aria-current="page"`. O layout `landing` não mostra breadcrumbs.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:45`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:58`.
 - V8-SHELL-022 [implementado] Dentro de uma zona SPA, a rota atual acrescenta seus níveis às
   breadcrumbs do servidor, a partir de `meta.breadcrumb`. Evidência:
   `_frontend/v8/src/core/ZoneOutlet.vue:31`.
 - V8-SHELL-023 [implementado] Os três layouts com shell usam `header`, `nav` com rótulo, `main` e um
   link "Ir para o conteúdo" como primeiro elemento focável. Evidência:
   `_templates/v8/v8/layouts/_shell.html:6`.
+- V8-SHELL-024 [implementado] O avatar e o primeiro nome do usuário, a primeira palavra do nome de
+  exibição, abrem o menu do usuário, um `<details>` que abre e fecha também sem JavaScript. Em
+  tela estreita o gatilho mostra só o avatar. Dentro do menu:
+  - a primeira linha é o nome inteiro;
+  - "Administração" leva a `/admin` e só aparece com a troca de portal, porque a rota só existe
+    nas rotas da raiz (V8-PORTAL-013);
+  - "Sair" é sempre a última opção.
+
+  Evidência: `_templates/v8/v8/layouts/_shell.html:25-44`,
+  `cmj/v8/templatetags/v8_tags.py:108-112`, `_frontend/v8/src/css/temas/oficial/shell.css:90`.
+- V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
+  (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu e com ESC,
+  que devolve o foco ao gatilho. Evidência: `_frontend/v8/src/core/shell.js:20-23`,
+  `_frontend/v8/src/core/shell.js:101`.
 
 ### Sidebar
 
@@ -71,37 +85,37 @@ grupos do menu do cabeçalho.
   ou `recolhida`. Nas páginas do layout `app_sidebar`, o Django lê o cookie e renderiza
   `<html data-sidebar="...">`, de modo que a página já chega no estado certo. Sem cookie, vale
   `expandida`. Os outros layouts não emitem o atributo. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:187`.
+  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:262`.
 - V8-SHELL-031 [implementado] O botão da sidebar alterna o estado, grava o cookie e atualiza o
-  atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:69`.
+  atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:74`.
 - V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral. O mesmo botão a abre
   como drawer, pelo componente de `overlays.md`, e não altera o cookie. Evidência:
-  `_frontend/v8/src/core/boot.js:20`, `_frontend/v8/src/core/shell.js:88`.
+  `_frontend/v8/src/core/boot.js:20`, `_frontend/v8/src/core/shell.js:93`.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
-  `@media (scripting: none)`. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:296`.
+  `@media (scripting: none)`. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:371`.
 
 ### Menu no cabeçalho
 
 - V8-SHELL-034 [implementado] Em `app_topbar` e `landing` o menu fica no cabeçalho, na horizontal,
   com os filhos de cada grupo num painel suspenso. Em tela estreita ele sai do cabeçalho, e o botão
   `data-v8-acao="menu"`, que só aparece nessa largura, o abre como drawer, sem gravar cookie.
-  Evidência: `_frontend/v8/src/core/shell.js:130`, `_frontend/v8/src/css/temas/oficial/shell.css:227`.
+  Evidência: `_frontend/v8/src/core/shell.js:136`, `_frontend/v8/src/css/temas/oficial/shell.css:302`.
 - V8-SHELL-035 [implementado] No menu do cabeçalho, em tela larga, o grupo do item ativo começa
   fechado, embora o servidor o entregue aberto, para a sidebar. Um grupo aberto fecha ao clicar fora
   dele, ao abrir outro grupo ou com ESC, que devolve o foco ao rótulo do grupo. Os grupos da sidebar
-  não são afetados. Evidência: `_frontend/v8/src/core/shell.js:95`,
-  `_frontend/v8/src/core/shell.js:105`, `_frontend/v8/src/css/temas/oficial/shell.css:282`.
+  não são afetados. Evidência: `_frontend/v8/src/core/shell.js:101`,
+  `_frontend/v8/src/core/shell.js:111`, `_frontend/v8/src/css/temas/oficial/shell.css:357`.
 
 ### Modo claro e escuro
 
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
-  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:29`,
+  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:34`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:93`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
-  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:52`.
+  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:57`.
 - V8-SHELL-042 [retirada] Toda cor vinha de token com valor nos dois modos, e cor literal só existia
   em `src/css/tokens.css`. Substituída por V8-TEMA-012 e V8-TEMA-013.
 
@@ -113,15 +127,17 @@ grupos do menu do cabeçalho.
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
   `cmj/v8/services/s_global.py:206`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
-  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:51`.
+  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:56`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página
   atual, codificados, sem host. "Sair" usa a rota de logout existente. Item da varredura: 6.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:33`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:46`.
 
 ## Riscos de segurança
 
-Nenhum risco encontrado nos itens 1 a 7, em 2026-11-21. O shell não alcança código legado além dos
-links de login e logout.
+Nenhum risco encontrado nos itens 1 a 7, em 2026-11-21, e de novo em 2026-11-28, no menu do
+usuário: ele fica fora do cache (V8-SHELL-012) e o link "Administração" não protege nada, porque a
+página confere o acesso (V8-PORTAL-013). O shell não alcança código legado além dos links de login
+e logout.
 
 ## Dúvidas
 

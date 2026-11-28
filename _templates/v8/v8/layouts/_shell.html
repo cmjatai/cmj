@@ -22,13 +22,26 @@
           {% v8_usuario as v8_usuario %}
           <div class="v8-usuario">
             {% if v8_usuario %}
-              {% if v8_usuario.avatar %}
-                <img class="v8-avatar" src="{{ v8_usuario.avatar }}" alt="">
-              {% else %}
-                <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-usuario"></use></svg>
-              {% endif %}
-              <span class="v8-usuario-nome">{{ v8_usuario.nome }}</span>
-              <form method="post" action="{% url 'cmj.core:logout' %}">{% csrf_token %}<button type="submit" class="v8-btn v8-btn-fantasma">Sair</button></form>
+              {# Menu do usuário (V8-SHELL-024): <details> abre sem JavaScript; o shell.js o fecha. #}
+              <details class="v8-usuario-menu">
+                <summary class="v8-usuario-gatilho">
+                  {% if v8_usuario.avatar %}
+                    <img class="v8-avatar" src="{{ v8_usuario.avatar }}" alt="">
+                  {% else %}
+                    <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-usuario"></use></svg>
+                  {% endif %}
+                  <span class="v8-usuario-nome">{{ v8_usuario.nome|v8_primeiro_nome }}</span>
+                </summary>
+                <div class="v8-usuario-painel">
+                  <p class="v8-usuario-nome-completo">{{ v8_usuario.nome }}</p>
+                  <ul class="v8-usuario-opcoes">
+                    {# /admin só existe nas rotas da troca de portal (V8-PORTAL-013) #}
+                    {% v8_portal_ativo as v8_portal %}{% if v8_portal %}<li><a class="v8-usuario-opcao" href="{% url 'portal_admin' %}">Administração</a></li>{% endif %}
+                    {# Sair fica sempre por último #}
+                    <li><form method="post" action="{% url 'cmj.core:logout' %}">{% csrf_token %}<button type="submit" class="v8-btn v8-btn-fantasma">Sair</button></form></li>
+                  </ul>
+                </div>
+              </details>
             {% else %}
               <a class="v8-btn v8-btn-fantasma" href="{% url 'cmj.core:login' %}?next={{ request.get_full_path|urlencode:'' }}">Entrar</a>
             {% endif %}

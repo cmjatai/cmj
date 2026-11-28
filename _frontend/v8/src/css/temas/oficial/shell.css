@@ -87,6 +87,81 @@
     font-size: 0.9rem;
   }
 
+  /* Menu do usuário: o avatar e o primeiro nome abrem o painel (V8-SHELL-024). */
+  .v8-usuario-menu {
+    position: relative;
+  }
+
+  .v8-usuario-gatilho {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--raio);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .v8-usuario-gatilho::-webkit-details-marker {
+    display: none;
+  }
+
+  .v8-usuario-gatilho:hover,
+  .v8-usuario-menu[open] > .v8-usuario-gatilho {
+    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+  }
+
+  .v8-usuario-painel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 15rem;
+    max-width: calc(100vw - 1.5rem);
+    padding: 0.375rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-2);
+  }
+
+  .v8-usuario-nome-completo {
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    border-bottom: 1px solid var(--cor-borda);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .v8-usuario-opcoes {
+    margin: 0.375rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Sair fica sempre por último, separado das outras opções. */
+  .v8-usuario-opcoes > li:last-child:not(:first-child) {
+    margin-top: 0.375rem;
+    padding-top: 0.375rem;
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .v8-body .v8-usuario-opcao,
+  .v8-usuario-painel .v8-btn {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--raio);
+    color: var(--cor-texto);
+    text-decoration: none;
+  }
+
+  .v8-body .v8-usuario-opcao:hover,
+  .v8-topbar .v8-usuario-painel .v8-btn:hover {
+    background: color-mix(in srgb, var(--cor-texto) 8%, transparent);
+  }
+
   .v8-avatar {
     width: 2rem;
     height: 2rem;
