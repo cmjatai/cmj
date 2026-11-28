@@ -169,7 +169,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A
   auditoria é consultada só pela tela de pesquisa, que exige `base.list_appconfig`. Em
   `sigad/midia`, a relação com o registro de auditoria sai como id, sem `expand`. Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1046-1051`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1003-1008`.
 - API-ACS-042 [implementado] O registro de auditoria guarda o objeto serializado por inteiro, menos
   o campo `password`, que não é gravado para model nenhum. Os registros gravados antes dessa regra
   são limpos pelo command `auditlog_limpa_credenciais`, que retira só esse campo e mantém os

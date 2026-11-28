@@ -98,6 +98,10 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 
 - **Telas CRUD**: use `sapl.crud.base`. `Crud.build(Model, "help")`, `CrudAux.build(...)` para
   tabelas auxiliares (exige `base.view_tabelas_auxiliares`), `MasterDetailCrud` para pai-filho.
+  CRUD do legado migrado para o CRUD gerado do v8: a rota dele fica comentada no `urls.py` do app,
+  com o comentário padrão acima (`# MIGRADO PARA O AUTOCRUD: <app>.<Model> (<data>). ...`, como
+  em `cmj/core/urls.py`), a rota nova entra no `cmj/v8/urls_raiz.py`, e link do v2018 para ele
+  só aparece com `request.v8_portal`, marcado com o mesmo texto num `{% comment %}`.
 - **Formulários de CRUD**: os campos vêm de `_templates/v2018/<app_label>/layouts.yaml`. Model novo
   em CRUD precisa de entrada nesse arquivo. O CRUD gerado (`autocrud`) usa a version 3, em
   `_templates/v8/v8/<app_label>/` (`docs/specs/crud/layout.md`), e tem layout padrão para model sem
@@ -109,7 +113,12 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 - **Models**: `CmjModelMixin` dá `created`/`modified` e chama `clean()` no `save()`.
   `CmjAuditoriaModelMixin` acrescenta `owner`/`modifier`.
 - **Busca no banco**: `CmjSearchMixin` preenche `search` a partir de `fields_search`, que aceita
-  campo, `rel__campo` ou método `hook_*`. Busca Solr é outro mecanismo, descrito abaixo.
+  campo, `rel__campo`, relação múltipla (refeita quando ela muda) ou método `hook_*`. Busca Solr é
+  outro mecanismo, descrito abaixo. A busca textual padrão no `search` é a `BuscaTextual`
+  (`cmj/mixins.py`): palavras sem acento, todas exigidas, servidas por um índice
+  `GinIndex(OpClass(Upper("search"), name="gin_trgm_ops"))` no `Meta` do model. A `EmendaLoa`
+  ainda usa o padrão antigo (`unaccent`, índice sem uso) até a LOA ser migrada
+  (`docs/specs/core/trecho.md`).
 - **Permissões**: radicais `RP_LIST`, `RP_DETAIL`, `RP_ADD`, `RP_CHANGE`, `RP_DELETE`. Grupos em
   `cmj/globalrules/map_rules.py` ou `sapl/rules/map_rules.py`, aplicados no `post_migrate`.
   CRUD público usa `public = [RP_LIST, RP_DETAIL]`. O terceiro elemento da regra no `map_rules`
@@ -293,6 +302,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/crud/layout.md`: layout version 3 do CRUD gerado (`autocrud`, só no v8): arquivos,
   formato, forms por view, busca sobre o `FilterView`, tabela, layout padrão e campos que o
   servidor preenche. Leia antes de escrever um layout ou de mexer em `autocrud`.
+- `docs/specs/core/trecho.md`: o `Trecho` migrado para o CRUD gerado do v8, a busca textual
+  padrão do `CmjSearchMixin` e o `search` com relação múltipla. Leia antes de mexer na busca de
+  endereços ou de migrar outro CRUD do legado.
 - `docs/specs/crud/telas-v8.md`: telas do CRUD gerado no v8: rotas no `urls_raiz`, adaptador do
   v8 (`cmj/v8/autocrud.py`), templates, valores do detalhe e da tabela, funções de exibição,
   ações permitidas e acesso. Leia antes de montar o CRUD de um model ou de mexer nessas telas.

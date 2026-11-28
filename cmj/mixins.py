@@ -397,6 +397,13 @@ class CmjAuditoriaModelMixin(CmjModelMixin):
 
 
 class CmjSearchMixin(models.Model):
+    """Campo ``search``, montado no ``save`` a partir de ``fields_search``: campo, caminho
+    ``rel__campo``, relação múltipla (os itens, separados por espaço) ou método ``hook_*``.
+
+    A relação múltipla só existe depois de gravada: na criação, o ``save`` roda antes dela,
+    e na alteração, antes da nova. Quando ela muda, o ``BuscaDasRelacoes`` refaz o
+    ``search``.
+    """
 
     search = models.TextField(blank=True, default="")
 
@@ -413,32 +420,7 @@ class CmjSearchMixin(models.Model):
     ):
 
         if auto_update_search and hasattr(self, "fields_search"):
-            search = ""
-            for str_field in self.fields_search:
-                if str_field.startswith("hook_") and str_field in dir(self):
-                    v = getattr(self, str_field)()
-                    search += str(v) + " "
-                    continue
-
-                fields = str_field.split("__")
-                if len(fields) == 1:
-                    try:
-                        search += str(getattr(self, str_field)) + " "
-                    except Exception as e:
-                        print(f"Error accessing field '{str_field}': {e}")
-                        pass
-                else:
-                    _self = self
-                    for field in fields:
-                        try:
-                            _self = getattr(_self, field)
-                        except Exception as e:
-                            print(f"Error accessing nested field '{field}': {e}")
-                            _self = None
-                            break
-                    if _self:
-                        search += str(_self) + " "
-            self.search = search
+            self.search = self.montar_search()
         self.search = normalize(self.search)
 
         return super(CmjSearchMixin, self).save(
@@ -447,6 +429,105 @@ class CmjSearchMixin(models.Model):
             using=using,
             update_fields=update_fields,
         )
+
+    def montar_search(self):
+        search = ""
+        for str_field in self.fields_search:
+            if str_field.startswith("hook_") and str_field in dir(self):
+                search += str(getattr(self, str_field)()) + " "
+                continue
+            valor = self.valor_de_busca(str_field)
+            if valor is not None:
+                search += valor + " "
+        return search
+
+    def valor_de_busca(self, str_field):
+        """Texto de um item de ``fields_search``, ou ``None`` quando ele não entra: caminho
+        que não se lê, ou relação múltipla de registro ainda não gravado."""
+        fields = str_field.split("__")
+        valor = self
+        for field in fields:
+            try:
+                valor = getattr(valor, field)
+            except Exception as e:
+                logger.debug(
+                    "search: %s não lido em %s(pk=%s): %s",
+                    str_field,
+                    type(self).__name__,
+                    self.pk,
+                    e,
+                )
+                return None
+        if isinstance(valor, models.Manager):
+            return " ".join(str(item) for item in valor.all())
+        if len(fields) > 1 and not valor:
+            return None
+        return str(valor)
+
+
+class BuscaDasRelacoes:
+    """Refaz o ``search`` de um ``CmjSearchMixin`` quando muda uma relação múltipla que o
+    ``fields_search`` dele cita, pelos dois lados da relação. O ``save`` não a alcança (veja
+    o ``CmjSearchMixin``). Grava só o ``search``, por ``update``: é um índice, e a gravação não
+    dispara os signals do ``save``, como a auditoria."""
+
+    ACOES = ("post_add", "post_remove", "post_clear")
+
+    def __call__(self, sender, instance, action, reverse, model, pk_set, **kwargs):
+        if action not in self.ACOES:
+            return
+        if not reverse:
+            if isinstance(instance, CmjSearchMixin):
+                self.refazer([instance], sender)
+        elif issubclass(model, CmjSearchMixin) and pk_set:
+            self.refazer(model.objects.filter(pk__in=pk_set), sender)
+
+    def refazer(self, registros, through):
+        for registro in registros:
+            if not self.cita(registro, through):
+                continue
+            registro.search = normalize(registro.montar_search())
+            type(registro).objects.filter(pk=registro.pk).update(search=registro.search)
+
+    @staticmethod
+    def cita(registro, through):
+        if not hasattr(registro, "fields_search"):
+            return False
+        relacoes = {
+            campo.name
+            for campo in registro._meta.many_to_many
+            if campo.remote_field.through is through
+        }
+        citados = {caminho.split("__")[0] for caminho in registro.fields_search}
+        return bool(relacoes & citados)
+
+
+models.signals.m2m_changed.connect(
+    BuscaDasRelacoes(), weak=False, dispatch_uid="cmj_busca_das_relacoes"
+)
+
+
+class BuscaTextual:
+    """A busca padrão no ``search`` do ``CmjSearchMixin``: o texto se divide em palavras,
+    sem acento, e cada uma tem de estar no ``search``.
+
+    O ``search`` já é gravado sem acento (``normalize`` no ``save``), então a palavra também
+    é normalizada aqui, no Python, e a comparação é ``search__icontains``, que vira
+    ``UPPER(search) LIKE``: é a expressão do índice trigram do model (``GinIndex`` com
+    ``OpClass(Upper("search"), name="gin_trgm_ops")``), e o banco o usa.
+    """
+
+    def palavras(self, texto):
+        return normalize(str(texto or "")).split()
+
+    def filtrar(self, queryset, texto):
+        palavras = self.palavras(texto)
+        if not palavras:
+            return queryset
+        condicao = models.Q()
+        for palavra in palavras:
+            condicao &= models.Q(search__icontains=palavra)
+        return queryset.filter(condicao)
 
 
 RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify"

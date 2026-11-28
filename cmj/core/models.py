@@ -4,11 +4,13 @@ from django.contrib.auth.models import Group, PermissionsMixin
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.deletion import CASCADE, PROTECT, SET_NULL
 from django.db.models.fields.json import JSONField
+from django.db.models.functions import Upper
 from django.utils import timezone
 from django.utils.decorators import classonlymethod
 from django.utils.translation import gettext_lazy as _
@@ -578,6 +580,7 @@ class Trecho(CmjSearchMixin, CmjModelMixin):
             "distrito__nome",
             "regiao_municipal__nome",
             "municipio__nome",
+            "municipio__uf",
             "cep",
         ]
 
@@ -605,6 +608,14 @@ class Trecho(CmjSearchMixin, CmjModelMixin):
                 "numero_final",
             ),
         )
+        # Busca textual padrão do CmjSearchMixin (BuscaTextual): o filtro compara
+        # UPPER(search), e o índice trigram é dessa expressão.
+        indexes = [
+            GinIndex(
+                OpClass(Upper("search"), name="gin_trgm_ops"),
+                name="core_trecho_search_trgm",
+            ),
+        ]
 
     def __str__(self):
         uf = str(self.municipio.uf) if self.municipio else ""

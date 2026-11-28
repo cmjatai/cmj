@@ -54,7 +54,8 @@
           </ul>
         </li>
         {% endif %}
-        {% if perms.core.search_trecho %}<li><a href="{% url 'cmj.core:trecho_list' %}">{% trans "Consultar base de Cep's e Endereços" %}</a></li>{% endif %}
+        {% comment %}MIGRADO PARA O AUTOCRUD: core.Trecho, só com a troca de portal{% endcomment %}
+        {% if perms.core.search_trecho and request.v8_portal %}<li><a href="{% url 'autocrud:core:trecho_list' %}">{% trans "Consultar base de Cep's e Endereços" %}</a></li>{% endif %}
 
         {% if perms.cerimonial.list_operadoratelefonia %}<li><a href="{% url 'cmj.cerimonial:operadoratelefonia_list' %}">{% model_verbose_name_plural "cmj.cerimonial.models.OperadoraTelefonia"%}</a></li>{% endif %}
         {% if perms.cerimonial.list_nivelinstrucao %}<li><a href="{% url 'cmj.cerimonial:nivelinstrucao_list' %}">{% model_verbose_name_plural "cmj.cerimonial.models.NivelInstrucao"%}</a></li>{% endif %}

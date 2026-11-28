@@ -94,9 +94,14 @@ def nomes():
 
 
 def paginas():
-    """Templates do nível 3: tudo o que não é base, layout, parcial do shell nem fragmento."""
+    """Templates do nível 3: tudo o que não é base, layout, parcial do shell, fragmento nem
+    arquivo de layouts do CRUD gerado (``*_layouts.yaml``, dados e não página)."""
     fora = ("v8/layouts/", "v8/shell/", "v8/partials/")
-    return [n for n in nomes() if n != BASE and not n.startswith(fora)]
+    return [
+        n
+        for n in nomes()
+        if n != BASE and not n.startswith(fora) and not n.endswith("_layouts.yaml")
+    ]
 
 
 def fonte_de(nome):

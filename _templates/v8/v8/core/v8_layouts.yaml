@@ -1,0 +1,26 @@
+{% load i18n %}
+{% comment %}
+  Layouts version 3 do CRUD gerado (autocrud) para os models do app core.
+  Formato em docs/specs/crud/layout.md.
+{% endcomment %}
+Trecho:
+  version: 3
+  ListView:
+    busca:
+      12:
+        {% trans 'Pesquisar' %}:
+          12:
+          - search
+    tabela:
+    - tipo logradouro
+    - bairro
+    - municipio
+    - cep
+  DetailView:
+    12:
+      {% trans 'Trecho' %}:
+        12:
+        - tipo logradouro:8
+        - municipio bairro distrito:2 regiao_municipal:2
+        - lado numero_inicial numero_final
+        - cep

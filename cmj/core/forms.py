@@ -22,6 +22,7 @@ from cmj.core.models import (
     User,
 )
 from cmj.globalrules import WORKSPACE_GROUPS
+from cmj.mixins import BuscaTextual, CmjSearchMixin
 from cmj.sigad.models import UrlShortener
 from sapl.crispy_layout_mixin import SaplFormHelper, form_actions, to_row
 
@@ -187,3 +188,30 @@ class AuditLogFilterSet(django_filters.FilterSet):
         self.form.helper.layout = Layout(
             Fieldset(_("Filtros"), row0, form_actions(label="Aplicar Filtro"))
         )
+
+
+class BuscaTextualFilter(django_filters.CharFilter):
+    """Filtro da busca textual padrão no ``search`` (``BuscaTextual``)."""
+
+    busca = BuscaTextual()
+
+    def filter(self, qs, value):
+        return self.busca.filtrar(qs, value)
+
+
+class CmjAutoCrudFilterSet(FilterSet):
+    """Base dos filtersets do CRUD gerado no projeto (``AUTOCRUD["GLOBAL_FILTERSET_MIXIN"]``).
+
+    Num model com ``CmjSearchMixin``, a busca que cita ``search`` ganha a busca textual
+    padrão, e não a igualdade que o django-filter geraria para o nome sem lookup.
+    """
+
+    @classmethod
+    def filter_for_field(cls, field, field_name, lookup_expr=None):
+        if (
+            field_name == "search"
+            and lookup_expr in (None, "exact")
+            and issubclass(field.model, CmjSearchMixin)
+        ):
+            return BuscaTextualFilter(field_name="search", label=_("Busca"))
+        return super().filter_for_field(field, field_name, lookup_expr)

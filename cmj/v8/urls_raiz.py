@@ -17,9 +17,9 @@ from cmj.v8 import views
 # tela do v8. Os nomes ficam em ``autocrud:<app_label>``, fora dos namespaces do legado.
 # O registro já está cheio: o ``import cmj.urls`` acima carrega as views dos apps.
 autocrud = [
-    # Cep: só para conferir o gerador
+    # core: Trecho (docs/specs/core/trecho.md)
     re_path(
-        r"^sistema/autocrud/",
+        r"^sistema/core/",
         include((AutoCrudConstructor.get_urls("core"), "core")),
     ),
 ]

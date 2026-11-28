@@ -7,7 +7,8 @@
   <legend><h1>{% trans "Tabelas Auxiliares" %}</h2></legend>
     <h2>Módulo de Endereços</h2>
     <div class="row">
-      <div class="col-md-6"><a href="{% url 'cmj.core:trecho_list' %}" class="btn btn-link">{% model_verbose_name_plural "cmj.core.models.Trecho"%}</a></div>
+      {% comment %}MIGRADO PARA O AUTOCRUD: core.Trecho, só com a troca de portal{% endcomment %}
+      {% if request.v8_portal %}<div class="col-md-6"><a href="{% url 'autocrud:core:trecho_list' %}" class="btn btn-link">{% model_verbose_name_plural "cmj.core.models.Trecho"%}</a></div>{% endif %}
       <div class="col-md-6"><a href="{% url 'cmj.core:cep_list' %}" class="btn btn-link">{% model_verbose_name_plural "cmj.core.models.Cep"%}</a></div>
       <div class="col-md-6"><a href="{% url 'cmj.core:logradouro_list' %}" class="btn btn-link">{% model_verbose_name_plural "cmj.core.models.Logradouro"%}</a></div>
       <div class="col-md-6"><a href="{% url 'cmj.core:tipologradouro_list' %}" class="btn btn-link">{% model_verbose_name_plural "cmj.core.models.TipoLogradouro"%}</a></div>

@@ -201,8 +201,8 @@ def rotulo(model, campo):
 
 @pytest.mark.spec("CRUD-TEL-001")
 def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
-    caminho = "/sistema/autocrud/cep/"
-    assert resolve(caminho, urlconf=urls_raiz).view_name == "autocrud:core:cep_list"
+    caminho = "/sistema/core/trecho/"
+    assert resolve(caminho, urlconf=urls_raiz).view_name == "autocrud:core:trecho_list"
     assert not resolve(caminho, urlconf=cmj.urls).view_name.startswith("autocrud")
 
     com_cookie = cliente_http(superusuario)
@@ -219,8 +219,8 @@ def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
 
 @pytest.mark.spec("CRUD-TEL-007")
 def test_namespace_proprio_nao_muda_o_reverse_do_legado():
-    assert reverse("autocrud:core:cep_list", urlconf=urls_raiz) == (
-        "/sistema/autocrud/cep/"
+    assert reverse("autocrud:core:trecho_list", urlconf=urls_raiz) == (
+        "/sistema/core/trecho/"
     )
     for nome in ("cmj.core:cep_list", "cmj.core:bairro_list"):
         assert reverse(nome, urlconf=urls_raiz) == reverse(nome, urlconf=cmj.urls)

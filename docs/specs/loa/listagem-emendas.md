@@ -235,7 +235,7 @@ mesma view, entram só no que afeta esta tela.
   base de desenvolvimento, 316 das 385 emendas da LOA 2026 têm `search` diferente do que o código
   atual geraria (por exemplo, sem "acrescenta-se" e "caput" na emenda 366). Mantido assim por
   decisão em 2026-11-20. Evidência: `cmj/loa/models/m_emendaloa.py:375-399`,
-  `cmj/mixins.py:406-442`.
+  `cmj/mixins.py:413-424`.
 - LOA-LST-030 [implementado] `entidade` oferece as entidades ativas usadas em emendas da LOA e
   `unidade` as unidades orçamentárias usadas em emendas da LOA; cada um filtra por igualdade. A
   emenda transformada em coletiva (fase -10) não conta (LOA-CRUD-065). Evidência:
@@ -337,7 +337,7 @@ mesma view, entram só no que afeta esta tela.
   string; com a verificação aceita, o PDF é gerado com esses filtros, e com a verificação recusada a
   página volta com a mensagem de erro. Usuário logado recebe o PDF direto. O botão "Gerar PDF" do
   v2018 envia o formulário por GET, então o anônimo abre essa página na nova aba (LOA-LST-071). Evidência:
-  `cmj/loa/views/v_emendaloa.py:162-184`, `cmj/mixins.py:535-623`. Testes:
+  `cmj/loa/views/v_emendaloa.py:162-184`, `cmj/mixins.py:616-704`. Testes:
   `test_anonimo_recebe_gate_em_vez_do_pdf`, `test_anonimo_com_recaptcha_invalido_volta_ao_gate`,
   `test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros`,
   `test_usuario_logado_gera_pdf_sem_gate`; no banco de dev, `?pdf&fase=40` na LOA 2026 deu a página
@@ -348,9 +348,9 @@ mesma view, entram só no que afeta esta tela.
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:21-27`, `cmj/loa/views/v_emendaloa.py:427`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:198`; fora da LOA,
-  `cmj/utils/utils_report.py:33` (`render_pdf_to_response`), `cmj/mixins.py:698`, `cmj/mixins.py:996`,
+  `cmj/utils/utils_report.py:33` (`render_pdf_to_response`), `cmj/mixins.py:779`, `cmj/mixins.py:1077`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:792`.
+  `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:749`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -407,7 +407,7 @@ mesma view, entram só no que afeta esta tela.
   certidão de publicação. A geração do PDF de texto articulado em `sapl/materia/models.py` também tem
   a restrição, mas fica num trecho que hoje não executa (depois de um `continue`). Evidência:
   `cmj/utils/utils_report.py:14-18`, `cmj/utils/utils_report.py:30-36`,
-  `cmj/utils/utils_report.py:55-78`, `cmj/core/views.py:796-801`,
+  `cmj/utils/utils_report.py:55-78`, `cmj/core/views.py:753-758`,
   `sapl/materia/models.py:1150-1156`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,

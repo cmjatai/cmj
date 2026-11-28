@@ -9,7 +9,6 @@ from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
-from django.db.models import Q
 from django.forms.utils import ErrorList
 from django.http.response import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -52,7 +51,7 @@ from cmj.core.models import (
 )
 from cmj.core.serializers import TrechoSearchSerializer, TrechoSerializer
 from cmj.core.views_estatisticas import get_numeros
-from cmj.mixins import PluginSignMixin
+from cmj.mixins import BuscaTextual, PluginSignMixin
 from cmj.utils import make_pagination, normalize
 from cmj.utils.utils_report import pdf_base_url, pdf_url_fetcher
 from sapl.crud.base import (
@@ -78,13 +77,13 @@ LogradouroCrud = CrudAux.build(Logradouro, "logradouro")
 
 AutoCrudConstructor.build_class(
     [
-        Cep,
+        Trecho,
     ]
 )
 
 
-@customize_crud(Cep)
-class _Cep:
+@customize_crud(Trecho)
+class _Trecho:
     pass
 
 
@@ -138,32 +137,6 @@ class TrechoCrud(CrudAux):
             context["title"] = _("Base de Cep's e Endereços")
             return context
 
-    class CreateView(CrudAux.CreateView):
-
-        def post(self, request, *args, **kwargs):
-            response = super(CrudAux.CreateView, self).post(
-                self, request, *args, **kwargs
-            )
-
-            # FIXME: necessário enquanto o metodo save não tratar fields  m2m
-            self.object.search = str(self.object)
-            self.object.save(auto_update_search=False)
-
-            return response
-
-    class UpdateView(CrudAux.UpdateView):
-
-        def post(self, request, *args, **kwargs):
-            response = super(CrudAux.UpdateView, self).post(
-                self, request, *args, **kwargs
-            )
-
-            # FIXME: necessário enquanto o metodo save não tratar fields  m2m
-            self.object.search = str(self.object)
-            self.object.save(auto_update_search=False)
-
-            return response
-
 
 """
 
@@ -202,24 +175,8 @@ class TrechoJsonSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
     page_size = 0
 
     def get_queryset(self, *args, **kwargs):
-        request = self.request
-        queryset = Trecho.objects.all()
-
-        if request.GET.get("q") is not None:
-            query = normalize(str(request.GET.get("q")))
-
-            query = query.split(" ")
-            if query:
-                q = Q()
-                for item in query:
-                    if not item:
-                        continue
-                    q = q & Q(search__icontains=item)
-
-                if q:
-                    queryset = queryset.filter(q)
-
-        return queryset
+        # a mesma busca textual da listagem do Trecho no v8 (cmj.mixins.BuscaTextual)
+        return BuscaTextual().filtrar(Trecho.objects.all(), self.request.GET.get("q"))
 
 
 class TrechoJsonView(mixins.RetrieveModelMixin, viewsets.GenericViewSet):

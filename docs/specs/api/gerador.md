@@ -211,7 +211,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
   existia. Numa tabela de rascunho com 5 milhões de linhas, no banco de teste, as duas responderam
   em menos de 0,1 ms. Sem o índice novo, a da lista levava 515 ms para um model com 62 mil
   registros, todos antigos. Criar o índice levou 9 s e ele ocupou 194 MB; a migration o cria
-  bloqueando as gravações da auditoria nesse intervalo. Evidência: `cmj/core/models.py:337-349`,
+  bloqueando as gravações da auditoria nesse intervalo. Evidência: `cmj/core/models.py:339-351`,
   `cmj/core/migrations/0010_auditlog_core_auditl_app_nam_3221fa_idx.py:13-21`,
   `sapl/api/views.py:115-132`.
 

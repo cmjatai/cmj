@@ -94,7 +94,7 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
   `_templates/v8/v8/`, como todo template do v8 (V8-ARQ-003), e não encobrem template nenhum do
   portal nem o `layouts.yaml` do legado.
   Evidência: `autocrud/layouts.py:420-515`, `autocrud/layouts.py:545-583`,
-  `cmj/settings/drf.py:59-66`.
+  `cmj/settings/drf.py:59-68`.
 - CRUD-LAY-002 [implementado] Cada arquivo é achado pelo carregador de templates do Django, na
   ordem das pastas de templates do projeto (`cmj/settings/frontend.py:18-32`), e o primeiro
   achado vale inteiro. Ele é renderizado como template, sem contexto, e o resultado é lido como
@@ -216,7 +216,7 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
   IP de quem registrou, e uma tela pública não o mostra. A busca pode citá-los, e
   `search__icontains` dá a busca textual dos models com `CmjSearchMixin` (D8). Itens da varredura:
   1 e 2. Evidência: `autocrud/layouts.py:214-229`, `autocrud/layouts.py:573-574`,
-  `cmj/settings/drf.py:53-66`.
+  `cmj/settings/drf.py:53-68`.
 
 Itens 3, 5, 6 e 7 da varredura:
 

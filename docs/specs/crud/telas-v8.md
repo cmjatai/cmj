@@ -15,7 +15,8 @@ gatilhos que já tem, como os toasts das mensagens.
 
 Até o commit `7d9aa24fa`, as views do `autocrud` procuravam os nomes padrão das views genéricas do
 Django e não tinham template nenhum no projeto, e a montagem de teste do `Cep` respondia sem o
-cookie, em `/sistema/autocrud/`, pelo `cmj/core/urls.py`.
+cookie, em `/sistema/autocrud/`, pelo `cmj/core/urls.py`. Depois desta spec, o `Cep` saiu da
+montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`).
 
 ## Escopo
 
@@ -43,8 +44,8 @@ cookie, em `/sistema/autocrud/`, pelo `cmj/core/urls.py`.
     `_templates/v2018/core/trecho_filter.html`; o CRUD gerado não os usa (CRUD-TEL-005);
   - a troca de portal: o `cmj/v8/urls_raiz.py` tem as rotas do CRUD gerado antes do
     `include(cmj.urls)`, e a V8-PORTAL-002 ganhou a ressalva das páginas migradas;
-  - a montagem de teste do `Cep` saiu do `cmj/core/urls.py` e foi para o `urls_raiz`, no mesmo
-    caminho;
+  - a montagem de teste do `Cep` saiu do `cmj/core/urls.py` e foi para o `urls_raiz`; hoje a
+    montagem é a do `Trecho`, em `/sistema/core/`;
   - as regras V8-ARQ-013 (URL terminada em `/`) e V8-ARQ-066 (página só com `GET` e `HEAD`) valem
     para as rotas de `cmj/v8/urls.py` e para as views de página do v8, e não alcançam as views do
     CRUD gerado, que gravam por `POST` (D3);
@@ -69,7 +70,7 @@ cookie, em `/sistema/autocrud/`, pelo `cmj/core/urls.py`.
   Evidência: `autocrud/autocrud.py:386-454`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
-  `autocrud/autocrud.py:751-762`, `cmj/settings/drf.py:59-66`.
+  `autocrud/autocrud.py:751-762`, `cmj/settings/drf.py:59-68`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título e a trilha (Início, a lista, o registro, a ação) e respondem com `Cache-Control: private`
   e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:44-57`,

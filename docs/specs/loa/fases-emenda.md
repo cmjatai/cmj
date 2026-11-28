@@ -273,7 +273,7 @@ Problemas vistos ao escrever os testes, fora das regras desta spec. Não bloquei
 
 - P1. **`RegistroAjusteLoa` novo não salva com `save()` padrão.** `CmjSearchMixin.save()` chama
   `hook_emendaloa__search`, que lê o M2M `emendaloa` antes de existir `pk` e lança `ValueError`
-  (`cmj/mixins.py:406-421`, `cmj/loa/models/m_ajusteloa.py:201-203`). O teste de LOA-FASE-061 contorna
+  (`cmj/mixins.py:433-442`, `cmj/loa/models/m_ajusteloa.py:201-203`). O teste de LOA-FASE-061 contorna
   com `save(auto_update_search=False)`. Falta verificar se a tela de cadastro passa pelo mesmo erro.
 - P2. **A incorporação que leva a fase a 20 (LOA-FASE-054) não tem teste.** O fluxo de
   `ConfirmarProposicaoForm` exige proposição e protocolo completos. Pelo mesmo motivo, o registro do
