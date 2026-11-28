@@ -1,4 +1,6 @@
 import ast
+import sys
+import types
 from pathlib import Path
 
 import django_filters
@@ -292,8 +294,9 @@ def test_form_declarado_no_customize_chega_a_view(
     assert client.get(NOVO).content.decode() == "nome;"
 
 
-def test_classes_achadas_pelo_nome_nos_modulos_configurados(
-    registro, modulo_configurado
+@pytest.mark.spec("CRUD-GER-013")
+def test_classe_com_o_nome_do_model_num_modulo_nao_e_achada(
+    registro, settings, monkeypatch
 ):
     class RegiaoMunicipalForm(forms.ModelForm):
         class Meta:
@@ -303,39 +306,44 @@ def test_classes_achadas_pelo_nome_nos_modulos_configurados(
     class RegiaoMunicipalFilterSet(django_filters.FilterSet):
         tipo = django_filters.CharFilter()
 
-    modulo_configurado.configurar(RegiaoMunicipalForm, RegiaoMunicipalFilterSet)
-    registro.build_class([RegiaoMunicipal, Distrito])
+    modulo = types.ModuleType("autocrud_modulo_de_teste")
+    modulo.RegiaoMunicipalForm = RegiaoMunicipalForm
+    modulo.RegiaoMunicipalFilterSet = RegiaoMunicipalFilterSet
+    monkeypatch.setitem(sys.modules, modulo.__name__, modulo)
+    # as entradas que ligavam a busca pelo nome não valem mais
+    settings.AUTOCRUD = {
+        "DEFAULT_FORM_MODULE": modulo.__name__,
+        "DEFAULT_FILTER_MODULE": modulo.__name__,
+    }
+    registro.build_class([RegiaoMunicipal])
 
     regiao = registro.get_crud_for_model(RegiaoMunicipal)
-    assert issubclass(regiao.get_form_class("create"), RegiaoMunicipalForm)
-    assert list(regiao.get_form_class("create").base_fields) == ["tipo"]
-    assert issubclass(regiao.filterset_class, RegiaoMunicipalFilterSet)
-
-    # model sem classe própria fica com a base global
-    distrito = registro.get_crud_for_model(Distrito)
-    assert not issubclass(distrito.get_form_class("create"), RegiaoMunicipalForm)
-    assert list(distrito.get_form_class("create").base_fields) == ["nome"]
+    assert not issubclass(regiao.get_form_class("create"), RegiaoMunicipalForm)
+    assert list(regiao.get_form_class("create").base_fields) == ["nome", "tipo"]
+    assert not issubclass(regiao.filterset_class, RegiaoMunicipalFilterSet)
 
 
-def test_modulo_configurado_que_nao_importa_interrompe(registro, settings):
-    settings.AUTOCRUD = {"DEFAULT_FORM_MODULE": "autocrud.modulo_que_nao_existe"}
+def test_base_global_que_nao_importa_interrompe(registro, settings):
+    settings.AUTOCRUD = {"GLOBAL_FORM_MIXIN": "autocrud.modulo_que_nao_existe.Form"}
 
     with pytest.raises(ImproperlyConfigured, match="não pôde ser importado"):
         registro.build_class([RegiaoMunicipal])
 
 
-def test_classe_achada_com_model_de_outro_model_interrompe(
-    registro, modulo_configurado
-):
-    class RegiaoMunicipalForm(forms.ModelForm):
+def test_form_declarado_com_model_de_outro_model_interrompe(registro):
+    class FormDoDistrito(forms.ModelForm):
         class Meta:
             model = Distrito
             fields = ["nome"]
 
-    modulo_configurado.configurar(RegiaoMunicipalForm)
+    registro.build_class([RegiaoMunicipal])
 
     with pytest.raises(ImproperlyConfigured, match="declara o model core.Distrito"):
-        registro.build_class([RegiaoMunicipal])
+
+        @customize_crud(RegiaoMunicipal)
+        class _Regiao:
+            class CreateView:
+                form_class = FormDoDistrito
 
 
 def test_autocrud_nao_tem_funcao_solta():

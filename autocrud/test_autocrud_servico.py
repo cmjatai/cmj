@@ -269,8 +269,8 @@ def test_validar_nao_roda_com_campo_invalido(operador, servico):
 
 
 @pytest.mark.spec("SRV-CTR-017")
-def test_todo_form_do_crud_leva_o_mixin_do_contrato(registro, modulo_configurado):
-    class RegiaoMunicipalForm(forms.ModelForm):
+def test_todo_form_do_crud_leva_o_mixin_do_contrato(registro):
+    class FormDaView(forms.ModelForm):
         class Meta:
             model = RegiaoMunicipal
             fields = ["nome"]
@@ -279,8 +279,16 @@ def test_todo_form_do_crud_leva_o_mixin_do_contrato(registro, modulo_configurado
         class Meta:
             fields = ["nome"]
 
-    modulo_configurado.configurar(RegiaoMunicipalForm)
     registro.build_class([RegiaoMunicipal, Distrito, Bloco])
+
+    # declarado na view, declarado no contêiner e o padrão
+    @customize_crud(RegiaoMunicipal)
+    class _Regiao:
+        class CreateView:
+            form_class = FormDaView
+
+        class UpdateView:
+            fields = ["tipo"]
 
     @customize_crud(Distrito)
     class _Distrito:

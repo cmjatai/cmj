@@ -82,27 +82,6 @@ class UrlconfDeTeste:
         clear_url_caches()
 
 
-class ModuloConfigurado:
-    """Módulo criado no teste com forms e filtersets, achado pelo nome como os módulos
-    de ``settings.AUTOCRUD``."""
-
-    nome = "autocrud_modulo_de_teste"
-
-    def __init__(self, monkeypatch, settings):
-        self.monkeypatch = monkeypatch
-        self.settings = settings
-
-    def configurar(self, *classes):
-        modulo = types.ModuleType(self.nome)
-        for classe in classes:
-            setattr(modulo, classe.__name__, classe)
-        self.monkeypatch.setitem(sys.modules, self.nome, modulo)
-        self.settings.AUTOCRUD = {
-            "DEFAULT_FORM_MODULE": self.nome,
-            "DEFAULT_FILTER_MODULE": self.nome,
-        }
-
-
 @pytest.fixture
 def registro(monkeypatch):
     """Registro vazio durante o teste: o do AutoCrud é estado global de classe."""
@@ -120,11 +99,6 @@ def urlconf(settings, registro, templates):
     montador = UrlconfDeTeste(settings)
     yield montador
     montador.desmontar()
-
-
-@pytest.fixture
-def modulo_configurado(monkeypatch, settings):
-    return ModuloConfigurado(monkeypatch, settings)
 
 
 @pytest.fixture

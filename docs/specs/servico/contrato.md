@@ -105,8 +105,8 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   com os dados, só se os campos estiverem válidos e só quando o serviço tem `validar` próprio:
   sem ele, o `validar` padrão roda uma vez, no `salvar`. O erro em dicionário vai para os campos,
   e o de um campo que o form não tem vai para os erros gerais. O CRUD gerado junta o mixin do
-  contrato a qualquer form que use: o padrão, o achado pelo nome ou o declarado em
-  `customize_crud`. Evidência: `autocrud/autocrud.py:77-129`, `autocrud/autocrud.py:362-365`,
+  contrato a qualquer form que use: o padrão ou o declarado no `customize_crud`, no contêiner
+  ou na view. Evidência: `autocrud/autocrud.py:77-129`, `autocrud/autocrud.py:362-365`,
   `autocrud/autocrud.py:649-650`, `autocrud/autocrud.py:672`.
 - SRV-CTR-018 [implementado] O serializer pega o usuário da requisição no próprio contexto e
   chama o `validar` depois da sua própria validação (`run_validation`, que roda o `validate` de

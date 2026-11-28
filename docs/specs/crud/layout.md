@@ -98,7 +98,7 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
 - CRUD-LAY-003 [implementado] O layout é lido na montagem do CRUD (`build_class`), uma vez por
   arquivo em cada montagem, e não a cada requisição; o `customize_crud` usa o layout já lido.
   Mudança no arquivo vale depois de reiniciar o processo. Evidência:
-  `autocrud/layouts.py:460-463`, `autocrud/autocrud.py:839-852`.
+  `autocrud/layouts.py:460-463`, `autocrud/autocrud.py:832-845`.
 - CRUD-LAY-004 [implementado] Arquivo que não se lê (template ou YAML inválido, ou que não é um
   mapa), chave que não é a do model, chave de model sem `version: 3`, chave desconhecida ou
   conteúdo fora do formato interrompe a montagem com `ImproperlyConfigured`, com o arquivo e o
@@ -143,21 +143,21 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
 
 - CRUD-LAY-011 [implementado] Cada uma das duas views tem o seu form padrão, montado do diagrama
   dela, quando o CRUD não tem form com `Meta.fields` ou `Meta.exclude` próprios (no
-  `customize_crud`, ou achado pelo nome `<Model>Form`). Os campos são os nomes do diagrama que
+  `customize_crud`, no contêiner ou na view). Os campos são os nomes do diagrama que
   são campos editáveis do model, na ordem do diagrama. Os demais nomes ficam fora do form: o
   diagrama do detalhe, usado por padrão, cita relações reversas, caminhos e funções de exibição.
-  Evidência: `autocrud/autocrud.py:666-681`, `autocrud/autocrud.py:854-867`,
+  Evidência: `autocrud/autocrud.py:666-681`, `autocrud/autocrud.py:847-860`,
   `autocrud/autocrud.py:359-360`.
 - CRUD-LAY-012 [implementado] O form leva o diagrama da view restrito aos campos visíveis que ele
   tem: linha, coluna, fieldset ou grupo que fica vazio sai. Campo visível do form que o diagrama
   não cita entra no fim, num fieldset sem legenda, um por linha, para que nenhum campo fique sem
   desenho. Evidência: `autocrud/layouts.py:164-173`, `autocrud/autocrud.py:132-150`.
-- CRUD-LAY-013 [implementado] Form próprio (do `customize_crud` ou achado pelo nome) também recebe
+- CRUD-LAY-013 [implementado] Form próprio (declarado no `customize_crud`) também recebe
   o diagrama da view, inclusive para os campos extras que ele declara. Se o form define o próprio
   layout, no atributo `layout` da classe ou no `__init__`, fica com ele, e o arquivo não vale para
   esse form, como o `layout_key = None` do legado, que dispensa o `layouts.yaml` e monta o form no
   `__init__` (36 usos em `sapl/` e `cmj/`, como em `sapl/materia/views.py:599`). Evidência:
-  `autocrud/autocrud.py:132-150`, `autocrud/autocrud.py:886-918`.
+  `autocrud/autocrud.py:132-150`, `autocrud/autocrud.py:879-911`.
 
 ### Listagem
 

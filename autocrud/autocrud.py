@@ -11,8 +11,8 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
 - ``ViewDeclarations`` (Strategy): o form e o filterset que uma view declara, como numa
   view do Django (``form_class`` ou ``fields``, ``filterset_class`` ou
   ``filterset_fields``).
-- ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe achada pelo
-  ``ConfiguredClassResolver`` do ``autobase``, a classe do model com o ``Meta``
+- ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe declarada no
+  ``customize_crud`` ou da base global das settings, a classe do model com o ``Meta``
   completo, com os campos e os filtros tirados do layout da view.
 - ``CrudBaseMixin`` (Template Method): o que as views leem do contêiner e do serviço do
   model na hora da requisição.
@@ -616,8 +616,8 @@ class CrudType:
 
 
 class ModelClassFactory:
-    """Strategy: deriva da classe base (a declarada, ou a que o
-    ``ConfiguredClassResolver`` achar) a classe do model, com o ``Meta`` completo: o
+    """Strategy: deriva da classe base (a declarada, ou a base global que o
+    ``ConfiguredClassResolver`` entrega) a classe do model, com o ``Meta`` completo: o
     model, se faltar, e os campos tirados do diagrama da view, se a base não declarar
     ``fields`` nem ``exclude``. Os ``fields`` informados, os que a view declara, vencem os
     da base, como no ``modelform_factory`` do Django. O diagrama vai junto, em
@@ -791,26 +791,19 @@ class CrudBuilder:
         )
 
     @classmethod
-    def from_settings(
-        cls,
-        crud_type=None,
-        form_module=None,
-        filter_module=None,
-        form_mixin=None,
-        filterset_mixin=None,
-    ):
+    def from_settings(cls, crud_type=None, form_mixin=None, filterset_mixin=None):
         """Builder com a configuração de ``settings.AUTOCRUD``; cada argumento
-        informado substitui a entrada correspondente."""
+        informado substitui a entrada correspondente. O form e o filterset próprios de um
+        model só entram por declaração no ``customize_crud``, nunca achados pelo nome
+        (CRUD-GER-013): sem declaração, vale a base global."""
         config = getattr(settings, "AUTOCRUD", None) or {}
         form_resolver = ConfiguredClassResolver(
             "Form",
-            modules=form_module or config.get("DEFAULT_FORM_MODULE"),
             default=form_mixin or config.get("GLOBAL_FORM_MIXIN") or forms.ModelForm,
             origem="autocrud",
         )
         filterset_resolver = ConfiguredClassResolver(
             "FilterSet",
-            modules=filter_module or config.get("DEFAULT_FILTER_MODULE"),
             default=filterset_mixin
             or config.get("GLOBAL_FILTERSET_MIXIN")
             or django_filters.FilterSet,
@@ -982,16 +975,12 @@ class AutoCrudConstructor:
     def build_class(
         cls,
         apps_or_models,
-        FORM_MODULE=None,
-        FILTER_MODULE=None,
         FORM_MIXIN=None,
         FILTERSET_MIXIN=None,
         crud_type=None,
     ):
         builder = CrudBuilder.from_settings(
             crud_type=crud_type,
-            form_module=FORM_MODULE,
-            filter_module=FILTER_MODULE,
             form_mixin=FORM_MIXIN,
             filterset_mixin=FILTERSET_MIXIN,
         )

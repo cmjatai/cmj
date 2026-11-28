@@ -70,7 +70,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   Evidência: `autocrud/autocrud.py:400-470`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
-  `autocrud/autocrud.py:826-837`, `cmj/settings/drf.py:59-67`.
+  `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:59-67`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título e a trilha (Início, a lista, o registro, a ação) e respondem com `Cache-Control: private`
   e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:44-57`,
@@ -125,7 +125,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   igual ao da vitrine. A classe se soma à que um form ou filterset próprio declara. Caixa de
   marcação, rádio, arquivo e campo oculto ficam sem ela (D7). Evidência:
   `autocrud/widgets.py:64-88`, `autocrud/autocrud.py:144-150`, `autocrud/autocrud.py:188-194`,
-  `autocrud/autocrud.py:816`, `cmj/settings/drf.py:66`.
+  `autocrud/autocrud.py:809`, `cmj/settings/drf.py:66`.
 
 ### Valores do detalhe e da tabela
 
