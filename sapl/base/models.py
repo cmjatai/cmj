@@ -473,7 +473,16 @@ class Metadata(CmjModelMixin):
     class Meta:
         verbose_name = _("Metadado")
         verbose_name_plural = _("Metadados")
-        unique_together = (("content_type", "object_id"),)
+        # Um metadado por objeto, contando o vazio como valor (docs/specs/core/unicidade.md,
+        # CORE-UNI-001): NULLS NOT DISTINCT no banco, no lugar do unique_together com o
+        # CmjCleanMixin.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["content_type", "object_id"],
+                nulls_distinct=False,
+                name="base_metadata_unico",
+            ),
+        ]
         ordering = ["id"]
 
     def __str__(self):

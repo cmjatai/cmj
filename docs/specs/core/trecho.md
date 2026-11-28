@@ -149,9 +149,9 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 ## Fora do escopo
 
 - O índice e o filtro da `EmendaLoa` no padrão corrigido (D3).
-- A mesma troca da CORE-TRE-015 em `base.Metadata` e `diarios.VinculoDocDiarioOficial` (sem
-  duplicatas no banco de dev) e em `cerimonial.Contato`, que antes precisa de uma decisão sobre os
-  115 grupos duplicados; depois deles, o `CmjCleanMixin` pode sair (D5).
+- A mesma troca da CORE-TRE-015 em `cerimonial.Contato`, que antes precisa de uma decisão sobre
+  os 115 grupos duplicados; depois dele, o `CmjCleanMixin` pode sair (D5). A de `base.Metadata` e
+  `diarios.VinculoDocDiarioOficial` está em `docs/specs/core/unicidade.md`.
 - Os selects de município (5.595), CEP (1.704) e logradouro (822), com todas as opções, como no
   legado; um campo com busca fica para depois.
 - O título "Base de Cep's e Endereços" da lista do legado: o v8 usa o plural do model.

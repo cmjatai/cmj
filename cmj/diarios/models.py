@@ -127,7 +127,16 @@ class VinculoDocDiarioOficial(CmjCleanMixin, models.Model):
         verbose_name = _("Documento Publicado no Diário Oficial")
         verbose_name_plural = _("Documentos Publicados no Diário Oficial")
         ordering = ("id",)
-        unique_together = (("object_id", "content_type", "diario"),)
+        # Um vínculo por documento e diário, contando o vazio como valor
+        # (docs/specs/core/unicidade.md, CORE-UNI-002): NULLS NOT DISTINCT no banco, no lugar
+        # do unique_together com o CmjCleanMixin.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["object_id", "content_type", "diario"],
+                nulls_distinct=False,
+                name="diarios_vinculodocdiariooficial_unico",
+            ),
+        ]
 
     def __str__(self):
         return str(self.content_object)

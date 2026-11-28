@@ -114,8 +114,8 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 - **Models**: `CmjModelMixin` dá `created`/`modified` e chama `clean()` no `save()`.
   `CmjAuditoriaModelMixin` acrescenta `owner`/`modifier`. Unicidade que conta o campo vazio como
   valor: `UniqueConstraint(..., nulls_distinct=False)` no `Meta.constraints`, que o banco garante,
-  e não `unique_together` com o `CmjCleanMixin`, que ainda faz isso por `Metadata`,
-  `VinculoDocDiarioOficial` e `Contato` (`docs/specs/core/trecho.md`).
+  e não `unique_together` com o `CmjCleanMixin`, que ainda faz isso só pelo `Contato`
+  (`docs/specs/core/unicidade.md`).
 - **Busca no banco**: `CmjSearchMixin` preenche `search` a partir de `fields_search`, que aceita
   campo, `rel__campo`, relação múltipla (refeita quando ela muda) ou método `hook_*`. Busca Solr é
   outro mecanismo, descrito abaixo. A busca textual padrão no `search` é a `BuscaTextual`
@@ -310,6 +310,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/core/trecho.md`: o `Trecho` migrado para o CRUD gerado do v8, a busca textual
   padrão do `CmjSearchMixin` e o `search` com relação múltipla. Leia antes de mexer na busca de
   endereços ou de migrar outro CRUD do legado.
+- `docs/specs/core/unicidade.md`: unicidade que conta o campo vazio como valor, por
+  `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`, model a model. Leia antes
+  de mexer em `unique_together` ou no `CmjCleanMixin`.
 - `docs/specs/crud/telas-v8.md`: telas do CRUD gerado no v8: rotas no `urls_raiz`, adaptador do
   v8 (`cmj/v8/autocrud.py`), templates, valores do detalhe e da tabela, funções de exibição,
   ações permitidas e acesso. Leia antes de montar o CRUD de um model ou de mexer nessas telas.
