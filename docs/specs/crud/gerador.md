@@ -43,7 +43,7 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
   e cada view declarada é combinada com a montada correspondente, com o que foi declarado na
   frente. Toda view, declarada ou não, aponta para o contêiner novo, e nenhuma classe que já
   estava no registro é alterada. Evidência: `autocrud/autocrud.py:879-911`,
-  `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:1017-1043`.
+  `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:1018-1044`.
 - CRUD-GER-003 [implementado] A view declarada pode herdar, como no `Crud` do legado
   (`class CreateView(Crud.CreateView)`): da view genérica do tipo do CRUD
   (`class CreateView(CrudType.CreateView)`) ou da view montada do model
@@ -53,7 +53,7 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
 - CRUD-GER-004 [implementado] Os atributos que pertencem ao contêiner (`public`, `help_topic`,
   `url_prefix`, `form_class`, `filterset_class`, `BaseMixin`) chegam às views sem que elas sejam
   montadas de novo: as views os leem do contêiner na hora da requisição. Evidência:
-  `autocrud/autocrud.py:297-308`, `autocrud/autocrud.py:1017-1043`.
+  `autocrud/autocrud.py:297-308`, `autocrud/autocrud.py:1018-1044`.
 - CRUD-GER-005 [implementado] Dois `customize_crud` do mesmo model se acumulam: o segundo
   estende o resultado do primeiro. Evidência: `autocrud/autocrud.py:879-911`.
 - CRUD-GER-006 [implementado] `<View> = None` na classe decorada tira a ação do CRUD e a rota

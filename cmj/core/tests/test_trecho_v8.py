@@ -15,7 +15,7 @@ from cmj.v8.services import s_portal
 
 pytestmark = pytest.mark.django_db
 
-LISTA = "/admin/core/trecho/"
+LISTA = "/admin/core/trecho"
 LEGADO = "/sistema/core/trecho"
 
 
@@ -142,9 +142,9 @@ def test_telas_do_v8_com_as_permissoes_do_legado(client, trechos):
     consulta = Usuarios.criar("consulta", "list_", "detail_")
     cliente = com_v8(client, consulta)
     assert cliente.get(LISTA).status_code == 200
-    assert cliente.get(f"{LISTA}{jatai.pk}/").status_code == 200
-    assert cliente.get(f"{LISTA}novo/").status_code == 403
-    assert cliente.get(f"{LISTA}{jatai.pk}/editar/").status_code == 403
+    assert cliente.get(f"{LISTA}/{jatai.pk}").status_code == 200
+    assert cliente.get(f"{LISTA}/novo").status_code == 403
+    assert cliente.get(f"{LISTA}/{jatai.pk}/editar").status_code == 403
 
 
 @pytest.mark.spec("CORE-TRE-013", "CORE-TRE-021")
@@ -179,7 +179,7 @@ def test_legado_e_v8_convivem_e_so_o_menu_do_v2018_segue_a_troca_de_portal(clien
 def test_form_vazio_mostra_os_erros_e_a_unicidade_com_nulos_continua(client):
     cliente = com_v8(client, Usuarios.criar("super", superusuario=True))
 
-    resposta = cliente.post(f"{LISTA}novo/", {})
+    resposta = cliente.post(f"{LISTA}/novo", {})
 
     assert resposta.status_code == 200
     erros = resposta.context["form"].errors
@@ -205,7 +205,7 @@ def test_trecho_repetido_com_campos_vazios_e_recusado_em_toda_porta(client):
 
     # o form do v8
     cliente = com_v8(client, Usuarios.criar("super", superusuario=True))
-    resposta = cliente.post(f"{LISTA}novo/", dados)
+    resposta = cliente.post(f"{LISTA}/novo", dados)
     assert resposta.status_code == 200
     assert resposta.context["form"].non_field_errors()
 

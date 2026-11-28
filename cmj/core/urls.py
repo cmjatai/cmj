@@ -152,7 +152,7 @@ urlpatterns = (
             r"^sistema/core/tipologradouro", include(TipoLogradouroCrud.get_urls())
         ),
         re_path(r"^sistema/core/logradouro", include(LogradouroCrud.get_urls())),
-        # CRUD GERADO NO V8: core.Trecho. As telas do v8 ficam em /admin/core/trecho/
+        # CRUD GERADO NO V8: core.Trecho. As telas do v8 ficam em /admin/core/trecho
         # (cmj/v8/urls_raiz.py, autocrud:core:trecho_*), só com a troca de portal.
         re_path(r"^sistema/core/trecho", include(TrechoCrud.get_urls())),
         re_path(r"^sistema/usuario", include(UserCrud.get_urls())),

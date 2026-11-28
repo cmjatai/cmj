@@ -435,7 +435,7 @@ class CrudDetailView(CrudBaseMixin, DetailView):
 
     action = ACTION_DETAIL
     permission_required = (RP_DETAIL,)
-    url_regex = r"^(?P<pk>\d+)/$"
+    url_regex = r"^/(?P<pk>\d+)$"
     acts_on_object = True
 
     def get_context_data(self, **kwargs):
@@ -451,7 +451,7 @@ class CrudDetailView(CrudBaseMixin, DetailView):
 class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
     action = ACTION_CREATE
     permission_required = (RP_ADD,)
-    url_regex = r"^novo/$"
+    url_regex = r"^/novo$"
 
     def get_initial(self):
         return {**super().get_initial(), **self.servico.iniciais(self.request.user)}
@@ -460,7 +460,7 @@ class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
 class CrudUpdateView(CrudFormViewMixin, CrudBaseMixin, UpdateView):
     action = ACTION_UPDATE
     permission_required = (RP_CHANGE,)
-    url_regex = r"^(?P<pk>\d+)/editar/$"
+    url_regex = r"^/(?P<pk>\d+)/editar$"
     acts_on_object = True
 
     def get(self, request, *args, **kwargs):
@@ -470,7 +470,7 @@ class CrudUpdateView(CrudFormViewMixin, CrudBaseMixin, UpdateView):
 class CrudDeleteView(CrudBaseMixin, DeleteView):
     action = ACTION_DELETE
     permission_required = (RP_DELETE,)
-    url_regex = r"^(?P<pk>\d+)/apagar/$"
+    url_regex = r"^/(?P<pk>\d+)/apagar$"
     acts_on_object = True
     success_message = "Registro excluído."
 
@@ -1007,12 +1007,13 @@ class AutoCrudConstructor:
 
     @classmethod
     def get_urls(cls, app_label):
-        """Rotas dos CRUDs de um app, cada model sob ``<model_name>/`` (ou o
-        ``url_prefix`` do contêiner). O ``urls.py`` do app as inclui sob o prefixo e no
-        namespace dele."""
+        """Rotas dos CRUDs de um app, cada model sob ``<model_name>`` (ou o
+        ``url_prefix`` do contêiner), sem barra final, como no Crud do legado: a lista no
+        prefixo, e as demais telas depois de ``/`` (CRUD-TEL-002). O ``urls.py`` do app as
+        inclui sob o prefixo e no namespace dele."""
         app_config = apps.get_app_config(app_label)
         return [
-            re_path(rf"^{crud.get_url_prefix()}/", include(crud.get_urls()))
+            re_path(rf"^{crud.get_url_prefix()}", include(crud.get_urls()))
             for crud in cls._built_sets.get(app_config, {}).values()
         ]
 

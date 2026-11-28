@@ -1,7 +1,7 @@
 # CRUD gerado: telas do v8
 
 Status: implementado
-Última verificação: 2026-11-28 (commit `95ebdb72a`, mais as mudanças desta spec)
+Última verificação: 2026-11-28 (commit `d3615d240`, mais as mudanças desta spec)
 Código principal: `autocrud/autocrud.py`, `autocrud/values.py`, `autocrud/widgets.py`,
 `autocrud/layouts.py`, `cmj/v8/autocrud.py`, `cmj/v8/services/s_autocrud.py`,
 `cmj/v8/urls_raiz.py`, `cmj/urls.py`, `cmj/middleware/breadcrumb.py`, `_templates/v8/v8/autocrud/`,
@@ -70,8 +70,11 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
   é tela nenhuma (D8). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:18-26`.
-- CRUD-TEL-002 [implementado] Por padrão, as rotas terminam em `/`: `novo/`, `<pk>/`,
-  `<pk>/editar/` e `<pk>/apagar/`. O regex de cada tela continua trocável pelo `customize_crud`.
+- CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
+  legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
+  telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o
+  caminho com a barra final não é tela do CRUD gerado (D9). O regex de cada tela continua trocável
+  pelo `customize_crud`.
   Evidência: `autocrud/autocrud.py:400-470`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
@@ -251,6 +254,10 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   `/admin/<app_label>/` fica para as telas do CRUD gerado que convivem com as do legado
   (CRUD-TEL-047). Quem guardou `/admin/` recebe 404, que conta para o bloqueio de IP do proxy da
   frente.
+- D9. A barra final. Decisão do responsável (2026-11-28): as rotas do CRUD gerado deixam de
+  terminar em `/`, para seguir o `Crud` do legado (`/sistema/core/trecho`), enquanto o CRUD gerado
+  só tem o `Trecho` (CRUD-TEL-002). A API gerada continua com a barra final; a avaliação de mudar
+  o padrão dela fica fora desta spec. As rotas de `cmj/v8/urls.py` seguem a V8-ARQ-013.
 
 ## Fora do escopo
 

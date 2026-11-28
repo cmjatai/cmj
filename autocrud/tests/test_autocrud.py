@@ -15,11 +15,11 @@ from sapl.base.models import TipoAutor
 
 pytestmark = pytest.mark.django_db
 
-LISTA = "/sistema/regiaomunicipal/"
-NOVO = "/sistema/regiaomunicipal/novo/"
-DETALHE = "/sistema/regiaomunicipal/{pk}/"
-EDITAR = "/sistema/regiaomunicipal/{pk}/editar/"
-APAGAR = "/sistema/regiaomunicipal/{pk}/apagar/"
+LISTA = "/sistema/regiaomunicipal"
+NOVO = "/sistema/regiaomunicipal/novo"
+DETALHE = "/sistema/regiaomunicipal/{pk}"
+EDITAR = "/sistema/regiaomunicipal/{pk}/editar"
+APAGAR = "/sistema/regiaomunicipal/{pk}/apagar"
 
 
 @pytest.mark.spec("CRUD-GER-001")
@@ -155,17 +155,17 @@ def test_rotas_por_app_no_namespace_de_quem_inclui(registro, urlconf):
     assert reverse("teste:regiaomunicipal_list") == LISTA
     assert (
         reverse("teste:distrito_update", kwargs={"pk": 3})
-        == "/sistema/distrito/3/editar/"
+        == "/sistema/distrito/3/editar"
     )
     # nada do AutoCrud fica na raiz
-    for rota in ("/", "/novo/", "/1/", "/1/editar/"):
+    for rota in ("/", "/novo", "/1", "/1/editar"):
         with pytest.raises(Resolver404):
             resolve(rota)
 
     prefixos_core = [rota.pattern.regex.pattern for rota in registro.get_urls("core")]
-    assert prefixos_core == ["^regiaomunicipal/", "^distrito/"]
+    assert prefixos_core == ["^regiaomunicipal", "^distrito"]
     prefixos_base = [rota.pattern.regex.pattern for rota in registro.get_urls("base")]
-    assert prefixos_base == ["^tipoautor/"]
+    assert prefixos_base == ["^tipoautor"]
 
 
 def test_get_urls_exige_o_app(registro):
@@ -181,7 +181,7 @@ def test_url_prefix_do_conteiner(registro, urlconf):
         url_prefix = "regioes"
 
     urlconf.montar()
-    assert reverse("teste:regiaomunicipal_list") == "/sistema/regioes/"
+    assert reverse("teste:regiaomunicipal_list") == "/sistema/regioes"
 
 
 def test_permissao_fechada_por_padrao(registro, urlconf, client, usuario_comum):

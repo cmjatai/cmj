@@ -11,14 +11,14 @@ Testes: `cmj/core/tests/test_cmj_search_mixin.py`, `cmj/core/tests/test_trecho_v
 O trecho de logradouro ganha as telas do CRUD gerado do v8 (`docs/specs/crud/layout.md` e
 `docs/specs/crud/telas-v8.md`), que convivem com as do CRUD do legado (`TrechoCrud`, um
 `CrudAux`): o legado continua em `/sistema/core/trecho`, e o v8 responde em
-`/admin/core/trecho/`, só com a troca de portal (D6). Na migração, a regra que os dois FIXME do
+`/admin/core/trecho`, só com a troca de portal (D6). Na migração, a regra que os dois FIXME do
 legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busca textual no
 `search` ganhou um padrão para todo model com o mixin.
 
 ## Escopo
 
 - **Pontos de entrada:**
-  - as telas do trecho no v8, em `/admin/core/trecho/`, só com a troca de portal;
+  - as telas do trecho no v8, em `/admin/core/trecho`, só com a troca de portal;
   - as telas do legado, em `/sistema/core/trecho`, com e sem a troca de portal;
   - a busca de endereços do cerimonial (`/api/enderecos.json`, `TrechoJsonSearchView`);
   - os links do v2018 para a tela do trecho.
@@ -77,7 +77,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 ### Telas
 
 - CORE-TRE-010 [implementado] As telas do trecho no v8 são as do CRUD gerado, nos caminhos
-  próprios do v8 (`/admin/core/trecho/`, `novo/`, `<pk>/`, `<pk>/editar/`, `<pk>/apagar/`), só
+  próprios do v8 (`/admin/core/trecho`, `/novo`, `/<pk>`, `/<pk>/editar`, `/<pk>/apagar`), só
   com a troca de portal, nos nomes `autocrud:core:trecho_*` (D1 e D6). Evidência: `cmj/v8/urls_raiz.py:21-27`.
 - CORE-TRE-011 [implementado] O layout version 3 do trecho tem:
   - a tabela com as colunas do `list_field_names` do legado: tipo e logradouro na mesma célula,
@@ -134,7 +134,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 ## Dúvidas
 
 - D1. Caminhos das telas. Decisão do responsável (2026-11-27): caminhos próprios do v8,
-  `/sistema/core/trecho/` e os demais, ao lado dos do legado. Revista pela D6: `/admin/core/trecho/`.
+  `/sistema/core/trecho/` e os demais, ao lado dos do legado. Revista pela D6: `/admin/core/trecho`.
 - D2. A rota do legado. Decisão do responsável (2026-11-27): comentar a rota do `TrechoCrud` com
   um comentário padronizado de migração, e mostrar os links do v2018 só com a troca de portal.
   Consequência registrada: sem o cookie, ninguém tem a tela do trecho até a virada, nem os
@@ -157,7 +157,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 - D6. A convivência com o legado. Decisão do responsável (2026-11-28): reverter a D2 e manter o
   `TrechoCrud` no ar. Com o cookie, o caminho do v8 (`/sistema/core/trecho/`) e o do legado
   disputavam o mesmo espaço; para resolver, o admin do Django sai de `/admin/` para
-  `/django-admin/`, e as telas do v8 vão para `/admin/core/trecho/`, prefixo que vale também para
+  `/django-admin/`, e as telas do v8 vão para `/admin/core/trecho`, sob o prefixo `/admin/core/`, que vale também para
   os próximos CRUDs do legado que ganharem o CRUD gerado (CRUD-TEL-047). O link do menu da direita
   do v2018 leva ao v8 com a troca de portal e ao legado sem ela; a tela de tabelas auxiliares fica
   só com o legado, por decisão do responsável no mesmo dia (CORE-TRE-013).

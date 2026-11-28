@@ -17,11 +17,11 @@ from cmj.core.models import RegiaoMunicipal
 
 pytestmark = pytest.mark.django_db
 
-LISTA = "/sistema/regiaomunicipal/"
-NOVO = "/sistema/regiaomunicipal/novo/"
-DETALHE = "/sistema/regiaomunicipal/{pk}/"
-EDITAR = "/sistema/regiaomunicipal/{pk}/editar/"
-APAGAR = "/sistema/regiaomunicipal/{pk}/apagar/"
+LISTA = "/sistema/regiaomunicipal"
+NOVO = "/sistema/regiaomunicipal/novo"
+DETALHE = "/sistema/regiaomunicipal/{pk}"
+EDITAR = "/sistema/regiaomunicipal/{pk}/editar"
+APAGAR = "/sistema/regiaomunicipal/{pk}/apagar"
 
 
 class SoNomeForm(forms.ModelForm):

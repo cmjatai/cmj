@@ -206,7 +206,7 @@ def rotulo(model, campo):
 
 @pytest.mark.spec("CRUD-TEL-001")
 def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
-    caminho = "/admin/core/trecho/"
+    caminho = "/admin/core/trecho"
     assert resolve(caminho, urlconf=urls_raiz).view_name == "autocrud:core:trecho_list"
     assert not resolve(caminho, urlconf=cmj.urls).view_name.startswith("autocrud")
 
@@ -225,7 +225,7 @@ def test_rotas_no_urls_raiz_so_com_o_cookie(superusuario):
 @pytest.mark.spec("CRUD-TEL-007")
 def test_namespace_proprio_nao_muda_o_reverse_do_legado():
     assert reverse("autocrud:core:trecho_list", urlconf=urls_raiz) == (
-        "/admin/core/trecho/"
+        "/admin/core/trecho"
     )
     for nome in ("cmj.core:cep_list", "cmj.core:bairro_list", "cmj.core:trecho_list"):
         assert reverse(nome, urlconf=urls_raiz) == reverse(nome, urlconf=cmj.urls)
@@ -237,7 +237,7 @@ def test_admin_do_django_em_django_admin_e_admin_para_o_crud_gerado():
     assert resolve("/django-admin/", urlconf=urls_raiz).view_name == "admin:index"
     for urlconf in (cmj.urls, urls_raiz):
         assert not resolve("/admin/", urlconf=urlconf).view_name.startswith("admin:")
-    assert resolve("/admin/core/trecho/", urlconf=urls_raiz).view_name == (
+    assert resolve("/admin/core/trecho", urlconf=urls_raiz).view_name == (
         "autocrud:core:trecho_list"
     )
     # o CRUD do legado do mesmo model continua no caminho dele
@@ -247,19 +247,19 @@ def test_admin_do_django_em_django_admin_e_admin_para_o_crud_gerado():
 
 
 @pytest.mark.spec("CRUD-TEL-002")
-def test_rotas_terminam_em_barra(montado, superusuario):
+def test_rotas_sem_barra_final(montado, superusuario):
     regexes = [
         rota.pattern.regex.pattern
         for rota in montado.get_crud_for_model(Bairro).get_urls()
     ]
     assert regexes == [
         "^$",
-        "^novo/$",
-        "^(?P<pk>\\d+)/$",
-        "^(?P<pk>\\d+)/editar/$",
-        "^(?P<pk>\\d+)/apagar/$",
+        "^/novo$",
+        "^/(?P<pk>\\d+)$",
+        "^/(?P<pk>\\d+)/editar$",
+        "^/(?P<pk>\\d+)/apagar$",
     ]
-    assert reverse("autocrud:core:bairro_create") == "/t/core/bairro/novo/"
+    assert reverse("autocrud:core:bairro_create") == "/t/core/bairro/novo"
 
 
 @pytest.mark.spec("CRUD-TEL-003")
@@ -278,22 +278,22 @@ def test_telas_no_layout_do_v8_com_titulo_trilha_e_cache_privado(montado, superu
     registro_ = bairro()
     cliente = cliente_http(superusuario)
 
-    lista = cliente.get("/t/core/bairro/")
+    lista = cliente.get("/t/core/bairro")
     assert 'data-v8-layout="app_sidebar"' in html_de(lista)
     assert lista.context["v8"]["titulo"] == "Bairros"
     assert lista.context["v8"]["trilha"] == [("Início", "/"), ("Bairros", None)]
     assert "private" in lista["Cache-Control"]
     assert "csrftoken" in lista.cookies
 
-    editar = cliente.get(f"/t/core/bairro/{registro_.pk}/editar/")
+    editar = cliente.get(f"/t/core/bairro/{registro_.pk}/editar")
     assert editar.context["v8"]["titulo"] == "Editar Centro"
     assert editar.context["v8"]["trilha"] == [
         ("Início", "/"),
-        ("Bairros", "/t/core/bairro/"),
-        ("Centro", f"/t/core/bairro/{registro_.pk}/"),
+        ("Bairros", "/t/core/bairro"),
+        ("Centro", f"/t/core/bairro/{registro_.pk}"),
         ("Editar", None),
     ]
-    assert cliente.get("/t/core/bairro/novo/").context["v8"]["titulo"] == (
+    assert cliente.get("/t/core/bairro/novo").context["v8"]["titulo"] == (
         f"Adicionar {Bairro._meta.verbose_name}"
     )
 
@@ -301,7 +301,7 @@ def test_telas_no_layout_do_v8_com_titulo_trilha_e_cache_privado(montado, superu
 @pytest.mark.spec("CRUD-TEL-005")
 def test_templates_do_crud_gerado_e_nao_os_do_legado(montado, superusuario):
     # o v2018 tem core/trecho_filter.html, nome padrão da listagem do FilterView
-    lista = cliente_http(superusuario).get("/t/core/trecho/")
+    lista = cliente_http(superusuario).get("/t/core/trecho")
     nomes = [t.name for t in lista.templates]
     assert "v8/autocrud/list.html" in nomes
     assert "core/trecho_filter.html" not in nomes
@@ -337,21 +337,21 @@ def test_listagem_com_busca_tabela_e_link_para_o_detalhe(montado, superusuario):
     bairro("Vila", 2)
     cliente = cliente_http(superusuario)
 
-    html = html_de(cliente.get("/t/core/bairro/"))
-    assert '<a class="v8-btn v8-btn-primario" href="/t/core/bairro/novo/">' in html
+    html = html_de(cliente.get("/t/core/bairro"))
+    assert '<a class="v8-btn v8-btn-primario" href="/t/core/bairro/novo">' in html
     assert '<form method="get" role="search"' in html
     assert re.findall(r'<th scope="col">([^<]*)</th>', html) == [
         rotulo(Bairro, "nome"),
         f"{rotulo(Bairro, 'codigo')} / {rotulo(Bairro, 'outros_nomes')}",
     ]
-    assert f'<a href="/t/core/bairro/{centro.pk}/">Centro</a>' in html
+    assert f'<a href="/t/core/bairro/{centro.pk}">Centro</a>' in html
     assert "Velho centro" in html
 
-    filtrada = cliente.get("/t/core/bairro/", {"nome__icontains": "vil"})
+    filtrada = cliente.get("/t/core/bairro", {"nome__icontains": "vil"})
     assert [linha.record for linha in filtrada.context["table_rows"]] == [
         Bairro.objects.get(nome="Vila")
     ]
-    vazia = html_de(cliente.get("/t/core/bairro/", {"nome__icontains": "nada"}))
+    vazia = html_de(cliente.get("/t/core/bairro", {"nome__icontains": "nada"}))
     assert "Nenhum registro encontrado." in vazia
 
 
@@ -361,49 +361,49 @@ def test_listagem_pagina_de_vinte_em_vinte(montado, superusuario):
         bairro(f"Bairro {numero:02d}", numero)
     cliente = cliente_http(superusuario)
 
-    primeira = cliente.get("/t/core/bairro/", {"page_size": 1000, "paginate_by": 1000})
+    primeira = cliente.get("/t/core/bairro", {"page_size": 1000, "paginate_by": 1000})
     assert len(primeira.context["table_rows"]) == 20
-    segunda = cliente.get("/t/core/bairro/", {"page": 2})
+    segunda = cliente.get("/t/core/bairro", {"page": 2})
     assert len(segunda.context["table_rows"]) == 5
 
-    inexistente = cliente.get("/t/core/bairro/", {"page": 99})
+    inexistente = cliente.get("/t/core/bairro", {"page": 99})
     assert inexistente.status_code == 404
     assert "v8/erros/404.html" in [t.name for t in inexistente.templates]
 
     # os links da paginação mantêm a busca
-    busca = html_de(cliente.get("/t/core/bairro/", {"nome__icontains": "bairro"}))
+    busca = html_de(cliente.get("/t/core/bairro", {"nome__icontains": "bairro"}))
     assert 'href="?nome__icontains=bairro&amp;page=2"' in busca
 
 
 @pytest.mark.spec("CRUD-TEL-012", "CRUD-TEL-016")
 def test_detalhe_desenha_o_diagrama_e_as_acoes_permitidas(montado, superusuario, comum):
     centro = bairro("Centro", 7, outros_nomes="Velho centro")
-    html = html_de(cliente_http(superusuario).get(f"/t/core/bairro/{centro.pk}/"))
+    html = html_de(cliente_http(superusuario).get(f"/t/core/bairro/{centro.pk}"))
 
     assert "<h2>Dados do bairro</h2>" in html
     assert re.findall(r"<dt>([^<]*)</dt>", html) == [
         rotulo(Bairro, campo) for campo in ("nome", "codigo", "outros_nomes")
     ]
     assert 'data-largura="8"' in html and 'data-largura="4"' in html
-    assert f'href="/t/core/bairro/{centro.pk}/editar/"' in html
-    assert f'href="/t/core/bairro/{centro.pk}/apagar/"' in html
+    assert f'href="/t/core/bairro/{centro.pk}/editar"' in html
+    assert f'href="/t/core/bairro/{centro.pk}/apagar"' in html
 
     so_ve = Permissoes.dar(comum, Bairro, "list_", "detail_")
-    html = html_de(cliente_http(so_ve).get(f"/t/core/bairro/{centro.pk}/"))
+    html = html_de(cliente_http(so_ve).get(f"/t/core/bairro/{centro.pk}"))
     assert "/editar/" not in html and "/apagar/" not in html
-    assert 'href="/t/core/bairro/"' in html
+    assert 'href="/t/core/bairro"' in html
 
 
 @pytest.mark.spec("CRUD-TEL-013")
 def test_form_com_rotulo_ajuda_erros_e_cancelar(montado, superusuario):
     cliente = cliente_http(superusuario)
-    html = html_de(cliente.get("/t/core/bairro/novo/"))
+    html = html_de(cliente.get("/t/core/bairro/novo"))
     assert f'<label class="v8-rotulo" for="id_nome">{rotulo(Bairro, "nome")}' in html
     assert (
-        '<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro/">Cancelar</a>' in html
+        '<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro">Cancelar</a>' in html
     )
 
-    invalido = cliente.post("/t/core/bairro/novo/", {"nome": "", "codigo": "x"})
+    invalido = cliente.post("/t/core/bairro/novo", {"nome": "", "codigo": "x"})
     assert invalido.status_code == 200
     html = html_de(invalido)
     assert html.count('class="v8-erro-campo"') == 2
@@ -415,21 +415,21 @@ def test_exclusao_pede_confirmacao_e_so_o_post_exclui(montado, superusuario):
     centro = bairro()
     cliente = cliente_http(superusuario)
 
-    confirmacao = cliente.get(f"/t/core/bairro/{centro.pk}/apagar/")
+    confirmacao = cliente.get(f"/t/core/bairro/{centro.pk}/apagar")
     assert confirmacao.status_code == 200
     assert '<form method="post">' in html_de(confirmacao)
     assert Bairro.objects.filter(pk=centro.pk).exists()
 
     sem_csrf = cliente_http(superusuario, enforce_csrf_checks=True)
-    assert sem_csrf.post(f"/t/core/bairro/{centro.pk}/apagar/").status_code == 403
+    assert sem_csrf.post(f"/t/core/bairro/{centro.pk}/apagar").status_code == 403
     assert (
-        sem_csrf.post("/t/core/bairro/novo/", {"nome": "X", "codigo": 1}).status_code
+        sem_csrf.post("/t/core/bairro/novo", {"nome": "X", "codigo": 1}).status_code
         == 403
     )
     assert Bairro.objects.filter(pk=centro.pk).exists()
     assert not Bairro.objects.filter(nome="X").exists()
 
-    excluida = cliente.post(f"/t/core/bairro/{centro.pk}/apagar/")
+    excluida = cliente.post(f"/t/core/bairro/{centro.pk}/apagar")
     assert excluida.status_code == 302
     assert not Bairro.objects.filter(pk=centro.pk).exists()
 
@@ -438,13 +438,13 @@ def test_exclusao_pede_confirmacao_e_so_o_post_exclui(montado, superusuario):
 def test_gravacao_deixa_mensagem_de_sucesso(montado, superusuario):
     cliente = cliente_http(superusuario)
     criada = cliente.post(
-        "/t/core/bairro/novo/", {"nome": "Centro", "codigo": 1}, follow=True
+        "/t/core/bairro/novo", {"nome": "Centro", "codigo": 1}, follow=True
     )
     mensagens = ler_json_script(html_de(criada), "v8-messages")
     assert mensagens == [{"nivel": "success", "texto": "Registro salvo."}]
 
     centro = Bairro.objects.get(nome="Centro")
-    excluida = cliente.post(f"/t/core/bairro/{centro.pk}/apagar/", follow=True)
+    excluida = cliente.post(f"/t/core/bairro/{centro.pk}/apagar", follow=True)
     assert ler_json_script(html_de(excluida), "v8-messages") == [
         {"nivel": "success", "texto": "Registro excluído."}
     ]
@@ -454,11 +454,11 @@ def test_gravacao_deixa_mensagem_de_sucesso(montado, superusuario):
 def test_data_com_o_tipo_nativo_no_form_e_na_busca(montado, superusuario):
     cliente = cliente_http(superusuario)
 
-    form = html_de(cliente.get("/t/parlamentares/bloco/novo/"))
+    form = html_de(cliente.get("/t/parlamentares/bloco/novo"))
     assert re.search(r'<input type="date" name="data_criacao"', form)
 
     lista = html_de(
-        cliente.get("/t/parlamentares/bloco/", {"data_criacao__gte": "2026-01-01"})
+        cliente.get("/t/parlamentares/bloco", {"data_criacao__gte": "2026-01-01"})
     )
     assert re.search(
         r'<input type="date" name="data_criacao__gte" value="2026-01-01"', lista
@@ -466,7 +466,7 @@ def test_data_com_o_tipo_nativo_no_form_e_na_busca(montado, superusuario):
 
     um = Partido.objects.create(sigla="UM", nome="Um")
     criado = cliente.post(
-        "/t/parlamentares/bloco/novo/",
+        "/t/parlamentares/bloco/novo",
         {"nome": "Bloco", "data_criacao": "2026-03-04", "partidos": [um.pk]},
     )
     assert criado.status_code == 302
@@ -495,7 +495,7 @@ def test_valores_do_detalhe_pelo_tipo(montado, superusuario):
 
     valores = {
         celula.name: celula.bound
-        for celula in cliente.get(f"/t/core/trecho/{trecho.pk}/")
+        for celula in cliente.get(f"/t/core/trecho/{trecho.pk}")
         .context["detail_values"]
         .cells()
     }
@@ -508,7 +508,7 @@ def test_valores_do_detalhe_pelo_tipo(montado, superusuario):
     assert valores["delete"].kind == "empty"
     assert Trecho.objects.filter(pk=trecho.pk).exists()
 
-    html = html_de(cliente.get(f"/t/parlamentares/bloco/{bloco.pk}/"))
+    html = html_de(cliente.get(f"/t/parlamentares/bloco/{bloco.pk}"))
     assert '<time datetime="2026-03-04">04/03/2026</time>' in html
     assert "<ul><li>" in html and str(um) in html
 
@@ -533,7 +533,7 @@ def test_funcao_de_exibicao_do_conteiner(registro, rotas, settings, superusuario
 
     rotas.montar("core")
     bairro(HOSTIL, 1)
-    html = html_de(cliente_http(superusuario).get("/t/core/bairro/"))
+    html = html_de(cliente_http(superusuario).get("/t/core/bairro"))
     assert "<strong>&lt;script&gt;alert(1)&lt;/script&gt;</strong>" in html
     assert HOSTIL not in html
 
@@ -558,7 +558,7 @@ def test_acoes_pelas_mesmas_regras_das_views(montado, superusuario, comum, monke
         acao: "" for acao in ("list", "create", "detail", "update", "delete")
     }
 
-    resposta = cliente_http(superusuario).get(f"/t/core/bairro/{travado.pk}/editar/")
+    resposta = cliente_http(superusuario).get(f"/t/core/bairro/{travado.pk}/editar")
     assert resposta.status_code == 403
 
 
@@ -572,23 +572,23 @@ def test_acesso_login_403_e_404_do_v8(montado, comum, superusuario, monkeypatch)
 
     for rota in (
         "",
-        "novo/",
-        f"{visivel.pk}/",
-        f"{visivel.pk}/editar/",
-        f"{visivel.pk}/apagar/",
+        "/novo",
+        f"/{visivel.pk}",
+        f"/{visivel.pk}/editar",
+        f"/{visivel.pk}/apagar",
     ):
-        anonimo = cliente_http().get(f"/t/core/bairro/{rota}")
+        anonimo = cliente_http().get(f"/t/core/bairro{rota}")
         assert anonimo.status_code == 302, rota
-        assert anonimo["Location"] == f"/login/?next=/t/core/bairro/{rota}", rota
+        assert anonimo["Location"] == f"/login/?next=/t/core/bairro{rota}", rota
 
-        sem_permissao = cliente_http(comum).get(f"/t/core/bairro/{rota}")
+        sem_permissao = cliente_http(comum).get(f"/t/core/bairro{rota}")
         assert sem_permissao.status_code == 403, rota
         assert "v8/erros/403.html" in [t.name for t in sem_permissao.templates], rota
 
-    escondido = cliente_http(superusuario).get(f"/t/core/bairro/{oculto.pk}/")
+    escondido = cliente_http(superusuario).get(f"/t/core/bairro/{oculto.pk}")
     assert escondido.status_code == 404
     assert "v8/erros/404.html" in [t.name for t in escondido.templates]
-    assert f"/t/core/bairro/{oculto.pk}/" not in html_de(escondido)
+    assert f"/t/core/bairro/{oculto.pk}" not in html_de(escondido)
 
 
 @pytest.mark.spec("CRUD-TEL-042")
@@ -596,8 +596,8 @@ def test_valores_do_registro_saem_escapados(montado, superusuario):
     hostil = bairro(HOSTIL, 1, outros_nomes=HOSTIL)
     cliente = cliente_http(superusuario)
     respostas = {
-        "lista": cliente.get("/t/core/bairro/", {"nome__icontains": HOSTIL}),
-        "detalhe": cliente.get(f"/t/core/bairro/{hostil.pk}/"),
+        "lista": cliente.get("/t/core/bairro", {"nome__icontains": HOSTIL}),
+        "detalhe": cliente.get(f"/t/core/bairro/{hostil.pk}"),
     }
     for nome, resposta in respostas.items():
         html = html_de(resposta)
@@ -608,9 +608,9 @@ def test_valores_do_registro_saem_escapados(montado, superusuario):
 @pytest.mark.spec("CRUD-TEL-043")
 def test_template_e_layout_nao_vem_da_requisicao(montado, superusuario):
     cliente = cliente_http(superusuario)
-    padrao = [t.name for t in cliente.get("/t/core/bairro/").templates]
+    padrao = [t.name for t in cliente.get("/t/core/bairro").templates]
     hostil = cliente.get(
-        "/t/core/bairro/?template_name=base.html&layout=minimal&template_dir=core",
+        "/t/core/bairro?template_name=base.html&layout=minimal&template_dir=core",
         headers={"X-Layout": "minimal"},
     )
     assert [t.name for t in hostil.templates] == padrao
@@ -664,14 +664,14 @@ def test_classe_de_entrada_nos_campos_somada_a_do_form():
 def test_forms_e_busca_do_crud_gerado_saem_com_a_classe(montado, superusuario):
     cliente = cliente_http(superusuario)
 
-    form = html_de(cliente.get("/t/core/bairro/novo/"))
+    form = html_de(cliente.get("/t/core/bairro/novo"))
     assert re.search(r'<input type="text" name="nome"[^>]* class="v8-entrada"', form)
     assert re.search(r'<textarea name="outros_nomes"[^>]* class="v8-entrada"', form)
 
-    trecho = html_de(cliente.get("/t/core/trecho/novo/"))
+    trecho = html_de(cliente.get("/t/core/trecho/novo"))
     assert re.search(r'<select name="bairro" class="v8-entrada"', trecho)
 
-    busca = html_de(cliente.get("/t/parlamentares/bloco/"))
+    busca = html_de(cliente.get("/t/parlamentares/bloco"))
     assert re.search(
         r'<input type="date" name="data_criacao__gte" class="v8-entrada"', busca
     )

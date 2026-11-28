@@ -267,8 +267,8 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
     urlconf.montar()
     client.force_login(superusuario)
     bairro = Bairro.objects.create(nome="Centro", codigo=1)
-    for rota in ("", "novo/", f"{bairro.pk}/", f"{bairro.pk}/editar/"):
-        assert client.get(f"/sistema/bairro/{rota}").status_code == 200
+    for rota in ("", "/novo", f"/{bairro.pk}", f"/{bairro.pk}/editar"):
+        assert client.get(f"/sistema/bairro{rota}").status_code == 200
     assert len(lidos) == 3
 
 
@@ -433,16 +433,16 @@ def test_telas_recebem_o_layout_como_estrutura_neutra(
     crud = registro.get_crud_for_model(Bairro)
     bairro = Bairro.objects.create(nome="Centro", codigo=1)
 
-    detalhe = client.get(f"/sistema/bairro/{bairro.pk}/")
+    detalhe = client.get(f"/sistema/bairro/{bairro.pk}")
     assert detalhe.context["layout"] is crud.layout.detail
     assert isinstance(detalhe.context["layout"], Diagram)
 
-    lista = client.get("/sistema/bairro/")
+    lista = client.get("/sistema/bairro")
     assert lista.context["table"] is crud.layout.listing.table
     assert isinstance(lista.context["filter"].layout, Diagram)
 
     assert isinstance(
-        client.get("/sistema/bairro/novo/").context["form"].layout, Diagram
+        client.get("/sistema/bairro/novo").context["form"].layout, Diagram
     )
 
 
@@ -569,10 +569,10 @@ def test_listagem_e_filterview_sobre_os_registros_visiveis(
     Bairro.objects.create(nome="Vila", codigo=3)
 
     assert issubclass(CrudListView, FilterView)
-    filtrada = client.get("/sistema/bairro/", {"nome__icontains": "centro"})
+    filtrada = client.get("/sistema/bairro", {"nome__icontains": "centro"})
     assert list(filtrada.context["object_list"]) == [centro]
 
-    invalida = client.get("/sistema/bairro/", {"codigo": "abc"})
+    invalida = client.get("/sistema/bairro", {"codigo": "abc"})
     assert list(invalida.context["object_list"]) == []
     assert invalida.context["filter"].errors
 
@@ -699,11 +699,11 @@ def test_gravacao_so_aplica_os_campos_do_form(
     urlconf.montar()
     client.force_login(superusuario)
 
-    client.post("/sistema/regiaomunicipal/novo/", {"nome": "Centro", "tipo": "AU"})
+    client.post("/sistema/regiaomunicipal/novo", {"nome": "Centro", "tipo": "AU"})
     regiao = RegiaoMunicipal.objects.get(nome="Centro")
 
     alterada = client.post(
-        f"/sistema/regiaomunicipal/{regiao.pk}/editar/",
+        f"/sistema/regiaomunicipal/{regiao.pk}/editar",
         {"nome": "Centro Novo", "tipo": "OUTRO", "id": regiao.pk + 100},
     )
     assert alterada.status_code == 302
@@ -768,10 +768,10 @@ def test_escolhas_de_relacao_nos_forms_e_na_busca_passam_pelo_opcoes(
     urlconf.montar()
     client.force_login(superusuario)
 
-    lista = client.get("/sistema/trecho/")
+    lista = client.get("/sistema/trecho")
     assert list(lista.context["filter"].form.fields["bairro"].queryset) == [permitido]
 
-    novo = client.get("/sistema/trecho/novo/")
+    novo = client.get("/sistema/trecho/novo")
     assert list(novo.context["form"].fields["bairro"].queryset) == [permitido]
 
     assert (superusuario, "bairro") in servico.usuarios_de_opcoes
