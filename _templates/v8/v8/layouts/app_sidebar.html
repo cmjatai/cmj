@@ -1,16 +1,30 @@
 {% extends "v8/layouts/_shell.html" %}
 {% load v8_tags %}
-{# Layout operacional: barra lateral à esquerda e área de trabalho fluida. #}
-{% block html_attrs %}{% v8_preferencias as v8_pref %} data-sidebar="{{ v8_pref.sidebar }}"{% endblock %}
+{# Layout operacional: barra lateral com o menu do contexto da página e área de trabalho fluida. Sem menu do contexto, o menu principal vai ao cabeçalho, como no app_topbar (V8-SHELL-005). #}
+{% block html_attrs %}{% v8_menu_lateral as v8_lateral %}{% if v8_lateral %}{% v8_preferencias as v8_pref %} data-sidebar="{{ v8_pref.sidebar }}"{% endif %}{% endblock %}
 {% block layout_name %}app_sidebar{% endblock %}
 {% block header_start %}
-  {% v8_preferencias as v8_pref %}
-  <button type="button" class="v8-btn v8-btn-icone" data-v8-acao="sidebar" aria-controls="v8-sidebar" aria-expanded="{% if v8_pref.sidebar == 'expandida' %}true{% else %}false{% endif %}" aria-label="Menu">
-    <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-menu"></use></svg>
-  </button>
+  {% v8_menu_lateral as v8_lateral %}
+  {% if v8_lateral %}
+    {% v8_preferencias as v8_pref %}
+    <button type="button" class="v8-btn v8-btn-icone" data-v8-acao="sidebar" aria-controls="v8-sidebar" aria-expanded="{% if v8_pref.sidebar == 'expandida' %}true{% else %}false{% endif %}" aria-label="Menu">
+      <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-menu"></use></svg>
+    </button>
+  {% else %}
+    <button type="button" class="v8-btn v8-btn-icone v8-botao-menu" data-v8-acao="menu" aria-controls="v8-menu-principal" aria-haspopup="dialog" aria-label="Menu">
+      <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-menu"></use></svg>
+    </button>
+  {% endif %}
+{% endblock %}
+{% block header_nav %}
+  {% v8_menu_lateral as v8_lateral %}
+  {% if not v8_lateral %}{% include "v8/shell/menu.html" with v8_contexto_menu="principal" %}{% endif %}
 {% endblock %}
 {% block aside %}
-  <aside id="v8-sidebar" class="v8-sidebar">
-    {% block menu %}{% include "v8/shell/menu.html" %}{% endblock %}
-  </aside>
+  {% v8_menu_lateral as v8_lateral %}
+  {% if v8_lateral %}
+    <aside id="v8-sidebar" class="v8-sidebar">
+      {% block menu %}{% include "v8/shell/menu.html" with v8_contexto_menu=v8_lateral %}{% endblock %}
+    </aside>
+  {% endif %}
 {% endblock %}

@@ -84,6 +84,12 @@ LAYOUTS = {
 }
 LAYOUT_PADRAO = "app_sidebar"
 
+# Contextos do menu (docs/specs/v8/shell.md, V8-SHELL-005): a página informa o seu, e a
+# sidebar mostra a árvore dele. O principal é o menu do cabeçalho.
+CONTEXTO_PRINCIPAL = "principal"
+CONTEXTO_DEMONSTRACAO = "demonstracao"
+CONTEXTO_ADMINISTRACAO = "administracao"
+
 _TAMANHO_AVATAR = (128, 128)
 
 
@@ -101,6 +107,7 @@ class Zona:
     menu_ativo: str | None = None
     exige: object = None
     layout: str = LAYOUT_PADRAO
+    contexto: str | None = None
 
     def __post_init__(self):
         if self.layout not in LAYOUTS:
@@ -111,7 +118,12 @@ class Zona:
 # saem deste registro.
 ZONAS = {
     "demo-spa": Zona(
-        "demo-spa", "demo/spa", "Demonstração SPA", "demo-spa", SUPERUSUARIO
+        "demo-spa",
+        "demo/spa",
+        "Demonstração SPA",
+        "demo-spa",
+        SUPERUSUARIO,
+        contexto=CONTEXTO_DEMONSTRACAO,
     ),
 }
 

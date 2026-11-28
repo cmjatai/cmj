@@ -19,6 +19,7 @@ import cmj.v8.urls
 from cmj.v8 import views
 from cmj.v8.services import s_global, s_menu
 from cmj.v8.tests.conftest import (
+    COM_SIDEBAR,
     DIR_CSS_OFICIAL,
     DIR_TEMPLATES_V8,
     URLS_DEMO_LAYOUTS,
@@ -253,9 +254,11 @@ def test_o_essencial_fica_fora_de_block_e_chega_a_toda_pagina():
 @pytest.mark.spec("V8-TPL-013")
 def test_base_emite_em_html_so_lang_tema_e_modo():
     for layout in LAYOUTS:
-        sem_cookie = pagina_no_layout(layout)
+        sem_cookie = pagina_no_layout(layout, contexto=COM_SIDEBAR)
         com_modo = pagina_no_layout(
-            layout, cookies={"v8_modo": "escuro", "v8_sidebar": "recolhida"}
+            layout,
+            contexto=COM_SIDEBAR,
+            cookies={"v8_modo": "escuro", "v8_sidebar": "recolhida"},
         )
         if layout == "app_sidebar":
             assert (
@@ -458,7 +461,9 @@ def test_elemento_raiz_do_layout_informa_o_nome():
 
 @pytest.mark.spec("V8-TPL-030")
 def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
-    html = pagina_no_layout("app_sidebar", cookies={"v8_sidebar": "recolhida"})
+    html = pagina_no_layout(
+        "app_sidebar", contexto=COM_SIDEBAR, cookies={"v8_sidebar": "recolhida"}
+    )
     assert '<html lang="pt-br" data-tema="oficial" data-sidebar="recolhida">' in html
     lateral = trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
     assert '<nav id="v8-menu-principal" class="v8-menu"' in lateral
@@ -601,7 +606,9 @@ def test_em_layout_e_em_pagina_todo_include_fica_dentro_de_block():
     assert "{% include" not in fonte_de(BASE)
 
     # Trocar o block tira o include da página.
-    html = pagina_no_layout("app_sidebar", "{% block menu %}[menu]{% endblock %}")
+    html = pagina_no_layout(
+        "app_sidebar", "{% block menu %}[menu]{% endblock %}", contexto=COM_SIDEBAR
+    )
     assert "[menu]" in html and "v8-menu-principal" not in html
     html = pagina_no_layout("app_topbar", "{% block sprite %}{% endblock %}")
     assert '<svg class="v8-icones"' not in html
@@ -625,7 +632,8 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
     assert incluidos(SHELL) == ["v8/shell/icones.html", "v8/shell/mensagens.html"]
     assert incluidos("v8/layouts/minimal.html") == ["v8/shell/mensagens.html"]
     for layout in COM_SHELL:
-        assert incluidos(f"v8/layouts/{layout}.html") == ["v8/shell/menu.html"]
+        # O app_sidebar inclui o menu na sidebar ou, sem menu do contexto, no cabeçalho.
+        assert set(incluidos(f"v8/layouts/{layout}.html")) == {"v8/shell/menu.html"}
     # O menu ocupa dois arquivos: o do cache e o da recursão dos itens.
     assert incluidos("v8/shell/menu.html") == ["v8/shell/menu_itens.html"]
     assert incluidos("v8/shell/menu_itens.html") == ["v8/shell/menu_itens.html"]
@@ -635,10 +643,16 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
 def test_os_tres_layouts_usam_o_mesmo_menu_e_a_mesma_entrada_de_cache(
     cache_real, superusuario, monkeypatch
 ):
+    # Sem contexto, o app_sidebar põe o menu principal no cabeçalho (V8-SHELL-005).
     ativo = {"v8": {"menu_ativo": "demo-clientes"}}
     chave = make_template_fragment_key(
         "v8_menu",
-        [s_menu.VERSAO_MENU, s_global.hash_permissoes(superusuario), "demo-clientes"],
+        [
+            s_menu.VERSAO_MENU,
+            s_global.hash_permissoes(superusuario),
+            s_global.CONTEXTO_PRINCIPAL,
+            "demo-clientes",
+        ],
     )
     assert cache_real.get(chave) is None
 
@@ -811,7 +825,12 @@ def test_menu_em_cache_e_o_mesmo_nos_tres_layouts_e_nao_tem_dado_proprio(
 
     chave = make_template_fragment_key(
         "v8_menu",
-        [s_menu.VERSAO_MENU, s_global.hash_permissoes(superusuario), "inicio"],
+        [
+            s_menu.VERSAO_MENU,
+            s_global.hash_permissoes(superusuario),
+            s_global.CONTEXTO_PRINCIPAL,
+            "inicio",
+        ],
     )
     em_cache = cache_real.get(chave)
     assert "Demonstração" in em_cache

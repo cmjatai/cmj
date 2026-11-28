@@ -1,34 +1,27 @@
-"""Menu do shell do v8 e o filtro por permissão.
+"""Menus do shell do v8, por contexto, e o filtro por permissão.
 
 O menu só esconde o que o usuário não usaria. Quem protege cada tela é a view
-dela.
+dela. Cada contexto tem a sua árvore (V8-SHELL-005): a sidebar do layout
+``app_sidebar`` mostra a do contexto da página, e o cabeçalho, a principal.
 """
 
-from dataclasses import dataclass
+from django.urls import NoReverseMatch, reverse
 
-from cmj.v8.services.s_global import SUPERUSUARIO, atende
+from cmj.v8.services.s_global import (
+    CONTEXTO_ADMINISTRACAO,
+    CONTEXTO_DEMONSTRACAO,
+    CONTEXTO_PRINCIPAL,
+    SUPERUSUARIO,
+    atende,
+)
+from cmj.v8.services.s_menu_administracao import MENU_ADMINISTRACAO
+from cmj.v8.services.s_menu_item import ItemMenu
 
-# Entra na chave de cache do HTML do menu. Aumente ao mudar a árvore ou o
+# Entra na chave de cache do HTML do menu. Aumente ao mudar uma árvore ou o
 # template do menu.
-VERSAO_MENU = 4
+VERSAO_MENU = 5
 
-
-@dataclass(frozen=True)
-class ItemMenu:
-    """Item da árvore do menu.
-
-    ``permissao`` é ``None`` (todos, inclusive anônimo), uma permissão, uma
-    tupla de permissões em que basta uma, ou ``SUPERUSUARIO``.
-    """
-
-    id: str
-    rotulo: str
-    url: str = ""
-    icone: str = ""
-    permissao: object = None
-    filhos: tuple = ()
-
-
+# Menu principal, o do cabeçalho. Até o menu do site ser definido, é o do v8.
 MENU = (
     ItemMenu("inicio", "Início", "/v8/", "casa"),
     ItemMenu(
@@ -88,33 +81,81 @@ MENU = (
 )
 
 
-def _filtrar(itens, usuario, ativo):
-    visiveis = []
-    for item in itens:
-        if not atende(usuario, item.permissao):
-            continue
-        filhos = _filtrar(item.filhos, usuario, ativo)
-        if item.filhos and not filhos:
-            # Grupo sem filho visível some.
-            continue
-        visiveis.append(
-            {
-                "id": item.id,
-                "rotulo": item.rotulo,
-                "url": item.url,
-                "icone": item.icone,
-                "ativo": ativo is not None and item.id == ativo,
-                "aberto": any(f["ativo"] or f["aberto"] for f in filhos),
-                "filhos": filhos,
-            }
-        )
-    return visiveis
+# Registro das árvores, uma por contexto. A demonstração usa, na sidebar, o mesmo
+# menu do v8 que o cabeçalho mostra.
+MENUS = {
+    CONTEXTO_PRINCIPAL: MENU,
+    CONTEXTO_DEMONSTRACAO: MENU,
+    CONTEXTO_ADMINISTRACAO: MENU_ADMINISTRACAO,
+}
 
 
-def menu_para(usuario, ativo=None):
-    """Árvore do menu que o usuário pode ver, com o item ativo marcado.
+class MenuVisivel:
+    """Strategy: a árvore de um contexto como o usuário a vê (V8-SHELL-002 e 003).
 
-    O item de ``id`` igual a ``ativo`` sai com ``ativo=True``, e os grupos
-    acima dele, com ``aberto=True``.
+    Recebe o registro das árvores e quem resolve o nome de rota de um item
+    (``ItemMenu.rota``), para os testes trocarem os dois. Item cuja rota não existe
+    no conjunto de rotas da requisição fica de fora, como o que o usuário não pode
+    ver: o menu não leva a página que não responde.
     """
-    return _filtrar(MENU, usuario, ativo)
+
+    def __init__(self, arvores, resolver_rota=reverse):
+        self.arvores = arvores
+        self.resolver_rota = resolver_rota
+
+    def arvore(self, contexto):
+        """A árvore declarada do contexto; vazia para contexto sem árvore."""
+        return self.arvores.get(contexto, ())
+
+    def tem_itens(self, usuario, contexto):
+        """Diz se o usuário vê algum item do contexto, sem resolver as rotas."""
+        return any(self._visivel(item, usuario) for item in self.arvore(contexto))
+
+    def itens(self, usuario, contexto, ativo=None):
+        """O item de ``id`` igual a ``ativo`` sai com ``ativo=True``, e os grupos
+        acima dele, com ``aberto=True``."""
+        return self._filtrar(self.arvore(contexto), usuario, ativo)
+
+    def _visivel(self, item, usuario):
+        if not atende(usuario, item.permissao):
+            return False
+        return not item.filhos or any(self._visivel(f, usuario) for f in item.filhos)
+
+    def _url(self, item):
+        """A URL do item, ``""`` para grupo e ``None`` se a rota não existe."""
+        if item.url or not item.rota:
+            return item.url
+        try:
+            return self.resolver_rota(item.rota)
+        except NoReverseMatch:
+            return None
+
+    def _filtrar(self, itens, usuario, ativo):
+        visiveis = []
+        for item in itens:
+            if not atende(usuario, item.permissao):
+                continue
+            url = self._url(item)
+            if url is None:
+                continue
+            filhos = self._filtrar(item.filhos, usuario, ativo)
+            if item.filhos and not filhos:
+                # Grupo sem filho visível some.
+                continue
+            visiveis.append(
+                {
+                    "id": item.id,
+                    "rotulo": item.rotulo,
+                    "url": url,
+                    "icone": item.icone,
+                    "ativo": ativo is not None and item.id == ativo,
+                    "aberto": any(f["ativo"] or f["aberto"] for f in filhos),
+                    "filhos": filhos,
+                }
+            )
+        return visiveis
+
+
+def menu_para(usuario, ativo=None, contexto=CONTEXTO_PRINCIPAL):
+    """Árvore do menu do contexto que o usuário pode ver, com o item ativo marcado."""
+    return MenuVisivel(MENUS).itens(usuario, contexto, ativo)

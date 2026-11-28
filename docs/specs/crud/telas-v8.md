@@ -81,14 +81,15 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
   `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:59-67`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
-  título e a trilha (Início, a lista, o registro, a ação) e respondem com `Cache-Control: private`
-  e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:44-57`,
-  `cmj/v8/services/s_autocrud.py:10-38`.
+  título, a trilha (Início, a lista, o registro, a ação), o contexto da Administração, que dá a
+  sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
+  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-61`,
+  `cmj/v8/services/s_autocrud.py:10-44`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
   com ele (CRUD-GER-010). No v8, `template_dir` é `v8/autocrud`. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:60-64`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:64-68`.
 - CRUD-TEL-006 [implementado] O `BreadCrumbMiddleware` não atua nas páginas do v8, que são as
   respostas com a variável `v8` no contexto, em qualquer caminho: não reescreve o contexto nem
   consulta o banco. As páginas do legado continuam com ele, com e sem o cookie. Evidência:
@@ -166,7 +167,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - CRUD-TEL-040 [implementado] Anônimo sem ação pública é levado ao login com o retorno para a
   página pedida; autenticado sem permissão recebe a página 403 do v8; registro que o serviço
   esconde responde a página 404 do v8, que não repete o caminho pedido. Item da varredura: 1.
-  Evidência: `cmj/v8/autocrud.py:22-42`.
+  Evidência: `cmj/v8/autocrud.py:24-44`.
 - CRUD-TEL-041 [implementado] Criação, alteração e exclusão gravam só por `POST` com CSRF. `GET` só
   mostra a tela; a exclusão por `GET` não exclui. Item da varredura: 1. Evidência:
   `autocrud/autocrud.py:467-495`, `_templates/v8/v8/partials/autocrud/form.html:1-2`.
@@ -175,11 +176,11 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   varredura: 4. Evidência: `autocrud/values.py:101-112`, `autocrud/values.py:192-195`.
 - CRUD-TEL-043 [implementado] O template, o layout da página e os textos da trilha vêm da
   declaração do CRUD, nunca da requisição. Item da varredura: 4. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:27-38`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:33-44`.
 - CRUD-TEL-044 [implementado] A listagem nunca devolve mais que uma página de registros, nem com
   parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py:401-402`.
 - CRUD-TEL-045 [implementado] As telas respondem com `Cache-Control: private`, e nenhum cache guarda
-  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:53-57`.
+  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:57-61`.
 - CRUD-TEL-046 [implementado] Nome do layout nunca chama método do registro: um `delete` ou outro
   método citado no detalhe ou na tabela sai vazio, sem ser executado. O que precisa de código vai
   numa função de exibição. Achado no desenho do código; item da varredura: 4. Evidência:

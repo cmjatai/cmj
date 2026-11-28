@@ -211,7 +211,11 @@ def test_servicos_nao_recebem_a_requisicao():
         "zona",
         "preferencias",
     ]
-    assert list(inspect.signature(s_menu.menu_para).parameters) == ["usuario", "ativo"]
+    assert list(inspect.signature(s_menu.menu_para).parameters) == [
+        "usuario",
+        "ativo",
+        "contexto",
+    ]
 
 
 # --- Templates ---------------------------------------------------------------

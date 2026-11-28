@@ -1,8 +1,9 @@
 """O CRUD gerado (``autocrud``) nas telas do v8 (docs/specs/crud/telas-v8.md).
 
 - ``V8CrudMixin`` (Adapter): base das views do CRUD gerado no v8. Dá ao template a variável
-  ``v8`` (título e trilha, do ``s_autocrud``), responde com cache privado e o cookie do CSRF,
-  como as páginas do v8, e troca as páginas 403 e 404 do portal pelas do v8.
+  ``v8`` (título, trilha e item ativo, do ``s_autocrud``, no contexto da Administração, que
+  escolhe o menu da sidebar), responde com cache privado e o cookie do CSRF, como as páginas
+  do v8, e troca as páginas 403 e 404 do portal pelas do v8.
 - ``V8CrudType``: o tipo de CRUD do projeto, apontado em ``settings.AUTOCRUD["CRUD_TYPE"]``,
   com essa base e os templates em ``v8/autocrud/``.
 
@@ -15,6 +16,7 @@ from django.middleware.csrf import get_token
 from django.utils.cache import patch_cache_control
 
 from autocrud.autocrud import CrudBaseMixin, CrudType
+from cmj.v8.services import s_global
 from cmj.v8.services.s_autocrud import TelasDoCrud
 from cmj.v8.views import dados_layout, responder_pagina
 
@@ -46,7 +48,9 @@ class V8CrudMixin(CrudBaseMixin):
         obj = getattr(self, "object", None)
         context["v8"] = dados_layout(
             self.telas.titulo(self.action, self.model, obj),
+            self.telas.menu_ativo(self.model),
             trilha=self.telas.trilha(self.action, self.model, obj, context["urls"]),
+            contexto=s_global.CONTEXTO_ADMINISTRACAO,
         )
         return context
 

@@ -6,15 +6,21 @@ Cada teste está ligado a uma regra pelo marker ``spec``.
 import re
 
 import pytest
+import yaml
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Permission
 from django.core.cache.utils import make_template_fragment_key
+from django.urls import NoReverseMatch, reverse
 
+from cmj.v8 import urls_raiz
 from cmj.v8.services import s_global, s_menu, s_portal
 from cmj.v8.services.s_menu import ItemMenu
 from cmj.v8.templatetags.v8_tags import v8_primeiro_nome
 from cmj.v8.tests.conftest import (
+    COM_SIDEBAR,
     DIR_CSS_OFICIAL,
+    DIR_TEMPLATES_V8,
     cliente_http,
     criar_usuario,
     html_de,
@@ -78,6 +84,8 @@ def menu_de_teste(monkeypatch):
         ),
     )
     monkeypatch.setattr(s_menu, "MENU", arvore)
+    for contexto in (s_global.CONTEXTO_PRINCIPAL, s_global.CONTEXTO_DEMONSTRACAO):
+        monkeypatch.setitem(s_menu.MENUS, contexto, arvore)
     return {"a": perm_a, "b": perm_b}
 
 
@@ -93,13 +101,23 @@ def test_menu_e_uma_arvore_declarada_no_servico():
             assert item.id not in vistos
             vistos.add(item.id)
             assert isinstance(item.url, str) and isinstance(item.icone, str)
+            assert isinstance(item.rota, str)
             assert item.permissao is None or isinstance(item.permissao, (str, tuple))
             assert isinstance(item.filhos, tuple)
-            # Folha tem URL do v8, grupo tem filhos.
-            assert item.filhos or item.url.startswith("/v8/")
+            # Folha tem URL do v8 ou nome de rota do portal; grupo tem filhos.
+            assert item.filhos or item.url.startswith("/v8/") or item.rota
+            assert not (item.url and item.rota)
             conferir(item.filhos, vistos)
 
-    conferir(s_menu.MENU, set())
+    # Uma árvore por contexto, cada uma com ids únicos.
+    assert set(s_menu.MENUS) == {
+        s_global.CONTEXTO_PRINCIPAL,
+        s_global.CONTEXTO_DEMONSTRACAO,
+        s_global.CONTEXTO_ADMINISTRACAO,
+    }
+    for arvore in s_menu.MENUS.values():
+        conferir(arvore, set())
+    assert s_menu.MENUS[s_global.CONTEXTO_PRINCIPAL] is s_menu.MENU
     assert isinstance(s_menu.VERSAO_MENU, int)
     with pytest.raises(AttributeError):
         s_menu.MENU[0].rotulo = "outro"
@@ -229,8 +247,14 @@ def test_cache_do_menu_tem_versao_permissoes_e_ativo_na_chave(
     assert s_global.hash_permissoes(comum) != s_global.hash_permissoes(superusuario)
 
     def chave(usuario, ativo, versao=s_menu.VERSAO_MENU):
+        # /v8/ é landing (menu principal); /v8/demo/clientes/ tem a sidebar da demonstração.
+        contexto = (
+            s_global.CONTEXTO_PRINCIPAL
+            if ativo == "inicio"
+            else s_global.CONTEXTO_DEMONSTRACAO
+        )
         return make_template_fragment_key(
-            "v8_menu", [versao, s_global.hash_permissoes(usuario), ativo]
+            "v8_menu", [versao, s_global.hash_permissoes(usuario), contexto, ativo]
         )
 
     assert cache_real.get(chave(comum, "inicio")) is None
@@ -286,7 +310,12 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
 
     chave = make_template_fragment_key(
         "v8_menu",
-        [s_menu.VERSAO_MENU, s_global.hash_permissoes(superusuario), "demo-clientes"],
+        [
+            s_menu.VERSAO_MENU,
+            s_global.hash_permissoes(superusuario),
+            s_global.CONTEXTO_DEMONSTRACAO,
+            "demo-clientes",
+        ],
     )
     em_cache = cache_real.get(chave)
     assert "Demonstração" in em_cache
@@ -318,7 +347,7 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     assert (
         '<button type="button" class="v8-btn v8-btn-icone" data-v8-acao="sidebar" '
         'aria-controls="v8-sidebar" aria-expanded="true" aria-label="Menu">'
-        in topbar_de(pagina_no_layout("app_sidebar"))
+        in topbar_de(pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR))
     )
     assert (
         '<button type="button" class="v8-btn v8-btn-icone" data-v8-acao="modo" '
@@ -470,7 +499,9 @@ def test_trilha_vem_da_view_e_o_ultimo_item_nao_e_link(superusuario):
 @pytest.mark.spec("V8-SHELL-023")
 @pytest.mark.parametrize("layout", ["landing", "app_topbar", "app_sidebar"])
 def test_shell_usa_marcos_semanticos_e_link_de_pular(layout):
-    html = pagina_no_layout(layout, contexto={"v8": {"trilha": [("Início", None)]}})
+    html = pagina_no_layout(
+        layout, contexto={"v8": {**COM_SIDEBAR["v8"], "trilha": [("Início", None)]}}
+    )
     corpo = html[html.index("<body") :]
 
     assert '<header class="v8-topbar">' in corpo
@@ -570,7 +601,9 @@ def test_tema_vem_do_cookie_e_sem_cookie_nao_ha_atributo():
     assert 'data-v8-acao="modo" aria-pressed="false"' in html
     assert (
         '<html lang="pt-br" data-tema="oficial" data-modo="claro" data-sidebar="expandida">'
-        in pagina_no_layout("app_sidebar", cookies={"v8_modo": "claro"})
+        in pagina_no_layout(
+            "app_sidebar", contexto=COM_SIDEBAR, cookies={"v8_modo": "claro"}
+        )
     )
 
     # Vale também no layout sem shell.
@@ -616,7 +649,11 @@ def test_valor_invalido_de_cookie_nunca_chega_ao_html(valor):
     cliente.cookies["v8_sidebar"] = valor
     paginas = [html_de(cliente.get(url)) for url in ("/v8/", "/v8/nao-existe/")]
     paginas.append(
-        pagina_no_layout("app_sidebar", cookies={"v8_modo": valor, "v8_sidebar": valor})
+        pagina_no_layout(
+            "app_sidebar",
+            contexto=COM_SIDEBAR,
+            cookies={"v8_modo": valor, "v8_sidebar": valor},
+        )
     )
     for html in paginas:
         assert "data-modo" not in html
@@ -658,3 +695,215 @@ def test_entrar_leva_so_caminho_e_query_e_sair_usa_o_logout_existente(superusuar
     assert resposta.status_code in (200, 302)
     dados = ler_json_script(html_de(cliente.get("/v8/")), "v8-global")
     assert dados["autenticado"] is False
+
+
+# --- Menu por contexto -------------------------------------------------------------
+
+
+def com_portal(cliente):
+    emissor = get_user_model().objects.filter(
+        email="emissor.portal@teste.local"
+    ).first() or criar_usuario("emissor.portal", superusuario=True)
+    cliente.cookies[s_portal.COOKIE_PORTAL] = s_portal.cookie_ativar(emissor)["value"]
+    return cliente
+
+
+def sidebar_de(html):
+    return trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
+
+
+@pytest.mark.spec("V8-SHELL-005")
+def test_app_sidebar_sem_menu_do_contexto_mostra_o_menu_principal_no_cabecalho(comum):
+    for contexto in (None, {"v8": {}}, {"v8": {"contexto": "nao-existe"}}):
+        html = pagina_no_layout("app_sidebar", contexto=contexto)
+        cabecalho = topbar_de(html)
+        assert "<aside" not in html and "data-sidebar" not in html
+        assert 'data-v8-acao="sidebar"' not in html
+        assert (
+            '<button type="button" class="v8-btn v8-btn-icone v8-botao-menu" '
+            'data-v8-acao="menu" aria-controls="v8-menu-principal"' in cabecalho
+        )
+        assert '<nav id="v8-menu-principal"' in cabecalho
+        assert 'href="/v8/ds/"' in menu_de(cabecalho)
+        assert '<div class="v8-shell" data-v8-layout="app_sidebar">' in html
+
+    # Contexto cujo menu o usuário não vê nenhum item: o mesmo que não ter menu.
+    sem_item = pagina_no_layout(
+        "app_sidebar",
+        usuario=comum,
+        contexto={"v8": {"contexto": s_global.CONTEXTO_ADMINISTRACAO}},
+    )
+    assert "<aside" not in sem_item and 'data-v8-acao="menu"' in sem_item
+
+    # O design system não tem contexto: o menu principal fica no cabeçalho.
+    vitrine = html_de(cliente_http().get("/v8/ds/"))
+    assert "<aside" not in vitrine
+    assert '<nav id="v8-menu-principal"' in topbar_de(vitrine)
+
+
+@pytest.mark.spec("V8-SHELL-005")
+def test_contexto_com_menu_vai_a_sidebar_e_o_cabecalho_fica_sem_menu(superusuario):
+    html = pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR)
+    assert '<nav id="v8-menu-principal"' in sidebar_de(html)
+    assert "v8-menu" not in topbar_de(html)
+    assert 'data-v8-acao="sidebar"' in topbar_de(html)
+
+    # As páginas da demonstração continuam com a sidebar.
+    demo = html_de(cliente_http(superusuario).get("/v8/demo/clientes/"))
+    assert 'href="/v8/demo/spa/"' in sidebar_de(demo)
+    zona = html_de(cliente_http(superusuario).get("/v8/demo/spa/clientes"))
+    assert 'href="/v8/demo/clientes/"' in sidebar_de(zona)
+
+    # app_topbar e landing mostram sempre o menu principal, qualquer que seja o contexto.
+    for layout in ("app_topbar", "landing"):
+        outro = pagina_no_layout(
+            layout,
+            usuario=superusuario,
+            contexto={"v8": {"contexto": s_global.CONTEXTO_ADMINISTRACAO}},
+        )
+        assert "<aside" not in outro
+        assert 'href="/v8/ds/"' in menu_de(topbar_de(outro)), layout
+        assert "Endereços" not in outro, layout
+
+
+@pytest.mark.spec("V8-SHELL-005")
+def test_item_com_rota_que_nao_existe_fica_fora_do_menu(superusuario):
+    def resolver(rota):
+        if rota == "existe":
+            return "/existe"
+        raise NoReverseMatch(rota)
+
+    arvores = {
+        "teste": (
+            ItemMenu(
+                "grupo",
+                "Grupo",
+                filhos=(
+                    ItemMenu("sim", "Sim", rota="existe"),
+                    ItemMenu("nao", "Não", rota="nao-existe"),
+                ),
+            ),
+            ItemMenu("vazio", "Vazio", filhos=(ItemMenu("x", "X", rota="nao"),)),
+        )
+    }
+    menu = s_menu.MenuVisivel(arvores, resolver).itens(superusuario, "teste")
+    assert ids(menu) == [("grupo", [("sim", [])])]
+    assert menu[0]["filhos"][0]["url"] == "/existe"
+    assert s_menu.MenuVisivel(arvores, resolver).itens(superusuario, "outro") == []
+
+
+def folhas(itens, grupo=None):
+    for item in itens:
+        if item.filhos:
+            yield from folhas(item.filhos, item)
+        else:
+            yield grupo, item
+
+
+class FontesDoV2018:
+    """As duas fontes das tabelas auxiliares do v2018, lidas como a página /sistema/
+    as mostra: os grupos do cmj_sistema.html e, depois, os do yaml. Cada grupo sai com
+    o título e os pares (rótulo, rota); no cmj_sistema.html o rótulo é o plural do
+    model."""
+
+    PASTA = DIR_TEMPLATES_V8.parent / "v2018"
+
+    def grupos(self):
+        return self.do_cmj_sistema() + self.do_yaml()
+
+    def do_cmj_sistema(self):
+        html = (self.PASTA / "cmj_sistema.html").read_text(encoding="utf-8")
+        cmj = html.split("Tabelas Auxiliares do SAPL")[0]
+        grupos = []
+        for titulo, corpo in re.findall(
+            r"<h2>(.*?)</h2>(.*?)(?=<h2>|</fieldset>)", cmj, re.S
+        ):
+            itens = re.findall(
+                r"url '([^']+)'.*?model_verbose_name_plural \"([^\"]+)\"", corpo
+            )
+            grupos.append(
+                (titulo, [(self.plural(modelo), rota) for rota, modelo in itens])
+            )
+        return grupos
+
+    def do_yaml(self):
+        texto = (self.PASTA / "menu_tabelas_auxiliares.yaml").read_text(
+            encoding="utf-8"
+        )
+        texto = re.sub(r"\{% trans +'(.*?)' %\}", r"\1", texto)
+        texto = re.sub(r"\{%.*?%\}\n?", "", texto)
+        return [
+            (grupo["title"], [(f["title"], f["url"]) for f in grupo["children"]])
+            for grupo in yaml.safe_load(texto)
+        ]
+
+    @staticmethod
+    def plural(caminho):
+        app, _models, nome = caminho.rsplit(".", 2)
+        modelo = apps.get_model(app.rsplit(".", 1)[-1], nome)
+        return str(modelo._meta.verbose_name_plural)
+
+
+@pytest.mark.spec("V8-SHELL-006")
+def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
+    arvore = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    # A tela migrada troca a rota do legado pela nova; LexML não tem rota no projeto.
+    migradas = {"cmj.core:trecho_list": "autocrud:core:trecho_list"}
+    esperado = [
+        (
+            re.sub(r"^Módulo (de )?", "", titulo),
+            [(rotulo, migradas.get(rota, rota)) for rotulo, rota in itens],
+        )
+        for titulo, itens in FontesDoV2018().grupos()
+        if titulo != "Módulo LexML"
+    ]
+
+    assert [(g.rotulo, [(f.rotulo, f.rota) for f in g.filhos]) for g in arvore] == (
+        esperado
+    )
+    assert len(esperado) == 15 and sum(len(itens) for _, itens in esperado) == 70
+    assert not any("Módulo" in g.rotulo for g in arvore)
+    assert all(g.permissao == "core.menu_tabelas_auxiliares" for g in arvore)
+
+
+@pytest.mark.spec("V8-SHELL-006")
+def test_toda_rota_dos_menus_existe_nas_rotas_da_raiz():
+    for contexto, arvore in s_menu.MENUS.items():
+        for _, folha in folhas(arvore):
+            if folha.rota:
+                assert reverse(folha.rota, urlconf=urls_raiz), (contexto, folha.id)
+    assert reverse("autocrud:core:trecho_list", urlconf=urls_raiz) == (
+        "/admin/core/trecho"
+    )
+
+
+@pytest.mark.spec("V8-SHELL-006")
+def test_administracao_e_crud_gerado_mostram_o_menu_da_administracao(
+    superusuario, comum
+):
+    cliente = com_portal(cliente_http(superusuario))
+    admin = html_de(cliente.get("/admin"))
+    lateral = sidebar_de(admin)
+    assert "Endereços" in lateral and "Configurações Gerais" in lateral
+    assert 'href="/admin/core/trecho"' in lateral
+    assert 'href="/sistema/core/cep"' in lateral
+    assert "v8-menu" not in topbar_de(admin)
+
+    # Na tela do CRUD gerado, o item dela fica ativo e o grupo, aberto.
+    lista = sidebar_de(html_de(cliente.get("/admin/core/trecho")))
+    assert (
+        '<a class="v8-menu-link" href="/admin/core/trecho" aria-current="page">'
+        in lista
+    )
+    assert lista.count('aria-current="page"') == 1
+    assert '<details class="v8-menu-grupo" open>' in lista
+
+    # Sem a permissão das tabelas auxiliares, a Administração fica sem sidebar.
+    comum.user_permissions.add(
+        Permission.objects.get(
+            content_type__app_label="core", codename="menu_administracao"
+        )
+    )
+    so_admin = html_de(com_portal(cliente_http(comum)).get("/admin"))
+    assert "<aside" not in so_admin
+    assert '<nav id="v8-menu-principal"' in topbar_de(so_admin)

@@ -99,9 +99,26 @@ def v8_menu_chave(context):
 
 
 @register.simple_tag(takes_context=True)
-def v8_menu(context):
-    """Árvore do menu visível ao usuário, com o item ativo de ``v8.menu_ativo``."""
-    return s_menu.menu_para(_usuario(context), _dados_v8(context).get("menu_ativo"))
+def v8_menu(context, contexto=s_global.CONTEXTO_PRINCIPAL):
+    """Árvore do menu do contexto visível ao usuário, com o item ativo de
+    ``v8.menu_ativo``."""
+    return s_menu.menu_para(
+        _usuario(context),
+        _dados_v8(context).get("menu_ativo"),
+        contexto or s_global.CONTEXTO_PRINCIPAL,
+    )
+
+
+@register.simple_tag(takes_context=True)
+def v8_menu_lateral(context):
+    """Contexto do menu da sidebar: o ``v8.contexto`` da página, se tem árvore com item
+    visível ao usuário, senão vazio, e o menu principal vai ao cabeçalho
+    (V8-SHELL-005)."""
+    contexto = _dados_v8(context).get("contexto")
+    if not contexto or contexto == s_global.CONTEXTO_PRINCIPAL:
+        return ""
+    visivel = s_menu.MenuVisivel(s_menu.MENUS).tem_itens(_usuario(context), contexto)
+    return contexto if visivel else ""
 
 
 @register.filter

@@ -32,11 +32,15 @@ def requisicao_do_cliente(request):
     return "application/json" in aceita and "text/html" not in aceita
 
 
-def dados_layout(titulo, menu_ativo=None, trilha=(), zona=None, tema=None):
+def dados_layout(
+    titulo, menu_ativo=None, trilha=(), zona=None, tema=None, contexto=None
+):
     """Monta a variável de contexto ``v8``, a única que os layouts leem.
 
     ``tema`` fixa o tema da página, só na prévia de um tema; sem ele vale o do
-    cookie.
+    cookie. ``contexto`` escolhe a árvore do menu da sidebar no ``app_sidebar``;
+    sem ele, ou sem árvore com item visível, o menu principal vai ao cabeçalho
+    (V8-SHELL-005).
     """
     return {
         "titulo": titulo,
@@ -44,6 +48,7 @@ def dados_layout(titulo, menu_ativo=None, trilha=(), zona=None, tema=None):
         "trilha": list(trilha),
         "zona": zona,
         "tema": tema,
+        "contexto": contexto,
     }
 
 
@@ -197,6 +202,7 @@ class AdminV8View(PaginaV8View):
             dados_layout(
                 "Administração",
                 trilha=[("Início", reverse("portal_inicio")), ("Administração", None)],
+                contexto=s_global.CONTEXTO_ADMINISTRACAO,
             ),
         )
 
@@ -223,6 +229,7 @@ class ZonaV8View(PaginaV8View):
                 zona.menu_ativo,
                 [("Início", s_global.URL_BASE), (zona.titulo, None)],
                 zona.nome,
+                contexto=zona.contexto,
             ),
             {"v8_layout_zona": s_global.LAYOUTS[zona.layout]},
         )
@@ -292,6 +299,7 @@ class DemoClientesView(PaginaV8View):
                 "Clientes",
                 "demo-clientes",
                 [("Início", s_global.URL_BASE), ("Clientes", None)],
+                contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {
                 "filtros": filtros,
@@ -326,6 +334,7 @@ class DemoLayoutView(PaginaV8View):
                 titulo,
                 f"demo-layout-{layout['nome']}",
                 [("Início", s_global.URL_BASE), (titulo, None)],
+                contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {"layout": layout, "layouts": s_demo.layouts_demo()},
         )
@@ -365,6 +374,7 @@ class DemoClienteView(PaginaV8View):
                     ("Clientes", reverse("cmj.v8:demo_clientes")),
                     (cliente["nome"], None),
                 ],
+                contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {"cliente": cliente},
         )

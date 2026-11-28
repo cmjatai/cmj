@@ -115,6 +115,11 @@ def templates_v8():
     return sorted(p for p in DIR_TEMPLATES_V8.rglob("*") if p.is_file())
 
 
+# Contexto de página com menu de sidebar no app_sidebar (V8-SHELL-005): sem ele, o menu
+# principal vai ao cabeçalho.
+COM_SIDEBAR = {"v8": {"contexto": "demonstracao"}}
+
+
 def renderizar(fonte, usuario=None, contexto=None, caminho="/v8/", cookies=None):
     """Renderiza um template escrito no teste, como uma view faria com ``render``."""
     request = RequestFactory().get(caminho)

@@ -63,7 +63,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/app_sidebar.html:1`, `_templates/v8/v8/layouts/minimal.html:1`.
 - V8-TPL-003 [implementado] Layout cujo nome de arquivo começa com `_` é abstrato: nenhuma página o
   estende. Nenhuma view renderiza direto um arquivo de `v8/layouts/` nem `base_v8.html`. Evidência:
-  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py:220`.
+  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py:226`.
 
 ### Nível 1: base
 
@@ -108,7 +108,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/_shell.html:16`, `_templates/v8/v8/layouts/_shell.html:22`.
 - V8-TPL-022 [implementado] Os layouts que estendem `_shell.html` não redefinem o block `layout`: só
   sobrescrevem blocks de região. A ordem das regiões é a mesma nos três. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:12`, `_templates/v8/v8/layouts/app_topbar.html:9`,
+  `_templates/v8/v8/layouts/app_sidebar.html:23`, `_templates/v8/v8/layouts/app_topbar.html:9`,
   `_templates/v8/v8/layouts/landing.html:13`.
 - V8-TPL-023 [implementado] Toda página de layout com shell tem um único `<main id="conteudo">`, com
   as docas `[data-v8-doca="left"]` e `[data-v8-doca="right"]` ao lado dele. Evidência:
@@ -121,10 +121,11 @@ Regras de outras specs que mudaram com esta (D9):
 ### Layouts concretos
 
 - V8-TPL-030 [implementado] `app_sidebar.html` é o layout operacional: preenche `aside` com a barra
-  lateral esquerda e o menu, `header_start` com o botão da sidebar e `html_attrs` com
-  `data-sidebar`. A área de trabalho ocupa toda a largura que sobra. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_templates/v8/v8/layouts/app_sidebar.html:8`,
-  `_templates/v8/v8/layouts/app_sidebar.html:13`.
+  lateral esquerda e o menu do contexto da página, `header_start` com o botão da sidebar e
+  `html_attrs` com `data-sidebar`. Sem menu do contexto, preenche `header_nav` e `header_start` como
+  o `app_topbar`, sem `aside` nem `data-sidebar` (`shell.md`, V8-SHELL-005). A área de trabalho
+  ocupa toda a largura que sobra. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:4`,
+  `_templates/v8/v8/layouts/app_sidebar.html:6-22`, `_templates/v8/v8/layouts/app_sidebar.html:23-30`.
 - V8-TPL-031 [implementado] `app_topbar.html` é o layout de navegação superior: preenche
   `header_nav` com o menu na horizontal e `header_start` com o botão que abre o menu em tela
   estreita, e deixa `aside` vazio. O conteúdo fica centralizado, com largura máxima dada por um
@@ -157,8 +158,10 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/shell/icones.html:1`, `_templates/v8/v8/shell/menu.html:5`,
   `_templates/v8/v8/shell/menu_itens.html:6`, `_templates/v8/v8/shell/mensagens.html:4`.
 - V8-TPL-042 [implementado] A barra lateral de `app_sidebar` e o menu horizontal de `app_topbar` e
-  de `landing` incluem a mesma parcial de menu e usam a mesma entrada de cache. A diferença entre
-  eles é só de CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:14`,
+  de `landing` incluem a mesma parcial de menu. No mesmo contexto usam a mesma entrada de cache: o
+  menu principal no cabeçalho dos três é um só. A diferença entre a lateral e o cabeçalho é só de
+  CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:21`,
+  `_templates/v8/v8/layouts/app_sidebar.html:27`,
   `_templates/v8/v8/layouts/app_topbar.html:10`, `_templates/v8/v8/layouts/landing.html:10`.
 
 ### Nível 3: páginas
@@ -173,7 +176,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-052 [implementado] A zona SPA é uma página, `v8/paginas/zona.html`, que põe o elemento
   `[data-vue-zone]` no block `content`. O layout dela vem do registro de zonas, e o padrão é
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
-  `cmj/v8/services/s_global.py:103`, `cmj/v8/views.py:227`.
+  `cmj/v8/services/s_global.py:109`, `cmj/v8/views.py:234`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
   403 e o 404 do v8 usam `minimal`. Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
   `_templates/v8/v8/demo/clientes.html:1`, `_templates/v8/v8/erros/403.html:1`.
@@ -185,8 +188,8 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-060 [implementado] O layout de uma página nunca vem da requisição: nem da query string, nem
   do caminho, nem de cabeçalho, nem de cookie. As páginas têm o nome do layout escrito no `extends`.
   O layout de uma zona vem só do registro de zonas, e um nome fora da lista dos quatro impede o
-  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:105`,
-  `cmj/v8/views.py:227`, `cmj/v8/urls.py:75`.
+  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:112`,
+  `cmj/v8/views.py:234`, `cmj/v8/urls.py:75`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.
   Evidência: `_templates/v8/base_v8.html:16`, `_templates/v8/v8/shell/menu.html:5`.
@@ -200,7 +203,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/base_v8.html:9`.
 - V8-TPL-064 [implementado] As páginas de demonstração dos layouts exigem superusuário, aceitam só
   `GET` e `HEAD`, mostram só texto fixo e não disparam PDF, IA, OCR nem task. Itens da varredura: 1
-  e 7. Evidência: `cmj/v8/views.py:316`.
+  e 7. Evidência: `cmj/v8/views.py:324`.
 
 ## Riscos de segurança
 

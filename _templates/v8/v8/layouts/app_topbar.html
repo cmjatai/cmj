@@ -7,5 +7,5 @@
   </button>
 {% endblock %}
 {% block header_nav %}
-  {% block menu %}{% include "v8/shell/menu.html" %}{% endblock %}
+  {% block menu %}{% include "v8/shell/menu.html" with v8_contexto_menu="principal" %}{% endblock %}
 {% endblock %}

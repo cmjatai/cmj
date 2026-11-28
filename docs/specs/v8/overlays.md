@@ -194,12 +194,12 @@ Vale para modals e para drawers em modo `overlay`.
 ### Fragmentos no servidor
 
 - V8-OVL-090 [implementado] Uma view de fragmento devolve só o HTML do fragmento, sem layout, a
-  partir de um template de `v8/partials/`. Evidência: `cmj/v8/views.py:133`.
+  partir de um template de `v8/partials/`. Evidência: `cmj/v8/views.py:138`.
 - V8-OVL-091 [implementado] Por padrão o fragmento sai com `Cache-Control: private`. Só sai `public`
   o fragmento que a view declara público e que não exige autenticação. Evidência:
-  `cmj/v8/views.py:148`.
+  `cmj/v8/views.py:153`.
 - V8-OVL-092 [implementado] Requisição de fragmento sem autenticação, quando a view a exige, recebe
-  401 em JSON, e não redirecionamento. Evidência: `cmj/v8/views.py:98`.
+  401 em JSON, e não redirecionamento. Evidência: `cmj/v8/views.py:103`.
 
 ## Requisitos de segurança
 
@@ -210,10 +210,10 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/urlSync.js:22`.
 - V8-OVL-101 [implementado] Cada view de fragmento confere autenticação e permissão por conta
   própria, e filtra pelo usuário os registros que devolve. Abrir o fragmento pela URL direta dá o
-  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:373`.
+  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:383`.
 - V8-OVL-102 [implementado] Fragmento que depende do usuário não usa cache compartilhado de
   resposta. Havendo `{% cache %}`, a chave inclui o usuário ou as permissões de que o conteúdo
-  depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:133`,
+  depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:138`,
   `_templates/v8/v8/shell/menu.html:5`.
 - V8-OVL-103 [implementado] O HTML do fragmento é inserido sem executar `<script>`, e o template do
   fragmento mantém o autoescape. Item da varredura: 4. Evidência:
@@ -224,9 +224,9 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/useToast.js:11`.
 - V8-OVL-105 [implementado] `data-confirm` não é proteção: ação que altera estado é `POST` com CSRF
   e o servidor a valida de novo. Nenhuma ação que altera estado é `GET`. Item da varredura: 1.
-  Evidência: `cmj/v8/views.py:334`.
+  Evidência: `cmj/v8/views.py:343`.
 - V8-OVL-106 [implementado] A resposta de fragmento leva `X-Robots-Tag: noindex`. Item da varredura:
-  5. Evidência: `cmj/v8/views.py:146`.
+  5. Evidência: `cmj/v8/views.py:151`.
 
 ## Riscos de segurança
 

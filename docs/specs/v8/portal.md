@@ -53,9 +53,9 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 
 - V8-PORTAL-004 [implementado] `POST /v8/portal/ativar/` grava o cookie e só atende superusuário:
   anônimo vai para o login e usuário comum recebe o 403 do v8, os dois sem cookie. Depois volta para
-  o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:524`, `cmj/v8/services/s_portal.py:26`.
+  o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:534`, `cmj/v8/services/s_portal.py:26`.
 - V8-PORTAL-005 [implementado] `POST /v8/portal/desativar/` apaga o cookie para qualquer pessoa,
-  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:542`,
+  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:552`,
   `cmj/v8/services/s_portal.py:52`.
 - V8-PORTAL-006 [implementado] O destino é o campo `next` só quando ele é caminho do mesmo host:
   começa por `/`, não por `//`, não tem `\` e passa em `url_has_allowed_host_and_scheme`. Senão, o
@@ -66,11 +66,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para superusuário. O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:204`.
+  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:221`.
 - V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece no cabeçalho das páginas do
   v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
   caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:14`,
-  `cmj/v8/templatetags/v8_tags.py:210`.
+  `cmj/v8/templatetags/v8_tags.py:227`.
 
 ### Rotas da raiz
 
@@ -78,15 +78,16 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   Django lê o handler do conjunto de rotas da requisição: o 429 do rate limit continua igual.
   Evidência: `cmj/v8/urls_raiz.py:12`.
 - V8-PORTAL-013 [implementado] Com o cookie, `/admin`, sem barra final, responde a página
-  "Administração" do v8, aberta pelo menu do usuário (V8-SHELL-024): layout `app_sidebar`, trilha
-  com Início e Administração, e por enquanto sem conteúdo. Só aceita `GET` e `HEAD`. Sem o cookie,
+  "Administração" do v8, aberta pelo menu do usuário (V8-SHELL-024): layout `app_sidebar`, com a
+  sidebar da Administração (V8-SHELL-006), trilha com Início e Administração, e por enquanto sem
+  conteúdo. Só aceita `GET` e `HEAD`. Sem o cookie,
   `/admin` não é página do v8 e cai no catch-all do `cmj.sigad`. Item da varredura: 1. Detalhes:
   - a página exige a permissão `core.menu_administracao` ("Mostrar Menu de Administração", do
     model de usuário), que o grupo de administradores recebe pelo `cmj/globalrules/map_rules.py`;
   - anônimo vai ao login, com retorno para `/admin`, e quem não tem a permissão recebe a página
     403 do v8.
 
-  Evidência: `cmj/v8/urls_raiz.py:31-32`, `cmj/v8/views.py:185-201`,
+  Evidência: `cmj/v8/urls_raiz.py:31-32`, `cmj/v8/views.py:190-207`,
   `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:80`.
 
 ## Requisitos de segurança
@@ -94,16 +95,16 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-010 [implementado] O cookie só escolhe o conjunto de rotas: não dá permissão. As views do
   v8 continuam conferindo o acesso pelo `AcessoV8Mixin`, a resposta do v8 continua com
   `Cache-Control: private`, e o serviço não recebe a requisição. Itens da varredura: 1 e 5.
-  Evidência: `cmj/v8/middleware.py:15`, `cmj/v8/views.py:531`.
+  Evidência: `cmj/v8/middleware.py:15`, `cmj/v8/views.py:541`.
 - V8-PORTAL-011 [implementado] Ligar e desligar aceitam só `POST` com CSRF. Um cookie forjado não
   vale, porque a assinatura depende da `SECRET_KEY`. Item da varredura: 6. Evidência:
-  `cmj/v8/views.py:532`, `cmj/v8/views.py:545`, `cmj/v8/services/s_portal.py:22`.
+  `cmj/v8/views.py:542`, `cmj/v8/views.py:555`, `cmj/v8/services/s_portal.py:22`.
 - V8-PORTAL-012 [implementado] As preferências do shell do v8 (tema, modo e sidebar) valem também
   nas páginas do v8 que respondem nos caminhos do portal, como as telas do CRUD gerado: os cookies
   delas têm `Path=/` (V8-ARQ-004). Antes, com `Path=/v8/`, o modo escolhido numa dessas páginas
   não chegava à seguinte. Item da varredura: 6; os cookies continuam só com valores da lista
   (V8-ARQ-067). Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
-  `cmj/v8/services/s_global.py:146-163`.
+  `cmj/v8/services/s_global.py:158-175`.
 
 ## Riscos de segurança
 

@@ -24,6 +24,12 @@ class TelasDoCrud:
             return f"{self.ACOES[acao]} {meta.verbose_name}"
         return f"{self.ACOES[acao]} {obj}"
 
+    def menu_ativo(self, model):
+        """Id do item do menu da Administração que leva à tela: ``<app_label>-<model_name>``
+        (V8-SHELL-006)."""
+        meta = model._meta
+        return f"{meta.app_label}-{meta.model_name}"
+
     def trilha(self, acao, model, obj, urls):
         """Início, a lista, o registro e a ação; cada nível leva ao endereço dele, se o
         usuário pode segui-lo, e o último não leva a lugar nenhum."""
