@@ -350,7 +350,7 @@ mesma view, entram só no que afeta esta tela.
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:198`; fora da LOA,
   `cmj/utils/utils_report.py:33` (`render_pdf_to_response`), `cmj/mixins.py:782`, `cmj/mixins.py:1080`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:749`.
+  `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:751`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -407,7 +407,7 @@ mesma view, entram só no que afeta esta tela.
   certidão de publicação. A geração do PDF de texto articulado em `sapl/materia/models.py` também tem
   a restrição, mas fica num trecho que hoje não executa (depois de um `continue`). Evidência:
   `cmj/utils/utils_report.py:14-18`, `cmj/utils/utils_report.py:30-36`,
-  `cmj/utils/utils_report.py:55-78`, `cmj/core/views.py:753-758`,
+  `cmj/utils/utils_report.py:55-78`, `cmj/core/views.py:755-760`,
   `sapl/materia/models.py:1150-1156`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,

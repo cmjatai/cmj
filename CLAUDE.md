@@ -313,6 +313,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/core/unicidade.md`: unicidade que conta o campo vazio como valor, por
   `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`, model a model. Leia antes
   de mexer em `unique_together` ou no `CmjCleanMixin`.
+- `docs/specs/crud/gerador.md`: registro e montagem do CRUD gerado e customização pelo
+  `customize_crud`: views do contêiner tratadas como views do Django, com herança, form e
+  filterset por view, `template_name` e `success_url`. Leia antes de customizar o CRUD de um model.
 - `docs/specs/crud/telas-v8.md`: telas do CRUD gerado no v8: rotas no `urls_raiz`, adaptador do
   v8 (`cmj/v8/autocrud.py`), templates, valores do detalhe e da tabela, funções de exibição,
   ações permitidas e acesso. Leia antes de montar o CRUD de um model ou de mexer nessas telas.

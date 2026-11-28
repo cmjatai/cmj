@@ -30,6 +30,7 @@ from cmj.core.forms import (
     AuditLogFilterSet,
     ImpressoEnderecamentoForm,
     OperadorAreaTrabalhoForm,
+    TrechoForm,
 )
 from cmj.core.models import (
     AreaTrabalho,
@@ -84,7 +85,8 @@ AutoCrudConstructor.build_class(
 
 @customize_crud(Trecho)
 class _Trecho:
-    pass
+    class CreateView:
+        form_class = TrechoForm
 
 
 def template_render(request, template_name):

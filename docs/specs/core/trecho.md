@@ -63,10 +63,10 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   - vale para todo model com o mixin, e a `EmendaLoa` fica com o padrão antigo até a LOA ser
     migrada (D3).
 
-  Evidência: `cmj/mixins.py:513-533`, `cmj/core/forms.py:193-217`,
+  Evidência: `cmj/mixins.py:513-533`, `cmj/core/forms.py:183-207`,
   `cmj/core/models.py:620-625`, `cmj/settings/drf.py:64`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
-  Evidência: `cmj/core/views.py:179`.
+  Evidência: `cmj/core/views.py:181`.
 
 ### Telas
 
@@ -82,7 +82,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   Evidência: `_templates/v8/yamls/core/trecho_layout.yaml:1-26`.
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e `UpdateView` dos FIXME.
-  Evidência: `cmj/core/views.py:118-137`.
+  Evidência: `cmj/core/views.py:120-139`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
   lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o
@@ -106,7 +106,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 
 - CORE-TRE-020 [implementado] As telas exigem as permissões que o legado exigia, as do model
   (`core.list_trecho`, `detail_`, `add_`, `change_`, `delete_`). Anônimo vai ao login, e quem só
-  consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:294-305`.
+  consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:297-308`.
 - CORE-TRE-021 [implementado] Sem a troca de portal, nenhuma página do v2018 quebra pela rota
   retirada, nem mostra link para tela que não responde. Item da varredura: 1. Evidência:
   `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:11`.

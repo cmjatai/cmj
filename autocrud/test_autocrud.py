@@ -20,6 +20,7 @@ EDITAR = "/sistema/regiaomunicipal/{pk}/editar/"
 APAGAR = "/sistema/regiaomunicipal/{pk}/apagar/"
 
 
+@pytest.mark.spec("CRUD-GER-001")
 def test_registro_guarda_o_crud_montado_e_as_rotas_saem_dele(registro):
     registro.build_class([RegiaoMunicipal])
     crud = registro.get_crud_for_model(RegiaoMunicipal)
@@ -47,6 +48,8 @@ def test_registro_guarda_o_crud_montado_e_as_rotas_saem_dele(registro):
     ]
 
 
+@pytest.mark.spec("CRUD-GER-002")
+@pytest.mark.spec("CRUD-GER-007")
 def test_customize_crud_estende_a_view_montada_e_chega_a_url(registro, urlconf):
     registro.build_class([RegiaoMunicipal])
     montado = registro.get_crud_for_model(RegiaoMunicipal)
@@ -71,6 +74,7 @@ def test_customize_crud_estende_a_view_montada_e_chega_a_url(registro, urlconf):
     assert montado.ListView.crud is montado
 
 
+@pytest.mark.spec("CRUD-GER-003")
 def test_customize_crud_aceita_view_derivada_da_montada(registro):
     registro.build_class([RegiaoMunicipal])
     montado = registro.get_crud_for_model(RegiaoMunicipal)
@@ -85,6 +89,7 @@ def test_customize_crud_aceita_view_derivada_da_montada(registro):
     assert _Regiao.ListView.crud is _Regiao
 
 
+@pytest.mark.spec("CRUD-GER-004")
 def test_atributos_do_conteiner_chegam_as_views(registro, urlconf, client):
     registro.build_class([RegiaoMunicipal])
 
@@ -104,6 +109,7 @@ def test_atributos_do_conteiner_chegam_as_views(registro, urlconf, client):
     assert client.get(NOVO).status_code == 302
 
 
+@pytest.mark.spec("CRUD-GER-005")
 def test_dois_customize_crud_se_acumulam(registro):
     registro.build_class([RegiaoMunicipal])
 
@@ -127,6 +133,7 @@ def test_dois_customize_crud_se_acumulam(registro):
     assert crud.ListView.crud is crud
 
 
+@pytest.mark.spec("CRUD-GER-006")
 def test_customize_crud_tira_uma_acao(registro):
     registro.build_class([RegiaoMunicipal])
 
@@ -236,6 +243,7 @@ def test_form_e_filterset_padrao(registro):
     assert dict(crud.filterset_class.base_filters) == {}
 
 
+@pytest.mark.spec("CRUD-GER-009")
 def test_listagem_aplica_o_filterset_declarado_no_customize(
     registro, urlconf, client, superusuario
 ):
@@ -263,6 +271,7 @@ def test_listagem_aplica_o_filterset_declarado_no_customize(
     assert invalida.context["filter"].errors
 
 
+@pytest.mark.spec("CRUD-GER-008")
 def test_form_declarado_no_customize_chega_a_view(
     registro, urlconf, client, superusuario
 ):

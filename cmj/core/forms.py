@@ -1,27 +1,17 @@
 import django_filters
-from crispy_forms.bootstrap import FieldWithButtons, StrictButton
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Field, Fieldset, Layout
+from crispy_forms.layout import Fieldset, Layout
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
-from django.contrib.auth.forms import UserCreationForm as BaseUserCreationForm
 from django.core.exceptions import ValidationError
 from django.forms.models import ModelForm
 from django.utils.translation import gettext_lazy as _
 from django_filters.filterset import FilterSet
-from image_cropping.widgets import CropWidget, ImageCropWidget
 
 from cmj.core.models import (
     AuditLog,
     ImpressoEnderecamento,
     OperadorAreaTrabalho,
-    TipoLogradouro,
-    Trecho,
-    User,
 )
-from cmj.globalrules import WORKSPACE_GROUPS
 from cmj.mixins import BuscaTextual, CmjSearchMixin
 from cmj.sigad.models import UrlShortener
 from sapl.crispy_layout_mixin import SaplFormHelper, form_actions, to_row
@@ -215,3 +205,11 @@ class CmjAutoCrudFilterSet(FilterSet):
         ):
             return BuscaTextualFilter(field_name="search", label=_("Busca"))
         return super().filter_for_field(field, field_name, lookup_expr)
+
+
+class TrechoForm(forms.ModelForm):
+    """Form próprio do Trecho no CRUD gerado, achado pelo nome no forms.py do app."""
+
+    def __init__(self, *args, **kwargs):
+        print("estou aqui")
+        super().__init__(*args, **kwargs)

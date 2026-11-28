@@ -8,6 +8,9 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
   das cinco views aninhadas.
 - ``CrudBuilder`` (Builder): monta o CRUD de um model a partir de uma declaração e
   estende um CRUD montado com a classe de ``customize_crud``.
+- ``ViewDeclarations`` (Strategy): o form e o filterset que uma view declara, como numa
+  view do Django (``form_class`` ou ``fields``, ``filterset_class`` ou
+  ``filterset_fields``).
 - ``FormFactory`` e ``FilterSetFactory`` (Strategy): derivam, da classe achada pelo
   ``ConfiguredClassResolver`` do ``autobase``, a classe do model com o ``Meta``
   completo, com os campos e os filtros tirados do layout da view.
@@ -321,8 +324,11 @@ class CrudBaseMixin(PermissionRequiredMixin):
         return reverse(f"{namespace}:{name}" if namespace else name, kwargs=kwargs)
 
     def get_template_names(self):
-        """Só os nomes do CRUD gerado (CRUD-TEL-005): os padrão das views genéricas do
-        Django colidem com templates do legado."""
+        """O ``template_name`` declarado na view vence, como no Django (CRUD-GER-010).
+        Sem ele, só os nomes do CRUD gerado (CRUD-TEL-005): os padrão das views genéricas
+        do Django colidem com templates do legado."""
+        if self.template_name:
+            return [self.template_name]
         meta = self.model._meta
         base = self.crud.template_dir
         return [
@@ -374,6 +380,10 @@ class CrudFormViewMixin:
         return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
+        """O ``success_url`` declarado na view vence, com os campos do registro, como no
+        Django (CRUD-GER-011)."""
+        if self.success_url:
+            return self.success_url.format(**self.object.__dict__)
         if self.crud.has_view(ACTION_DETAIL):
             return self.get_crud_url(ACTION_DETAIL, pk=self.object.pk)
         return self.get_crud_url(ACTION_LIST)
@@ -390,6 +400,8 @@ class CrudListView(CrudBaseMixin, FilterView):
     url_regex = r"^$"
     # nunca mais que uma página, nem com parâmetro na query string (CRUD-TEL-011 e 044)
     paginate_by = 20
+    # sem o ALL_FIELDS do django-filter: só o declarado na view conta (CRUD-GER-009)
+    filterset_fields = None
 
     def get_filterset_class(self):
         return self.crud.filterset_class
@@ -451,6 +463,9 @@ class CrudUpdateView(CrudFormViewMixin, CrudBaseMixin, UpdateView):
     url_regex = r"^(?P<pk>\d+)/editar/$"
     acts_on_object = True
 
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
 
 class CrudDeleteView(CrudBaseMixin, DeleteView):
     action = ACTION_DELETE
@@ -460,6 +475,8 @@ class CrudDeleteView(CrudBaseMixin, DeleteView):
     success_message = "Registro excluído."
 
     def get_success_url(self):
+        if self.success_url:
+            return self.success_url.format(**self.object.__dict__)
         return self.get_crud_url(ACTION_LIST)
 
     def get_context_data(self, **kwargs):
@@ -602,8 +619,10 @@ class ModelClassFactory:
     """Strategy: deriva da classe base (a declarada, ou a que o
     ``ConfiguredClassResolver`` achar) a classe do model, com o ``Meta`` completo: o
     model, se faltar, e os campos tirados do diagrama da view, se a base não declarar
-    ``fields`` nem ``exclude``. O diagrama vai junto, em ``crud_layout``, e os mixins de
-    ``bases`` entram na frente da base que ainda não os herda."""
+    ``fields`` nem ``exclude``. Os ``fields`` informados, os que a view declara, vencem os
+    da base, como no ``modelform_factory`` do Django. O diagrama vai junto, em
+    ``crud_layout``, e os mixins de ``bases`` entram na frente da base que ainda não os
+    herda."""
 
     mixins = ()
 
@@ -611,12 +630,14 @@ class ModelClassFactory:
         self.resolver = resolver
         self.input_classes = input_classes or InputClasses()
 
-    def build(self, model, base=None, layout=None):
+    def build(self, model, base=None, layout=None, fields=None):
         layout = layout or Diagram()
         base = base or self.resolver.resolve(model)
         self.resolver.check_declared_model(base, model, self.resolver.origem)
         meta_base = getattr(base, "Meta", object)
-        meta = type("Meta", (meta_base,), self.meta_attrs(model, meta_base, layout))
+        meta = type(
+            "Meta", (meta_base,), self.meta_attrs(model, meta_base, layout, fields)
+        )
         name = f"{model._meta.object_name}{self.resolver.suffix}"
         # a classe nasce aqui, e não no módulo da base
         attrs = {
@@ -631,11 +652,13 @@ class ModelClassFactory:
     def bases(self, base):
         return (*(m for m in self.mixins if not issubclass(base, m)), base)
 
-    def meta_attrs(self, model, meta_base, layout):
+    def meta_attrs(self, model, meta_base, layout, fields=None):
         attrs = {}
         if getattr(meta_base, "model", None) is None:
             attrs["model"] = model
-        if not hasattr(meta_base, "fields") and not hasattr(meta_base, "exclude"):
+        if fields is not None:
+            attrs["fields"] = fields
+        elif not hasattr(meta_base, "fields") and not hasattr(meta_base, "exclude"):
             attrs["fields"] = self.default_fields(model, layout)
         return attrs
 
@@ -660,13 +683,16 @@ class FormFactory(ModelClassFactory):
         editable = set(self.fields.editable(model))
         return [name for name in dict.fromkeys(layout.names()) if name in editable]
 
-    def meta_attrs(self, model, meta_base, layout):
+    def meta_attrs(self, model, meta_base, layout, fields=None):
         """No form padrão, data e hora com o tipo nativo do HTML (CRUD-TEL-017); o widget
         que a base declara vence."""
-        attrs = super().meta_attrs(model, meta_base, layout)
+        attrs = super().meta_attrs(model, meta_base, layout, fields)
         if "fields" in attrs:
+            names = attrs["fields"]
+            if names == forms.ALL_FIELDS:
+                names = self.fields.editable(model)
             attrs["widgets"] = {
-                **self.inputs.widgets(model, attrs["fields"]),
+                **self.inputs.widgets(model, names),
                 **getattr(meta_base, "widgets", {}),
             }
         return attrs
@@ -687,15 +713,44 @@ class FilterSetFactory(ModelClassFactory):
     def default_fields(self, model, layout):
         return self.filter_names.fields_for(model, layout.names())
 
-    def meta_attrs(self, model, meta_base, layout):
+    def meta_attrs(self, model, meta_base, layout, fields=None):
         """Nos filtros gerados, data e hora com o tipo nativo do HTML (CRUD-TEL-017)."""
-        attrs = super().meta_attrs(model, meta_base, layout)
+        attrs = super().meta_attrs(model, meta_base, layout, fields)
         if "fields" in attrs:
             attrs["filter_overrides"] = {
                 **self.inputs.filter_overrides(),
                 **getattr(meta_base, "filter_overrides", {}),
             }
         return attrs
+
+
+class ViewDeclarations:
+    """Strategy: a classe e os campos que uma view do CRUD declara para o form ou para o
+    filterset dela, como numa view do Django (CRUD-GER-008 e 009): ``form_class`` ou
+    ``fields`` na criação e na alteração, ``filterset_class`` ou ``filterset_fields`` na
+    listagem. Vale o que a view tiver na cadeia dela, então a declaração de uma
+    customização acumulada continua valendo. Declarar os dois do par interrompe a
+    montagem, como o Django recusa ``form_class`` com ``fields``."""
+
+    def __init__(self, class_attr, fields_attr):
+        self.class_attr = class_attr
+        self.fields_attr = fields_attr
+
+    def of(self, crud, view):
+        """``(classe, campos)`` declarados pela view; ``None`` no que ela não declara."""
+        if view is None:
+            return None, None
+        klass = getattr(view, self.class_attr, None)
+        fields = getattr(view, self.fields_attr, None)
+        if klass is not None and fields is not None:
+            raise ImproperlyConfigured(
+                f"autocrud: a {view.__name__} do CRUD de {crud.model._meta.label} "
+                f"declara {self.class_attr} e {self.fields_attr}; declare só um."
+            )
+        return klass, fields
+
+    def declares(self, crud, view):
+        return self.of(crud, view) != (None, None)
 
 
 class CrudBuilder:
@@ -707,17 +762,33 @@ class CrudBuilder:
 
     Recebe as colaboradoras prontas: a declaração padrão, as fábricas de form e de
     filterset, o resolvedor de serviço e a fonte dos layouts, que lê cada arquivo uma vez
-    por montagem (CRUD-LAY-003).
+    por montagem (CRUD-LAY-003). O form de cada ação e o filterset saem das views já
+    montadas: o que a view declara vence o que o contêiner declara (CRUD-GER-008 e 009).
     """
 
     FORM_ACTIONS = (ACTION_CREATE, ACTION_UPDATE)
 
-    def __init__(self, crud_type, form_factory, filterset_factory, servicos, layouts):
+    def __init__(
+        self,
+        crud_type,
+        form_factory,
+        filterset_factory,
+        servicos,
+        layouts,
+        form_declarations=None,
+        filterset_declarations=None,
+    ):
         self.crud_type = crud_type
         self.form_factory = form_factory
         self.filterset_factory = filterset_factory
         self.servicos = servicos
         self.layouts = layouts
+        self.form_declarations = form_declarations or ViewDeclarations(
+            "form_class", "fields"
+        )
+        self.filterset_declarations = filterset_declarations or ViewDeclarations(
+            "filterset_class", "filterset_fields"
+        )
 
     @classmethod
     def from_settings(
@@ -777,24 +848,36 @@ class CrudBuilder:
             {"model": model, "builder": self, "layout": self.layouts.layout_for(model)},
             declaration.__module__,
         )
-        crud.form_classes = self.build_forms(crud, declaration.form_class)
-        crud.filterset_class = self.build_filterset(crud, declaration.filterset_class)
         for _action, attr in crud.VIEWS:
             setattr(crud, attr, self.build_view(crud, getattr(declaration, attr)))
+        crud.form_classes = self.build_forms(crud)
+        crud.filterset_class = self.build_filterset(crud, declaration.filterset_class)
         return crud
 
-    def build_forms(self, crud, base):
-        """Um form para cada ação de form, do diagrama dela (CRUD-LAY-011)."""
-        return {
-            action: self.form_factory.build(
-                crud.model, base, crud.layout.for_action(action)
+    def build_forms(self, crud, base=None):
+        """Um form para cada ação de form, do diagrama dela (CRUD-LAY-011): o que a view
+        declara (``form_class``, ou ``fields`` sobre a base padrão) ou a base do
+        contêiner, ``base`` ou o ``form_class`` dele (CRUD-GER-008)."""
+        container_base = crud.form_class if base is None else base
+        forms_by_action = {}
+        for action in self.FORM_ACTIONS:
+            base, fields = self.form_declarations.of(crud, crud.get_view(action))
+            if base is None and fields is None:
+                base = container_base
+            forms_by_action[action] = self.form_factory.build(
+                crud.model, base, crud.layout.for_action(action), fields=fields
             )
-            for action in self.FORM_ACTIONS
-        }
+        return forms_by_action
 
     def build_filterset(self, crud, base):
+        """O filterset da busca: o que a ``ListView`` declara (``filterset_class``, ou
+        ``filterset_fields`` sobre a base padrão) ou ``base``, a do contêiner
+        (CRUD-GER-009)."""
+        declared, fields = self.filterset_declarations.of(crud, crud.ListView)
+        if declared is not None or fields is not None:
+            base = declared
         return self.filterset_factory.build(
-            crud.model, base, crud.layout.listing.search
+            crud.model, base, crud.layout.listing.search, fields=fields
         )
 
     def build_view(self, crud, view):
@@ -811,18 +894,26 @@ class CrudBuilder:
             built.__name__, (declared, built), {}, declared.__module__
         )
 
-        own_form = self.declared_attr(declared, built, "form_class")
-        if own_form is not MISSING:
-            crud.form_classes = self.build_forms(crud, own_form)
-        own_filterset = self.declared_attr(declared, built, "filterset_class")
-        if own_filterset is not MISSING:
-            crud.filterset_class = self.build_filterset(crud, own_filterset)
-
         for _action, attr in crud.VIEWS:
             view = self.extend_view(
                 crud, getattr(built, attr), self.declared_attr(declared, built, attr)
             )
             setattr(crud, attr, view)
+
+        # form e filterset saem das views já estendidas: a declaração da view vence a do
+        # contêiner, inclusive a de uma customização anterior (CRUD-GER-008 e 009)
+        own_form = self.declared_attr(declared, built, "form_class")
+        if own_form is not MISSING or any(
+            self.form_declarations.declares(crud, crud.get_view(action))
+            for action in self.FORM_ACTIONS
+        ):
+            crud.form_classes = self.build_forms(crud)
+        own_filterset = self.declared_attr(declared, built, "filterset_class")
+        if own_filterset is not MISSING or self.filterset_declarations.declares(
+            crud, crud.ListView
+        ):
+            base = own_filterset if own_filterset is not MISSING else None
+            crud.filterset_class = self.build_filterset(crud, base)
 
         # gancho opcional, como o build do @customize do autoapi
         if self.declared_attr(declared, built, "build") is not MISSING:
@@ -943,11 +1034,15 @@ class customize_crud:
 
     A classe decorada pode declarar atributos do contêiner (``public``, ``help_topic``,
     ``url_prefix``, ``form_class``, ``filterset_class``, ``BaseMixin``) e views
-    aninhadas. Cada view declarada é combinada com a montada:
-    ``class ListView: paginate_by = 7`` basta. Uma view derivada da montada
-    (``class ListView(AutoCrudConstructor.get_crud_for_model(M).ListView)``) também
-    serve. ``ListView = None`` tira a ação. Dois ``customize_crud`` do mesmo model se
-    acumulam.
+    aninhadas (docs/specs/crud/gerador.md). Cada view declarada é uma view do Django
+    combinada com a montada, na frente dela: ``class ListView: paginate_by = 7`` basta,
+    e vale qualquer atributo ou método, inclusive ``form_class`` e ``fields`` na
+    criação e na alteração, ``filterset_class`` e ``filterset_fields`` na listagem,
+    ``template_name`` e ``success_url``. A view pode herdar, como no ``Crud`` do legado,
+    da view genérica do tipo do CRUD (``class CreateView(CrudType.CreateView)``) ou da
+    montada (``AutoCrudConstructor.get_crud_for_model(M).ListView``), e a classe decorada
+    pode herdar do tipo do CRUD. ``ListView = None`` tira a ação. Dois ``customize_crud``
+    do mesmo model se acumulam.
     """
 
     constructor = AutoCrudConstructor
