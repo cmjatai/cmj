@@ -9,12 +9,15 @@ function irPara(url) {
   globalThis.jsdom.reconfigure({ url: new URL(url, URL_INICIAL).href })
 }
 
-// A limpeza de tests/setup.js usa Path=/ e não alcança os cookies gravados com Path=/v8/.
+// Apaga os cookies nos dois caminhos: o de hoje (Path=/) e o antigo (Path=/v8/).
 function limparCookiesV8() {
   irPara('/v8/')
   document.cookie.split(';').forEach(c => {
     const nome = c.split('=')[0].trim()
-    if (nome) document.cookie = `${nome}=; Max-Age=0; Path=/v8/`
+    if (nome) {
+      document.cookie = `${nome}=; Max-Age=0; Path=/v8/`
+      document.cookie = `${nome}=; Max-Age=0; Path=/`
+    }
   })
   irPara(URL_INICIAL)
 }
@@ -24,28 +27,34 @@ describe('cookies do v8', () => {
     limparCookiesV8()
   })
 
-  it('V8-ARQ-004: o cookie é gravado com Path=/v8/', () => {
+  it('V8-ARQ-004: o cookie é gravado com Path=/, e o antigo, de Path=/v8/, é apagado', () => {
     const gravacao = vi.spyOn(document, 'cookie', 'set')
 
     gravarCookieV8('v8_tema', 'escuro')
 
-    expect(gravacao).toHaveBeenCalledTimes(1)
-    expect(gravacao).toHaveBeenCalledWith(
-      'v8_tema=escuro; Path=/v8/; Max-Age=31536000; SameSite=Lax'
-    )
+    expect(gravacao.mock.calls.map(chamada => chamada[0])).toEqual([
+      'v8_tema=; Path=/v8/; Max-Age=0; SameSite=Lax',
+      'v8_tema=escuro; Path=/; Max-Age=31536000; SameSite=Lax'
+    ])
   })
 
-  it('V8-ARQ-004: o cookie só é visível sob /v8/', () => {
+  it('V8-PORTAL-012: a preferência vale nas páginas do v8 e nos caminhos do portal', () => {
     gravarCookieV8('v8_sidebar', 'recolhida')
 
-    // A página do teste fica em "/", fora do Path do cookie.
-    expect(lerCookie('v8_sidebar')).toBeNull()
+    for (const caminho of ['/', '/v8/demo/', '/sistema/core/trecho/']) {
+      irPara(caminho)
+      expect(lerCookie('v8_sidebar')).toBe('recolhida')
+    }
+  })
 
-    irPara('/v8/demo/')
-    expect(lerCookie('v8_sidebar')).toBe('recolhida')
+  it('V8-PORTAL-012: a gravação nova não fica encoberta pela antiga sob /v8/', () => {
+    irPara('/v8/')
+    document.cookie = 'v8_modo=claro; Path=/v8/; Max-Age=31536000; SameSite=Lax'
 
-    irPara('/v6/')
-    expect(lerCookie('v8_sidebar')).toBeNull()
+    gravarCookieV8('v8_modo', 'escuro')
+
+    expect(lerCookie('v8_modo')).toBe('escuro')
+    expect(document.cookie.match(/v8_modo=/g)).toHaveLength(1)
   })
 
   it.each([
@@ -84,18 +93,18 @@ describe('cookies do v8', () => {
 
     gravarCookieV8('v8_tema', 'claro')
     expect(gravacao).toHaveBeenLastCalledWith(
-      'v8_tema=claro; Path=/v8/; Max-Age=31536000; SameSite=Lax'
+      'v8_tema=claro; Path=/; Max-Age=31536000; SameSite=Lax'
     )
 
     irPara('https://localhost:3000/v8/')
     try {
       gravarCookieV8('v8_tema', 'escuro')
       expect(gravacao).toHaveBeenLastCalledWith(
-        'v8_tema=escuro; Path=/v8/; Max-Age=31536000; SameSite=Lax; Secure'
+        'v8_tema=escuro; Path=/; Max-Age=31536000; SameSite=Lax; Secure'
       )
       expect(lerCookie('v8_tema')).toBe('escuro')
     } finally {
-      document.cookie = 'v8_tema=; Max-Age=0; Path=/v8/; Secure'
+      document.cookie = 'v8_tema=; Max-Age=0; Path=/; Secure'
     }
   })
 
@@ -104,9 +113,9 @@ describe('cookies do v8', () => {
 
     gravarCookieV8('v8_tema', 'escuro; Path=/; Domain=exemplo.com')
 
-    const escrito = gravacao.mock.calls[0][0]
+    const escrito = gravacao.mock.calls.at(-1)[0]
     expect(escrito.match(/Path=/g)).toHaveLength(1)
     expect(escrito).not.toContain('Domain=')
-    expect(escrito.endsWith('; Path=/v8/; Max-Age=31536000; SameSite=Lax')).toBe(true)
+    expect(escrito.endsWith('; Path=/; Max-Age=31536000; SameSite=Lax')).toBe(true)
   })
 })

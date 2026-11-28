@@ -3,8 +3,8 @@
 Status: implementado
 Última verificação: 2026-11-25 (branch `v8-troca-portal`, sobre o commit `b9d20d308`)
 Código principal: `cmj/v8/services/s_portal.py`, `cmj/v8/middleware.py`, `cmj/v8/urls_raiz.py`,
-`cmj/v8/views.py`, `_templates/v8/v8/partials/portal/`
-Testes: `cmj/v8/tests/test_portal.py`
+`cmj/v8/views.py`, `_templates/v8/v8/partials/portal/`, `_frontend/v8/src/core/cookies.js`
+Testes: `cmj/v8/tests/test_portal.py`, `_frontend/v8/tests/core/cookies.spec.js`
 
 O v8 vai substituir o v2018 com as mesmas URLs do portal. Esta capacidade monta só a troca: um
 superusuário liga o v8 no próprio navegador por um cookie assinado e, com ele, o Django resolve as
@@ -84,6 +84,12 @@ rotas com outro conjunto, em que as páginas já migradas para o v8 vêm antes d
 - V8-PORTAL-011 [implementado] Ligar e desligar aceitam só `POST` com CSRF. Um cookie forjado não
   vale, porque a assinatura depende da `SECRET_KEY`. Item da varredura: 6. Evidência:
   `cmj/v8/views.py:513`, `cmj/v8/views.py:526`, `cmj/v8/services/s_portal.py:22`.
+- V8-PORTAL-012 [implementado] As preferências do shell do v8 (tema, modo e sidebar) valem também
+  nas páginas do v8 que respondem nos caminhos do portal, como as telas do CRUD gerado: os cookies
+  delas têm `Path=/` (V8-ARQ-004). Antes, com `Path=/v8/`, o modo escolhido numa dessas páginas
+  não chegava à seguinte. Item da varredura: 6; os cookies continuam só com valores da lista
+  (V8-ARQ-067). Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
+  `cmj/v8/services/s_global.py:146-163`.
 
 ## Riscos de segurança
 
@@ -98,8 +104,6 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-25, na revisão do código e
 ## Fora do escopo
 
 - Migrar qualquer página além da inicial, e o `crud8`.
-- Preferências do shell do v8 (tema, modo, sidebar): os cookies têm `Path=/v8/` (V8-ARQ-004) e não
-  chegam a `/`, que abre no tema padrão.
 - Links do menu e da marca do v8, que continuam apontando para `/v8/...`.
 - `Vary: Cookie` nas respostas do legado. Um cache na frente do Django pode entregar o `/` do v2018 a
   quem tem o cookie, o que só atrasa a troca.

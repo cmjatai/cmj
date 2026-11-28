@@ -57,9 +57,12 @@ na página inicial do v2018.
   diretório de templates do projeto. Motivo: `_templates/v8` vem
   antes de `_templates/v2018` na busca (`cmj/settings/frontend.py:18-32`), e um `base.html` ou
   `404.html` na raiz encobriria os do portal. Evidência: `cmj/v8/tests/test_arquitetura.py:84`.
-- V8-ARQ-004 [implementado] Todo cookie criado pelo v8 tem nome iniciado por `v8_` e `Path=/v8/`,
-  exceto o `v8_portal`, que tem `Path=/` porque liga o v8 nas rotas do portal (`portal.md`).
-  Evidência: `_frontend/v8/src/core/cookies.js:1`.
+- V8-ARQ-004 [implementado] Todo cookie criado pelo v8 tem nome iniciado por `v8_` e `Path=/`. O
+  `v8_portal` liga o v8 nas rotas do portal, e as preferências (`v8_tema`, `v8_modo`,
+  `v8_sidebar`) valem também nas páginas do v8 que respondem nesses caminhos (V8-PORTAL-012). A
+  gravação pelo frontend apaga a versão antiga da preferência, de `Path=/v8/`, que sob `/v8/` a
+  encobriria. Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
+  `cmj/v8/services/s_global.py:146-163`.
 - V8-ARQ-005 [implementado] Fora de `/v8/`, o frontend só chama o que já existe e sem alterá-lo:
   `/api/version`, `/api/auth/session`, `/api/<app>/<model>/` e `/ws/sync/`. Evidência:
   `_frontend/v8/src/stores/GlobalStore.js:13`.

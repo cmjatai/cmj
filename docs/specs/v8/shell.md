@@ -43,7 +43,7 @@ grupos do menu do cabeçalho.
   menu, por um hash do conjunto de permissões do usuário e pelo `id` do item ativo. Usuários com as
   mesmas permissões compartilham a entrada. Evidência: `_templates/v8/v8/shell/menu.html:5`.
 - V8-SHELL-011 [implementado] Mudança nas permissões de um usuário aparece no menu na requisição
-  seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:205`.
+  seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:206`.
 - V8-SHELL-012 [implementado] O trecho em cache não contém nome, avatar, token CSRF, mensagem nem
   outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:5`,
   `_templates/v8/v8/layouts/_shell.html:22`.
@@ -111,7 +111,7 @@ grupos do menu do cabeçalho.
   redireciona ao login conforme a view dela. Item da varredura: 1. Evidência: `cmj/v8/views.py:105`.
 - V8-SHELL-051 [implementado] Com cache real, dois usuários de permissões diferentes recebem menus
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
-  `cmj/v8/services/s_global.py:205`.
+  `cmj/v8/services/s_global.py:206`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
   nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:51`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página

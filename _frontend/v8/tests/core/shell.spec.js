@@ -10,7 +10,7 @@ import {
 } from '~@/core/shell'
 
 const html = document.documentElement
-const SUFIXO_COOKIE = '; Path=/v8/; Max-Age=31536000; SameSite=Lax'
+const SUFIXO_COOKIE = '; Path=/; Max-Age=31536000; SameSite=Lax'
 
 let parar = null
 let gravacao = null
@@ -105,15 +105,21 @@ function atributos(seletor, atributo) {
   return [...document.querySelectorAll(seletor)].map(el => el.getAttribute(atributo))
 }
 
+// As preferências gravadas, sem a escrita que apaga a versão antiga, de Path=/v8/ (V8-ARQ-004).
 function cookiesGravados() {
-  return gravacao.mock.calls.map(chamada => chamada[0])
+  return gravacao.mock.calls
+    .map(chamada => chamada[0])
+    .filter(cookie => !cookie.includes('Max-Age=0'))
 }
 
 function limparCookiesV8() {
   window.history.replaceState({}, '', '/v8/')
   document.cookie.split(';').forEach(c => {
     const nome = c.split('=')[0].trim()
-    if (nome) document.cookie = `${nome}=; Max-Age=0; Path=/v8/`
+    if (nome) {
+      document.cookie = `${nome}=; Max-Age=0; Path=/v8/`
+      document.cookie = `${nome}=; Max-Age=0; Path=/`
+    }
   })
   window.history.replaceState({}, '', '/')
 }

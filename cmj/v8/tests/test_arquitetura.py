@@ -117,7 +117,7 @@ def test_django_nao_cria_cookie_de_preferencia_e_os_nomes_tem_prefixo():
     assert s_global.COOKIE_MODO.startswith("v8_")
     assert s_global.COOKIE_SIDEBAR.startswith("v8_")
     assert s_global.COOKIE_TEMA.startswith("v8_")
-    assert s_global.cookie_tema("verde")["path"] == "/v8/"
+    assert s_global.cookie_tema("verde")["path"] == "/"
 
     resposta = cliente_http().get("/v8/")
     assert set(resposta.cookies) <= {"csrftoken"}

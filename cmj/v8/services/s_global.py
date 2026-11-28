@@ -155,7 +155,8 @@ def cookie_tema(nome):
         "key": COOKIE_TEMA,
         "value": nome,
         "max_age": _IDADE_COOKIE,
-        "path": URL_BASE,
+        # o tema vale também nas páginas do v8 nos caminhos do portal (V8-ARQ-004)
+        "path": "/",
         "samesite": "Lax",
         "httponly": True,
         "secure": not settings.DEBUG,

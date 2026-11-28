@@ -265,7 +265,7 @@ def test_cookie_de_tema_tem_os_atributos_de_preferencia(superusuario, settings, 
     resposta = cliente_http(superusuario).post(url_usar("contraste"))
     cookie = resposta.cookies["v8_tema"]
     assert cookie.value == "contraste"
-    assert cookie["path"] == "/v8/"
+    assert cookie["path"] == "/"
     assert cookie["samesite"] == "Lax"
     assert cookie["httponly"] is True
     assert bool(cookie["secure"]) is (not debug)
