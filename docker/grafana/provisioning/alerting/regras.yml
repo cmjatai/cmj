@@ -88,14 +88,14 @@ groups:
             model:
               type: threshold
               expression: A
-              conditions: [{ evaluator: { type: lt, params: [0.15] } }]
+              conditions: [{ evaluator: { type: lt, params: [0.05] } }]
               refId: C
         for: 10m
         noDataState: OK
         execErrState: Error
         labels: { severidade: critico }
         annotations:
-          summary: 'Menos de 15% livre em {{ .Labels.mountpoint }}.'
+          summary: 'Menos de 5% livre em {{ .Labels.mountpoint }}.'
           description: Postgres, Solr, logs e backups param quando o disco enche.
 
       - uid: portalcmj-servico-fora
