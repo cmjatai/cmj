@@ -51,16 +51,13 @@ AUTOBASE = {
     "GLOBAL_SERVICE": "cmj.core.services.s_model.CmjServicoDoModel",
 }
 
-# CRUD gerado (autocrud), só no v8 (docs/specs/crud/layout.md e telas-v8.md): layouts
-# version 3 no arquivo próprio do model ou, sem ele, no arquivo geral do app, em
-# _templates/v8/v8/<app>/. SERVER_FIELDS: campos que o servidor preenche (o ip de quem
-# registrou e o search do CmjSearchMixin); nunca entram no detalhe, nos forms nem na
-# tabela, só na busca. CRUD_TYPE: as telas do v8.
+# CRUD gerado (autocrud), só no v8 (docs/specs/crud/layout.md e telas-v8.md): o layout
+# version 3 de cada model fica no arquivo dele, _templates/v8/yamls/<app>/<model>_layout.yaml.
+# SERVER_FIELDS: campos que o servidor preenche (o ip de quem registrou e o search do
+# CmjSearchMixin); nunca entram no detalhe, nos forms nem na tabela, só na busca.
+# CRUD_TYPE: as telas do v8.
 AUTOCRUD = {
-    "LAYOUT_TEMPLATES": (
-        "v8/{app_label}/{model_name}_layouts.yaml",
-        "v8/{app_label}/v8_layouts.yaml",
-    ),
+    "LAYOUT_TEMPLATE": "yamls/{app_label}/{model_name}_layout.yaml",
     "SERVER_FIELDS": ("ip", "search"),
     "CRUD_TYPE": "cmj.v8.autocrud.V8CrudType",
     # busca textual padrão no search do CmjSearchMixin (cmj.mixins.BuscaTextual)

@@ -33,8 +33,9 @@ pytestmark = pytest.mark.django_db
 
 HOSTIL = "<script>alert(1)</script>"
 
+# um arquivo por model, como no projeto (CRUD-LAY-001)
 LAYOUTS = {
-    "v8/core/v8_layouts.yaml": dedent("""
+    "yamls/core/bairro_layout.yaml": dedent("""
         Bairro:
           version: 3
           ListView:
@@ -57,6 +58,8 @@ LAYOUTS = {
               Outros:
                 12:
                 - outros_nomes
+        """).lstrip("\n"),
+    "yamls/core/trecho_layout.yaml": dedent("""
         Trecho:
           version: 3
           ListView:
@@ -71,7 +74,7 @@ LAYOUTS = {
                 - bairro__nome numero_inicial
                 - delete __str__
         """).lstrip("\n"),
-    "v8/parlamentares/v8_layouts.yaml": dedent("""
+    "yamls/parlamentares/bloco_layout.yaml": dedent("""
         Bloco:
           version: 3
           ListView:
@@ -495,12 +498,12 @@ def test_valores_do_detalhe_pelo_tipo(montado, superusuario):
 
 @pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
 def test_funcao_de_exibicao_do_conteiner(registro, rotas, settings, superusuario):
-    layout = LAYOUTS["v8/core/v8_layouts.yaml"].replace(
+    layout = LAYOUTS["yamls/core/bairro_layout.yaml"].replace(
         "    - nome\n    - codigo outros_nomes\n",
         "    - nome|destaque\n    - codigo outros_nomes\n",
     )
     assert "nome|destaque" in layout
-    TemplatesComLayouts(settings, {**LAYOUTS, "v8/core/v8_layouts.yaml": layout})
+    TemplatesComLayouts(settings, {**LAYOUTS, "yamls/core/bairro_layout.yaml": layout})
     registro.build_class([Bairro])
 
     with pytest.raises(ImproperlyConfigured, match="exibir_destaque"):

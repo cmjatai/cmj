@@ -8,6 +8,7 @@ from textwrap import dedent
 import django_filters
 import pytest
 from django import forms
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.template import TemplateDoesNotExist
 from django.template import loader as template_loader
@@ -18,9 +19,10 @@ from autocrud.autocrud import CrudListView, customize_crud
 from autocrud.layouts import (
     Cell,
     Diagram,
+    LayoutFile,
     LayoutParser,
     LayoutPath,
-    LayoutSourceChain,
+    LayoutSource,
     Row,
 )
 from cmj.core.models import AreaTrabalho, Bairro, Distrito, RegiaoMunicipal, Trecho
@@ -28,7 +30,35 @@ from sapl.materia.models import Tramitacao
 
 pytestmark = pytest.mark.django_db
 
-APP = "core/v8_layouts.yaml"
+BAIRRO_ARQ = "core/bairro_layout.yaml"
+
+
+class PorModel:
+    """Separa um texto de layout com uma ou mais chaves de model nos arquivos de cada
+    model, como o projeto exige: um arquivo por model (CRUD-LAY-001). O que vem antes da
+    primeira chave, como o ``{% load i18n %}``, entra em todos."""
+
+    @staticmethod
+    def nome(chave):
+        model = next(m for m in apps.get_models() if m.__name__ == chave)
+        return f"{model._meta.app_label}/{model._meta.model_name}_layout.yaml"
+
+    @classmethod
+    def arquivos(cls, texto):
+        cabecalho, blocos, atual = [], {}, None
+        for linha in texto.splitlines(keepends=True):
+            achado = re.match(r"^([A-Z]\w*):", linha)
+            if achado:
+                atual = achado.group(1)
+                blocos[atual] = []
+            if atual is None:
+                cabecalho.append(linha)
+            else:
+                blocos[atual].append(linha)
+        return {
+            cls.nome(chave): "".join(cabecalho + linhas)
+            for chave, linhas in blocos.items()
+        }
 
 
 class Yaml:
@@ -114,37 +144,12 @@ class ServicoQueRestringe(ServicoDoModel):
 
 
 @pytest.mark.spec("CRUD-LAY-001")
-def test_arquivo_proprio_do_model_vale_antes_do_arquivo_do_app(registro, templates):
-    templates.usar(
-        {
-            APP: BAIRRO,
-            "core/bairro_layouts.yaml": Yaml.de("""
-                Bairro:
-                  version: 3
-                  DetailView:
-                    12:
-                      Próprio:
-                        12:
-                        - codigo
-                """),
-        }
-    )
-    registro.build_class([Bairro])
-
-    layout = registro.get_crud_for_model(Bairro).layout
-    assert layout.origin == "core/bairro_layouts.yaml"
-    assert nomes(layout.detail) == ["codigo"]
-    # o arquivo próprio vale inteiro: a busca não vem do arquivo do app
-    assert nomes(layout.listing.search) == []
-
-
-@pytest.mark.spec("CRUD-LAY-001")
-def test_sem_arquivo_proprio_vale_a_chave_no_arquivo_do_app(registro, templates):
-    templates.usar({APP: BAIRRO})
+def test_cada_model_tem_o_seu_arquivo(registro, templates):
+    templates.usar({BAIRRO_ARQ: BAIRRO})
     registro.build_class([Bairro, Distrito])
 
     bairro = registro.get_crud_for_model(Bairro).layout
-    assert bairro.origin == APP
+    assert bairro.origin == BAIRRO_ARQ
     assert nomes(bairro.detail) == [
         "nome",
         "codigo",
@@ -152,15 +157,13 @@ def test_sem_arquivo_proprio_vale_a_chave_no_arquivo_do_app(registro, templates)
         "trechos_set",
         "nome",
     ]
-    # sem a chave no arquivo do app, o layout padrão
+    # sem o arquivo do model, o layout padrão
     assert registro.get_crud_for_model(Distrito).layout.origin == ""
 
 
 @pytest.mark.spec("CRUD-LAY-001", "CRUD-LAY-004")
 def test_arquivo_proprio_com_outra_chave_interrompe(registro, templates):
-    templates.usar(
-        {"core/bairro_layouts.yaml": "Distrito:\n  version: 3\n"},
-    )
+    templates.usar({BAIRRO_ARQ: "Distrito:\n  version: 3\n"})
     with pytest.raises(ImproperlyConfigured, match="só a chave Bairro; achou Distrito"):
         registro.build_class([Bairro])
 
@@ -168,7 +171,7 @@ def test_arquivo_proprio_com_outra_chave_interrompe(registro, templates):
 @pytest.mark.spec("CRUD-LAY-001")
 def test_nomes_dos_arquivos_vem_das_settings(registro, templates, settings):
     templates.usar({"telas/core-distrito.yaml": BAIRRO.replace("Bairro", "Distrito")})
-    settings.AUTOCRUD = {"LAYOUT_TEMPLATES": ("telas/{app_label}-{model_name}.yaml",)}
+    settings.AUTOCRUD = {"LAYOUT_TEMPLATE": "telas/{app_label}-{model_name}.yaml"}
     registro.build_class([Distrito])
 
     assert registro.get_crud_for_model(Distrito).layout.origin == (
@@ -176,15 +179,17 @@ def test_nomes_dos_arquivos_vem_das_settings(registro, templates, settings):
     )
 
     del settings.AUTOCRUD
-    padrao = LayoutSourceChain.from_settings()
-    assert [arquivo.template_name for arquivo in padrao.files] == list(
-        LayoutSourceChain.DEFAULT_TEMPLATES
-    )
+    padrao = LayoutSource.from_settings()
+    assert padrao.layout_file.template_name == LayoutSource.DEFAULT_TEMPLATE
+
+    # o arquivo é de um model só: o nome precisa de {model_name}
+    with pytest.raises(ImproperlyConfigured, match="precisa de {model_name}"):
+        LayoutFile("{app_label}/layouts.yaml")
 
 
 @pytest.mark.spec("CRUD-LAY-002")
 def test_arquivo_e_template_renderizado_e_lido_como_yaml(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 {% load i18n %}
                 Distrito:
                   version: 3
@@ -196,7 +201,7 @@ def test_arquivo_e_template_renderizado_e_lido_como_yaml(registro, templates):
                 {% if False %}
                         - escondido
                 {% endif %}
-                """)})
+                """)))
     registro.build_class([Distrito])
 
     detail = registro.get_crud_for_model(Distrito).layout.detail
@@ -215,44 +220,37 @@ def test_primeiro_arquivo_achado_vale_inteiro(registro, templates, settings):
                 12:
                 - nome
         """)
-    segundo = BAIRRO + Yaml.de("""
-        Distrito:
-          version: 3
-          DetailView:
-            12:
-              Segundo:
-                12:
-                - nome
-        """)
+    segundo = BAIRRO
     # duas pastas de templates, na ordem
     settings.TEMPLATES = [
         {
             "BACKEND": "django.template.backends.django.DjangoTemplates",
             "OPTIONS": {
                 "loaders": [
-                    ("django.template.loaders.locmem.Loader", {APP: primeiro}),
-                    ("django.template.loaders.locmem.Loader", {APP: segundo}),
+                    ("django.template.loaders.locmem.Loader", {BAIRRO_ARQ: primeiro}),
+                    ("django.template.loaders.locmem.Loader", {BAIRRO_ARQ: segundo}),
                 ]
             },
         }
     ]
-    registro.build_class([Bairro, Distrito])
+    registro.build_class([Bairro])
 
-    assert nomes(registro.get_crud_for_model(Bairro).layout.detail) == ["nome"]
-    # sem recuo chave a chave: a chave do Distrito no segundo arquivo não vale
-    assert registro.get_crud_for_model(Distrito).layout.origin == ""
+    # o arquivo da primeira pasta vale inteiro: nada vem do da segunda
+    layout = registro.get_crud_for_model(Bairro).layout
+    assert nomes(layout.detail) == ["nome"]
+    assert nomes(layout.listing.search) == []
 
 
 @pytest.mark.spec("CRUD-LAY-003")
 def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
     registro, urlconf, templates, client, superusuario, monkeypatch
 ):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     lidos = []
     original = template_loader.get_template
 
     def get_template(nome, *args, **kwargs):
-        if nome.endswith("layouts.yaml"):
+        if nome.endswith("_layout.yaml"):
             lidos.append(nome)
         return original(nome, *args, **kwargs)
 
@@ -261,10 +259,9 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
     customize_crud(Bairro)(ExibicoesDoBairro)
 
     assert sorted(lidos) == [
-        "core/bairro_layouts.yaml",
-        "core/distrito_layouts.yaml",
-        "core/regiaomunicipal_layouts.yaml",
-        APP,
+        "core/bairro_layout.yaml",
+        "core/distrito_layout.yaml",
+        "core/regiaomunicipal_layout.yaml",
     ]
 
     urlconf.montar()
@@ -272,7 +269,7 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
     bairro = Bairro.objects.create(nome="Centro", codigo=1)
     for rota in ("", "novo/", f"{bairro.pk}/", f"{bairro.pk}/editar/"):
         assert client.get(f"/sistema/bairro/{rota}").status_code == 200
-    assert len(lidos) == 4
+    assert len(lidos) == 3
 
 
 @pytest.mark.spec("CRUD-LAY-004")
@@ -282,7 +279,7 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
         ("Bairro: [", "YAML inválido"),
         ("{% if %}", "template inválido"),
         ("- Bairro\n- Distrito\n", "deve ser um mapa"),
-        ("Bairros:\n  version: 3\n", "não é model do app core: Bairros"),
+        ("Bairros:\n  version: 3\n", "só a chave Bairro; achou Bairros"),
         ("Bairro:\n  DetailView: {}\n", "Bairro: falta `version: 3` (achou None)"),
         ("Bairro:\n  version: 2\n", "falta `version: 3` (achou 2)"),
         ("Bairro:\n  version: 3\n  Detalhe: {}\n", "chave desconhecida Detalhe"),
@@ -313,13 +310,13 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
 def test_arquivo_fora_do_formato_interrompe_a_montagem(
     registro, templates, conteudo, problema
 ):
-    templates.usar({APP: conteudo})
+    templates.usar({BAIRRO_ARQ: conteudo})
 
     with pytest.raises(ImproperlyConfigured) as erro:
         registro.build_class([Bairro])
 
     mensagem = str(erro.value)
-    assert mensagem.startswith("autocrud: layout core/v8_layouts.yaml")
+    assert mensagem.startswith(f"autocrud: layout {BAIRRO_ARQ}")
     assert problema in mensagem
 
 
@@ -328,7 +325,7 @@ def test_arquivo_fora_do_formato_interrompe_a_montagem(
 
 @pytest.mark.spec("CRUD-LAY-005", "CRUD-LAY-006", "CRUD-LAY-007")
 def test_chave_unica_com_as_views_e_criacao_usa_o_detalhe(registro, templates):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
 
     layout = registro.get_crud_for_model(Bairro).layout
@@ -344,7 +341,7 @@ def test_chave_unica_com_as_views_e_criacao_usa_o_detalhe(registro, templates):
 
 @pytest.mark.spec("CRUD-LAY-008", "CRUD-LAY-019")
 def test_largura_na_chave_e_sufixo_para_larguras_iguais(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Bairro:
                   version: 3
                   DetailView:
@@ -364,7 +361,7 @@ def test_largura_na_chave_e_sufixo_para_larguras_iguais(registro, templates):
                       Outros:
                         12:
                         - codigo
-                """)})
+                """)))
     registro.build_class([Bairro])
 
     grupos = registro.get_crud_for_model(Bairro).layout.detail.children
@@ -388,7 +385,7 @@ def test_largura_na_chave_e_sufixo_para_larguras_iguais(registro, templates):
 
 @pytest.mark.spec("CRUD-LAY-019")
 def test_chave_identica_repetida_interrompe(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Bairro:
                   version: 3
                   DetailView:
@@ -398,7 +395,7 @@ def test_chave_identica_repetida_interrompe(registro, templates):
                         - nome
                         6:
                         - codigo
-                """)})
+                """)))
     with pytest.raises(ImproperlyConfigured, match="chave repetida 6"):
         registro.build_class([Bairro])
 
@@ -428,7 +425,7 @@ def test_celula_com_largura_distribuida_e_funcao_de_exibicao():
 def test_telas_recebem_o_layout_como_estrutura_neutra(
     registro, urlconf, templates, client, superusuario
 ):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
     customize_crud(Bairro)(ExibicoesDoBairro)
     urlconf.montar()
@@ -454,7 +451,7 @@ def test_telas_recebem_o_layout_como_estrutura_neutra(
 
 @pytest.mark.spec("CRUD-LAY-011")
 def test_cada_form_tem_os_campos_editaveis_do_seu_diagrama(registro, templates):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
     crud = registro.get_crud_for_model(Bairro)
 
@@ -477,7 +474,7 @@ def test_form_leva_o_diagrama_restrito_e_os_campos_nao_citados_no_fim(
             fields = ["nome", "codigo", "outros_nomes"]
             widgets = {"codigo": forms.HiddenInput}
 
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Bairro:
                   version: 3
                   DetailView:
@@ -491,7 +488,7 @@ def test_form_leva_o_diagrama_restrito_e_os_campos_nao_citados_no_fim(
                       Vazio:
                         12:
                         - trechos_set
-                """)})
+                """)))
     registro.build_class([Bairro])
 
     @customize_crud(Bairro)
@@ -529,7 +526,7 @@ def test_form_proprio_recebe_o_diagrama_ou_fica_com_o_seu(registro, templates):
             super().__init__(*args, **kwargs)
             self.layout = Diagram.of_fields(["nome"], "Do init")
 
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Bairro:
                   version: 3
                   DetailView:
@@ -537,7 +534,7 @@ def test_form_proprio_recebe_o_diagrama_ou_fica_com_o_seu(registro, templates):
                       Dados:
                         12:
                         - apelido nome
-                """)})
+                """)))
     registro.build_class([Bairro])
 
     @customize_crud(Bairro)
@@ -562,7 +559,7 @@ def test_listagem_e_filterview_sobre_os_registros_visiveis(
     registro, urlconf, templates, client, superusuario, monkeypatch
 ):
     monkeypatch.setattr(Bairro, "service", ServicoQueEsconde(), raising=False)
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
     customize_crud(Bairro)(ExibicoesDoBairro)
     urlconf.montar()
@@ -582,7 +579,7 @@ def test_listagem_e_filterview_sobre_os_registros_visiveis(
 
 @pytest.mark.spec("CRUD-LAY-015")
 def test_filtros_da_busca_no_formato_do_django_filter(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Trecho:
                   version: 3
                   ListView:
@@ -593,7 +590,7 @@ def test_filtros_da_busca_no_formato_do_django_filter(registro, templates):
                           - bairro bairro__nome__icontains lado
                           - numero_inicial__gte numero_inicial__lte
                           - inexistente bairro__icontains q
-                """)})
+                """)))
 
     class TrechoFilterSet(django_filters.FilterSet):
         q = django_filters.CharFilter(field_name="search", lookup_expr="icontains")
@@ -620,7 +617,7 @@ def test_filtros_da_busca_no_formato_do_django_filter(registro, templates):
 
 @pytest.mark.spec("CRUD-LAY-016")
 def test_filterset_leva_o_diagrama_da_busca_ou_fica_com_o_seu(registro, templates):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
     filterset_class = registro.get_crud_for_model(Bairro).filterset_class
 
@@ -641,7 +638,7 @@ def test_filterset_leva_o_diagrama_da_busca_ou_fica_com_o_seu(registro, template
 
 @pytest.mark.spec("CRUD-LAY-017")
 def test_tabela_lista_as_colunas_e_junta_nomes_na_mesma_celula(registro, templates):
-    templates.usar({APP: BAIRRO})
+    templates.usar(PorModel.arquivos(BAIRRO))
     registro.build_class([Bairro])
 
     colunas = registro.get_crud_for_model(Bairro).layout.listing.table.children
@@ -654,13 +651,13 @@ def test_tabela_lista_as_colunas_e_junta_nomes_na_mesma_celula(registro, templat
 
 @pytest.mark.spec("CRUD-LAY-018")
 def test_model_sem_layout_usa_o_layout_padrao(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Distrito:
                   version: 3
                   ListView:
                     tabela:
                     - nome
-                """)})
+                """)))
     registro.build_class([Bairro, Distrito])
 
     bairro = registro.get_crud_for_model(Bairro).layout
@@ -684,7 +681,7 @@ def test_model_sem_layout_usa_o_layout_padrao(registro, templates):
 def test_gravacao_so_aplica_os_campos_do_form(
     registro, urlconf, templates, client, superusuario
 ):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 RegiaoMunicipal:
                   version: 3
                   DetailView:
@@ -697,7 +694,7 @@ def test_gravacao_so_aplica_os_campos_do_form(
                       Região:
                         12:
                         - nome
-                """)})
+                """)))
     registro.build_class([RegiaoMunicipal])
     urlconf.montar()
     client.force_login(superusuario)
@@ -730,7 +727,7 @@ def test_sem_layout_nenhuma_tela_oferece_relacao_com_usuario(registro, templates
     assert nomes(crud.layout.listing.table) == ["__str__"]
 
     # com layout, a relação entra só se o layout a citar
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 AreaTrabalho:
                   version: 3
                   DetailView:
@@ -738,7 +735,7 @@ def test_sem_layout_nenhuma_tela_oferece_relacao_com_usuario(registro, templates
                       Área:
                         12:
                         - nome operadores
-                """)})
+                """)))
     registro.build_class([AreaTrabalho])
     form_class = registro.get_crud_for_model(AreaTrabalho).get_form_class("create")
     assert list(form_class.base_fields) == ["nome", "operadores"]
@@ -752,7 +749,7 @@ def test_escolhas_de_relacao_nos_forms_e_na_busca_passam_pelo_opcoes(
     Bairro.objects.create(nome="Restrito", codigo=2)
     servico = ServicoQueRestringe(bairro_permitido=permitido)
     monkeypatch.setattr(Trecho, "service", servico, raising=False)
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Trecho:
                   version: 3
                   ListView:
@@ -766,7 +763,7 @@ def test_escolhas_de_relacao_nos_forms_e_na_busca_passam_pelo_opcoes(
                       Trecho:
                         12:
                         - bairro lado
-                """)})
+                """)))
     registro.build_class([Trecho])
     urlconf.montar()
     client.force_login(superusuario)
@@ -783,7 +780,7 @@ def test_escolhas_de_relacao_nos_forms_e_na_busca_passam_pelo_opcoes(
 
 @pytest.mark.spec("CRUD-LAY-024")
 def test_campos_do_servidor_so_entram_na_busca(registro, templates):
-    templates.usar({APP: Yaml.de("""
+    templates.usar(PorModel.arquivos(Yaml.de("""
                 Trecho:
                   version: 3
                   ListView:
@@ -800,7 +797,7 @@ def test_campos_do_servidor_so_entram_na_busca(registro, templates):
                       Trecho:
                         12:
                         - search lado
-                """)})
+                """)))
     registro.build_class([Trecho, Tramitacao])
 
     trecho = registro.get_crud_for_model(Trecho)
@@ -822,10 +819,10 @@ def test_campos_do_servidor_so_entram_na_busca(registro, templates):
 @pytest.mark.spec("CRUD-LAY-023")
 def test_yaml_lido_com_o_carregador_seguro(registro, templates, tmp_path):
     marca = tmp_path / "executou"
-    templates.usar({APP: Yaml.de(f"""
+    templates.usar(PorModel.arquivos(Yaml.de(f"""
                 Bairro: !!python/object/apply:os.mkdir
                 - {marca}
-                """)})
+                """)))
     with pytest.raises(ImproperlyConfigured, match="YAML inválido"):
         registro.build_class([Bairro])
     assert not marca.exists()
@@ -842,11 +839,8 @@ def test_arquivo_do_layout_vem_do_model_e_das_settings():
             raise TemplateDoesNotExist(nome)
 
     arquivos = Arquivos()
-    LayoutSourceChain.from_settings(loader=arquivos).layout_for(Bairro)
-    assert arquivos.pedidos == [
-        "v8/core/bairro_layouts.yaml",
-        "v8/core/v8_layouts.yaml",
-    ]
+    LayoutSource.from_settings(loader=arquivos).layout_for(Bairro)
+    assert arquivos.pedidos == ["yamls/core/bairro_layout.yaml"]
 
 
 def test_autocrud_nao_importa_sapl_nem_cmj():

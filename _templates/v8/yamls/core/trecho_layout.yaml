@@ -1,6 +1,6 @@
 {% load i18n %}
 {% comment %}
-  Layouts version 3 do CRUD gerado (autocrud) para os models do app core.
+  Layout version 3 do CRUD gerado (autocrud) do model core.Trecho; um arquivo por model.
   Formato em docs/specs/crud/layout.md.
 {% endcomment %}
 Trecho:

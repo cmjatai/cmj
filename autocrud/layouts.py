@@ -9,10 +9,9 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
   listagem e o layout de um model, com o diagrama de cada view já resolvido.
 - ``LayoutParser`` (Interpreter): lê a version 3 da chave de um model.
 - ``UniqueKeyLoader``: o leitor seguro do YAML, que recusa chave idêntica repetida.
-- ``LayoutFile``, ``ModelLayoutFile`` e ``AppLayoutFile`` (Repository, Template Method):
-  acham e leem um arquivo pelo carregador de templates do Django, uma vez por arquivo.
-- ``LayoutSourceChain`` (Chain of Responsibility): pergunta aos arquivos, em ordem, pelo
-  layout do model e, sem layout escrito, entrega o padrão.
+- ``LayoutFile`` (Repository): acha e lê o arquivo de layout de um model pelo carregador de
+  templates do Django, uma vez por arquivo. Cada model tem o seu.
+- ``LayoutSource`` (Facade): o layout do model, o do arquivo dele ou o padrão.
 - ``DefaultLayoutFactory`` (Factory, Null Object): o layout do model sem layout escrito.
 
 O layout é estrutura neutra, sem marcação nem classe CSS: o desenho fica com os templates.
@@ -418,28 +417,24 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 class LayoutFile:
-    """Repository: um arquivo de layouts, achado pelo carregador de templates do Django na
-    ordem das pastas de templates, renderizado sem contexto e lido como YAML, uma vez por
-    arquivo (CRUD-LAY-002 e 003). O nome vem de um padrão com ``{app_label}`` e
-    ``{model_name}``.
-
-    ``find`` é o Template Method: o arquivo responde pelo model ou passa a vez
-    (``None``), e cada subclasse diz quais chaves aceita."""
+    """Repository: o arquivo de layout de um model (CRUD-LAY-001 a 003). Cada model tem o
+    seu, achado pelo carregador de templates do Django na ordem das pastas de templates,
+    renderizado sem contexto e lido como YAML, uma vez por arquivo. O nome vem de um padrão
+    com ``{model_name}``, e em geral ``{app_label}``; a única chave do arquivo é a do model.
+    """
 
     def __init__(
         self, template_name, loader=template_loader, yaml_loader=UniqueKeyLoader
     ):
+        if "{model_name}" not in template_name:
+            raise ImproperlyConfigured(
+                f"autocrud: o nome do arquivo de layout ({template_name}) precisa de "
+                "{model_name}: cada model tem o seu arquivo"
+            )
         self.template_name = template_name
         self.loader = loader
         self.yaml_loader = yaml_loader
         self.contents = {}
-
-    @staticmethod
-    def for_template(template_name, loader=template_loader):
-        """O padrão com ``{model_name}`` é o arquivo de um model só; sem ele, o do app."""
-        if "{model_name}" in template_name:
-            return ModelLayoutFile(template_name, loader)
-        return AppLayoutFile(template_name, loader)
 
     def name_for(self, model):
         meta = model._meta
@@ -448,20 +443,19 @@ class LayoutFile:
         )
 
     def find(self, model):
-        """``(conteúdo da chave do model, caminho)``, ou ``None``."""
+        """``(conteúdo da chave do model, caminho)``, ou ``None`` sem o arquivo."""
         name = self.name_for(model)
         content = self.content(name)
         if content is None:
             return None
         path = LayoutPath(name)
-        self.check_keys(model, content, path)
         key = model.__name__
-        if key not in content:
-            return None
+        if list(content) != [key]:
+            raise path.error(
+                f"o arquivo do model deve ter só a chave {key}; "
+                f"achou {', '.join(map(str, content)) or 'nenhuma'}"
+            )
         return content[key], path.child(key)
-
-    def check_keys(self, model, content, path):
-        raise NotImplementedError
 
     def content(self, name):
         if name not in self.contents:
@@ -483,36 +477,8 @@ class LayoutFile:
         if content is None:
             return {}
         if not isinstance(content, dict):
-            raise path.error("o arquivo deve ser um mapa com as chaves dos models")
+            raise path.error("o arquivo deve ser um mapa com a chave do model")
         return content
-
-
-class ModelLayoutFile(LayoutFile):
-    """O arquivo próprio do model: existindo, só ele vale para o model, e a única chave é
-    a do model (CRUD-LAY-001)."""
-
-    def check_keys(self, model, content, path):
-        if list(content) != [model.__name__]:
-            raise path.error(
-                f"o arquivo próprio do model deve ter só a chave {model.__name__}; "
-                f"achou {', '.join(map(str, content)) or 'nenhuma'}"
-            )
-
-
-class AppLayoutFile(LayoutFile):
-    """O arquivo geral do app: responde pelo model que tiver a chave nele; as chaves são
-    nomes de models do app (CRUD-LAY-001 e 004)."""
-
-    def check_keys(self, model, content, path):
-        models = {
-            app_model.__name__ for app_model in model._meta.app_config.get_models()
-        }
-        unknown = [str(key) for key in content if key not in models]
-        if unknown:
-            raise path.error(
-                f"chave que não é model do app {model._meta.app_label}: "
-                f"{', '.join(unknown)}"
-            )
 
 
 class DefaultLayoutFactory:
@@ -542,21 +508,16 @@ class DefaultLayoutFactory:
         )
 
 
-class LayoutSourceChain:
-    """Chain of Responsibility: pergunta pelo layout do model a cada arquivo, na ordem de
-    ``settings.AUTOCRUD["LAYOUT_TEMPLATES"]``; o primeiro que responde vale. Sem layout
-    escrito, entrega o padrão (CRUD-LAY-001 e 018).
+class LayoutSource:
+    """Facade: o layout de cada model, o do arquivo dele (``settings.AUTOCRUD
+    ["LAYOUT_TEMPLATE"]``) ou, sem arquivo, o padrão (CRUD-LAY-001 e 018). Do layout que sai,
+    lido ou padrão, tira os campos que o servidor preenche (``settings.AUTOCRUD
+    ["SERVER_FIELDS"]``), menos da busca (CRUD-LAY-024)."""
 
-    Do layout que sai, lido ou padrão, tira os campos que o servidor preenche
-    (``settings.AUTOCRUD["SERVER_FIELDS"]``), menos da busca (CRUD-LAY-024)."""
+    DEFAULT_TEMPLATE = "autocrud/{app_label}/{model_name}_layout.yaml"
 
-    DEFAULT_TEMPLATES = (
-        "{app_label}/{model_name}_layouts.yaml",
-        "{app_label}/autocrud_layouts.yaml",
-    )
-
-    def __init__(self, files, parser=None, defaults=None, server_fields=()):
-        self.files = tuple(files)
+    def __init__(self, layout_file, parser=None, defaults=None, server_fields=()):
+        self.layout_file = layout_file
         self.parser = parser or LayoutParser()
         self.defaults = defaults or DefaultLayoutFactory()
         self.server_fields = frozenset(server_fields)
@@ -564,10 +525,9 @@ class LayoutSourceChain:
     @classmethod
     def from_settings(cls, loader=template_loader):
         config = getattr(settings, "AUTOCRUD", None) or {}
-        names = config.get("LAYOUT_TEMPLATES") or cls.DEFAULT_TEMPLATES
+        name = config.get("LAYOUT_TEMPLATE") or cls.DEFAULT_TEMPLATE
         return cls(
-            (LayoutFile.for_template(name, loader) for name in names),
-            server_fields=config.get("SERVER_FIELDS") or (),
+            LayoutFile(name, loader), server_fields=config.get("SERVER_FIELDS") or ()
         )
 
     def layout_for(self, model):
@@ -575,9 +535,8 @@ class LayoutSourceChain:
 
     def find(self, model):
         default = self.defaults.build(model)
-        for layout_file in self.files:
-            found = layout_file.find(model)
-            if found is not None:
-                raw, path = found
-                return self.parser.parse(raw, default, path)
-        return default
+        found = self.layout_file.find(model)
+        if found is None:
+            return default
+        raw, path = found
+        return self.parser.parse(raw, default, path)

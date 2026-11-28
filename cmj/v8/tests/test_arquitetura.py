@@ -85,7 +85,16 @@ def test_rotas_que_ja_existiam_continuam_nas_mesmas_views():
 
 @pytest.mark.spec("V8-ARQ-003")
 def test_templates_do_v8_nao_encobrem_nem_sao_encobertos():
-    assert sorted(p.name for p in DIR_TEMPLATES_V8.iterdir()) == ["base_v8.html", "v8"]
+    assert sorted(p.name for p in DIR_TEMPLATES_V8.iterdir()) == [
+        "base_v8.html",
+        "v8",
+        "yamls",
+    ]
+    # yamls/ só tem o layout de cada model do CRUD gerado: <app_label>/<model>_layout.yaml
+    for arquivo in (DIR_TEMPLATES_V8 / "yamls").rglob("*"):
+        if arquivo.is_file():
+            relativo = arquivo.relative_to(DIR_TEMPLATES_V8 / "yamls")
+            assert re.fullmatch(r"\w+/\w+_layout\.yaml", relativo.as_posix()), relativo
 
     outros = [Path(d) for d in settings.TEMPLATES[0]["DIRS"]]
     outros += [Path(app.path) / "templates" for app in apps.get_app_configs()]

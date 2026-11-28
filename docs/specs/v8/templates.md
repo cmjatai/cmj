@@ -164,8 +164,8 @@ Regras de outras specs que mudaram com esta (D9):
 ### Nível 3: páginas
 
 - V8-TPL-050 [implementado] Toda página fica fora de `v8/layouts/` e de `v8/shell/` e estende um dos
-  quatro layouts concretos. Os arquivos de layouts do CRUD gerado (`v8/<app_label>/*_layouts.yaml`,
-  `docs/specs/crud/layout.md`) são dados lidos pelo carregador, não páginas. Evidência:
+  quatro layouts concretos. Os layouts do CRUD gerado, em `_templates/v8/yamls/`
+  (`docs/specs/crud/layout.md`), são dados lidos pelo carregador, não páginas. Evidência:
   `_templates/v8/v8/demo/clientes.html:1`, `_templates/v8/v8/erros/404.html:1`.
 - V8-TPL-051 [implementado] Página não sobrescreve `layout`, `html_attrs` nem `layout_name`. Pode
   sobrescrever `title`, `meta`, `page_data`, `assets`, `scripts`, `body_class` e os blocks de região

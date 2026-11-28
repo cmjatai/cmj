@@ -51,7 +51,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
     CRUD gerado, que gravam por `POST` (D3);
   - o teste da V8-ARQ-069 procurava `ocr` em qualquer ponto do código do `cmj/v8`, e `autocrud`
     contém essas letras; ele passou a procurar o termo no começo de palavra, e a regra não mudou
-    (`cmj/v8/tests/test_arquitetura.py:584-594`).
+    (`cmj/v8/tests/test_arquitetura.py:593-603`).
 
 ## Regras
 
@@ -70,7 +70,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   Evidência: `autocrud/autocrud.py:386-454`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
-  `autocrud/autocrud.py:751-762`, `cmj/settings/drf.py:59-68`.
+  `autocrud/autocrud.py:751-762`, `cmj/settings/drf.py:59-65`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título e a trilha (Início, a lista, o registro, a ação) e respondem com `Cache-Control: private`
   e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:44-57`,
@@ -206,7 +206,9 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 - D2. A V8-ARQ-003 diz que a raiz de `_templates/v8/` só tem `base_v8.html`, e a D3 da spec do
   layout pôs os layouts em `_templates/v8/<app_label>/`. Decisão do responsável (2026-11-27): fazer
   tudo dentro de `_templates/v8/v8`. Os layouts vão para `_templates/v8/v8/<app_label>/`, com os
-  mesmos nomes de arquivo, e a V8-ARQ-003 fica como está.
+  mesmos nomes de arquivo, e a V8-ARQ-003 fica como está. Revisão do responsável, no mesmo dia:
+  um arquivo por model, em `_templates/v8/yamls/<app_label>/<model_name>_layout.yaml`
+  (CRUD-LAY-001), e a V8-ARQ-003 passou a admitir a pasta `yamls/` na raiz de `_templates/v8/`.
 - D6. O `BreadCrumbMiddleware` no v8. Pergunta do responsável (2026-11-27): dá para desativá-lo no
   v8? Sim. Com as telas do CRUD gerado em caminhos do portal (D1), o critério não pode ser o
   caminho: ele passa a ignorar as respostas com a variável `v8` no contexto, que só as páginas do

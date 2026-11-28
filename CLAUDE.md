@@ -80,7 +80,7 @@ Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 | `autobase/` | Base comum dos geradores: contrato do serviço do model (`ServicoDoModel`) e resolução de classes configuradas |
 | `autocrud/` | Geração de CRUD por model, só para o v8 (views, rotas por app, forms e filterset do layout version 3, valores das telas); em construção |
 | `_templates/v2018/<app_label>/` | Templates Django e `layouts.yaml` (a maioria do HTML) |
-| `_templates/v8/v8/<app_label>/` | Layouts version 3 do CRUD gerado: `<model_name>_layouts.yaml` ou `v8_layouts.yaml` |
+| `_templates/v8/yamls/<app_label>/` | Layout version 3 do CRUD gerado: um arquivo por model, `<model_name>_layout.yaml` |
 | `_templates/v8/v8/autocrud/` | Telas do CRUD gerado no v8; parciais em `_templates/v8/v8/partials/autocrud/` |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) |
 | `_templates/v8/` | `base_v8.html` na raiz; layouts, shell, parciais e páginas do v8 em `v8/` |
@@ -104,9 +104,10 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   só aparece com `request.v8_portal`, marcado com o mesmo texto num `{% comment %}`.
 - **Formulários de CRUD**: os campos vêm de `_templates/v2018/<app_label>/layouts.yaml`. Model novo
   em CRUD precisa de entrada nesse arquivo. O CRUD gerado (`autocrud`) usa a version 3, em
-  `_templates/v8/v8/<app_label>/` (`docs/specs/crud/layout.md`), e tem layout padrão para model sem
-  entrada. As telas dele respondem só com a troca de portal ligada: as rotas ficam em
-  `cmj/v8/urls_raiz.py`, nos prefixos escritos ali (`docs/specs/crud/telas-v8.md`).
+  `_templates/v8/yamls/<app_label>/<model_name>_layout.yaml`, um arquivo por model
+  (`docs/specs/crud/layout.md`), e tem layout padrão para model sem arquivo. As telas dele
+  respondem só com a troca de portal ligada: as rotas ficam em `cmj/v8/urls_raiz.py`, nos
+  prefixos escritos ali (`docs/specs/crud/telas-v8.md`).
 - **URLs**: `app_name = AppConfig.name`, logo o namespace é `sapl.materia` ou `cmj.loa`. Use
   `re_path` e registre o módulo em `cmj/urls.py`, antes de `cmj.sigad.urls`.
 - **Apps**: `AppConfig` com `name` (`cmj.x`) e `label` (`x`); registre em `SAPL_APPS` ou `CMJ_APPS`.
@@ -206,7 +207,8 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - **Ordem das URLs importa**: quase tudo é incluído com prefixo vazio e `cmj.sigad.urls` é o
   catch-all final. `APPEND_SLASH = False`: a barra final precisa bater com o padrão.
 - **`_templates/v8` é consultado antes de `_templates/v2018`**: um arquivo como `base.html` ou
-  `404.html` na raiz dele encobre o do portal. Template do v8 vai em `_templates/v8/v8/`.
+  `404.html` na raiz dele encobre o do portal. Template do v8 vai em `_templates/v8/v8/`; os
+  layouts do CRUD gerado, em `_templates/v8/yamls/`, que nenhuma outra pasta tem.
 - **Signals globais**: auditoria e rede social escutam `post_save` de todos os models.
   `QuerySet.update()` e `bulk_*` não disparam signals nem atualizam `search`.
 - **Testes sem banco falham**: a fixture autouse de `conftest.py` acessa o banco, e teste sem

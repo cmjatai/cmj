@@ -3,7 +3,7 @@
 Status: implementado
 Última verificação: 2026-11-27 (commit `abaac2b1a`, mais as mudanças desta spec)
 Código principal: `cmj/mixins.py`, `cmj/core/models.py`, `cmj/core/forms.py`, `cmj/core/views.py`,
-`cmj/core/urls.py`, `cmj/v8/urls_raiz.py`, `_templates/v8/v8/core/v8_layouts.yaml`,
+`cmj/core/urls.py`, `cmj/v8/urls_raiz.py`, `_templates/v8/yamls/core/trecho_layout.yaml`,
 `_templates/v2018/base_menu_right.html`, `_templates/v2018/cmj_sistema.html`, `cmj/settings/drf.py`
 Testes: `cmj/core/test_cmj_search_mixin.py`, `cmj/core/test_trecho_v8.py`
 
@@ -62,7 +62,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
     migrada (D3).
 
   Evidência: `cmj/mixins.py:510-530`, `cmj/core/forms.py:193-217`,
-  `cmj/core/models.py:613-618`, `cmj/settings/drf.py:67`.
+  `cmj/core/models.py:613-618`, `cmj/settings/drf.py:64`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
   Evidência: `cmj/core/views.py:179`.
 
@@ -77,7 +77,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   - o detalhe e os forms com o layout do legado;
   - a busca pelo `search`.
 
-  Evidência: `_templates/v8/v8/core/v8_layouts.yaml:1-26`.
+  Evidência: `_templates/v8/yamls/core/trecho_layout.yaml:1-26`.
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e `UpdateView` dos FIXME.
   Evidência: `cmj/core/views.py:118-137`.

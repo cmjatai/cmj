@@ -51,8 +51,10 @@ na página inicial do v2018.
   `/v6/<slug>`, `/app/<slug>`, `/v8/service-worker.js`, `/v8/manifest.json`, `/admin/` e o catch-all
   de `cmj.sigad` para caminhos fora de `/v8/`. Evidência: `cmj/urls.py:76`.
 - V8-ARQ-003 [implementado] Todo template novo fica em `_templates/v8/v8/` e é referido como
-  `v8/...`. Na raiz de `_templates/v8/` só existe `base_v8.html`. Nenhum caminho relativo de
-  `_templates/v8` existe em outro diretório de templates do projeto. Motivo: `_templates/v8` vem
+  `v8/...`. Na raiz de `_templates/v8/` só existem `base_v8.html` e as pastas `v8/` e `yamls/`;
+  `yamls/` só tem o layout de cada model do CRUD gerado, `<app_label>/<model_name>_layout.yaml`
+  (`docs/specs/crud/layout.md`). Nenhum caminho relativo de `_templates/v8` existe em outro
+  diretório de templates do projeto. Motivo: `_templates/v8` vem
   antes de `_templates/v2018` na busca (`cmj/settings/frontend.py:18-32`), e um `base.html` ou
   `404.html` na raiz encobriria os do portal. Evidência: `cmj/v8/tests/test_arquitetura.py:84`.
 - V8-ARQ-004 [implementado] Todo cookie criado pelo v8 tem nome iniciado por `v8_` e `Path=/v8/`,

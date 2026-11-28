@@ -24,22 +24,19 @@ class TemplatesDeTeste:
     """Templates do teste num carregador em memória: os mínimos das telas e os arquivos de
     layout que o teste informar, achados pelos nomes do projeto (CRUD-LAY-001)."""
 
-    LAYOUT_TEMPLATES = (
-        "{app_label}/{model_name}_layouts.yaml",
-        "{app_label}/v8_layouts.yaml",
-    )
+    LAYOUT_TEMPLATE = "{app_label}/{model_name}_layout.yaml"
     SERVER_FIELDS = ("ip", "search")
 
     def __init__(self, settings):
         self.settings = settings
         self.settings.AUTOCRUD = {
-            "LAYOUT_TEMPLATES": self.LAYOUT_TEMPLATES,
+            "LAYOUT_TEMPLATE": self.LAYOUT_TEMPLATE,
             "SERVER_FIELDS": self.SERVER_FIELDS,
         }
         self.usar({})
 
     def usar(self, layouts):
-        """``layouts``: ``{"core/v8_layouts.yaml": conteúdo, ...}``."""
+        """``layouts``: ``{"core/bairro_layout.yaml": conteúdo, ...}``."""
         self.settings.TEMPLATES = [
             {
                 "BACKEND": "django.template.backends.django.DjangoTemplates",

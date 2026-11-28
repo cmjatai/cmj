@@ -45,7 +45,7 @@ from django_filters.views import FilterView
 
 from autobase.resolvers import ConfiguredClassResolver
 from autobase.services import ResolvedorDeServico
-from autocrud.layouts import Diagram, LayoutSourceChain
+from autocrud.layouts import Diagram, LayoutSource
 from autocrud.model_fields import FilterNames, ModelFields
 from autocrud.values import FieldBinder, TablePresenter, ValueBinder, ValuePresenter
 from autocrud.widgets import NativeInputs
@@ -700,7 +700,7 @@ class CrudBuilder:
     criam classes novas, e as views apontam para o contêiner a que pertencem.
 
     Recebe as colaboradoras prontas: a declaração padrão, as fábricas de form e de
-    filterset, o resolvedor de serviço e a cadeia de layouts, que lê cada arquivo uma vez
+    filterset, o resolvedor de serviço e a fonte dos layouts, que lê cada arquivo uma vez
     por montagem (CRUD-LAY-003).
     """
 
@@ -744,7 +744,7 @@ class CrudBuilder:
             FormFactory(form_resolver),
             FilterSetFactory(filterset_resolver),
             ResolvedorDeServico.from_settings(),
-            LayoutSourceChain.from_settings(),
+            LayoutSource.from_settings(),
         )
 
     @staticmethod
