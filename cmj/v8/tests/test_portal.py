@@ -7,7 +7,7 @@ from unittest import mock
 
 import pytest
 from django.conf import settings
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, Permission
 from django.core import signing
 from django.http import HttpResponse
 from django.test import RequestFactory
@@ -351,7 +351,7 @@ def test_servico_nao_recebe_a_requisicao():
 
 
 @pytest.mark.spec("V8-PORTAL-013")
-def test_administracao_em_admin_so_com_a_troca_de_portal_e_para_autenticado(
+def test_administracao_em_admin_so_com_a_troca_de_portal_e_com_a_permissao(
     superusuario, comum
 ):
     assert resolve("/admin").view_name == "cmj.sigad:path_view"
@@ -364,6 +364,17 @@ def test_administracao_em_admin_so_com_a_troca_de_portal_e_para_autenticado(
     assert resposta.status_code == 302
     assert resposta["Location"] == "/login/?next=/admin"
 
+    sem_permissao = cliente_http(comum)
+    sem_permissao.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
+    resposta = sem_permissao.get("/admin")
+    assert resposta.status_code == 403
+    assert "v8/erros/403.html" in [t.name for t in resposta.templates]
+
+    comum.user_permissions.add(
+        Permission.objects.get(
+            content_type__app_label="core", codename="menu_administracao"
+        )
+    )
     cliente = cliente_http(comum)
     cliente.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
     resposta = cliente.get("/admin")

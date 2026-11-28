@@ -80,7 +80,7 @@ na página inicial do v2018.
   para o prefixo e para qualquer subcaminho dele, com ou sem barra final. Evidência:
   `cmj/v8/services/s_global.py:112`, `_frontend/v8/src/core/router.js:35`.
 - V8-ARQ-012 [implementado] Caminho `/v8/...` que não é página, zona nem fragmento responde 404, no
-  layout `minimal`. Evidência: `cmj/v8/views.py:230`.
+  layout `minimal`. Evidência: `cmj/v8/views.py:231`.
 - V8-ARQ-013 [implementado] Páginas e fragmentos renderizados pelo Django têm URL terminada em `/`.
   Evidência: `cmj/v8/urls.py:19`.
 - V8-ARQ-014 [implementado] As views do v8 só autenticam, validam a entrada, chamam o serviço e
@@ -199,7 +199,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   e, fora de DEBUG, `Secure`. Item da varredura: 6. Evidência: `_frontend/v8/src/core/cookies.js:1`.
 - V8-ARQ-068 [implementado] O subcaminho capturado pela rota de zona não escolhe template nem
   arquivo e não é renderizado. A página 404 do v8 não reproduz o caminho pedido. Itens da varredura:
-  3 e 4. Evidência: `cmj/v8/views.py:203`, `cmj/v8/views.py:115`.
+  3 e 4. Evidência: `cmj/v8/views.py:204`, `cmj/v8/views.py:115`.
 - V8-ARQ-069 [implementado] Página do v8 acessível a anônimo não dispara PDF, IA, OCR nem task. Item
   da varredura: 7. Evidência: `cmj/v8/views.py:176`.
 

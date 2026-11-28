@@ -35,8 +35,8 @@
                 <div class="v8-usuario-painel">
                   <p class="v8-usuario-nome-completo">{{ v8_usuario.nome }}</p>
                   <ul class="v8-usuario-opcoes">
-                    {# /admin só existe nas rotas da troca de portal (V8-PORTAL-013) #}
-                    {% v8_portal_ativo as v8_portal %}{% if v8_portal %}<li><a class="v8-usuario-opcao" href="{% url 'portal_admin' %}">Administração</a></li>{% endif %}
+                    {# /admin só existe nas rotas da troca de portal e exige a permissão (V8-PORTAL-013) #}
+                    {% v8_portal_ativo as v8_portal %}{% if v8_portal and perms.core.menu_administracao %}<li><a class="v8-usuario-opcao" href="{% url 'portal_admin' %}">Administração</a></li>{% endif %}
                     {# Sair fica sempre por último #}
                     <li><form method="post" action="{% url 'cmj.core:logout' %}">{% csrf_token %}<button type="submit" class="v8-btn v8-btn-fantasma">Sair</button></form></li>
                   </ul>

@@ -384,15 +384,29 @@ def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuar
 
 
 @pytest.mark.spec("V8-SHELL-024")
-def test_administracao_entra_no_menu_do_usuario_com_a_troca_de_portal(comum):
-    cliente = cliente_http(comum)
+def test_administracao_entra_no_menu_com_a_troca_de_portal_e_a_permissao(comum):
     emissor = criar_usuario("emissor", superusuario=True)
-    cliente.cookies[s_portal.COOKIE_PORTAL] = s_portal.cookie_ativar(emissor)["value"]
+    cookie = s_portal.cookie_ativar(emissor)["value"]
 
-    opcoes = opcoes_do_menu_do_usuario(topbar_de(html_de(cliente.get("/v8/"))))
+    def opcoes():
+        cliente = cliente_http(comum)
+        cliente.cookies[s_portal.COOKIE_PORTAL] = cookie
+        return opcoes_do_menu_do_usuario(topbar_de(html_de(cliente.get("/v8/"))))
 
-    assert opcoes[0] == '<a class="v8-usuario-opcao" href="/admin">Administração</a>'
-    assert len(opcoes) == 2 and "Sair</button>" in opcoes[-1]
+    # sem a permissão, a página recusaria: o link não aparece
+    sem_permissao = opcoes()
+    assert len(sem_permissao) == 1 and "Sair</button>" in sem_permissao[0]
+
+    comum.user_permissions.add(
+        Permission.objects.get(
+            content_type__app_label="core", codename="menu_administracao"
+        )
+    )
+    com_permissao = opcoes()
+    assert com_permissao[0] == (
+        '<a class="v8-usuario-opcao" href="/admin">Administração</a>'
+    )
+    assert len(com_permissao) == 2 and "Sair</button>" in com_permissao[-1]
 
 
 @pytest.mark.spec("V8-SHELL-024")

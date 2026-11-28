@@ -104,10 +104,10 @@ Regras de outras specs que mudam com esta (D2):
   é `claro`, `escuro` ou `null`. Evidência: `cmj/v8/services/s_global.py:291`,
   `_frontend/v8/src/stores/GlobalStore.js:25`.
 - V8-TEMA-022 [implementado] A prévia de um tema não grava nada: abrir `/v8/ds/temas/<nome>/` não
-  cria nem altera cookie. Evidência: `cmj/v8/views.py:442`.
+  cria nem altera cookie. Evidência: `cmj/v8/views.py:443`.
 - V8-TEMA-023 [implementado] "Usar este tema" é um `POST` que grava `v8_tema` e redireciona para a
   lista de temas, com mensagem. Dali em diante as páginas do v8 abrem nesse tema, naquele navegador.
-  Funciona sem JavaScript. Evidência: `cmj/v8/views.py:504`, `_templates/v8/v8/ds/vitrine.html:4`.
+  Funciona sem JavaScript. Evidência: `cmj/v8/views.py:505`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-TEMA-024 [implementado] `/v8/ds/temas/` lista os temas do registro, na ordem dele, cada um com
   rótulo, link para a prévia e o botão de usar, e marca o tema em vigor. Evidência:
   `cmj/v8/services/s_ds.py:108`, `_templates/v8/v8/ds/temas.html:6`.
@@ -123,10 +123,10 @@ Regras de outras specs que mudam com esta (D2):
   `cmj/v8/urls.py:86`, `cmj/v8/services/s_global.py:119`.
 - V8-TEMA-041 [implementado] Qualquer pessoa, inclusive anônima, pode usar um tema no próprio
   navegador (D9). A rota aceita só `POST` com CSRF e não grava nada além do cookie, que só muda a
-  aparência daquele navegador. Item da varredura: 1. Evidência: `cmj/v8/views.py:510`,
+  aparência daquele navegador. Item da varredura: 1. Evidência: `cmj/v8/views.py:511`,
   `cmj/v8/services/s_ds.py:17`.
 - V8-TEMA-042 [implementado] O redirecionamento depois de usar um tema é fixo: `next`, `Referer` e o
-  corpo da requisição são ignorados. Item da varredura: 6. Evidência: `cmj/v8/views.py:515`.
+  corpo da requisição são ignorados. Item da varredura: 6. Evidência: `cmj/v8/views.py:516`.
 - V8-TEMA-043 [implementado] O cookie `v8_tema` sai com `Path=/` (V8-ARQ-004), `SameSite=Lax`,
   `HttpOnly`, `Secure` fora de DEBUG e um valor do registro. Item da varredura: 6. Evidência:
   `cmj/v8/services/s_global.py:146`.

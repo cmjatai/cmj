@@ -187,7 +187,8 @@ class AdminV8View(PaginaV8View):
     com a troca de portal, porque a rota fica em ``cmj/v8/urls_raiz.py``
     (V8-PORTAL-013). Por enquanto não tem conteúdo."""
 
-    exige = s_global.AUTENTICADO
+    # "Mostrar Menu de Administração", do model de usuário (cmj/globalrules/map_rules.py)
+    exige = "core.menu_administracao"
 
     def get(self, request):
         return responder_pagina(

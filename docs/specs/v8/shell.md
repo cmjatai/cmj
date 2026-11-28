@@ -69,7 +69,8 @@ grupos do menu do cabeçalho e do menu do usuário.
   tela estreita o gatilho mostra só o avatar. Dentro do menu:
   - a primeira linha é o nome inteiro;
   - "Administração" leva a `/admin` e só aparece com a troca de portal, porque a rota só existe
-    nas rotas da raiz (V8-PORTAL-013);
+    nas rotas da raiz, e para quem tem a permissão que a página exige, `core.menu_administracao`
+    (V8-PORTAL-013);
   - "Sair" é sempre a última opção.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:25-44`,
