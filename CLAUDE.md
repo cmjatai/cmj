@@ -112,7 +112,10 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   `re_path` e registre o módulo em `cmj/urls.py`, antes de `cmj.sigad.urls`.
 - **Apps**: `AppConfig` com `name` (`cmj.x`) e `label` (`x`); registre em `SAPL_APPS` ou `CMJ_APPS`.
 - **Models**: `CmjModelMixin` dá `created`/`modified` e chama `clean()` no `save()`.
-  `CmjAuditoriaModelMixin` acrescenta `owner`/`modifier`.
+  `CmjAuditoriaModelMixin` acrescenta `owner`/`modifier`. Unicidade que conta o campo vazio como
+  valor: `UniqueConstraint(..., nulls_distinct=False)` no `Meta.constraints`, que o banco garante,
+  e não `unique_together` com o `CmjCleanMixin`, que ainda faz isso por `Metadata`,
+  `VinculoDocDiarioOficial` e `Contato` (`docs/specs/core/trecho.md`).
 - **Busca no banco**: `CmjSearchMixin` preenche `search` a partir de `fields_search`, que aceita
   campo, `rel__campo`, relação múltipla (refeita quando ela muda) ou método `hook_*`. Busca Solr é
   outro mecanismo, descrito abaixo. A busca textual padrão no `search` é a `BuscaTextual`

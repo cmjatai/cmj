@@ -4,7 +4,8 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
-from django.db import connection
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, connection, transaction
 from django.urls import NoReverseMatch, reverse
 
 from cmj.core.models import Cep, Municipio, Trecho
@@ -160,3 +161,47 @@ def test_rota_do_legado_saiu_e_os_links_do_v2018_so_aparecem_com_o_v8(client):
     com = com_v8(client, super_).get("/sistema/")
     assert com.status_code == 200
     assert com.content.decode().count(f'href="{LISTA}"') == 2
+
+
+@pytest.mark.spec("CORE-TRE-014")
+def test_form_vazio_mostra_os_erros_e_a_unicidade_com_nulos_continua(client):
+    cliente = com_v8(client, Usuarios.criar("super", superusuario=True))
+
+    resposta = cliente.post(f"{LISTA}novo/", {})
+
+    assert resposta.status_code == 200
+    erros = resposta.context["form"].errors
+    assert "municipio" in erros and "cep" in erros
+    assert not Trecho.objects.exists()
+
+    # a validação do model não levanta erro do servidor com a relação obrigatória vazia
+    Trecho(lado="AL").clean()
+
+
+@pytest.mark.spec("CORE-TRE-015")
+def test_trecho_repetido_com_campos_vazios_e_recusado_em_toda_porta(client):
+    jatai = Municipio.objects.create(nome="Jataí", uf="GO", regiao="CO")
+    cep = Cep.objects.create(numero="75800-001")
+    existente = Trecho.objects.create(municipio=jatai, lado="AL")
+    dados = {"municipio": jatai.pk, "lado": "AL", "cep": [cep.pk]}
+
+    # validação do Django: o vazio conta como valor
+    with pytest.raises(ValidationError):
+        Trecho(municipio=jatai, lado="AL").validate_constraints()
+    Trecho(municipio=jatai, lado="LE").validate_constraints()
+    existente.validate_constraints()
+
+    # o form do v8
+    cliente = com_v8(client, Usuarios.criar("super", superusuario=True))
+    resposta = cliente.post(f"{LISTA}novo/", dados)
+    assert resposta.status_code == 200
+    assert resposta.context["form"].non_field_errors()
+
+    # a API gerada
+    api = cliente.post("/api/core/trecho/", dados, content_type="application/json")
+    assert api.status_code == 400, api.content
+
+    # o banco
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Trecho.objects.create(municipio=jatai, lado="AL")
+    assert Trecho.objects.count() == 1

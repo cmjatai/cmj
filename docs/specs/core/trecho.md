@@ -20,7 +20,9 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   - os links do v2018 para a tela do trecho.
 - **Legado tocado:**
   - o `save` do `CmjSearchMixin`;
-  - o `fields_search` e o `Meta.indexes` do `Trecho`, com a migration `0011` do `core`;
+  - o `fields_search`, o `Meta.indexes` e a unicidade do `Trecho`, com as migrations `0011` e
+    `0012` do `core`;
+  - o `CmjCleanMixin`, que deixou de levantar erro do servidor com relação obrigatória vazia;
   - o `TrechoCrud`, que perde as `CreateView` e `UpdateView` próprias e a rota;
   - o `TrechoJsonSearchView` e dois templates do v2018;
   - o auxiliar `paginas()` dos testes de templates do v8, com a ressalva na V8-TPL-050.
@@ -47,10 +49,10 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 
 - CORE-TRE-001 [implementado] Relação múltipla citada no `fields_search` entra no `search` pelos
   seus itens, como os números de CEP do trecho, e não pelo texto do manager. Evidência:
-  `cmj/mixins.py:444-465`.
+  `cmj/mixins.py:447-468`.
 - CORE-TRE-002 [implementado] Quando a relação muda, por qualquer lado, o `search` do registro é
   refeito, porque o `save` roda antes dela na criação e antes da nova na alteração. A gravação é
-  só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:468-507`.
+  só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:471-510`.
 - CORE-TRE-003 [implementado] O `fields_search` do trecho inclui a UF do município, que o
   `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py:583`.
 - CORE-TRE-004 [implementado] A busca textual padrão no `search` divide o texto em palavras, tira
@@ -61,8 +63,8 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   - vale para todo model com o mixin, e a `EmendaLoa` fica com o padrão antigo até a LOA ser
     migrada (D3).
 
-  Evidência: `cmj/mixins.py:510-530`, `cmj/core/forms.py:193-217`,
-  `cmj/core/models.py:613-618`, `cmj/settings/drf.py:64`.
+  Evidência: `cmj/mixins.py:513-533`, `cmj/core/forms.py:193-217`,
+  `cmj/core/models.py:620-625`, `cmj/settings/drf.py:64`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
   Evidência: `cmj/core/views.py:179`.
 
@@ -81,6 +83,19 @@ textual no `search` ganhou um padrão para todo model com o mixin.
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e `UpdateView` dos FIXME.
   Evidência: `cmj/core/views.py:118-137`.
+- CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
+  com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
+  lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o
+  `municipio`) levantava `RelatedObjectDoesNotExist`; ele passa a ler o valor guardado (o id). A
+  regra de unicidade com valor nulo não muda para os models que ainda dependem dele, e a do trecho
+  passou à CORE-TRE-015. Evidência: `cmj/mixins.py:318-341`.
+- CORE-TRE-015 [implementado] Só existe um trecho para cada combinação de município, região,
+  distrito, bairro, logradouro, tipo, lado e números, e o campo vazio conta como valor. A regra é
+  uma `UniqueConstraint` com `nulls_distinct=False`, no lugar do `unique_together` com o
+  `CmjCleanMixin`. O banco a garante (`UNIQUE NULLS NOT DISTINCT`, migration `0012` do `core`), e
+  ela vale também na validação: o form do v8 recusa com o erro do form, e a API gerada com 400,
+  pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py:598-617`,
+  `cmj/core/migrations/0012_alter_trecho_unique_together_and_more.py:1-35`.
 - CORE-TRE-013 [implementado] A rota do `TrechoCrud` fica comentada, com o comentário padrão de
   migração. Os dois links do v2018 para a tela do trecho, no menu da direita e nas tabelas
   auxiliares, apontam para a tela do v8 e só aparecem com a troca de portal (D2). Evidência:
@@ -97,7 +112,7 @@ textual no `search` ganhou um padrão para todo model com o mixin.
   `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:11`.
 - CORE-TRE-022 [implementado] A busca textual não monta SQL com o texto. As palavras vão como
   parâmetro do `LIKE`, e `%` e `_` valem como texto, não como curinga. Item da varredura: 4.
-  Evidência: `cmj/mixins.py:523-530`.
+  Evidência: `cmj/mixins.py:526-533`.
 
 Itens 2, 3, 5, 6 e 7 da varredura: a tela mostra o que o layout cita, sem dado pessoal; não há
 arquivo; o `update` do `search` não passa pela auditoria, como todo índice; e a única configuração
@@ -119,6 +134,13 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   palavras no `search`) é o padrão para o `search` do `CmjSearchMixin`, na forma corrigida:
   índice sobre `UPPER(search)` e palavras sem acento no Python, para o índice ser usado. A
   `EmendaLoa` fica como está até a LOA ser migrada.
+- D5. O `CmjCleanMixin` no Django 5.2. Pergunta do responsável (2026-11-27): o `clean` ainda faz
+  sentido? O motivo sim, a forma não. O Django e o PostgreSQL ainda tratam valores nulos como
+  diferentes no `unique_together`, e o `clean` os conta como iguais. Mas, desde o Django 5.0, a
+  `UniqueConstraint` com `nulls_distinct=False` faz isso no banco e na validação, inclusive
+  contra o que não passa pelo `clean`: no banco de dev, o `cerimonial.Contato` tem 115 grupos
+  duplicados com nulo, apesar do `clean`. Decisão do responsável (2026-11-27): trocar pelo
+  `Trecho` (CORE-TRE-015), e os demais depois.
 - D4. Os FIXME. Pergunta do responsável (2026-11-27): eles ainda são necessários? A regra é, porque
   sem ela o CEP sai do `search` e a busca de endereço por CEP do cerimonial deixa de achar o
   trecho. Decisão do responsável: corrigir o `save` do `CmjSearchMixin` (CORE-TRE-001 e 002),
@@ -127,6 +149,9 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 ## Fora do escopo
 
 - O índice e o filtro da `EmendaLoa` no padrão corrigido (D3).
+- A mesma troca da CORE-TRE-015 em `base.Metadata` e `diarios.VinculoDocDiarioOficial` (sem
+  duplicatas no banco de dev) e em `cerimonial.Contato`, que antes precisa de uma decisão sobre os
+  115 grupos duplicados; depois deles, o `CmjCleanMixin` pode sair (D5).
 - Os selects de município (5.595), CEP (1.704) e logradouro (822), com todas as opções, como no
   legado; um campo com busca fica para depois.
 - O título "Base de Cep's e Endereços" da lista do legado: o v8 usa o plural do model.

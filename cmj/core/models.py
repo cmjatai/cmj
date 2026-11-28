@@ -595,19 +595,26 @@ class Trecho(CmjSearchMixin, CmjModelMixin):
             "tipo__nome",
             "logradouro__nome",
         ]
-        unique_together = (
-            (
-                "municipio",
-                "regiao_municipal",
-                "distrito",
-                "bairro",
-                "logradouro",
-                "tipo",
-                "lado",
-                "numero_inicial",
-                "numero_final",
+        # Um trecho por combinação, contando o vazio como valor (docs/specs/core/trecho.md,
+        # CORE-TRE-015): NULLS NOT DISTINCT no banco, e a mesma regra na validação do
+        # Django e do DRF.
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "municipio",
+                    "regiao_municipal",
+                    "distrito",
+                    "bairro",
+                    "logradouro",
+                    "tipo",
+                    "lado",
+                    "numero_inicial",
+                    "numero_final",
+                ],
+                nulls_distinct=False,
+                name="core_trecho_unico",
             ),
-        )
+        ]
         # Busca textual padrão do CmjSearchMixin (BuscaTextual): o filtro compara
         # UPPER(search), e o índice trigram é dessa expressão.
         indexes = [

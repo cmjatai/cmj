@@ -197,7 +197,7 @@ Regras da etapa 2:
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
   `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:83-89`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
-  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:368-369`), responde 400 com o campo, e
+  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:371-372`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
   (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
   Evidência: `autoapi/autoapi.py:772-778`.

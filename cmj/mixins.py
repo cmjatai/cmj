@@ -320,8 +320,11 @@ class CmjCleanMixin:
             unique_fields = []
             null_found = False
             for field_name in field_tuple:
-                field_value = getattr(self, field_name)
-                if getattr(self, field_name) is None:
+                # O valor guardado (o id, numa relação): ler a relação obrigatória ainda
+                # vazia levantaria RelatedObjectDoesNotExist, e o clean() roda mesmo com
+                # campo obrigatório em branco (docs/specs/core/trecho.md, CORE-TRE-014).
+                field_value = getattr(self, self._meta.get_field(field_name).attname)
+                if field_value is None:
                     unique_filter["%s__isnull" % field_name] = True
                     null_found = True
                 else:
