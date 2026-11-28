@@ -25,6 +25,8 @@ COPY requirements/ia-requirements.txt $HOME
 RUN pip install -r ia-requirements.txt
 
 ADD autoapi  /var/cmjatai/cmj/autoapi
+ADD autobase /var/cmjatai/cmj/autobase
+ADD autocrud /var/cmjatai/cmj/autocrud
 ADD fonts       /var/cmjatai/cmj/fonts
 ADD scripts     /var/cmjatai/cmj/scripts
 ADD solr        /var/cmjatai/cmj/solr

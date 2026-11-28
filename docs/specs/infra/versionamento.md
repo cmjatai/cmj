@@ -34,7 +34,7 @@ build da imagem (passo do usuário).
   é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:86-93`.
 - INFRA-VER-005 [implementado] A imagem de produção recebe a versão pelo argumento de build
   `PORTALCMJ_VERSION`, repassado pelo compose de produção e pelo da produção simulada; sem ele, vale
-  `master`. Evidência: `docker/Dockerfile:63-64`, `docker/docker-compose.yaml:58`,
+  `master`. Evidência: `docker/Dockerfile:65-66`, `docker/docker-compose.yaml:58`,
   `docker/docker-compose.yaml:88`, `docker/docker-compose-dev-mode-prod.yaml:59`,
   `docker/prodsim/up.sh:28-33`.
 - INFRA-VER-006 [implementado] A cada push no master o CI cria e envia a tag com a versão do último
