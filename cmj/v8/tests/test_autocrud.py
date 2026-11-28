@@ -518,14 +518,17 @@ def test_exclusao_pede_confirmacao_e_so_o_post_exclui(montado, superusuario):
     confirmacao = cliente.get(f"/t/core/bairro/{centro.pk}/apagar")
     assert confirmacao.status_code == 200
     assert '<form method="post">' in html_de(confirmacao)
-    # "Cancelar" à esquerda e "Excluir" na ponta direita, como no form
+    # logo depois do aviso e antes do registro: "Cancelar" e "Excluir", centralizados
+    pagina = html_de(confirmacao)
     assert re.search(
-        r'<div class="v8-barra-acoes">\s*'
+        r'<div class="v8-alerta v8-alerta-aviso" role="alert">[^<]*</div>\s*'
+        r'<form method="post">\s*<input type="hidden" name="csrfmiddlewaretoken"[^>]*>\s*'
+        r'<div class="v8-barra-acoes v8-barra-acoes-centro">\s*'
         rf'<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro/{centro.pk}">Cancelar</a>\s*'
-        r'<div class="v8-barra-acoes-direita">\s*'
         r'<button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>\s*</div>',
-        html_de(confirmacao),
+        pagina,
     )
+    assert pagina.index("</form>") < pagina.index('class="v8-cartao')
     assert Bairro.objects.filter(pk=centro.pk).exists()
 
     sem_csrf = cliente_http(superusuario, enforce_csrf_checks=True)

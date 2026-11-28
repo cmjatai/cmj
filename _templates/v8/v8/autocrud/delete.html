@@ -4,8 +4,6 @@
 
   <div class="v8-alerta v8-alerta-aviso" role="alert">Confirme a exclusão deste registro. Ela não pode ser desfeita.</div>
 
-  {% include "v8/partials/autocrud/diagrama_valores.html" with diagrama=detail_values %}
-
   <form method="post">
     {% csrf_token %}
     {% if form.non_field_errors %}
@@ -13,12 +11,12 @@
         <ul>{% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}</ul>
       </div>
     {% endif %}
-    {# Como no form: "Cancelar" à esquerda e "Excluir" na ponta direita (CRUD-TEL-014). #}
-    <div class="v8-barra-acoes">
+    {# Logo depois do aviso e antes do registro: "Cancelar" e "Excluir", centralizados (CRUD-TEL-014). #}
+    <div class="v8-barra-acoes v8-barra-acoes-centro">
       <a class="v8-btn v8-btn-fantasma" href="{{ urls.detail|default:urls.list }}">Cancelar</a>
-      <div class="v8-barra-acoes-direita">
-        <button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>
-      </div>
+      <button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>
     </div>
   </form>
+
+  {% include "v8/partials/autocrud/diagrama_valores.html" with diagrama=detail_values %}
 {% endblock %}

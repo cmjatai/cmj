@@ -32,9 +32,9 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - **Templates:** `_templates/v8/v8/autocrud/`, um por tela, e as parciais do diagrama, do campo, do
   valor, do form e da paginação em `_templates/v8/v8/partials/autocrud/`.
 - **CSS:** a grade de 12 colunas, `.v8-grade`, o cabeçalho da página com as ações na mesma linha,
-  `.v8-pagina-cabecalho`, e as barras de ações à direita, `.v8-barra-acoes-fim`, e dos dois lados,
-  `.v8-barra-acoes-direita`, no `componentes.css` do tema oficial, com amostra na vitrine
-  (V8-DS-007). Ela só aparece em produção depois do rebuild do v8, que fica com o
+  `.v8-pagina-cabecalho`, e as barras de ações à direita, `.v8-barra-acoes-fim`, dos dois lados,
+  `.v8-barra-acoes-direita`, e ao centro, `.v8-barra-acoes-centro`, no `componentes.css` do tema
+  oficial, com amostra na vitrine (V8-DS-007). Ela só aparece em produção depois do rebuild do v8, que fica com o
   responsável.
 - **Pontos de entrada:** as cinco views do CRUD gerado, montadas no conjunto de rotas da troca de
   portal (`cmj/v8/urls_raiz.py`), nos prefixos que o responsável desenha (D1).
@@ -123,9 +123,10 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   com o rótulo, a ajuda e os erros de cada campo, os erros gerais no topo, "Cancelar" à esquerda e
   "Salvar" na ponta direita (D10). Evidência: `_templates/v8/v8/partials/autocrud/form.html:1-17`,
   `_templates/v8/v8/partials/autocrud/campo.html:1-8`.
-- CRUD-TEL-014 [implementado] A exclusão mostra o registro e pede confirmação num form `POST`, com
-  "Cancelar" à esquerda e "Excluir" na ponta direita, como no form (D10); só o envio exclui.
-  Evidência: `_templates/v8/v8/autocrud/delete.html:1-24`.
+- CRUD-TEL-014 [implementado] A exclusão pede confirmação num form `POST`, logo depois do aviso,
+  com "Cancelar" e "Excluir" centralizados, e mostra o registro abaixo (D10); só o envio exclui.
+  Evidência: `_templates/v8/v8/autocrud/delete.html:1-22`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:256-258`.
 - CRUD-TEL-015 [implementado] Criar, alterar e excluir deixam uma mensagem de sucesso, que o v8
   mostra como toast na página seguinte. Evidência: `autocrud/autocrud.py:367-380`,
   `autocrud/autocrud.py:472-495`.
@@ -135,7 +136,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   o mesmo espaço do fieldset do form. Evidência:
   `_templates/v8/v8/partials/autocrud/diagrama_campos.html:1-25`,
   `_templates/v8/v8/partials/autocrud/diagrama_valores.html:1-28`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:282-341`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:287-346`.
 - CRUD-TEL-017 [implementado] No form padrão e nos filtros gerados da busca, campo de data, de data
   e hora e de hora usa o tipo nativo do HTML (`date`, `datetime-local`, `time`), com o valor em
   ISO. Form ou filterset próprio mantém os widgets que declarar (D4). Evidência:
@@ -224,7 +225,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 | `TelasDoCrud` | `cmj/v8/services/s_autocrud.py` | Service | Título e trilha de cada tela, sem a requisição |
 | `.v8-grade` | `componentes.css` do oficial | | Grade de 12 colunas do diagrama |
 | `.v8-pagina-cabecalho` | `componentes.css` do oficial | | Título e ações na mesma linha (CRUD-TEL-010) |
-| `.v8-barra-acoes-fim`, `.v8-barra-acoes-direita` | `componentes.css` do oficial | | Ações à direita e dos dois lados (CRUD-TEL-010, 012, 013 e 014) |
+| `.v8-barra-acoes-fim`, `.v8-barra-acoes-direita`, `.v8-barra-acoes-centro` | `componentes.css` do oficial | | Ações à direita, dos dois lados e ao centro (CRUD-TEL-010, 012, 013 e 014) |
 
 ## Dúvidas
 
@@ -277,10 +278,10 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 - D10. Posição dos botões. Decisão do responsável (2026-11-28), para o padrão de todo CRUD gerado:
   na listagem, "Adicionar" na linha do título, à direita (flex com `space-between`), e "Limpar" e
   "Filtrar", nesta ordem, dentro do quadro da busca, no canto inferior direito; na criação e na
-  alteração, "Cancelar" à esquerda e "Salvar" na ponta direita, e na exclusão "Cancelar" à
-  esquerda e "Excluir" à direita; no detalhe, a barra antes dos cartões, com "Voltar para a lista"
-  à esquerda e "Editar" e "Excluir" à direita, como no detalhe do legado, a que o usuário está
-  acostumado; e espaço entre os cartões do detalhe.
+  alteração, "Cancelar" à esquerda e "Salvar" na ponta direita, e na exclusão "Cancelar" e
+  "Excluir" centralizados, logo depois do aviso e antes do registro; no detalhe, a barra antes dos
+  cartões, com "Voltar para a lista" à esquerda e "Editar" e "Excluir" à direita, como no detalhe
+  do legado, a que o usuário está acostumado; e espaço entre os cartões do detalhe.
 
 ## Fora do escopo
 

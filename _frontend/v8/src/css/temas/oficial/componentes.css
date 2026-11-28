@@ -252,6 +252,11 @@
     margin-inline-start: auto;
   }
 
+  /* Barra centralizada, para ações que pedem decisão, como a confirmação da exclusão. */
+  .v8-barra-acoes-centro {
+    justify-content: center;
+  }
+
   .v8-paginacao {
     display: flex;
     flex-wrap: wrap;
