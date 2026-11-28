@@ -8,10 +8,24 @@ inteiro, com os mesmos caminhos e nomes.
 from django.urls.conf import include, re_path
 
 import cmj.urls
+from autocrud.autocrud import AutoCrudConstructor
 from cmj.urls import handler403  # noqa: F401  (o Django lê do urlconf da requisição)
 from cmj.v8 import views
 
+# Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
+# model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à
+# tela do v8. Os nomes ficam em ``autocrud:<app_label>``, fora dos namespaces do legado.
+# O registro já está cheio: o ``import cmj.urls`` acima carrega as views dos apps.
+autocrud = [
+    # Cep: só para conferir o gerador
+    re_path(
+        r"^sistema/autocrud/",
+        include((AutoCrudConstructor.get_urls("core"), "core")),
+    ),
+]
+
 urlpatterns = [
     re_path(r"^$", views.InicioView.as_view(), name="portal_inicio"),
+    re_path(r"", include((autocrud, "autocrud"))),
     re_path(r"", include(cmj.urls)),
 ]

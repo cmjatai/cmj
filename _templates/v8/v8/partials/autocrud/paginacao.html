@@ -1,0 +1,9 @@
+{% if is_paginated %}
+  <nav class="v8-paginacao" aria-label="Paginação">
+    {% if page_obj.has_previous %}<a class="v8-btn" href="{% querystring page=page_obj.previous_page_number %}" rel="prev">Anterior</a>{% endif %}
+    {% for numero in page_range %}
+      {% if numero == paginator.ELLIPSIS %}<span aria-hidden="true">{{ numero }}</span>{% elif numero == page_obj.number %}<a class="v8-btn v8-btn-primario" href="{% querystring page=numero %}" aria-current="page"><span class="sr-only">Página </span>{{ numero }}</a>{% else %}<a class="v8-btn" href="{% querystring page=numero %}"><span class="sr-only">Página </span>{{ numero }}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}<a class="v8-btn" href="{% querystring page=page_obj.next_page_number %}" rel="next">Próxima</a>{% endif %}
+  </nav>
+{% endif %}

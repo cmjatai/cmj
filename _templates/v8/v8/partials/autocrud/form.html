@@ -1,0 +1,14 @@
+<form method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="v8-alerta v8-alerta-erro" role="alert">
+      <ul>{% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+  {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
+  {% include "v8/partials/autocrud/diagrama_campos.html" with diagrama=form.bound_layout %}
+  <div class="v8-barra-acoes">
+    <button type="submit" class="v8-btn v8-btn-primario">Salvar</button>
+    {% if cancelar %}<a class="v8-btn v8-btn-fantasma" href="{{ cancelar }}">Cancelar</a>{% endif %}
+  </div>
+</form>

@@ -23,7 +23,9 @@ class BreadCrumbMiddleware:
         try:
             context = response.context_data
 
-            if request.path.startswith("/api/") or not context:
+            # As páginas do v8 (contexto com a variável ``v8``) têm trilha própria, em
+            # qualquer caminho (docs/specs/crud/telas-v8.md, CRUD-TEL-006).
+            if request.path.startswith("/api/") or not context or "v8" in context:
                 return response
 
             return get_breadcrumb_classes(context, request, response)

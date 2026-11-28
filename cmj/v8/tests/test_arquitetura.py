@@ -583,14 +583,19 @@ def test_subcaminho_da_zona_e_caminho_do_404_nao_sao_renderizados(superusuario):
 
 @pytest.mark.spec("V8-ARQ-069")
 def test_pagina_publica_nao_dispara_tarefa_cara():
-    # O app não usa fila, PDF, IA nem OCR.
+    # O app não usa fila, PDF, IA nem OCR. O termo vale no começo de palavra: "autocrud",
+    # o CRUD gerado, contém "ocr" no meio.
     proibidos = ("celery", "tasks", ".delay(", "apply_async", "genia", "ocr", "pdf")
     for arquivo in sorted(DIR_APP.rglob("*.py")):
         if "tests" in arquivo.parts:
             continue
         fonte = arquivo.read_text(encoding="utf-8").lower()
         for termo in proibidos:
-            assert termo not in fonte, (arquivo.name, termo)
+            inicio = r"\b" if termo[0].isalnum() else ""
+            assert not re.search(inicio + re.escape(termo), fonte), (
+                arquivo.name,
+                termo,
+            )
 
     publicas = [
         r.name

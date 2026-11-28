@@ -51,16 +51,18 @@ AUTOBASE = {
     "GLOBAL_SERVICE": "cmj.core.services.s_model.CmjServicoDoModel",
 }
 
-# CRUD gerado (autocrud), só no v8: layouts version 3 (docs/specs/crud/layout.md), no
-# arquivo próprio do model ou, sem ele, no arquivo geral do app, em _templates/v8/<app>/.
-# SERVER_FIELDS: campos que o servidor preenche (o ip de quem registrou e o search do
-# CmjSearchMixin); nunca entram no detalhe, nos forms nem na tabela, só na busca.
+# CRUD gerado (autocrud), só no v8 (docs/specs/crud/layout.md e telas-v8.md): layouts
+# version 3 no arquivo próprio do model ou, sem ele, no arquivo geral do app, em
+# _templates/v8/v8/<app>/. SERVER_FIELDS: campos que o servidor preenche (o ip de quem
+# registrou e o search do CmjSearchMixin); nunca entram no detalhe, nos forms nem na
+# tabela, só na busca. CRUD_TYPE: as telas do v8.
 AUTOCRUD = {
     "LAYOUT_TEMPLATES": (
-        "{app_label}/{model_name}_layouts.yaml",
-        "{app_label}/v8_layouts.yaml",
+        "v8/{app_label}/{model_name}_layouts.yaml",
+        "v8/{app_label}/v8_layouts.yaml",
     ),
     "SERVER_FIELDS": ("ip", "search"),
+    "CRUD_TYPE": "cmj.v8.autocrud.V8CrudType",
 }
 
 SPECTACULAR_SETTINGS = {

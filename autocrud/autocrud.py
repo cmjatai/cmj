@@ -29,8 +29,13 @@ import django_filters
 from django import forms
 from django.apps import apps
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    PermissionDenied,
+    ValidationError,
+)
 from django.db.models.base import ModelBase
 from django.http import HttpResponseRedirect
 from django.urls import include, re_path, reverse
@@ -42,6 +47,8 @@ from autobase.resolvers import ConfiguredClassResolver
 from autobase.services import ResolvedorDeServico
 from autocrud.layouts import Diagram, LayoutSourceChain
 from autocrud.model_fields import FilterNames, ModelFields
+from autocrud.values import FieldBinder, TablePresenter, ValueBinder, ValuePresenter
+from autocrud.widgets import NativeInputs
 
 ACTION_LIST, ACTION_DETAIL, ACTION_CREATE, ACTION_UPDATE, ACTION_DELETE = (
     "list",
@@ -137,6 +144,11 @@ class LayoutFormMixin:
                 [campo.name for campo in self.visible_fields()]
             )
 
+    @property
+    def bound_layout(self):
+        """O diagrama com o campo do form em cada célula, para o template."""
+        return self.layout.with_cells(FieldBinder(self))
+
 
 class ServicoFilterSetMixin:
     """Liga qualquer filterset do CRUD ao serviço do model (Template Method;
@@ -173,6 +185,61 @@ class LayoutFilterSetMixin:
             self.layout = (self.crud_layout or Diagram()).adjusted_to(
                 [campo.name for campo in self.form.visible_fields()]
             )
+
+    @property
+    def bound_layout(self):
+        """O diagrama da busca com o campo do form do filterset em cada célula."""
+        return self.layout.with_cells(FieldBinder(self.form))
+
+
+class CrudActions:
+    """Strategy: as ações que o usuário pode fazer, pelas mesmas regras que protegem as
+    views (CRUD-TEL-030): a view existe, o usuário tem a permissão dela (ou a ação é
+    pública) e o ``pode`` do serviço permite, com o registro quando a ação é sobre um.
+    Sem o registro, numa ação sobre registro, vale só a permissão do model: é o caso do
+    link de cada linha da tabela, que a view do detalhe confere de novo.
+
+    Esconder o botão não protege nada: cada view confere o acesso por conta própria.
+    """
+
+    def __init__(self, crud, user, url_for):
+        self.crud = crud
+        self.user = user
+        self.url_for = url_for
+
+    def allowed(self, action, obj=None):
+        if not self.crud.has_view(action):
+            return False
+        view = self.crud.get_view(action)
+        public = set(self.crud.public)
+        perms = tuple(
+            self.crud.permission(radical)
+            for radical in view.permission_required
+            if radical not in public
+        )
+        if not self.user.has_perms(perms):
+            return False
+        if view.acts_on_object and obj is None:
+            return True
+        target = obj if view.acts_on_object else None
+        return bool(self.crud.get_servico().pode(self.user, action, target))
+
+    def url(self, action, obj=None):
+        if not self.allowed(action, obj):
+            return ""
+        if self.crud.get_view(action).acts_on_object:
+            return self.url_for(action, pk=obj.pk) if obj is not None else ""
+        return self.url_for(action)
+
+    def urls(self, obj=None):
+        """``{ação: endereço}``, com endereço vazio para a ação que o usuário não pode."""
+        return {action: self.url(action, obj) for action, _attr in self.crud.VIEWS}
+
+    def row_url(self, obj):
+        """Endereço do detalhe de uma linha da tabela, pela permissão do model."""
+        if not self.allowed(ACTION_DETAIL):
+            return ""
+        return self.url_for(ACTION_DETAIL, pk=obj.pk)
 
 
 class CrudBaseMixin(PermissionRequiredMixin):
@@ -250,14 +317,26 @@ class CrudBaseMixin(PermissionRequiredMixin):
         return reverse(f"{namespace}:{name}" if namespace else name, kwargs=kwargs)
 
     def get_template_names(self):
-        names = super().get_template_names()
-        return [*names, f"{self.crud.template_dir}/{self.action}.html"]
+        """Só os nomes do CRUD gerado (CRUD-TEL-005): os padrão das views genéricas do
+        Django colidem com templates do legado."""
+        meta = self.model._meta
+        base = self.crud.template_dir
+        return [
+            f"{base}/{meta.app_label}/{meta.model_name}/{self.action}.html",
+            f"{base}/{self.action}.html",
+        ]
+
+    def get_actions(self):
+        return CrudActions(self.crud, self.request.user, self.get_crud_url)
 
     def get_context_data(self, **kwargs):
+        actions = self.get_actions()
         kwargs.setdefault("crud", self.crud)
         kwargs.setdefault("help_topic", self.crud.help_topic)
         kwargs.setdefault("verbose_name", self.model._meta.verbose_name)
         kwargs.setdefault("verbose_name_plural", self.model._meta.verbose_name_plural)
+        kwargs.setdefault("actions", actions)
+        kwargs.setdefault("urls", actions.urls(getattr(self, "object", None)))
         return super().get_context_data(**kwargs)
 
 
@@ -275,6 +354,8 @@ class CrudFormViewMixin:
         kwargs.update(usuario=self.request.user, servico=self.servico)
         return kwargs
 
+    success_message = "Registro salvo."
+
     def form_valid(self, form):
         criando = form.instance._state.adding
         try:
@@ -285,6 +366,7 @@ class CrudFormViewMixin:
             # recusa tardia, na gravação: aparece como a do validar
             form.adicionar_erros(erro)
             return self.form_invalid(form)
+        messages.success(self.request, self.success_message)
         return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
@@ -302,6 +384,8 @@ class CrudListView(CrudBaseMixin, FilterView):
     action = ACTION_LIST
     permission_required = (RP_LIST,)
     url_regex = r"^$"
+    # nunca mais que uma página, nem com parâmetro na query string (CRUD-TEL-011 e 044)
+    paginate_by = 20
 
     def get_filterset_class(self):
         return self.crud.filterset_class
@@ -312,8 +396,22 @@ class CrudListView(CrudBaseMixin, FilterView):
         return kwargs
 
     def get_context_data(self, **kwargs):
-        kwargs.setdefault("table", self.crud.layout.listing.table)
-        return super().get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
+        table = self.crud.layout.listing.table
+        presenter = TablePresenter(self.crud.presenter(), table)
+        context.setdefault("table", table)
+        context.setdefault("table_headers", presenter.headers(self.model))
+        context.setdefault(
+            "table_rows",
+            presenter.rows(context["object_list"], context["actions"].row_url),
+        )
+        if context.get("is_paginated"):
+            page = context["page_obj"]
+            context.setdefault(
+                "page_range",
+                list(page.paginator.get_elided_page_range(page.number)),
+            )
+        return context
 
 
 class CrudDetailView(CrudBaseMixin, DetailView):
@@ -321,18 +419,23 @@ class CrudDetailView(CrudBaseMixin, DetailView):
 
     action = ACTION_DETAIL
     permission_required = (RP_DETAIL,)
-    url_regex = r"^(?P<pk>\d+)$"
+    url_regex = r"^(?P<pk>\d+)/$"
     acts_on_object = True
 
     def get_context_data(self, **kwargs):
-        kwargs.setdefault("layout", self.crud.layout.detail)
+        layout = self.crud.layout.detail
+        kwargs.setdefault("layout", layout)
+        kwargs.setdefault(
+            "detail_values",
+            layout.with_cells(ValueBinder(self.crud.presenter(), self.object)),
+        )
         return super().get_context_data(**kwargs)
 
 
 class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
     action = ACTION_CREATE
     permission_required = (RP_ADD,)
-    url_regex = r"^novo$"
+    url_regex = r"^novo/$"
 
     def get_initial(self):
         return {**super().get_initial(), **self.servico.iniciais(self.request.user)}
@@ -341,18 +444,27 @@ class CrudCreateView(CrudFormViewMixin, CrudBaseMixin, CreateView):
 class CrudUpdateView(CrudFormViewMixin, CrudBaseMixin, UpdateView):
     action = ACTION_UPDATE
     permission_required = (RP_CHANGE,)
-    url_regex = r"^(?P<pk>\d+)/editar$"
+    url_regex = r"^(?P<pk>\d+)/editar/$"
     acts_on_object = True
 
 
 class CrudDeleteView(CrudBaseMixin, DeleteView):
     action = ACTION_DELETE
     permission_required = (RP_DELETE,)
-    url_regex = r"^(?P<pk>\d+)/apagar$"
+    url_regex = r"^(?P<pk>\d+)/apagar/$"
     acts_on_object = True
+    success_message = "Registro excluído."
 
     def get_success_url(self):
         return self.get_crud_url(ACTION_LIST)
+
+    def get_context_data(self, **kwargs):
+        layout = self.crud.layout.detail
+        kwargs.setdefault(
+            "detail_values",
+            layout.with_cells(ValueBinder(self.crud.presenter(), self.object)),
+        )
+        return super().get_context_data(**kwargs)
 
     def form_valid(self, form):
         success_url = self.get_success_url()
@@ -361,6 +473,7 @@ class CrudDeleteView(CrudBaseMixin, DeleteView):
         except ValidationError as erro:
             form.add_error(None, erro.messages)
             return self.form_invalid(form)
+        messages.success(self.request, self.success_message)
         return HttpResponseRedirect(success_url)
 
 
@@ -427,6 +540,33 @@ class CrudType:
         return cls.form_classes[action]
 
     @classmethod
+    def presenter(cls):
+        """Valores das células, com as funções de exibição deste contêiner."""
+        return ValuePresenter(cls())
+
+    @classmethod
+    def check_display_functions(cls):
+        """Toda função de exibição citada no detalhe e na tabela tem o método
+        ``exibir_<funcao>`` no contêiner (CRUD-TEL-022). Roda ao montar as rotas, depois
+        das customizações."""
+        if cls.layout is None:
+            return
+        cells = [*cls.layout.detail.cells(), *cls.layout.listing.table.cells()]
+        missing = sorted(
+            {
+                cell.display
+                for cell in cells
+                if cell.display and not hasattr(cls, f"exibir_{cell.display}")
+            }
+        )
+        if missing:
+            nomes = ", ".join(f"exibir_{nome}" for nome in missing)
+            raise ImproperlyConfigured(
+                f"autocrud: o CRUD de {cls.model._meta.label} cita no layout "
+                f"funções de exibição que o contêiner não tem: {nomes}"
+            )
+
+    @classmethod
     def get_view(cls, action):
         return getattr(cls, dict(cls.VIEWS)[action])
 
@@ -442,6 +582,7 @@ class CrudType:
     def get_urls(cls):
         """Rotas das views deste contêiner, lidas na hora da chamada: uma customização
         feita depois da montagem aparece aqui."""
+        cls.check_display_functions()
         urls = []
         for action, attr in cls.VIEWS:
             view = getattr(cls, attr)
@@ -504,13 +645,25 @@ class FormFactory(ModelClassFactory):
 
     mixins = (ServicoFormMixin, LayoutFormMixin)
 
-    def __init__(self, resolver, fields=None):
+    def __init__(self, resolver, fields=None, inputs=None):
         super().__init__(resolver)
         self.fields = fields or ModelFields()
+        self.inputs = inputs or NativeInputs()
 
     def default_fields(self, model, layout):
         editable = set(self.fields.editable(model))
         return [name for name in dict.fromkeys(layout.names()) if name in editable]
+
+    def meta_attrs(self, model, meta_base, layout):
+        """No form padrão, data e hora com o tipo nativo do HTML (CRUD-TEL-017); o widget
+        que a base declara vence."""
+        attrs = super().meta_attrs(model, meta_base, layout)
+        if "fields" in attrs:
+            attrs["widgets"] = {
+                **self.inputs.widgets(model, attrs["fields"]),
+                **getattr(meta_base, "widgets", {}),
+            }
+        return attrs
 
 
 class FilterSetFactory(ModelClassFactory):
@@ -520,12 +673,23 @@ class FilterSetFactory(ModelClassFactory):
 
     mixins = (LayoutFilterSetMixin, ServicoFilterSetMixin)
 
-    def __init__(self, resolver, filter_names=None):
+    def __init__(self, resolver, filter_names=None, inputs=None):
         super().__init__(resolver)
         self.filter_names = filter_names or FilterNames()
+        self.inputs = inputs or NativeInputs()
 
     def default_fields(self, model, layout):
         return self.filter_names.fields_for(model, layout.names())
+
+    def meta_attrs(self, model, meta_base, layout):
+        """Nos filtros gerados, data e hora com o tipo nativo do HTML (CRUD-TEL-017)."""
+        attrs = super().meta_attrs(model, meta_base, layout)
+        if "fields" in attrs:
+            attrs["filter_overrides"] = {
+                **self.inputs.filter_overrides(),
+                **getattr(meta_base, "filter_overrides", {}),
+            }
+        return attrs
 
 
 class CrudBuilder:
@@ -576,12 +740,26 @@ class CrudBuilder:
             origem="autocrud",
         )
         return cls(
-            crud_type or CrudType,
+            crud_type or cls.configured_crud_type(config),
             FormFactory(form_resolver),
             FilterSetFactory(filterset_resolver),
             ResolvedorDeServico.from_settings(),
             LayoutSourceChain.from_settings(),
         )
+
+    @staticmethod
+    def configured_crud_type(config):
+        """O tipo de CRUD de ``settings.AUTOCRUD["CRUD_TYPE"]``, ou o ``CrudType``
+        (CRUD-TEL-003)."""
+        path = config.get("CRUD_TYPE")
+        if not path:
+            return CrudType
+        crud_type = ConfiguredClassResolver.import_class(path)
+        if not (isinstance(crud_type, type) and issubclass(crud_type, CrudType)):
+            raise ImproperlyConfigured(
+                f"autocrud: o tipo de CRUD {path} não herda de CrudType."
+            )
+        return crud_type
 
     def build(self, model, declaration=None):
         declaration = declaration or self.crud_type

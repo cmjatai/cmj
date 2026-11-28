@@ -1,0 +1,5 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{% block content %}
+  <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+  {% include "v8/partials/autocrud/form.html" with cancelar=urls.detail|default:urls.list %}
+{% endblock %}

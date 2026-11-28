@@ -43,7 +43,7 @@ agrupamento, e o filterset padrão não tinha filtro nenhum (commit `0387c7b3b`)
 
 ## Formato version 3
 
-Exemplo de `_templates/v8/core/v8_layouts.yaml`:
+Exemplo de `_templates/v8/v8/core/v8_layouts.yaml`:
 
 ```yaml
 {% load i18n %}
@@ -83,41 +83,42 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
 ### Arquivo e leitura
 
 - CRUD-LAY-001 [implementado] O layout de um model é procurado em dois arquivos, nesta ordem
-  (D3): primeiro o arquivo próprio do model, `<app_label>/<model_name>_layouts.yaml`, em
-  `_templates/v8/<app_label>/`; sem ele, o arquivo geral do app, `<app_label>/v8_layouts.yaml`,
-  na mesma pasta, se tiver a chave do model. Existindo o arquivo próprio, só ele vale para o
+  (D3): primeiro o arquivo próprio do model, `v8/<app_label>/<model_name>_layouts.yaml`, em
+  `_templates/v8/v8/<app_label>/`; sem ele, o arquivo geral do app,
+  `v8/<app_label>/v8_layouts.yaml`, na mesma pasta, se tiver a chave do model. Existindo o arquivo próprio, só ele vale para o
   model. Ele tem a mesma estrutura do arquivo geral, com a chave do model, para que mover um model
   de um para o outro seja recortar e colar; outra chave nele interrompe a montagem
   (CRUD-LAY-004). Os nomes ficam em `settings.AUTOCRUD["LAYOUT_TEMPLATES"]`, em ordem, com
   `{app_label}` e `{model_name}` trocados pelos do model: o pacote não conhece o v8, e o padrão
-  com `{model_name}` é o do arquivo de um model só. Os dois nomes não existem em outra pasta de
-  templates, e por isso não encobrem template nenhum do portal nem o `layouts.yaml` do legado.
-  Evidência: `autocrud/layouts.py:400-495`, `autocrud/layouts.py:525-563`,
-  `cmj/settings/drf.py:58-64`.
+  com `{model_name}` é o do arquivo de um model só. Os arquivos ficam dentro de
+  `_templates/v8/v8/`, como todo template do v8 (V8-ARQ-003), e não encobrem template nenhum do
+  portal nem o `layouts.yaml` do legado.
+  Evidência: `autocrud/layouts.py:420-515`, `autocrud/layouts.py:545-583`,
+  `cmj/settings/drf.py:59-66`.
 - CRUD-LAY-002 [implementado] Cada arquivo é achado pelo carregador de templates do Django, na
   ordem das pastas de templates do projeto (`cmj/settings/frontend.py:18-32`), e o primeiro
   achado vale inteiro. Ele é renderizado como template, sem contexto, e o resultado é lido como
-  YAML com o carregador seguro. Evidência: `autocrud/layouts.py:451-467`.
+  YAML com o carregador seguro. Evidência: `autocrud/layouts.py:471-487`.
 - CRUD-LAY-003 [implementado] O layout é lido na montagem do CRUD (`build_class`), uma vez por
   arquivo em cada montagem, e não a cada requisição; o `customize_crud` usa o layout já lido.
   Mudança no arquivo vale depois de reiniciar o processo. Evidência:
-  `autocrud/layouts.py:446-449`, `autocrud/autocrud.py:586-599`.
+  `autocrud/layouts.py:466-469`, `autocrud/autocrud.py:764-777`.
 - CRUD-LAY-004 [implementado] Arquivo que não se lê (template ou YAML inválido, ou que não é um
   mapa), chave do arquivo do app que não é model do app, chave de model sem `version: 3`, chave
   desconhecida ou conteúdo fora do formato interrompe a montagem com `ImproperlyConfigured`, com o
-  arquivo e o caminho das chaves na mensagem. Evidência: `autocrud/layouts.py:213-225`,
-  `autocrud/layouts.py:236-250`, `autocrud/layouts.py:320-373`, `autocrud/layouts.py:451-495`.
+  arquivo e o caminho das chaves na mensagem. Evidência: `autocrud/layouts.py:233-245`,
+  `autocrud/layouts.py:256-270`, `autocrud/layouts.py:340-393`, `autocrud/layouts.py:471-515`.
 
 ### Chave do model
 
 - CRUD-LAY-005 [implementado] Cada model tem uma chave só, sem variação por tela: o nome da classe
   do model. Dentro dela ficam `version: 3` e as chaves das views do contêiner: `ListView`,
   `DetailView`, `CreateView` e `UpdateView`. Outra chave dentro da do model interrompe a montagem
-  (CRUD-LAY-004). Evidência: `autocrud/layouts.py:228-250`.
+  (CRUD-LAY-004). Evidência: `autocrud/layouts.py:248-270`.
 - CRUD-LAY-006 [implementado] Sem `CreateView` ou sem `UpdateView`, a tela usa o diagrama do
-  `DetailView`. Evidência: `autocrud/layouts.py:242-250`.
+  `DetailView`. Evidência: `autocrud/layouts.py:262-270`.
 - CRUD-LAY-007 [implementado] O `ListView` tem duas partes: `busca`, o diagrama do form de
-  filtros, e `tabela`, as colunas da listagem. Evidência: `autocrud/layouts.py:252-261`.
+  filtros, e `tabela`, as colunas da listagem. Evidência: `autocrud/layouts.py:272-281`.
 
 ### Diagrama
 
@@ -126,21 +127,21 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
   cuja primeira palavra é a largura, de 1 a 12, em vez de uma classe CSS. O resto da chave é livre
   e só diferencia larguras iguais no mesmo nível, nos grupos (`12 1`, `12 2`) e também nas colunas
   de um fieldset (`6 1`, `6 2`). O fieldset é a legenda, texto livre (D2). Evidência:
-  `autocrud/layouts.py:269-301`, `autocrud/layouts.py:331-339`.
+  `autocrud/layouts.py:289-321`, `autocrud/layouts.py:351-359`.
 - CRUD-LAY-019 [implementado] Larguras iguais no mesmo nível são permitidas, diferenciadas pelo
   sufixo: `6 1` e `6 2`, ou `4 1`, `4 2` e `4 3`, dentro de um fieldset como nos grupos. Só a
   mesma chave escrita duas vezes, idêntica (`6:` e de novo `6:` no mesmo fieldset), interrompe a
   montagem, como a CRUD-LAY-004: o YAML comum guardaria só a segunda e perderia a primeira coluna
-  sem aviso. Evidência: `autocrud/layouts.py:376-397`.
+  sem aviso. Evidência: `autocrud/layouts.py:396-417`.
 - CRUD-LAY-009 [implementado] A célula é `nome`, `nome:N` ou `nome|funcao:N`, com N de 1 a 12.
   Numa linha, as células sem largura dividem igualmente o que falta para 12, com no mínimo 1; a
   linha restrita a menos células distribui de novo. A função só vale para a exibição no detalhe e
-  na tabela. Evidência: `autocrud/layouts.py:65-100`, `autocrud/layouts.py:320-329`.
+  na tabela. Evidência: `autocrud/layouts.py:77-120`, `autocrud/layouts.py:340-349`.
 - CRUD-LAY-010 [implementado] O layout chega às telas como estrutura neutra, sem marcação nem
   classe CSS: o detalhe leva o seu diagrama ao contexto (`layout`), os forms e o filterset levam o
   deles no atributo `layout`, e a listagem leva a tabela (`table`). O desenho em HTML fica com os
-  templates do v8 (D1). Evidência: `autocrud/autocrud.py:314-329`,
-  `autocrud/autocrud.py:122-138`, `autocrud/autocrud.py:162-175`.
+  templates do v8 (D1). Evidência: `autocrud/autocrud.py:398-432`,
+  `autocrud/autocrud.py:129-145`, `autocrud/autocrud.py:174-187`.
 
 ### Forms de criação e alteração
 
@@ -149,39 +150,39 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
   `customize_crud`, ou achado pelo nome `<Model>Form`). Os campos são os nomes do diagrama que
   são campos editáveis do model, na ordem do diagrama. Os demais nomes ficam fora do form: o
   diagrama do detalhe, usado por padrão, cita relações reversas, caminhos e funções de exibição.
-  Evidência: `autocrud/autocrud.py:499-513`, `autocrud/autocrud.py:601-608`,
-  `autocrud/autocrud.py:270-271`.
+  Evidência: `autocrud/autocrud.py:640-655`, `autocrud/autocrud.py:779-786`,
+  `autocrud/autocrud.py:349-350`.
 - CRUD-LAY-012 [implementado] O form leva o diagrama da view restrito aos campos visíveis que ele
   tem: linha, coluna, fieldset ou grupo que fica vazio sai. Campo visível do form que o diagrama
   não cita entra no fim, num fieldset sem legenda, um por linha, para que nenhum campo fique sem
-  desenho. Evidência: `autocrud/layouts.py:145-154`, `autocrud/autocrud.py:122-138`.
+  desenho. Evidência: `autocrud/layouts.py:165-174`, `autocrud/autocrud.py:129-145`.
 - CRUD-LAY-013 [implementado] Form próprio (do `customize_crud` ou achado pelo nome) também recebe
   o diagrama da view, inclusive para os campos extras que ele declara. Se o form define o próprio
   layout, no atributo `layout` da classe ou no `__init__`, fica com ele, e o arquivo não vale para
   esse form, como o `layout_key = None` do legado, que dispensa o `layouts.yaml` e monta o form no
   `__init__` (36 usos em `sapl/` e `cmj/`, como em `sapl/materia/views.py:599`). Evidência:
-  `autocrud/autocrud.py:122-138`, `autocrud/autocrud.py:621-645`.
+  `autocrud/autocrud.py:129-145`, `autocrud/autocrud.py:799-823`.
 
 ### Listagem
 
 - CRUD-LAY-014 [implementado] A listagem herda o `FilterView` do django-filter. O filterset é o
   do contêiner, aplicado aos registros visíveis (SRV-CTR-020), com os dados da query string. Com
   filtro inválido, a lista sai vazia. O filterset vai ao contexto como `filter`. Evidência:
-  `autocrud/autocrud.py:296-316`.
+  `autocrud/autocrud.py:378-414`.
 - CRUD-LAY-015 [implementado] O filterset padrão, quando o CRUD não tem filterset com
   `Meta.fields` ou `Meta.exclude` próprios, tem um filtro para cada nome da busca que segue o
   formato do django-filter: `campo` (igualdade) ou `campo__lookup` (`nome__icontains`), também
   através de relações (`bairro__nome__icontains`). Um nome que não corresponde a campo e lookup do
   model fica fora dos filtros gerados: pode ser filtro declarado num filterset próprio (D6).
-  Evidência: `autocrud/model_fields.py:42-84`, `autocrud/autocrud.py:516-528`.
+  Evidência: `autocrud/model_fields.py:42-84`, `autocrud/autocrud.py:669-682`.
 - CRUD-LAY-016 [implementado] O filterset leva o diagrama da busca restrito aos filtros que o form
   dele tem, com a regra da CRUD-LAY-012. Filterset próprio que define o próprio layout fica com
-  ele, como o form da CRUD-LAY-013. Evidência: `autocrud/autocrud.py:162-175`.
+  ele, como o form da CRUD-LAY-013. Evidência: `autocrud/autocrud.py:174-187`.
 - CRUD-LAY-017 [implementado] A tabela é a lista das colunas, na ordem do layout. Uma coluna com
   mais de um nome mostra os campos na mesma célula. O nome pode ser campo, caminho (`rel__campo`)
   ou atributo do registro, com função de exibição opcional (`nome|funcao`). A listagem leva as
-  colunas ao contexto (D5). Evidência: `autocrud/layouts.py:158-168`,
-  `autocrud/layouts.py:308-318`, `autocrud/autocrud.py:314-316`.
+  colunas ao contexto (D5). Evidência: `autocrud/layouts.py:178-188`,
+  `autocrud/layouts.py:328-338`, `autocrud/autocrud.py:398-414`.
 
 ### Model sem layout
 
@@ -190,32 +191,32 @@ Sem `CreateView`, a criação usa o `DetailView`. A alteração tem o próprio d
   de usuário, num fieldset com o nome do model, um por linha; criação e alteração usam esse
   diagrama; a busca não tem filtros; e a tabela tem uma coluna, com o registro (`__str__`). Num
   layout escrito, a parte ausente ou vazia (`ListView`, `busca`, `tabela` ou `DetailView`) usa a
-  parte correspondente do padrão. Evidência: `autocrud/layouts.py:498-522`,
-  `autocrud/layouts.py:263-267`.
+  parte correspondente do padrão. Evidência: `autocrud/layouts.py:518-542`,
+  `autocrud/layouts.py:283-287`.
 
 ## Requisitos de segurança
 
 - CRUD-LAY-020 [implementado] A criação e a alteração só gravam os campos do form. Valor enviado
   para campo que o form não tem (`owner`, `modifier`, campo não editável, campo fora do diagrama)
-  é ignorado. Item da varredura: 1. Evidência: `autocrud/autocrud.py:511-513`.
+  é ignorado. Item da varredura: 1. Evidência: `autocrud/autocrud.py:653-655`.
 - CRUD-LAY-021 [implementado] Sem layout, nenhuma tela oferece relação com o model de usuário:
   quem pode criar, alterar ou listar não recebe a lista de usuários. Com layout, a relação só entra
-  se o layout a citar. Item da varredura: 2. Evidência: `autocrud/layouts.py:510-522`,
+  se o layout a citar. Item da varredura: 2. Evidência: `autocrud/layouts.py:530-542`,
   `autocrud/model_fields.py:34-39`.
 - CRUD-LAY-022 [implementado] As escolhas de todo campo de relação, nos forms e nos filtros da
   busca, passam pelo `opcoes` do serviço com o usuário da requisição (SRV-CTR-023), para que uma
   busca pública não liste registros de outro model que o serviço restringe (D7). Item da
-  varredura: 2. Evidência: `autocrud/autocrud.py:141-159`, `autocrud/autocrud.py:86-89`.
+  varredura: 2. Evidência: `autocrud/autocrud.py:153-171`, `autocrud/autocrud.py:93-96`.
 - CRUD-LAY-023 [implementado] O arquivo e a chave do layout vêm do model e das settings, nunca da
   requisição, e o YAML é lido com o carregador seguro, que não cria objetos Python. Item da
-  varredura: 4. Evidência: `autocrud/layouts.py:376-397`, `autocrud/layouts.py:424-428`.
+  varredura: 4. Evidência: `autocrud/layouts.py:396-417`, `autocrud/layouts.py:444-448`.
 - CRUD-LAY-024 [implementado] Os campos que o servidor preenche, listados em
   `settings.AUTOCRUD["SERVER_FIELDS"]` (no projeto, `ip` e `search`), nunca entram no detalhe, nos
   forms de criação e alteração nem na tabela, com layout escrito ou padrão: o cliente não forja o
   IP de quem registrou, e uma tela pública não o mostra. A busca pode citá-los, e
   `search__icontains` dá a busca textual dos models com `CmjSearchMixin` (D8). Itens da varredura:
-  1 e 2. Evidência: `autocrud/layouts.py:194-209`, `autocrud/layouts.py:553-554`,
-  `cmj/settings/drf.py:56-64`.
+  1 e 2. Evidência: `autocrud/layouts.py:214-229`, `autocrud/layouts.py:573-574`,
+  `cmj/settings/drf.py:53-66`.
 
 Itens 3, 5, 6 e 7 da varredura:
 
@@ -272,7 +273,9 @@ Código em classes, sem funções soltas, com as colaboradoras injetadas no cons
   (`<app_label>/`), com outro nome, em duas possibilidades: primeiro
   `_templates/v8/<app_label>/<model_name>_layouts.yaml`; sem esse arquivo próprio, confere se o
   model está no geral do app, `_templates/v8/<app_label>/v8_layouts.yaml` (CRUD-LAY-001). O
-  arquivo próprio repete a chave do model, com a mesma estrutura do geral.
+  arquivo próprio repete a chave do model, com a mesma estrutura do geral. Revisão na spec das
+  telas do v8 (`docs/specs/crud/telas-v8.md`, D2, 2026-11-27): tudo dentro de `_templates/v8/v8`,
+  então os dois arquivos ficam em `_templates/v8/v8/<app_label>/`, com os mesmos nomes.
 - D4. Model sem layout. Decisão do responsável (2026-11-27): o layout padrão da CRUD-LAY-018. O
   gerador monta um app inteiro sem exigir layout de cada model; a exigência do `CLAUDE.md` vale
   para o `Crud` do legado.

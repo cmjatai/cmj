@@ -19,7 +19,7 @@ O layout é estrutura neutra, sem marcação nem classe CSS: o desenho fica com 
 O pacote é genérico: não importa nada de ``sapl`` nem de ``cmj``.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from math import ceil
 
 import yaml
@@ -44,6 +44,10 @@ class LayoutNode:
         for child in self.children:
             yield from child.names()
 
+    def cells(self):
+        for child in self.children:
+            yield from child.cells()
+
     def restricted_to(self, names):
         """O nó só com os nomes de ``names``; ``None`` se não sobra nada."""
         kept = tuple(
@@ -60,6 +64,14 @@ class LayoutNode:
         kept = set(self.names()) - set(names)
         return self.restricted_to(kept) or replace(self, children=())
 
+    def with_cells(self, binder):
+        """A mesma árvore com cada célula trocada pelo que ``binder(célula)`` devolve: é
+        assim que o template recebe o campo do form ou o valor do registro de cada uma.
+        """
+        return replace(
+            self, children=tuple(child.with_cells(binder) for child in self.children)
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class Cell:
@@ -69,12 +81,20 @@ class Cell:
     name: str
     width: int | None = None
     display: str = ""
+    # o que a tela desenha na célula: campo do form, filtro ou valor do registro
+    bound: object = field(default=None, compare=False)
 
     def names(self):
         yield self.name
 
+    def cells(self):
+        yield self
+
     def restricted_to(self, names):
         return self if self.name in names else None
+
+    def with_cells(self, binder):
+        return binder(self)
 
 
 @dataclass(frozen=True, kw_only=True)

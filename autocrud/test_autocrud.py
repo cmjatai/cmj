@@ -14,10 +14,10 @@ from sapl.base.models import TipoAutor
 pytestmark = pytest.mark.django_db
 
 LISTA = "/sistema/regiaomunicipal/"
-NOVO = "/sistema/regiaomunicipal/novo"
-DETALHE = "/sistema/regiaomunicipal/{pk}"
-EDITAR = "/sistema/regiaomunicipal/{pk}/editar"
-APAGAR = "/sistema/regiaomunicipal/{pk}/apagar"
+NOVO = "/sistema/regiaomunicipal/novo/"
+DETALHE = "/sistema/regiaomunicipal/{pk}/"
+EDITAR = "/sistema/regiaomunicipal/{pk}/editar/"
+APAGAR = "/sistema/regiaomunicipal/{pk}/apagar/"
 
 
 def test_registro_guarda_o_crud_montado_e_as_rotas_saem_dele(registro):
@@ -67,7 +67,7 @@ def test_customize_crud_estende_a_view_montada_e_chega_a_url(registro, urlconf):
     # a view que a customização não declara também aponta para o contêiner novo
     assert resolve(NOVO).func.view_class.crud is _Regiao
     # e o CRUD que estava no registro não é alterado
-    assert montado.ListView.paginate_by is None
+    assert montado.ListView.paginate_by == 20
     assert montado.ListView.crud is montado
 
 
@@ -146,10 +146,10 @@ def test_rotas_por_app_no_namespace_de_quem_inclui(registro, urlconf):
     assert reverse("teste:regiaomunicipal_list") == LISTA
     assert (
         reverse("teste:distrito_update", kwargs={"pk": 3})
-        == "/sistema/distrito/3/editar"
+        == "/sistema/distrito/3/editar/"
     )
     # nada do AutoCrud fica na raiz
-    for rota in ("/", "/novo", "/1", "/1/editar"):
+    for rota in ("/", "/novo/", "/1/", "/1/editar/"):
         with pytest.raises(Resolver404):
             resolve(rota)
 

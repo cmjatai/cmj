@@ -1,0 +1,8 @@
+{% if campo %}
+  <div class="v8-campo">
+    <label class="v8-rotulo" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<p class="text-sm text-texto-suave" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+    {% for erro in campo.errors %}<p class="v8-erro-campo">{{ erro }}</p>{% endfor %}
+  </div>
+{% endif %}

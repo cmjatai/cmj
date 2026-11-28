@@ -1,0 +1,21 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{% block content %}
+  <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+
+  <div class="v8-alerta v8-alerta-aviso" role="alert">Confirme a exclusão deste registro. Ela não pode ser desfeita.</div>
+
+  {% include "v8/partials/autocrud/diagrama_valores.html" with diagrama=detail_values %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="v8-alerta v8-alerta-erro" role="alert">
+        <ul>{% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <div class="v8-barra-acoes">
+      <button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>
+      <a class="v8-btn v8-btn-fantasma" href="{{ urls.detail|default:urls.list }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

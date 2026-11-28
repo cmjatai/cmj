@@ -3,8 +3,8 @@
 As views só autenticam, autorizam, validam a entrada, chamam o serviço e
 respondem. Dados e decisões vêm de ``cmj/v8/services``.
 
-As respostas HTML saem por ``django.shortcuts.render``. Não use
-``TemplateResponse``: um middleware do legado reescreve o contexto dela.
+As respostas HTML saem por ``django.shortcuts.render``. O ``BreadCrumbMiddleware``
+do legado ignora a ``TemplateResponse`` com a variável ``v8`` (CRUD-TEL-006).
 """
 
 import hashlib

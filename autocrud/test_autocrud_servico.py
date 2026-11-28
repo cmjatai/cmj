@@ -13,11 +13,11 @@ from sapl.parlamentares.models import Bloco, Partido
 pytestmark = pytest.mark.django_db
 
 LISTA = "/sistema/regiaomunicipal/"
-NOVO = "/sistema/regiaomunicipal/novo"
-DETALHE = "/sistema/regiaomunicipal/{pk}"
-EDITAR = "/sistema/regiaomunicipal/{pk}/editar"
-APAGAR = "/sistema/regiaomunicipal/{pk}/apagar"
-NOVO_BLOCO = "/sistema/bloco/novo"
+NOVO = "/sistema/regiaomunicipal/novo/"
+DETALHE = "/sistema/regiaomunicipal/{pk}/"
+EDITAR = "/sistema/regiaomunicipal/{pk}/editar/"
+APAGAR = "/sistema/regiaomunicipal/{pk}/apagar/"
+NOVO_BLOCO = "/sistema/bloco/novo/"
 
 
 class ServicoDeTeste(ServicoDoModel):

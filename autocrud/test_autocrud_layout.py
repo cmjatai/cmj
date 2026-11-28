@@ -79,6 +79,16 @@ def nomes(no):
     return list(no.names())
 
 
+class ExibicoesDoBairro:
+    """Funções de exibição que o layout ``BAIRRO`` cita (CRUD-TEL-022)."""
+
+    def exibir_destaque(self, obj, nome):
+        return getattr(obj, nome)
+
+    def exibir_maiusculas(self, obj, nome):
+        return str(obj).upper()
+
+
 class ServicoQueEsconde(ServicoDoModel):
     """Esconde da listagem os bairros cujo nome começa por "Oculto"."""
 
@@ -248,6 +258,7 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
 
     monkeypatch.setattr(template_loader, "get_template", get_template)
     registro.build_class([Bairro, Distrito, RegiaoMunicipal])
+    customize_crud(Bairro)(ExibicoesDoBairro)
 
     assert sorted(lidos) == [
         "core/bairro_layouts.yaml",
@@ -259,7 +270,7 @@ def test_layout_lido_uma_vez_por_arquivo_e_nao_por_requisicao(
     urlconf.montar()
     client.force_login(superusuario)
     bairro = Bairro.objects.create(nome="Centro", codigo=1)
-    for rota in ("", "novo", f"{bairro.pk}", f"{bairro.pk}/editar"):
+    for rota in ("", "novo/", f"{bairro.pk}/", f"{bairro.pk}/editar/"):
         assert client.get(f"/sistema/bairro/{rota}").status_code == 200
     assert len(lidos) == 4
 
@@ -419,12 +430,13 @@ def test_telas_recebem_o_layout_como_estrutura_neutra(
 ):
     templates.usar({APP: BAIRRO})
     registro.build_class([Bairro])
+    customize_crud(Bairro)(ExibicoesDoBairro)
     urlconf.montar()
     client.force_login(superusuario)
     crud = registro.get_crud_for_model(Bairro)
     bairro = Bairro.objects.create(nome="Centro", codigo=1)
 
-    detalhe = client.get(f"/sistema/bairro/{bairro.pk}")
+    detalhe = client.get(f"/sistema/bairro/{bairro.pk}/")
     assert detalhe.context["layout"] is crud.layout.detail
     assert isinstance(detalhe.context["layout"], Diagram)
 
@@ -433,7 +445,7 @@ def test_telas_recebem_o_layout_como_estrutura_neutra(
     assert isinstance(lista.context["filter"].layout, Diagram)
 
     assert isinstance(
-        client.get("/sistema/bairro/novo").context["form"].layout, Diagram
+        client.get("/sistema/bairro/novo/").context["form"].layout, Diagram
     )
 
 
@@ -552,6 +564,7 @@ def test_listagem_e_filterview_sobre_os_registros_visiveis(
     monkeypatch.setattr(Bairro, "service", ServicoQueEsconde(), raising=False)
     templates.usar({APP: BAIRRO})
     registro.build_class([Bairro])
+    customize_crud(Bairro)(ExibicoesDoBairro)
     urlconf.montar()
     client.force_login(superusuario)
     centro = Bairro.objects.create(nome="Centro", codigo=1)
@@ -689,11 +702,11 @@ def test_gravacao_so_aplica_os_campos_do_form(
     urlconf.montar()
     client.force_login(superusuario)
 
-    client.post("/sistema/regiaomunicipal/novo", {"nome": "Centro", "tipo": "AU"})
+    client.post("/sistema/regiaomunicipal/novo/", {"nome": "Centro", "tipo": "AU"})
     regiao = RegiaoMunicipal.objects.get(nome="Centro")
 
     alterada = client.post(
-        f"/sistema/regiaomunicipal/{regiao.pk}/editar",
+        f"/sistema/regiaomunicipal/{regiao.pk}/editar/",
         {"nome": "Centro Novo", "tipo": "OUTRO", "id": regiao.pk + 100},
     )
     assert alterada.status_code == 302
@@ -761,7 +774,7 @@ def test_escolhas_de_relacao_nos_forms_e_na_busca_passam_pelo_opcoes(
     lista = client.get("/sistema/trecho/")
     assert list(lista.context["filter"].form.fields["bairro"].queryset) == [permitido]
 
-    novo = client.get("/sistema/trecho/novo")
+    novo = client.get("/sistema/trecho/novo/")
     assert list(novo.context["form"].fields["bairro"].queryset) == [permitido]
 
     assert (superusuario, "bairro") in servico.usuarios_de_opcoes
@@ -831,8 +844,8 @@ def test_arquivo_do_layout_vem_do_model_e_das_settings():
     arquivos = Arquivos()
     LayoutSourceChain.from_settings(loader=arquivos).layout_for(Bairro)
     assert arquivos.pedidos == [
-        "core/bairro_layouts.yaml",
-        "core/v8_layouts.yaml",
+        "v8/core/bairro_layouts.yaml",
+        "v8/core/v8_layouts.yaml",
     ]
 
 

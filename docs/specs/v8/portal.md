@@ -32,9 +32,11 @@ rotas com outro conjunto, em que as páginas já migradas para o v8 vêm antes d
   Evidência: `cmj/v8/middleware.py:14`, `cmj/settings/middleware.py:12`.
 - V8-PORTAL-002 [implementado] Com cookie válido, a requisição usa `cmj.v8.urls_raiz`: `/` responde
   com a página inicial do v8, no layout `landing`, e qualquer outro caminho resolve para a mesma view
-  e o mesmo nome de rota que teria sem o cookie, porque o resto é o `cmj.urls` inteiro. O `reverse()`
-  devolve os mesmos caminhos nos dois modos. Evidência: `cmj/v8/middleware.py:16`,
-  `cmj/v8/urls_raiz.py:15`, `cmj/v8/urls_raiz.py:16`.
+  e o mesmo nome de rota que teria sem o cookie, porque o resto é o `cmj.urls` inteiro. A ressalva
+  são as páginas migradas: as telas do CRUD gerado, montadas antes do `include` nos prefixos
+  escolhidos ali, no namespace `autocrud` (`docs/specs/crud/telas-v8.md`, CRUD-TEL-001 e 007). O
+  `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos. Evidência:
+  `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:28`, `cmj/v8/urls_raiz.py:30`.
 
 ### Cookie
 
@@ -71,7 +73,7 @@ rotas com outro conjunto, em que as páginas já migradas para o v8 vêm antes d
 
 - V8-PORTAL-009 [implementado] `cmj.v8.urls_raiz` usa o mesmo `handler403` de `cmj.urls`, porque o
   Django lê o handler do conjunto de rotas da requisição: o 429 do rate limit continua igual.
-  Evidência: `cmj/v8/urls_raiz.py:11`.
+  Evidência: `cmj/v8/urls_raiz.py:12`.
 
 ## Requisitos de segurança
 

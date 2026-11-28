@@ -242,6 +242,69 @@
     margin: 0;
   }
 
+  /* Grade de 12 colunas do layout do CRUD gerado (docs/specs/crud/telas-v8.md): cada filho
+     diz a largura em data-largura, de 1 a 12; em tela estreita, tudo ocupa a linha. */
+  .v8-grade {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 1rem;
+  }
+
+  .v8-grade > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .v8-grade > [data-largura="1"] {
+      grid-column: span 1;
+    }
+
+    .v8-grade > [data-largura="2"] {
+      grid-column: span 2;
+    }
+
+    .v8-grade > [data-largura="3"] {
+      grid-column: span 3;
+    }
+
+    .v8-grade > [data-largura="4"] {
+      grid-column: span 4;
+    }
+
+    .v8-grade > [data-largura="5"] {
+      grid-column: span 5;
+    }
+
+    .v8-grade > [data-largura="6"] {
+      grid-column: span 6;
+    }
+
+    .v8-grade > [data-largura="7"] {
+      grid-column: span 7;
+    }
+
+    .v8-grade > [data-largura="8"] {
+      grid-column: span 8;
+    }
+
+    .v8-grade > [data-largura="9"] {
+      grid-column: span 9;
+    }
+
+    .v8-grade > [data-largura="10"] {
+      grid-column: span 10;
+    }
+
+    .v8-grade > [data-largura="11"] {
+      grid-column: span 11;
+    }
+
+    .v8-grade > [data-largura="12"] {
+      grid-column: span 12;
+    }
+  }
+
   .v8-erro-404 {
     display: grid;
     place-items: center;

@@ -1,0 +1,48 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{% block content %}
+  <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+
+  {% if urls.create %}
+    <div class="v8-barra-acoes">
+      <a class="v8-btn v8-btn-primario" href="{{ urls.create }}">Adicionar</a>
+    </div>
+  {% endif %}
+
+  {% if filter.form.fields %}
+    <form method="get" role="search" aria-label="Pesquisar">
+      {% for oculto in filter.form.hidden_fields %}{{ oculto }}{% endfor %}
+      {% include "v8/partials/autocrud/diagrama_campos.html" with diagrama=filter.bound_layout %}
+      <div class="v8-barra-acoes">
+        <button type="submit" class="v8-btn v8-btn-primario">Filtrar</button>
+        <a class="v8-btn v8-btn-fantasma" href="{{ request.path }}">Limpar</a>
+      </div>
+    </form>
+  {% endif %}
+
+  <p>{{ paginator.count|default:0 }} registro{{ paginator.count|pluralize }} encontrado{{ paginator.count|pluralize }}.</p>
+
+  <table class="v8-tabela">
+    <thead>
+      <tr>
+        {% for cabecalho in table_headers %}<th scope="col">{{ cabecalho }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for linha in table_rows %}
+        <tr>
+          {% for coluna in linha.columns %}
+            <td>
+              {% for celula in coluna.children %}
+                {% if forloop.parentloop.first and forloop.first and linha.url %}<a href="{{ linha.url }}">{% include "v8/partials/autocrud/valor.html" with valor=celula.bound %}</a>{% else %}{% include "v8/partials/autocrud/valor.html" with valor=celula.bound %}{% endif %}{% if not forloop.last %}<br>{% endif %}
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ table_headers|length }}">Nenhum registro encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "v8/partials/autocrud/paginacao.html" %}
+{% endblock %}

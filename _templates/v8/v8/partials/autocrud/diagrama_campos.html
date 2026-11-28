@@ -1,0 +1,24 @@
+<div class="v8-grade">
+  {% for grupo in diagrama.children %}
+    <div data-largura="{{ grupo.width }}">
+      {% for fieldset in grupo.children %}
+        <fieldset>
+          {% if fieldset.legend %}<legend>{{ fieldset.legend }}</legend>{% endif %}
+          <div class="v8-grade">
+            {% for coluna in fieldset.children %}
+              <div data-largura="{{ coluna.width }}">
+                {% for linha in coluna.children %}
+                  <div class="v8-grade">
+                    {% for celula, largura in linha.items %}
+                      <div data-largura="{{ largura }}">{% include "v8/partials/autocrud/campo.html" with campo=celula.bound %}</div>
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

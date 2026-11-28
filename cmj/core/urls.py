@@ -7,7 +7,6 @@ from django.urls.conf import include, re_path
 from django.utils.translation import gettext_lazy as _
 from django.views.generic.base import TemplateView
 
-from autocrud.autocrud import AutoCrudConstructor
 from cmj.core.views import (
     AreaTrabalhoCrud,
     BairroCrud,
@@ -176,12 +175,3 @@ urlpatterns = (
         ),
     ]
 )
-
-# AutoCrud em teste: namespace aninhado para não colidir com os nomes do CepCrud do
-# legado
-urlpatterns += [
-    re_path(
-        r"^sistema/autocrud/",
-        include((AutoCrudConstructor.get_urls("core"), "autocrud")),
-    ),
-]
