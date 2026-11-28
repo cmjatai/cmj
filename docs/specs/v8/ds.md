@@ -57,7 +57,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   `_templates/v8/v8/partials/ds/formularios.html:2`.
 - V8-DS-007 [implementado] Toda classe de `componentes.css` do oficial aparece na vitrine.
   Evidência: `_templates/v8/v8/partials/ds/botoes.html:3`,
-  `_templates/v8/v8/partials/ds/blocos.html:3`.
+  `_templates/v8/v8/partials/ds/blocos.html:5`.
 - V8-DS-008 [implementado] Todo símbolo do sprite de ícones aparece, com o nome. Evidência:
   `cmj/v8/services/s_ds.py:63`, `_templates/v8/v8/partials/ds/icones.html:3`.
 - V8-DS-009 [implementado] Os drawers aparecem pelos gatilhos em HTML, nos dois lados, nos três

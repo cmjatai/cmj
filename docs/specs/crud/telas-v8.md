@@ -31,8 +31,10 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   é específico de model.
 - **Templates:** `_templates/v8/v8/autocrud/`, um por tela, e as parciais do diagrama, do campo, do
   valor, do form e da paginação em `_templates/v8/v8/partials/autocrud/`.
-- **CSS:** a grade de 12 colunas, `.v8-grade`, no `componentes.css` do tema oficial, com amostra na
-  vitrine (V8-DS-007). Ela só aparece em produção depois do rebuild do v8, que fica com o
+- **CSS:** a grade de 12 colunas, `.v8-grade`, o cabeçalho da página com as ações na mesma linha,
+  `.v8-pagina-cabecalho`, e as barras de ações à direita, `.v8-barra-acoes-fim`, e dos dois lados,
+  `.v8-barra-acoes-direita`, no `componentes.css` do tema oficial, com amostra na vitrine
+  (V8-DS-007). Ela só aparece em produção depois do rebuild do v8, que fica com o
   responsável.
 - **Pontos de entrada:** as cinco views do CRUD gerado, montadas no conjunto de rotas da troca de
   portal (`cmj/v8/urls_raiz.py`), nos prefixos que o responsável desenha (D1).
@@ -97,33 +99,43 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 
 ### Telas
 
-- CRUD-TEL-010 [implementado] A listagem mostra o título, o botão "Adicionar" quando o usuário pode
-  criar, o form da busca desenhado pelo diagrama da busca, com "Filtrar" e "Limpar", a tabela com
-  as colunas do layout e a paginação. A primeira coluna leva ao detalhe quando o usuário pode ver
-  o detalhe. Sem registros, a tabela diz que nada foi encontrado. Evidência:
-  `_templates/v8/v8/autocrud/list.html:1-48`, `autocrud/autocrud.py:414-430`,
+- CRUD-TEL-010 [implementado] A listagem abre com o título e, na mesma linha, à direita, o botão
+  "Adicionar" quando o usuário pode criar; em tela estreita o botão desce para a linha de baixo.
+  Seguem o form da busca, desenhado pelo diagrama da busca, com "Limpar" e "Filtrar", nesta ordem,
+  alinhados à direita no fim do último fieldset (sem fieldset, depois do diagrama); a tabela com as
+  colunas do layout; e a paginação. A primeira coluna leva ao detalhe quando o usuário pode ver o
+  detalhe. Sem registros, a tabela diz que nada foi encontrado (D10). Evidência:
+  `_templates/v8/v8/autocrud/list.html:1-46`, `_templates/v8/v8/partials/autocrud/acoes_busca.html:1-5`,
+  `_templates/v8/v8/partials/autocrud/diagrama_campos.html:20`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:14-25`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:236-243`, `autocrud/autocrud.py:414-430`,
   `autocrud/values.py:220-243`.
 - CRUD-TEL-011 [implementado] A listagem tem 20 registros por página. Página inexistente responde
   404. Os links da paginação mantêm a busca. Evidência: `autocrud/autocrud.py:402`,
   `_templates/v8/v8/partials/autocrud/paginacao.html:1-9`.
-- CRUD-TEL-012 [implementado] O detalhe mostra o diagrama do detalhe, com rótulo e valor de cada
-  célula, e os botões "Editar" e "Excluir" quando o usuário pode fazer cada ação com o registro.
-  Evidência: `_templates/v8/v8/autocrud/detail.html:1-12`, `autocrud/autocrud.py:441-448`.
+- CRUD-TEL-012 [implementado] O detalhe mostra, entre o título e o diagrama, a barra de ações como
+  no legado: "Voltar para a lista" à esquerda e, na ponta direita, "Editar" e "Excluir", nesta
+  ordem, cada um quando o usuário pode fazer a ação com o registro. Depois vem o diagrama do
+  detalhe, com rótulo e valor de cada célula (D10). Evidência:
+  `_templates/v8/v8/autocrud/detail.html:1-17`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:247-253`, `autocrud/autocrud.py:441-448`.
 - CRUD-TEL-013 [implementado] Criação e alteração mostram o form desenhado pelo diagrama da tela,
-  com o rótulo, a ajuda e os erros de cada campo, os erros gerais no topo, "Salvar" e "Cancelar".
-  Evidência: `_templates/v8/v8/partials/autocrud/form.html:1-14`,
+  com o rótulo, a ajuda e os erros de cada campo, os erros gerais no topo, "Cancelar" à esquerda e
+  "Salvar" na ponta direita (D10). Evidência: `_templates/v8/v8/partials/autocrud/form.html:1-17`,
   `_templates/v8/v8/partials/autocrud/campo.html:1-8`.
-- CRUD-TEL-014 [implementado] A exclusão mostra o registro e pede confirmação num form `POST`; só o
-  envio exclui. Evidência: `_templates/v8/v8/autocrud/delete.html:1-21`.
+- CRUD-TEL-014 [implementado] A exclusão mostra o registro e pede confirmação num form `POST`, com
+  "Cancelar" à esquerda e "Excluir" na ponta direita, como no form (D10); só o envio exclui.
+  Evidência: `_templates/v8/v8/autocrud/delete.html:1-24`.
 - CRUD-TEL-015 [implementado] Criar, alterar e excluir deixam uma mensagem de sucesso, que o v8
   mostra como toast na página seguinte. Evidência: `autocrud/autocrud.py:367-380`,
   `autocrud/autocrud.py:472-495`.
 - CRUD-TEL-016 [implementado] O diagrama vira uma grade de 12 colunas: grupo, coluna e célula
   ocupam a largura do layout, e em tela estreita tudo fica em uma coluna. No form, o fieldset vira
-  `<fieldset>`, com `<legend>` quando tem legenda; no detalhe, um cartão com título. Evidência:
-  `_templates/v8/v8/partials/autocrud/diagrama_campos.html:1-24`,
-  `_templates/v8/v8/partials/autocrud/diagrama_valores.html:1-27`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:247-306`.
+  `<fieldset>`, com `<legend>` quando tem legenda; no detalhe, um cartão com título e, abaixo dele,
+  o mesmo espaço do fieldset do form. Evidência:
+  `_templates/v8/v8/partials/autocrud/diagrama_campos.html:1-25`,
+  `_templates/v8/v8/partials/autocrud/diagrama_valores.html:1-28`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:282-341`.
 - CRUD-TEL-017 [implementado] No form padrão e nos filtros gerados da busca, campo de data, de data
   e hora e de hora usa o tipo nativo do HTML (`date`, `datetime-local`, `time`), com o valor em
   ISO. Form ou filterset próprio mantém os widgets que declarar (D4). Evidência:
@@ -211,6 +223,8 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 | `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Variável `v8`, cache privado, 403 e 404 do v8, `template_dir` |
 | `TelasDoCrud` | `cmj/v8/services/s_autocrud.py` | Service | Título e trilha de cada tela, sem a requisição |
 | `.v8-grade` | `componentes.css` do oficial | | Grade de 12 colunas do diagrama |
+| `.v8-pagina-cabecalho` | `componentes.css` do oficial | | Título e ações na mesma linha (CRUD-TEL-010) |
+| `.v8-barra-acoes-fim`, `.v8-barra-acoes-direita` | `componentes.css` do oficial | | Ações à direita e dos dois lados (CRUD-TEL-010, 012, 013 e 014) |
 
 ## Dúvidas
 
@@ -260,6 +274,13 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   terminar em `/`, para seguir o `Crud` do legado (`/sistema/core/trecho`), enquanto o CRUD gerado
   só tem o `Trecho` (CRUD-TEL-002). A API gerada continua com a barra final; a avaliação de mudar
   o padrão dela fica fora desta spec. As rotas de `cmj/v8/urls.py` seguem a V8-ARQ-013.
+- D10. Posição dos botões. Decisão do responsável (2026-11-28), para o padrão de todo CRUD gerado:
+  na listagem, "Adicionar" na linha do título, à direita (flex com `space-between`), e "Limpar" e
+  "Filtrar", nesta ordem, dentro do quadro da busca, no canto inferior direito; na criação e na
+  alteração, "Cancelar" à esquerda e "Salvar" na ponta direita, e na exclusão "Cancelar" à
+  esquerda e "Excluir" à direita; no detalhe, a barra antes dos cartões, com "Voltar para a lista"
+  à esquerda e "Editar" e "Excluir" à direita, como no detalhe do legado, a que o usuário está
+  acostumado; e espaço entre os cartões do detalhe.
 
 ## Fora do escopo
 

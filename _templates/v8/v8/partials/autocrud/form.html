@@ -7,8 +7,11 @@
   {% endif %}
   {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
   {% include "v8/partials/autocrud/diagrama_campos.html" with diagrama=form.bound_layout %}
+  {# "Cancelar" à esquerda e "Salvar" na ponta direita (CRUD-TEL-013). #}
   <div class="v8-barra-acoes">
-    <button type="submit" class="v8-btn v8-btn-primario">Salvar</button>
     {% if cancelar %}<a class="v8-btn v8-btn-fantasma" href="{{ cancelar }}">Cancelar</a>{% endif %}
+    <div class="v8-barra-acoes-direita">
+      <button type="submit" class="v8-btn v8-btn-primario">Salvar</button>
+    </div>
   </div>
 </form>

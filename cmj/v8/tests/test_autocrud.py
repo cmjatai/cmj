@@ -7,6 +7,7 @@ import types
 from copy import deepcopy
 from textwrap import dedent
 
+import django_filters
 import pytest
 from django import forms
 from django.contrib.auth.models import Permission
@@ -21,14 +22,20 @@ from django.utils.text import capfirst
 import cmj.urls
 from autobase.services import ServicoDoModel
 from autocrud.autocrud import AutoCrudConstructor, CrudActions, customize_crud
-from autocrud.layouts import Cell
+from autocrud.layouts import Cell, Diagram
 from autocrud.widgets import InputClasses
 from cmj.core.models import Bairro, Cep, Municipio, RegiaoMunicipal, Trecho
 from cmj.middleware.breadcrumb import BreadCrumbMiddleware
 from cmj.v8 import urls_raiz
 from cmj.v8.autocrud import V8CrudMixin, V8CrudType
 from cmj.v8.services import s_portal
-from cmj.v8.tests.conftest import cliente_http, criar_usuario, html_de, ler_json_script
+from cmj.v8.tests.conftest import (
+    cliente_http,
+    criar_usuario,
+    html_de,
+    ler_json_script,
+    trecho,
+)
 from sapl.parlamentares.models import Bloco, Partido
 
 pytestmark = pytest.mark.django_db
@@ -193,6 +200,15 @@ def montado(registro, rotas):
     return registro
 
 
+# "Limpar" e "Filtrar", nesta ordem, na barra alinhada à direita (CRUD-TEL-010)
+ACOES_DA_BUSCA = (
+    '<div class="v8-barra-acoes v8-barra-acoes-fim">\n'
+    '  <a class="v8-btn v8-btn-fantasma" href="{caminho}">Limpar</a>\n'
+    '  <button type="submit" class="v8-btn v8-btn-primario">Filtrar</button>\n'
+    "</div>"
+)
+
+
 def bairro(nome="Centro", codigo=1, **campos):
     return Bairro.objects.create(nome=nome, codigo=codigo, **campos)
 
@@ -338,8 +354,15 @@ def test_listagem_com_busca_tabela_e_link_para_o_detalhe(montado, superusuario):
     cliente = cliente_http(superusuario)
 
     html = html_de(cliente.get("/t/core/bairro"))
-    assert '<a class="v8-btn v8-btn-primario" href="/t/core/bairro/novo">' in html
-    assert '<form method="get" role="search"' in html
+    cabecalho = trecho(html, '<div class="v8-pagina-cabecalho">', "</div>")
+    assert re.search(
+        r'<h1 class="v8-pagina-titulo">[^<]*</h1>\s*'
+        r'<a class="v8-btn v8-btn-primario" href="/t/core/bairro/novo">Adicionar</a>',
+        cabecalho,
+    )
+    busca = trecho(html, '<form method="get" role="search"', "</form>")
+    ultimo_fieldset = re.findall(r"<fieldset>(.*?)</fieldset>", busca, re.S)[-1]
+    assert ACOES_DA_BUSCA.format(caminho="/t/core/bairro") in ultimo_fieldset
     assert re.findall(r'<th scope="col">([^<]*)</th>', html) == [
         rotulo(Bairro, "nome"),
         f"{rotulo(Bairro, 'codigo')} / {rotulo(Bairro, 'outros_nomes')}",
@@ -353,6 +376,59 @@ def test_listagem_com_busca_tabela_e_link_para_o_detalhe(montado, superusuario):
     ]
     vazia = html_de(cliente.get("/t/core/bairro", {"nome__icontains": "nada"}))
     assert "Nenhum registro encontrado." in vazia
+
+
+@pytest.mark.spec("CRUD-TEL-010")
+def test_listagem_sem_permissao_de_criar_tem_so_o_titulo_no_cabecalho(montado, comum):
+    leitor = Permissoes.dar(comum, Bairro, "list_")
+    html = html_de(cliente_http(leitor).get("/t/core/bairro"))
+    cabecalho = trecho(html, '<div class="v8-pagina-cabecalho">', "</div>")
+    assert "Adicionar" not in cabecalho
+    assert '<h1 class="v8-pagina-titulo">' in cabecalho
+
+
+@pytest.mark.spec("CRUD-TEL-010")
+def test_acoes_da_busca_no_ultimo_fieldset_ou_depois_do_diagrama(
+    registro, rotas, settings, superusuario
+):
+    layout = LAYOUTS["yamls/core/bairro_layout.yaml"].replace(
+        "          - nome__icontains\n",
+        "          - nome__icontains\n        Mais:\n          12:\n          - codigo\n",
+    )
+    assert "Mais:" in layout
+    TemplatesComLayouts(settings, {**LAYOUTS, "yamls/core/bairro_layout.yaml": layout})
+    registro.build_class([Bairro])
+    rotas.montar("core")
+    acoes = ACOES_DA_BUSCA.format(caminho="/t/core/bairro")
+    cliente = cliente_http(superusuario)
+
+    busca = trecho(
+        html_de(cliente.get("/t/core/bairro")),
+        '<form method="get" role="search"',
+        "</form>",
+    )
+    fieldsets = re.findall(r"<fieldset>(.*?)</fieldset>", busca, re.S)
+    assert [acoes in conteudo for conteudo in fieldsets] == [False, True]
+    assert busca.count(acoes) == 1
+
+    # um filterset com o próprio diagrama, vazio: sem fieldset, as ações vêm depois dele
+    class SemDiagramaFilterSet(django_filters.FilterSet):
+        nome = django_filters.CharFilter(lookup_expr="icontains")
+        layout = Diagram()
+
+    @customize_crud(Bairro)
+    class _Bairro:
+        class ListView:
+            filterset_class = SemDiagramaFilterSet
+
+    rotas.montar("core")
+    busca = trecho(
+        html_de(cliente.get("/t/core/bairro")),
+        '<form method="get" role="search"',
+        "</form>",
+    )
+    assert "<fieldset>" not in busca
+    assert busca.count(acoes) == 1
 
 
 @pytest.mark.spec("CRUD-TEL-011", "CRUD-TEL-044")
@@ -381,17 +457,36 @@ def test_detalhe_desenha_o_diagrama_e_as_acoes_permitidas(montado, superusuario,
     html = html_de(cliente_http(superusuario).get(f"/t/core/bairro/{centro.pk}"))
 
     assert "<h2>Dados do bairro</h2>" in html
+    # um cartão por fieldset, com espaço abaixo, como o fieldset do form
+    assert html.count('<section class="v8-cartao mb-4">') == 2
     assert re.findall(r"<dt>([^<]*)</dt>", html) == [
         rotulo(Bairro, campo) for campo in ("nome", "codigo", "outros_nomes")
     ]
     assert 'data-largura="8"' in html and 'data-largura="4"' in html
-    assert f'href="/t/core/bairro/{centro.pk}/editar"' in html
-    assert f'href="/t/core/bairro/{centro.pk}/apagar"' in html
+    # antes dos cartões, como no legado: "Voltar para a lista" à esquerda; "Editar" e
+    # "Excluir" à direita
+    assert html.index('<div class="v8-barra-acoes">') < html.index('class="v8-cartao')
+    assert re.search(
+        r'<div class="v8-barra-acoes">\s*'
+        r'<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro">Voltar para a lista</a>\s*'
+        r'<div class="v8-barra-acoes-direita">\s*'
+        rf'<a class="v8-btn v8-btn-primario" href="/t/core/bairro/{centro.pk}/editar">'
+        r"Editar</a>\s*"
+        rf'<a class="v8-btn v8-btn-perigo" href="/t/core/bairro/{centro.pk}/apagar">'
+        r"Excluir</a>\s*</div>",
+        html,
+    )
 
     so_ve = Permissoes.dar(comum, Bairro, "list_", "detail_")
     html = html_de(cliente_http(so_ve).get(f"/t/core/bairro/{centro.pk}"))
-    assert "/editar/" not in html and "/apagar/" not in html
-    assert 'href="/t/core/bairro"' in html
+    assert f"/{centro.pk}/editar" not in html and f"/{centro.pk}/apagar" not in html
+    assert re.search(
+        r'<div class="v8-barra-acoes">\s*'
+        r'<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro">Voltar para a lista</a>\s*'
+        r"</div>",
+        html,
+    )
+    assert "v8-barra-acoes-direita" not in html
 
 
 @pytest.mark.spec("CRUD-TEL-013")
@@ -399,8 +494,13 @@ def test_form_com_rotulo_ajuda_erros_e_cancelar(montado, superusuario):
     cliente = cliente_http(superusuario)
     html = html_de(cliente.get("/t/core/bairro/novo"))
     assert f'<label class="v8-rotulo" for="id_nome">{rotulo(Bairro, "nome")}' in html
-    assert (
-        '<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro">Cancelar</a>' in html
+    # "Cancelar" à esquerda e "Salvar" na ponta direita
+    assert re.search(
+        r'<div class="v8-barra-acoes">\s*'
+        r'<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro">Cancelar</a>\s*'
+        r'<div class="v8-barra-acoes-direita">\s*'
+        r'<button type="submit" class="v8-btn v8-btn-primario">Salvar</button>\s*</div>',
+        html,
     )
 
     invalido = cliente.post("/t/core/bairro/novo", {"nome": "", "codigo": "x"})
@@ -418,6 +518,14 @@ def test_exclusao_pede_confirmacao_e_so_o_post_exclui(montado, superusuario):
     confirmacao = cliente.get(f"/t/core/bairro/{centro.pk}/apagar")
     assert confirmacao.status_code == 200
     assert '<form method="post">' in html_de(confirmacao)
+    # "Cancelar" à esquerda e "Excluir" na ponta direita, como no form
+    assert re.search(
+        r'<div class="v8-barra-acoes">\s*'
+        rf'<a class="v8-btn v8-btn-fantasma" href="/t/core/bairro/{centro.pk}">Cancelar</a>\s*'
+        r'<div class="v8-barra-acoes-direita">\s*'
+        r'<button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>\s*</div>',
+        html_de(confirmacao),
+    )
     assert Bairro.objects.filter(pk=centro.pk).exists()
 
     sem_csrf = cliente_http(superusuario, enforce_csrf_checks=True)

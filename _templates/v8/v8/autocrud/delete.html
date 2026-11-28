@@ -13,9 +13,12 @@
         <ul>{% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}</ul>
       </div>
     {% endif %}
+    {# Como no form: "Cancelar" à esquerda e "Excluir" na ponta direita (CRUD-TEL-014). #}
     <div class="v8-barra-acoes">
-      <button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>
       <a class="v8-btn v8-btn-fantasma" href="{{ urls.detail|default:urls.list }}">Cancelar</a>
+      <div class="v8-barra-acoes-direita">
+        <button type="submit" class="v8-btn v8-btn-perigo">Excluir</button>
+      </div>
     </div>
   </form>
 {% endblock %}

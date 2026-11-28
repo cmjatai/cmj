@@ -1,21 +1,19 @@
 {% extends "v8/layouts/app_sidebar.html" %}
 {% block content %}
-  <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
-
-  {% if urls.create %}
-    <div class="v8-barra-acoes">
-      <a class="v8-btn v8-btn-primario" href="{{ urls.create }}">Adicionar</a>
-    </div>
-  {% endif %}
+  {# O título à esquerda e o "Adicionar" na mesma linha, à direita (CRUD-TEL-010). #}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+    {% if urls.create %}<a class="v8-btn v8-btn-primario" href="{{ urls.create }}">Adicionar</a>{% endif %}
+  </div>
 
   {% if filter.form.fields %}
     <form method="get" role="search" aria-label="Pesquisar">
       {% for oculto in filter.form.hidden_fields %}{{ oculto }}{% endfor %}
-      {% include "v8/partials/autocrud/diagrama_campos.html" with diagrama=filter.bound_layout %}
-      <div class="v8-barra-acoes">
-        <button type="submit" class="v8-btn v8-btn-primario">Filtrar</button>
-        <a class="v8-btn v8-btn-fantasma" href="{{ request.path }}">Limpar</a>
-      </div>
+      {# "Limpar" e "Filtrar" entram no fim do último fieldset da busca; sem fieldset, depois do diagrama (CRUD-TEL-010). #}
+      {% with busca=filter.bound_layout %}
+        {% include "v8/partials/autocrud/diagrama_campos.html" with diagrama=busca v8_acoes_do_diagrama="v8/partials/autocrud/acoes_busca.html" %}
+        {% if not busca.children %}{% include "v8/partials/autocrud/acoes_busca.html" %}{% endif %}
+      {% endwith %}
     </form>
   {% endif %}
 

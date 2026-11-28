@@ -2,7 +2,8 @@
   {% for grupo in diagrama.children %}
     <div data-largura="{{ grupo.width }}">
       {% for fieldset in grupo.children %}
-        <section class="v8-cartao">
+        {# O espaço abaixo do cartão é o do fieldset do form e separa um cartão do outro (CRUD-TEL-016). #}
+        <section class="v8-cartao mb-4">
           {% if fieldset.legend %}<h2>{{ fieldset.legend }}</h2>{% endif %}
           <div class="v8-grade">
             {% for coluna in fieldset.children %}

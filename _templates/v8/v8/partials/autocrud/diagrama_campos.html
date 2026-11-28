@@ -17,6 +17,7 @@
               </div>
             {% endfor %}
           </div>
+          {% if v8_acoes_do_diagrama and forloop.last and forloop.parentloop.last %}{% include v8_acoes_do_diagrama %}{% endif %}
         </fieldset>
       {% endfor %}
     </div>

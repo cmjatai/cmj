@@ -2,11 +2,16 @@
 {% block content %}
   <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
 
-  {% include "v8/partials/autocrud/diagrama_valores.html" with diagrama=detail_values %}
-
+  {# Antes dos cartões, como no legado: "Voltar para a lista" à esquerda; "Editar" e "Excluir" à direita (CRUD-TEL-012). #}
   <div class="v8-barra-acoes">
-    {% if urls.update %}<a class="v8-btn v8-btn-primario" href="{{ urls.update }}">Editar</a>{% endif %}
-    {% if urls.delete %}<a class="v8-btn v8-btn-perigo" href="{{ urls.delete }}">Excluir</a>{% endif %}
     {% if urls.list %}<a class="v8-btn v8-btn-fantasma" href="{{ urls.list }}">Voltar para a lista</a>{% endif %}
+    {% if urls.update or urls.delete %}
+      <div class="v8-barra-acoes-direita">
+        {% if urls.update %}<a class="v8-btn v8-btn-primario" href="{{ urls.update }}">Editar</a>{% endif %}
+        {% if urls.delete %}<a class="v8-btn v8-btn-perigo" href="{{ urls.delete }}">Excluir</a>{% endif %}
+      </div>
+    {% endif %}
   </div>
+
+  {% include "v8/partials/autocrud/diagrama_valores.html" with diagrama=detail_values %}
 {% endblock %}

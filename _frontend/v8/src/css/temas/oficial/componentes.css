@@ -9,6 +9,21 @@
     line-height: 1.25;
   }
 
+  /* Título da página com as ações dela na mesma linha, à direita; em tela estreita, as ações
+     descem para a linha de baixo. */
+  .v8-pagina-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .v8-pagina-cabecalho > .v8-pagina-titulo {
+    margin: 0;
+  }
+
   .v8-btn {
     display: inline-flex;
     align-items: center;
@@ -215,6 +230,26 @@
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 1rem;
+  }
+
+  /* Barra alinhada à direita, com a ação principal na ponta. */
+  .v8-barra-acoes-fim {
+    justify-content: flex-end;
+  }
+
+  /* No fim de um fieldset, o campo acima já dá o espaço e o padding do fieldset fecha embaixo. */
+  fieldset > .v8-barra-acoes:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Ações dos dois lados da barra: as de fora do grupo ficam à esquerda e o grupo vai para a ponta
+     direita, mesmo sozinho. */
+  .v8-barra-acoes-direita {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
   }
 
   .v8-paginacao {

@@ -1,6 +1,12 @@
 <div class="grid gap-8 lg:grid-cols-2">
   <div class="flex flex-col gap-4">
-    <p class="v8-pagina-titulo">v8-pagina-titulo</p>
+    <div>
+      <code class="block text-xs text-texto-suave">v8-pagina-cabecalho, v8-pagina-titulo</code>
+      <div class="v8-pagina-cabecalho">
+        <p class="v8-pagina-titulo">Título da página</p>
+        <button type="button" class="v8-btn v8-btn-primario">Adicionar</button>
+      </div>
+    </div>
     <section class="v8-cartao">
       <code class="mb-3 block text-xs text-texto-suave">v8-cartao, v8-lista-dados</code>
       {% with pessoa=amostras.pessoas.0 %}
