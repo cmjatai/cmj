@@ -55,9 +55,20 @@
     gap: 0.5rem;
     height: var(--altura-topbar);
     padding: 0 0.75rem;
-    background: var(--cor-topo);
     color: var(--cor-sobre-topo);
     box-shadow: var(--sombra-1);
+  }
+
+  /*
+   * Textura da parte azul do cabeçalho, a faixa e a topbar: o bg.png, quase branco e granulado,
+   * multiplicado pela cor do topo. O branco deixa a cor como está; o granulado a escurece de leve,
+   * no claro e no escuro.
+   */
+  .v8-faixa,
+  .v8-topbar {
+    background-color: var(--cor-topo);
+    background-image: url("/imgs/bg.png");
+    background-blend-mode: multiply;
   }
 
   .v8-topbar .v8-btn,
@@ -71,13 +82,120 @@
     background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
   }
 
-  .v8-body .v8-topbar-marca {
-    margin-right: auto;
-    font-family: var(--fonte-titulo);
+  /*
+   * Faixa da marca (V8-SHELL-060): o brasão e o nome da casa, acima da topbar. Ela rola com a
+   * página; a topbar, que vem depois, fica presa no topo.
+   */
+  .v8-faixa {
+    color: var(--cor-sobre-topo);
+    border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+  }
+
+  .v8-body .v8-faixa-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
     color: inherit;
-    font-weight: 600;
-    font-size: 1.05rem;
     text-decoration: none;
+  }
+
+  .v8-faixa-brasao {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+  }
+
+  .v8-faixa-textos {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .v8-faixa-nome {
+    font-family: var(--fonte-titulo);
+    font-size: 1.25rem;
+    font-weight: 650;
+  }
+
+  .v8-faixa-subtitulo {
+    color: color-mix(in srgb, var(--cor-sobre-topo) 75%, transparent);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Tela estreita: a mesma faixa, mais baixa. */
+  @media (width < 64rem) {
+    .v8-body .v8-faixa-marca {
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .v8-faixa-brasao {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .v8-faixa-nome {
+      font-size: 1.05rem;
+    }
+  }
+
+  /*
+   * Marca compacta (V8-SHELL-061): o brasão pequeno e o nome curto, na topbar. Enquanto a faixa
+   * está à vista, fica fechada, fora do foco e da leitura; quando a faixa sai da tela, o shell.js
+   * marca <html data-v8-topo="compacto">, e ela se abre. Sem JavaScript, fica sempre aberta.
+   */
+  .v8-body .v8-topbar-marca {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    color: inherit;
+    font-family: var(--fonte-titulo);
+    font-size: 1.05rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      max-width var(--duracao) var(--curva),
+      opacity var(--duracao) var(--curva),
+      visibility var(--duracao) var(--curva);
+  }
+
+  html[data-v8-topo="compacto"] .v8-body .v8-topbar-marca {
+    max-width: 16rem;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media (scripting: none) {
+    .v8-body .v8-topbar-marca {
+      max-width: 16rem;
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  .v8-topbar-brasao {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+  }
+
+  /* Tela bem estreita: só o brasão, como o nome do usuário (V8-SHELL-024). */
+  @media (width < 40rem) {
+    .v8-topbar-marca:has(.v8-topbar-brasao) .v8-topbar-marca-nome {
+      display: none;
+    }
   }
 
   .v8-usuario {
@@ -123,6 +241,9 @@
     background: var(--cor-superficie);
     color: var(--cor-texto);
     box-shadow: var(--sombra-2);
+    /* Com os submenus abertos, o painel rola sem passar da altura da tela. */
+    max-height: calc(100dvh - var(--altura-topbar) - 1rem);
+    overflow-y: auto;
   }
 
   .v8-usuario-nome-completo {
@@ -149,7 +270,9 @@
   .v8-body .v8-usuario-opcao,
   .v8-usuario-painel .v8-btn {
     display: flex;
+    align-items: center;
     justify-content: flex-start;
+    gap: 0.5rem;
     width: 100%;
     padding: 0.5rem 0.625rem;
     border-radius: var(--raio);
@@ -160,6 +283,40 @@
   .v8-body .v8-usuario-opcao:hover,
   .v8-topbar .v8-usuario-painel .v8-btn:hover {
     background: color-mix(in srgb, var(--cor-texto) 8%, transparent);
+  }
+
+  .v8-body .v8-usuario-opcao[aria-current="page"] {
+    background: color-mix(in srgb, var(--cor-primaria) 14%, transparent);
+    color: var(--cor-primaria-forte);
+    font-weight: 600;
+  }
+
+  /*
+   * Submenu do menu do usuário (V8-SHELL-024): o grupo abre no próprio painel, e a seta gira
+   * para baixo. Os filhos ficam alinhados ao rótulo do grupo, depois do ícone.
+   */
+  .v8-usuario-grupo > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .v8-usuario-grupo > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .v8-usuario-seta {
+    margin-inline-start: auto;
+    transition: transform var(--duracao) var(--curva);
+  }
+
+  .v8-usuario-grupo[open] > summary .v8-usuario-seta {
+    transform: rotate(90deg);
+  }
+
+  .v8-usuario-subopcoes {
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    list-style: none;
   }
 
   .v8-avatar {
@@ -214,6 +371,70 @@
     border-right: 1px solid var(--cor-borda);
     background: var(--cor-superficie);
     transition: width var(--duracao) var(--curva);
+  }
+
+  /*
+   * Rolagem fina (V8-SHELL-037), também no corpo dos drawers (V8-OVL-035). No elemento que o
+   * rolagem.js assumiu, a barra nativa sai e fica uma linha sobre o conteúdo, a mesma em todo
+   * navegador, que aparece com o movimento do mouse e com a rolagem. O trilho tem altura zero e
+   * fica preso ao topo da janela de rolagem; o pino é a linha, que engrossa sob o mouse e no
+   * arraste.
+   */
+  [data-v8-rolagem-pronta] {
+    scrollbar-width: none;
+  }
+
+  [data-v8-rolagem-pronta]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v8-rolagem-trilho {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    height: 0;
+  }
+
+  .v8-rolagem-pino {
+    position: absolute;
+    top: 0;
+    right: 0.125rem;
+    width: 0.25rem;
+    border-radius: var(--raio-pilula);
+    background: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition:
+      opacity var(--duracao) var(--curva),
+      width var(--duracao) var(--curva),
+      background-color var(--duracao) var(--curva);
+  }
+
+  /* Área de pegar maior que a linha, sem passar da borda direita, para não criar rolagem lateral. */
+  .v8-rolagem-pino::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.125rem 0 -0.375rem;
+  }
+
+  [data-v8-rolagem-visivel] > .v8-rolagem-trilho > .v8-rolagem-pino {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .v8-rolagem-pino:hover,
+  [data-v8-rolagem-arrastando] > .v8-rolagem-trilho > .v8-rolagem-pino {
+    width: 0.5rem;
+    background: color-mix(in srgb, var(--cor-texto) 55%, transparent);
+  }
+
+  /* Alto contraste do sistema: a linha usa a cor de texto dele. */
+  @media (forced-colors: active) {
+    .v8-rolagem-pino,
+    .v8-rolagem-pino:hover {
+      background: CanvasText;
+    }
   }
 
   .v8-menu {

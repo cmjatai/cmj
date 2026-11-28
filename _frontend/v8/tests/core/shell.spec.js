@@ -6,7 +6,8 @@ import {
   aplicarSidebar,
   aplicarModo,
   iniciarShell,
-  modoEmVigor
+  modoEmVigor,
+  observarFaixa
 } from '~@/core/shell'
 
 const html = document.documentElement
@@ -104,6 +105,12 @@ function montarMenuDoUsuario() {
           <div class="v8-usuario-painel">
             <p id="nome-completo">Sofia Super</p>
             <ul class="v8-usuario-opcoes">
+              <li>
+                <details id="submenu" class="v8-usuario-grupo">
+                  <summary id="rotulo-submenu" class="v8-usuario-opcao" tabindex="0">Design system</summary>
+                  <ul class="v8-usuario-subopcoes"><li><button id="dentro-submenu" type="button">Vitrine</button></li></ul>
+                </details>
+              </li>
               <li><button id="sair" type="button">Sair</button></li>
             </ul>
           </div>
@@ -502,6 +509,26 @@ describe('shell', () => {
       expect(document.activeElement).toBe(document.getElementById('gatilho-usuario'))
     })
 
+    it('V8-SHELL-025: o submenu abre dentro do menu do usuário, sem fechá-lo', () => {
+      ambiente({ telaLarga: true })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('usuario').open = true
+
+      // O clique no rótulo abre o submenu, como todo <details>, e o menu continua aberto.
+      clicar('rotulo-submenu')
+      expect(grupo('submenu').open).toBe(true)
+      clicar('dentro-submenu')
+      expect(grupo('usuario').open).toBe(true)
+      expect(grupo('submenu').open).toBe(true)
+
+      // ESC dentro do submenu fecha o menu do usuário e devolve o foco ao gatilho dele.
+      document.getElementById('dentro-submenu').focus()
+      teclar('Escape')
+      expect(grupo('usuario').open).toBe(false)
+      expect(document.activeElement).toBe(document.getElementById('gatilho-usuario'))
+    })
+
     it('V8-SHELL-025: em tela estreita o menu do usuário fecha do mesmo jeito', () => {
       ambiente({ telaLarga: false })
       montarMenuDoUsuario()
@@ -734,6 +761,90 @@ describe('shell', () => {
       })
       expect(MODOS).toEqual(['claro', 'escuro'])
       expect(ESTADOS_SIDEBAR).toEqual(['expandida', 'recolhida'])
+    })
+  })
+
+  describe('faixa da marca', () => {
+    let observadores = []
+
+    // O IntersectionObserver do teste: guarda o alvo e deixa o teste avisar se a faixa está à vista.
+    class ObservadorFalso {
+      constructor(aviso) {
+        this.aviso = aviso
+        this.alvos = []
+        this.desligado = false
+        observadores.push(this)
+      }
+
+      observe(alvo) {
+        this.alvos.push(alvo)
+      }
+
+      disconnect() {
+        this.desligado = true
+      }
+
+      avisar(aVista) {
+        this.aviso([{ isIntersecting: aVista, target: this.alvos[0] }])
+      }
+    }
+
+    function montarFaixa() {
+      html.removeAttribute('data-v8-topo')
+      document.body.innerHTML = `
+        <div class="v8-faixa" data-v8-faixa><a class="v8-faixa-marca" href="/v8/">Câmara Municipal de Jataí</a></div>
+        <header class="v8-topbar"><a class="v8-topbar-marca" href="/v8/">Câmara de Jataí</a></header>`
+    }
+
+    beforeEach(() => {
+      observadores = []
+      vi.stubGlobal('IntersectionObserver', ObservadorFalso)
+    })
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+      html.removeAttribute('data-v8-topo')
+    })
+
+    it('V8-SHELL-061: com a faixa à vista o topo é a faixa; fora da tela, a marca compacta abre', () => {
+      montarFaixa()
+      const pararFaixa = observarFaixa()
+
+      expect(observadores).toHaveLength(1)
+      expect(observadores[0].alvos).toEqual([document.querySelector('[data-v8-faixa]')])
+      observadores[0].avisar(true)
+      expect(html.getAttribute('data-v8-topo')).toBe('faixa')
+      observadores[0].avisar(false)
+      expect(html.getAttribute('data-v8-topo')).toBe('compacto')
+      observadores[0].avisar(true)
+      expect(html.getAttribute('data-v8-topo')).toBe('faixa')
+
+      pararFaixa()
+      expect(observadores[0].desligado).toBe(true)
+    })
+
+    it('V8-SHELL-061: sem faixa, ou sem o observador, a marca compacta fica à vista desde o início', () => {
+      html.removeAttribute('data-v8-topo')
+      document.body.innerHTML = '<header class="v8-topbar"><a class="v8-topbar-marca" href="/v8/">Câmara de Jataí</a></header>'
+      observarFaixa()()
+      expect(html.getAttribute('data-v8-topo')).toBe('compacto')
+      expect(observadores).toHaveLength(0)
+
+      montarFaixa()
+      vi.stubGlobal('IntersectionObserver', undefined)
+      observarFaixa()()
+      expect(html.getAttribute('data-v8-topo')).toBe('compacto')
+    })
+
+    it('V8-SHELL-061: o shell observa a faixa e para junto com os ouvintes', () => {
+      ambiente({ telaLarga: true })
+      montarFaixa()
+      iniciar()
+      expect(observadores).toHaveLength(1)
+
+      parar()
+      parar = null
+      expect(observadores[0].desligado).toBe(true)
     })
   })
 })

@@ -502,7 +502,7 @@ def test_dado_do_servidor_so_chega_ao_javascript_por_json_script():
 def test_servidor_confere_o_acesso_de_cada_rota_escondida_no_menu(comum, superusuario):
     urls_do_menu = [
         filho.url
-        for item in s_menu.MENU
+        for item in s_menu.MENU_USUARIO
         for filho in item.filhos
         if filho.permissao == s_global.SUPERUSUARIO
     ]

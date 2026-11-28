@@ -15,7 +15,8 @@
   {% v8_menu_lateral as v8_lateral %}
   {% if v8_lateral %}
     {% v8_preferencias as v8_pref %}
-    <aside id="v8-sidebar" class="v8-sidebar">
+    {# data-v8-rolagem: a barra de rolagem vira uma linha fina, a mesma em todo navegador (V8-SHELL-037). #}
+    <aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>
       {# Primeira linha: o título do contexto e a seta, que recolhe a sidebar; em tela estreita, a barra que abre o menu da seção (V8-SHELL-007). #}
       <button type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar" aria-controls="v8-sidebar" aria-expanded="{% if v8_pref.sidebar == 'expandida' %}true{% else %}false{% endif %}">
         <span class="v8-menu-rotulo">{{ v8_lateral.titulo }}</span>

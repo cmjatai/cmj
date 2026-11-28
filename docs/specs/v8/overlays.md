@@ -1,11 +1,12 @@
 # V8: overlays
 
 Status: implementado
-Última verificação: 2026-11-21 (branch `v8-arquitetura-hibrida`, sobre o commit `32325c9a2`)
+Última verificação: 2026-11-28 (branch `v8_migrate`, sobre o commit `6c1dcc173`)
 Código principal: `_frontend/v8/src/overlays/`, `_frontend/v8/src/core/triggers.js`,
-`cmj/v8/views.py` (fragmentos), `_templates/v8/v8/partials/`
+`_frontend/v8/src/core/rolagem.js`, `cmj/v8/views.py` (fragmentos), `_templates/v8/v8/partials/`
 Testes: `_frontend/v8/tests/overlays/`, `_frontend/v8/tests/core/router.spec.js`,
-`cmj/v8/tests/test_fragmentos.py`, `_frontend/v8/tests/core/fonte.spec.js`
+`cmj/v8/tests/test_fragmentos.py`, `_frontend/v8/tests/core/fonte.spec.js`,
+`_frontend/v8/tests/core/rolagem.spec.js`
 
 Drawers, modals e toasts têm uma implementação só, usada igualmente por páginas Django com ilhas e
 por zonas SPA. Os primitivos de foco e acessibilidade vêm do Reka UI. A pilha, as Promises e a
@@ -29,7 +30,7 @@ ligação com a URL ficam no `OverlayStore`.
   literal: todos usam um token. Evidência: `_frontend/v8/src/css/temas/oficial/overlays.css:1`.
 - V8-OVL-003 [implementado] Um overlay aberto por cima de outro nunca fica atrás dele, mesmo sendo
   de camada menor, como um drawer aberto a partir de um modal. Evidência:
-  `_frontend/v8/src/overlays/OverlayFrame.vue:227`, `_frontend/v8/src/overlays/OverlayStore.js:50`.
+  `_frontend/v8/src/overlays/OverlayFrame.vue:235`, `_frontend/v8/src/overlays/OverlayStore.js:50`.
 
 ### Pilha
 
@@ -38,7 +39,7 @@ ligação com a URL ficam no `OverlayStore`.
   Evidência: `_frontend/v8/src/overlays/OverlayHost.vue:19`,
   `_frontend/v8/src/overlays/OverlayStore.js:31`.
 - V8-OVL-011 [implementado] ESC e clique fora atuam só no overlay do topo. Evidência:
-  `_frontend/v8/src/overlays/OverlayFrame.vue:314`.
+  `_frontend/v8/src/overlays/OverlayFrame.vue:322`.
 - V8-OVL-012 [implementado] Fechar um overlay fecha antes os que estão acima dele. Evidência:
   `_frontend/v8/src/overlays/OverlayStore.js:161`.
 
@@ -65,7 +66,7 @@ Vale para modals e para drawers em modo `overlay`.
   nativo do navegador. Evidência: `_frontend/v8/src/overlays/OverlayHost.vue:83`.
 - V8-OVL-026 [implementado] Entrada e saída usam `<Transition>`. Com `prefers-reduced-motion:
   reduce`, não há animação. O drawer guardado na rota entra animado e sai sem animação. Evidência:
-  `_frontend/v8/src/css/temas/oficial/overlays.css:168`,
+  `_frontend/v8/src/css/temas/oficial/overlays.css:175`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:38`.
 
 ### Drawer
@@ -80,14 +81,26 @@ Vale para modals e para drawers em modo `overlay`.
 - V8-OVL-032 [implementado] `push` e `docked` não são modais: não prendem o foco, não bloqueiam a
   página, não entram na pilha e usam `role="complementary"`. Em `push` o conteúdo da página se
   desloca; em `docked` o drawer faz parte do layout. Evidência:
-  `_frontend/v8/src/css/temas/oficial/overlays.css:129`, `_frontend/v8/src/overlays/OverlayFrame.vue:133`.
+  `_frontend/v8/src/css/temas/oficial/overlays.css:136`, `_frontend/v8/src/overlays/OverlayFrame.vue:139`.
 - V8-OVL-033 [implementado] Um drawer pode declarar um modo para tela larga e outro para tela
   estreita, como `docked` e `overlay`. Ao cruzar a largura de corte ele troca de modo sem perder o
   conteúdo nem o estado. Evidência: `_frontend/v8/src/overlays/Drawer.vue:42`,
   `_frontend/v8/src/overlays/Encaixe.vue:9`.
 - V8-OVL-034 [implementado] Drawers empilhados do mesmo lado aparecem deslocados, de modo que a
   borda de cada um abaixo do topo continue visível. Evidência:
-  `_frontend/v8/src/css/temas/oficial/overlays.css:92`, `_frontend/v8/src/overlays/OverlayStore.js:54`.
+  `_frontend/v8/src/css/temas/oficial/overlays.css:99`, `_frontend/v8/src/overlays/OverlayStore.js:54`.
+- V8-OVL-035 [implementado] O corpo do drawer tem a rolagem fina da sidebar (V8-SHELL-037), em
+  todo modo (`overlay`, `push` e `docked`): a barra nativa sai e fica a linha sobreposta, que
+  aparece com o movimento do mouse e com a rolagem e some parada. Detalhes:
+  - a moldura aplica a diretiva `v-rolagem-fina` ao corpo, e ao trocar de modo a moldura nova traz
+    a sua, sem repetir a linha; fechar o drawer a solta;
+  - o corpo do modal fica com a barra nativa;
+  - a janela de rolagem do corpo não tem espaço interno, para a linha se prender à borda dela: o
+    `padding` fica no encaixe do conteúdo, e o visual não muda.
+
+  Evidência: `_frontend/v8/src/overlays/OverlayFrame.vue:63`,
+  `_frontend/v8/src/overlays/OverlayFrame.vue:118`, `_frontend/v8/src/core/rolagem.js:198`,
+  `_frontend/v8/src/css/temas/oficial/overlays.css:65`.
 
 ### Conteúdo do drawer e do modal
 

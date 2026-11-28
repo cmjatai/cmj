@@ -12,7 +12,7 @@ from django import template
 from django.contrib.auth.models import AnonymousUser
 from django.utils.html import format_html, json_script
 
-from cmj.v8.services import s_global, s_menu, s_portal
+from cmj.v8.services import s_casa, s_global, s_menu, s_portal
 
 register = template.Library()
 
@@ -21,6 +21,7 @@ ID_MENSAGENS = "v8-messages"
 PREFIXO_ID_ILHA = "v8-island"
 
 _CHAVE_CONTADOR_ILHAS = "v8_contador_ilhas"
+_ATRIBUTO_IDENTIDADE = "_v8_identidade_da_casa"
 
 # Nível da mensagem do Django para o modificador de ``v8-alerta``.
 _ALERTAS = {
@@ -57,6 +58,19 @@ def v8_preferencias(context):
     O tema é o que a view fixa em ``v8.tema`` (prévia), senão o do cookie.
     """
     return _preferencias(context)
+
+
+@register.simple_tag(takes_context=True)
+def v8_identidade(context):
+    """Nome, nome curto, subtítulo e brasão da casa, para a faixa e a marca compacta
+    do cabeçalho (V8-SHELL-060). Guardada na requisição: as duas leem a mesma."""
+    request = context.get("request")
+    identidade = getattr(request, _ATRIBUTO_IDENTIDADE, None)
+    if identidade is None:
+        identidade = s_casa.FonteDaIdentidade.from_settings().identidade()
+        if request is not None:
+            setattr(request, _ATRIBUTO_IDENTIDADE, identidade)
+    return identidade
 
 
 @register.simple_tag(takes_context=True)
@@ -113,9 +127,9 @@ def v8_menu(context, contexto=s_global.CONTEXTO_PRINCIPAL):
 def v8_menu_lateral(context):
     """Menu da sidebar: ``{"contexto", "titulo"}`` do ``v8.contexto`` da página, se ele
     tem árvore com item visível ao usuário, senão vazio, e a página fica sem barra
-    lateral (V8-SHELL-005 e 007)."""
+    lateral (V8-SHELL-005 e 007). O principal e o do usuário não vão à sidebar."""
     contexto = _dados_v8(context).get("contexto")
-    if not contexto or contexto == s_global.CONTEXTO_PRINCIPAL:
+    if contexto in (None, "", s_global.CONTEXTO_PRINCIPAL, s_global.CONTEXTO_USUARIO):
         return ""
     menus = s_menu.MenuVisivel(s_menu.MENUS, s_menu.TITULOS)
     if not menus.tem_itens(_usuario(context), contexto):

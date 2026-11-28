@@ -138,3 +138,5 @@ security.json
 # produção simulada (docker/prodsim): .env da aplicação e certificado local
 docker/prodsim/cmj.env
 docker/prodsim/certs/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

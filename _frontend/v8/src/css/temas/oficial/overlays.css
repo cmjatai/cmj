@@ -55,8 +55,15 @@
   .v8-overlay-corpo {
     flex: 1;
     min-height: 0;
-    padding: 1rem;
     overflow-y: auto;
+  }
+
+  /*
+   * O espaço interno fica no encaixe, não na janela de rolagem: a linha da rolagem fina se prende
+   * à borda dela (V8-OVL-035).
+   */
+  .v8-overlay-corpo > .v8-encaixe {
+    padding: 1rem;
   }
 
   .v8-overlay-rodape {

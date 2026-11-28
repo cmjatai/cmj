@@ -440,15 +440,16 @@ def test_landing_preenche_hero_e_rodape_e_o_menu_marca_cada_pagina(superusuario)
     assert "<code>footer_nav</code>" in rodape and "<code>footer_info</code>" in rodape
     assert html.index("</section>") < html.index('<div class="v8-conteudo">')
 
+    # O grupo da demonstração fica no menu do usuário (V8-SHELL-024).
     for url in URLS_DEMO_LAYOUTS:
         html = html_de(cliente.get(url))
         if url.endswith("/minimal/"):
-            assert "v8-menu-principal" not in html
+            assert "v8-menu-principal" not in html and "v8-usuario-menu" not in html
             continue
-        menu = trecho(html, '<nav id="v8-menu-principal"', "</nav>")
-        assert f'<a class="v8-menu-link" href="{url}" aria-current="page">' in menu
+        menu = trecho(html, '<div class="v8-usuario-painel">', "</div>")
+        assert f'<a class="v8-usuario-opcao" href="{url}" aria-current="page">' in menu
         assert menu.count('aria-current="page"') == 1
-        assert '<details class="v8-menu-grupo" open>' in menu
+        assert '<details class="v8-usuario-grupo" open>' in menu
 
 
 # --- Requisitos de segurança --------------------------------------------------------

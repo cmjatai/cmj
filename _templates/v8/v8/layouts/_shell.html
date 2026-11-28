@@ -5,10 +5,17 @@
   {% block sprite %}{% include "v8/shell/icones.html" %}{% endblock %}
   {% block skiplink %}<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>{% endblock %}
   <div class="v8-shell" data-v8-layout="{% block layout_name %}{% endblock %}">
+    {% block faixa %}
+      {# Faixa da marca (V8-SHELL-060): sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
+      {% v8_identidade as v8_casa %}
+      <div class="v8-faixa" data-v8-faixa>
+        <a class="v8-faixa-marca" href="{% url 'cmj.v8:inicio' %}">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
+      </div>
+    {% endblock %}
     {% block header %}
       <header class="v8-topbar">
         {% block header_start %}{% endblock %}
-        {% block brand %}<a class="v8-topbar-marca" href="{% url 'cmj.v8:inicio' %}">PortalCMJ</a>{% endblock %}
+        {% block brand %}{% v8_identidade as v8_casa %}<a class="v8-topbar-marca" href="{% url 'cmj.v8:inicio' %}">{% if v8_casa.brasao %}<img class="v8-topbar-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-topbar-marca-nome">{{ v8_casa.nome_curto }}</span></a>{% endblock %}
         {% block header_nav %}{% endblock %}
         {% block header_actions %}
           {% v8_portal_ativo as v8_portal %}{% if v8_portal %}<form method="post" action="{% url 'cmj.v8:portal_desativar' %}" data-v8-portal="voltar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="v8-btn v8-btn-fantasma">Voltar ao portal antigo</button></form>{% endif %}
@@ -35,8 +42,8 @@
                 <div class="v8-usuario-painel">
                   <p class="v8-usuario-nome-completo">{{ v8_usuario.nome }}</p>
                   <ul class="v8-usuario-opcoes">
-                    {# /admin só existe nas rotas da troca de portal e exige a permissão (V8-PORTAL-013) #}
-                    {% v8_portal_ativo as v8_portal %}{% if v8_portal and perms.core.menu_administracao %}<li><a class="v8-usuario-opcao" href="{% url 'portal_admin' %}">Administração</a></li>{% endif %}
+                    {# A árvore do usuário vem do serviço (s_menu.MENU_USUARIO); fora do cache do menu, como toda a topbar (V8-SHELL-012) #}
+                    {% v8_menu "usuario" as v8_itens_usuario %}{% include "v8/shell/menu_usuario_itens.html" with itens=v8_itens_usuario %}
                     {# Sair fica sempre por último #}
                     <li><form method="post" action="{% url 'cmj.core:logout' %}">{% csrf_token %}<button type="submit" class="v8-btn v8-btn-fantasma">Sair</button></form></li>
                   </ul>

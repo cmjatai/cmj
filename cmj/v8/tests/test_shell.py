@@ -4,6 +4,7 @@ Cada teste está ligado a uma regra pelo marker ``spec``.
 """
 
 import re
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -14,7 +15,7 @@ from django.core.cache.utils import make_template_fragment_key
 from django.urls import NoReverseMatch, reverse
 
 from cmj.v8 import urls_raiz
-from cmj.v8.services import s_global, s_menu, s_portal
+from cmj.v8.services import s_casa, s_global, s_menu, s_portal
 from cmj.v8.services.s_menu import ItemMenu
 from cmj.v8.templatetags.v8_tags import v8_primeiro_nome
 from cmj.v8.tests.conftest import (
@@ -29,6 +30,7 @@ from cmj.v8.tests.conftest import (
     pagina_no_layout,
     trecho,
 )
+from sapl.base.models import CasaLegislativa
 
 pytestmark = pytest.mark.django_db
 
@@ -39,6 +41,10 @@ def menu_de(html):
 
 def topbar_de(html):
     return trecho(html, '<header class="v8-topbar">', "</header>")
+
+
+def painel_do_usuario(html):
+    return trecho(html, '<div class="v8-usuario-painel">', "</div>")
 
 
 def ids(itens):
@@ -113,12 +119,14 @@ def test_menu_e_uma_arvore_declarada_no_servico():
     # Uma árvore por contexto, cada uma com ids únicos (o conftest registra uma de teste).
     assert set(s_menu.MENUS) - {CONTEXTO_DE_TESTE} == {
         s_global.CONTEXTO_PRINCIPAL,
+        s_global.CONTEXTO_USUARIO,
         s_global.CONTEXTO_DEMONSTRACAO,
         s_global.CONTEXTO_ADMINISTRACAO,
     }
     for arvore in s_menu.MENUS.values():
         conferir(arvore, set())
     assert s_menu.MENUS[s_global.CONTEXTO_PRINCIPAL] is s_menu.MENU
+    assert s_menu.MENUS[s_global.CONTEXTO_USUARIO] is s_menu.MENU_USUARIO
     assert isinstance(s_menu.VERSAO_MENU, int)
     with pytest.raises(AttributeError):
         s_menu.MENU[0].rotulo = "outro"
@@ -176,34 +184,55 @@ def test_item_ativo_e_grupos_acima_dele_abertos(menu_de_teste, superusuario):
 def test_html_do_menu_marca_o_ativo_e_abre_o_grupo(superusuario):
     cliente = cliente_http(superusuario)
 
-    menu = menu_de(html_de(cliente.get("/v8/demo/clientes/")))
-    assert menu.count('aria-current="page"') == 1
+    # Na página da demonstração, o item sai ativo na sidebar e no menu do usuário, que
+    # abre o grupo dele.
+    html = html_de(cliente.get("/v8/demo/clientes/"))
+    ativo = 'href="/v8/demo/clientes/" aria-current="page">'
+    assert f'<a class="v8-menu-link" {ativo}' in sidebar_de(html)
+    usuario = painel_do_usuario(html)
+    assert usuario.count('aria-current="page"') == 1
+    assert f'<a class="v8-usuario-opcao" {ativo}' in usuario
+    assert usuario.count('<details class="v8-usuario-grupo" open>') == 1
+
+    usuario = painel_do_usuario(html_de(cliente.get("/v8/demo/spa/clientes/3")))
     assert (
-        '<a class="v8-menu-link" href="/v8/demo/clientes/" aria-current="page">' in menu
+        '<a class="v8-usuario-opcao" href="/v8/demo/spa/" aria-current="page">'
+        in usuario
     )
-    assert '<details class="v8-menu-grupo" open>' in menu
+    assert '<details class="v8-usuario-grupo" open>' in usuario
 
-    menu = menu_de(html_de(cliente.get("/v8/demo/spa/clientes/3")))
-    assert '<a class="v8-menu-link" href="/v8/demo/spa/" aria-current="page">' in menu
-    assert '<details class="v8-menu-grupo" open>' in menu
-
-    menu = menu_de(html_de(cliente.get("/v8/")))
+    html = html_de(cliente.get("/v8/"))
+    menu = menu_de(html)
     assert '<a class="v8-menu-link" href="/v8/" aria-current="page">' in menu
     assert menu.count('aria-current="page"') == 1
-    assert '<details class="v8-menu-grupo">' in menu
+    usuario = painel_do_usuario(html)
+    assert "aria-current" not in usuario
+    assert '<details class="v8-usuario-grupo">' in usuario
+    assert '<details class="v8-usuario-grupo" open>' not in usuario
 
 
 @pytest.mark.spec("V8-SHELL-004")
 @pytest.mark.spec("V8-DS-012")
-def test_menu_inicial_tem_inicio_e_demonstracao_so_para_superusuario(
+def test_principal_so_tem_o_inicio_e_os_grupos_ficam_no_menu_do_usuario(
     comum, superusuario
 ):
-    publico = [("inicio", []), ("ds", [("ds-vitrine", []), ("ds-temas", [])])]
-    assert ids(s_menu.menu_para(AnonymousUser())) == publico
-    assert ids(s_menu.menu_para(comum)) == publico
-    menu = s_menu.menu_para(superusuario)
+    # O principal, no cabeçalho, só tem o início, para todos.
+    for usuario in (AnonymousUser(), comum, superusuario):
+        menu = s_menu.menu_para(usuario)
+        assert ids(menu) == [("inicio", [])]
+        assert [(i["rotulo"], i["url"], i["icone"]) for i in menu] == [
+            ("Início", "/v8/", "casa")
+        ]
+
+    def do_usuario(usuario):
+        return s_menu.menu_para(usuario, contexto=s_global.CONTEXTO_USUARIO)
+
+    # No do usuário, o design system basta ter entrado; a demonstração é do superusuário.
+    ds = ("ds", [("ds-vitrine", []), ("ds-temas", [])])
+    assert do_usuario(AnonymousUser()) == []
+    assert ids(do_usuario(comum)) == [ds]
+    menu = do_usuario(superusuario)
     assert ids(menu) == [
-        ("inicio", []),
         (
             "demo",
             [
@@ -215,18 +244,17 @@ def test_menu_inicial_tem_inicio_e_demonstracao_so_para_superusuario(
                 ("demo-layout-minimal", []),
             ],
         ),
-        ("ds", [("ds-vitrine", []), ("ds-temas", [])]),
+        ds,
     ]
     assert [(i["rotulo"], i["url"], i["icone"]) for i in menu] == [
-        ("Início", "/v8/", "casa"),
         ("Demonstração", "", "grade"),
         ("Design system", "", "paleta"),
     ]
-    assert [(f["rotulo"], f["url"]) for f in menu[2]["filhos"]] == [
+    assert [(f["rotulo"], f["url"]) for f in menu[1]["filhos"]] == [
         ("Vitrine", "/v8/ds/"),
         ("Temas", "/v8/ds/temas/"),
     ]
-    assert [(f["rotulo"], f["url"]) for f in menu[1]["filhos"]] == [
+    assert [(f["rotulo"], f["url"]) for f in menu[0]["filhos"]] == [
         ("Clientes (página com ilhas)", "/v8/demo/clientes/"),
         ("Clientes (zona SPA)", "/v8/demo/spa/"),
         ("Layout landing", "/v8/demo/layouts/landing/"),
@@ -274,7 +302,13 @@ def test_cache_do_menu_tem_versao_permissoes_e_ativo_na_chave(
     da_raiz = cache_real.get(chave(superusuario, "inicio"))
     da_raiz_na_demo = cache_real.get(chave(superusuario, "demo-clientes"))
     assert da_raiz and da_raiz_na_demo
-    assert len({em_cache, da_raiz, da_raiz_na_demo}) == 3
+    # O menu principal pode sair igual para permissões diferentes; a entrada é outra.
+    chaves = {
+        chave(comum, "inicio"),
+        chave(superusuario, "inicio"),
+        chave(superusuario, "demo-clientes"),
+    }
+    assert len(chaves) == 3
     assert chave(comum, "inicio", versao=s_menu.VERSAO_MENU + 1) != chave(
         comum, "inicio"
     )
@@ -319,7 +353,7 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
         ],
     )
     em_cache = cache_real.get(chave)
-    assert "Demonstração" in em_cache
+    assert "Início" in em_cache
     for proprio in [
         "Sofia",
         "Super",
@@ -342,7 +376,11 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
 @pytest.mark.spec("V8-SHELL-020")
 def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     anonimo = topbar_de(html_de(cliente_http().get("/v8/?a=1&b=dois")))
-    assert '<a class="v8-topbar-marca" href="/v8/">PortalCMJ</a>' in anonimo
+    # Sem casa cadastrada no banco de teste, a marca é a padrão, sem brasão (V8-SHELL-062).
+    assert (
+        '<a class="v8-topbar-marca" href="/v8/">'
+        '<span class="v8-topbar-marca-nome">PortalCMJ</span></a>' in anonimo
+    )
     # O cabeçalho tem um botão de menu só, o do principal; o da sidebar fica nela.
     assert 'data-v8-acao="sidebar"' not in anonimo
     com_sidebar = topbar_de(pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR))
@@ -385,8 +423,28 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
 
 
 def opcoes_do_menu_do_usuario(topbar):
-    opcoes = trecho(topbar, '<ul class="v8-usuario-opcoes">', "</ul>")
-    return [item.strip() for item in re.findall(r"<li>(.*?)</li>", opcoes, re.S)]
+    """Os itens de primeiro nível do menu do usuário, como HTML, na ordem."""
+    lista = trecho(topbar, '<ul class="v8-usuario-opcoes">', "</div>")
+    itens, nivel, inicio = [], 0, 0
+    for marca in re.finditer(r"</?li>", lista):
+        if marca.group() == "<li>":
+            nivel += 1
+            if nivel == 1:
+                inicio = marca.end()
+            continue
+        if nivel == 1:
+            itens.append(lista[inicio : marca.start()].strip())
+        nivel -= 1
+    return itens
+
+
+def rotulos_do_menu_do_usuario(topbar):
+    """O rótulo de cada item de primeiro nível; "Sair" para o botão."""
+    rotulo = re.compile(r'<span class="v8-usuario-rotulo">([^<]+)</span>')
+    return [
+        "Sair" if "Sair</button>" in opcao else rotulo.search(opcao).group(1)
+        for opcao in opcoes_do_menu_do_usuario(topbar)
+    ]
 
 
 @pytest.mark.spec("V8-SHELL-024")
@@ -405,9 +463,12 @@ def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuar
         topbar,
         re.S,
     )
-    # sem a troca de portal, /admin não é página: só "Sair"
-    opcoes = opcoes_do_menu_do_usuario(topbar)
-    assert len(opcoes) == 1 and "Sair</button>" in opcoes[-1]
+    # sem a troca de portal, /admin não é página: os grupos e "Sair", por último
+    assert rotulos_do_menu_do_usuario(topbar) == [
+        "Demonstração",
+        "Design system",
+        "Sair",
+    ]
     assert "Administração" not in topbar
 
     assert "v8-usuario-menu" not in topbar_de(html_de(cliente_http().get("/v8/")))
@@ -418,25 +479,76 @@ def test_administracao_entra_no_menu_com_a_troca_de_portal_e_a_permissao(comum):
     emissor = criar_usuario("emissor", superusuario=True)
     cookie = s_portal.cookie_ativar(emissor)["value"]
 
-    def opcoes():
+    def topbar():
         cliente = cliente_http(comum)
         cliente.cookies[s_portal.COOKIE_PORTAL] = cookie
-        return opcoes_do_menu_do_usuario(topbar_de(html_de(cliente.get("/v8/"))))
+        return topbar_de(html_de(cliente.get("/v8/")))
 
-    # sem a permissão, a página recusaria: o link não aparece
-    sem_permissao = opcoes()
-    assert len(sem_permissao) == 1 and "Sair</button>" in sem_permissao[0]
+    # sem a permissão, a página recusaria: o item não aparece
+    assert rotulos_do_menu_do_usuario(topbar()) == ["Design system", "Sair"]
 
     comum.user_permissions.add(
         Permission.objects.get(
             content_type__app_label="core", codename="menu_administracao"
         )
     )
-    com_permissao = opcoes()
-    assert com_permissao[0] == (
-        '<a class="v8-usuario-opcao" href="/admin">Administração</a>'
+    com_permissao = topbar()
+    assert rotulos_do_menu_do_usuario(com_permissao) == [
+        "Administração",
+        "Design system",
+        "Sair",
+    ]
+    # o primeiro, com o ícone de engrenagem
+    assert opcoes_do_menu_do_usuario(com_permissao)[0] == (
+        '<a class="v8-usuario-opcao" href="/admin">'
+        '<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-engrenagem"></use>'
+        '</svg><span class="v8-usuario-rotulo">Administração</span></a>'
     )
-    assert len(com_permissao) == 2 and "Sair</button>" in com_permissao[-1]
+    administracao = s_menu.MENU_USUARIO[0]
+    assert (administracao.rota, administracao.permissao) == (
+        "portal_admin",
+        "core.menu_administracao",
+    )
+
+
+@pytest.mark.spec("V8-SHELL-024")
+def test_grupos_do_menu_do_usuario_sao_submenus_que_abrem_sem_javascript(
+    comum, superusuario
+):
+    def grupo(topbar, rotulo):
+        marca = f'<span class="v8-usuario-rotulo">{rotulo}</span>'
+        return next(o for o in opcoes_do_menu_do_usuario(topbar) if marca in o)
+
+    def links(html):
+        return re.findall(r'<a class="v8-usuario-opcao" href="([^"]+)"', html)
+
+    topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
+    demo = grupo(topbar, "Demonstração")
+    assert demo.startswith(
+        '<details class="v8-usuario-grupo">'
+        '\n        <summary class="v8-usuario-opcao">'
+        '<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-grade"></use></svg>'
+        '<span class="v8-usuario-rotulo">Demonstração</span>'
+        '<svg class="v8-icone v8-usuario-seta" aria-hidden="true">'
+        '<use href="#v8-i-seta"></use></svg></summary>'
+        '\n        <ul class="v8-usuario-subopcoes">'
+    )
+    assert links(demo) == [
+        "/v8/demo/clientes/",
+        "/v8/demo/spa/",
+        "/v8/demo/layouts/landing/",
+        "/v8/demo/layouts/app_topbar/",
+        "/v8/demo/layouts/app_sidebar/",
+        "/v8/demo/layouts/minimal/",
+    ]
+    ds = grupo(topbar, "Design system")
+    assert 'href="#v8-i-paleta"' in ds
+    assert links(ds) == ["/v8/ds/", "/v8/ds/temas/"]
+
+    # Quem entrou sem ser superusuário vê só o design system.
+    comum_topbar = topbar_de(html_de(cliente_http(comum).get("/v8/")))
+    assert links(grupo(comum_topbar, "Design system")) == ["/v8/ds/", "/v8/ds/temas/"]
+    assert "Demonstração" not in comum_topbar and "/v8/demo/" not in comum_topbar
 
 
 @pytest.mark.spec("V8-SHELL-024")
@@ -517,7 +629,7 @@ def test_shell_usa_marcos_semanticos_e_link_de_pular(layout):
     else:
         assert '<nav class="v8-trilha" aria-label="Trilha">' in corpo
     if layout == "app_sidebar":
-        assert '<aside id="v8-sidebar" class="v8-sidebar">' in corpo
+        assert '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>' in corpo
 
     # O link de pular é o primeiro elemento focável do corpo.
     pular = '<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>'
@@ -564,13 +676,18 @@ def test_menu_funciona_sem_javascript(superusuario):
         "/v8/demo/layouts/app_topbar/",
         "/v8/demo/layouts/app_sidebar/",
     ):
-        menu = menu_de(html_de(cliente.get(pagina)))
-        # Links comuns, com href, e grupos em <details>, que abrem sem script.
-        for url in ["/v8/", "/v8/demo/clientes/", "/v8/demo/spa/"]:
-            assert f'<a class="v8-menu-link" href="{url}"' in menu
-        assert '<details class="v8-menu-grupo"' in menu
-        assert '<summary class="v8-menu-link">' in menu
+        html = html_de(cliente.get(pagina))
+        menu = menu_de(html)
+        # Links comuns, com href, e nenhum botão.
+        assert '<a class="v8-menu-link" href="/v8/"' in menu
         assert "<button" not in menu
+        # O menu do usuário e os submenus dele são <details>, que abrem sem script.
+        assert '<details class="v8-usuario-menu">' in topbar_de(html)
+        usuario = painel_do_usuario(html)
+        for url in ["/v8/demo/clientes/", "/v8/demo/spa/", "/v8/ds/"]:
+            assert f'<a class="v8-usuario-opcao" href="{url}"' in usuario
+        assert '<details class="v8-usuario-grupo"' in usuario
+        assert '<summary class="v8-usuario-opcao">' in usuario
 
     # Sem script o menu fica visível em qualquer largura, na sidebar e no cabeçalho.
     css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
@@ -582,6 +699,27 @@ def test_menu_funciona_sem_javascript(superusuario):
     )
     assert re.search(r"\.v8-topbar \.v8-menu\s*{\s*display: block;", sem_script)
     assert re.search(r"\.v8-topbar \.v8-botao-menu\s*{\s*display: none;", sem_script)
+
+
+@pytest.mark.spec("V8-SHELL-037")
+def test_sidebar_pede_a_rolagem_fina_e_sem_script_fica_a_barra_nativa():
+    html = pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR)
+    assert '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>' in html
+
+    # A barra nativa só sai no elemento que o JavaScript já assumiu.
+    css = re.sub(
+        r"/\*.*?\*/", "", (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8"), flags=re.S
+    )
+    escondem = re.findall(
+        r"([^{}]+)\{[^{}]*(?:scrollbar-width: none|display: none)[^{}]*\}", css
+    )
+    seletores = [s.strip() for s in escondem if "scrollbar" in s or "rolagem" in s]
+    assert seletores == [
+        "[data-v8-rolagem-pronta]",
+        "[data-v8-rolagem-pronta]::-webkit-scrollbar",
+    ]
+    regra = re.search(r"\.v8-sidebar \{([^}]*)\}", css).group(1)
+    assert "overflow-y: auto;" in regra and "scrollbar" not in regra
 
 
 @pytest.mark.spec("V8-SHELL-040")
@@ -712,7 +850,9 @@ def com_portal(cliente):
 
 
 def sidebar_de(html):
-    return trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
+    return trecho(
+        html, '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>', "</aside>"
+    )
 
 
 @pytest.mark.spec("V8-SHELL-005")
@@ -727,7 +867,7 @@ def test_app_sidebar_sem_menu_do_contexto_fica_sem_barra_lateral(comum):
             'data-v8-acao="menu" aria-controls="v8-menu-principal"' in cabecalho
         )
         assert '<nav id="v8-menu-principal"' in cabecalho
-        assert 'href="/v8/ds/"' in menu_de(cabecalho)
+        assert 'href="/v8/"' in menu_de(cabecalho)
         assert '<div class="v8-shell" data-v8-layout="app_sidebar">' in html
 
     # Contexto cujo menu o usuário não vê nenhum item: o mesmo que não ter menu.
@@ -756,7 +896,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
     )
     assert 'href="/v8/secao/"' in lateral and "v8-menu-principal" not in lateral
     cabecalho = topbar_de(html)
-    assert 'href="/v8/ds/"' in menu_de(cabecalho)
+    assert 'href="/v8/"' in menu_de(cabecalho)
     assert 'data-v8-acao="menu"' in cabecalho and 'data-v8-acao="sidebar"' in lateral
     assert html.count('id="v8-menu-principal"') == 1
     assert html.count('id="v8-menu-lateral"') == 1
@@ -766,7 +906,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
     lateral = sidebar_de(demo)
     assert 'href="/v8/demo/spa/"' in lateral
     assert 'href="/v8/ds/"' not in lateral and "v8-menu-grupo" not in lateral
-    assert 'href="/v8/ds/"' in menu_de(topbar_de(demo))
+    assert 'href="/v8/"' in menu_de(topbar_de(demo))
     zona = html_de(cliente_http(superusuario).get("/v8/demo/spa/clientes"))
     assert 'href="/v8/demo/clientes/"' in sidebar_de(zona)
 
@@ -778,7 +918,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
             contexto={"v8": {"contexto": s_global.CONTEXTO_ADMINISTRACAO}},
         )
         assert "<aside" not in outro
-        assert 'href="/v8/ds/"' in menu_de(topbar_de(outro)), layout
+        assert 'href="/v8/"' in menu_de(topbar_de(outro)), layout
         assert "Endereços" not in outro, layout
 
     # O minimal é o único sem o menu principal.
@@ -989,3 +1129,133 @@ def test_grupos_da_administracao_tem_icone_do_sprite():
     grupos = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
     assert all(g.icone for g in grupos)
     assert len({g.icone for g in grupos}) == len(grupos)
+
+
+# --- Faixa da marca e marca compacta ------------------------------------------------
+
+MINIATURA = "/media/sapl/public/casa/logotipo/brasao.png.128x128_q85_detail.png"
+
+
+@pytest.fixture
+def casa_de_jatai(monkeypatch):
+    """A casa do cadastro, como o ``casa_cache()`` a entrega (o context processor do
+    SAPL também a lê), e a miniatura do brasão, sem gerar arquivo. Conta as miniaturas
+    pedidas."""
+    miniaturas = []
+
+    def miniatura(self, arquivo):
+        miniaturas.append(str(arquivo))
+        return MINIATURA
+
+    monkeypatch.setattr(
+        CasaLegislativa,
+        "casa_cache",
+        lambda: CasaLegislativa(
+            nome="Câmara Municipal de Jataí - GO",
+            municipio="Jataí",
+            logotipo="sapl/public/casa/logotipo/brasao.png",
+        ),
+    )
+    monkeypatch.setattr(s_casa.MiniaturaDoBrasao, "url", miniatura)
+    return miniaturas
+
+
+@pytest.mark.spec("V8-SHELL-060")
+def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai):
+    for layout in ("landing", "app_topbar", "app_sidebar"):
+        casa_de_jatai.clear()
+        html = pagina_no_layout(layout, contexto=COM_SIDEBAR)
+        faixa = trecho(html, '<div class="v8-faixa" data-v8-faixa>', "</div>")
+        assert (
+            '<a class="v8-faixa-marca" href="/v8/">'
+            f'<img class="v8-faixa-brasao" src="{MINIATURA}" alt="">'
+            '<span class="v8-faixa-textos">'
+            '<span class="v8-faixa-nome">Câmara Municipal de Jataí</span>'
+            '<span class="v8-faixa-subtitulo">Poder Legislativo</span></span></a>'
+        ) in faixa, layout
+        # A faixa vem antes do cabeçalho, fora dele, e é a primeira coisa depois do link
+        # de pular.
+        assert (
+            html.index("v8-pular")
+            < html.index("v8-faixa")
+            < html.index('<header class="v8-topbar">')
+        )
+        # A faixa e a marca compacta usam a mesma identidade: uma miniatura por página.
+        assert casa_de_jatai == ["sapl/public/casa/logotipo/brasao.png"], layout
+
+    # O minimal não tem cabeçalho nem faixa.
+    assert "v8-faixa" not in pagina_no_layout("minimal")
+
+    # A parte azul, a faixa e a topbar, tem a textura do bg.png sobre a cor do topo.
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
+    textura = re.search(r"\.v8-faixa,\s*\.v8-topbar \{([^}]*)\}", css).group(1)
+    assert "background-color: var(--cor-topo);" in textura
+    assert 'background-image: url("/imgs/bg.png");' in textura
+    assert "background-blend-mode: multiply;" in textura
+    pasta_publica = DIR_CSS_OFICIAL.parents[2] / "assets"
+    assert (pasta_publica / "imgs" / "bg.png").is_file()
+
+
+@pytest.mark.spec("V8-SHELL-061")
+def test_marca_compacta_na_topbar_so_abre_quando_a_faixa_sai_da_tela(casa_de_jatai):
+    topbar = topbar_de(pagina_no_layout("app_topbar"))
+    assert (
+        '<a class="v8-topbar-marca" href="/v8/">'
+        f'<img class="v8-topbar-brasao" src="{MINIATURA}" alt="">'
+        '<span class="v8-topbar-marca-nome">Câmara de Jataí</span></a>'
+    ) in topbar
+
+    # Fechada por padrão, fora do foco e da leitura; aberta com o topo compacto e sem script.
+    css = re.sub(
+        r"/\*.*?\*/", "", (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8"), flags=re.S
+    )
+    padrao = re.search(r"\n  \.v8-body \.v8-topbar-marca \{([^}]*)\}", css).group(1)
+    for declaracao in ("max-width: 0;", "opacity: 0;", "visibility: hidden;"):
+        assert declaracao in padrao, declaracao
+    aberta = re.search(
+        r'html\[data-v8-topo="compacto"\] \.v8-body \.v8-topbar-marca \{([^}]*)\}', css
+    ).group(1)
+    sem_script = re.search(
+        r"@media \(scripting: none\) \{\s*\.v8-body \.v8-topbar-marca \{([^}]*)\}", css
+    ).group(1)
+    for regra in (aberta, sem_script):
+        assert "opacity: 1;" in regra and "visibility: visible;" in regra
+    # A transição usa os tokens de movimento, zerados com prefers-reduced-motion.
+    assert "max-width var(--duracao) var(--curva)" in padrao
+
+
+@pytest.mark.spec("V8-SHELL-062")
+def test_identidade_vem_do_cadastro_da_casa_com_padrao_sem_cadastro():
+    def fonte(casa, miniatura=lambda arquivo: f"/mini/{arquivo}"):
+        return s_casa.FonteDaIdentidade(lambda: casa, miniatura).identidade()
+
+    casa = SimpleNamespace(municipio=" Jataí ", logotipo="logo.png")
+    assert fonte(casa) == s_casa.IdentidadeDaCasa(
+        nome="Câmara Municipal de Jataí",
+        nome_curto="Câmara de Jataí",
+        subtitulo="Poder Legislativo",
+        brasao="/mini/logo.png",
+    )
+    # Sem cadastro, ou sem município, vale a identidade padrão.
+    assert fonte(None) == s_casa.FonteDaIdentidade.PADRAO
+    assert fonte(SimpleNamespace(municipio="", logotipo="logo.png")).nome == "PortalCMJ"
+    # Sem logotipo, ou se a miniatura falhar, não há brasão.
+    assert fonte(SimpleNamespace(municipio="Jataí", logotipo="")).brasao == ""
+
+    def falha(arquivo):
+        raise OSError("sem arquivo")
+
+    assert fonte(casa, falha).brasao == ""
+
+    # A fonte padrão lê o casa_cache e pede a miniatura de 128 px, sem recorte.
+    padrao = s_casa.FonteDaIdentidade.from_settings()
+    assert padrao.ler_casa == CasaLegislativa.casa_cache
+    pedidos = []
+
+    class Backend:
+        def get_thumbnail_url(self, arquivo, opcoes):
+            pedidos.append((arquivo, opcoes))
+            return "/mini.png"
+
+    assert s_casa.MiniaturaDoBrasao(Backend()).url("logo.png") == "/mini.png"
+    assert pedidos == [("logo.png", {"size": (128, 128), "detail": True})]

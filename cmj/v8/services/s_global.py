@@ -85,8 +85,10 @@ LAYOUTS = {
 LAYOUT_PADRAO = "app_sidebar"
 
 # Contextos do menu (docs/specs/v8/shell.md, V8-SHELL-005): a página informa o seu, e a
-# sidebar mostra a árvore dele. O principal é o menu do cabeçalho.
+# sidebar mostra a árvore dele. O principal é o menu do cabeçalho, e o do usuário, o
+# do painel do avatar (V8-SHELL-024); nenhum dos dois vai à sidebar.
 CONTEXTO_PRINCIPAL = "principal"
+CONTEXTO_USUARIO = "usuario"
 CONTEXTO_DEMONSTRACAO = "demonstracao"
 CONTEXTO_ADMINISTRACAO = "administracao"
 

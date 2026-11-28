@@ -58,6 +58,7 @@ BLOCOS_DO_SHELL = [
     "sprite",
     "skiplink",
     "layout_name",
+    "faixa",
     "header",
     "header_start",
     "brand",
@@ -73,6 +74,7 @@ BLOCOS_DO_SHELL = [
 ]
 # Regiões que uma página pode preencher, na ordem em que saem no HTML.
 REGIOES = [
+    "faixa",
     "header_start",
     "brand",
     "header_nav",
@@ -348,9 +350,11 @@ def test_shell_abstrato_define_as_regioes_em_blocks_e_em_ordem():
     html = renderizar(f'{{% extends "{SHELL}" %}}' + marcas(REGIOES))
     posicoes = [html.index(f"[{regiao}]") for regiao in REGIOES]
     assert posicoes == sorted(posicoes)
-    # O cabeçalho envolve as cinco primeiras regiões, e o <main>, as quatro do miolo.
+    # A faixa vem antes do cabeçalho, que envolve as cinco regiões seguintes, e o <main>,
+    # as quatro do miolo.
     assert (
-        html.index('<header class="v8-topbar">')
+        html.index("[faixa]")
+        < html.index('<header class="v8-topbar">')
         < html.index("[header_start]")
         < html.index("[user]")
         < html.index("</header>")
@@ -372,7 +376,9 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
     for padrao in (
         '<svg class="v8-icones"',
         '<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>',
-        '<a class="v8-topbar-marca" href="/v8/">PortalCMJ</a>',
+        '<div class="v8-faixa" data-v8-faixa>',
+        '<a class="v8-topbar-marca" href="/v8/">'
+        '<span class="v8-topbar-marca-nome">PortalCMJ</span></a>',
         'data-v8-acao="modo"',
         '<div class="v8-usuario">',
         '<nav class="v8-trilha" aria-label="Trilha">',
@@ -399,9 +405,10 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
     # Cada parte comum está num arquivo só.
     for marca in (
         "v8-pular",
+        "v8-faixa",
         "v8-topbar-marca",
         'data-v8-acao="modo"',
-        "v8-usuario",
+        'class="v8-usuario"',
         "v8-trilha",
     ):
         donos = [nome for nome in nomes() if marca in fonte_de(nome)]
@@ -465,12 +472,14 @@ def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
         "app_sidebar", contexto=COM_SIDEBAR, cookies={"v8_sidebar": "recolhida"}
     )
     assert '<html lang="pt-br" data-tema="oficial" data-sidebar="recolhida">' in html
-    lateral = trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
+    lateral = trecho(
+        html, '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>', "</aside>"
+    )
     assert '<nav id="v8-menu-lateral" class="v8-menu"' in lateral
 
     # A primeira linha da sidebar é o botão que a recolhe, com o título do contexto.
     assert re.search(
-        r'<aside id="v8-sidebar" class="v8-sidebar">\s*'
+        r'<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>\s*'
         r'<button type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar" '
         r'aria-controls="v8-sidebar" aria-expanded="false">\s*'
         r'<span class="v8-menu-rotulo">Seção de teste</span>',
@@ -629,6 +638,7 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
         "v8/shell/mensagens.html",
         "v8/shell/menu.html",
         "v8/shell/menu_itens.html",
+        "v8/shell/menu_usuario_itens.html",
     ]
     for nome in parciais:
         assert pai(nome) is None, nome
@@ -636,7 +646,11 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
     def incluidos(nome):
         return sorted(re.findall(r'{% include "([^"]+)"', fonte_de(nome)))
 
-    assert incluidos(SHELL) == ["v8/shell/icones.html", "v8/shell/mensagens.html"]
+    assert incluidos(SHELL) == [
+        "v8/shell/icones.html",
+        "v8/shell/mensagens.html",
+        "v8/shell/menu_usuario_itens.html",
+    ]
     assert incluidos("v8/layouts/minimal.html") == ["v8/shell/mensagens.html"]
     for layout in COM_SHELL:
         # O app_sidebar inclui o menu na sidebar ou, sem menu do contexto, no cabeçalho.
@@ -644,6 +658,10 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
     # O menu ocupa dois arquivos: o do cache e o da recursão dos itens.
     assert incluidos("v8/shell/menu.html") == ["v8/shell/menu_itens.html"]
     assert incluidos("v8/shell/menu_itens.html") == ["v8/shell/menu_itens.html"]
+    # O menu do usuário, fora do cache (V8-SHELL-012), tem a recursão dos itens dele.
+    assert incluidos("v8/shell/menu_usuario_itens.html") == [
+        "v8/shell/menu_usuario_itens.html"
+    ]
 
 
 @pytest.mark.spec("V8-TPL-042")
@@ -651,14 +669,14 @@ def test_os_tres_layouts_usam_o_mesmo_menu_e_a_mesma_entrada_de_cache(
     cache_real, superusuario, monkeypatch
 ):
     # Sem contexto, o app_sidebar põe o menu principal no cabeçalho (V8-SHELL-005).
-    ativo = {"v8": {"menu_ativo": "demo-clientes"}}
+    ativo = {"v8": {"menu_ativo": "inicio"}}
     chave = make_template_fragment_key(
         "v8_menu",
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
             s_global.CONTEXTO_PRINCIPAL,
-            "demo-clientes",
+            "inicio",
         ],
     )
     assert cache_real.get(chave) is None
@@ -670,9 +688,14 @@ def test_os_tres_layouts_usam_o_mesmo_menu_e_a_mesma_entrada_de_cache(
     assert em_cache and em_cache.strip() in primeiro
     assert 'aria-current="page"' in primeiro
 
-    # Os outros dois não montam o menu de novo: usam a entrada que já existe.
-    def nao_deveria_montar(*args, **kwargs):
-        raise AssertionError("o menu foi montado de novo")
+    # Os outros dois não montam o menu de novo: usam a entrada que já existe. O menu
+    # do usuário fica fora do cache (V8-SHELL-012) e é montado em toda página.
+    montar = s_menu.menu_para
+
+    def nao_deveria_montar(usuario, ativo=None, contexto=s_global.CONTEXTO_PRINCIPAL):
+        if contexto != s_global.CONTEXTO_USUARIO:
+            raise AssertionError("o menu foi montado de novo")
+        return montar(usuario, ativo, contexto)
 
     monkeypatch.setattr(s_menu, "menu_para", nao_deveria_montar)
     for layout in ("app_topbar", "landing"):
@@ -821,14 +844,13 @@ def test_menu_em_cache_e_o_mesmo_nos_tres_layouts_e_nao_tem_dado_proprio(
         html = pagina_no_layout(layout, usuario=usuario, contexto=ativo)
         return re.findall(r'<a class="v8-menu-link" href="([^"]+)"', menu_de(html))
 
-    # Duas voltas: na segunda, todas as entradas já estão em cache.
+    # Duas voltas: na segunda, todas as entradas já estão em cache. O menu principal
+    # só tem o início; o que depende de quem entrou fica no menu do usuário.
     for _ in range(2):
         for layout in COM_SHELL:
-            publicos = ["/v8/", "/v8/ds/", "/v8/ds/temas/"]
-            assert links(layout, None) == publicos, layout
-            assert links(layout, comum) == publicos, layout
-            da_raiz = links(layout, superusuario)
-            assert "/v8/demo/clientes/" in da_raiz and len(da_raiz) > 3, layout
+            assert links(layout, None) == ["/v8/"], layout
+            assert links(layout, comum) == ["/v8/"], layout
+            assert links(layout, superusuario) == ["/v8/"], layout
 
     chave = make_template_fragment_key(
         "v8_menu",
@@ -840,7 +862,7 @@ def test_menu_em_cache_e_o_mesmo_nos_tres_layouts_e_nao_tem_dado_proprio(
         ],
     )
     em_cache = cache_real.get(chave)
-    assert "Demonstração" in em_cache
+    assert "Início" in em_cache
     for proprio in (
         "Sofia",
         superusuario.email,

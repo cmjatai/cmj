@@ -5,7 +5,7 @@ import { gravarCookieV8 } from '~@/core/cookies'
 // O HTML já chega pronto: `<html data-tema>`, `data-modo` e `data-sidebar` vêm dos cookies, e os botões
 // trazem `data-v8-acao`. Aqui há um ouvinte de clique e um de teclado no documento: eles trocam os
 // atributos, gravam os cookies e fecham os grupos do menu do cabeçalho e o menu do usuário, sem
-// recarregar a página.
+// recarregar a página. Um observador acompanha a faixa da marca e troca `data-v8-topo`.
 
 export const MODOS = ['claro', 'escuro']
 export const ESTADOS_SIDEBAR = ['expandida', 'recolhida']
@@ -27,6 +27,8 @@ const SELETOR_COM_DICA = '.v8-sidebar .v8-menu-link, .v8-sidebar .v8-sidebar-tit
 const CONSULTA_ESCURO = '(prefers-color-scheme: dark)'
 const CONSULTA_TELA_LARGA = '(min-width: 64rem)'
 const TOKEN_BARRA_NAVEGADOR = '--cor-barra-navegador'
+const SELETOR_FAIXA = '[data-v8-faixa]'
+const ATRIBUTO_TOPO = 'data-v8-topo'
 
 function marcar(seletor, atributo, valor) {
   document.querySelectorAll(seletor).forEach(botao => {
@@ -163,6 +165,25 @@ function prepararMenuDoCabecalho() {
   })
 }
 
+// Enquanto a faixa da marca está à vista, o topo é a faixa; quando ela sai da tela, a topbar, que
+// fica presa, ganha a marca compacta. Sem faixa, ou sem o observador, a marca compacta fica à vista
+// desde o início (V8-SHELL-061). Devolve a função que para de observar.
+export function observarFaixa() {
+  const html = document.documentElement
+  const faixa = document.querySelector(SELETOR_FAIXA)
+  const Observador = window.IntersectionObserver
+  if (!faixa || typeof Observador !== 'function') {
+    html.setAttribute(ATRIBUTO_TOPO, 'compacto')
+    return () => {}
+  }
+  const observador = new Observador(registros => {
+    const registro = registros[registros.length - 1]
+    html.setAttribute(ATRIBUTO_TOPO, registro.isIntersecting ? 'faixa' : 'compacto')
+  })
+  observador.observe(faixa)
+  return () => observador.disconnect()
+}
+
 // Instala os ouvintes do shell, um de clique e um de teclado, e devolve a função que os remove.
 export function iniciarShell({ abrirMenuEstreito } = {}) {
   function aoClicar(event) {
@@ -206,6 +227,7 @@ export function iniciarShell({ abrirMenuEstreito } = {}) {
   document.addEventListener('click', aoClicar)
   document.addEventListener('keydown', aoTeclar)
   prepararMenuDoCabecalho()
+  const pararFaixa = observarFaixa()
 
   // O servidor só conhece o cookie: sem ele, quem sabe o modo em vigor é o navegador.
   marcar(SELETOR_MODO, 'aria-pressed', modoEmVigor() === 'escuro')
@@ -220,7 +242,8 @@ export function iniciarShell({ abrirMenuEstreito } = {}) {
   return () => {
     document.removeEventListener('click', aoClicar)
     document.removeEventListener('keydown', aoTeclar)
+    pararFaixa()
   }
 }
 
-export default { iniciarShell, modoEmVigor, aplicarModo, sidebarEmVigor, aplicarSidebar }
+export default { iniciarShell, observarFaixa, modoEmVigor, aplicarModo, sidebarEmVigor, aplicarSidebar }

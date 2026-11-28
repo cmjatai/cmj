@@ -1,0 +1,13 @@
+{# Itens do menu do usuário (V8-SHELL-024): o grupo é um <details>, um submenu que abre no próprio painel, também sem JavaScript. #}
+{% for item in itens %}
+  <li>
+    {% if item.filhos %}
+      <details class="v8-usuario-grupo"{% if item.aberto %} open{% endif %}>
+        <summary class="v8-usuario-opcao">{% if item.icone %}<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-{{ item.icone }}"></use></svg>{% endif %}<span class="v8-usuario-rotulo">{{ item.rotulo }}</span><svg class="v8-icone v8-usuario-seta" aria-hidden="true"><use href="#v8-i-seta"></use></svg></summary>
+        <ul class="v8-usuario-subopcoes">{% include "v8/shell/menu_usuario_itens.html" with itens=item.filhos %}</ul>
+      </details>
+    {% else %}
+      <a class="v8-usuario-opcao" href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}>{% if item.icone %}<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-{{ item.icone }}"></use></svg>{% endif %}<span class="v8-usuario-rotulo">{{ item.rotulo }}</span></a>
+    {% endif %}
+  </li>
+{% endfor %}

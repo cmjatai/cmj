@@ -96,23 +96,24 @@ Regras de outras specs que mudaram com esta (D9):
 ### Nível 2: shell abstrato
 
 - V8-TPL-020 [implementado] `_shell.html` preenche o block `layout` com as regiões da página, cada
-  uma num block, nesta ordem: `sprite`, `skiplink`, `header` (com `header_start`, `brand`,
+  uma num block, nesta ordem: `sprite`, `skiplink`, `faixa`, `header` (com `header_start`, `brand`,
   `header_nav`, `header_actions` e `user`), `aside`, o `<main>` (com `breadcrumbs`, `hero`,
   `messages` e `content`) e `footer`. O block `layout_name`, sem conteúdo padrão, recebe o nome do
-  layout (V8-TPL-024). Evidência: `_templates/v8/v8/layouts/_shell.html:4`.
+  layout (V8-TPL-024). Evidência: `_templates/v8/v8/layouts/_shell.html:4`,
+  `_templates/v8/v8/layouts/_shell.html:8`.
 - V8-TPL-021 [implementado] Têm conteúdo padrão em `_shell.html`, escrito uma única vez: o sprite de
-  ícones, o link "Ir para o conteúdo", a marca, o botão de modo e o de voltar ao portal antigo
+  ícones, o link "Ir para o conteúdo", a faixa da marca (`shell.md`, V8-SHELL-060), a marca, o botão de modo e o de voltar ao portal antigo
   (em `header_actions`; o segundo, só com a troca de portal ligada, `portal.md`), a área do
   usuário, a trilha e as mensagens. Nascem vazios `header_start`, `header_nav`, `aside`, `hero`,
-  `content` e `footer`. Evidência: `_templates/v8/v8/layouts/_shell.html:11`,
-  `_templates/v8/v8/layouts/_shell.html:16`, `_templates/v8/v8/layouts/_shell.html:22`.
+  `content` e `footer`. Evidência: `_templates/v8/v8/layouts/_shell.html:18`,
+  `_templates/v8/v8/layouts/_shell.html:23`, `_templates/v8/v8/layouts/_shell.html:29`.
 - V8-TPL-022 [implementado] Os layouts que estendem `_shell.html` não redefinem o block `layout`: só
   sobrescrevem blocks de região. A ordem das regiões é a mesma nos três. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:21`, `_templates/v8/v8/layouts/app_topbar.html:9`,
+  `_templates/v8/v8/layouts/app_sidebar.html:22`, `_templates/v8/v8/layouts/app_topbar.html:9`,
   `_templates/v8/v8/layouts/landing.html:13`.
 - V8-TPL-023 [implementado] Toda página de layout com shell tem um único `<main id="conteudo">`, com
   as docas `[data-v8-doca="left"]` e `[data-v8-doca="right"]` ao lado dele. Evidência:
-  `_templates/v8/v8/layouts/_shell.html:55`.
+  `_templates/v8/v8/layouts/_shell.html:62`.
 - V8-TPL-024 [implementado] O elemento raiz de cada layout informa o nome dele em `data-v8-layout`,
   com um dos valores `landing`, `app_topbar`, `app_sidebar` ou `minimal`. O CSS e o JavaScript
   distinguem os layouts só por esse atributo. Evidência: `_templates/v8/v8/layouts/_shell.html:7`,
@@ -126,43 +127,46 @@ Regras de outras specs que mudaram com esta (D9):
   lateral esquerda, que começa pelo botão com o título do contexto (V8-SHELL-007) e segue com esse
   menu, e `html_attrs` com `data-sidebar`. A área de trabalho ocupa toda a largura que sobra. Evidência:
   `_templates/v8/v8/layouts/app_sidebar.html:4`, `_templates/v8/v8/layouts/app_sidebar.html:6-13`,
-  `_templates/v8/v8/layouts/app_sidebar.html:14-27`.
+  `_templates/v8/v8/layouts/app_sidebar.html:14-28`.
 - V8-TPL-031 [implementado] `app_topbar.html` é o layout de navegação superior: preenche
   `header_nav` com o menu na horizontal e `header_start` com o botão que abre o menu em tela
   estreita, e deixa `aside` vazio. O conteúdo fica centralizado, com largura máxima dada por um
   token de `tokens.css`. Não emite `data-sidebar`. Evidência:
-  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:517`,
+  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:738`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:46`.
 - V8-TPL-032 [implementado] `landing.html` é o layout de capa: preenche `header_nav` e
   `header_start` como o `app_topbar`, e `footer` com a marca e uma linha de texto neutro, mais os
   sub-blocks `footer_nav` e `footer_info`, que nascem vazios. O `hero` ocupa a largura inteira da
   página, antes do conteúdo, e nasce vazio, para a página preencher. Não tem `aside` nem trilha, e
   não traz dado institucional. Evidência: `_templates/v8/v8/layouts/landing.html:10`,
-  `_templates/v8/v8/layouts/landing.html:14`, `_frontend/v8/src/css/temas/oficial/shell.css:528`.
+  `_templates/v8/v8/layouts/landing.html:14`, `_frontend/v8/src/css/temas/oficial/shell.css:749`.
 - V8-TPL-033 [implementado] `minimal.html` não tem cabeçalho, navegação, `aside`, rodapé nem docas:
   só o `<main id="conteudo">`, com os blocks `messages` e `content`. Evidência:
   `_templates/v8/v8/layouts/minimal.html:4`.
 - V8-TPL-034 [implementado] Os quatro layouts oferecem os blocks `content` e `messages`. Um template
   que estende qualquer um deles e preenche só `content` renderiza sem erro tendo no contexto apenas
   o que os context processors fornecem, e sai com `#v8-global`, `#v8-messages` e `#cmj-v8-app`.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:76`, `_templates/v8/v8/layouts/minimal.html:6`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:83`, `_templates/v8/v8/layouts/minimal.html:6`.
 
 ### Includes
 
 - V8-TPL-040 [implementado] Em layout e em página, todo `{% include %}` fica dentro de um block, de
   modo que o nível de baixo possa trocá-lo. Evidência: `_templates/v8/v8/layouts/_shell.html:5`,
-  `_templates/v8/v8/layouts/_shell.html:75`.
-- V8-TPL-041 [implementado] As parciais do shell, em `v8/shell/`, são três: o sprite de ícones, o
-  menu e as mensagens em `<noscript>`. O menu ocupa dois arquivos: `menu.html`, com o `{% cache %}`,
-  e `menu_itens.html`, com a recursão dos itens. Marca, botão de modo, área do usuário e trilha não
-  são parciais: ficam nos blocks de `_shell.html`. Evidência:
-  `_templates/v8/v8/shell/icones.html:1`, `_templates/v8/v8/shell/menu.html:6`,
-  `_templates/v8/v8/shell/menu_itens.html:6`, `_templates/v8/v8/shell/mensagens.html:4`.
+  `_templates/v8/v8/layouts/_shell.html:82`.
+- V8-TPL-041 [implementado] As parciais do shell, em `v8/shell/`, são quatro: o sprite de ícones,
+  o menu, os itens do menu do usuário e as mensagens em `<noscript>`. O menu ocupa dois arquivos:
+  `menu.html`, com o `{% cache %}`, e `menu_itens.html`, com a recursão dos itens. O menu do
+  usuário, fora do cache, tem a recursão dele em `menu_usuario_itens.html`, que só o `_shell.html`
+  inclui. Marca, botão de modo, área do usuário e trilha não são parciais: ficam nos blocks de
+  `_shell.html`. Evidência: `_templates/v8/v8/shell/icones.html:1`,
+  `_templates/v8/v8/shell/menu.html:6`, `_templates/v8/v8/shell/menu_itens.html:6`,
+  `_templates/v8/v8/shell/menu_usuario_itens.html:7`, `_templates/v8/v8/shell/mensagens.html:4`,
+  `_templates/v8/v8/layouts/_shell.html:46`.
 - V8-TPL-042 [implementado] A barra lateral de `app_sidebar` e o menu horizontal dos três layouts
   incluem a mesma parcial de menu. O menu principal no cabeçalho dos três usa a mesma entrada de
   cache; a barra lateral, a do contexto dela. A diferença entre a lateral e o cabeçalho é só de
   CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:12`,
-  `_templates/v8/v8/layouts/app_sidebar.html:24`,
+  `_templates/v8/v8/layouts/app_sidebar.html:25`,
   `_templates/v8/v8/layouts/app_topbar.html:10`, `_templates/v8/v8/layouts/landing.html:10`.
 
 ### Nível 3: páginas
@@ -177,7 +181,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-052 [implementado] A zona SPA é uma página, `v8/paginas/zona.html`, que põe o elemento
   `[data-vue-zone]` no block `content`. O layout dela vem do registro de zonas, e o padrão é
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
-  `cmj/v8/services/s_global.py:109`, `cmj/v8/views.py:234`.
+  `cmj/v8/services/s_global.py:111`, `cmj/v8/views.py:234`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
   403 e o 404 do v8 usam `minimal`. Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
   `_templates/v8/v8/demo/clientes.html:1`, `_templates/v8/v8/erros/403.html:1`.
@@ -189,7 +193,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-060 [implementado] O layout de uma página nunca vem da requisição: nem da query string, nem
   do caminho, nem de cabeçalho, nem de cookie. As páginas têm o nome do layout escrito no `extends`.
   O layout de uma zona vem só do registro de zonas, e um nome fora da lista dos quatro impede o
-  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:112`,
+  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:114`,
   `cmj/v8/views.py:234`, `cmj/v8/urls.py:75`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.

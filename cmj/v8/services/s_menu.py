@@ -2,15 +2,18 @@
 
 O menu só esconde o que o usuário não usaria. Quem protege cada tela é a view
 dela. Cada contexto tem a sua árvore (V8-SHELL-005): a sidebar do layout
-``app_sidebar`` mostra a do contexto da página, e o cabeçalho, a principal.
+``app_sidebar`` mostra a do contexto da página, o cabeçalho, a principal, e o
+painel do avatar, a do usuário (V8-SHELL-024).
 """
 
 from django.urls import NoReverseMatch, reverse
 
 from cmj.v8.services.s_global import (
+    AUTENTICADO,
     CONTEXTO_ADMINISTRACAO,
     CONTEXTO_DEMONSTRACAO,
     CONTEXTO_PRINCIPAL,
+    CONTEXTO_USUARIO,
     SUPERUSUARIO,
     atende,
 )
@@ -19,9 +22,9 @@ from cmj.v8.services.s_menu_item import ItemMenu
 
 # Entra na chave de cache do HTML do menu. Aumente ao mudar uma árvore ou o
 # template do menu.
-VERSAO_MENU = 7
+VERSAO_MENU = 8
 
-# Itens da demonstração: o grupo dela no menu principal e a sidebar das páginas dela.
+# Itens da demonstração: o grupo dela no menu do usuário e a sidebar das páginas dela.
 MENU_DEMONSTRACAO = (
     ItemMenu(
         "demo-clientes",
@@ -61,9 +64,21 @@ MENU_DEMONSTRACAO = (
     ),
 )
 
-# Menu principal, o do cabeçalho. Até o menu do site ser definido, é o do v8.
-MENU = (
-    ItemMenu("inicio", "Início", "/v8/", "casa"),
+# Menu principal, o do cabeçalho. Até o menu do site ser definido, só tem o início.
+MENU = (ItemMenu("inicio", "Início", "/v8/", "casa"),)
+
+# Menu do usuário, no painel do avatar, só para quem entrou (V8-SHELL-024). "Sair"
+# não é item: fica no template, sempre por último.
+MENU_USUARIO = (
+    # /admin só existe nas rotas da troca de portal (V8-PORTAL-013): sem ela, a rota
+    # não resolve, e o item sai do menu.
+    ItemMenu(
+        "administracao",
+        "Administração",
+        icone="engrenagem",
+        permissao="core.menu_administracao",
+        rota="portal_admin",
+    ),
     ItemMenu(
         "demo",
         "Demonstração",
@@ -71,11 +86,12 @@ MENU = (
         permissao=SUPERUSUARIO,
         filhos=MENU_DEMONSTRACAO,
     ),
-    # Público (docs/specs/v8/ds.md, D1).
+    # As páginas são públicas (docs/specs/v8/ds.md, D1); no menu, basta ter entrado.
     ItemMenu(
         "ds",
         "Design system",
         icone="paleta",
+        permissao=AUTENTICADO,
         filhos=(
             ItemMenu("ds-vitrine", "Vitrine", "/v8/ds/"),
             ItemMenu("ds-temas", "Temas", "/v8/ds/temas/"),
@@ -92,10 +108,11 @@ TITULOS = {
 }
 TITULO_PADRAO = "Menu"
 
-# Registro das árvores, uma por contexto. O principal vai sempre ao cabeçalho; as
-# demais, à sidebar do app_sidebar.
+# Registro das árvores, uma por contexto. O principal vai sempre ao cabeçalho, e o do
+# usuário, ao painel do avatar; as demais, à sidebar do app_sidebar.
 MENUS = {
     CONTEXTO_PRINCIPAL: MENU,
+    CONTEXTO_USUARIO: MENU_USUARIO,
     CONTEXTO_DEMONSTRACAO: MENU_DEMONSTRACAO,
     CONTEXTO_ADMINISTRACAO: MENU_ADMINISTRACAO,
 }
