@@ -155,7 +155,7 @@ class ProcessadorDeVideo:
         relatorio = (
             RelatorioLiteral(FormatadorDeTempo())
             .do_video(self.video(), self.fabrica.catalogo.titulo(self.pasta.vid))
-            .com_sincronizacao(self.tabela())
+            .com_sincronizacao(self.tabela(), self.sem_original)
             .com_identificacao(self.repositorio_identificacao().obter(self.pasta.vid))
             .construir()
         )

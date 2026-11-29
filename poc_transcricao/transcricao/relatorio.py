@@ -28,11 +28,13 @@ class Relatorio:
     linhas: tuple[LinhaDoRelatorio, ...]
     tabela: TabelaDeSincronizacao
     formatador: FormatadorDeTempo
+    sem_original: bool = False
 
     def para_dict(self) -> dict:
         return {
             "vid": self.vid,
             "titulo": self.titulo,
+            "sem_original": self.sem_original,
             "sincronizacao": self.tabela.para_dict()["trechos"],
             "falas": [asdict(linha) for linha in self.linhas],
         }
@@ -60,6 +62,12 @@ class Relatorio:
     def _sincronizacao_md(self) -> list[str]:
         f = self.formatador
         linhas = ["## Sincronização com o YouTube", ""]
+        if self.sem_original:
+            return linhas + [
+                "Sem o arquivo original: foi transcrito o próprio áudio do YouTube, "
+                "sem deslocamento.",
+                "",
+            ]
         if not self.tabela.pontos:
             desloc = self.tabela.trechos[0].deslocamento if self.tabela.trechos else 0.0
             return linhas + [f"Deslocamento fixo informado: {desloc:+.2f} s.", ""]
@@ -92,18 +100,48 @@ class Relatorio:
         return linhas + [""]
 
 
+class CriterioDeJuncao:
+    """Strategy: quando duas falas seguidas da mesma pessoa viram uma linha só.
+
+    Junta se a pausa é curta (``pausa_maxima_s``) ou se a fala anterior parou
+    no meio da frase, sem ponto final, e a pausa não passa de
+    ``pausa_frase_aberta_s``. Reticências contam como frase aberta.
+    """
+
+    FINAIS = (".", "!", "?")
+
+    def __init__(self, pausa_maxima_s: float = 1.5, pausa_frase_aberta_s: float = 10.0):
+        self.pausa_maxima_s = pausa_maxima_s
+        self.pausa_frase_aberta_s = pausa_frase_aberta_s
+
+    def juntar(self, anterior: Fala, fala: Fala) -> bool:
+        if anterior.falante != fala.falante:
+            return False
+        pausa = fala.inicio - anterior.fim
+        if pausa < self.pausa_maxima_s:
+            return True
+        return pausa < self.pausa_frase_aberta_s and self.frase_aberta(anterior.texto)
+
+    def frase_aberta(self, texto: str) -> bool:
+        final = texto.rstrip().rstrip("\"'”»)")
+        return final.endswith(("...", "…")) or not final.endswith(self.FINAIS)
+
+
 class RelatorioLiteral:
     """Builder do relatório: vídeo, sincronização e identificação, depois ``construir``.
 
     Falas seguidas da mesma pessoa, depois das junções, viram uma linha só
-    quando a pausa entre elas é menor que ``pausa_maxima_s``.
+    conforme o ``CriterioDeJuncao``.
     """
 
-    def __init__(self, formatador: FormatadorDeTempo, pausa_maxima_s: float = 1.5):
+    def __init__(
+        self, formatador: FormatadorDeTempo, criterio: CriterioDeJuncao | None = None
+    ):
         self.formatador = formatador
-        self.pausa_maxima_s = pausa_maxima_s
+        self.criterio = criterio or CriterioDeJuncao()
         self._video: VideoProcessado | None = None
         self._titulo = ""
+        self._sem_original = False
         self._tabela: TabelaDeSincronizacao | None = None
         self._mapa: MapaDeIdentificacao | None = None
 
@@ -112,8 +150,12 @@ class RelatorioLiteral:
         self._titulo = titulo
         return self
 
-    def com_sincronizacao(self, tabela: TabelaDeSincronizacao) -> "RelatorioLiteral":
+    def com_sincronizacao(
+        self, tabela: TabelaDeSincronizacao, sem_original: bool = False
+    ) -> "RelatorioLiteral":
+        """``sem_original``: o áudio transcrito é o do próprio YouTube."""
         self._tabela = tabela
+        self._sem_original = sem_original
         return self
 
     def com_identificacao(self, mapa: MapaDeIdentificacao) -> "RelatorioLiteral":
@@ -130,18 +172,19 @@ class RelatorioLiteral:
             for i, fala in enumerate(self._juntar(video.falas))
         )
         return Relatorio(
-            self._video.vid, self._titulo, linhas, self._tabela, self.formatador
+            self._video.vid,
+            self._titulo,
+            linhas,
+            self._tabela,
+            self.formatador,
+            self._sem_original,
         )
 
     def _juntar(self, falas: tuple[Fala, ...]) -> list[Fala]:
         juntas: list[Fala] = []
         for fala in falas:
             anterior = juntas[-1] if juntas else None
-            if (
-                anterior
-                and anterior.falante == fala.falante
-                and fala.inicio - anterior.fim < self.pausa_maxima_s
-            ):
+            if anterior and self.criterio.juntar(anterior, fala):
                 juntas[-1] = Fala(
                     anterior.indice, anterior.falante, anterior.palavras + fala.palavras
                 )

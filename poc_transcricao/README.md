@@ -42,7 +42,7 @@ cd ~/desenvolvimento/envs/cmj.worktrees/transcricao/poc_transcricao
 pip install --no-cache-dir -r requirements.txt
 
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # deve dizer True
-python -m pytest                                                                  # 49 testes, sem GPU
+python -m pytest                                                                  # 57 testes, sem GPU
 ```
 
 Se o faster-whisper reclamar de `libcudnn` ou `libcublas`, aponte o carregador para as bibliotecas
