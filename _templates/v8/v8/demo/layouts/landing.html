@@ -19,8 +19,13 @@
   </nav>
 {% endblock %}
 {% block footer_info %}
+  {{ block.super }}
   <div class="v8-rodape-bloco">
     <p>Block <code>footer_info</code></p>
-    <p>Texto de exemplo, sem dado institucional.</p>
+    <p>Texto de exemplo, acrescentado pela página.</p>
   </div>
+{% endblock %}
+{% block footer_base %}
+  {{ block.super }}
+  <p>Block <code>footer_base</code>: as redes sociais do layout e este texto da página.</p>
 {% endblock %}

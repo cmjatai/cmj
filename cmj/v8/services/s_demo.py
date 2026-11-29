@@ -41,16 +41,21 @@ _INICIO = date(2021, 1, 4)
 
 # Páginas de demonstração dos layouts (docs/specs/v8/templates.md). Só texto
 # fixo: o nome do layout, um resumo e o que cada block recebe.
+RODAPE_DEMO = (
+    "Rodapé em duas partes, igual nos três layouts com shell: marca e redes sociais"
+)
 LAYOUTS_DEMO = (
     {
         "nome": "landing",
-        "resumo": "Capa: menu na horizontal, hero de largura total e rodapé.",
+        "resumo": "Capa: menu na horizontal, hero de largura total e sem trilha.",
         "regioes": (
             ("header_nav", "Menu principal, na horizontal"),
             ("hero", "Vazio no layout. Esta página o preenche"),
             ("content", "Conteúdo centralizado, com largura máxima"),
-            ("footer", "Marca e uma linha de texto"),
-            ("footer_nav, footer_info", "Vazios no layout. Esta página os preenche"),
+            ("footer", RODAPE_DEMO),
+            ("footer_nav", "Vazio no layout. Esta página o preenche"),
+            ("footer_info", "Localização da casa. Esta página acrescenta um texto"),
+            ("footer_base", "Redes sociais. Esta página acrescenta um texto"),
         ),
     },
     {
@@ -61,16 +66,19 @@ LAYOUTS_DEMO = (
             ("header_nav", "Menu principal, na horizontal"),
             ("breadcrumbs", "Trilha informada pela view"),
             ("content", "Conteúdo centralizado, com largura máxima"),
+            ("footer", RODAPE_DEMO),
         ),
     },
     {
         "nome": "app_sidebar",
         "resumo": "Operacional: barra lateral à esquerda e área de trabalho fluida.",
         "regioes": (
-            ("header_start", "Botão que recolhe a barra lateral"),
-            ("aside", "Barra lateral com o menu principal"),
+            ("header_start", "Botão que abre o menu em tela estreita"),
+            ("header_nav", "Menu principal, na horizontal"),
+            ("aside", "Título e menu da seção, só quando a página tem contexto"),
             ("breadcrumbs", "Trilha informada pela view"),
             ("content", "Área de trabalho, com toda a largura que sobra"),
+            ("footer", RODAPE_DEMO),
         ),
     },
     {

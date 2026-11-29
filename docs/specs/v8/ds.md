@@ -72,7 +72,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:7`.
 - V8-DS-012 [implementado] O menu do usuário tem o grupo "Design system", com "Vitrine" e "Temas",
   visível para quem entrou (D3 de `shell.md`). As páginas continuam públicas (D1): anônimo chega a
-  elas pelo endereço. Evidência: `cmj/v8/services/s_menu.py:91`.
+  elas pelo endereço. Evidência: `cmj/v8/services/s_menu.py:94`.
 - V8-DS-013 [implementado] A prévia `/v8/ds/temas/<nome>/` é a mesma vitrine, no tema `<nome>`, com
   uma faixa no topo que traz o nome do tema, o botão "Usar este tema" e o link para a lista.
   Evidência: `cmj/v8/views.py:486`, `_templates/v8/v8/ds/vitrine.html:4`.

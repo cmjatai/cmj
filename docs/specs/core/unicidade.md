@@ -36,7 +36,7 @@ DRF. Esta spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE
 - CORE-UNI-001 [implementado] Há um metadado por objeto (`content_type`, `object_id`), e o campo
   vazio conta como valor. A regra é uma `UniqueConstraint` com `nulls_distinct=False`, garantida
   pelo banco e pela validação do Django e do validador que o DRF tira dela, no lugar do
-  `unique_together` com o `CmjCleanMixin`. Evidência: `sapl/base/models.py:476-485`,
+  `unique_together` com o `CmjCleanMixin`. Evidência: `sapl/base/models.py:477-486`,
   `sapl/base/migrations/0004_alter_metadata_unique_together_and_more.py:1-26`.
 - CORE-UNI-002 [implementado] Há um vínculo por documento (`object_id`, `content_type`) e diário,
   e o campo vazio conta como valor, pela mesma `UniqueConstraint`. O form do vínculo recusa com a

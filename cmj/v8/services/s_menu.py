@@ -22,7 +22,7 @@ from cmj.v8.services.s_menu_item import ItemMenu
 
 # Entra na chave de cache do HTML do menu. Aumente ao mudar uma árvore ou o
 # template do menu.
-VERSAO_MENU = 8
+VERSAO_MENU = 9
 
 # Itens da demonstração: o grupo dela no menu do usuário e a sidebar das páginas dela.
 MENU_DEMONSTRACAO = (
@@ -64,8 +64,11 @@ MENU_DEMONSTRACAO = (
     ),
 )
 
-# Menu principal, o do cabeçalho. Até o menu do site ser definido, só tem o início.
-MENU = (ItemMenu("inicio", "Início", "/v8/", "casa"),)
+# Menu principal, o do cabeçalho. Até o menu do site ser definido, só tem o início,
+# que leva à página inicial do portal, na raiz (D5 do shell.md).
+MENU = (
+    ItemMenu("inicio", "Início", icone="casa", rota="cmj.sigad:pagina_inicial_view"),
+)
 
 # Menu do usuário, no painel do avatar, só para quem entrou (V8-SHELL-024). "Sair"
 # não é item: fica no template, sempre por último.

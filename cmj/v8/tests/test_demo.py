@@ -438,6 +438,8 @@ def test_landing_preenche_hero_e_rodape_e_o_menu_marca_cada_pagina(superusuario)
     assert "<code>hero</code>" in hero and "Layout landing" in hero
     rodape = trecho(html, '<footer class="v8-rodape">', "</footer>")
     assert "<code>footer_nav</code>" in rodape and "<code>footer_info</code>" in rodape
+    base = trecho(rodape, '<div class="v8-rodape-base">', "</div>")
+    assert "<code>footer_base</code>" in base
     assert html.index("</section>") < html.index('<div class="v8-conteudo">')
 
     # O grupo da demonstração fica no menu do usuário (V8-SHELL-024).

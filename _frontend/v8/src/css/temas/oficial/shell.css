@@ -86,8 +86,10 @@
    * Faixa da marca (V8-SHELL-060): o brasão e o nome da casa, acima da topbar. Ela rola com a
    * página; a topbar, que vem depois, fica presa no topo.
    */
+  /* A faixa é 5% mais escura que a topbar: a cor do topo com 5% de preto, em todo tema e modo. */
   .v8-faixa {
     color: var(--cor-sobre-topo);
+    background-color: var(--cor-faixa);
     border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
   }
 
@@ -756,11 +758,32 @@
     font-size: 2rem;
   }
 
+  /*
+   * Rodapé do site em duas partes (V8-TPL-025), com a textura da topbar: a primeira 5% mais clara
+   * que ela, a segunda 10% mais escura, em todo tema e modo.
+   */
   .v8-rodape {
-    border-top: 1px solid var(--cor-borda);
-    background: var(--cor-superficie);
-    color: var(--cor-texto-suave);
+    color: var(--cor-sobre-topo);
     font-size: 0.875rem;
+  }
+
+  .v8-rodape-principal,
+  .v8-rodape-base {
+    background-image: url("/imgs/bg.png");
+    background-blend-mode: multiply;
+  }
+
+  .v8-rodape-principal {
+    background-color: var(--cor-rodape-principal);
+  }
+
+  .v8-rodape-base {
+    background-color: var(--cor-rodape-base);
+  }
+
+  /* A página que esvazia o footer_base esconde a segunda parte, com a assinatura. */
+  .v8-rodape-base:has(.v8-rodape-base-itens:empty) {
+    display: none;
   }
 
   .v8-rodape-miolo {
@@ -770,14 +793,162 @@
     padding: 1.5rem 1.25rem;
   }
 
-  .v8-rodape-marca strong {
-    color: var(--cor-texto);
+  .v8-rodape-base .v8-rodape-miolo {
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+
+  .v8-rodape-base-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 3rem;
+  }
+
+  /* A assinatura do portal, no canto direito da segunda parte. */
+  .v8-rodape-assinatura {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  .v8-rodape-assinatura p {
+    margin: 0;
+  }
+
+  /*
+   * Marca do rodapé com o desenho da do cabeçalho do v2018: o brasão da faixa, na largura da
+   * miniatura (na faixa, o navegador o reduz a 3.5rem), e o nome ao lado, com a cidade grande.
+   */
+  .v8-body .v8-rodape .v8-rodape-marca {
+    display: flex;
+    align-items: center;
+    color: var(--cor-sobre-topo);
+    text-decoration: none;
+  }
+
+  .v8-rodape-brasao {
+    display: block;
+    flex-shrink: 0;
+    width: 128px;
+    height: auto;
+    margin-inline-end: 1rem;
+  }
+
+  .v8-rodape-marca-nome {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: var(--fonte-marca);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .v8-rodape-marca-cidade {
+    font-size: 380%;
+    font-weight: 700;
+    line-height: 0.9;
+    text-transform: uppercase;
+    border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 50%, transparent);
+  }
+
+  .v8-rodape-marca-subtitulo {
+    padding-top: 3px;
+    padding-left: 1em;
+    text-align: center;
+  }
+
+  /* Sobre o azul, o link segue a cor do texto do rodapé, e não a primária. */
+  .v8-body .v8-rodape a {
+    color: inherit;
+  }
+
+  /* Localização da casa, no footer_info (V8-TPL-027): um dado por linha. */
+  .v8-rodape-localizacao address {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-top: 0.375rem;
+    font-style: normal;
+  }
+
+  /*
+   * Funcionamento da casa, no footer_info (V8-TPL-028): a última coluna, à direita. Como no
+   * v2018, ocupa o que sobra da linha e o texto quebra dentro dela; com menos de 18rem, desce.
+   */
+  .v8-rodape-funcionamento {
+    flex: 1 1 18rem;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  .v8-rodape-funcionamento p {
+    margin: 0.375rem 0 0;
   }
 
   .v8-rodape ul {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /*
+   * Redes sociais da segunda parte do rodapé (V8-TPL-026), com os ícones do v2018, sem fundo nem
+   * no hover: o ícone fica a meia opacidade e inteiro com o ponteiro ou o foco.
+   */
+  .v8-redes {
+    display: inline-flex;
+    line-height: 1;
+  }
+
+  .v8-rede {
+    position: relative;
+    display: inline-block;
+    width: 3em;
+    height: 3em;
+    font-size: 1rem;
+  }
+
+  .v8-rede::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: 100% 100%;
+    opacity: 0.5;
+  }
+
+  .v8-rede:hover::after,
+  .v8-rede:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* O nome da rede fica só para o leitor de tela. */
+  .v8-rede span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .v8-rede-youtube::after {
+    background-image: url("/imgs/icon_youtube64x64.png");
+  }
+
+  .v8-rede-facebook::after {
+    background-image: url("/imgs/icon_facebook64x64.png");
+  }
+
+  .v8-rede-x::after {
+    background-image: url("/imgs/icon_x_twitter.png");
+  }
+
+  .v8-rede-instagram::after {
+    background-image: url("/imgs/icon_instagram64x64.png");
+  }
+
+  .v8-rede-telegram::after {
+    background-image: url("/imgs/icon_telegram64x64.png");
   }
 
   /* Layout minimal: uma coluna no centro da tela (V8-TPL-033). */

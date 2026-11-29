@@ -11,8 +11,9 @@ from django.db.utils import DEFAULT_DB_ALIAS
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
-from sapl.base.models import Autor
+from sapl.base.models import Autor, CasaLegislativa
 from sapl.base.models import TipoAutor as modelTipoAutor
+from sapl.base.services.s_casa_legislativa import CacheDaCasaLegislativa
 from sapl.materia.models import Tramitacao
 from sapl.protocoloadm.models import TramitacaoAdministrativo
 from sapl.sanitize import sanitize_field
@@ -105,6 +106,17 @@ def signal_materia_materialegislativa_disable_cache(sender, **kwargs):
                 # logger.error(
                 #    "Erro ao tentar invalidar cache de matéria: {}".format(e))
                 pass
+
+
+# Alterar ou excluir o cadastro da casa limpa o casa_cache() (V8-SHELL-063).
+_cache_da_casa = CacheDaCasaLegislativa.from_settings()
+for _nome, _sinal in (("post_save", post_save), ("post_delete", post_delete)):
+    _sinal.connect(
+        _cache_da_casa.invalidar,
+        sender=CasaLegislativa,
+        weak=False,
+        dispatch_uid=f"casa_legislativa_invalida_cache_{_nome}",
+    )
 
 
 @receiver(post_save, sender=Tramitacao)

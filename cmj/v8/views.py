@@ -201,7 +201,7 @@ class AdminV8View(PaginaV8View):
             "v8/paginas/admin.html",
             dados_layout(
                 "Administração",
-                trilha=[("Início", reverse("portal_inicio")), ("Administração", None)],
+                trilha=[s_global.TRILHA_INICIO, ("Administração", None)],
                 contexto=s_global.CONTEXTO_ADMINISTRACAO,
             ),
         )
@@ -227,7 +227,7 @@ class ZonaV8View(PaginaV8View):
             dados_layout(
                 zona.titulo,
                 zona.menu_ativo,
-                [("Início", s_global.URL_BASE), (zona.titulo, None)],
+                [s_global.TRILHA_INICIO, (zona.titulo, None)],
                 zona.nome,
                 contexto=zona.contexto,
             ),
@@ -298,7 +298,7 @@ class DemoClientesView(PaginaV8View):
             dados_layout(
                 "Clientes",
                 "demo-clientes",
-                [("Início", s_global.URL_BASE), ("Clientes", None)],
+                [s_global.TRILHA_INICIO, ("Clientes", None)],
                 contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {
@@ -333,7 +333,7 @@ class DemoLayoutView(PaginaV8View):
             dados_layout(
                 titulo,
                 f"demo-layout-{layout['nome']}",
-                [("Início", s_global.URL_BASE), (titulo, None)],
+                [s_global.TRILHA_INICIO, (titulo, None)],
                 contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {"layout": layout, "layouts": s_demo.layouts_demo()},
@@ -370,7 +370,7 @@ class DemoClienteView(PaginaV8View):
                 cliente["nome"],
                 "demo-clientes",
                 [
-                    ("Início", s_global.URL_BASE),
+                    s_global.TRILHA_INICIO,
                     ("Clientes", reverse("cmj.v8:demo_clientes")),
                     (cliente["nome"], None),
                 ],
@@ -469,7 +469,7 @@ class DsVitrineView(PaginaV8View):
             v8 = dados_layout(
                 "Design system",
                 "ds-vitrine",
-                [("Início", s_global.URL_BASE), ("Design system", None)],
+                [s_global.TRILHA_INICIO, ("Design system", None)],
             )
         else:
             em_vigor = s_global.tema_em_vigor(request.COOKIES)
@@ -478,7 +478,7 @@ class DsVitrineView(PaginaV8View):
                 previa["rotulo"],
                 "ds-temas",
                 [
-                    ("Início", s_global.URL_BASE),
+                    s_global.TRILHA_INICIO,
                     ("Design system", _URL_DS),
                     ("Temas", reverse("cmj.v8:ds_temas")),
                     (previa["rotulo"], None),
@@ -500,7 +500,7 @@ class DsTemasView(PaginaV8View):
                 "Temas",
                 "ds-temas",
                 [
-                    ("Início", s_global.URL_BASE),
+                    s_global.TRILHA_INICIO,
                     ("Design system", _URL_DS),
                     ("Temas", None),
                 ],

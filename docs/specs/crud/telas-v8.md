@@ -86,7 +86,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   título, a trilha (Início, a lista, o registro, a ação), o contexto da Administração, que dá a
   sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
   respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-61`,
-  `cmj/v8/services/s_autocrud.py:10-44`.
+  `cmj/v8/services/s_autocrud.py:12-46`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
@@ -189,7 +189,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   varredura: 4. Evidência: `autocrud/values.py:101-112`, `autocrud/values.py:192-195`.
 - CRUD-TEL-043 [implementado] O template, o layout da página e os textos da trilha vêm da
   declaração do CRUD, nunca da requisição. Item da varredura: 4. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:33-44`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:35-46`.
 - CRUD-TEL-044 [implementado] A listagem nunca devolve mais que uma página de registros, nem com
   parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py:401-402`.
 - CRUD-TEL-045 [implementado] As telas respondem com `Cache-Control: private`, e nenhum cache guarda

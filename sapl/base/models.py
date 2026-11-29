@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 from cmj.mixins import CmjAuditoriaModelMixin, CmjModelMixin
 from cmj.utils import get_settings_auth_user_model
+from sapl.base.services.s_casa_legislativa import CacheDaCasaLegislativa
 from sapl.utils import LISTA_DE_UFS, YES_NO_CHOICES
 
 RELATORIO_ATOS_ACESSADOS = (("S", _("Sim")), ("N", _("Não")))
@@ -81,7 +82,7 @@ class CasaLegislativa(models.Model):
     @classmethod
     def casa_cache(cls):
         value = cache.get(
-            f"portalcmj_casalegislativa"
+            CacheDaCasaLegislativa.CHAVE
         )  # if not settings.DEBUG else None
         if not value is None:
             return value
@@ -91,7 +92,7 @@ class CasaLegislativa(models.Model):
         if not casa:
             return None
 
-        cache.set(f"portalcmj_casalegislativa", casa, 86400)
+        cache.set(CacheDaCasaLegislativa.CHAVE, casa, 86400)
 
         return casa
 

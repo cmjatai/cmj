@@ -66,11 +66,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para superusuário. O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:237`.
+  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:244`.
 - V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece no cabeçalho das páginas do
   v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
   caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:21`,
-  `cmj/v8/templatetags/v8_tags.py:243`.
+  `cmj/v8/templatetags/v8_tags.py:250`.
 
 ### Rotas da raiz
 
@@ -104,7 +104,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   delas têm `Path=/` (V8-ARQ-004). Antes, com `Path=/v8/`, o modo escolhido numa dessas páginas
   não chegava à seguinte. Item da varredura: 6; os cookies continuam só com valores da lista
   (V8-ARQ-067). Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
-  `cmj/v8/services/s_global.py:160-177`.
+  `cmj/v8/services/s_global.py:163-180`.
 
 ## Riscos de segurança
 

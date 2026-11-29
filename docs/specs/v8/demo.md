@@ -34,14 +34,14 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
 
 - V8-DEMO-001 [implementado] Os clientes são uma lista fixa, gerada em memória por `s_demo.py`, com
   nomes fictícios e e-mails no domínio `exemplo.invalid`. Não há CPF, telefone, endereço nem dado de
-  pessoa real. Evidência: `cmj/v8/services/s_demo.py:107`.
+  pessoa real. Evidência: `cmj/v8/services/s_demo.py:115`.
 - V8-DEMO-002 [implementado] Nada é gravado: criar, editar e arquivar validam a entrada e respondem
   como se tivessem gravado, e a lista continua a mesma. As telas avisam que é uma demonstração.
   Evidência: `_frontend/v8/src/modules/demo/api.js:2`.
 - V8-DEMO-003 [implementado] A validação de cliente é um formulário Django em `s_demo.py`: nome
   obrigatório com ao menos três letras, e-mail válido e ainda não usado por outro cliente (erros de
   campo), e situação "inativo" só com motivo preenchido (erro geral). Evidência:
-  `cmj/v8/services/s_demo.py:133`.
+  `cmj/v8/services/s_demo.py:141`.
 
 ### Página Django com ilhas
 
@@ -97,7 +97,7 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
 - V8-DEMO-040 [implementado] `/v8/demo/layouts/<nome>/` existe para cada um dos quatro layouts de
   `templates.md`. Cada página estende o layout do nome e mostra um resumo dele, os blocks que ele
   oferece e links para as quatro páginas, com a atual marcada por `aria-current`. O texto é fixo e
-  vem de `s_demo.py`. Evidência: `cmj/v8/services/s_demo.py:44`, `cmj/v8/views.py:318`,
+  vem de `s_demo.py`. Evidência: `cmj/v8/services/s_demo.py:47`, `cmj/v8/views.py:318`,
   `_templates/v8/v8/partials/demo/layout.html:9`.
 - V8-DEMO-041 [implementado] A página da `landing` preenche `hero`, `footer_nav` e `footer_info` com
   texto de exemplo. As quatro páginas estão no grupo "Demonstração" do menu do usuário
@@ -118,9 +118,9 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
   varredura: 1 e 7. Evidência: `cmj/v8/views.py:279`, `cmj/v8/services/s_demo.py:18`.
 - V8-DEMO-033 [implementado] Nenhuma rota da demonstração lê ou grava model, arquivo, cache
   compartilhado, fila ou índice. Itens da varredura: 3 e 5. Evidência:
-  `cmj/v8/services/s_demo.py:129`.
+  `cmj/v8/services/s_demo.py:137`.
 - V8-DEMO-034 [implementado] As respostas da API da demo contêm só os campos fictícios do cliente.
-  Item da varredura: 2. Evidência: `cmj/v8/services/s_demo.py:200`.
+  Item da varredura: 2. Evidência: `cmj/v8/services/s_demo.py:208`.
 
 ## Riscos de segurança
 

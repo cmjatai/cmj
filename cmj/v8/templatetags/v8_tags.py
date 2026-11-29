@@ -73,6 +73,13 @@ def v8_identidade(context):
     return identidade
 
 
+@register.simple_tag
+def v8_localizacao():
+    """Endereço e contatos da casa, para o rodapé (V8-TPL-027), ou ``None`` sem casa
+    cadastrada."""
+    return s_casa.FonteDaLocalizacao.from_settings().localizacao()
+
+
 @register.simple_tag(takes_context=True)
 def v8_usuario(context):
     """Dados de exibição do usuário (``None`` para anônimo)."""

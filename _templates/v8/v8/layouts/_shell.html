@@ -9,13 +9,13 @@
       {# Faixa da marca (V8-SHELL-060): sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
       {% v8_identidade as v8_casa %}
       <div class="v8-faixa" data-v8-faixa>
-        <a class="v8-faixa-marca" href="{% url 'cmj.v8:inicio' %}">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
+        <a class="v8-faixa-marca" href="/">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
       </div>
     {% endblock %}
     {% block header %}
       <header class="v8-topbar">
         {% block header_start %}{% endblock %}
-        {% block brand %}{% v8_identidade as v8_casa %}<a class="v8-topbar-marca" href="{% url 'cmj.v8:inicio' %}">{% if v8_casa.brasao %}<img class="v8-topbar-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-topbar-marca-nome">{{ v8_casa.nome_curto }}</span></a>{% endblock %}
+        {% block brand %}{% v8_identidade as v8_casa %}<a class="v8-topbar-marca" href="/">{% if v8_casa.brasao %}<img class="v8-topbar-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-topbar-marca-nome">{{ v8_casa.nome_curto }}</span></a>{% endblock %}
         {% block header_nav %}{% endblock %}
         {% block header_actions %}
           {% v8_portal_ativo as v8_portal %}{% if v8_portal %}<form method="post" action="{% url 'cmj.v8:portal_desativar' %}" data-v8-portal="voltar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="v8-btn v8-btn-fantasma">Voltar ao portal antigo</button></form>{% endif %}
@@ -85,6 +85,64 @@
       </main>
       <div class="v8-doca" data-v8-doca="right"></div>
     </div>
-    {% block footer %}{% endblock %}
+    {% block footer %}
+      {# Rodapé do site (V8-TPL-025): o mesmo nos três layouts com shell; a tela que ocupa a altura toda esvazia o block. #}
+      <footer class="v8-rodape">
+        {# Primeira parte: a marca e as colunas. #}
+        <div class="v8-rodape-principal">
+          <div class="v8-rodape-miolo">
+            {# Marca com o desenho da do cabeçalho do v2018. O brasão é o da faixa: a mesma miniatura, de 128 px de largura, sem gerar outra (V8-SHELL-062). Sem casa cadastrada, não sai. #}
+            {% v8_identidade as v8_casa %}{% if v8_casa.municipio %}
+              <a class="v8-rodape-marca" href="/">{% if v8_casa.brasao %}<img class="v8-rodape-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-rodape-marca-nome"><span>{{ v8_casa.prefixo }}</span><span class="v8-rodape-marca-cidade">{{ v8_casa.municipio }}</span><span class="v8-rodape-marca-subtitulo">{{ v8_casa.subtitulo }}</span></span></a>
+            {% endif %}
+            {% block footer_nav %}{% endblock %}
+            {% block footer_info %}
+              {# Localização da casa, do cadastro (V8-TPL-027); sem casa cadastrada, não sai. #}
+              {% v8_localizacao as v8_local %}{% if v8_local %}
+                <div class="v8-rodape-localizacao">
+                  <strong>LOCALIZAÇÃO:</strong>
+                  <address>
+                    {% if v8_local.endereco %}<span>{{ v8_local.endereco }}</span>{% endif %}
+                    <span>{% if v8_local.cep %}CEP {{ v8_local.cep }} · {% endif %}{{ v8_local.municipio }}{% if v8_local.uf %} - {{ v8_local.uf }}{% endif %}</span>
+                    {% if v8_local.telefone %}<span>Telefone: {{ v8_local.telefone }}</span>{% endif %}
+                    {% if v8_local.fax %}<span>Fax: {{ v8_local.fax }}</span>{% endif %}
+                    {% if v8_local.email %}<a href="mailto:{{ v8_local.email }}">{{ v8_local.email }}</a>{% endif %}
+                    {% if v8_local.informacao_geral %}<span>{{ v8_local.informacao_geral }}</span>{% endif %}
+                  </address>
+                </div>
+              {% endif %}
+              {# Funcionamento da casa, com o texto do rodapé do v2018, sem as quebras fixas (V8-TPL-028): a última coluna, à direita. #}
+              <div class="v8-rodape-funcionamento">
+                <strong>FUNCIONAMENTO:</strong>
+                <p>
+                  O trabalho legislativo na Câmara Municipal de Jataí compreende os períodos de
+                  1º de fevereiro a 30 de junho e de 1º de agosto a 20 de dezembro.
+                  Semanalmente de segunda a sexta-feira das 8 às 11h e das 13h às 17h.
+                  O recesso ocorre de 1º de julho a 31 de julho e de 21 de dezembro a 31 de janeiro.
+                </p>
+              </div>
+            {% endblock %}
+          </div>
+        </div>
+        {# Segunda parte: as redes sociais (V8-TPL-026) e, à direita, a assinatura, fora do block. A página que esvazia o block esconde a parte: por isso nada fica entre os itens e o block. #}
+        <div class="v8-rodape-base">
+          <div class="v8-rodape-miolo">
+            <div class="v8-rodape-base-itens">{% block footer_base %}
+            <nav class="v8-redes" aria-label="Redes sociais">
+              <a class="v8-rede v8-rede-youtube" href="https://www.youtube.com/C%C3%A2maraMunicipalJata%C3%AD"><span>YouTube</span></a>
+              <a class="v8-rede v8-rede-facebook" href="https://www.facebook.com/cmjatai"><span>Facebook</span></a>
+              <a class="v8-rede v8-rede-x" href="https://x.com/cmjatai"><span>X</span></a>
+              <a class="v8-rede v8-rede-instagram" href="https://instagram.com/cmjatai"><span>Instagram</span></a>
+              <a class="v8-rede v8-rede-telegram" href="https://t.me/cmjatai"><span>Telegram</span></a>
+            </nav>
+            {% endblock %}</div>
+            <div class="v8-rodape-assinatura">
+              <strong>PortalCMJ</strong>
+              <p>Portal da Câmara Municipal de Jataí</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    {% endblock %}
   </div>
 {% endblock %}

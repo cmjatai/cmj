@@ -203,7 +203,7 @@ def test_html_do_menu_marca_o_ativo_e_abre_o_grupo(superusuario):
 
     html = html_de(cliente.get("/v8/"))
     menu = menu_de(html)
-    assert '<a class="v8-menu-link" href="/v8/" aria-current="page">' in menu
+    assert '<a class="v8-menu-link" href="/" aria-current="page">' in menu
     assert menu.count('aria-current="page"') == 1
     usuario = painel_do_usuario(html)
     assert "aria-current" not in usuario
@@ -221,7 +221,7 @@ def test_principal_so_tem_o_inicio_e_os_grupos_ficam_no_menu_do_usuario(
         menu = s_menu.menu_para(usuario)
         assert ids(menu) == [("inicio", [])]
         assert [(i["rotulo"], i["url"], i["icone"]) for i in menu] == [
-            ("Início", "/v8/", "casa")
+            ("Início", "/", "casa")
         ]
 
     def do_usuario(usuario):
@@ -378,7 +378,7 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     anonimo = topbar_de(html_de(cliente_http().get("/v8/?a=1&b=dois")))
     # Sem casa cadastrada no banco de teste, a marca é a padrão, sem brasão (V8-SHELL-062).
     assert (
-        '<a class="v8-topbar-marca" href="/v8/">'
+        '<a class="v8-topbar-marca" href="/">'
         '<span class="v8-topbar-marca-nome">PortalCMJ</span></a>' in anonimo
     )
     # O cabeçalho tem um botão de menu só, o do principal; o da sidebar fica nela.
@@ -585,7 +585,7 @@ def test_trilha_vem_da_view_e_o_ultimo_item_nao_e_link(superusuario):
     assert '<nav class="v8-trilha" aria-label="Trilha">' in lista
     assert "<ol data-v8-trilha>" in lista
     assert itens(lista) == [
-        '<li><a href="/v8/">Início</a></li>',
+        '<li><a href="/">Início</a></li>',
         '<li aria-current="page">Clientes</li>',
     ]
     unico = trecho(
@@ -596,12 +596,12 @@ def test_trilha_vem_da_view_e_o_ultimo_item_nao_e_link(superusuario):
     assert itens(unico) == ['<li aria-current="page">Só</li>']
 
     assert itens(trilha("/v8/demo/clientes/2/")) == [
-        '<li><a href="/v8/">Início</a></li>',
+        '<li><a href="/">Início</a></li>',
         '<li><a href="/v8/demo/clientes/">Clientes</a></li>',
         '<li aria-current="page">Bento Exemplo</li>',
     ]
     assert itens(trilha("/v8/demo/spa/")) == [
-        '<li><a href="/v8/">Início</a></li>',
+        '<li><a href="/">Início</a></li>',
         '<li aria-current="page">Demonstração SPA</li>',
     ]
 
@@ -679,7 +679,7 @@ def test_menu_funciona_sem_javascript(superusuario):
         html = html_de(cliente.get(pagina))
         menu = menu_de(html)
         # Links comuns, com href, e nenhum botão.
-        assert '<a class="v8-menu-link" href="/v8/"' in menu
+        assert '<a class="v8-menu-link" href="/"' in menu
         assert "<button" not in menu
         # O menu do usuário e os submenus dele são <details>, que abrem sem script.
         assert '<details class="v8-usuario-menu">' in topbar_de(html)
@@ -867,7 +867,7 @@ def test_app_sidebar_sem_menu_do_contexto_fica_sem_barra_lateral(comum):
             'data-v8-acao="menu" aria-controls="v8-menu-principal"' in cabecalho
         )
         assert '<nav id="v8-menu-principal"' in cabecalho
-        assert 'href="/v8/"' in menu_de(cabecalho)
+        assert 'href="/"' in menu_de(cabecalho)
         assert '<div class="v8-shell" data-v8-layout="app_sidebar">' in html
 
     # Contexto cujo menu o usuário não vê nenhum item: o mesmo que não ter menu.
@@ -896,7 +896,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
     )
     assert 'href="/v8/secao/"' in lateral and "v8-menu-principal" not in lateral
     cabecalho = topbar_de(html)
-    assert 'href="/v8/"' in menu_de(cabecalho)
+    assert 'href="/"' in menu_de(cabecalho)
     assert 'data-v8-acao="menu"' in cabecalho and 'data-v8-acao="sidebar"' in lateral
     assert html.count('id="v8-menu-principal"') == 1
     assert html.count('id="v8-menu-lateral"') == 1
@@ -906,7 +906,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
     lateral = sidebar_de(demo)
     assert 'href="/v8/demo/spa/"' in lateral
     assert 'href="/v8/ds/"' not in lateral and "v8-menu-grupo" not in lateral
-    assert 'href="/v8/"' in menu_de(topbar_de(demo))
+    assert 'href="/"' in menu_de(topbar_de(demo))
     zona = html_de(cliente_http(superusuario).get("/v8/demo/spa/clientes"))
     assert 'href="/v8/demo/clientes/"' in sidebar_de(zona)
 
@@ -918,7 +918,7 @@ def test_contexto_com_menu_vai_a_sidebar_e_o_principal_continua_no_cabecalho(
             contexto={"v8": {"contexto": s_global.CONTEXTO_ADMINISTRACAO}},
         )
         assert "<aside" not in outro
-        assert 'href="/v8/"' in menu_de(topbar_de(outro)), layout
+        assert 'href="/"' in menu_de(topbar_de(outro)), layout
         assert "Endereços" not in outro, layout
 
     # O minimal é o único sem o menu principal.
@@ -1133,7 +1133,7 @@ def test_grupos_da_administracao_tem_icone_do_sprite():
 
 # --- Faixa da marca e marca compacta ------------------------------------------------
 
-MINIATURA = "/media/sapl/public/casa/logotipo/brasao.png.128x128_q85_detail.png"
+MINIATURA = "/media/sapl/public/casa/logotipo/brasao.png.128x0_q85_detail.png"
 
 
 @pytest.fixture
@@ -1167,7 +1167,7 @@ def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai)
         html = pagina_no_layout(layout, contexto=COM_SIDEBAR)
         faixa = trecho(html, '<div class="v8-faixa" data-v8-faixa>', "</div>")
         assert (
-            '<a class="v8-faixa-marca" href="/v8/">'
+            '<a class="v8-faixa-marca" href="/">'
             f'<img class="v8-faixa-brasao" src="{MINIATURA}" alt="">'
             '<span class="v8-faixa-textos">'
             '<span class="v8-faixa-nome">Câmara Municipal de Jataí</span>'
@@ -1180,7 +1180,15 @@ def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai)
             < html.index("v8-faixa")
             < html.index('<header class="v8-topbar">')
         )
-        # A faixa e a marca compacta usam a mesma identidade: uma miniatura por página.
+        # A faixa, a marca compacta e o rodapé usam a mesma identidade: uma miniatura
+        # por página.
+        rodape = trecho(html, '<a class="v8-rodape-marca" href="/">', "</a>")
+        assert (
+            f'<img class="v8-rodape-brasao" src="{MINIATURA}" alt="">'
+            '<span class="v8-rodape-marca-nome"><span>Câmara Municipal de</span>'
+            '<span class="v8-rodape-marca-cidade">Jataí</span>'
+            '<span class="v8-rodape-marca-subtitulo">Poder Legislativo</span></span>'
+        ) in rodape
         assert casa_de_jatai == ["sapl/public/casa/logotipo/brasao.png"], layout
 
     # O minimal não tem cabeçalho nem faixa.
@@ -1192,6 +1200,16 @@ def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai)
     assert "background-color: var(--cor-topo);" in textura
     assert 'background-image: url("/imgs/bg.png");' in textura
     assert "background-blend-mode: multiply;" in textura
+    # A faixa, depois da regra comum, troca só a cor: 5% mais escura que a topbar, num
+    # token derivado da cor do topo, igual nos três blocos de cor.
+    faixa = re.search(r"\n  \.v8-faixa \{([^}]*)\}", css)
+    assert faixa.start() > css.index(".v8-faixa,")
+    assert "background-color: var(--cor-faixa);" in faixa.group(1)
+    tokens = (DIR_CSS_OFICIAL / "tokens.css").read_text("utf-8")
+    assert (
+        tokens.count("--cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);")
+        == 3
+    )
     pasta_publica = DIR_CSS_OFICIAL.parents[2] / "assets"
     assert (pasta_publica / "imgs" / "bg.png").is_file()
 
@@ -1200,7 +1218,7 @@ def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai)
 def test_marca_compacta_na_topbar_so_abre_quando_a_faixa_sai_da_tela(casa_de_jatai):
     topbar = topbar_de(pagina_no_layout("app_topbar"))
     assert (
-        '<a class="v8-topbar-marca" href="/v8/">'
+        '<a class="v8-topbar-marca" href="/">'
         f'<img class="v8-topbar-brasao" src="{MINIATURA}" alt="">'
         '<span class="v8-topbar-marca-nome">Câmara de Jataí</span></a>'
     ) in topbar
@@ -1235,6 +1253,8 @@ def test_identidade_vem_do_cadastro_da_casa_com_padrao_sem_cadastro():
         nome_curto="Câmara de Jataí",
         subtitulo="Poder Legislativo",
         brasao="/mini/logo.png",
+        prefixo="Câmara Municipal de",
+        municipio="Jataí",
     )
     # Sem cadastro, ou sem município, vale a identidade padrão.
     assert fonte(None) == s_casa.FonteDaIdentidade.PADRAO
@@ -1247,7 +1267,8 @@ def test_identidade_vem_do_cadastro_da_casa_com_padrao_sem_cadastro():
 
     assert fonte(casa, falha).brasao == ""
 
-    # A fonte padrão lê o casa_cache e pede a miniatura de 128 px, sem recorte.
+    # A fonte padrão lê o casa_cache e pede a miniatura de 128 px de largura, com a
+    # altura proporcional, sem recorte.
     padrao = s_casa.FonteDaIdentidade.from_settings()
     assert padrao.ler_casa == CasaLegislativa.casa_cache
     pedidos = []
@@ -1258,4 +1279,4 @@ def test_identidade_vem_do_cadastro_da_casa_com_padrao_sem_cadastro():
             return "/mini.png"
 
     assert s_casa.MiniaturaDoBrasao(Backend()).url("logo.png") == "/mini.png"
-    assert pedidos == [("logo.png", {"size": (128, 128), "detail": True})]
+    assert pedidos == [("logo.png", {"size": (128, 0), "detail": True})]

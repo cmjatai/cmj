@@ -28,6 +28,9 @@ SEM_PERMISSAO = "sem_permissao"
 
 URL_BASE = "/v8/"
 URL_FRAG = "/v8/_frag/"
+# Primeiro item de toda trilha do v8: a página inicial do portal, na raiz, como o
+# "Início" do menu e o brasão da faixa (D5 do shell.md).
+TRILHA_INICIO = ("Início", "/")
 
 # Cookies de preferência: nome, valores aceitos e valor padrão.
 COOKIE_MODO = "v8_modo"

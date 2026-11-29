@@ -6,6 +6,7 @@ Cada teste está ligado a uma regra pelo marker ``spec``.
 import dataclasses
 import inspect
 import re
+from types import SimpleNamespace
 
 import pytest
 from django.conf import settings
@@ -17,7 +18,7 @@ from django.template.loader_tags import BlockNode, ExtendsNode, IncludeNode
 
 import cmj.v8.urls
 from cmj.v8 import views
-from cmj.v8.services import s_global, s_menu
+from cmj.v8.services import s_casa, s_global, s_menu
 from cmj.v8.tests.conftest import (
     COM_SIDEBAR,
     DIR_CSS_OFICIAL,
@@ -32,6 +33,7 @@ from cmj.v8.tests.conftest import (
     templates_v8,
     trecho,
 )
+from sapl.base.models import CasaLegislativa
 
 pytestmark = pytest.mark.django_db
 
@@ -71,7 +73,11 @@ BLOCOS_DO_SHELL = [
     "messages",
     "content",
     "footer",
+    "footer_nav",
+    "footer_info",
+    "footer_base",
 ]
+BLOCOS_DO_RODAPE = ["footer", "footer_nav", "footer_info", "footer_base"]
 # Regiões que uma página pode preencher, na ordem em que saem no HTML.
 REGIOES = [
     "faixa",
@@ -141,6 +147,11 @@ def includes_fora_de_block(nodelist, em_block=False):
 def marcas(regioes):
     """Blocks que escrevem ``[nome]`` em cada região."""
     return "".join(f"{{% block {r} %}}[{r}]{{% endblock %}}" for r in regioes)
+
+
+def regra_css(css, seletor):
+    """Declarações da regra do CSS com exatamente esse seletor (não a de um grupo)."""
+    return re.search(r"(?<!,)\n  " + re.escape(seletor) + r" \{([^}]*)\}", css).group(1)
 
 
 def menu_de(html):
@@ -377,19 +388,19 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
         '<svg class="v8-icones"',
         '<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>',
         '<div class="v8-faixa" data-v8-faixa>',
-        '<a class="v8-topbar-marca" href="/v8/">'
+        '<a class="v8-topbar-marca" href="/">'
         '<span class="v8-topbar-marca-nome">PortalCMJ</span></a>',
         'data-v8-acao="modo"',
         '<div class="v8-usuario">',
         '<nav class="v8-trilha" aria-label="Trilha">',
         '<p class="v8-alerta v8-alerta-sucesso">Feito.</p>',
+        '<footer class="v8-rodape">',
     ):
         assert padrao in html, padrao
 
-    # Nascem vazios: sem botão antes da marca, sem menu, aside, hero nem rodapé.
+    # Nascem vazios: sem botão antes da marca, sem menu, aside nem hero.
     for ausente in (
         "<aside",
-        "<footer",
         "v8-menu",
         "v8-hero",
         'data-v8-acao="sidebar"',
@@ -410,6 +421,7 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
         'data-v8-acao="modo"',
         'class="v8-usuario"',
         "v8-trilha",
+        '<footer class="v8-rodape">',
     ):
         donos = [nome for nome in nomes() if marca in fonte_de(nome)]
         assert donos == [SHELL], marca
@@ -463,6 +475,310 @@ def test_elemento_raiz_do_layout_informa_o_nome():
     assert "v8-layout-" not in css
 
 
+@pytest.mark.spec("V8-TPL-025")
+@pytest.mark.parametrize("layout", COM_SHELL)
+def test_rodape_do_site_sai_nos_tres_layouts_com_shell(layout):
+    contexto = COM_SIDEBAR if layout == "app_sidebar" else TRILHA
+    # O layout não sobrescreve o rodapé: ele vem do _shell.
+    assert not set(BLOCOS_DO_RODAPE) & set(blocos(f"v8/layouts/{layout}.html"))
+
+    html = pagina_no_layout(
+        layout,
+        "{% block footer_nav %}[footer_nav]{% endblock %}"
+        "{% block footer_info %}[footer_info]{% endblock %}"
+        "{% block footer_base %}[footer_base]{% endblock %}",
+        contexto=contexto,
+    )
+    assert html.count("<footer") == 1
+    rodape = trecho(html, '<footer class="v8-rodape">', "</footer>")
+    # Duas partes, cada uma com o seu miolo: a marca (o brasão, quando há) e as colunas
+    # na primeira; o footer_base e, à direita, a assinatura, fora do block, na segunda.
+    assert rodape.count('<div class="v8-rodape-miolo">') == 2
+    principal = trecho(
+        rodape, '<div class="v8-rodape-principal">', '<div class="v8-rodape-base">'
+    )
+    assert principal.count('<div class="v8-rodape-miolo">') == 1
+    assert "PortalCMJ" not in principal and "Portal da Câmara" not in principal
+    assert principal.index("[footer_nav]") < principal.index("[footer_info]")
+    # Sem brasão cadastrado, a marca nem é escrita.
+    assert "v8-rodape-marca" not in principal
+    assert re.search(
+        r'<div class="v8-rodape-base">\s*<div class="v8-rodape-miolo">\s*'
+        r'<div class="v8-rodape-base-itens">\[footer_base\]</div>\s*'
+        r'<div class="v8-rodape-assinatura">\s*<strong>PortalCMJ</strong>\s*'
+        r"<p>Portal da Câmara Municipal de Jataí</p>\s*</div>\s*"
+        r"</div>\s*</div>\s*</footer>",
+        rodape,
+    )
+    # Depois do <main>, da barra lateral e da doca da direita: fora da área de trabalho.
+    assert (
+        html.index("</main>")
+        < html.index('<div class="v8-doca" data-v8-doca="right"></div>')
+        < html.index('<footer class="v8-rodape">')
+    )
+    if layout == "app_sidebar":
+        assert html.index("</aside>") < html.index('<footer class="v8-rodape">')
+
+    # Sem a página preencher, e sem casa cadastrada: o funcionamento na primeira parte
+    # (V8-TPL-028); as redes sociais (V8-TPL-026) e a assinatura, com a linha neutra
+    # (D8), na segunda.
+    padrao = pagina_no_layout(layout, contexto=contexto)
+    rodape = trecho(padrao, '<footer class="v8-rodape">', "</footer>")
+    texto = " ".join(re.sub(r"<[^>]+>", " ", rodape).split())
+    assert texto == (
+        f"FUNCIONAMENTO: {FUNCIONAMENTO} "
+        "YouTube Facebook X Instagram Telegram "
+        "PortalCMJ Portal da Câmara Municipal de Jataí"
+    )
+
+    # A página que esvazia o footer_base deixa os itens da segunda parte sem nada, nem
+    # espaço, para o CSS a esconder.
+    sem_base = pagina_no_layout(
+        layout, "{% block footer_base %}{% endblock %}", contexto=contexto
+    )
+    assert re.search(
+        r'<div class="v8-rodape-base">\s*<div class="v8-rodape-miolo">\s*'
+        r'<div class="v8-rodape-base-itens"></div>',
+        sem_base,
+    )
+
+    # A página que ocupa a altura da tela esvazia o block.
+    sem_rodape = pagina_no_layout(
+        layout, "{% block footer %}{% endblock %}", contexto=contexto
+    )
+    assert "<footer" not in sem_rodape
+
+
+@pytest.mark.spec("V8-TPL-025")
+def test_rodape_tem_as_cores_da_topbar_sem_posicao_fixa_e_com_a_largura_do_conteudo():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
+    assert "position" not in regra_css(css, ".v8-rodape")
+    assert "color: var(--cor-sobre-topo);" in regra_css(css, ".v8-rodape")
+    # As duas partes têm a textura da topbar; a primeira é 5% mais clara que ela, a
+    # segunda, 10% mais escura, em tokens derivados da cor do topo, iguais nos três
+    # blocos de cor.
+    textura = regra_css(css, ".v8-rodape-principal,\n  .v8-rodape-base")
+    assert 'background-image: url("/imgs/bg.png");' in textura
+    assert "background-blend-mode: multiply;" in textura
+    assert "background-color: var(--cor-rodape-principal);" in regra_css(
+        css, ".v8-rodape-principal"
+    )
+    assert "background-color: var(--cor-rodape-base);" in regra_css(
+        css, ".v8-rodape-base"
+    )
+    tokens = (DIR_CSS_OFICIAL / "tokens.css").read_text(encoding="utf-8")
+    for token in (
+        "--cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);",
+        "--cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);",
+    ):
+        assert tokens.count(token) == 3, token
+    # A segunda parte some com o miolo vazio, e o link não usa a cor primária.
+    assert "display: none;" in regra_css(
+        css, ".v8-rodape-base:has(.v8-rodape-base-itens:empty)"
+    )
+    assert "color: inherit;" in regra_css(css, ".v8-body .v8-rodape a")
+    # A assinatura fica no canto direito da segunda parte.
+    assert "margin-inline-start: auto;" in regra_css(css, ".v8-rodape-assinatura")
+    # A marca tem o desenho da do cabeçalho do v2018: o brasão da faixa, na largura da
+    # miniatura (V8-SHELL-062), e o nome ao lado, em branco, com a cidade grande.
+    brasao = regra_css(css, ".v8-rodape-brasao")
+    assert "width: 128px;" in brasao and "height: auto;" in brasao
+    marca = regra_css(css, ".v8-body .v8-rodape .v8-rodape-marca")
+    assert "display: flex;" in marca and "color: var(--cor-sobre-topo);" in marca
+    assert "font-family: var(--fonte-marca);" in regra_css(css, ".v8-rodape-marca-nome")
+    cidade = regra_css(css, ".v8-rodape-marca-cidade")
+    assert "font-size: 380%;" in cidade and "text-transform: uppercase;" in cidade
+    assert '--fonte-marca: "Roboto Condensed", Helvetica, sans-serif;' in tokens
+
+    # O miolo é centralizado com a largura do conteúdo, sem depender do layout.
+    grupo = re.search(r"\n  ([^{}]*\.v8-rodape-miolo,?[^{}]*)\{([^}]*)\}", css)
+    assert "max-width: var(--largura-conteudo);" in grupo.group(2)
+    seletor_do_miolo = [
+        s.strip() for s in grupo.group(1).split(",") if "v8-rodape-miolo" in s
+    ]
+    assert seletor_do_miolo == [".v8-rodape-miolo"]
+
+
+REDES_SOCIAIS = [
+    ("youtube", "https://www.youtube.com/C%C3%A2maraMunicipalJata%C3%AD", "YouTube"),
+    ("facebook", "https://www.facebook.com/cmjatai", "Facebook"),
+    ("x", "https://x.com/cmjatai", "X"),
+    ("instagram", "https://instagram.com/cmjatai", "Instagram"),
+    ("telegram", "https://t.me/cmjatai", "Telegram"),
+]
+
+
+@pytest.mark.spec("V8-TPL-026")
+@pytest.mark.parametrize("layout", COM_SHELL)
+def test_segunda_parte_do_rodape_traz_as_redes_sociais(layout):
+    html = pagina_no_layout(layout)
+    base = trecho(html, '<div class="v8-rodape-base">', "</footer>")
+    redes = trecho(base, '<nav class="v8-redes" aria-label="Redes sociais">', "</nav>")
+    links = re.findall(
+        r'<a class="v8-rede v8-rede-(\w+)" href="([^"]+)"><span>([^<]+)</span></a>',
+        redes,
+    )
+    assert links == REDES_SOCIAIS
+
+    # A página acrescenta ao footer_base sem perder as redes, com o block.super.
+    com_texto = pagina_no_layout(
+        layout, "{% block footer_base %}{{ block.super }}[texto]{% endblock %}"
+    )
+    base = trecho(com_texto, '<div class="v8-rodape-base">', "</footer>")
+    assert base.index('<nav class="v8-redes"') < base.index("[texto]")
+
+
+@pytest.mark.spec("V8-TPL-026")
+def test_redes_sociais_tem_os_icones_e_a_formatacao_da_barra_do_v2018():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
+    pasta_publica = DIR_CSS_OFICIAL.parents[2] / "assets"
+    for rede, imagem in (
+        ("youtube", "icon_youtube64x64.png"),
+        ("facebook", "icon_facebook64x64.png"),
+        ("x", "icon_x_twitter.png"),
+        ("instagram", "icon_instagram64x64.png"),
+        ("telegram", "icon_telegram64x64.png"),
+    ):
+        regra = regra_css(css, f".v8-rede-{rede}::after")
+        assert f'background-image: url("/imgs/{imagem}");' in regra, rede
+        assert (pasta_publica / "imgs" / imagem).is_file(), imagem
+
+    # Sem fundo, nem na caixa nem no hover: só o ícone, a meia opacidade, inteiro com o
+    # ponteiro ou o foco.
+    assert "background" not in regra_css(css, ".v8-redes")
+    assert ".v8-redes:hover" not in css and ".v8-rede:hover {" not in css
+    rede = regra_css(css, ".v8-rede")
+    assert "width: 3em;" in rede and "height: 3em;" in rede
+    icone = regra_css(css, ".v8-rede::after")
+    assert "opacity: 0.5;" in icone and "background-size: 100% 100%;" in icone
+    assert "opacity: 1;" in regra_css(
+        css, ".v8-rede:hover::after,\n  .v8-rede:focus-visible::after"
+    )
+    # O nome da rede sai da tela, mas não do leitor de tela.
+    nome = regra_css(css, ".v8-rede span")
+    assert "clip-path: inset(50%);" in nome and "display: none" not in nome
+
+
+CASA_COM_ENDERECO = dict(
+    nome="Câmara Municipal de Jataí - GO",
+    sigla="CMJ",
+    endereco="Praça da Bandeira, 96",
+    cep="75800-020",
+    municipio="Jataí",
+    uf="GO",
+    telefone="(64) 3636-0800",
+    fax="",
+    email="camara@jatai.go.leg.br",
+    endereco_web="https://www.jatai.go.leg.br/",
+    informacao_geral="",
+)
+
+
+@pytest.mark.spec("V8-TPL-027")
+def test_localizacao_vem_do_cadastro_da_casa():
+    def fonte(**campos):
+        casa = SimpleNamespace(**{**CASA_COM_ENDERECO, **campos})
+        return s_casa.FonteDaLocalizacao(lambda: casa).localizacao()
+
+    local = fonte()
+    assert local == s_casa.LocalizacaoDaCasa(
+        endereco="Praça da Bandeira, 96",
+        cep="75800-020",
+        municipio="Jataí",
+        uf="GO",
+        telefone="(64) 3636-0800",
+        email="camara@jatai.go.leg.br",
+    )
+    # A página na web do cadastro não entra; espaços nas pontas saem.
+    assert not hasattr(local, "pagina")
+    assert fonte(telefone="  (64) 1234  ").telefone == "(64) 1234"
+    # Sem casa cadastrada, não há localização.
+    assert s_casa.FonteDaLocalizacao(lambda: None).localizacao() is None
+    assert s_casa.FonteDaLocalizacao.from_settings().ler_casa == (
+        CasaLegislativa.casa_cache
+    )
+
+
+@pytest.mark.spec("V8-TPL-027")
+@pytest.mark.parametrize("layout", COM_SHELL)
+def test_footer_info_traz_a_localizacao_da_casa(layout, monkeypatch):
+    # Como o casa_cache, uma instância nova a cada leitura: o context processor do SAPL
+    # mexe no __dict__ da que recebe.
+    campos = {**CASA_COM_ENDERECO, "fax": "(64) 3636-0801"}
+    monkeypatch.setattr(
+        CasaLegislativa, "casa_cache", lambda: CasaLegislativa(**campos)
+    )
+    html = pagina_no_layout(layout)
+    principal = trecho(
+        html, '<div class="v8-rodape-principal">', '<div class="v8-rodape-base">'
+    )
+    local = trecho(principal, '<div class="v8-rodape-localizacao">', "</div>")
+    linhas = [
+        " ".join(re.sub(r"<[^>]+>", " ", linha).split())
+        for linha in re.findall(r"<(?:span|a)\b[^>]*>.*?</(?:span|a)>", local)
+    ]
+    assert local.index("<strong>LOCALIZAÇÃO:</strong>") < local.index("<address>")
+    assert linhas == [
+        "Praça da Bandeira, 96",
+        "CEP 75800-020 · Jataí - GO",
+        "Telefone: (64) 3636-0800",
+        "Fax: (64) 3636-0801",
+        "camara@jatai.go.leg.br",
+    ]
+    assert '<a href="mailto:camara@jatai.go.leg.br">' in local
+    assert "jatai.go.leg.br/" not in local
+
+    # O texto do cadastro sai escapado.
+    campos["endereco"] = "<b>Praça</b>"
+    html = pagina_no_layout(layout)
+    assert "&lt;b&gt;Praça&lt;/b&gt;" in html and "<b>Praça</b>" not in html
+
+    # Sem casa cadastrada, a localização não sai.
+    monkeypatch.setattr(CasaLegislativa, "casa_cache", lambda: None)
+    assert "v8-rodape-localizacao" not in pagina_no_layout(layout)
+
+
+@pytest.mark.spec("V8-TPL-027")
+def test_localizacao_em_linhas_sem_o_italico_do_address():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
+    endereco = regra_css(css, ".v8-rodape-localizacao address")
+    assert "flex-direction: column;" in endereco and "font-style: normal;" in endereco
+
+
+FUNCIONAMENTO = (
+    "O trabalho legislativo na Câmara Municipal de Jataí compreende os períodos de "
+    "1º de fevereiro a 30 de junho e de 1º de agosto a 20 de dezembro. "
+    "Semanalmente de segunda a sexta-feira das 8 às 11h e das 13h às 17h. "
+    "O recesso ocorre de 1º de julho a 31 de julho e de 21 de dezembro a 31 de janeiro."
+)
+
+
+@pytest.mark.spec("V8-TPL-028")
+@pytest.mark.parametrize("layout", COM_SHELL)
+def test_footer_info_termina_pelo_funcionamento_a_direita(layout, monkeypatch):
+    monkeypatch.setattr(
+        CasaLegislativa, "casa_cache", lambda: CasaLegislativa(**CASA_COM_ENDERECO)
+    )
+    html = pagina_no_layout(layout)
+    principal = trecho(
+        html, '<div class="v8-rodape-principal">', '<div class="v8-rodape-base">'
+    )
+    funcionamento = trecho(principal, '<div class="v8-rodape-funcionamento">', "</div>")
+    assert principal.index("v8-rodape-localizacao") < principal.index(
+        "v8-rodape-funcionamento"
+    )
+    texto = " ".join(re.sub(r"<[^>]+>", " ", funcionamento).split())
+    assert texto == f"FUNCIONAMENTO: {FUNCIONAMENTO}"
+    # Sem as quebras fixas do v2018: o texto se distribui na largura da coluna.
+    assert "<br" not in funcionamento
+
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
+    regra = regra_css(css, ".v8-rodape-funcionamento")
+    assert "margin-inline-start: auto;" in regra and "text-align: end;" in regra
+    # Ocupa o que sobra da linha, como a coluna do v2018, e só desce com menos de 18rem.
+    assert "flex: 1 1 18rem;" in regra
+
+
 # --- Layouts concretos ----------------------------------------------------------------
 
 
@@ -493,7 +809,6 @@ def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
     assert (
         'data-v8-acao="menu"' in cabecalho and 'data-v8-acao="sidebar"' not in cabecalho
     )
-    assert "<footer" not in html
 
 
 @pytest.mark.spec("V8-TPL-031")
@@ -506,7 +821,7 @@ def test_app_topbar_tem_menu_no_cabecalho_e_conteudo_centralizado():
     assert cabecalho.index('data-v8-acao="menu"') < cabecalho.index("v8-topbar-marca")
     assert '<nav class="v8-trilha"' in html
 
-    for ausente in ("<aside", "data-sidebar", 'data-v8-acao="sidebar"', "<footer"):
+    for ausente in ("<aside", "data-sidebar", 'data-v8-acao="sidebar"'):
         assert ausente not in html, ausente
 
     # A largura máxima do conteúdo é um token.
@@ -518,13 +833,11 @@ def test_app_topbar_tem_menu_no_cabecalho_e_conteudo_centralizado():
 
 
 @pytest.mark.spec("V8-TPL-032")
-def test_landing_tem_menu_hero_de_largura_total_e_rodape():
+def test_landing_tem_menu_e_hero_de_largura_total_sem_trilha():
     html = pagina_no_layout(
         "landing",
         '{% block hero %}<section class="v8-hero">[hero]</section>{% endblock %}'
-        "{% block content %}[content]{% endblock %}"
-        "{% block footer_nav %}[footer_nav]{% endblock %}"
-        "{% block footer_info %}[footer_info]{% endblock %}",
+        "{% block content %}[content]{% endblock %}",
         contexto=TRILHA,
     )
     cabecalho = trecho(html, '<header class="v8-topbar">', "</header>")
@@ -539,20 +852,13 @@ def test_landing_tem_menu_hero_de_largura_total_e_rodape():
         < html.index("[content]")
         < html.index("</main>")
     )
-    rodape = trecho(html, '<footer class="v8-rodape">', "</footer>")
-    assert rodape.index("PortalCMJ") < rodape.index("[footer_nav]")
-    assert rodape.index("[footer_nav]") < rodape.index("[footer_info]")
-    assert html.index("</main>") < html.index('<footer class="v8-rodape">')
 
     for ausente in ("<aside", "v8-trilha", "data-sidebar", 'data-v8-acao="sidebar"'):
         assert ausente not in html, ausente
 
-    # Sem a página preencher: hero vazio e rodapé só com a marca e uma linha neutra.
-    padrao = pagina_no_layout("landing")
-    assert "v8-hero" not in padrao
-    rodape = trecho(padrao, '<footer class="v8-rodape">', "</footer>")
-    texto = " ".join(re.sub(r"<[^>]+>", " ", rodape).split())
-    assert texto == "PortalCMJ Portal da Câmara Municipal de Jataí"
+    # Sem a página preencher, o hero não sai; o rodapé é o do shell (V8-TPL-025).
+    assert "v8-hero" not in pagina_no_layout("landing")
+    assert not set(BLOCOS_DO_RODAPE) & set(blocos("v8/layouts/landing.html"))
 
 
 @pytest.mark.spec("V8-TPL-033")
@@ -848,9 +1154,9 @@ def test_menu_em_cache_e_o_mesmo_nos_tres_layouts_e_nao_tem_dado_proprio(
     # só tem o início; o que depende de quem entrou fica no menu do usuário.
     for _ in range(2):
         for layout in COM_SHELL:
-            assert links(layout, None) == ["/v8/"], layout
-            assert links(layout, comum) == ["/v8/"], layout
-            assert links(layout, superusuario) == ["/v8/"], layout
+            assert links(layout, None) == ["/"], layout
+            assert links(layout, comum) == ["/"], layout
+            assert links(layout, superusuario) == ["/"], layout
 
     chave = make_template_fragment_key(
         "v8_menu",

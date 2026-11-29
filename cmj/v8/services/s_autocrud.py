@@ -6,12 +6,14 @@ Recebe o model, o registro e os endereços que o usuário pode seguir; nunca a r
 
 from django.utils.text import capfirst
 
+from cmj.v8.services import s_global
+
 
 class TelasDoCrud:
     """Service: os textos de cada tela do CRUD gerado, para a variável ``v8``
     (CRUD-TEL-004)."""
 
-    INICIO = ("Início", "/")
+    INICIO = s_global.TRILHA_INICIO
     ACOES = {"create": "Adicionar", "update": "Editar", "delete": "Excluir"}
 
     def titulo(self, acao, model, obj=None):
