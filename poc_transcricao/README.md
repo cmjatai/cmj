@@ -5,7 +5,8 @@ link `https://youtu.be/<vid>?t=<s>` de cada fala. A transcrição usa o **arquiv
 gravação, e os tempos seguem o **YouTube**. Os falantes saem como "Pessoa N" e ganham nome real
 pela identificação manual e pelas sugestões por voz.
 
-O concentrador temático (assunto → pessoa → falas, pelo Gemini) fica para a segunda etapa.
+O concentrador temático (assunto → pessoa → falas, pelo Gemini) fica para a segunda etapa. As
+rodadas reais e os próximos passos estão em `RESULTADOS.md`.
 
 Tudo roda **offline**, nesta máquina. O CLI liga o modo offline do Hugging Face e uma guarda que
 recusa conexões para fora da rede local. Os downloads (pesos e áudio do YouTube) ficam com você.
