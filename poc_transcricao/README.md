@@ -14,6 +14,7 @@ recusa conexões para fora da rede local. Os downloads (pesos e áudio do YouTub
 
 | Caminho | O quê |
 | --- | --- |
+| `transcricao/emulacao.py` | `EmuladorDeOriginal`: original emulado a partir do áudio do YouTube |
 | `transcricao/sincronizacao.py` | `SincronizadorDeAudio`: correlação por FFT do envelope de energia, tabela de trechos com cortes |
 | `transcricao/asr.py` | `TranscritorWhisperX` e `TranscritorFasterWhisper` (Strategy), cache em disco (Decorator) |
 | `transcricao/diarizacao.py` | `DiarizadorPyannote` (pyannote 3.x ou 4.x), numeração "Pessoa N" |
@@ -41,7 +42,7 @@ cd ~/desenvolvimento/envs/cmj.worktrees/transcricao/poc_transcricao
 pip install --no-cache-dir -r requirements.txt
 
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # deve dizer True
-python -m pytest                                                                  # 35 testes, sem GPU
+python -m pytest                                                                  # 48 testes, sem GPU
 ```
 
 Se o faster-whisper reclamar de `libcudnn` ou `libcublas`, aponte o carregador para as bibliotecas
@@ -86,6 +87,40 @@ ffmpeg -i /caminho/da/gravacao_original.mp4 -vn -ac 1 -ar 16000 -c:a flac $D/ori
 yt-dlp -x --audio-format m4a -o "$D/youtube.%(ext)s" https://youtu.be/$VID
 ```
 
+### Sem o arquivo original
+
+Enquanto o original não chega, há dois caminhos, ambos só com o `youtube.*` na pasta:
+
+1. **Só o YouTube.** Sem `original.*`, o áudio do YouTube é transcrito e a tabela de
+   sincronização tem um trecho só, com deslocamento zero. Testa a transcrição, a diarização, a
+   identificação e o relatório. Os links do relatório ficam exatos por construção.
+2. **Original emulado.** Testa também a sincronização com fala de verdade:
+
+   ```bash
+   python -m transcricao emular-original $VID --atraso 37 --fora 900:120 --fora 1700:45 --ganho 1.5
+   python -m transcricao processar $VID
+   ```
+
+   O comando grava `original.flac` com 37 s antes do início do vídeo e, aos 15:00 e aos 28:20 do
+   YouTube, 120 s e 45 s que "não foram ao ar". O enchimento é um pedaço do próprio áudio tocado
+   ao contrário: tem energia de fala sem correlacionar com o vídeo. A transcrição dele sai como
+   ruído ou texto sem sentido, e o relatório o marca como "fora do vídeo". Os deslocamentos que a
+   sincronização deve achar ficam em `emulacao.json`, e `sincronizar` e `processar` mostram os
+   dois lado a lado. Refazer a emulação (`--refazer`) apaga a sincronização, a transcrição e a
+   diarização, e é recusado se o vídeo já tiver identificação. Um `original.*` que não veio da
+   emulação nunca é trocado.
+
+   O teste é mais fácil que a sessão real: o original emulado traz a mesma compressão do YouTube,
+   e a correlação sai perto de 1,00. Com o original de verdade, espere valores menores. A
+   precisão do limite entre os trechos é a mesma: cerca de 20 s.
+
+Quando o original chegar, as falas mudam: guarde só o `youtube.*`, apague o resto da pasta e
+ponha o original.
+
+```bash
+find $D -maxdepth 1 -type f ! -name 'youtube.*' -delete
+```
+
 ### Contexto do portal (opcional, recomendado)
 
 Os nomes dos parlamentares orientam o Whisper (`initial_prompt` e `hotwords`), alimentam a busca
@@ -116,6 +151,7 @@ As etapas também rodam separadas, e cada uma reaproveita o que já está gravad
 
 | Comando | Saída na pasta do vídeo |
 | --- | --- |
+| `emular-original [--atraso S] [--fora P:D]... [--ganho G]` | `original.flac` e `emulacao.json` |
 | `sincronizar [--deslocamento S]` | `sincronizacao.json` |
 | `transcrever` | `transcricao.json` |
 | `diarizar [--min-falantes N] [--max-falantes N]` | `diarizacao.json` (turnos e embeddings) |

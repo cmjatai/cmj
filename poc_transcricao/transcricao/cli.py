@@ -8,6 +8,7 @@ import socket
 import sys
 
 from .configuracao import ConfiguracaoPoc, FabricaDaPoc
+from .emulacao import ErroDeEmulacao, TrechoFora
 from .identificacao import (
     AvaliadorDeSugestoes,
     IdentificacaoInterativa,
@@ -119,6 +120,30 @@ class InterfaceDeLinhaDeComando:
         sinc.add_argument("--deslocamento", type=float, help="segundos, sem calcular")
         sinc.add_argument("--refazer", action="store_true")
 
+        em = self._subcomando(
+            comandos,
+            "emular-original",
+            "gera original.flac a partir do áudio do YouTube, com atraso e trechos fora",
+        )
+        em.add_argument(
+            "--atraso",
+            type=float,
+            default=0.0,
+            help="segundos do original antes do início do vídeo",
+        )
+        em.add_argument(
+            "--fora",
+            type=TrechoFora.de_texto,
+            action="append",
+            default=[],
+            metavar="POSICAO:DURACAO",
+            help="trecho que não foi ao ar, inserido na posição do YouTube (repetível)",
+        )
+        em.add_argument(
+            "--ganho", type=float, default=1.0, help="multiplica o volume do original"
+        )
+        em.add_argument("--refazer", action="store_true")
+
         tr = self._subcomando(
             comandos, "transcrever", "ASR com tempo por palavra (GPU)"
         )
@@ -169,8 +194,8 @@ class InterfaceDeLinhaDeComando:
             self.fabrica, self.fabrica.pasta(opcoes.vid), self.fabrica.monitor()
         )
         try:
-            getattr(self, f"_{opcoes.comando}")(processador, opcoes)
-        except (ErroDeEntrada, ErroDeSincronizacao) as erro:
+            getattr(self, f"_{opcoes.comando.replace('-', '_')}")(processador, opcoes)
+        except (ErroDeEntrada, ErroDeSincronizacao, ErroDeEmulacao) as erro:
             print(f"Erro: {erro}", file=sys.stderr)
             return 1
         finally:
@@ -179,8 +204,28 @@ class InterfaceDeLinhaDeComando:
 
     # Comandos -----------------------------------------------------------
 
+    def _emular_original(self, processador: ProcessadorDeVideo, opcoes) -> None:
+        roteiro = processador.emular_original(
+            opcoes.atraso, opcoes.fora, opcoes.ganho, opcoes.refazer
+        )
+        print(f"Original emulado em {processador.pasta.destino_original_emulado}")
+        self._mostrar_esperados(roteiro.para_dict())
+
+    def _mostrar_esperados(self, emulacao: dict) -> None:
+        print("A sincronização deve achar (original emulado):")
+        for esperado in emulacao["deslocamentos_esperados"]:
+            print(
+                f"  YouTube a partir de {self.formatador.hms(esperado['inicio_youtube'])}: "
+                f"deslocamento {esperado['deslocamento']:+.2f} s"
+            )
+
     def _sincronizar(self, processador: ProcessadorDeVideo, opcoes) -> None:
         tabela = processador.sincronizar(opcoes.deslocamento, opcoes.refazer)
+        self._mostrar_tabela(processador, tabela)
+
+    def _mostrar_tabela(self, processador: ProcessadorDeVideo, tabela) -> None:
+        if processador.sem_original:
+            print("Sem original.*: o áudio do YouTube é transcrito, deslocamento zero.")
         f = self.formatador
         for t in tabela.trechos:
             print(
@@ -191,6 +236,9 @@ class InterfaceDeLinhaDeComando:
         descartados = [p for p in tabela.pontos if not p.valido]
         if descartados:
             print(f"{len(descartados)} ponto(s) de baixa confiança descartado(s).")
+        emulacao = processador.emulacao()
+        if emulacao is not None:
+            self._mostrar_esperados(emulacao)
 
     def _transcrever(self, processador: ProcessadorDeVideo, opcoes) -> None:
         transcricao = processador.transcrever(opcoes.refazer)
@@ -214,6 +262,7 @@ class InterfaceDeLinhaDeComando:
         relatorio = processador.processar(
             opcoes.deslocamento, opcoes.min_falantes, opcoes.max_falantes
         )
+        self._mostrar_tabela(processador, processador.tabela())
         print(f"{len(relatorio.linhas)} linhas em {processador.pasta.relatorio_md}")
 
     def _identificar(self, processador: ProcessadorDeVideo, opcoes) -> None:

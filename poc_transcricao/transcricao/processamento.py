@@ -3,6 +3,7 @@
 from .asr import TAXA_ASR
 from .audio import FonteDeAudio
 from .configuracao import FabricaDaPoc
+from .emulacao import RoteiroDeEmulacao, TrechoFora
 from .identificacao import RepositorioDeIdentificacao
 from .modelos import Diarizacao, Fala, Transcricao, VideoProcessado
 from .persistencia import PastaDoVideo
@@ -35,6 +36,8 @@ class ProcessadorDeVideo:
         if self.pasta.sincronizacao.exists() and not refazer and deslocamento is None:
             return self.tabela()
         original = self._original()
+        if deslocamento is None and self.sem_original:
+            deslocamento = 0.0
         if deslocamento is not None:
             duracao = self.fabrica.carregador.duracao(original)
             tabela = TabelaDeSincronizacao.deslocamento_fixo(
@@ -50,6 +53,54 @@ class ProcessadorDeVideo:
                 tabela = self.fabrica.sincronizador().sincronizar(original, youtube)
         self.arquivo.gravar(self.pasta.sincronizacao, tabela.para_dict())
         return tabela
+
+    def emular_original(
+        self,
+        atraso: float,
+        trechos_fora: list[TrechoFora],
+        ganho: float = 1.0,
+        refazer: bool = False,
+    ) -> RoteiroDeEmulacao:
+        """Grava ``original.flac`` a partir do áudio do YouTube (ver ``emulacao``)."""
+        youtube = self.pasta.youtube
+        if youtube is None:
+            raise ErroDeEntrada(f"Falta {self.pasta.raiz}/youtube.*")
+        original = self.pasta.original
+        if original is not None and not refazer:
+            raise ErroDeEntrada(
+                f"Já existe {original.name}; use --refazer para trocá-lo pelo emulado."
+            )
+        if self.pasta.identificacao.exists():
+            raise ErroDeEntrada(
+                "Este vídeo já tem identificação; a emulação nova mudaria as falas. "
+                f"Apague {self.pasta.identificacao.name} antes, se for o caso."
+            )
+        if original is not None and not self.pasta.emulacao.exists():
+            raise ErroDeEntrada(
+                f"{original.name} não foi emulado; apague-o à mão se quiser trocá-lo."
+            )
+        roteiro = RoteiroDeEmulacao(
+            self.fabrica.carregador.duracao(youtube),
+            atraso,
+            tuple(sorted(trechos_fora, key=lambda t: t.posicao_youtube)),
+            ganho,
+        )
+        if original is not None:
+            original.unlink()
+        self.fabrica.emulador().emular(
+            youtube, self.pasta.destino_original_emulado, roteiro
+        )
+        self.arquivo.gravar(self.pasta.emulacao, roteiro.para_dict())
+        # As etapas seguintes dependem do original: refaz tudo.
+        for saida in (
+            self.pasta.sincronizacao,
+            self.pasta.transcricao,
+            self.pasta.diarizacao,
+            self.pasta.falas,
+            self.pasta.sugestoes,
+        ):
+            saida.unlink(missing_ok=True)
+        return roteiro
 
     def transcrever(self, refazer: bool = False) -> Transcricao:
         if refazer:
@@ -143,6 +194,16 @@ class ProcessadorDeVideo:
         dados = self._ler(self.pasta.sugestoes, "processar")
         return {f: [Sugestao.de_dict(s) for s in lista] for f, lista in dados.items()}
 
+    @property
+    def sem_original(self) -> bool:
+        """Sem ``original.*``, o áudio do YouTube é transcrito e o deslocamento é zero."""
+        return self.pasta.original is None and self.pasta.youtube is not None
+
+    def emulacao(self) -> dict | None:
+        if not self.pasta.emulacao.exists():
+            return None
+        return self.arquivo.ler(self.pasta.emulacao)
+
     def repositorio_identificacao(self) -> RepositorioDeIdentificacao:
         return RepositorioDeIdentificacao(self.pasta.identificacao, self.arquivo)
 
@@ -159,9 +220,11 @@ class ProcessadorDeVideo:
     # Interno ------------------------------------------------------------
 
     def _original(self):
-        original = self.pasta.original
+        original = self.pasta.original or self.pasta.youtube
         if original is None:
-            raise ErroDeEntrada(f"Falta o arquivo {self.pasta.raiz}/original.*")
+            raise ErroDeEntrada(
+                f"Falta o arquivo {self.pasta.raiz}/original.* (ou youtube.*)"
+            )
         return original
 
     def _fonte_original(self) -> FonteDeAudio:

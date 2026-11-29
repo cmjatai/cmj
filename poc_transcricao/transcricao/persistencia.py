@@ -33,6 +33,8 @@ class PastaDoVideo:
     Entradas esperadas (o usuário traz):
       - ``original.*``: o arquivo original da gravação;
       - ``youtube.*``: o áudio baixado do YouTube, só para a sincronização.
+
+    Sem ``original.*``, o áudio do YouTube faz as vezes do original.
     """
 
     ENTRADA_ORIGINAL = "original"
@@ -57,6 +59,14 @@ class PastaDoVideo:
     @property
     def youtube(self) -> Path | None:
         return self._entrada(self.ENTRADA_YOUTUBE)
+
+    @property
+    def destino_original_emulado(self) -> Path:
+        return self.raiz / "original.flac"
+
+    @property
+    def emulacao(self) -> Path:
+        return self.raiz / "emulacao.json"
 
     @property
     def sincronizacao(self) -> Path:

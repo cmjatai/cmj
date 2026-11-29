@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .asr import (
+    TAXA_ASR,
     LiberadorDeGpu,
     Transcritor,
     TranscritorEmCache,
@@ -21,6 +22,7 @@ from .diarizacao import (
     DiarizadorPyannote,
     NumeradorDeFalantes,
 )
+from .emulacao import EmuladorDeOriginal, GrafoDeFiltrosFfmpeg
 from .montagem import AtribuidorDePalavras, MontadorDeFalas
 from .persistencia import ArquivoJson, PastaDoVideo
 from .recursos import LeitorDeMemoriaGpu, MonitorDeRecursos
@@ -120,6 +122,9 @@ class FabricaDaPoc:
 
     def sincronizador(self) -> SincronizadorDeAudio:
         return SincronizadorDeAudio.padrao(self.carregador)
+
+    def emulador(self) -> EmuladorDeOriginal:
+        return EmuladorDeOriginal(GrafoDeFiltrosFfmpeg(TAXA_ASR))
 
     def transcritor(self, pasta: PastaDoVideo) -> Transcritor:
         c = self.configuracao
