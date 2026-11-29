@@ -102,10 +102,15 @@
             {% if child.titulo %}<span class="path-title-partes">{{child.titulo|safe|urlize}}</span>{% endif %}
             {% if child.descricao %}<small>{{child.descricao|safe|urlize}}</small>{% endif %}
 
-            {% if child.texto %}
-              <div class="embed-responsive embed-responsive-16by9">
-                {{child.texto|safe}}
-              </div>
+            {% with url_video=child|sigad_url_video:object %}
+            {% if child.texto or url_video %}
+              {% if child.texto %}
+                <div class="embed-responsive embed-responsive-16by9">
+                  {{child.texto|safe}}
+                </div>
+              {% else %}
+                {% include "youtube_widget.html" %}
+              {% endif %}
               <small>
                 {% with object as doc %}
                   {% if doc.extra_data.snippet.liveBroadcastContent == 'none'  %}
@@ -148,6 +153,7 @@
                 {% endwith %}
                 </small>
             {% endif %}
+            {% endwith %}
 
 
           {% elif child.tipo == child.TPD_AUDIO %}

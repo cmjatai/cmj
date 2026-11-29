@@ -55,7 +55,7 @@ def signal_sanitize_textfields_pre_save_signal(sender, instance, **kwargs):
         value = getattr(instance, fieldname, None)
         if not value:
             continue
-        sanitized = sanitize_field(sender, fieldname, value)
+        sanitized = sanitize_field(sender, fieldname, value, instance=instance)
         if sanitized != value:
             setattr(instance, fieldname, sanitized)
 

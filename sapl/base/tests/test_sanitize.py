@@ -3,6 +3,7 @@ from django.db.models.signals import pre_save
 from django.template import Context, Template
 from model_bakery import baker
 
+from cmj.sigad.models import Documento
 from sapl.compilacao.forms import TipoDispositivoForm
 from sapl.compilacao.models import TipoDispositivo, TipoTextoArticulado
 from sapl.crispy_layout_mixin import get_field_display
@@ -10,6 +11,8 @@ from sapl.lexml.models import LexmlProvedor
 from sapl.parlamentares.models import Parlamentar
 from sapl.protocoloadm.models import TramitacaoAdministrativo
 from sapl.sanitize import (
+    EMBED_POLICY,
+    EMBED_TEXT_FIELDS,
     html_fragment_is_balanced,
     sanitize_field,
     sanitize_html,
@@ -267,3 +270,225 @@ def test_tipo_dispositivo_form_rejeita_fragmento_desbalanceado():
     dados["rotulo_sufixo_html"] = ""
     form = TipoDispositivoForm(data=dados, instance=td)
     assert "rotulo_prefixo_html" not in form.errors
+
+
+IFRAME_YOUTUBE = (
+    '<iframe width="560" height="315"'
+    'src="https://www.youtube.com/embed/abcDEF12345" '
+    'frameborder="0" '
+    'allow="autoplay; encrypted-media" allowfullscreen '
+    'referrerpolicy="strict-origin-when-cross-origin">'
+    "</iframe>"
+)
+
+IFRAME_SOUNDCLOUD = (
+    '<iframe width="100%" height="166" scrolling="no" frameborder="no" '
+    'src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/'
+    'tracks/1&amp;color=%23ff5500"></iframe>'
+)
+
+
+def _parte(tipo, texto):
+    return Documento(tipo=tipo, texto=texto)
+
+
+@pytest.mark.django_db
+def test_tipos_das_partes_de_incorporacao_sao_os_do_cms():
+    """O módulo de saneamento não importa models: os números são conferidos aqui."""
+    __, tipos = EMBED_TEXT_FIELDS["sigad.Documento"]["texto"]
+    assert tipos == {Documento.TPD_VIDEO, Documento.TPD_AUDIO}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "tipo, texto, src",
+    [
+        (
+            Documento.TPD_VIDEO,
+            IFRAME_YOUTUBE,
+            'src="https://www.youtube.com/embed/abcDEF12345"',
+        ),
+        (
+            Documento.TPD_VIDEO,
+            '<iframe src="https://www.youtube-nocookie.com/embed/abcDEF12345">'
+            "</iframe>",
+            'src="https://www.youtube-nocookie.com/embed/abcDEF12345"',
+        ),
+        (Documento.TPD_AUDIO, IFRAME_SOUNDCLOUD, 'src="https://w.soundcloud.com/'),
+    ],
+)
+def test_pre_save_mantem_o_player_na_parte_de_video_e_de_audio(tipo, texto, src):
+    parte = _parte(tipo, texto)
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto.startswith("<iframe ")
+    assert parte.texto.endswith("></iframe>")
+    assert src in parte.texto
+
+
+@pytest.mark.django_db
+def test_player_mantem_os_atributos_da_incorporacao():
+    parte = _parte(Documento.TPD_VIDEO, IFRAME_YOUTUBE)
+    pre_save.send(sender=Documento, instance=parte)
+    for trecho in (
+        'width="560"',
+        'height="315"',
+        'frameborder="0"',
+        'allow="autoplay; encrypted-media"',
+        "allowfullscreen",
+        'referrerpolicy="strict-origin-when-cross-origin"',
+    ):
+        assert trecho in parte.texto
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "tipo",
+    [
+        Documento.TPD_TEXTO,
+        Documento.TD_NEWS,
+        Documento.TPD_CONTAINER_SIMPLES,
+        Documento.TPD_IMAGE,
+    ],
+)
+def test_pre_save_so_aceita_o_player_em_parte_de_video_e_de_audio(tipo):
+    parte = _parte(tipo, "<p>antes</p>" + IFRAME_YOUTUBE)
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == "<p>antes</p>"
+
+
+@pytest.mark.django_db
+def test_player_so_e_aceito_no_campo_de_texto():
+    parte = Documento(tipo=Documento.TPD_VIDEO, descricao="ok" + IFRAME_YOUTUBE)
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.descricao == "ok"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "src",
+    [
+        "https://www.facebook.com/plugins/video.php?href=x",
+        "https://www.google.com/maps/embed?pb=!1m18",
+        "https://docs.google.com/forms/d/e/abc/viewform?embedded=true",
+        "https://exemplo.invalid/player/aovivo/827",
+        "http://exemplo.invalid/v",
+        "//www.youtube.com/embed/abcDEF12345",
+    ],
+)
+def test_iframe_de_qualquer_origem_e_aceito(src):
+    parte = _parte(
+        Documento.TPD_VIDEO, '<iframe src="{}" width="560"></iframe>'.format(src)
+    )
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == '<iframe src="{}" width="560"></iframe>'.format(src)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "src",
+    [
+        "javascript:alert(1)",
+        "JaVaScRiPt:alert(1)",
+        " javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "data:text/html,<b>x</b>",
+        "vbscript:x",
+        "",
+    ],
+)
+def test_iframe_sem_endereco_aproveitavel_e_removido(src):
+    parte = _parte(
+        Documento.TPD_VIDEO, '<p>antes</p><iframe src="{}"></iframe>'.format(src)
+    )
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == "<p>antes</p>"
+
+    sem_src = _parte(Documento.TPD_VIDEO, '<p>antes</p><iframe width="1"></iframe>')
+    pre_save.send(sender=Documento, instance=sem_src)
+    assert sem_src.texto == "<p>antes</p>"
+
+
+@pytest.mark.django_db
+def test_player_perde_o_que_nao_e_da_incorporacao():
+    parte = _parte(
+        Documento.TPD_VIDEO,
+        '<iframe src="https://www.youtube.com/embed/abcDEF12345" '
+        'onload="alert(1)" srcdoc="<script>alert(1)</script>" name="x">'
+        "<script>alert(1)</script><b>dentro</b></iframe>"
+        "<script>alert(2)</script>",
+    )
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == (
+        '<iframe src="https://www.youtube.com/embed/abcDEF12345"></iframe>'
+    )
+
+
+@pytest.mark.django_db
+def test_player_sem_fechamento_nao_engole_o_restante():
+    parte = _parte(
+        Documento.TPD_VIDEO,
+        '<iframe src="https://www.youtube.com/embed/abcDEF12345">'
+        "<script>alert(1)</script>",
+    )
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == (
+        '<iframe src="https://www.youtube.com/embed/abcDEF12345"></iframe>'
+    )
+
+
+@pytest.mark.django_db
+def test_titulo_do_player_com_sinais_nao_confunde_a_remocao():
+    parte = _parte(
+        Documento.TPD_VIDEO,
+        '<iframe title=\'a > b " src="x\' src="javascript:alert(1)"></iframe>'
+        "<p>depois</p>",
+    )
+    pre_save.send(sender=Documento, instance=parte)
+    assert parte.texto == "<p>depois</p>"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "valor",
+    [
+        IFRAME_YOUTUBE,
+        IFRAME_SOUNDCLOUD,
+        "<p>antes</p>" + IFRAME_YOUTUBE + "<p>depois</p>",
+        '<iframe src="https://exemplo.invalid/v"></iframe><b>ok</b>',
+        '<iframe src="https://www.youtube.com/embed/abcDEF12345">x</iframe>',
+    ],
+)
+def test_politica_de_incorporacao_e_idempotente(valor):
+    uma_vez = EMBED_POLICY.clean(valor)
+    assert EMBED_POLICY.clean(uma_vez) == uma_vez
+
+
+@pytest.mark.django_db
+def test_politica_de_incorporacao_mantem_o_que_a_rich_mantem():
+    valor = (
+        '<p style="text-align: center;">centro</p>'
+        '<a href="https://camara.gov.br" target="_blank">Portal</a>'
+        "<script>alert(1)</script>"
+    )
+    assert EMBED_POLICY.clean(valor) == sanitize_html(valor, rich=True)
+
+
+@pytest.mark.django_db
+def test_rich_continua_sem_iframe():
+    assert sanitize_html(IFRAME_YOUTUBE, rich=True) == ""
+    assert sanitize_field(Documento, "texto", IFRAME_YOUTUBE) == ""
+    assert sanitize_field(Parlamentar, "biografia", "bio" + IFRAME_YOUTUBE) == "bio"
+
+    biografia = Parlamentar(biografia="bio" + IFRAME_YOUTUBE)
+    pre_save.send(sender=Parlamentar, instance=biografia)
+    assert biografia.biografia == "bio"
+
+
+@pytest.mark.django_db
+def test_politica_de_incorporacao_nao_se_aplica_sem_registro():
+    assert EMBED_POLICY.applies_to(None, "texto") is False
+    assert EMBED_POLICY.applies_to(Parlamentar(), "biografia") is False
+    assert EMBED_POLICY.applies_to(_parte(Documento.TPD_VIDEO, ""), "texto") is True
+    assert (
+        EMBED_POLICY.applies_to(_parte(Documento.TPD_VIDEO, ""), "descricao") is False
+    )
