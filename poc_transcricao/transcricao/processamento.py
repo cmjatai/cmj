@@ -94,6 +94,7 @@ class ProcessadorDeVideo:
         # As etapas seguintes dependem do original: refaz tudo.
         for saida in (
             self.pasta.sincronizacao,
+            self.pasta.segmentos_asr,
             self.pasta.transcricao,
             self.pasta.diarizacao,
             self.pasta.falas,
@@ -104,6 +105,7 @@ class ProcessadorDeVideo:
 
     def transcrever(self, refazer: bool = False) -> Transcricao:
         if refazer:
+            self.pasta.segmentos_asr.unlink(missing_ok=True)
             self.pasta.transcricao.unlink(missing_ok=True)
         transcritor = self.fabrica.transcritor(self.pasta)
         if self.pasta.transcricao.exists():

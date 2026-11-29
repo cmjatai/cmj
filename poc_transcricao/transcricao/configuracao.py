@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .asr import (
     TAXA_ASR,
+    CacheDeSegmentos,
     LiberadorDeGpu,
     Transcritor,
     TranscritorEmCache,
@@ -147,6 +148,7 @@ class FabricaDaPoc:
                 c.compute_type,
                 c.batch_size,
                 dispositivo=c.dispositivo,
+                cache_segmentos=CacheDeSegmentos(pasta.segmentos_asr, self.arquivo),
             )
         else:
             raise ValueError(f"POC_MOTOR_ASR desconhecido: {c.motor_asr}")

@@ -42,7 +42,7 @@ cd ~/desenvolvimento/envs/cmj.worktrees/transcricao/poc_transcricao
 pip install --no-cache-dir -r requirements.txt
 
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # deve dizer True
-python -m pytest                                                                  # 48 testes, sem GPU
+python -m pytest                                                                  # 49 testes, sem GPU
 ```
 
 Se o faster-whisper reclamar de `libcudnn` ou `libcublas`, aponte o carregador para as bibliotecas
@@ -64,6 +64,15 @@ hf download mobiuslabsgmbh/faster-whisper-large-v3-turbo
 hf download jonatasgrosman/wav2vec2-large-xlsr-53-portuguese
 hf download pyannote/speaker-diarization-community-1
 unset HF_TOKEN
+```
+
+O alinhamento do WhisperX divide as frases com o `punkt_tab` do NLTK, que também se baixa antes.
+O NLTK 3.10 recusa uma pasta `~/nltk_data` com escrita para o grupo ou para outros (`Refused,
+writable by other accounts`). Tire essa permissão e baixe de novo, por cima:
+
+```bash
+chmod -R go-w ~/nltk_data
+python -m nltk.downloader --force -d ~/nltk_data punkt_tab
 ```
 
 Se uma etapa terminar com `Conexão a ... bloqueada pela prova de conceito`, é porque alguma
@@ -153,7 +162,7 @@ As etapas também rodam separadas, e cada uma reaproveita o que já está gravad
 | --- | --- |
 | `emular-original [--atraso S] [--fora P:D]... [--ganho G]` | `original.flac` e `emulacao.json` |
 | `sincronizar [--deslocamento S]` | `sincronizacao.json` |
-| `transcrever` | `transcricao.json` |
+| `transcrever` | `segmentos_asr.json` (antes do alinhamento) e `transcricao.json` |
 | `diarizar [--min-falantes N] [--max-falantes N]` | `diarizacao.json` (turnos e embeddings) |
 | `montar` | `falas.json` e `sugestoes.json` |
 | `identificar [--sem-biometria] [--revisar]` | `identificacao.json`, base de vozes e relatório |

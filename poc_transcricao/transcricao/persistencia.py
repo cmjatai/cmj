@@ -73,6 +73,10 @@ class PastaDoVideo:
         return self.raiz / "sincronizacao.json"
 
     @property
+    def segmentos_asr(self) -> Path:
+        return self.raiz / "segmentos_asr.json"
+
+    @property
     def transcricao(self) -> Path:
         return self.raiz / "transcricao.json"
 

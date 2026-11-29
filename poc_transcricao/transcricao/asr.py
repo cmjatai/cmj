@@ -113,6 +113,32 @@ class Transcritor(ABC):
     def transcrever(self, fonte: FonteDeAudio) -> Transcricao: ...
 
 
+class CacheDeSegmentos:
+    """Repository dos segmentos do Whisper antes do alinhamento.
+
+    Se o alinhamento falhar, a transcrição na GPU, que é a parte demorada, não
+    se repete.
+    """
+
+    def __init__(self, caminho: Path, arquivo: ArquivoJson):
+        self.caminho = caminho
+        self.arquivo = arquivo
+
+    def ler(self) -> list[dict] | None:
+        if not self.caminho.exists():
+            return None
+        return self.arquivo.ler(self.caminho)
+
+    def gravar(self, segmentos: list[dict]) -> None:
+        self.arquivo.gravar(
+            self.caminho,
+            [
+                {"start": float(s["start"]), "end": float(s["end"]), "text": s["text"]}
+                for s in segmentos
+            ],
+        )
+
+
 class TranscritorWhisperX(Transcritor):
     """faster-whisper em lote mais o alinhamento wav2vec2 do WhisperX.
 
@@ -130,7 +156,9 @@ class TranscritorWhisperX(Transcritor):
         idioma: str = "pt",
         dispositivo: str = "cuda",
         modelo_alinhamento: str | None = None,
+        cache_segmentos: CacheDeSegmentos | None = None,
     ):
+        self.cache_segmentos = cache_segmentos
         self.vocabulario = vocabulario
         self.liberador = liberador
         self.modelo = modelo
@@ -145,8 +173,12 @@ class TranscritorWhisperX(Transcritor):
         import whisperx
 
         audio = fonte.amostras
-        segmentos = self._transcrever(whisperx, audio)
-        self.liberador.liberar()
+        segmentos = self.cache_segmentos.ler() if self.cache_segmentos else None
+        if segmentos is None:
+            segmentos = self._transcrever(whisperx, audio)
+            self.liberador.liberar()
+            if self.cache_segmentos:
+                self.cache_segmentos.gravar(segmentos)
         alinhados = self._alinhar(whisperx, segmentos, audio)
         self.liberador.liberar()
         return Transcricao(
