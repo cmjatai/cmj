@@ -1,0 +1,5 @@
+# Virtualenv próprio da prova de conceito (Python 3.12), separado do portal.
+# whisperx traz torch com CUDA, faster-whisper, pyannote.audio e transformers.
+whisperx
+yt-dlp
+pytest
