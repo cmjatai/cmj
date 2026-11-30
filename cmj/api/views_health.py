@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from cmj.core.services.s_saude import VerificacaoDoBroker
 from cmj.health import check_app, check_cache, check_db
 
 COMMON_HEADERS = {
@@ -69,6 +70,8 @@ class ReadyzView(APIView):
                 "app": check_app(),
                 "db": check_db(),
                 "cache": check_cache(),
+                # INFRA-OPS-010: o deploy.sh só troca o tráfego com o broker alcançável
+                "broker": VerificacaoDoBroker.from_settings()(),
             }
             payload_checks = {
                 name: {"ok": r[0], "latency_ms": round(r[2], 1), "error": r[1]}

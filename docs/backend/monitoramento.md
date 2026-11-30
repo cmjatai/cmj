@@ -106,7 +106,9 @@ sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e ex
 2. Confere a memória disponível (`MemAvailable`) e aborta, sem mexer em nada, se ela for menor
    que o mínimo (seção "Memória das cores").
 3. Sobe a cor nova com `--no-deps` (Postgres, Redis e Solr não são recriados) e espera o
-   `/ready/` por até 300 s. Sem resposta, para a cor nova e aborta: a produção segue na antiga.
+   `/ready/` por até 300 s. O `/ready/` confere banco, cache e broker do Celery, este pelo pool
+   do próprio worker (INFRA-OPS-010). Sem resposta 200, para a cor nova e aborta: a produção
+   segue na antiga.
 4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
    WebSocket ficam.
 5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor

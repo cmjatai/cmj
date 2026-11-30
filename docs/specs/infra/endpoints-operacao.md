@@ -1,10 +1,10 @@
 # Infra: acesso aos endpoints de operação
 
-Status: implementado (INFRA-OPS-001 a 004 e 006 a 008), acordado (009) e observado (005)
-Última verificação: 2026-11-23 (branch `monitoramento-prometheus-grafana`, sobre o commit `cabdc13b6`)
+Status: implementado (INFRA-OPS-001 a 004, 006 a 008 e 010), acordado (009) e observado (005)
+Última verificação: 2026-11-30 (commit `ff9fa09bb`)
 Código principal: `cmj/middleware/endpoint_restriction.py`, `docker/nginx/cmj_docker.conf`,
-`cmj/urls.py`, `cmj/api/views_health.py`
-Testes: `cmj/middleware/tests/test_endpoint_restriction.py`
+`cmj/urls.py`, `cmj/api/views_health.py`, `cmj/core/services/s_saude.py`
+Testes: `cmj/middleware/tests/test_endpoint_restriction.py`, `cmj/core/tests/test_saude.py`
 
 Os endpoints de operação (métricas do Prometheus, saúde e versão da aplicação e status do nginx)
 deveriam responder só para loopback e redes privadas: o Prometheus e os healthchecks na rede do
@@ -51,10 +51,19 @@ repositório e fora desta spec.
   `X-Real-IP` vem do próprio cliente. Fica assim: na produção e na produção simulada o nginx do
   container está sempre na frente e reescreve o cabeçalho. Evidência:
   `cmj/middleware/endpoint_restriction.py:41`.
+- INFRA-OPS-010 [implementado] O `/ready/` também confere o broker do Celery: no processo que
+  atende a requisição, pega um producer do pool (`producer_or_acquire`, o caminho de um envio de
+  tarefa pelas telas) e conecta ao broker, sem publicar mensagem. Se falhar, responde 503, com a
+  mensagem genérica de erro no JSON. O `docker/deploy.sh` só troca o tráfego para a cor nova
+  depois de um 200 do `/ready/`: um pool de conexões quebrado nos workers aborta o deploy, como o
+  que tirou do ar o login e as gravações em 2026-11-30. Evidência:
+  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:80`.
 
 ## Riscos de segurança
 
-Nenhum risco encontrado nos itens 1 a 7 (2026-11-23).
+Nenhum risco encontrado nos itens 1 a 7 (2026-11-23). INFRA-OPS-010 revisto em 2026-11-30: a
+checagem não publica mensagem, não aceita parâmetro e não expõe o erro do broker na resposta;
+a rota segue restrita a loopback e redes privadas.
 
 ## Dúvidas
 

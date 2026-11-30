@@ -73,7 +73,7 @@ echo "🧮 Memória disponível: ${DISPONIVEL_GIB} GiB (mínimo ${MEMORIA_MINIMA
 # 3. Sobe o container novo, sem recriar Postgres, Redis e Solr (--no-deps)
 $COMPOSE up -d --no-deps --force-recreate "cmj-$TARGET_COLOR"
 
-# 4. Espera a cor nova: /ready/ confere banco e cache (o host acessa pela rede privada do docker)
+# 4. Espera a cor nova: /ready/ confere banco, cache e broker do Celery (o host acessa pela rede privada do docker)
 echo "⏳ Verificando se cmj-$TARGET_COLOR responde na porta $TARGET_PORT (até ${ESPERA}s)..."
 READY=0
 for ((i = 0; i < ESPERA; i += 5)); do
