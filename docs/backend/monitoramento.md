@@ -85,12 +85,66 @@ O compose da produção não sobe sem o `docker/.env`: faltam `GRAFANA_ADMIN_PAS
    são os mesmos.
 5. O volume do Grafana já existe, então a senha do `docker/.env` não é aplicada. Trocar com:
    `sudo docker compose -f docker/docker-compose.yaml exec grafana grafana cli admin reset-admin-password '<senha>'`.
-6. Fazer o deploy da aplicação pelo fluxo blue/green do servidor, que sobe a cor parada, troca o
-   upstream do proxy do host e para a outra. Não suba `cmj-blue` e `cmj-green` juntos com
-   `up -d`: cada um roda o Celery beat, e as tarefas periódicas sairiam em dobro.
+6. Fazer o deploy da aplicação com `sudo docker/deploy.sh` (seção "Deploy"), que sobe a cor
+   parada, troca o upstream do proxy do host e para a outra. Não suba `cmj-blue` e `cmj-green`
+   juntos com `up -d`: cada um roda o Celery beat, e as tarefas periódicas sairiam em dobro.
 7. Conferir em `http://127.0.0.1:9090/targets` (pelo túnel) que os alvos estão `UP`. O job
    `django` da cor parada fica sempre fora do ar; o painel "Cores da aplicação no ar" mostra 1
    fora de um deploy.
+
+### Deploy
+
+`docker/deploy.sh`, da raiz do projeto, depois do `git pull`:
+
+```bash
+sudo docker/deploy.sh                  # troca de cor (rotina)
+sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e exporters
+```
+
+1. Descobre a cor ativa pela porta no arquivo de upstream do proxy do host (8001 é a blue, 8002 a
+   green) e faz o build da outra.
+2. Confere a memória disponível (`MemAvailable`) e aborta, sem mexer em nada, se ela for menor
+   que o mínimo (seção "Memória das cores").
+3. Sobe a cor nova com `--no-deps` (Postgres, Redis e Solr não são recriados) e espera o
+   `/ready/` por até 300 s. Sem resposta, para a cor nova e aborta: a produção segue na antiga.
+4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
+   WebSocket ficam.
+5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor
+   antiga, que fica com `restart: unless-stopped`.
+
+Variáveis no `docker/.env` do servidor:
+
+| Variável | Uso |
+| --- | --- |
+| `DEPLOY_UPSTREAM_CONF` | Caminho do arquivo de upstream no nginx do host. Obrigatória. |
+| `DEPLOY_MEMORIA_MINIMA_GIB` | Memória disponível exigida antes de subir a cor nova. Padrão 6. |
+
+### Memória das cores
+
+No deploy, a cor nova sobe com a antiga ainda no ar, e as duas precisam caber na RAM ao mesmo
+tempo. Em 25/11 e 30/11/2026 não couberam: o servidor esgotou a RAM e a swap e parou de responder,
+SSH incluído, até ser religado. Cada cor tinha 12 nós do Celery e 16 workers do gunicorn, cada um
+com o Django carregado em separado, e a memória da cor crescia com os dias (de ~11 GiB logo após
+subir a 21 GiB).
+
+O que limita a memória de cada cor:
+
+| Onde | O quê |
+| --- | --- |
+| `docker/start.sh` | 4 nós do Celery (`tempo_real`, `geral`, `longas`, `ocr`), 12 processos filhos ao todo, e `--max-memory-per-child` de 768 MiB |
+| `docker/start_gunicorn.sh` | 12 workers, `--preload` e `--max-requests 500` |
+| `docker/gunicorn.conf.py` | `when_ready` fecha no mestre as conexões do Django e do Celery abertas na carga, antes do fork dos workers |
+| `docker/docker-compose.yaml` | `mem_limit` e `memswap_limit` de 10g por cor: se passar, o kernel mata processos da cor, sem usar swap nem travar o servidor |
+| `docker/docker-compose.yaml` | `restart: unless-stopped`: ao religar o servidor, volta só a cor que estava no ar |
+
+A política de restart e os limites valem quando o container é recriado, o que o deploy faz com a
+cor nova. Para aplicar a política à cor ativa sem recriá-la:
+`sudo docker update --restart unless-stopped cmj-blue cmj-green`.
+
+Uma cor recém-iniciada ocupa ~3,8 GiB (medido na produção simulada), e o `migrate` e a carga
+inicial pedem margem: por isso o `deploy.sh` exige 6 GiB disponíveis. No Grafana, o
+painel "Memória por container" da visão geral mostra o consumo de cada cor, e o Node Exporter
+Full mostra a swap, a pressão de memória e o OOM Killer.
 
 ### Postgres
 

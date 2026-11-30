@@ -129,8 +129,8 @@ comparação.
 | `materia/tramitacao` | 75.196 | 225.592 | 114 s | 41,1 MB | +165 MB |
 | `materia/materialegislativa` | 23.596 | 168.681 | 135 s | 65,6 MB | +539 MB |
 
-- API-CUS-012 [observado] Em produção, o gunicorn sobe 16 processos com tempo limite de 300 s, e o
-  nginx espera a aplicação por até 600 s. Evidência: `docker/start_gunicorn.sh:7-9`,
+- API-CUS-012 [observado] Em produção, o gunicorn sobe 12 processos com tempo limite de 300 s, e o
+  nginx espera a aplicação por até 600 s. Evidência: `docker/start_gunicorn.sh:7-8`,
   `docker/nginx/cmj_docker.conf:180-181`.
 
 ### `expand`, filtros e esquema

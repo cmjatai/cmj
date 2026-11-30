@@ -61,6 +61,9 @@ services:
     container_name: prodsim-cmj-blue
     user: "root:root"
     restart: "no"
+    # Os mesmos tetos da produção (docker-compose.yaml)
+    mem_limit: 10g
+    memswap_limit: 10g
     environment:
       DEBUG: 'False'
       USE_SOLR: 'True'
