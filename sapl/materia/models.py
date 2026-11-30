@@ -889,10 +889,9 @@ class MateriaLegislativa(CommonMixin):
         m_paths_temp.sort(key=lambda x: x[-1])
         materia_root = m_paths_temp[0][0]
 
+        use_cache = True
+
         if materia_root.checkcheck or materia_root.normajuridicas:
-
-            use_cache = True
-
             now = timezone.localtime()
             if not materia_root.normajuridicas:
                 if materia_root.data_apresentacao > (now - timedelta(days=30)).date():
