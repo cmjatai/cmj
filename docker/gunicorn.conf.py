@@ -22,15 +22,18 @@ def when_ready(server):
         return
 
     from django.db import connections
+    from kombu import pools
 
     from cmj.celery import app as celery_app
 
     connections.close_all()
 
-    pool = getattr(celery_app, "_pool", None)
-    if pool is not None:
-        pool.force_close_all()
-    # Zera o pool de conexões e o de producers, que se recriam no primeiro uso
+    # Os pools de conexão e de producers do Celery ficam num registro global do
+    # kombu, indexado pela conexão. Fechar só o pool deixaria o objeto fechado no
+    # registro, e o worker o receberia de volta ("Acquire on closed pool").
+    # reset() fecha os pools e esvazia o registro; o _after_fork() solta as
+    # referências que o app guarda. Tudo se recria no primeiro uso, já no worker.
+    pools.reset()
     celery_app._after_fork()
 
 
