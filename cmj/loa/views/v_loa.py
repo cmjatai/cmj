@@ -1,7 +1,6 @@
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN
 
-from django.db.models import Exists, OuterRef, Q
-from django.db.models.aggregates import Sum
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.response import Http404
 from django.shortcuts import redirect
@@ -17,12 +16,8 @@ from cmj.api.forms import EmendaLoaFilterSet, RegistroAjusteLoaFilterSet
 from cmj.loa.forms.f_loa import LoaForm
 from cmj.loa.models import (
     EmendaLoa,
-    EmendaLoaParlamentar,
     Loa,
-    RegistroAjusteLoaParlamentar,
 )
-from cmj.loa.models.m_ajusteloa import RegistroAjusteLoa
-from cmj.loa.models.m_prestacaoconta import PrestacaoContaRegistro
 from cmj.loa.services.s_emendaloa import EmendaLoaService
 from cmj.loa.services.s_prestacaoconta import PrestacaoContaService
 from cmj.loa.services.s_visibilidade import VisibilidadeLoaService
@@ -405,7 +400,7 @@ class LoaCrud(Crud):
             percentage_attr = f"perc_disp_{field_type}"
             percentage = getattr(l, percentage_attr, 0)
 
-            result = f"{field_display} <em>({percentage:3.1f}%)</em>"
+            result = f"{field_display} <em>({percentage:3.3f}%)</em>"
 
             # LOA-CRUD-039: divide pelos parlamentares originais (LOA-CRUD-069)
             count_lps = l.loaparlamentar_set.filter(
@@ -421,7 +416,7 @@ class LoaCrud(Crud):
 
                 result = f"""
                     {field_display}
-                    <em>({percentage:3.1f}%)</em>
+                    <em>({percentage:3.3f}%)</em>
                     <small><small class="text-gray"><hr><em>Valor por Parlamentar</em>
                         <strong>R$ {valor_por_parlamentar}</strong>
                     </small></small>
