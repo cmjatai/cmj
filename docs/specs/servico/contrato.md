@@ -57,7 +57,7 @@ mora no app do model) já estava decidida.
   Evidência: `autobase/services.py:42-78`.
 - SRV-CTR-005 [implementado] O serviço conhece o model a que pertence (`service.model`). A
   ligação é feita quando o atributo é declarado na classe do model (`__set_name__`), sem a
-  instância única por `__new__` dos serviços da LOA (`cmj/loa/services/s_emendaloa.py:25-28`).
+  instância única por `__new__` dos serviços da LOA (`cmj/loa/services/s_emendaloa.py:28-31`).
   Evidência: `autobase/services.py:34-35`.
 
 ### Métodos

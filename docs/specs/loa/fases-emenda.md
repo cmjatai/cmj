@@ -102,11 +102,11 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 ### Emenda coletiva
 
 - LOA-FASE-056 [implementado] Ao gerar a coletiva, a emenda de origem passa para -10. Ao cancelar, volta
-  para 15. Evidência: `cmj/loa/models/m_agrupamento.py:356-368`, `cmj/loa/models/m_agrupamento.py:413-415`.
+  para 15. Evidência: `cmj/loa/models/m_agrupamento.py:359-371`, `cmj/loa/models/m_agrupamento.py:416-418`.
 - LOA-FASE-057 [implementado] O cancelamento das coletivas também devolve para 15 as emendas do
   agrupamento na fase 17. As demais fases, exceto -10 (LOA-FASE-056), não mudam. Substitui a versão
   anterior, que preservava a fase 17. Decidido em 2026-11-20 (LOA-AGR-072 de
-  `docs/specs/loa/edicao-agrupamento.md`). Evidência: `cmj/loa/models/m_agrupamento.py:356-368`.
+  `docs/specs/loa/edicao-agrupamento.md`). Evidência: `cmj/loa/models/m_agrupamento.py:359-371`.
 - LOA-FASE-064 [retirada] A emenda coletiva recebia como dono o `owner` da primeira emenda do
   conjunto. Substituída por LOA-FASE-071.
 - LOA-FASE-071 [implementado] A emenda coletiva recebe como dono o responsável pelas Emendas
@@ -118,8 +118,8 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   - A recusa vem antes da I.A. e de qualquer gravação: nenhuma coletiva é criada e nenhuma emenda
     muda de fase. Vale mesmo quando nenhuma coletiva seria criada.
   - Como o responsável não opera autor, a coletiva não vira proposição (LOA-FASE-070).
-  - Evidência: `cmj/loa/models/m_agrupamento.py:377-379`, `cmj/loa/models/m_agrupamento.py:396`,
-    `LoaService.responsavel_coletivas` (`cmj/loa/services/s_loa.py:199-217`).
+  - Evidência: `cmj/loa/models/m_agrupamento.py:380-382`, `cmj/loa/models/m_agrupamento.py:399`,
+    `LoaService.responsavel_coletivas` (`cmj/loa/services/s_loa.py:213-231`).
 
   Decidido em 2026-11-26.
 - LOA-FASE-072 [implementado] A emenda coletiva não volta para a fase 10, porque não tem autor para
@@ -133,7 +133,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     emenda de origem, o editor cancela as coletivas (LOA-AGR-072) e devolve essa emenda ao autor.
   - A coletiva que já está na fase 10 continua nela até o Operador da LOA movê-la.
   - Evidência: `EmendaLoaService.validar_fase_da_coletiva`
-    (`cmj/loa/services/s_emendaloa.py:243-260`), `cmj/loa/views/v_emendaloa.py:1063-1070`,
+    (`cmj/loa/services/s_emendaloa.py:281-298`), `cmj/loa/views/v_emendaloa.py:1063-1070`,
     `cmj/api/loa/views/emendaloa.py:98-101`, `cmj/loa/forms/f_emendaloa.py:427-449`,
     `cmj/loa/forms/f_emendaloa.py:559-565`, `cmj/loa/forms/f_emendaloa.py:619-620`.
 
@@ -156,10 +156,10 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   informa o usuário em `EmendaLoa._usuario_fase` antes do `save()`, e o signal consome o atributo para
   que ele não valha no `save()` seguinte. Na criação pela API, o histórico inicial recebe o usuário logo
   após o `save()`. O detalhe da emenda mostra o usuário ao superusuário. Evidência:
-  `cmj/loa/models/m_emendaloa.py:1025-1034`, `cmj/loa/signals.py:23-38`,
+  `cmj/loa/models/m_emendaloa.py:996-1005`, `cmj/loa/signals.py:23-38`,
   `cmj/api/loa/views/emendaloa.py:104-133`, `cmj/loa/forms/f_emendaloa.py:668`,
-  `cmj/loa/views/v_emendaloa.py:1091`, `cmj/loa/models/m_agrupamento.py:348-416`,
-  `cmj/api/loa/views/agrupamentoemendaloa.py:125`, `cmj/loa/forms/f_agrupamento.py:320-326`,
+  `cmj/loa/views/v_emendaloa.py:1091`, `cmj/loa/models/m_agrupamento.py:351-419`,
+  `cmj/api/loa/views/agrupamentoemendaloa.py:125`, `cmj/loa/forms/f_agrupamento.py:328-334`,
   `sapl/materia/forms.py:3422`.
 
 ### Registros contábeis
@@ -181,15 +181,15 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     proposição e na mesma fase. Antes, a chamada quebrava ao ler o autor do dono;
   - ela segue para a matéria pelo Operador da LOA, que vincula a matéria na edição (LOA-EMD-025) e
     escolhe a fase 20 (LOA-FASE-054).
-  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:264-271`),
-    `cmj/loa/models/m_emendaloa.py:932-938`, `cmj/loa/tasks.py:22-32`.
+  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:302-309`),
+    `cmj/loa/models/m_emendaloa.py:903-909`, `cmj/loa/tasks.py:22-32`.
 
   Decidido em 2026-11-26.
 
 ### Valor
 
 - LOA-FASE-061 [implementado] Emenda com ajuste tem valor computado zero, porque o ajuste assume o papel
-  da emenda. Evidência: `cmj/loa/models/m_emendaloa.py:637-647`.
+  da emenda. Evidência: `cmj/loa/models/m_emendaloa.py:608-618`.
 
 ## Regras observadas
 
@@ -202,7 +202,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `cmj/loa/models/m_emendaloa.py:35-60`, confirmado pelo SQL de `Agrupamento.emendas`.
 - LOA-FASE-003 [observado] Cada `save()` cuja fase difere do último histórico cria um registro em
   `EmendaLoaHistoricoFase`, com fase, horário e, quando informado, o usuário (LOA-FASE-067).
-  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:1010-1042`.
+  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:981-1013`.
 
 ### Transições
 
@@ -213,16 +213,16 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 | LOA-FASE-012 [observado] | Qualquer | 15, 17 | Campo `fase` no formulário | Editor contábil sem `add_emendaloa` e não superusuário | `cmj/loa/forms/f_emendaloa.py:285-288`, `cmj/loa/forms/f_emendaloa.py:495`, `cmj/loa/forms/f_emendaloa.py:555-557` |
 | LOA-FASE-013 [observado] | 15, 17 (LOA-FASE-069) | 17 | Botão "Concluir edição contábil" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:1045-1074` |
 | LOA-FASE-014 [observado] | 15, 17 (LOA-FASE-069), exceto coletiva (LOA-FASE-072) | 10 | Botão "Devolver para correção" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:1045-1074` |
-| LOA-FASE-015 [observado] | Busca: menor que 17; o servidor aceita 12 e 15 (LOA-FASE-059) | 15 | Adicionar ao agrupamento; o servidor define a fase e ignora o `emendaloa__fase` que a tela ainda envia (LOA-FASE-060) | `emendaloa_full_editor` | `cmj/api/loa/views/emendaloa.py:354`, `cmj/api/loa/views/agrupamentoemendaloa.py:18-19`, `cmj/api/loa/views/agrupamentoemendaloa.py:116-126`, `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:480-489` |
-| LOA-FASE-016 [observado] | Entre 1 e 16, recusado se alguma estiver na 10 (LOA-AGR-082) | 17 | "Liberar para Protocolo" (salvar o formulário do agrupamento), incluindo as coletivas geradas | Formulário de agrupamento | `cmj/loa/forms/f_agrupamento.py:317-327` |
-| LOA-FASE-017 [observado] | Emenda de origem | -10 | Gerar emenda coletiva | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:413-417`, `cmj/api/loa/views/agrupamento.py:19-21`, `cmj/api/loa/views/agrupamento.py:145-151` |
-| LOA-FASE-018 [observado] | Nova coletiva | 15 | Gerar emenda coletiva | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:392-411` |
-| LOA-FASE-019 [observado] | -10 e 17 (LOA-FASE-057) | 15 | Cancelar coletivas; as coletivas geradas são excluídas | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:340-375`, `cmj/api/loa/views/agrupamento.py:169-188` |
+| LOA-FASE-015 [observado] | Busca: menor que 17; o servidor aceita 12 e 15 (LOA-FASE-059) | 15 | Adicionar ao agrupamento; o servidor define a fase e ignora o `emendaloa__fase` que a tela ainda envia (LOA-FASE-060) | `emendaloa_full_editor` | `cmj/api/loa/views/emendaloa.py:354`, `cmj/api/loa/views/agrupamentoemendaloa.py:18-19`, `cmj/api/loa/views/agrupamentoemendaloa.py:116-126`, `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:481-490` |
+| LOA-FASE-016 [observado] | Entre 1 e 16, recusado se alguma estiver na 10 (LOA-AGR-082) | 17 | "Liberar para Protocolo" (salvar o formulário do agrupamento), incluindo as coletivas geradas | Formulário de agrupamento | `cmj/loa/forms/f_agrupamento.py:325-335` |
+| LOA-FASE-017 [observado] | Emenda de origem | -10 | Gerar emenda coletiva | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:416-420`, `cmj/api/loa/views/agrupamento.py:19-21`, `cmj/api/loa/views/agrupamento.py:174-180` |
+| LOA-FASE-018 [observado] | Nova coletiva | 15 | Gerar emenda coletiva | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:395-414` |
+| LOA-FASE-019 [observado] | -10 e 17 (LOA-FASE-057) | 15 | Cancelar coletivas; as coletivas geradas são excluídas | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:343-378`, `cmj/api/loa/views/agrupamento.py:198-217` |
 | LOA-FASE-020 [observado] | 17 | 20 | Incorporar proposição como matéria, vinculando a emenda | Fluxo de `ConfirmarProposicaoForm` | `sapl/materia/forms.py:3278-3296`, `sapl/materia/forms.py:3418-3423` |
 
 - LOA-FASE-021 [observado] Só entram na coletiva as emendas com `permite_juncao_coletiva` e sem
   matéria, e só é gerada coletiva para conjuntos de mesma unidade e entidade com mais de uma emenda.
-  Evidência: `cmj/loa/models/m_agrupamento.py:252-258`, `cmj/loa/models/m_agrupamento.py:388-390`.
+  Evidência: `cmj/loa/models/m_agrupamento.py:255-261`, `cmj/loa/models/m_agrupamento.py:391-393`.
 - LOA-FASE-022 [observado] Quem tem `add_emendaloa`, incluindo superusuário e o grupo Operador da LOA,
   vê todas as fases no select, porque as limitações do campo só valem sem essa permissão. Evidência:
   `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/globalrules/map_rules.py:241-250`.
@@ -244,7 +244,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   ou `emendaloa_full_editor`, ou ser operador do autor do dono com fase até 12 ou igual a 17
   (LOA-EMD-076 de `docs/specs/loa/edicao-emenda.md`). Evidência:
   `cmj/api/loa/views/emendaloa.py:26-35`, `cmj/api/loa/views/emendaloa.py:48-54`,
-  `cmj/loa/services/s_emendaloa.py:133-154`.
+  `cmj/loa/services/s_emendaloa.py:136-157`.
 
 ### Efeitos em outros fluxos
 
@@ -261,7 +261,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   passaram pelas fases 40 ou 50, com base no histórico. Substituída por LOA-CRUD-043
   (`docs/specs/loa/crud-loa.md`).
 - LOA-FASE-044 [observado] Emenda em impedimento técnico, mesmo sem ajuste, também tem valor computado
-  zero. Evidência: `cmj/loa/models/m_emendaloa.py:637-647`.
+  zero. Evidência: `cmj/loa/models/m_emendaloa.py:608-618`.
 
 ## Dúvidas
 

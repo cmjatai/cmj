@@ -1,4 +1,7 @@
+import re
+
 from django.core.exceptions import ValidationError
+from django.db import models
 
 
 class EmendaLoaService:
@@ -232,6 +235,41 @@ class EmendaLoaService:
                     f"O Parlamentar {protegido} é o autor desta Emenda e não pode "
                     "ser retirado nem ter o valor zerado."
                 )
+
+    # --------------------------------------------------------- finalidade
+
+    # LOA-LST-081: as chaves {marcador} que a finalidade pode usar
+    MARCADORES_FINALIDADE = ("bairro", "entidade", "entidade__nome_fantasia")
+
+    def substituir_marcadores(self, emenda, texto):
+        """Troca as chaves ``{marcador}`` de ``texto`` pelos valores de ``emenda``, em
+        maiúsculas (LOA-LST-081 e LOA-AGR-097).
+
+        Chave fora de ``MARCADORES_FINALIDADE`` vira texto vazio. Devolve o texto e as
+        chaves achadas, sem espaços e em minúsculas.
+        """
+        texto = texto or ""
+        chaves = re.findall(r"\{(.*?)\}", texto)
+        achadas = []
+        for chave in chaves:
+            nome = chave.strip().lower()
+            achadas.append(nome)
+            valor = self.valor_do_marcador(emenda, nome)
+            if isinstance(valor, models.Model):
+                valor = str(valor)
+            valor = valor.upper() if valor and isinstance(valor, str) else valor
+            texto = texto.replace(f"{{{chave}}}", str(valor))
+        return texto, achadas
+
+    def valor_do_marcador(self, emenda, nome):
+        if nome not in self.MARCADORES_FINALIDADE:
+            return ""
+        obj = emenda
+        for parte in nome.split("__"):
+            obj = getattr(obj, parte, None)
+            if obj is None:
+                return ""
+        return str(obj) if "__" in nome else (obj or "")
 
     # --------------------------------------------------------- emenda coletiva
 

@@ -70,7 +70,7 @@ class EmendaLoa(CmjSearchMixin):
 
     # Marcadores aceitos na finalidade (ver help_text em f_emendaloa.py).
     # Qualquer outro é trocado por vazio para não expor atributos da emenda.
-    MARCADORES_FINALIDADE = ("bairro", "entidade", "entidade__nome_fantasia")
+    MARCADORES_FINALIDADE = EmendaLoaService.MARCADORES_FINALIDADE  # LOA-LST-081
 
     TRANSFORMADA_EM_COLETIVA = -10
     PROPOSTA = 10
@@ -566,40 +566,11 @@ class EmendaLoa(CmjSearchMixin):
     @property
     def finalidade_format(self):
         try:
-            finalidade = self.finalidade
-            chaves = re.findall(r"\{(.*?)\}", finalidade)
-
-            chave_bairro_presente = False
-            chave_entidade_presente = False
-
-            for chave in chaves:
-                chave_strip = chave.strip().lower()
-
-                if chave_strip.startswith("bairro"):
-                    chave_bairro_presente = True
-                if chave_strip.startswith("entidade"):
-                    chave_entidade_presente = True
-
-                if chave_strip not in self.MARCADORES_FINALIDADE:
-                    valor = ""
-                elif "__" in chave_strip:
-                    partes = chave_strip.split("__")
-                    obj = self
-                    for parte in partes:
-                        if hasattr(obj, parte):
-                            obj = getattr(obj, parte)
-                        else:
-                            obj = None
-                            break
-                    valor = str(obj) if obj else ""
-                elif hasattr(self, chave_strip):
-                    valor = getattr(self, chave_strip) or ""
-                    if isinstance(valor, models.Model):
-                        valor = str(valor)
-                else:
-                    valor = ""
-                valor = valor.upper() if valor and isinstance(valor, str) else valor
-                finalidade = finalidade.replace(f"{{{chave}}}", str(valor))
+            finalidade, chaves = self.service.substituir_marcadores(
+                self, self.finalidade
+            )
+            chave_bairro_presente = any(c.startswith("bairro") for c in chaves)
+            chave_entidade_presente = any(c.startswith("entidade") for c in chaves)
 
             finalidade = finalidade if finalidade[-1] != "." else finalidade[:-1]
 

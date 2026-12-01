@@ -118,6 +118,14 @@ class AgrupamentoForm(ModelForm):
                             css_class="btn-group btn-group mr-4",
                         ),
                         Div(
+                            HTML("""
+                                    <button type="button" id="forcar_finalidade_nas_emendas" class="btn btn-warning" title="Forçar finalidade global em todas as emendas">
+                                        <i class="fas fa-arrows-down-to-line"></i>
+                                    </button>
+                                """),
+                            css_class="btn-group btn-group mr-4",
+                        ),
+                        Div(
                             HTML(f"""
                                     <a href="#" id="cancelar_emendas_coletivas" class="btn btn-danger" title="Cancelar Emendas Coletivas e/ou reverter para edição">
                                         <i class="fas fa-arrow-rotate-left"></i>

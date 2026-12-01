@@ -279,7 +279,9 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
         elrc.agrupamento = validated_data["agrupamento"]
         elrc.despesa = validated_data["despesa"]
         elrc.percentual = validated_data["percentual"]
-        elrc.save()
+        # pelo serviço do model: o validar roda de novo com a despesa resolvida dos
+        # dados digitados (LOA-AGR-034)
+        self.gravar_pelo_servico(elrc, {}, True)
 
         vkeys_clear = set(v.keys()) - set(validated_data.keys())
         for k in vkeys_clear:

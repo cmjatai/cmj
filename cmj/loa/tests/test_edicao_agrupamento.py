@@ -850,3 +850,416 @@ def test_busca_mostra_emenda_de_outro_agrupamento_no_fim_com_o_agrupamento(
         "nome": "Outro",
         "link_detail_backend": f"/loa/agrupamento/{outro.pk}",
     }
+
+
+# ------------------------------------------------- dedução padrão só com percentual negativo
+
+
+@pytest.fixture
+def despesa_estruturada(loa):
+    """Fábrica de despesas com órgão, unidade, função, subfunção e fonte nos anexos da LOA."""
+    from cmj.loa.models import (
+        Acao,
+        Fonte,
+        Funcao,
+        Natureza,
+        Orgao,
+        Programa,
+        SubFuncao,
+    )
+
+    orgao = mommy.make(Orgao, loa=loa, codigo="02")
+    unidade = mommy.make(UnidadeOrcamentaria, loa=loa, orgao=orgao, codigo="03")
+    funcao = mommy.make(Funcao, loa=loa, codigo="10")
+    subfuncao = mommy.make(SubFuncao, loa=loa, codigo="301")
+    fonte = mommy.make(Fonte, loa=loa, codigo="100.000")
+
+    def _make(programa="0001", acao="2.001", natureza="3.3.90.39.00"):
+        return Despesa.objects.create(
+            loa=loa,
+            orgao=orgao,
+            unidade=unidade,
+            funcao=funcao,
+            subfuncao=subfuncao,
+            programa=Programa.objects.get_or_create(loa=loa, codigo=programa)[0],
+            acao=Acao.objects.get_or_create(loa=loa, codigo=acao)[0],
+            natureza=Natureza.objects.get_or_create(loa=loa, codigo=natureza)[0],
+            fonte=fonte,
+        )
+
+    return _make
+
+
+def dados_do_registro(agrupamento, despesa, percentual, escolhida=True):
+    """Corpo enviado pela tela: a despesa da busca, ou só os dados digitados."""
+    return {
+        "agrupamento": agrupamento.pk,
+        "despesa": despesa.pk if escolhida else "",
+        "codigo": (
+            f"{despesa.funcao.codigo}.{despesa.subfuncao.codigo}"
+            f".{despesa.programa.codigo}.{despesa.acao.codigo}"
+        ),
+        "orgao": despesa.orgao.codigo,
+        "unidade": despesa.unidade.codigo,
+        "especificacao": "Especificação",
+        "natureza": despesa.natureza.codigo,
+        "fonte": despesa.fonte.codigo,
+        "percentual": percentual,
+    }
+
+
+def incluir_registro(client, dados):
+    # a resposta usa o __str__ da despesa, que lê a view SQL loa_despesa_consulta,
+    # ausente nos testes
+    with mock.patch.object(Despesa, "__str__", lambda self: f"Despesa {self.pk}"):
+        return client.post(
+            "/api/loa/agrupamentoregistrocontabil/create_for_agrupamento_update/",
+            dados,
+            format="json",
+        )
+
+
+@pytest.mark.spec("LOA-AGR-034")
+@pytest.mark.parametrize(
+    "campo, area",
+    [
+        ("despesa_default_deducao_saude", "Saúde"),
+        ("despesa_default_deducao_educacao", "Educação"),
+        ("despesa_default_deducao_diversos", "Diversos"),
+    ],
+)
+def test_deducao_padrao_escolhida_recusa_percentual_positivo(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada, campo, area
+):
+    despesa = despesa_estruturada()
+    setattr(loa, campo, despesa)
+    loa.save()
+
+    r = incluir_registro(
+        api(editor_contabil), dados_do_registro(agrupamento, despesa, "100,00")
+    )
+
+    assert r.status_code == 400, r.content
+    assert f"dedução padrão de {area}" in str(r.data["percentual"])
+    assert not AgrupamentoRegistroContabil.objects.filter(
+        agrupamento=agrupamento
+    ).exists()
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_deducao_padrao_digitada_recusa_percentual_positivo(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada
+):
+    despesa = despesa_estruturada()
+    loa.despesa_default_deducao_saude = despesa
+    loa.save()
+    despesas_antes = Despesa.objects.count()
+
+    r = incluir_registro(
+        api(editor_contabil),
+        dados_do_registro(agrupamento, despesa, "100,00", escolhida=False),
+    )
+
+    assert r.status_code == 400, r.content
+    assert "dedução padrão de Saúde" in str(r.data["percentual"])
+    assert Despesa.objects.count() == despesas_antes
+    assert not AgrupamentoRegistroContabil.objects.filter(
+        agrupamento=agrupamento
+    ).exists()
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_deducao_padrao_aceita_percentual_negativo(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada
+):
+    despesa = despesa_estruturada()
+    loa.despesa_default_deducao_saude = despesa
+    loa.save()
+
+    r = incluir_registro(
+        api(editor_contabil), dados_do_registro(agrupamento, despesa, "-100,00")
+    )
+
+    assert r.status_code == 201, r.content
+    registro = AgrupamentoRegistroContabil.objects.get(agrupamento=agrupamento)
+    assert (registro.despesa_id, registro.percentual) == (
+        despesa.pk,
+        Decimal("-100.00"),
+    )
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_outra_despesa_continua_aceitando_percentual_positivo(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada
+):
+    loa.despesa_default_deducao_saude = despesa_estruturada()
+    loa.save()
+    outra = despesa_estruturada(natureza="4.4.90.52.00")
+
+    r = incluir_registro(
+        api(editor_contabil), dados_do_registro(agrupamento, outra, "100,00")
+    )
+
+    assert r.status_code == 201, r.content
+    registro = AgrupamentoRegistroContabil.objects.get(agrupamento=agrupamento)
+    assert (registro.despesa_id, registro.percentual) == (
+        outra.pk,
+        Decimal("100.00"),
+    )
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_api_gerada_recusa_criar_deducao_padrao_com_percentual_positivo(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada
+):
+    despesa = despesa_estruturada()
+    loa.despesa_default_deducao_educacao = despesa
+    loa.save()
+
+    r = api(editor_contabil).post(
+        "/api/loa/agrupamentoregistrocontabil/",
+        {"agrupamento": agrupamento.pk, "despesa": despesa.pk, "percentual": "50.00"},
+        format="json",
+    )
+
+    assert r.status_code == 400, r.content
+    assert "dedução padrão de Educação" in str(r.data["percentual"])
+    assert not AgrupamentoRegistroContabil.objects.filter(
+        agrupamento=agrupamento
+    ).exists()
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_api_gerada_recusa_trocar_para_positivo_o_percentual_da_deducao_padrao(
+    api, editor_contabil, agrupamento, loa, despesa_estruturada
+):
+    despesa = despesa_estruturada()
+    loa.despesa_default_deducao_diversos = despesa
+    loa.save()
+    registro = AgrupamentoRegistroContabil.objects.create(
+        agrupamento=agrupamento, despesa=despesa, percentual=Decimal("-100.00")
+    )
+
+    r = api(editor_contabil).patch(
+        f"/api/loa/agrupamentoregistrocontabil/{registro.pk}/",
+        {"percentual": "100.00"},
+        format="json",
+    )
+
+    assert r.status_code == 400, r.content
+    assert "dedução padrão de Diversos" in str(r.data["percentual"])
+    registro.refresh_from_db()
+    assert registro.percentual == Decimal("-100.00")
+
+
+@pytest.mark.spec("LOA-AGR-034")
+def test_salvar_do_servico_recusa_deducao_padrao_com_percentual_positivo(
+    agrupamento, loa, despesa_estruturada
+):
+    despesa = despesa_estruturada()
+    loa.despesa_default_deducao_saude = despesa
+    loa.save()
+    registro = AgrupamentoRegistroContabil(
+        agrupamento=agrupamento, despesa=despesa, percentual=Decimal("100.00")
+    )
+
+    with pytest.raises(ValidationError) as erro:
+        AgrupamentoRegistroContabil.service.salvar(None, registro, {}, True)
+
+    assert "percentual" in erro.value.message_dict
+    assert registro.pk is None
+
+
+# ------------------------------------------------- chaves da finalidade na prévia
+
+
+@pytest.fixture
+def coletiva_com_entidade(agrupamento, make_emenda):
+    """Duas emendas da mesma unidade, entidade e bairro, que formam uma coletiva."""
+    from cmj.core.models import Bairro
+    from cmj.loa.models import Entidade
+
+    entidade = mommy.make(Entidade, nome_fantasia="Casa Abrigo", cnes="", cpfcnpj="")
+    bairro = mommy.make(Bairro, nome="Centro")
+    for _ in range(2):
+        el = make_emenda(
+            fase=EC, permite_juncao_coletiva=True, entidade=entidade, bairro=bairro
+        )
+        AgrupamentoEmendaLoa.objects.create(agrupamento=agrupamento, emendaloa=el)
+    return agrupamento
+
+
+def html_da_previa(client, agrupamento, model="1"):
+    capturado = []
+
+    def capturar(*args, main_template=None, **kwargs):
+        capturado.append(main_template)
+        return pdf_vazio()
+
+    with mock.patch("cmj.api.loa.views.agrupamento.make_pdf", capturar):
+        r = client.get(f"/api/loa/agrupamento/{agrupamento.pk}/view/?model={model}")
+    assert r.status_code == 200, r.content
+    return " ".join(" ".join(capturado).split())
+
+
+@pytest.mark.spec("LOA-AGR-097")
+def test_previa_troca_as_chaves_da_finalidade_digitada(
+    client, editor_contabil, coletiva_com_entidade
+):
+    coletiva_com_entidade.finalidade = "Apoio à {entidade__nome_fantasia} no {bairro}"
+    coletiva_com_entidade.save()
+    client.force_login(editor_contabil)
+
+    html = html_da_previa(client, coletiva_com_entidade)
+
+    assert html.count("Apoio à CASA ABRIGO no CENTRO") == 2  # ementa e Art. 1º
+    assert "{entidade" not in html and "{bairro" not in html
+    assert "em benefício de" not in html
+    assert "Localidade beneficiada" not in html
+
+
+@pytest.mark.spec("LOA-AGR-097")
+def test_previa_troca_as_chaves_da_finalidade_automatica(
+    client, editor_contabil, coletiva_com_entidade
+):
+    coletiva_com_entidade.finalidade = ""
+    coletiva_com_entidade.save()
+    client.force_login(editor_contabil)
+
+    with mock.patch(GERAR, return_value="Reforma da {entidade__nome_fantasia}"):
+        html = html_da_previa(client, coletiva_com_entidade)
+
+    assert html.count("Reforma da CASA ABRIGO") == 2
+    assert "em benefício de" not in html
+    # o bairro não é citado por chave: continua no fim
+    assert "Localidade beneficiada: Centro" in html
+
+
+@pytest.mark.spec("LOA-AGR-097")
+def test_previa_sem_chaves_continua_citando_entidade_e_bairro(
+    client, editor_contabil, coletiva_com_entidade
+):
+    coletiva_com_entidade.finalidade = "Apoio às atividades"
+    coletiva_com_entidade.save()
+    client.force_login(editor_contabil)
+
+    html = html_da_previa(client, coletiva_com_entidade)
+
+    assert html.count("em benefício de <strong>Casa Abrigo </strong>") == 2
+    assert html.count("Localidade beneficiada: Centro") == 2
+
+
+@pytest.mark.spec("LOA-AGR-097")
+def test_previa_modelo_3_cita_a_entidade_no_art_1_sem_a_finalidade(
+    client, editor_contabil, coletiva_com_entidade
+):
+    coletiva_com_entidade.finalidade = "Apoio à {entidade__nome_fantasia}"
+    coletiva_com_entidade.save()
+    client.force_login(editor_contabil)
+
+    html = html_da_previa(client, coletiva_com_entidade, model="3")
+
+    assert html.count("Apoio à CASA ABRIGO") == 1  # só na ementa
+    assert html.count("em benefício de <strong>Casa Abrigo </strong>") == 1  # Art. 1º
+
+
+# ------------------------------------------------- finalidade global nas emendas
+
+
+@pytest.fixture
+def agrupamento_com_fases(agrupamento, make_emenda):
+    """Emendas do agrupamento na 15, na 17 e na -10, com a finalidade própria."""
+    emendas = {}
+    for fase in (EC, LC, EmendaLoa.TRANSFORMADA_EM_COLETIVA):
+        el = make_emenda(
+            fase=fase,
+            finalidade=f"Própria da fase {fase}",
+            prefixo_finalidade="para",
+        )
+        AgrupamentoEmendaLoa.objects.create(agrupamento=agrupamento, emendaloa=el)
+        emendas[fase] = el
+    agrupamento.finalidade = "Apoio à {entidade__nome_fantasia}"
+    agrupamento.save()
+    return emendas
+
+
+def forcar(client, agrupamento):
+    return client.post(
+        f"/api/loa/agrupamento/{agrupamento.pk}/forcar_finalidade_nas_emendas/"
+    )
+
+
+@pytest.mark.spec("LOA-AGR-098")
+def test_forcar_copia_a_finalidade_global_so_nas_emendas_da_fase_15(
+    api, editor_contabil, agrupamento, agrupamento_com_fases
+):
+    r = forcar(api(editor_contabil), agrupamento)
+
+    assert r.status_code == 200, r.content
+    assert (r.data["alteradas"], r.data["fora"]) == (1, 2)
+    assert r.data["detail"] == (
+        "Finalidade global aplicada a 1 Emenda(s) em edição contábil. "
+        "2 Emenda(s) em outras fases não foram alteradas."
+    )
+    # vai como está gravada, com as chaves, e o prefixo é limpo
+    da_15 = recarregar(agrupamento_com_fases[EC])
+    assert (da_15.finalidade, da_15.prefixo_finalidade) == (
+        "Apoio à {entidade__nome_fantasia}",
+        "",
+    )
+    for fase in (LC, EmendaLoa.TRANSFORMADA_EM_COLETIVA):
+        outra = recarregar(agrupamento_com_fases[fase])
+        assert (outra.finalidade, outra.prefixo_finalidade) == (
+            f"Própria da fase {fase}",
+            "para",
+        )
+
+
+@pytest.mark.spec("LOA-AGR-098")
+def test_forcar_limpa_o_prefixo_mesmo_com_a_finalidade_ja_igual(
+    api, editor_contabil, agrupamento, agrupamento_com_fases
+):
+    da_15 = agrupamento_com_fases[EC]
+    da_15.finalidade = agrupamento.finalidade
+    da_15.save()
+
+    r = forcar(api(editor_contabil), agrupamento)
+
+    assert r.status_code == 200, r.content
+    assert recarregar(da_15).prefixo_finalidade == ""
+
+
+@pytest.mark.spec("LOA-AGR-099")
+def test_forcar_recusa_agrupamento_sem_finalidade_global(
+    api, editor_contabil, agrupamento, agrupamento_com_fases
+):
+    agrupamento.finalidade = "   "
+    agrupamento.save()
+
+    r = forcar(api(editor_contabil), agrupamento)
+
+    assert r.status_code == 400
+    assert "não tem finalidade global" in str(r.data)
+    assert recarregar(agrupamento_com_fases[EC]).finalidade == f"Própria da fase {EC}"
+
+
+@pytest.mark.spec("LOA-AGR-099")
+@pytest.mark.parametrize("perfil", ["anonimo", "autor"])
+def test_forcar_recusa_quem_nao_edita(
+    request, client, perfil, agrupamento, agrupamento_com_fases
+):
+    if perfil != "anonimo":
+        client.force_login(request.getfixturevalue(perfil))
+
+    r = forcar(client, agrupamento)
+
+    assert r.status_code in (401, 403)
+    assert recarregar(agrupamento_com_fases[EC]).finalidade == f"Própria da fase {EC}"
+
+
+@pytest.mark.spec("LOA-AGR-099")
+def test_servico_de_forcar_confere_a_permissao(
+    autor, agrupamento, agrupamento_com_fases
+):
+    with pytest.raises(PermissionDenied):
+        Agrupamento.service.forcar_finalidade_nas_emendas(autor, agrupamento)

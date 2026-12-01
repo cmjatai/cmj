@@ -149,6 +149,7 @@ export default class AgrupamentoUpdate {
           this.mostrarMensagem(error.response?.data?.error || 'Ocorreu um erro ao gerar a emenda coletiva.')
         })
     })
+    this.form.find('#forcar_finalidade_nas_emendas').click(() => this.forcarFinalidadeNasEmendas())
     const cancelar_emendas_coletivas = this.form.find('#cancelar_emendas_coletivas')
     cancelar_emendas_coletivas.click(() => {
       // LOA-AGR-072: exclui as coletivas e devolve à edição contábil as emendas em -10 e 17
@@ -530,6 +531,26 @@ export default class AgrupamentoUpdate {
       })
       .catch((error) => {
         this.mostrarMensagem(mensagemDoErro(error), 'danger', 'Não foi possível devolver a Emenda.')
+      })
+  }
+
+  // Copia a finalidade global para as emendas em edição contábil, depois de confirmar,
+  // e recarrega a lista das selecionadas (LOA-AGR-098 e 099)
+  forcarFinalidadeNasEmendas () {
+    const pergunta =
+      'A finalidade global do agrupamento substituirá a finalidade de cada Emenda selecionada ' +
+      'que está em edição contábil. As Emendas em outras fases não mudam. Continuar?'
+    if (!window.confirm(pergunta)) return Promise.resolve()
+
+    return axios.post(`${this.urlBase}/forcar_finalidade_nas_emendas/`)
+      .then((response) => {
+        this.mostrarMensagem(response.data.detail, 'success')
+        this.loadEmendasAgrupamento()
+      })
+      .catch((error) => {
+        this.mostrarMensagem(
+          mensagemDoErro(error), 'danger', 'Não foi possível forçar a finalidade global nas Emendas.'
+        )
       })
   }
 

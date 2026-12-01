@@ -12,6 +12,9 @@ from django.utils.translation import gettext_lazy as _
 from cmj.loa.models.m_emendaloa import EmendaLoa, EmendaLoaParlamentar
 from cmj.loa.models.m_registrocontabil import EmendaLoaRegistroContabil
 from cmj.loa.services.s_agrupamento import AgrupamentoService
+from cmj.loa.services.s_agrupamentoregistrocontabil import (
+    AgrupamentoRegistroContabilService,
+)
 from cmj.utils import PERCENTAGE_VALIDATOR, quantize
 from cmj.utils.genia.loa_agrupamento import (
     IAEmentaEmendaColetiva,
@@ -499,6 +502,8 @@ class AgrupamentoRegistroContabil(models.Model):
     OPERACAO_CHOICE = ((DEDUCAO, _("Dedução")), (INSERCAO, _("Inserção")))
 
     objects = AgrupamentoRegistroContabilManager()
+
+    service = AgrupamentoRegistroContabilService()
 
     agrupamento = models.ForeignKey(
         "loa.Agrupamento",

@@ -91,6 +91,35 @@ class AgrupamentoViewSet:
             dados["agrupamento_finalidade"] = agrupamento.finalidade
         return Response(dados)
 
+    @action(
+        methods=[
+            "post",
+        ],
+        detail=True,
+        permission_classes=(AgrupamentoPermission,),
+    )
+    def forcar_finalidade_nas_emendas(self, request, *args, **kwargs):
+        """Finalidade global nas emendas em edição contábil (LOA-AGR-098 e 099)."""
+        agrupamento = self.get_queryset().filter(id=kwargs["pk"]).first()
+        if not agrupamento:
+            return JsonResponse({"detail": "Agrupamento não encontrado."}, status=404)
+
+        try:
+            alteradas, fora = Agrupamento.service.forcar_finalidade_nas_emendas(
+                request.user, agrupamento
+            )
+        except PermissionDenied as e:
+            raise DRFPermissionDenied(str(e))
+        except ValidationError as e:
+            raise DRFValidationError(e.messages)
+
+        detail = (
+            f"Finalidade global aplicada a {alteradas} Emenda(s) em edição contábil."
+        )
+        if fora:
+            detail += f" {fora} Emenda(s) em outras fases não foram alteradas."
+        return Response({"detail": detail, "alteradas": alteradas, "fora": fora})
+
     @wrapper_queryset_response_for_drf_action(model=EmendaLoa)
     def get_emendas(self, **kwargs):
         self.serializer_class = EmendaLoaSearchSerializer
@@ -231,6 +260,11 @@ class AgrupamentoViewSet:
             if context["model"] == "2":
                 emenda_coletiva["finalidade_automatica"] = ""
                 emenda_coletiva["finalidade_customizada"] = ""
+
+            # LOA-AGR-097: chaves {marcador} das finalidades trocadas como na coletiva
+            emenda_coletiva.update(
+                agrupamento.service.finalidades_da_previa(agrupamento, emenda_coletiva)
+            )
 
             template = render_to_string("loa/pdf/agrupamento_preview.html", context)
             pdf_file = make_pdf(base_url=base_url, main_template=template)
