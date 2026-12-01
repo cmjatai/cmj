@@ -237,15 +237,15 @@ class LoaCrud(Crud):
 
         def hook_perc_disp_total(self, *args, **kwargs):
             l = args[0]
-            return f" <em>({l.perc_disp_total:3.1f}%)</em>", ""
+            return f" <em>({l.perc_disp_total:3.3f}%)</em>", ""
 
         def hook_perc_disp_saude(self, *args, **kwargs):
             l = args[0]
-            return f" <em>({l.perc_disp_saude:3.1f}%)</em>", ""
+            return f" <em>({l.perc_disp_saude:3.3f}%)</em>", ""
 
         def hook_perc_disp_diversos(self, *args, **kwargs):
             l = args[0]
-            return f" <em>({l.perc_disp_diversos:3.1f}%)</em>", ""
+            return f" <em>({l.perc_disp_diversos:3.3f}%)</em>", ""
 
     class CreateView(Crud.CreateView):
         form_class = LoaForm
