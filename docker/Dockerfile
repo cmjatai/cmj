@@ -36,9 +36,11 @@ ADD _templates  /var/cmjatai/cmj/_templates
 ADD cmj         /var/cmjatai/cmj/cmj
 ADD sapl        /var/cmjatai/cmj/sapl
 
-#COPY cmj/.env $HOME/cmj/
 COPY manage.py $HOME
-RUN python3 manage.py collectstatic --noinput --clear --settings=cmj.settings.fake --no-default-ignore
+# Sem .env na imagem (.dockerignore): as duas variáveis valem só para este comando. O
+# settings.fake troca o banco por sqlite e não o abre; o DEBUG não muda o que é coletado.
+RUN DEBUG=False DATABASE_URL_PRD=sqlite://:memory: \
+    python3 manage.py collectstatic --noinput --clear --settings=cmj.settings.fake --no-default-ignore
 RUN rm -rf /var/cmjatai/cmj/db.sqlite3
 
 COPY docker/start.sh $HOME

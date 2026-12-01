@@ -10,5 +10,15 @@ bower
 .cache
 .project
 .travis.yml
-.env
 .idea
+
+# Credenciais e configuração local não entram na imagem. Padrão sem "**/" só vale na raiz do
+# contexto. Em execução a produção lê o .env do volume cmj_data.
+**/.env
+**/*.env
+!docker/prodsim/compose.env
+docker/prodsim/certs
+**/*.pfx
+**/*.key
+**/*.pem
+**/security.json
