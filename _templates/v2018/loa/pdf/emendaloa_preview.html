@@ -151,7 +151,9 @@
 
                 <ol>
                   {% for emenda in object.get_parlamentares_com_emendas_substituidas|lookup:elp.parlamentar.id %}
-                    <li>{{ emenda }}</li>
+                  {% if emenda.finalidade != object.finalidade %}
+                    <li>{{ emenda.finalidade_format }}</li>
+                  {% endif %}
                   {% endfor %}
                 </ol>
               {% endif %}

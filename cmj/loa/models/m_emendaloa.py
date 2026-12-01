@@ -326,7 +326,14 @@ class EmendaLoa(CmjSearchMixin):
                 manager="all_objects"
             ).filter(emendaloaparlamentar_set__parlamentar__id=p.parlamentar.id)
             result[p.parlamentar.id] = list(
-                map(lambda e: e.finalidade_format, emendas_substituidas)
+                map(
+                    lambda e: {
+                        "object": e,
+                        "finalidade_format": e.finalidade_format,
+                        "finalidade": e.finalidade,
+                    },
+                    emendas_substituidas,
+                )
             )
         return result
 
