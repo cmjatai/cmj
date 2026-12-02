@@ -83,7 +83,8 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 - LOA-FASE-062 [implementado] O superusuário usa a mesma tela de edição do autor, sem limitação das fases
   no select. Evidência: `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/loa/views/v_emendaloa.py:1027-1041`.
 - LOA-FASE-063 [implementado] O editor contábil pode devolver para a fase 10, pelo botão "Devolver para
-  correção", emendas nas fases 15 ou 17, exceto a coletiva (LOA-FASE-072). Evidência: `cmj/loa/views/v_emendaloa.py:1045-1077`.
+  correção", emendas nas fases 15 ou 17, exceto a coletiva (LOA-FASE-072). A emenda devolvida sai do
+  agrupamento em que estiver (LOA-AGR-100 de `docs/specs/loa/edicao-agrupamento.md`). Evidência: `cmj/loa/views/v_emendaloa.py:1045-1077`.
 - LOA-FASE-069 [implementado] Os botões "Concluir edição contábil" (→ 17) e "Devolver para correção"
   (→ 10) só agem sobre emendas nas fases 15 e 17, para qualquer usuário, inclusive o Operador da LOA e
   o superusuário. Em outra fase, o servidor recusa a ação com erro no formulário e mantém a fase.
@@ -156,7 +157,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   informa o usuário em `EmendaLoa._usuario_fase` antes do `save()`, e o signal consome o atributo para
   que ele não valha no `save()` seguinte. Na criação pela API, o histórico inicial recebe o usuário logo
   após o `save()`. O detalhe da emenda mostra o usuário ao superusuário. Evidência:
-  `cmj/loa/models/m_emendaloa.py:996-1005`, `cmj/loa/signals.py:23-38`,
+  `cmj/loa/models/m_emendaloa.py:993-1002`, `cmj/loa/signals.py:23-38`,
   `cmj/api/loa/views/emendaloa.py:104-133`, `cmj/loa/forms/f_emendaloa.py:668`,
   `cmj/loa/views/v_emendaloa.py:1091`, `cmj/loa/models/m_agrupamento.py:351-419`,
   `cmj/api/loa/views/agrupamentoemendaloa.py:125`, `cmj/loa/forms/f_agrupamento.py:328-334`,
@@ -181,8 +182,8 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     proposição e na mesma fase. Antes, a chamada quebrava ao ler o autor do dono;
   - ela segue para a matéria pelo Operador da LOA, que vincula a matéria na edição (LOA-EMD-025) e
     escolhe a fase 20 (LOA-FASE-054).
-  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:302-309`),
-    `cmj/loa/models/m_emendaloa.py:903-909`, `cmj/loa/tasks.py:22-32`.
+  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:362-369`),
+    `cmj/loa/models/m_emendaloa.py:900-906`, `cmj/loa/tasks.py:22-32`.
 
   Decidido em 2026-11-26.
 
@@ -202,7 +203,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `cmj/loa/models/m_emendaloa.py:35-60`, confirmado pelo SQL de `Agrupamento.emendas`.
 - LOA-FASE-003 [observado] Cada `save()` cuja fase difere do último histórico cria um registro em
   `EmendaLoaHistoricoFase`, com fase, horário e, quando informado, o usuário (LOA-FASE-067).
-  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:981-1013`.
+  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:978-1010`.
 
 ### Transições
 

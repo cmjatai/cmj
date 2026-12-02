@@ -3,8 +3,9 @@
 Status: observado; D1 a D7 implementadas (LOA-AGR-003, 012, 045 a 047, 053, 063, 064, 082, 083 e
 090); LOA-AGR-072 refeita e implementada; LOA-AGR-091 a 096 implementadas (devolução pela tela);
 LOA-AGR-034 implementada (dedução padrão só com percentual negativo); LOA-AGR-097 implementada
-(chaves da finalidade na prévia); LOA-AGR-098 e 099 implementadas (finalidade global nas emendas)
-Última verificação: 2026-11-26 (commit `886f8b7a5`)
+(chaves da finalidade na prévia); LOA-AGR-098 e 099 implementadas (finalidade global nas emendas);
+LOA-AGR-100 implementada (emenda na fase 10 sai do agrupamento)
+Última verificação: 2026-12-02 (commit `c0a388107`)
 Código principal: `cmj/loa/views/v_agrupamento.py`, `cmj/loa/forms/f_agrupamento.py`,
 `cmj/loa/models/m_agrupamento.py`, `cmj/loa/services/s_agrupamento.py`,
 `cmj/loa/services/s_agrupamentoregistrocontabil.py`, `cmj/loa/signals.py`, `cmj/api/loa/views/agrupamento.py`,
@@ -12,7 +13,8 @@ Código principal: `cmj/loa/views/v_agrupamento.py`, `cmj/loa/forms/f_agrupament
 `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js`
 Testes: `cmj/loa/tests/test_edicao_agrupamento.py` (regras acordadas e LOA-AGR-081),
 `_frontend/v2018/tests/apps/loa/agrupamento-devolver.spec.js` (LOA-AGR-091, 093 e 096 na tela),
-`_frontend/v2018/tests/apps/loa/agrupamento-finalidade-global.spec.js` (LOA-AGR-098 e 099 na tela). As
+`_frontend/v2018/tests/apps/loa/agrupamento-finalidade-global.spec.js` (LOA-AGR-098 e 099 na tela),
+`cmj/loa/tests/test_edicao_emenda.py` (LOA-AGR-100). As
 regras de fase citadas têm testes em `cmj/loa/tests/test_fases_emenda.py`.
 
 As regras `[observado]` foram obtidas por leitura do código, sem executar os fluxos. As decisões
@@ -96,6 +98,8 @@ A LOA define uma despesa de dedução padrão para Saúde, Educação e Diversos
     emendas, uma por linha.
   - Para liberar, o editor remove as devolvidas do agrupamento (LOA-AGR-043) ou espera o autor
     devolvê-las à fase 12.
+  - Desde LOA-AGR-100, a emenda que passa para a fase 10 sai do agrupamento. A recusa fica para a
+    coletiva que já estava na fase 10 e para o vínculo gravado sem passar pelo `save()` da emenda.
   - As emendas na fase -10, já transformadas em coletiva, não contam.
   - A coletiva não é mais levada à fase 10 (LOA-FASE-072); ela só conta aqui se já estava nessa
     fase.
@@ -317,6 +321,26 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   de um agrupamento, o mesmo da lixeira, e só para usuário autenticado com a permissão (item 7).
   Evidência: `cmj/api/loa/views/agrupamento.py:56`, `cmj/loa/services/s_agrupamento.py:141-151`.
 
+### Emenda na fase 10 sai do agrupamento (D12 e D14, decididas em 2026-12-02)
+
+- LOA-AGR-100 [implementado] A emenda que passa para a fase 10 sai do agrupamento em que está e
+  fica livre para a edição normal do autor. Vale para todo caminho que grava pelo `save()` da
+  emenda: o botão "Devolver para correção" da edição (LOA-FASE-063), o select de fase do Operador
+  da LOA e do superusuário, o PATCH da API e a devolução por esta tela (LOA-AGR-092), que já
+  desfazia o vínculo antes.
+  - A emenda mantém os registros contábeis que tinha pelo agrupamento, sincronizados com o valor
+    dela no mesmo `save()` (LOA-AGR-046). Daí em diante o agrupamento não mexe mais neles, e a
+    edição segue LOA-EMD-087 de `docs/specs/loa/edicao-emenda.md`.
+  - A finalidade do agrupamento não é gerada de novo (D14): o editor a gera pelo Ctrl+clique
+    (LOA-AGR-051). A devolução por esta tela continua gerando (LOA-AGR-092).
+  - A emenda deixa de bloquear a liberação do agrupamento (LOA-AGR-082).
+  - A regra fica em `EmendaLoaService.sair_do_agrupamento_na_proposta`, chamado no fim do `save()`
+    da emenda. `QuerySet.update()` não passa por ele.
+  - Sem rota nova: quem leva a emenda à fase 10 continua sujeito às permissões de LOA-FASE-052,
+    063 e 065 de `docs/specs/loa/fases-emenda.md`. O vínculo é apagado sem ler dados do cliente.
+  - Evidência: `cmj/loa/services/s_emendaloa.py:341-358`, `cmj/loa/models/m_emendaloa.py:795`,
+    `cmj/loa/models/m_emendaloa.py:808`.
+
 ## Regras observadas
 
 ### Acesso
@@ -537,6 +561,18 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
 - D11. Em que fases a emenda recebe a finalidade global pelo botão de LOA-AGR-098? As
   selecionadas podem estar nas fases 15, 17 e -10. Decisão (2026-12-01): só na fase 15; as das
   fases 17 e -10 ficam como estão, e a mensagem diz quantas ficaram de fora.
+- D12. A emenda devolvida pelo botão da edição dela continuava no agrupamento, na fase 10, com
+  os registros vindos dele e bloqueando a liberação; a devolvida por esta tela saía dele. O
+  agrupamento recusa incluir emenda na fase 10 (LOA-FASE-058). Decisão (2026-12-02): a emenda que
+  volta para a fase 10 sai do agrupamento e fica livre para a edição normal, mantendo os registros
+  que tinha por ele (LOA-AGR-100).
+- D13. Na fase 10, o autor altera tipo, entidade e unidade; dentro do agrupamento, os percentuais
+  dele eram reaplicados mesmo com outra unidade, e a mudança para modificativa deixava a emenda
+  sem registros. Decisão (2026-12-02): mudar tipo, entidade, unidade ou finalidade na fase 10
+  apaga os registros e recria a dedução padrão da LOA, só nessa fase (LOA-EMD-087 de
+  `docs/specs/loa/edicao-emenda.md`).
+- D14. A saída pela edição da emenda gera de novo a finalidade do agrupamento, como a lixeira?
+  Decisão (2026-12-02): não gera; o editor usa o Ctrl+clique quando quiser.
 
 - D8. Em que fases a emenda pode ser devolvida por esta tela? Na busca aparecem as fases 10, 12 e
   15; nas selecionadas, 15, 17 e -10. O botão da edição da emenda só age nas fases 15 e 17

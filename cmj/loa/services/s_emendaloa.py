@@ -297,6 +297,66 @@ class EmendaLoaService:
             "Emendas Coletivas do agrupamento e devolva as emendas de origem."
         )
 
+    # ------------------------------------------- fase 10, agrupamento e registros
+
+    # LOA-EMD-031: fora da fase 10, mudar estes campos apaga os registros contábeis
+    CAMPOS_QUE_REFAZEM_REGISTROS = ("tipo", "unidade_id")
+    # LOA-EMD-087: na fase 10, também a entidade e a finalidade
+    CAMPOS_QUE_REFAZEM_REGISTROS_NA_PROPOSTA = (
+        "tipo",
+        "entidade_id",
+        "unidade_id",
+        "finalidade",
+    )
+
+    @staticmethod
+    def _normalizar(campo, valor):
+        """A finalidade do formulário chega com ``\\r\\n`` e espaços nas pontas."""
+        if campo == "finalidade":
+            return (valor or "").replace("\r\n", "\n").strip()
+        return valor
+
+    def refaz_registros(self, anterior, emenda):
+        """Se a gravação de ``emenda`` apaga os registros contábeis dela (LOA-EMD-031 e 087).
+
+        ``anterior`` é a emenda como estava gravada; a fase dele diz onde a alteração foi
+        feita. Vale para a emenda fora de agrupamento: quem chama recria a dedução
+        padrão da LOA quando não sobra registro.
+        """
+        from cmj.loa.models import EmendaLoa
+
+        if anterior is None:
+            return False
+        campos = (
+            self.CAMPOS_QUE_REFAZEM_REGISTROS_NA_PROPOSTA
+            if anterior.fase == EmendaLoa.PROPOSTA
+            else self.CAMPOS_QUE_REFAZEM_REGISTROS
+        )
+        return any(
+            self._normalizar(c, getattr(anterior, c))
+            != self._normalizar(c, getattr(emenda, c))
+            for c in campos
+        )
+
+    def sair_do_agrupamento_na_proposta(self, emenda):
+        """A emenda na fase 10 não fica em agrupamento (LOA-AGR-100).
+
+        Desfaz o vínculo e mantém os registros contábeis que ela tinha por ele
+        (LOA-AGR-046). Não gera de novo a finalidade do agrupamento (D14 de
+        edicao-agrupamento.md). Devolve True quando a emenda saiu de um agrupamento.
+        """
+        from cmj.loa.models import AgrupamentoEmendaLoa, EmendaLoa
+
+        if emenda.fase != EmendaLoa.PROPOSTA or not emenda.pk:
+            return False
+        apagados, _ = AgrupamentoEmendaLoa.objects.filter(emendaloa=emenda).delete()
+
+        # o vínculo em cache faria o próximo sync() da emenda seguir o agrupamento
+        relacao = EmendaLoa._meta.get_field("agrupamentoemendaloa")
+        if relacao.is_cached(emenda):
+            relacao.delete_cached_value(emenda)
+        return bool(apagados)
+
     # --------------------------------------------------------------- proposição
 
     def vira_proposicao(self, emenda):

@@ -1,7 +1,8 @@
 # LOA: edição da emenda
 
-Status: observado; D1 a D8 implementadas (LOA-EMD-070 a 085); LOA-EMD-086 decidida em 2026-11-20
-Última verificação: 2026-11-20 (commit `7c7c5f1c2`)
+Status: observado; D1 a D8 implementadas (LOA-EMD-070 a 085); LOA-EMD-086 decidida em 2026-11-20;
+LOA-EMD-087 implementada (registros contábeis na fase 10)
+Última verificação: 2026-12-02 (commit `c0a388107`)
 Código principal: `cmj/loa/views/v_emendaloa.py`, `cmj/loa/forms/f_emendaloa.py`,
 `cmj/loa/services/s_emendaloa.py`, `cmj/api/loa/views/emendaloa.py`, `cmj/loa/models/m_emendaloa.py`,
 `_frontend/v2018/src/__apps/loa/emenda/`
@@ -124,8 +125,30 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   formulário. Antes, o POST gravava os novos valores dos parlamentares depois do `sync()` e deixava o
   valor e os registros desatualizados. O reajuste depende do `sync()` (LOA-EMD-031), que roda com a
   LOA em tramitação. Esse é sempre o caso na fase 17: quando a LOA sai de tramitação, todas as
-  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:697-787`,
+  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:692-776`,
   `cmj/loa/forms/f_emendaloa.py:708-711`.
+
+### Registros contábeis na fase 10 (D13 de edicao-agrupamento.md, decidida em 2026-12-02)
+
+A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha por ele
+(LOA-AGR-100 de `docs/specs/loa/edicao-agrupamento.md`) e fica livre para a edição normal do autor.
+
+- LOA-EMD-087 [implementado] Na emenda impositiva que estava na fase 10 quando foi gravada, mudar
+  tipo, entidade, unidade ou finalidade apaga os registros contábeis e recria a dedução padrão da
+  LOA, pela área da unidade (LOA-EMD-031). Mudar só o valor reajusta os registros na mesma
+  proporção (LOA-EMD-081). Vale para o formulário, o autosave e qualquer gravação pelo `save()`.
+  - A fase que conta é a gravada antes da alteração. A alteração feita junto com a devolução
+    (15 ou 17 → 10) não apaga os registros; a feita na fase 10 junto com o envio para a fase 12
+    apaga.
+  - Na finalidade, a diferença só de espaços nas pontas ou de quebra de linha (`\r\n` do
+    formulário) não conta como mudança.
+  - Nas demais fases continua LOA-EMD-031: só tipo e unidade apagam os registros. A finalidade e a
+    entidade alteradas pelo editor contábil nas fases 15 e 17, ou pelo autor na 17, não mexem neles.
+  - Sem despesa padrão na LOA, os registros ficam vazios. A modificativa segue LOA-EMD-031: o
+    `sync()` apaga os registros dela em toda gravação.
+  - Depende do `sync()`, que roda com a LOA em tramitação (LOA-EMD-031).
+  - Evidência: `EmendaLoaService.refaz_registros` (`cmj/loa/services/s_emendaloa.py:300-339`),
+    `cmj/loa/models/m_emendaloa.py:711-712`.
 
 ### Criação (D1, decidida em 2026-11-20)
 
@@ -302,7 +325,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
 ### Efeito do save() no model
 
 - LOA-EMD-030 [observado] Todo `save()` copia a especificação da unidade para `indicacao` e, no fim,
-  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:789-816`.
+  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:778-809`.
 - LOA-EMD-031 [observado] Enquanto a LOA tem matéria e ainda não tem norma jurídica, o `save()` de uma
   emenda existente chama `sync()`, que tem estes efeitos:
   - **Emenda impositiva:**
@@ -310,12 +333,13 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
     - se a emenda está em agrupamento, os registros contábeis dela são apagados e o agrupamento é
       sincronizado;
     - fora de agrupamento:
-      - mudança de tipo ou unidade apaga os registros;
+      - mudança de tipo ou unidade apaga os registros; na emenda que estava na fase 10, também
+        a de entidade ou finalidade (LOA-EMD-087);
       - registros existentes são reescalados proporcionalmente ao novo valor;
       - sem registros, é criada uma dedução na despesa padrão da LOA, conforme a área da unidade.
   - **Emenda modificativa:** os registros são apagados e o Valor Global é dividido igualmente entre
     os parlamentares.
-  - Evidência: `cmj/loa/models/m_emendaloa.py:697-787`, `cmj/loa/models/m_emendaloa.py:801-806`.
+  - Evidência: `cmj/loa/models/m_emendaloa.py:692-776`, `cmj/loa/models/m_emendaloa.py:790-796`.
 
 ### Frontend: criação
 
@@ -426,13 +450,13 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   - inserções + deduções;
   - Valor Global − inserções.
   - Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:223-249`,
-    `cmj/loa/models/m_emendaloa.py:818-840`.
+    `cmj/loa/models/m_emendaloa.py:815-837`.
 
 ## Dúvidas
 
 Nenhuma em aberto. Em 2026-11-20, D4 virou LOA-EMD-070 a 075, D3 e D7 viraram LOA-EMD-076 a 079, D8
 virou LOA-EMD-080 e 081, D1 virou LOA-EMD-082, D5 virou LOA-EMD-083, D6 virou LOA-EMD-084 e D2 virou
-LOA-EMD-085.
+LOA-EMD-085. Em 2026-12-02, a D13 de `docs/specs/loa/edicao-agrupamento.md` virou LOA-EMD-087.
 
 ## Pendências encontradas
 

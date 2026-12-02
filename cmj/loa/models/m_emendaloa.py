@@ -706,16 +706,9 @@ class EmendaLoa(CmjSearchMixin):
                 # portanto, o agrupamento não deve criar novos registros contábeis para ela.
                 self.agrupamentoemendaloa.agrupamento.sync()
             else:
-                if old_self:
-                    valor_old = old_self.valor
-                    tipo_old = old_self.tipo
-                    unidade_old = old_self.unidade
-                else:
-                    valor_old = self.valor
-                    tipo_old = self.tipo
-                    unidade_old = self.unidade
+                valor_old = old_self.valor if old_self else self.valor
 
-                if tipo_old != self.tipo or unidade_old != self.unidade:
+                if self.service.refaz_registros(old_self, self):  # LOA-EMD-031 e 087
                     registros.delete()
 
                 if registros.exists():
@@ -799,6 +792,7 @@ class EmendaLoa(CmjSearchMixin):
                 self._syncing = True
                 r = self.sync()
                 self._syncing = False
+                self.service.sair_do_agrupamento_na_proposta(self)  # LOA-AGR-100
                 return r
 
         r = super().save(
@@ -809,6 +803,9 @@ class EmendaLoa(CmjSearchMixin):
         )
 
         self.loa.update_disponibilidades()
+        if not self._syncing:
+            # dentro do sync() quem chama é o save() de fora, depois dele
+            self.service.sair_do_agrupamento_na_proposta(self)  # LOA-AGR-100
         return r
 
     @property

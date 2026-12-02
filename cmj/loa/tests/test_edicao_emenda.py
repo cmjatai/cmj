@@ -830,6 +830,247 @@ def test_valor_na_fase_17_em_agrupamento_segue_percentuais(
     assert registros(el) == [Decimal("-1500.00"), Decimal("1500.00")]
 
 
+# ------------------- fase 10: saída do agrupamento e registros (LOA-AGR-100 e LOA-EMD-087)
+
+
+@pytest.fixture
+def despesa_padrao(loa):
+    """Dedução padrão da LOA, a mesma para as três áreas da unidade."""
+    despesa = mommy.make(Despesa, loa=loa, _fill_optional=False)
+    loa.despesa_default_deducao_saude = despesa
+    loa.despesa_default_deducao_educacao = despesa
+    loa.despesa_default_deducao_diversos = despesa
+    loa.save()
+    return despesa
+
+
+@pytest.fixture
+def agrupamento_cem(loa):
+    """Agrupamento com dedução e inserção de 100%."""
+    ag = mommy.make(Agrupamento, loa=loa, nome="Agrupamento", finalidade="Global")
+    for percentual in ("-100.00", "100.00"):
+        AgrupamentoRegistroContabil.objects.create(
+            agrupamento=ag,
+            despesa=mommy.make(Despesa, loa=loa, _fill_optional=False),
+            percentual=Decimal(percentual),
+        )
+    return ag
+
+
+@pytest.fixture
+def agrupada(make_emenda, autor, parlamentar, agrupamento_cem):
+    """Emenda de R$ 1.000,00 na fase 15, no agrupamento de 100%."""
+    el = make_emenda(fase=EC, owner=autor, parlamentar=parlamentar)
+    AgrupamentoEmendaLoa.objects.create(agrupamento=agrupamento_cem, emendaloa=el)
+    return recarregar(el)
+
+
+def montar_registros(emenda, *valores):
+    for valor in valores:
+        EmendaLoaRegistroContabil.objects.create(
+            emendaloa=emenda,
+            despesa=mommy.make(Despesa, loa=emenda.loa, _fill_optional=False),
+            valor=Decimal(valor),
+        )
+    return recarregar(emenda)
+
+
+@pytest.fixture
+def emenda_proposta(make_emenda, autor, parlamentar):
+    """Emenda na fase 10 com dedução de 1000 e inserções de 600 e 400.
+
+    Montada antes de a LOA entrar em tramitação, para o sync() não alterar a montagem.
+    """
+    el = make_emenda(fase=P, owner=autor, parlamentar=parlamentar)
+    return montar_registros(el, "-1000.00", "600.00", "400.00")
+
+
+def so_a_deducao_padrao(emenda, despesa):
+    return list(
+        recarregar(emenda).registrocontabil_set.values_list("despesa_id", "valor")
+    ) == [(despesa.pk, -recarregar(emenda).valor)]
+
+
+@pytest.mark.spec("LOA-AGR-100")
+def test_devolvida_pela_edicao_sai_do_agrupamento_com_os_registros(
+    client, editor_contabil, agrupada, agrupamento_cem, loa_em_tramitacao
+):
+    antes = registros(agrupada)
+    assert antes == [Decimal("-1000.00"), Decimal("1000.00")]
+
+    with mock.patch.object(Agrupamento, "update_finalidade_com_ia") as ia:
+        post_edicao(client, editor_contabil, agrupada, submit_devolver="1")
+
+    el = recarregar(agrupada)
+    assert el.fase == P
+    assert not AgrupamentoEmendaLoa.objects.filter(emendaloa=el).exists()
+    assert registros(el) == antes
+    # D14: a finalidade do agrupamento não é gerada de novo
+    ia.assert_not_called()
+    agrupamento_cem.refresh_from_db()
+    assert agrupamento_cem.finalidade == "Global"
+
+
+@pytest.mark.spec("LOA-AGR-100")
+def test_devolvida_sem_loa_em_tramitacao_tambem_sai_do_agrupamento(
+    client, editor_contabil, agrupada
+):
+    antes = registros(agrupada)
+
+    # o texto de busca (``artigos``) usa uma view SQL que não existe nos testes
+    with mock.patch.object(
+        EmendaLoa, "artigos", new_callable=mock.PropertyMock, return_value=[]
+    ):
+        post_edicao(client, editor_contabil, agrupada, submit_devolver="1")
+
+    assert recarregar(agrupada).fase == P
+    assert not AgrupamentoEmendaLoa.objects.filter(emendaloa=agrupada).exists()
+    assert registros(agrupada) == antes
+
+
+@pytest.mark.spec("LOA-AGR-100")
+def test_operador_leva_para_a_fase_10_pela_api_e_a_emenda_sai_do_agrupamento(
+    api, operador_loa, agrupada, loa_em_tramitacao
+):
+    r = patch(api(operador_loa), agrupada, {"fase": P})
+
+    assert r.status_code == 200, r.content
+    assert recarregar(agrupada).fase == P
+    assert not AgrupamentoEmendaLoa.objects.filter(emendaloa=agrupada).exists()
+    assert registros(agrupada) == [Decimal("-1000.00"), Decimal("1000.00")]
+
+
+@pytest.mark.spec("LOA-AGR-100")
+def test_depois_de_sair_o_agrupamento_nao_mexe_mais_nos_registros(
+    api,
+    client,
+    autor,
+    editor_contabil,
+    parlamentar,
+    loa,
+    agrupada,
+    agrupamento_cem,
+    loa_em_tramitacao,
+):
+    post_edicao(client, editor_contabil, agrupada, submit_devolver="1")
+
+    # um registro novo no agrupamento sincroniza só as emendas que estão nele
+    AgrupamentoRegistroContabil.objects.create(
+        agrupamento=agrupamento_cem,
+        despesa=mommy.make(Despesa, loa=loa, _fill_optional=False),
+        percentual=Decimal("50.00"),
+    )
+    assert registros(agrupada) == [Decimal("-1000.00"), Decimal("1000.00")]
+
+    # só o valor: os registros mantidos são reajustados na proporção (LOA-EMD-087)
+    r = valor_parlamentar(api(autor), agrupada, parlamentar, "1500,00")
+
+    assert r.status_code == 200
+    assert registros(agrupada) == [Decimal("-1500.00"), Decimal("1500.00")]
+
+
+@pytest.mark.spec("LOA-AGR-100")
+def test_fora_da_fase_10_ou_sem_vinculo_nada_muda(make_emenda, agrupada):
+    assert EmendaLoa.service.sair_do_agrupamento_na_proposta(agrupada) is False
+    assert AgrupamentoEmendaLoa.objects.filter(emendaloa=agrupada).exists()
+
+    assert EmendaLoa.service.sair_do_agrupamento_na_proposta(make_emenda()) is False
+
+
+@pytest.mark.spec("LOA-EMD-087")
+@pytest.mark.parametrize("campo", ["tipo", "entidade", "unidade", "finalidade"])
+def test_na_fase_10_mudar_campo_recria_a_deducao_padrao(
+    loa, emenda_proposta, despesa_padrao, loa_em_tramitacao, campo
+):
+    el = emenda_proposta
+    novo = {
+        "tipo": EmendaLoa.SAUDE,
+        "entidade": lambda: mommy.make("loa.Entidade", nome_fantasia="Nova"),
+        "unidade": lambda: mommy.make(
+            UnidadeOrcamentaria,
+            loa=loa,
+            codigo="02",
+            especificacao="Outra unidade",
+            recebe_emenda_impositiva=True,
+        ),
+        "finalidade": "Outra finalidade",
+    }[campo]
+    setattr(el, campo, novo() if callable(novo) else novo)
+
+    el.save()
+
+    assert so_a_deducao_padrao(el, despesa_padrao)
+
+
+@pytest.mark.spec("LOA-EMD-087")
+def test_autosave_da_finalidade_na_fase_10_recria_a_deducao_padrao(
+    api, autor, emenda_proposta, despesa_padrao, loa_em_tramitacao
+):
+    r = patch(api(autor), emenda_proposta, {"finalidade": "Outra finalidade"})
+
+    assert r.status_code == 200, r.content
+    assert so_a_deducao_padrao(emenda_proposta, despesa_padrao)
+
+
+@pytest.mark.spec("LOA-EMD-087")
+def test_na_fase_10_mudar_so_o_valor_reajusta_os_registros(
+    api, autor, parlamentar, emenda_proposta, despesa_padrao, loa_em_tramitacao
+):
+    r = valor_parlamentar(api(autor), emenda_proposta, parlamentar, "1500,00")
+
+    assert r.status_code == 200
+    assert registros(emenda_proposta) == [
+        Decimal("-1500.00"),
+        Decimal("600.00"),
+        Decimal("900.00"),
+    ]
+
+
+@pytest.mark.spec("LOA-EMD-087")
+def test_finalidade_igual_a_menos_de_quebra_de_linha_nao_conta_como_mudanca(
+    emenda_proposta, despesa_padrao, loa_em_tramitacao
+):
+    el = emenda_proposta
+    el.finalidade = "Linha 1\nLinha 2"
+    EmendaLoa.objects.filter(pk=el.pk).update(finalidade=el.finalidade)
+
+    el.finalidade = "  Linha 1\r\nLinha 2 "
+    el.save()
+
+    assert registros(el) == [Decimal("-1000.00"), Decimal("400.00"), Decimal("600.00")]
+
+
+@pytest.mark.spec("LOA-EMD-087")
+def test_fora_da_fase_10_finalidade_e_entidade_nao_mexem_nos_registros(
+    make_emenda, parlamentar, despesa_padrao, loa_em_tramitacao
+):
+    el = make_emenda(fase=EC, parlamentar=parlamentar)
+    el = montar_registros(el, "-1000.00", "600.00", "400.00")
+
+    el.finalidade = "Ajuste do editor contábil"
+    el.entidade = mommy.make("loa.Entidade", nome_fantasia="Nova")
+    el.save()
+
+    assert registros(el) == [Decimal("-1000.00"), Decimal("400.00"), Decimal("600.00")]
+
+
+@pytest.mark.spec("LOA-EMD-087")
+def test_alteracao_feita_junto_com_a_devolucao_nao_apaga_os_registros(
+    client, editor_contabil, make_emenda, parlamentar, despesa_padrao, loa_em_tramitacao
+):
+    el = make_emenda(fase=EC, parlamentar=parlamentar)
+    el = montar_registros(el, "-1000.00", "600.00", "400.00")
+
+    post_edicao(
+        client, editor_contabil, el, submit_devolver="1", finalidade="Nova finalidade"
+    )
+
+    el = recarregar(el)
+    assert el.fase == P
+    assert el.finalidade == "Nova finalidade"
+    assert registros(el) == [Decimal("-1000.00"), Decimal("400.00"), Decimal("600.00")]
+
+
 # ------------------------------------------------------------------- criação
 
 
