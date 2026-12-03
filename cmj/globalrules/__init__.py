@@ -57,6 +57,9 @@ GROUP_CMS_ESTRUTURA = _("CMS - Estrutura")
 
 GROUP_CMS_ACERVO = _("CMS - Acervo")
 
+# Quem pode ligar o v8 nas rotas do portal (docs/specs/v8/portal.md, V8-PORTAL-014)
+GROUP_V8_TESTADORES = _("Testadores do V8")
+
 GROUP_ANONYMOUS = ""
 
 CMJ_GROUPS = [
@@ -77,6 +80,7 @@ CMJ_GROUPS = [
     GROUP_PAINELSET_OPERADOR,
     GROUP_CMS_ESTRUTURA,
     GROUP_CMS_ACERVO,
+    GROUP_V8_TESTADORES,
 ]
 
 WORKSPACE_GROUPS = [
@@ -104,6 +108,7 @@ menu_relatorios = "menu_relatorios"
 menu_administracao = "menu_administracao"
 menu_agenda = "menu_agenda"
 generate_analise_genia = "generate_analise_genia"
+ativar_portal_v8 = "ativar_portal_v8"
 
 PERMS_FOR_USERS = (
     (menu_dados_auxiliares, _("Mostrar Menu Dados Auxiliares")),
@@ -118,4 +123,5 @@ PERMS_FOR_USERS = (
     (menu_administracao, _("Mostrar Menu de Administração")),
     (menu_agenda, _("Mostrar Menu da Agenda de Eventos")),
     (generate_analise_genia, _("Gerar Análise I.A.")),
+    (ativar_portal_v8, _("Ativar o novo portal (v8) no navegador")),
 )

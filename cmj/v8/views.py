@@ -584,11 +584,11 @@ class DsTemaUsarView(AcessoV8Mixin, View):
 class PortalAtivarView(AcessoV8Mixin, View):
     """Liga o v8 na raiz do portal neste navegador (docs/specs/v8/portal.md).
 
-    Só superusuário, só ``POST`` com CSRF. Volta para ``next`` se for caminho do
-    mesmo host, senão para ``/``.
+    Só quem tem ``s_portal.PERMISSAO_ATIVAR``, só ``POST`` com CSRF. Volta para
+    ``next`` se for caminho do mesmo host, senão para ``/``.
     """
 
-    exige = s_global.SUPERUSUARIO
+    exige = s_portal.PERMISSAO_ATIVAR
     http_method_names = ["post"]
 
     def post(self, request):

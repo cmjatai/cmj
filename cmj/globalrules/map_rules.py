@@ -4,6 +4,7 @@ from cmj import loa
 from cmj.agenda import models as agenda_models
 from cmj.arq import models as arq_models
 from cmj.cerimonial import models as cerimonial_models
+from cmj.cms import models as cms_models
 from cmj.core import models as core_models
 from cmj.diarios import models as diarios_models
 from cmj.globalrules import (
@@ -11,10 +12,10 @@ from cmj.globalrules import (
     GROUP_AGENDA_WORKSPACE,
     GROUP_ANONYMOUS,
     GROUP_ARQ_OPERADOR,
-    GROUP_DIARIOS_OPERADOR,
-    GROUP_DRAFT_OPERADOR,
     GROUP_CMS_ACERVO,
     GROUP_CMS_ESTRUTURA,
+    GROUP_DIARIOS_OPERADOR,
+    GROUP_DRAFT_OPERADOR,
     GROUP_IA_OPERADOR,
     GROUP_LOA_OPERADOR,
     GROUP_MATERIA_WORKSPACE_VIEWER,
@@ -27,11 +28,13 @@ from cmj.globalrules import (
     GROUP_SAAP_WORKSPACE_OPER_RECEPCAO,
     GROUP_SIGAD_VIEW_STATUS_RESTRITOS,
     GROUP_SOCIAL_USERS,
+    GROUP_V8_TESTADORES,
     RP_ADD,
     RP_CHANGE,
     RP_DELETE,
     RP_DETAIL,
     RP_LIST,
+    ativar_portal_v8,
     menu_administracao,
     menu_agenda,
     menu_contatos,
@@ -43,7 +46,6 @@ from cmj.globalrules import (
     menu_relatorios,
     menu_tabelas_auxiliares,
 )
-from cmj.cms import models as cms_models
 from cmj.loa import models as loa_models
 from cmj.ouvidoria import models as ouvidoria_models
 from cmj.painelset import models as painelset_models
@@ -420,6 +422,15 @@ rules_cms_acervo = {
     ],
 }
 
+# v8: quem liga o novo portal no próprio navegador, como o superusuário. O grupo nasce
+# vazio e só tem essa permissão (docs/specs/v8/portal.md, V8-PORTAL-014)
+rules_v8_testadores = {
+    "group": GROUP_V8_TESTADORES,
+    "rules": [
+        (get_user_model(), [ativar_portal_v8], set()),
+    ],
+}
+
 rules_ouvidoria_visualizacao_respostas = {
     "group": GROUP_OUVIDORIA_VISUALIZACAO_RESPOSTAS,
     "rules": [
@@ -448,6 +459,7 @@ rules_patterns = [
     rules_sigad_view_status_restritos,
     rules_cms_estrutura,
     rules_cms_acervo,
+    rules_v8_testadores,
     rules_ouvidoria_visualizacao_respostas,
     rules_painelset_group_operador,
     rules_ia_group_operador,
