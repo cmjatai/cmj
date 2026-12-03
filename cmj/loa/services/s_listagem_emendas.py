@@ -38,6 +38,7 @@ from cmj.loa.models import (
     DespesaConsulta,
     EmendaLoa,
     EmendaLoaRegistroContabil,
+    EmpenhoEmendaAjuste,
     RegistroAjusteLoa,
 )
 
@@ -138,7 +139,16 @@ class GrupoDaListagem:
 @dataclass
 class TotalizacaoDaListagem:
     """O resultado do cálculo. Sem agrupamento, ``grupos`` fica vazio e
-    ``soma`` é a soma das emendas listadas; ``vazia`` diz que não há emenda."""
+    ``soma`` é a soma das emendas listadas; ``vazia`` diz que não há emenda.
+    Com agrupamento, ``sem_grupo`` são as emendas filtradas que não entraram
+    em nenhum grupo (nas vias de inserção e de dedução, as sem registro
+    daquele sinal), que só o XLSX mostra (LOA-LST-094)."""
+
+    ROTULOS_SEM_GRUPO = {
+        "insercao": "Sem registro de inserção",
+        "deducao": "Sem registro de dedução",
+        "sem_registro": "Sem agrupamento",
+    }
 
     via: str
     dimensoes: tuple
@@ -147,6 +157,20 @@ class TotalizacaoDaListagem:
     total: Decimal = ZERO
     soma: Decimal = None
     vazia: bool = False
+    sem_grupo: list = field(default_factory=list)
+
+    @property
+    def soma_sem_grupo(self):
+        return sum((e.valor for e in self.sem_grupo), ZERO)
+
+    @property
+    def total_de_todas(self):
+        """O Total do XLSX: todas as emendas filtradas, cada uma uma vez."""
+        return self.total + self.soma_sem_grupo
+
+    @property
+    def rotulo_sem_grupo(self):
+        return self.ROTULOS_SEM_GRUPO.get(self.via, self.ROTULOS_SEM_GRUPO["deducao"])
 
     @property
     def agrupada(self):
@@ -347,6 +371,10 @@ class CalculoDaListagem:
                     totalizacao.total += emenda.valor
             estrategia.completar(grupo, loa, campos)
             totalizacao.grupos.append(grupo)
+
+        # LOA-LST-094: as emendas filtradas fora dos grupos, para o XLSX; a
+        # lista já foi lida pela estratégia, sem nova consulta
+        totalizacao.sem_grupo = [e for e in emendas if e.id not in no_total]
         return totalizacao
 
     @staticmethod
@@ -394,25 +422,26 @@ class TextosDasDespesas:
 class PlanilhasDaListagem:
     """Builder: as planilhas do XLSX da listagem (LOA-LST-092 a 095). Sem
     agrupamento, a planilha "Emendas" tem uma linha por emenda e a linha do
-    Total. Com agrupamento, "Agrupamentos" tem uma linha por grupo e a do
-    Total, e "Emendas" tem uma linha por emenda em cada grupo, com as colunas
-    do grupo repetidas."""
+    Total. Com agrupamento, a primeira aba, "Emendas", tem uma linha por
+    emenda em cada grupo, com as colunas do grupo repetidas no fim, e a segunda,
+    "Agrupamentos", uma linha por grupo e a do Total."""
 
     FORMATO_VALOR = "#,##0.00"
 
+    # LOA-LST-093: a ordem das colunas da emenda no XLSX
     COLUNAS_DA_EMENDA = (
         ("materia", "Matéria"),
-        ("endereco", "Endereço da Emenda"),
+        ("valor", "Valor da Emenda (R$)"),
+        ("empenhos", "Empenhos (Número - Valor Empenhado)"),
         ("tipo", "Área de Aplicação"),
         ("fase", "Fase"),
         ("autoria", "Autoria"),
         ("entidade", "Entidade"),
         ("unidade", "Unidade Orçamentária"),
-        ("indicacao", "Indicação"),
         ("finalidade", "Finalidade"),
-        ("valor", "Valor da Emenda (R$)"),
         ("aviso", "Aviso"),
         ("dotacoes", "Dotações Orçamentárias de Origem (-) e Destino (+)"),
+        ("endereco", "Endereço da Emenda"),
     )
 
     def __init__(self, endereco_do_portal, despesas, aviso=None):
@@ -433,9 +462,10 @@ class PlanilhasDaListagem:
         )
         if not totalizacao.agrupada:
             return [self._planilha_sem_agrupamento(totalizacao, emendas)]
+        # LOA-LST-094: "Emendas" primeiro, "Agrupamentos" depois
         return [
-            self._planilha_dos_agrupamentos(totalizacao),
             self._planilha_das_emendas_agrupadas(totalizacao),
+            self._planilha_dos_agrupamentos(totalizacao),
         ]
 
     # ------------------------------------------------------------ planilhas
@@ -444,7 +474,7 @@ class PlanilhasDaListagem:
         cabecalhos = self._cabecalhos_da_emenda()
         linhas = [self._celulas_da_emenda(e) for e in emendas]
         if not totalizacao.vazia:
-            linhas.append(self._linha_do_total(cabecalhos, "valor", totalizacao))
+            linhas.append(self._linha_do_total(cabecalhos, "valor", totalizacao.total))
         return Planilha(
             "Emendas",
             Relatorio(tuple(cabecalhos), tuple(linhas)),
@@ -478,7 +508,14 @@ class PlanilhasDaListagem:
                     Celula(grupo.saldo),
                 ]
             linhas.append(tuple(linha))
-        linhas.append(self._linha_do_total(cabecalhos, "soma_emendas", totalizacao))
+        if totalizacao.sem_grupo:
+            linha = self._celulas_sem_grupo(totalizacao)
+            linha.append(Celula(totalizacao.soma_sem_grupo))
+            linha += [Celula() for _ in valores[1:]]
+            linhas.append(tuple(linha))
+        linhas.append(
+            self._linha_do_total(cabecalhos, "soma_emendas", totalizacao.total_de_todas)
+        )
         return Planilha(
             "Agrupamentos",
             Relatorio(tuple(cabecalhos), tuple(linhas)),
@@ -486,13 +523,17 @@ class PlanilhasDaListagem:
         )
 
     def _planilha_das_emendas_agrupadas(self, totalizacao):
-        cabecalhos = self._cabecalhos_do_grupo(totalizacao)
-        cabecalhos += self._cabecalhos_da_emenda()
+        # LOA-LST-094: as colunas da emenda primeiro; as do grupo, no fim
+        cabecalhos = self._cabecalhos_da_emenda()
+        cabecalhos += self._cabecalhos_do_grupo(totalizacao)
         linhas = []
         for grupo in totalizacao.grupos:
-            do_grupo = self._celulas_do_grupo(grupo)
+            do_grupo = tuple(self._celulas_do_grupo(grupo))
             for emenda in grupo.emendas.values():
-                linhas.append(tuple(do_grupo) + self._celulas_da_emenda(emenda))
+                linhas.append(self._celulas_da_emenda(emenda) + do_grupo)
+        sem_grupo = tuple(self._celulas_sem_grupo(totalizacao))
+        for emenda in totalizacao.sem_grupo:
+            linhas.append(self._celulas_da_emenda(emenda) + sem_grupo)
         return Planilha(
             "Emendas",
             Relatorio(tuple(cabecalhos), tuple(linhas)),
@@ -520,6 +561,15 @@ class PlanilhasDaListagem:
             celulas += [Celula(codigo), Celula(especificacao)]
         return celulas
 
+    @staticmethod
+    def _celulas_sem_grupo(totalizacao):
+        """As colunas do grupo das emendas fora dos grupos: código vazio e o
+        rótulo da via na especificação de cada dimensão (LOA-LST-094)."""
+        celulas = []
+        for _ in totalizacao.dimensoes:
+            celulas += [Celula(""), Celula(totalizacao.rotulo_sem_grupo)]
+        return celulas
+
     def _cabecalhos_da_emenda(self):
         return [Cabecalho(campo, rotulo) for campo, rotulo in self.COLUNAS_DA_EMENDA]
 
@@ -536,15 +586,27 @@ class PlanilhasDaListagem:
             "autoria": " - ".join(str(p) for p in emenda.parlamentares.all()),
             "entidade": emenda.entidade.nome_fantasia if emenda.entidade else "",
             "unidade": str(emenda.unidade) if emenda.unidade else "",
-            "indicacao": emenda.indicacao or "",
             "finalidade": emenda.finalidade_format,
             "valor": emenda.valor,
             "aviso": self.aviso.texto(emenda),
             "dotacoes": [self._dotacao(rc) for rc in emenda.xlsx_registros],
+            "empenhos": self._empenhos(emenda),
         }
         return tuple(
             Celula.do_gancho(valores[campo]) for campo, _ in self.COLUNAS_DA_EMENDA
         )
+
+    @staticmethod
+    def _empenhos(emenda):
+        """Os empenhos ligados à emenda, um por linha na célula, pelo número
+        (LOA-LST-093): "<número> - R$ <valor empenhado>"."""
+        vistos = {}
+        for vinculo in emenda.xlsx_empenhos:
+            vistos.setdefault(vinculo.empenho_id, vinculo.empenho)
+        return [
+            f"{e.codigo} - R$ {e.str_valor_empenhado}"
+            for e in sorted(vistos.values(), key=lambda e: e.codigo)
+        ]
 
     def _dotacao(self, registro):
         valor = formats.number_format(registro.valor, force_grouping=True)
@@ -552,12 +614,12 @@ class PlanilhasDaListagem:
         return f"R$ {valor} - {despesa}"
 
     @staticmethod
-    def _linha_do_total(cabecalhos, campo_do_valor, totalizacao):
+    def _linha_do_total(cabecalhos, campo_do_valor, total):
         """LOA-LST-062: o Total conta cada emenda uma vez."""
         linha = [Celula() for _ in cabecalhos]
         linha[0] = Celula("Total")
         posicao = [c.campo for c in cabecalhos].index(campo_do_valor)
-        linha[posicao] = Celula(totalizacao.total)
+        linha[posicao] = Celula(total)
         return tuple(linha)
 
     # ------------------------------------------------------------- consultas
@@ -569,6 +631,7 @@ class PlanilhasDaListagem:
         vistas = {}
         for grupo in totalizacao.grupos:
             vistas.update(grupo.emendas)
+        vistas.update((e.id, e) for e in totalizacao.sem_grupo)
         return list(vistas.values())
 
     @staticmethod
@@ -585,5 +648,10 @@ class PlanilhasDaListagem:
                 "registrocontabil_set",
                 queryset=EmendaLoaRegistroContabil.objects.order_by("valor"),
                 to_attr="xlsx_registros",
+            ),
+            Prefetch(
+                "empenhoemendaajuste_set",
+                queryset=EmpenhoEmendaAjuste.objects.select_related("empenho"),
+                to_attr="xlsx_empenhos",
             ),
         )

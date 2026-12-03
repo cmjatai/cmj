@@ -337,7 +337,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-044 [observado] O PDF está disponível a qualquer visitante, com as mesmas regras de
   visibilidade da lista (LOA-LST-002, 005 e 006), e traz todas as emendas filtradas, sem paginação.
   O anônimo passa antes pela verificação da LOA-LST-085. Evidência:
-  `cmj/loa/views/v_emendaloa.py:317-331`, `cmj/loa/views/v_emendaloa.py:343-352`, `cmj/loa/services/s_listagem_emendas.py:302-307`.
+  `cmj/loa/views/v_emendaloa.py:317-331`, `cmj/loa/views/v_emendaloa.py:343-352`, `cmj/loa/services/s_listagem_emendas.py:326-331`.
 - LOA-LST-085 [implementado] Só quem não está logado passa pela verificação reCAPTCHA antes de
   exportar, em PDF ou XLSX; é a regra da tela, que troca a do mixin (quem não tem `list_` do model,
   CORE-MFO-025). Na página de escolha (LOA-LST-092), o anônimo vê o reCAPTCHA; com `?pdf`, recebe a
@@ -347,7 +347,7 @@ mesma view, entram só no que afeta esta tela.
   com ou sem permissão sobre as emendas, exporta sem verificação, e o teto de linhas do PDF
   (CORE-MFO-029) segue o mesmo critério, contando todas as emendas filtradas, e não só as da página
   que a tela já leu. Em desenvolvimento (`DEBUG`) a verificação é dispensada.
-  Evidência: `cmj/loa/views/v_emendaloa.py:159-161`, `cmj/loa/services/s_listagem_emendas.py:73-80`,
+  Evidência: `cmj/loa/views/v_emendaloa.py:159-161`, `cmj/loa/services/s_listagem_emendas.py:74-81`,
   `cmj/mixins.py:982-1015`. Testes:
   `test_anonimo_recebe_gate_em_vez_do_pdf`, `test_anonimo_com_recaptcha_invalido_volta_ao_gate`,
   `test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros`,
@@ -405,7 +405,7 @@ mesma view, entram só no que afeta esta tela.
   (LOA-FASE-061 e LOA-FASE-044), mas sinaliza a linha dela, logo abaixo da autoria: "Possui ajuste
   técnico, não contemplado neste relatório." quando há ajuste técnico, ou "Em impedimento técnico."
   na fase 40 sem ajuste. Os totais não mudam. Vale com e sem totalização. Evidência:
-  `cmj/loa/views/v_emendaloa.py:580-582`, `cmj/loa/services/s_listagem_emendas.py:364-376`, `cmj/loa/services/s_listagem_emendas.py:302-307`,
+  `cmj/loa/views/v_emendaloa.py:580-582`, `cmj/loa/services/s_listagem_emendas.py:392-404`, `cmj/loa/services/s_listagem_emendas.py:326-331`,
   `_templates/v2018/css/emendaloa-list.css:65-69`. Teste:
   `test_pdf_sinaliza_ajuste_e_impedimento_tecnico_e_mantem_valor_original`; na LOA 2026, as 9
   emendas com ajuste de um parlamentar nas fases 40 e 50 saíram com o aviso de ajuste e total de
@@ -445,40 +445,54 @@ mesma view, entram só no que afeta esta tela.
   `test_logado_escolhe_o_formato_sem_recaptcha`.
 - LOA-LST-093 [implementado] Sem totalização, o XLSX tem uma planilha, "Emendas", com uma linha por
   emenda filtrada, na ordem do PDF (número da matéria), e a linha "Total" no fim, com a soma dos
-  valores. As colunas são: Matéria (epígrafe curta ou "Emenda em Elaboração"), Endereço da Emenda
-  (endereço completo do detalhe, no domínio de `BASE_URL`), Área de Aplicação, Fase, Autoria
-  (parlamentares separados por " - "), Entidade (nome fantasia), Unidade Orçamentária, Indicação,
-  Finalidade (com os marcadores trocados, LOA-LST-081), Valor da Emenda (R$), Aviso (o da
-  LOA-LST-089) e Dotações Orçamentárias de Origem (-) e Destino (+), uma por linha na célula, por
-  valor, no formato "R$ <valor> - <despesa>". O valor é o original da emenda, gravado como número
-  com o formato `#,##0.00`; o texto nunca vira fórmula (CORE-MFO-014). Sem emenda, sai só o
-  cabeçalho. Evidência: `cmj/loa/services/s_listagem_emendas.py:403-416`,
-  `cmj/loa/services/s_listagem_emendas.py:443-452`,
-  `cmj/loa/services/s_listagem_emendas.py:526-552`. Teste:
+  valores. As colunas são, nesta ordem: Matéria (epígrafe curta ou "Emenda em Elaboração"), Valor da
+  Emenda (R$), Empenhos (Número - Valor Empenhado: os empenhos ligados direto à emenda, os mesmos do
+  detalhe dela, sem os que só estão ligados a um ajuste técnico, um por linha na célula, em ordem
+  crescente de número, no formato "<número> - R$ <valor empenhado>"), Área de Aplicação, Fase,
+  Autoria (parlamentares separados por " - "), Entidade (nome fantasia), Unidade Orçamentária,
+  Finalidade (com os marcadores trocados, LOA-LST-081), Aviso (o da LOA-LST-089), Dotações
+  Orçamentárias de Origem (-) e Destino (+), uma por linha na célula, por valor, no formato
+  "R$ <valor> - <despesa>", e Endereço da Emenda (endereço completo do detalhe, no domínio de
+  `BASE_URL`). O valor é o original da emenda, gravado como número com o formato `#,##0.00`; o texto
+  nunca vira fórmula (CORE-MFO-014). Sem emenda, sai só o cabeçalho. A indicação da emenda não é
+  coluna do XLSX. Evidência: `cmj/loa/services/s_listagem_emendas.py:432-445`,
+  `cmj/loa/services/s_listagem_emendas.py:473-482`,
+  `cmj/loa/services/s_listagem_emendas.py:576-614`. Teste:
   `test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total`.
-- LOA-LST-094 [implementado] Com totalização, o XLSX tem duas planilhas. "Agrupamentos" tem uma
-  linha por grupo, na ordem do PDF (LOA-LST-058), com o código (na entidade, CNPJ/CNES) e a
-  especificação de cada dimensão, a dimensão vazia como "Sem <dimensão>" (LOA-LST-057), e "Soma das
-  Emendas do Agrupamento"; nas vias de inserção e de dedução, também "Soma do Agrupamento",
-  "Orçamento Original", "Movimentação Geral" e "Saldo" (LOA-LST-055 e 061). A última linha é o
-  "Total", que conta cada emenda uma vez (LOA-LST-062). "Emendas" tem uma linha por emenda em cada
-  grupo, com as colunas do grupo seguidas das da LOA-LST-093, sem linha de total, para filtrar ou
-  montar tabela dinâmica. Os valores são números com o formato `#,##0.00`. Os números são os do PDF,
-  calculados pela mesma classe (LOA-LST-095). Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:428-439`,
-  `cmj/loa/services/s_listagem_emendas.py:454-500`,
-  `cmj/loa/services/s_listagem_emendas.py:504-521`,
-  `cmj/loa/services/s_listagem_emendas.py:554-561`. Testes:
+- LOA-LST-094 [implementado] Com totalização, o XLSX tem duas planilhas, nesta ordem: "Emendas" e
+  "Agrupamentos". O XLSX traz todas as emendas filtradas: nas vias de inserção e de dedução, a
+  emenda sem registro contábil daquele sinal, que o PDF não lista (LOA-LST-062), também entra.
+  "Emendas" tem uma linha por emenda em cada grupo, com as colunas da LOA-LST-093 seguidas, depois
+  da última, das colunas do grupo (código e especificação de cada dimensão), sem linha de total,
+  para filtrar ou montar tabela dinâmica; as emendas fora dos grupos vêm no fim, com o código vazio
+  e "Sem registro de inserção" ou "Sem registro de dedução" na especificação de cada dimensão.
+  "Agrupamentos" tem uma linha por grupo, na ordem do PDF (LOA-LST-058), com o código (na entidade,
+  CNPJ/CNES) e a especificação de cada dimensão, a dimensão vazia como "Sem <dimensão>"
+  (LOA-LST-057), e "Soma das Emendas do Agrupamento"; nas vias de inserção e de dedução, também
+  "Soma do Agrupamento", "Orçamento Original", "Movimentação Geral" e "Saldo" (LOA-LST-055 e 061).
+  Depois dos grupos vem a linha "Sem registro de inserção" (ou "de dedução"), com a soma das
+  emendas fora dos grupos, quando há alguma. A última linha é o "Total", que soma todas as emendas
+  filtradas, cada uma uma vez; nessas vias, ele difere do Total do PDF, que soma só as emendas dos
+  grupos (LOA-LST-062). Os valores são números com o formato `#,##0.00`. Os grupos e suas somas
+  são os do PDF, calculados pela mesma classe (LOA-LST-095). Evidência:
+  `cmj/loa/services/s_listagem_emendas.py:457-469`,
+  `cmj/loa/services/s_listagem_emendas.py:484-541`,
+  `cmj/loa/services/s_listagem_emendas.py:545-562`,
+  `cmj/loa/services/s_listagem_emendas.py:616-623`,
+  `cmj/loa/services/s_listagem_emendas.py:140-173`,
+  `cmj/loa/services/s_listagem_emendas.py:375-377`,
+  `cmj/loa/services/s_listagem_emendas.py:564-571`. Testes:
   `test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez`,
-  `test_xlsx_na_via_do_valor_nao_tem_orcamento_nem_movimentacao`.
+  `test_xlsx_na_via_do_valor_nao_tem_orcamento_nem_movimentacao`,
+  `test_xlsx_traz_as_emendas_filtradas_sem_registro_da_via`.
 - LOA-LST-095 [implementado] O cálculo da totalização (emendas, grupos, somas, orçamento,
   movimentação, saldo e Total) fica em `CalculoDaListagem`, com uma estratégia por via, e é o mesmo
   para o PDF e o XLSX; a view só monta o HTML do PDF. O XLSX se chama `emendaloa_<ano>.xlsx`, sai
   como anexo e lê as relações das emendas e o texto das despesas em lote: na LOA 2026, sem
-  totalização, 32 consultas e 0,3 s. Evidência: `cmj/loa/services/s_listagem_emendas.py:289-361`,
+  totalização, 32 consultas e 0,3 s. Evidência: `cmj/loa/services/s_listagem_emendas.py:313-389`,
   `cmj/loa/views/v_emendaloa.py:343-372`, `cmj/loa/views/v_emendaloa.py:600-727`,
-  `cmj/loa/services/s_listagem_emendas.py:379-391`,
-  `cmj/loa/services/s_listagem_emendas.py:565-589`. Testes:
+  `cmj/loa/services/s_listagem_emendas.py:407-419`,
+  `cmj/loa/services/s_listagem_emendas.py:627-657`. Testes:
   `test_logado_escolhe_o_formato_sem_recaptcha`,
   `test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez` e os do PDF desta
   seção; na LOA 2026 e na 2027, o
@@ -507,7 +521,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-051 [observado] Sem `agrupamento`, o PDF tem uma tabela única com as colunas "Emendas" e
   "Valores", ordenada pelo número da matéria, com "Soma das Emendas" e "Total" iguais à soma de
   `valor` das emendas filtradas. Evidência: `cmj/loa/views/v_emendaloa.py:600-631`,
-  `cmj/loa/services/s_listagem_emendas.py:353-361`, `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
+  `cmj/loa/services/s_listagem_emendas.py:381-389`, `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:104-108`; 7 emendas da fase 40, total 108.369,25,
   igual à soma no banco (executado).
 
@@ -536,11 +550,11 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-054 [observado] Nas vias de inserção e de dedução, os grupos vêm dos registros contábeis
   das emendas filtradas com valor positivo (inserção) ou negativo (dedução), agrupados por código e
   especificação de cada dimensão escolhida. A emenda aparece em todos os grupos em que tem registro.
-  Evidência: `cmj/loa/services/s_listagem_emendas.py:162-216`, `cmj/loa/services/s_listagem_emendas.py:320-329`.
+  Evidência: `cmj/loa/services/s_listagem_emendas.py:186-240`, `cmj/loa/services/s_listagem_emendas.py:344-353`.
 - LOA-LST-055 [implementado] Nessas vias, cada registro contábil soma o seu valor em "Soma do
   Agrupamento", e cada emenda listada no grupo soma o seu valor uma única vez em "Soma das Emendas do
   Agrupamento", mesmo que tenha mais de um registro nele. Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:210-215`, `cmj/loa/models/m_registrocontabil.py:70-75`. Teste:
+  `cmj/loa/services/s_listagem_emendas.py:234-239`, `cmj/loa/models/m_registrocontabil.py:70-75`. Teste:
   `test_emenda_com_dois_registros_no_grupo_entra_uma_vez_na_soma_das_emendas`; LOA 2026,
   `fase=50&parlamentares=177&tipo=10`, inserção por unidade: as três emendas, uma delas (368) com
   dois registros na unidade 23, saíram com "Soma das Emendas do Agrupamento" de 582.869,25, igual à
@@ -548,13 +562,13 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-056 [observado] Na via `sem_registro` só unidade orçamentária e entidade são consideradas:
   a chave do grupo usa código e especificação da unidade da emenda e, para entidade, CNPJ (ou
   CNES quando o CNPJ é vazio ou só zeros) e nome fantasia. As demais dimensões são recusadas
-  antes (LOA-LST-088). Evidência: `cmj/loa/services/s_listagem_emendas.py:245-283`.
+  antes (LOA-LST-088). Evidência: `cmj/loa/services/s_listagem_emendas.py:269-307`.
 - LOA-LST-057 [implementado] Na via `sem_registro`, a emenda sem unidade ou sem entidade entra num
   grupo em que essa dimensão fica vazia, e o título mostra "Sem unidade orçamentária" ou "Sem
   entidade" no lugar dela. Nenhuma emenda fica fora do PDF nem do total. Nas outras vias, registro
   sem o código de uma dimensão também aparece como "Sem <dimensão>". Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:46-57`, `cmj/loa/services/s_listagem_emendas.py:245-283`,
-  `cmj/loa/services/s_listagem_emendas.py:113-124`. Testes:
+  `cmj/loa/services/s_listagem_emendas.py:47-58`, `cmj/loa/services/s_listagem_emendas.py:269-307`,
+  `cmj/loa/services/s_listagem_emendas.py:114-125`. Testes:
   `test_emenda_sem_unidade_vai_para_grupo_sem_unidade_no_fim`,
   `test_emenda_sem_entidade_aparece_no_pdf_totalizado_so_por_entidade`; na LOA 2023, fase 99 por
   unidade, o PDF saiu com as 58 emendas e o grupo "Sem unidade orçamentária" no fim; na LOA 2026,
@@ -562,12 +576,12 @@ mesma view, entram só no que afeta esta tela.
   (executado).
 - LOA-LST-058 [implementado] Os grupos com alguma dimensão vazia vão para o fim. Dentro de cada
   bloco, a ordem é pela chave invertida (do último elemento para o primeiro), ou seja, pela
-  especificação da última dimensão e não pelo código. Evidência: `cmj/loa/services/s_listagem_emendas.py:107-111`, `cmj/loa/services/s_listagem_emendas.py:334-337`;
+  especificação da última dimensão e não pelo código. Evidência: `cmj/loa/services/s_listagem_emendas.py:108-112`, `cmj/loa/services/s_listagem_emendas.py:358-361`;
   unidades saíram na ordem 15, 03, 16 (executado). Teste: `test_grupo_com_dimensao_vazia_vai_para_o_fim`.
 - LOA-LST-059 [observado] O título do grupo tem uma linha por dimensão, "código - especificação", com
   os códigos alinhados à direita. Dentro do grupo as emendas são ordenadas pelo número da matéria, e
   as sem matéria vêm primeiro. Evidência: `cmj/loa/views/v_emendaloa.py:644-660`,
-  `cmj/loa/services/s_listagem_emendas.py:126-135`.
+  `cmj/loa/services/s_listagem_emendas.py:127-136`.
 - LOA-LST-060 [implementado] Em toda listagem totalizada, cada emenda traz abaixo da descrição todos
   os seus registros contábeis ("DOTAÇÕES ORÇAMENTÁRIAS DE ORIGEM(-) E DESTINO(+)"), ordenados por
   valor e com sinal `+` nos positivos, e não só os do grupo: quem lê vê de onde sai e para onde vai o
@@ -585,7 +599,7 @@ mesma view, entram só no que afeta esta tela.
   dos dois), com nota de rodapé explicando que não seguem os filtros. A Movimentação Geral não soma
   os registros da emenda transformada em coletiva (fase -10), que ela mantém e que a coletiva
   repete (LOA-CRUD-065). Na via do valor da emenda esses
-  valores não são exibidos nem calculados. Evidência: `cmj/loa/services/s_listagem_emendas.py:218-242`, `cmj/loa/services/s_listagem_emendas.py:285-286`,
+  valores não são exibidos nem calculados. Evidência: `cmj/loa/services/s_listagem_emendas.py:242-266`, `cmj/loa/services/s_listagem_emendas.py:309-310`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:44-48`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:90-103`. Testes:
   `test_orcamento_do_grupo_so_e_calculado_nas_vias_com_registro`,
@@ -597,7 +611,7 @@ mesma view, entram só no que afeta esta tela.
   todas as vias. É o que diz o texto do PDF: "a soma das emendas listadas acima uma única vez, mesmo
   que apareça em mais de um agrupamento". Emendas sem registro contábil não aparecem nas vias de
   inserção e de dedução, e por isso também não entram no total delas. Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:338-347`,
+  `cmj/loa/services/s_listagem_emendas.py:362-371`,
   `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:107-120`. Teste:
   `test_total_soma_cada_emenda_uma_vez_e_e_positivo`; fase 40 da LOA 2026 por unidade: total de
   108.369,25 nas três vias, igual à soma das emendas (executado). Na base de dev, em todas as emendas
@@ -744,6 +758,9 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
   reCAPTCHA; página de escolha com XLSX e PDF; `?pdf` continua valendo).
 - D34. Resolvida em 2026-12-03: LOA-LST-093 e LOA-LST-094 (planilhas e colunas do XLSX).
 - D35. Resolvida em 2026-12-03: LOA-LST-095 (cálculo levado para o serviço, sem mudar o PDF).
+- D36. Resolvida em 2026-12-03: LOA-LST-094 (o XLSX traz as emendas sem registro da via, no fim
+  da aba "Emendas" e numa linha própria de "Agrupamentos", e o Total do XLSX soma todas as
+  filtradas; o PDF não muda).
 
 ## Fora do escopo
 
