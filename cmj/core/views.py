@@ -764,7 +764,7 @@ class CertidaoPublicacaoCrud(Crud):
                 html_template = render_to_string(
                     template if template else "core/certidao_publicacao.html", context
                 )
-                # LOA-LST-082: todo PDF só busca recursos por http, https e data:
+                # LOA-LST-082: todo PDF só busca data: e recursos do próprio portal
                 html = HTML(
                     base_url=base_url,
                     string=html_template,

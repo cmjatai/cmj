@@ -106,7 +106,9 @@ class RegistroVotacaoFilterView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        format_result = getattr(self.request, self.request.method).get("format", None)
+        # CORE-MFO-028: o formato também vem na query string depois da
+        # verificação reCAPTCHA
+        format_result = self.formato_da_exportacao()
 
         context["title"] = _("Registros de Votação")
 

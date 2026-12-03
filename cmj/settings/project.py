@@ -33,6 +33,10 @@ ALLOWED_HOSTS = ["localhost:5173", "localhost:5174", "*"]
 BASE_URL = config("BASE_URL", default="https://www.jatai.go.leg.br", cast=str)
 CSRF_TRUSTED_ORIGINS = [BASE_URL, "https://cmjatai.1doc.com.br"]
 
+# Teto de linhas do PDF exportado por quem não tem a permissão list_ do model
+# (docs/specs/core/saida-multiformato.md, CORE-MFO-029)
+EXPORTACAO_PDF_MAX_ITEMS = config("EXPORTACAO_PDF_MAX_ITEMS", cast=int, default=1000)
+
 SESSION_COOKIE_SECURE = not DEBUG
 
 # https, colocar no nginx-> proxy_set_header X-Forwarded-Proto $scheme;

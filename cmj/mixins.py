@@ -1,5 +1,3 @@
-import csv
-import io
 import logging
 
 import pymupdf
@@ -7,20 +5,33 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Div, Fieldset
 from django.apps import apps
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models
 from django.db.models.deletion import PROTECT
-from django.http.response import HttpResponse, JsonResponse
+from django.http.response import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.urls.base import reverse
+from django.utils import formats
+from django.utils.html import conditional_escape
 from django.utils.translation import gettext_lazy as _
 from haystack.models import SearchResult
 from model_utils.choices import Choices
 from pdfminer.high_level import extract_text
-from xlsxwriter.workbook import Workbook as XlsxWorkbook
 
+from cmj.core.services.s_exportacao import (
+    GeradorCsv,
+    GeradorJson,
+    GeradorPdf,
+    GeradorXlsx,
+    MontadorDoRelatorio,
+    PedidoDeExportacao,
+    PoliticaDeExportacao,
+    VerificacaoDispensada,
+    VerificacaoRecaptcha,
+)
 from cmj.utils import ProcessoExterno, get_settings_auth_user_model, normalize, run_sql
 from cmj.utils.utils_report import make_pdf, pdf_base_url
 from sapl import sanitize
@@ -802,6 +813,21 @@ class PdfOutputMixin:
 
 
 class MultiFormatOutputMixin:
+    """Exportação do resultado da tela em CSV, XLSX, JSON e PDF
+    (``docs/specs/core/saida-multiformato.md``).
+
+    A tela declara ``formats_export``, ``fields_report`` (os campos de cada
+    formato), ``queryset_values_for_formats`` e, se quiser, os ganchos
+    ``hook_<campo>(obj)`` e ``hook_header_<campo>()``. Quem não tem a permissão
+    ``list_`` do model passa pela verificação reCAPTCHA antes de exportar e tem
+    teto de linhas no PDF. As peças vêm de ``cmj.core.services.s_exportacao`` e
+    podem ser trocadas em ``get_exportacao_politica``,
+    ``get_exportacao_verificacao`` e ``get_exportacao_nome``.
+
+    ``exportacao_apelidos`` aceita parâmetros antigos da tela como pedido de um
+    formato (CORE-MFO-031), e ``exportacao_com_escolha`` liga a página de
+    escolha do formato em ``?exportar`` (CORE-MFO-032).
+    """
 
     formats_export = "csv", "xlsx", "json"
 
@@ -812,289 +838,285 @@ class MultiFormatOutputMixin:
         "pdf": True,
     }
 
+    exportacao_template_verificacao = "crud/gate.html"
+    exportacao_apelidos = {}
+    exportacao_com_escolha = False
+
     class ValueResult(SearchResult):
         def _get_object(self):
             return None
 
         object = property(_get_object, SearchResult._set_object)
 
+    # ------------------------------------------------------ peças trocáveis
+
+    def get_exportacao_politica(self):
+        return PoliticaDeExportacao.from_settings()
+
+    def get_exportacao_verificacao(self):
+        return VerificacaoRecaptcha.from_settings(confirmar=recaptcha_confirmado)
+
+    def get_exportacao_nome(self):
+        """Nome do arquivo, sem a extensão: ``portalcmj_<nome da rota>``
+        (CORE-MFO-012, 013, 014 e 017)."""
+        rota = getattr(self.request, "resolver_match", None)
+        nome = getattr(rota, "url_name", None) or "relatorio"
+        return f"portalcmj_{nome}"
+
+    # ------------------------------------------------------------- entrada
+
+    def _pedido(self):
+        return PedidoDeExportacao.da_requisicao(
+            self.request, apelidos=self.exportacao_apelidos
+        )
+
+    def formato_da_exportacao(self):
+        """O formato pedido, ou vazio (CORE-MFO-002 e 031)."""
+        return self._pedido().formato
+
+    def dispatch(self, request, *args, **kwargs):
+        # CORE-MFO-032: a página de escolha do formato, para quem a tela liga
+        pedido = self._pedido()
+        if (
+            self.exportacao_com_escolha
+            and pedido.escolha
+            and not pedido.formato
+            and request.method == "GET"
+        ):
+            return self._pagina_de_exportacao(pedido, self._verificacao_exigida())
+
+        # CORE-MFO-027: formato inválido e verificação antes do método da
+        # view; o restante da cadeia de dispatch (permissões) segue depois
+        barrada = self._exportacao_barrada()
+        if barrada is not None:
+            return barrada
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        """O POST da página de verificação, já aceito no ``dispatch``, segue
+        pelo ``get`` da view (CORE-MFO-027)."""
+        if self.formato_da_exportacao():
+            return self.get(request, *args, **kwargs)
+        post = getattr(super(), "post", None)
+        if post is None:
+            return self.http_method_not_allowed(request, *args, **kwargs)
+        return post(request, *args, **kwargs)
+
     def create_response(self):
-        # response for SearchView
+        """Resposta das ``SearchView`` do Haystack, que não têm ``dispatch``."""
+        pedido = self._pedido()
 
-        context = {}  # super().get_context()
+        if not pedido.formato:
+            context = self.get_context()
+            context.update({"formats_export": self.formats_export})
+            return render(self.request, self.template, context)
 
-        format_result = getattr(self.request, self.request.method).get("format", None)
+        barrada = self._exportacao_barrada()
+        if barrada is not None:
+            return barrada
 
-        if format_result:
-            if format_result not in self.formats_export:
-                raise ValidationError("Formato Inválido e/ou não implementado!")
+        items = self.results.result_class(
+            MultiFormatOutputMixin.ValueResult
+        ).values_list("pk_i", flat=True)
+        items.query.highlight = False
+        ordem = list(items)
 
-            items = self.results.result_class(
-                MultiFormatOutputMixin.ValueResult
-            ).values_list("pk_i", flat=True)
-            items.query.highlight = False
+        context = {
+            "object_list": self.model.objects.filter(id__in=ordem),
+            # CORE-MFO-008: as linhas seguem a ordem da busca
+            "exportacao_ordem": ordem,
+        }
+        context["title"] = self._titulo_padrao()
 
-            objs = list(map(lambda x: x, items))
-            items = self.model.objects.filter(id__in=objs)
+        barrada = self._exportacao_acima_do_teto(pedido, context["object_list"])
+        if barrada is not None:
+            return barrada
 
-            context["object_list"] = items
-
-            context["title"] = context.get(
-                "title", "Relatório - {}".format(self.model._meta.verbose_name_plural)
-            )
-
-            rendered = getattr(self, f"render_to_{format_result}")(context)
-            return rendered
-
-        context = self.get_context()
-
-        context.update({"formats_export": self.formats_export})
-
-        return render(self.request, self.template, context)
+        return getattr(self, f"render_to_{pedido.formato}")(context)
 
     def render_to_response(self, context, **response_kwargs):
 
         context.update({"formats_export": self.formats_export})
+        context["title"] = context.get("title", self._titulo_padrao())
 
-        context["title"] = context.get(
-            "title", "Relatório - {}".format(self.model._meta.verbose_name_plural)
+        pedido = self._pedido()
+        if not pedido.formato:
+            return super().render_to_response(context, **response_kwargs)
+
+        # a verificação já passou no dispatch; aqui só o formato, para nunca
+        # chamar um render_to_<x> fora de formats_export
+        barrada = self._formato_invalido(pedido)
+        if barrada is not None:
+            return barrada
+
+        # CORE-MFO-006: a exportação recebe uma cópia do contexto, com as
+        # listas sem o fatiamento da paginação, mesmo que a página já tenha
+        # sido lida; o contexto da tela continua com a página
+        exportacao = self._contexto_sem_paginacao(context)
+
+        barrada = self._exportacao_acima_do_teto(pedido, exportacao["object_list"])
+        if barrada is not None:
+            return barrada
+
+        return getattr(self, f"render_to_{pedido.formato}")(exportacao)
+
+    @staticmethod
+    def _contexto_sem_paginacao(context):
+        listas = context.get("multi_object_list") or [("", context["object_list"])]
+        copias = {}
+        for _, lista in listas:
+            copia = lista
+            if hasattr(lista, "query"):
+                copia = lista.all()
+                copia.query.clear_limits()
+            copias[id(lista)] = copia
+
+        exportacao = dict(context)
+        exportacao["multi_object_list"] = [(s, copias[id(l)]) for s, l in listas]
+        objetos = context["object_list"]
+        exportacao["object_list"] = copias.get(id(objetos), objetos)
+        return exportacao
+
+    # ----------------------------------------------------------- barreiras
+
+    def _verificacao_exigida(self):
+        """A verificação que o usuário precisa fazer, ou a dispensada (Null
+        Object) para quem a política libera (CORE-MFO-025)."""
+        verificacao = self.get_exportacao_verificacao()
+        if not verificacao.exige_pagina:
+            return verificacao
+        if not self.get_exportacao_politica().exige_verificacao(
+            self.request.user, self.model
+        ):
+            return VerificacaoDispensada()
+        return verificacao
+
+    def _exportacao_barrada(self):
+        """A resposta que impede a exportação agora: formato inválido
+        (CORE-MFO-003) ou página de verificação (CORE-MFO-025). ``None``
+        deixa seguir."""
+        pedido = self._pedido()
+        if not pedido.formato:
+            return None
+
+        barrada = self._formato_invalido(pedido)
+        if barrada is not None:
+            return barrada
+
+        verificacao = self._verificacao_exigida()
+        if not verificacao.exige_pagina:
+            return None
+
+        erro = ""
+        if self.request.method == "POST":
+            erro = verificacao.erro(self.request)
+            if not erro:
+                return None
+        return self._pagina_de_exportacao(pedido, verificacao, erro)
+
+    def _formato_invalido(self, pedido):
+        """CORE-MFO-003: formato fora de ``formats_export`` volta à tela com
+        uma mensagem."""
+        if pedido.formato in self.formats_export:
+            return None
+        messages.error(self.request, _("Formato de exportação inválido."))
+        return HttpResponseRedirect(pedido.url_de_retorno)
+
+    def _pagina_de_exportacao(self, pedido, verificacao, erro=""):
+        """A página que envia um POST ao mesmo endereço, com os filtros na
+        query string: a do reCAPTCHA de um formato (CORE-MFO-026) ou, com
+        ``exportacao_com_escolha`` e ``?exportar``, a de escolha, com um botão
+        por formato e o reCAPTCHA só para quem precisa (CORE-MFO-032)."""
+        itens = self.model._meta.verbose_name_plural
+        botoes = None
+        if self.exportacao_com_escolha and pedido.escolha:
+            titulo = _("Exportar %(itens)s") % {"itens": itens}
+            botoes = [(formato, formato.upper()) for formato in self.formats_export]
+            botao = ""
+        else:
+            formato = pedido.formato.upper()
+            titulo = _("Exportar %(itens)s em %(formato)s") % {
+                "itens": itens,
+                "formato": formato,
+            }
+            botao = _("Baixar %(formato)s") % {"formato": formato}
+        context = {
+            "recaptcha_site_key": verificacao.chave_do_site,
+            "form_action": self.request.get_full_path(),
+            "error": erro,
+            "recaptcha_gate_title": conditional_escape(titulo),
+            "recaptcha_gate_button": botao,
+            "exportacao_botoes": botoes,
+            "exportacao_sem_verificacao": not verificacao.exige_pagina,
+            "recaptcha_return_url": pedido.url_de_retorno,
+            "recaptcha_gate_download": True,
+        }
+        return render(self.request, self.exportacao_template_verificacao, context)
+
+    def _exportacao_acima_do_teto(self, pedido, object_list):
+        """CORE-MFO-029: PDF acima do teto volta à tela com um aviso."""
+        politica = self.get_exportacao_politica()
+        if not politica.passa_do_teto(
+            pedido.formato, self.request.user, self.model, object_list
+        ):
+            return None
+        messages.warning(
+            self.request,
+            _(
+                "O resultado passa de %(limite)s registros, o máximo para "
+                "exportar em PDF. Refine a pesquisa ou exporte em CSV, XLSX "
+                "ou JSON."
+            )
+            % {
+                "limite": formats.number_format(
+                    politica.limite_pdf, force_grouping=True
+                )
+            },
+        )
+        return HttpResponseRedirect(pedido.url_de_retorno)
+
+    # ------------------------------------------------------------ formatos
+
+    def _titulo_padrao(self):
+        return "Relatório - {}".format(self.model._meta.verbose_name_plural)
+
+    def _relatorio(self, context, formato):
+        montador = MontadorDoRelatorio(
+            self.model,
+            self.fields_report[formato],
+            ganchos=self,
+            usar_values=self.queryset_values_for_formats.get(formato, True),
+        )
+        return montador.montar(
+            context["object_list"], ordem=context.get("exportacao_ordem")
         )
 
-        format_result = getattr(self.request, self.request.method).get("format", None)
-
-        if format_result:
-            if format_result not in self.formats_export:
-                raise ValidationError("Formato Inválido e/ou não implementado!")
-
-            if "multi_object_list" not in context:
-                context["multi_object_list"] = [
-                    ("", context["object_list"]),
-                ]
-
-            for subtitulo, ol in context["multi_object_list"]:
-                ol.query.low_mark = 0
-                ol.query.high_mark = None
-
-            return getattr(self, f"render_to_{format_result}")(context)
-
-        return super().render_to_response(context, **response_kwargs)
-
     def to_json(self, context, for_format="json"):
-
-        object_list = context["object_list"]
-
-        if self.queryset_values_for_formats[for_format]:
-            object_list = object_list.values(*self.fields_report[for_format])
-
-        data = []
-        for obj in object_list:
-            wr = list(self._write_row(obj, for_format))
-            data.append(wr)
-
-        json_results = {
-            "headers": dict(
-                map(
-                    lambda i, j: (i, j if isinstance(j, tuple) else (j,)),
-                    self.fields_report[for_format],
-                    self._headers(for_format),
-                )
-            ),
-            "results": data,
-        }
+        json_results = self._relatorio(context, for_format).como_json()
         context.update({"json_results": json_results})
         return json_results
 
     def render_to_json(self, context):
-        json_results = self.to_json(context)
-        response = JsonResponse(json_results)
-        response["Content-Disposition"] = (
-            f'attachment; filename="portalcmj_{self.request.resolver_match.url_name}.json"'
-        )
-        response["Cache-Control"] = "no-cache"
-        response["Pragma"] = "no-cache"
-        response["Expires"] = 0
-
-        return response
+        return GeradorJson().gerar(self.to_json(context), self.get_exportacao_nome())
 
     def render_to_csv(self, context):
-        response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = (
-            f'attachment; filename="portalcmj_{self.request.resolver_match.url_name}.csv"'
+        return GeradorCsv().gerar(
+            self._relatorio(context, "csv"), self.get_exportacao_nome()
         )
-        response["Cache-Control"] = "no-cache"
-        response["Pragma"] = "no-cache"
-        response["Expires"] = 0
-        writer = csv.writer(response, delimiter=";", quoting=csv.QUOTE_NONNUMERIC)
-
-        object_list = context["object_list"]
-
-        if self.queryset_values_for_formats["csv"]:
-            object_list = object_list.values(*self.fields_report["csv"])
-
-        data = [
-            [list(self._headers("csv"))],
-        ]
-        for obj in object_list:
-            wr = list(self._write_row(obj, "csv"))
-            if wr[0][0] != data[-1][0][0][0]:
-                data.append([wr])
-            else:
-                data[-1].append(wr)
-
-        for mri, multirows in enumerate(data):
-            if len(multirows[0]) == 1:
-                writer.writerow(multirows[0][0])
-            else:
-                v = multirows[0]
-                for ri, cols in enumerate(multirows[1:]):
-                    for rc, cell in enumerate(cols[0]):
-                        if v[rc] != cell:
-                            v[rc] = f"{v[rc]}\r\n{cell}"
-
-                row = list(
-                    map(lambda i: i[0] if isinstance(i, tuple) else i, multirows[0])
-                )
-
-                writer.writerow(row)
-
-        return response
 
     def render_to_xlsx(self, context):
-
-        object_list = context["object_list"]
-
-        if self.queryset_values_for_formats["xlsx"]:
-            object_list = object_list.values(*self.fields_report["xlsx"])
-
-        data = [
-            [list(self._headers("xlsx"))],
-        ]
-        for obj in object_list:
-            wr = list(self._write_row(obj, "xlsx"))
-            if wr[0][0] != data[-1][0][0][0]:
-                data.append([wr])
-            else:
-                data[-1].append(wr)
-
-        output = io.BytesIO()
-        wb = XlsxWorkbook(output, {"in_memory": True})
-
-        ws = wb.add_worksheet()
-
-        for mri, multirows in enumerate(data):
-            if len(multirows[0]) == 1:
-                for rc, cell in enumerate(multirows[0][0]):
-                    ws.write(mri, rc, cell)
-            else:
-                v = multirows[0]
-                for ri, cols in enumerate(multirows[1:]):
-                    for rc, cell in enumerate(cols[0]):
-                        if v[rc] != cell:
-                            v[rc] = f"{v[rc]}\r\n{cell}"
-
-                for rc, cell in enumerate(v):
-                    ws.write(mri, rc, cell[0])
-        ws.autofit()
-        wb.close()
-
-        output.seek(0)
-
-        response = HttpResponse(
-            output.read(),
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        return GeradorXlsx().gerar(
+            self._relatorio(context, "xlsx"), self.get_exportacao_nome()
         )
-        response["Content-Disposition"] = (
-            f'attachment; filename="portalcmj_{self.request.resolver_match.url_name}.xlsx"'
-        )
-        response["Cache-Control"] = "no-cache"
-        response["Pragma"] = "no-cache"
-        response["Expires"] = 0
-
-        output.close()
-
-        return response
-
-    def _write_row(self, obj, format_result):
-
-        for fname in self.fields_report[format_result]:
-
-            if hasattr(self, f"hook_{fname}"):
-                v = getattr(self, f"hook_{fname}")(obj)
-                if isinstance(v, (tuple, list)):
-                    yield v
-                else:
-                    yield (v, "", "")
-                continue
-
-            if isinstance(obj, dict):
-                yield (obj[fname], "", "")
-                continue
-
-            fname = fname.split("__")
-
-            v = obj
-            for fp in fname:
-                # print(fp)
-
-                v = getattr(v, fp)
-
-                if hasattr(v, "all"):
-                    v = " - ".join(map(lambda x: str(x), v.all()))
-
-            yield (v, "", "")
-
-    def _headers(self, format_result):
-
-        for fname in self.fields_report[format_result]:
-
-            verbose_name = []
-
-            if hasattr(self, f"hook_header_{fname}"):
-                h = getattr(self, f"hook_header_{fname}")()
-                yield h
-                continue
-
-            fname = fname.split("__")
-            if fname[0] == "object":
-                fname = fname[1:]
-
-            m = self.model
-            for fp in fname:
-
-                f = m._meta.get_field(fp)
-
-                vn = str(f.verbose_name) if hasattr(f, "verbose_name") else fp
-                if f.is_relation:
-                    m = f.related_model
-                    if m == self.model:
-                        m = f.field.model
-
-                    if vn == fp:
-                        vn = str(m._meta.verbose_name_plural)
-                verbose_name.append(vn.strip())
-
-            verbose_name = "/".join(verbose_name).strip()
-            yield (f"{verbose_name}", "")
 
     def render_to_pdf(self, context):
         base_url = pdf_base_url(self.request)
 
-        template_pdf = self.get_template_pdf()
-
         self.to_json(context, for_format="pdf")
-        template = render_to_string(template_pdf, context)
-        pdf_file = make_pdf(base_url=base_url, main_template=template)
-
-        response = HttpResponse(content_type="application/pdf;")
-        response["Content-Disposition"] = "inline; filename=relatorio.pdf"
-        response["Cache-Control"] = "no-cache"
-        response["Pragma"] = "no-cache"
-        response["Expires"] = "0"
-        response["Content-Length"] = len(pdf_file)
-        response["Content-Type"] = "application/pdf"
-        response["Content-Transfer-Encoding"] = "binary"
-        response.write(pdf_file)
-        return response
+        html = render_to_string(self.get_template_pdf(), context)
+        return GeradorPdf(make_pdf).gerar_do_html(
+            html, base_url, self.get_exportacao_nome()
+        )
 
     def get_template_pdf(self) -> str:
         prefix = type(self).__name__

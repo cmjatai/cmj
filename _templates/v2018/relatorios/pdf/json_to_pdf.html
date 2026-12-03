@@ -42,14 +42,19 @@
     </tr>
   </thead>
   <tbody>
+    {% comment %}
+      CORE-MFO-018: cada célula é [valor, link, classe]; o valor sai escapado,
+      salvo o que o gancho da view marcou como seguro (format_html), e o valor
+      em lista sai como itens.
+    {% endcomment %}
     {% for row in json_results.results %}
       <tr>
         {% for value in row %}
-        {% if value|is_list %}
-          <td class="">
+        {% if value.0|is_list %}
+          <td class="{{ value.2 }}">
               <ul>
-                {% for item in value %}
-                  <li>{{ item|safe }}</li>
+                {% for item in value.0 %}
+                  <li>{{ item|default_if_none:"" }}</li>
                 {% endfor %}
               </ul>
           </td>
@@ -57,10 +62,10 @@
           <td class="{{value.2}}">
               {% if value.1 %}
                 <a class="{{value.2}}" href="{{value.1}}">
-                  {{value.0}}
+                  {{ value.0|default_if_none:"" }}
                 </a>
               {% else %}
-                {{ value.0|safe }}
+                {{ value.0|default_if_none:"" }}
               {% endif %}
               </td>
         {% endif %}

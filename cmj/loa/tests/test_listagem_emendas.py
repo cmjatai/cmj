@@ -34,9 +34,9 @@ from cmj.loa.models import (
     UnidadeOrcamentaria,
 )
 from cmj.loa.models.m_entidade import validar_cnpj_entidade
+from cmj.loa.services.s_listagem_emendas import TextosDasDespesas
 from cmj.loa.tests.conftest import _make_user
 from cmj.loa.views.v_emendaloa import alinhar_valor
-from cmj.mixins import GoogleRecapthaViewMixin
 from cmj.utils.utils_report import make_pdf, pdf_base_url
 from sapl.base.models import OperadorAutor
 from sapl.materia.models import MateriaLegislativa
@@ -109,12 +109,9 @@ def gerar_pdf_da_listagem(client, loa, query):
 
 
 def recaptcha_valido(valido=True):
-    def _validar(self, request):
-        if not valido:
-            raise ValidationError("Ocorreu um erro na validação do reCAPTCHA.")
-        return True
-
-    return mock.patch.object(GoogleRecapthaViewMixin, "_validate_recaptcha", _validar)
+    # A verificação da exportação consulta o Google por esta função
+    # (CORE-MFO-025); o teste nunca a chama de verdade
+    return mock.patch("cmj.mixins.recaptcha_confirmado", return_value=valido)
 
 
 def anexos(pdf_bytes):
@@ -614,6 +611,7 @@ def test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros(
 
 
 @pytest.mark.spec("LOA-LST-085")
+@pytest.mark.spec("LOA-LST-043")
 def test_usuario_logado_gera_pdf_sem_gate(client, loa, make_emenda):
     make_emenda(fase=40)
     client.force_login(_make_user("conta_comum_pdf"))
@@ -1190,13 +1188,15 @@ def test_formulario_tem_um_unico_botao_filtrar_para_o_script(client, loa):
 
 
 @pytest.mark.spec("LOA-LST-071")
-def test_gerar_pdf_abre_em_nova_aba(client, loa):
+def test_exportar_abre_em_nova_aba(client, loa):
     url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
 
     html = client.get(url).content.decode()
 
-    (botao,) = re.findall(r'<input[^>]*name="pdf"[^>]*>', html)
+    (botao,) = re.findall(r'<input[^>]*name="exportar"[^>]*>', html)
+    assert 'value="Exportar"' in botao
     assert 'formtarget="_blank"' in botao
+    assert 'name="pdf"' not in html
 
 
 @pytest.mark.spec("LOA-LST-025")
@@ -1529,3 +1529,316 @@ def test_entidades_da_loa_na_api_ignoram_a_emenda_transformada_em_coletiva(
         assert resposta.status_code == 200, filtro
         ids = [e["id"] for e in resposta.json()]
         assert ids == [com_emenda.id], filtro
+
+
+# --------------------------------- exportação em XLSX e PDF (LOA-LST-092 a 095)
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def linhas_do_xlsx(conteudo, numero=1):
+    """Os valores da planilha ``numero``, linha a linha, e os nomes das abas."""
+    from cmj.core.tests.test_saida_multiformato import ler_xlsx
+
+    lido = ler_xlsx(conteudo, numero)
+    linhas = {}
+    for ref, celula in lido.celulas.items():
+        coluna = re.match(r"[A-Z]+", ref).group()
+        linha = int(ref[len(coluna) :])
+        linhas.setdefault(linha, {})[coluna] = celula
+    return lido.abas, [linhas[n] for n in sorted(linhas)]
+
+
+def valores(linha):
+    """Os valores da linha; os números como ``Decimal``."""
+    saida = []
+    for coluna in sorted(linha, key=lambda c: (len(c), c)):
+        celula = linha[coluna]
+        saida.append(Decimal(celula.valor) if celula.numero else celula.valor)
+    return saida
+
+
+def exportar_xlsx(client, loa, query):
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+    # O texto da despesa vem da view SQL loa_despesa_consulta, que não existe
+    # nos testes (--no-migrations)
+    with mock.patch.object(
+        TextosDasDespesas,
+        "textos",
+        lambda self, ids: {pk: "despesa" for pk in ids},
+    ):
+        return client.post(f"{url}?exportar&{query}", {"format": "xlsx"})
+
+
+@pytest.mark.spec("LOA-LST-092")
+def test_exportar_abre_a_escolha_entre_xlsx_e_pdf_com_recaptcha_para_anonimo(
+    client, loa, make_emenda
+):
+    make_emenda(fase=40)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    response = client.get(f"{url}?exportar=Exportar&fase=40")
+
+    assert response.status_code == 200
+    assert "crud/gate.html" in [t.name for t in response.templates]
+    assert response.context["exportacao_botoes"] == [("xlsx", "XLSX"), ("pdf", "PDF")]
+    assert response.context["recaptcha_return_url"] == f"{url}?fase=40"
+    assert "g-recaptcha" in response.content.decode()
+
+
+@pytest.mark.spec("LOA-LST-092")
+def test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros(
+    client, loa, make_emenda
+):
+    make_emenda(fase=40, finalidade="Emenda na fase quarenta")
+    make_emenda(fase=50, finalidade="Emenda na fase cinquenta")
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with recaptcha_valido():
+        response = client.post(
+            f"{url}?exportar&fase=40",
+            {"format": "xlsx", "g-recaptcha-response": "token"},
+        )
+
+    assert response["Content-Type"] == XLSX
+    abas, linhas = linhas_do_xlsx(response.content)
+    finalidades = [linha["I"].valor for linha in linhas[1:-1]]
+    assert finalidades == ["Emenda na fase quarenta."]
+
+
+@pytest.mark.spec("LOA-LST-092")
+@pytest.mark.spec("LOA-LST-085")
+@pytest.mark.spec("LOA-LST-043")
+@pytest.mark.spec("LOA-LST-095")
+def test_logado_escolhe_o_formato_sem_recaptcha(client, loa, make_emenda):
+    make_emenda(fase=40)
+    client.force_login(_make_user("conta_comum_escolha"))
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    escolha = client.get(f"{url}?exportar&fase=40")
+    xlsx = client.post(f"{url}?exportar&fase=40", {"format": "xlsx"})
+    with mock.patch("cmj.loa.views.v_emendaloa.make_pdf", return_value=b"%PDF"):
+        pdf = client.post(f"{url}?exportar&fase=40", {"format": "pdf"})
+
+    assert escolha.context["exportacao_sem_verificacao"] is True
+    assert "g-recaptcha" not in escolha.content.decode()
+    assert xlsx["Content-Disposition"] == (
+        f'attachment; filename="emendaloa_{loa.ano}.xlsx"'
+    )
+    assert pdf["Content-Disposition"] == f'inline; filename="emendaloa_{loa.ano}.pdf"'
+
+
+@pytest.mark.spec("LOA-LST-093")
+def test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total(
+    client, loa, parlamentar, make_emenda
+):
+    emenda = make_emenda(
+        fase=40,
+        valor=Decimal("1500.50"),
+        indicacao="Indicação da emenda",
+        finalidade="=Finalidade que parece fórmula",
+        parlamentar=parlamentar,
+    )
+    make_emenda(fase=50, valor=Decimal("100.00"))
+    client.force_login(_make_user("conta_comum_xlsx"))
+
+    response = exportar_xlsx(client, loa, "")
+
+    abas, linhas = linhas_do_xlsx(response.content)
+    assert abas == ["Emendas"]
+    assert valores(linhas[0]) == [
+        "Matéria",
+        "Endereço da Emenda",
+        "Área de Aplicação",
+        "Fase",
+        "Autoria",
+        "Entidade",
+        "Unidade Orçamentária",
+        "Indicação",
+        "Finalidade",
+        "Valor da Emenda (R$)",
+        "Aviso",
+        "Dotações Orçamentárias de Origem (-) e Destino (+)",
+    ]
+    (linha,) = [l for l in linhas[1:-1] if Decimal(l["J"].valor) == Decimal("1500.5")]
+    detalhe = reverse("cmj.loa:emendaloa_detail", kwargs={"pk": emenda.pk})
+    assert linha["A"].valor == "Emenda em Elaboração"
+    assert linha["B"].valor == settings.BASE_URL.rstrip("/") + detalhe
+    assert linha["C"].valor == emenda.get_tipo_display()
+    assert linha["D"].valor == emenda.get_fase_display()
+    assert linha["E"].valor == "Parlamentar A"
+    assert linha["G"].valor == str(emenda.unidade)
+    assert linha["H"].valor == emenda.indicacao
+    assert linha["I"].valor == "=Finalidade que parece fórmula."
+    assert not linha["I"].formula
+    assert linha["J"].formato == "#,##0.00"
+    assert linha["K"].valor == "Em impedimento técnico."
+    total = linhas[-1]
+    assert total["A"].valor == "Total"
+    assert Decimal(total["J"].valor) == Decimal("1600.50")
+    assert len(linhas) == 4
+
+
+@pytest.mark.spec("LOA-LST-094")
+@pytest.mark.spec("LOA-LST-095")
+def test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez(
+    client, loa, unidade, make_emenda
+):
+    outra = mommy.make(
+        UnidadeOrcamentaria, loa=loa, codigo="02", especificacao="Unidade Dois"
+    )
+    nas_duas = make_emenda(fase=50, valor=Decimal("10.00"))
+    registrar(nas_duas, unidade, "6.00")
+    registrar(nas_duas, outra, "4.00")
+    so_na_primeira = make_emenda(fase=50, valor=Decimal("5.00"))
+    registrar(so_na_primeira, unidade, "5.00")
+    client.force_login(_make_user("conta_comum_xlsx_agrupado"))
+
+    response = exportar_xlsx(
+        client, loa, "agrupamento=despesa__unidade&tipo_agrupamento=insercao"
+    )
+
+    abas, grupos = linhas_do_xlsx(response.content, 1)
+    _, emendas = linhas_do_xlsx(response.content, 2)
+    assert abas == ["Agrupamentos", "Emendas"]
+    assert valores(grupos[0]) == [
+        "Unidade Orçamentária - Código",
+        "Unidade Orçamentária",
+        "Soma das Emendas do Agrupamento",
+        "Soma do Agrupamento",
+        "Orçamento Original",
+        "Movimentação Geral",
+        "Saldo",
+    ]
+    # a ordem dos grupos é a do PDF (LOA-LST-058)
+    assert valores(grupos[1])[:4] == ["02", "Unidade Dois", 10, 4]
+    assert valores(grupos[2])[:4] == ["01", "Unidade Teste", 15, 11]
+    assert grupos[1]["C"].formato == "#,##0.00"
+    # LOA-LST-062: a emenda que está nos dois grupos entra uma vez no Total
+    assert valores(grupos[-1]) == ["Total", 15]
+
+    assert [l["A"].valor for l in emendas[1:]] == ["02", "01", "01"]
+    assert emendas[0]["C"].valor == "Matéria"
+    dotacoes = [l["N"].valor for l in emendas[1:] if Decimal(l["L"].valor) == 10]
+    assert dotacoes == ["R$ 4,00 - despesa\nR$ 6,00 - despesa"] * 2
+
+
+@pytest.mark.spec("LOA-LST-094")
+def test_xlsx_na_via_do_valor_nao_tem_orcamento_nem_movimentacao(
+    client, loa, make_emenda
+):
+    make_emenda(fase=50, valor=Decimal("10.00"))
+    make_emenda(fase=50, valor=Decimal("5.00"), unidade=None)
+    client.force_login(_make_user("conta_comum_xlsx_valor"))
+
+    response = exportar_xlsx(
+        client, loa, "agrupamento=despesa__unidade&tipo_agrupamento=sem_registro"
+    )
+
+    _, grupos = linhas_do_xlsx(response.content, 1)
+    assert valores(grupos[0]) == [
+        "Unidade Orçamentária - Código",
+        "Unidade Orçamentária",
+        "Soma das Emendas do Agrupamento",
+    ]
+    # LOA-LST-057 e 058: a dimensão vazia é "Sem ..." e vai para o fim
+    assert valores(grupos[1]) == ["01", "Unidade Teste", 10]
+    assert valores(grupos[2]) == ["Sem unidade orçamentária", 5]
+    assert "A" not in grupos[2]
+    assert valores(grupos[3]) == ["Total", 15]
+
+
+@pytest.mark.spec("LOA-LST-025")
+@pytest.mark.parametrize("formato", ["xlsx", "pdf"])
+def test_exportacao_com_filtro_invalido_mostra_a_tela_com_aviso(
+    client, loa, make_emenda, formato
+):
+    make_emenda(fase=40)
+    client.force_login(_make_user(f"conta_comum_invalido_{formato}"))
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with (
+        mock.patch("cmj.loa.views.v_emendaloa.make_pdf") as gerar,
+        mock.patch("cmj.loa.views.v_emendaloa.GeradorXlsx") as planilha,
+    ):
+        response = client.post(f"{url}?exportar&fase=10", {"format": formato})
+
+    gerar.assert_not_called()
+    planilha.assert_not_called()
+    assert response["Content-Type"].startswith("text/html")
+    assert "Há filtros inválidos" in response.content.decode()
+
+
+@pytest.mark.spec("LOA-LST-046")
+def test_erro_no_xlsx_volta_para_a_tela_com_aviso_e_registra_a_causa(
+    client, loa, make_emenda
+):
+    make_emenda(fase=40)
+    client.force_login(_make_user("conta_comum_erro_xlsx"))
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with (
+        mock.patch(
+            "cmj.loa.views.v_emendaloa.PlanilhasDaListagem.montar",
+            side_effect=RuntimeError("causa do erro"),
+        ),
+        mock.patch("cmj.loa.views.v_emendaloa.logger") as logger,
+    ):
+        response = client.post(f"{url}?exportar&fase=40", {"format": "xlsx"})
+
+    assert response["Content-Type"].startswith("text/html")
+    assert "Não foi possível gerar o XLSX" in response.content.decode()
+    (mensagem,) = logger.exception.call_args.args
+    assert f"LOA {loa.id}" in mensagem
+
+
+@pytest.mark.spec("LOA-LST-046")
+@pytest.mark.parametrize(
+    "formato, onde",
+    [
+        ("pdf", "cmj.loa.views.v_emendaloa.make_pdf"),
+        ("xlsx", "cmj.loa.views.v_emendaloa.PlanilhasDaListagem.montar"),
+    ],
+)
+def test_tela_apos_erro_na_exportacao_continua_paginada(
+    client, loa, make_emenda, formato, onde
+):
+    for _ in range(12):
+        make_emenda(fase=40)
+    client.force_login(_make_user(f"conta_comum_paginada_{formato}"))
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with (
+        mock.patch(onde, side_effect=RuntimeError("causa do erro")),
+        mock.patch("cmj.loa.views.v_emendaloa.logger"),
+    ):
+        response = client.post(f"{url}?exportar&fase=40", {"format": formato})
+
+    assert response["Content-Type"].startswith("text/html")
+    assert len(response.context["object_list"]) == 10
+    assert response.context["page_obj"].paginator.count == 12
+
+
+@pytest.mark.spec("LOA-LST-085")
+def test_teto_do_pdf_vale_para_anonimo_e_nao_para_logado(
+    client, loa, make_emenda, settings
+):
+    settings.EXPORTACAO_PDF_MAX_ITEMS = 11
+    for _ in range(12):
+        make_emenda(fase=40)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with (
+        recaptcha_valido(),
+        mock.patch("cmj.loa.views.v_emendaloa.make_pdf", return_value=b"%PDF"),
+    ):
+        anonimo = client.post(
+            f"{url}?exportar&fase=40",
+            {"format": "pdf", "g-recaptcha-response": "token"},
+        )
+        client.force_login(_make_user("conta_comum_teto"))
+        logado = client.post(f"{url}?exportar&fase=40", {"format": "pdf"})
+
+    assert anonimo.status_code == 302
+    assert anonimo["Location"] == f"{url}?fase=40"
+    assert logado["Content-Type"] == "application/pdf"

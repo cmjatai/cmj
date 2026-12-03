@@ -1149,8 +1149,8 @@ class MateriaLegislativa(CommonMixin):
                                 delete=False, suffix=".pdf"
                             ) as tmp_ta:
                                 html = response.content
-                                # LOA-LST-082: todo PDF só busca recursos por
-                                # http, https e data:
+                                # LOA-LST-082: todo PDF só busca data: e
+                                # recursos do próprio portal
                                 pdf = HTML(
                                     string=html,
                                     base_url=settings.BASE_URL,

@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.http.response import HttpResponse
@@ -14,8 +15,41 @@ logger = logging.getLogger(__name__)
 PDF_PROTOCOLOS_PERMITIDOS = ("http", "https", "data")
 
 
+class BuscadorDoPdf(URLFetcher):
+    """Busca os recursos do HTML de um PDF (LOA-LST-082): ``data:`` e endereços
+    ``http`` e ``https`` só no domínio e na porta do portal (``BASE_URL``), sem
+    seguir redirecionamento. Qualquer outro recurso é ignorado pelo WeasyPrint.
+    """
+
+    PORTAS_PADRAO = {"http": 80, "https": 443}
+
+    def __init__(self, endereco_do_portal, **kwargs):
+        super().__init__(
+            allowed_protocols=PDF_PROTOCOLOS_PERMITIDOS,
+            allow_redirects=False,
+            **kwargs,
+        )
+        self.origem_do_portal = self.origem(endereco_do_portal)
+
+    @classmethod
+    def from_settings(cls):
+        return cls(settings.BASE_URL)
+
+    @classmethod
+    def origem(cls, endereco):
+        partes = urlsplit(endereco)
+        porta = partes.port or cls.PORTAS_PADRAO.get(partes.scheme.lower())
+        return (partes.hostname or "", porta)
+
+    def fetch(self, url, headers=None):
+        if urlsplit(url).scheme.lower() in ("http", "https"):
+            if self.origem(url) != self.origem_do_portal:
+                raise ValueError(f"Endereço fora do portal: {url}")
+        return super().fetch(url, headers)
+
+
 def pdf_url_fetcher():
-    return URLFetcher(allowed_protocols=PDF_PROTOCOLOS_PERMITIDOS)
+    return BuscadorDoPdf.from_settings()
 
 
 def pdf_base_url(request):
@@ -30,7 +64,7 @@ def pdf_base_url(request):
 def render_pdf_to_response(request, context, template_name):
     template = loader.get_template(template_name)
     html = template.render(context, request)
-    # LOA-LST-082: todo PDF só busca recursos por http, https e data:
+    # LOA-LST-082: todo PDF só busca data: e recursos do próprio portal
     pdf = HTML(
         string=html, base_url=pdf_base_url(request), url_fetcher=pdf_url_fetcher()
     ).write_pdf()
