@@ -68,7 +68,7 @@ comando termina com código 1 se houver achado, e uma spec só está pronta sem 
 | SPEC-FMT | ID fora do formato `PREFIXO-NNN`, ou marcador ausente ou inválido |
 | SPEC-PREFIXO | Spec com mais de um prefixo, ou prefixo usado em duas specs |
 | SPEC-CAB | Falta uma linha do cabeçalho, ou um caminho de `Código principal:` ou `Testes:` não existe |
-| SPEC-EVID | Regra sem `` `arquivo:linha` `` (exceto `[retirada]` e `[desejado]` com "a criar"), ou evidência em arquivo inexistente ou além do fim dele |
+| SPEC-EVID | Regra sem `` `arquivo:linha` `` (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente ou além do fim dele |
 | SPEC-SEG | Risco `-SEG-` no `master`, ou risco Crítico ou Alto sem dúvida `D<n>` existente |
 | TEST-ORFAO | Teste ligado a ID que não existe |
 | TEST-ARG | `pytest.mark.spec` com argumento que não é string literal |

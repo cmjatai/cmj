@@ -6,6 +6,7 @@ from unipath import Path
 
 from .apps import *
 from .auth import *
+from .cms import *
 from .drf import *
 from .email import *
 from .frontend import *

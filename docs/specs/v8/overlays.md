@@ -25,7 +25,7 @@ ligação com a URL ficam no `OverlayStore`.
 
 - V8-OVL-001 [implementado] As camadas são tokens CSS, nesta ordem crescente: `--z-base`,
   `--z-sticky`, `--z-drawer`, `--z-modal`, `--z-toast` e `--z-popover` (popover e tooltip).
-  Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:34`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:37`.
 - V8-OVL-002 [implementado] Nenhum `z-index` em `_frontend/v8/src` ou `_templates/v8` tem valor
   literal: todos usam um token. Evidência: `_frontend/v8/src/css/temas/oficial/overlays.css:1`.
 - V8-OVL-003 [implementado] Um overlay aberto por cima de outro nunca fica atrás dele, mesmo sendo
@@ -67,7 +67,7 @@ Vale para modals e para drawers em modo `overlay`.
 - V8-OVL-026 [implementado] Entrada e saída usam `<Transition>`. Com `prefers-reduced-motion:
   reduce`, não há animação. O drawer guardado na rota entra animado e sai sem animação. Evidência:
   `_frontend/v8/src/css/temas/oficial/overlays.css:175`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:42`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:45`.
 
 ### Drawer
 
@@ -207,12 +207,12 @@ Vale para modals e para drawers em modo `overlay`.
 ### Fragmentos no servidor
 
 - V8-OVL-090 [implementado] Uma view de fragmento devolve só o HTML do fragmento, sem layout, a
-  partir de um template de `v8/partials/`. Evidência: `cmj/v8/views.py:138`.
+  partir de um template de `v8/partials/`. Evidência: `cmj/v8/views.py:201`.
 - V8-OVL-091 [implementado] Por padrão o fragmento sai com `Cache-Control: private`. Só sai `public`
   o fragmento que a view declara público e que não exige autenticação. Evidência:
-  `cmj/v8/views.py:153`.
+  `cmj/v8/views.py:216`.
 - V8-OVL-092 [implementado] Requisição de fragmento sem autenticação, quando a view a exige, recebe
-  401 em JSON, e não redirecionamento. Evidência: `cmj/v8/views.py:103`.
+  401 em JSON, e não redirecionamento. Evidência: `cmj/v8/views.py:166`.
 
 ## Requisitos de segurança
 
@@ -223,10 +223,10 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/urlSync.js:22`.
 - V8-OVL-101 [implementado] Cada view de fragmento confere autenticação e permissão por conta
   própria, e filtra pelo usuário os registros que devolve. Abrir o fragmento pela URL direta dá o
-  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:383`.
+  mesmo resultado que abri-lo pelo drawer. Item da varredura: 1. Evidência: `cmj/v8/views.py:442`.
 - V8-OVL-102 [implementado] Fragmento que depende do usuário não usa cache compartilhado de
   resposta. Havendo `{% cache %}`, a chave inclui o usuário ou as permissões de que o conteúdo
-  depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:138`,
+  depende. Item da varredura: 5. Evidência: `cmj/v8/views.py:201`,
   `_templates/v8/v8/shell/menu.html:6`.
 - V8-OVL-103 [implementado] O HTML do fragmento é inserido sem executar `<script>`, e o template do
   fragmento mantém o autoescape. Item da varredura: 4. Evidência:
@@ -237,9 +237,9 @@ Vale para modals e para drawers em modo `overlay`.
   `_frontend/v8/src/overlays/useToast.js:11`.
 - V8-OVL-105 [implementado] `data-confirm` não é proteção: ação que altera estado é `POST` com CSRF
   e o servidor a valida de novo. Nenhuma ação que altera estado é `GET`. Item da varredura: 1.
-  Evidência: `cmj/v8/views.py:343`.
+  Evidência: `cmj/v8/views.py:406`.
 - V8-OVL-106 [implementado] A resposta de fragmento leva `X-Robots-Tag: noindex`. Item da varredura:
-  5. Evidência: `cmj/v8/views.py:151`.
+  5. Evidência: `cmj/v8/views.py:214`.
 
 ## Riscos de segurança
 

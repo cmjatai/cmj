@@ -1,0 +1,13 @@
+{# Parlamentares ligados à página (docs/specs/cms/noticia.md, CMS-NOT-012): fotografia e nome, com escape. #}
+{% if noticia.parlamentares %}
+  <ul data-cms="parlamentares" aria-label="Parlamentares">
+    {% for parlamentar in noticia.parlamentares %}
+      <li>
+        {% if parlamentar.url %}<a href="{{ parlamentar.url }}">{% endif %}
+          {% if parlamentar.foto %}<img src="{{ parlamentar.foto }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+          <span>{{ parlamentar.nome }}</span>
+        {% if parlamentar.url %}</a>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

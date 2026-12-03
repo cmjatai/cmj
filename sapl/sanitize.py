@@ -127,6 +127,15 @@ RICH_TEXT_FIELDS = {
     },
     "search.Embedding": {"chunk"},
     "sigad.Documento": {"subtitle", "descricao", "texto"},
+    # cms: o serviço saneia pela política do app, mais estreita; aqui os campos só deixam
+    # de perder a marcação no sinal global (docs/specs/cms/fundacao.md, CMS-FUN-044).
+    "cms.Secao": {"descricao"},
+    "cms.Pagina": {"descricao"},
+    "cms.Bloco": {"descricao", "texto"},
+    "cms.Midia": {"descricao"},
+    "cms.Atalho": {"descricao"},
+    "cms.Album": {"descricao"},
+    "cms.ItemDeGaleria": {"descricao"},
 }
 
 # Campos que não devem ser tocados em hipótese alguma.

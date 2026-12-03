@@ -31,7 +31,7 @@ build da imagem (passo do usuário).
 - INFRA-VER-003 [implementado] Em clone raso a versão não é calculada: o serviço termina com erro em vez
   de devolver um `N` menor. Evidência: `cmj/core/services/s_versao.py:37-40`.
 - INFRA-VER-004 [implementado] `PORTALCMJ_VERSION` vem da variável de ambiente de mesmo nome; sem ela,
-  é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:90-97`.
+  é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:91-98`.
 - INFRA-VER-005 [implementado] A imagem de produção recebe a versão pelo argumento de build
   `PORTALCMJ_VERSION`, repassado pelo compose de produção e pelo da produção simulada; sem ele, vale
   `master`. Evidência: `docker/Dockerfile:65-66`, `docker/docker-compose.yaml:58`,

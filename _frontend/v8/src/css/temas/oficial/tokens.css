@@ -30,6 +30,9 @@
   --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
   --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
   --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
+  /* Faixa de capa do subsite da Procuradoria da Mulher (docs/specs/cms/subsite.md). */
+  --cor-subsite-rosa-inicio: #ffd8f0;
+  --cor-subsite-rosa-fim: #ffc0ed;
 
   /* Camadas (V8-OVL-001): todo z-index do v8 usa uma destas. */
   --z-base: 0;
@@ -97,6 +100,8 @@
   --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
   --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
   --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
+  --cor-subsite-rosa-inicio: #5a2a48;
+  --cor-subsite-rosa-fim: #4a1f3c;
 }
 
 /* Sem cookie de modo, vale a preferência do sistema, sem JavaScript (V8-SHELL-040). */
@@ -127,6 +132,8 @@
     --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
     --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
     --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
+    --cor-subsite-rosa-inicio: #5a2a48;
+    --cor-subsite-rosa-fim: #4a1f3c;
   }
 }
 

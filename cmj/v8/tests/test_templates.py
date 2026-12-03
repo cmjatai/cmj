@@ -60,6 +60,7 @@ BLOCOS_DO_SHELL = [
     "sprite",
     "skiplink",
     "layout_name",
+    "acessibilidade",
     "faixa",
     "header",
     "header_start",
@@ -80,6 +81,7 @@ BLOCOS_DO_SHELL = [
 BLOCOS_DO_RODAPE = ["footer", "footer_nav", "footer_info", "footer_base"]
 # Regiões que uma página pode preencher, na ordem em que saem no HTML.
 REGIOES = [
+    "acessibilidade",
     "faixa",
     "header_start",
     "brand",
@@ -342,9 +344,10 @@ def test_base_nao_tem_include_cache_menu_nem_usuario():
     fonte = fonte_de(BASE)
     for proibido in ("{% include", "{% cache", "v8_menu", "v8_usuario", "csrf_token"):
         assert proibido not in fonte, proibido
-    # Do contexto, só o título. Tema e modo vêm da tag de preferências.
+    # Do contexto, só o título. Tema, modo e tamanho da letra vêm da tag de preferências.
     assert sorted(set(re.findall(r"{{\s*([\w.]+)", fonte))) == [
         "v8.titulo",
+        "v8_pref.fonte",
         "v8_pref.modo",
         "v8_pref.tema",
     ]
@@ -940,6 +943,7 @@ def test_em_layout_e_em_pagina_todo_include_fica_dentro_de_block():
 def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
     parciais = sorted(n for n in nomes() if n.startswith("v8/shell/"))
     assert parciais == [
+        "v8/shell/acessibilidade.html",
         "v8/shell/icones.html",
         "v8/shell/mensagens.html",
         "v8/shell/menu.html",
@@ -953,6 +957,7 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
         return sorted(re.findall(r'{% include "([^"]+)"', fonte_de(nome)))
 
     assert incluidos(SHELL) == [
+        "v8/shell/acessibilidade.html",
         "v8/shell/icones.html",
         "v8/shell/mensagens.html",
         "v8/shell/menu_usuario_itens.html",
@@ -981,6 +986,7 @@ def test_os_tres_layouts_usam_o_mesmo_menu_e_a_mesma_entrada_de_cache(
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
+            s_menu.PortaDeMenu.chave(superusuario),
             s_global.CONTEXTO_PRINCIPAL,
             "inicio",
         ],
@@ -1163,6 +1169,7 @@ def test_menu_em_cache_e_o_mesmo_nos_tres_layouts_e_nao_tem_dado_proprio(
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
+            s_menu.PortaDeMenu.chave(superusuario),
             s_global.CONTEXTO_PRINCIPAL,
             "inicio",
         ],

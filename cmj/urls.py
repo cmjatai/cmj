@@ -132,11 +132,11 @@ if settings.DEBUG:
 urlpatterns_all += [
     re_path(r"", include(sapl.api.urls)),
     re_path(r"", include(cmj.search.urls)),
-    # urls não tratadas até aqui será capturada por PathView de cmj.sigad
-    re_path(r"", include(cmj.sigad.urls)),
 ]
 
-urlpatterns = urlpatterns_all
+# O que sobra é do CMS (PathView de cmj.sigad). A troca de portal usa a lista sem ele.
+urlpatterns_sem_cms = urlpatterns_all
+urlpatterns = urlpatterns_sem_cms + [re_path(r"", include(cmj.sigad.urls))]
 
 
 # Make the rate limiter return 429 (Too Many Requests) instead of 403 (Forbidden Access)

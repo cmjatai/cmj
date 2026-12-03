@@ -598,7 +598,7 @@ def _checar_evidencia(raiz, r, cache_linhas):
     if not evidencias:
         if r.status == "retirada":
             return achados
-        if r.status == "desejado" and "a criar" in r.texto:
+        if r.status in ("desejado", "acordado") and "a criar" in r.texto:
             return achados
         achados.append(
             Achado(

@@ -113,12 +113,20 @@ def test_com_cookie_valido_os_outros_caminhos_resolvem_para_as_mesmas_views():
         "/v8/",
         "/v8/ds/",
         "/api/materia/materialegislativa/",
-        "/qualquer/pagina/do/portal",
     ):
         padrao = resolver_no_modo(caminho, cmj.urls)
         raiz = resolver_no_modo(caminho, urls_raiz)
         assert raiz.func == padrao.func, caminho
         assert raiz.view_name == padrao.view_name, caminho
+
+    # O endereço de conteúdo mantém o nome da rota e os argumentos; quem o recebe é o
+    # despachante do cms, que o entrega à view do portal (docs/specs/cms/despachante.md).
+    for caminho in ("/qualquer/pagina/do/portal", "/parlamentar/fulano/noticias"):
+        padrao = resolver_no_modo(caminho, cmj.urls)
+        raiz = resolver_no_modo(caminho, urls_raiz)
+        assert raiz.view_name == padrao.view_name, caminho
+        assert raiz.kwargs == padrao.kwargs, caminho
+        assert raiz.func.view_initkwargs["legado"].view_class is padrao.func.view_class
 
     for nome in ("cmj.sigad:pagina_inicial_view", "cmj.v8:inicio", "cmj.v8:ds"):
         assert reverse(nome, urlconf=urls_raiz) == reverse(nome, urlconf=cmj.urls)

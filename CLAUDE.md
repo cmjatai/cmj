@@ -152,8 +152,8 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   O model de usuário e o registro de auditoria não têm rota na API (`core/user`,
   `core/auditlog`): contas, senhas, grupos e permissões ficam nas telas de usuário, e a auditoria,
   na tela de pesquisa. A auditoria não guarda o campo `password` (`AuditoriaService`).
-- **Celery**: toda task declara `queue=`: `cq_arq`, `cq_core`, `cq_videos`, `cq_base` ou
-  `cq_painelset`. Fila nova exige alterar os `docker/start*.sh`.
+- **Celery**: toda task declara `queue=`: `cq_arq`, `cq_core`, `cq_videos`, `cq_base`,
+  `cq_painelset` ou `cq_cms`. Fila nova exige alterar os `docker/start*.sh`.
 - **Solr**: índices só em `cmj/search/search_indexes.py` e `cmj/arq/search_indexes.py`. Model novo
   entra também em `MODELS_SOLR_*` de `cmj/haystack.py`.
 - **WebSocket**: `consumers.py` e `routing.py` em `core`, `painelset` e `search`, somados em `cmj/asgi.py`.
@@ -343,6 +343,16 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/loa/prestacao-contas-painel.md`: painel Vue da prestação de contas no v2018
   (`modules/loa/pcl`): filtros, busca, cache, cartões, abas, totalização, dashboard e a API
   consumida. Leia antes de alterar esses componentes.
+- `docs/specs/sigad/dados.md`: lógica do CMS (`cmj/sigad`) que só existe nos dados: separador e
+  item sem link do menu, redirecionamentos, trilha das telas de fora do CMS, PNTP e Acesso Rápido,
+  registros citados pelo código por id ou endereço, e o que documentos e mídias contêm. Leia antes
+  de mexer em menus, trilha, PNTP ou em qualquer coisa que dependa de uma classe específica.
+- `docs/specs/cms/README.md`: índice das specs do `cms`, o app que vai substituir o sigad como
+  fonte das páginas do v8 (modelo, serviços, migrador, orquestrador de trilhas, roteiro e
+  conferência) e das mini-specs das partes já implementadas. Leia antes de criar ou mexer em
+  `cmj/cms`; o
+  `roteiro.md` diz qual é a próxima parte, e o `trilhas.md`, de onde vem a trilha de toda tela
+  migrada para o v8.
 - `docs/tutorials/README.md`: índice dos tutoriais. Tutorial explica e não define regra: as regras
   ficam nas specs. O de `frontend/v8` é material de aprendizado para quem está chegando: para
   implementar no v8, use `docs/frontend/v8.md` e as specs. O de `rag` é o que a linha do chat RAG,

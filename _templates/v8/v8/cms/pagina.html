@@ -1,0 +1,18 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Página do cms (docs/specs/cms/pagina-institucional.md): HTML do Django, sem Vue. #}
+{% block meta %}{% if pagina.resumo %}<meta name="description" content="{{ pagina.resumo }}">{% endif %}{% endblock %}
+{% block content %}
+  <article data-cms="pagina">
+    <header>
+      <h1>{{ pagina.titulo }}</h1>
+      {% if pagina.descricao %}<div data-cms="descricao">{% cms_html pagina.descricao %}</div>{% endif %}
+      {% if pagina.publicada_em %}
+        <p data-cms="datas"><small>Publicada em <time datetime="{{ pagina.publicada_em|date:'c' }}">{{ pagina.publicada_em|date:"d/m/Y" }}</time>{% if pagina.alterada_em and pagina.alterada_em.date != pagina.publicada_em.date %} · Atualizada em <time datetime="{{ pagina.alterada_em|date:'c' }}">{{ pagina.alterada_em|date:"d/m/Y" }}</time>{% endif %}</small></p>
+      {% endif %}
+    </header>
+    {% include "v8/partials/cms/blocos.html" %}
+    {% include "v8/partials/cms/parlamentares.html" %}
+    {% include "v8/partials/cms/materias.html" %}
+  </article>
+{% endblock %}

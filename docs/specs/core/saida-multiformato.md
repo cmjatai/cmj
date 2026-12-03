@@ -32,7 +32,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   formato em `exportacao_apelidos` (`cmj/mixins.py:842-843`).
 - **Templates:** os botões de exportação (`crud/format_options.html`), a página de verificação e
   de escolha do formato (`crud/gate.html`, comum a outras telas) e o PDF genérico (`relatorios/pdf/json_to_pdf.html`).
-- **Configuração:** `EXPORTACAO_PDF_MAX_ITEMS` (`cmj/settings/project.py:38`).
+- **Configuração:** `EXPORTACAO_PDF_MAX_ITEMS` (`cmj/settings/project.py:39`).
 - **Quem usa (só como origem das evidências):** `MateriaLegislativaPesquisaView`
   (`sapl/materia/views.py:3306`), `NormaDestaquesView` e `NormaPesquisaView`
   (`sapl/norma/views.py:104`, `sapl/norma/views.py:145`), `RegistroVotacaoFilterView` e
@@ -133,7 +133,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   com o aviso "O resultado passa de N registros, o máximo para exportar em PDF. Refine a
   pesquisa ou exporte em CSV, XLSX ou JSON.", em que N é o teto. A contagem para no primeiro registro acima do teto.
   O valor veio de uma medição local do PDF genérico: 2.000 linhas levaram 9,6 s e cerca de 460 MiB
-  no processo; 500 linhas, 2,5 s e 320 MiB. Evidência: `cmj/settings/project.py:36-38`,
+  no processo; 500 linhas, 2,5 s e 320 MiB. Evidência: `cmj/settings/project.py:37-39`,
   `cmj/core/services/s_exportacao.py:419-425`, `cmj/mixins.py:1056-1077`. Testes:
   `test_pdf_acima_do_teto_volta_a_tela_com_aviso`,
   `test_teto_vale_so_para_o_pdf_e_para_quem_nao_pode_listar`,

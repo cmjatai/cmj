@@ -373,3 +373,20 @@ def test_script_direto_sai_com_1_com_achados(repo):
     r = rodar_script(repo)
     assert r.returncode == 1
     assert "TEST-FALTA" in r.stdout
+
+
+def test_regra_ainda_sem_codigo_aceita_evidencia_a_criar(repo):
+    """Regra desejada ou acordada de funcionalidade que ainda não existe não tem
+    `arquivo:linha`; a que descreve código existente continua precisando."""
+    spec(
+        repo,
+        """\
+        - TST-CAP-001 [desejado] Nova. Evidência: a criar.
+        - TST-CAP-002 [acordado] Decidida. Evidência: a criar.
+        - TST-CAP-003 [observado] Existente. Evidência: a criar.
+        - TST-CAP-004 [acordado] Decidida, sem evidência.
+        """,
+    )
+    achados = checar(repo)
+    assert codigos(achados) == ["SPEC-EVID", "SPEC-EVID"]
+    assert {a.id for a in achados} == {"TST-CAP-003", "TST-CAP-004"}

@@ -1,0 +1,28 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Lista de álbuns do acervo (docs/specs/cms/acervo.md): tela interna, HTML do Django, sem Vue. #}
+{% block content %}
+  <section data-cms="acervo">
+    <header>
+      <h1>{{ acervo.titulo }}</h1>
+      {% if acervo.descricao %}<div data-cms="descricao">{% cms_html acervo.descricao %}</div>{% endif %}
+    </header>
+    {% if acervo.subsecoes %}
+      <nav data-cms="subsecoes" aria-label="Seções">
+        <ul>
+          {% for secao in acervo.subsecoes %}<li><a href="{{ secao.url }}">{{ secao.rotulo }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% if acervo.cartoes %}
+      <ol data-cms="cartoes-de-album">
+        {% for album in acervo.cartoes %}
+          <li>{% include "v8/partials/cms/cartao_de_album.html" %}</li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p data-cms="vazia">Não há álbuns nesta seção.</p>
+    {% endif %}
+    {% include "v8/partials/cms/paginacao.html" with paginacao=acervo.paginacao endereco=acervo.endereco %}
+  </section>
+{% endblock %}

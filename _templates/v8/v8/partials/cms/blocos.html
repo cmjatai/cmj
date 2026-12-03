@@ -1,0 +1,48 @@
+{% load cms_tags %}
+{# Blocos de uma página do cms, na ordem (CMS-PIN-041 e 042). O HTML sai só pela tag de conteúdo. #}
+{% for bloco in pagina.blocos %}
+  <section data-cms-bloco="{{ bloco.tipo }}" data-largura="{{ bloco.largura }}"{% if bloco.ancora %} id="{{ bloco.ancora }}"{% endif %}>
+    {% if bloco.tipo == "texto" %}
+      {% if bloco.titulo %}<h2>{{ bloco.titulo }}</h2>{% endif %}
+      {% cms_html bloco.texto %}
+    {% elif bloco.tipo == "imagem" %}
+      <figure data-alinhamento="{{ bloco.alinhamento }}">
+        <a href="{{ bloco.imagem.original }}"><img src="{{ bloco.imagem.src }}" srcset="{{ bloco.imagem.srcset }}" sizes="(min-width: 64rem) 60rem, 100vw" alt="{{ bloco.imagem.alt }}" loading="lazy"></a>
+        {% if bloco.titulo or bloco.legenda or bloco.credito %}
+          <figcaption>{% if bloco.titulo %}<strong>{{ bloco.titulo }}</strong> {% endif %}{% cms_html bloco.legenda %}{% if bloco.credito %} <small>{{ bloco.credito }}</small>{% endif %}</figcaption>
+        {% endif %}
+      </figure>
+    {% elif bloco.tipo == "incorporacao" %}
+      {# O iframe é escrito aqui, só com o endereço do bloco, e isolado (docs/specs/cms/incorporacao.md, CMS-INC-010 e 021). #}
+      {% if bloco.titulo %}<h2>{{ bloco.titulo }}</h2>{% endif %}
+      {% if bloco.legenda %}<div data-cms="descricao">{% cms_html bloco.legenda %}</div>{% endif %}
+      <div data-cms="incorporacao" data-formato="{{ bloco.formato }}">
+        <iframe src="{{ bloco.endereco }}" title="{{ bloco.titulo|default:'Conteúdo incorporado' }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-popups-to-escape-sandbox"></iframe>
+      </div>
+    {% elif bloco.tipo == "arquivo" %}
+      {# Cartão do arquivo: o link é o caminho da mídia, nunca o do armazenamento (docs/specs/cms/arquivo.md, CMS-ARQ-010 e 020). #}
+      <div data-cms="arquivo">
+        <a href="{{ bloco.endereco }}" target="_blank" rel="noopener noreferrer"><strong>{{ bloco.titulo }}</strong></a>
+        <small data-cms="tipo-de-arquivo">{{ bloco.tipo_de_arquivo }}</small>
+        {% if bloco.legenda %}<div data-cms="descricao">{% cms_html bloco.legenda %}</div>{% endif %}
+        {% if bloco.credito %}<small>{{ bloco.credito }}</small>{% endif %}
+      </div>
+    {% elif bloco.tipo == "galeria" %}
+      {# Grade de miniaturas, sem JavaScript; cada uma abre a imagem grande (docs/specs/cms/galeria.md, CMS-GAL-030 e 031). #}
+      {% if bloco.titulo or bloco.legenda %}
+        <header data-cms="galeria-cabecalho">
+          {% if bloco.titulo %}<h2>{{ bloco.titulo }}</h2>{% endif %}
+          {% if bloco.legenda %}<div data-cms="descricao">{% cms_html bloco.legenda %}</div>{% endif %}
+        </header>
+      {% endif %}
+      <ul data-cms="galeria">
+        {% for item in bloco.itens %}
+          <li>
+            <a href="{{ item.grande }}"><img src="{{ item.miniatura }}" alt="{{ item.alt }}" loading="lazy" width="256"></a>
+            {% if item.legenda or item.credito %}<small>{{ item.legenda }}{% if item.credito %} <span>{{ item.credito }}</span>{% endif %}</small>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endfor %}

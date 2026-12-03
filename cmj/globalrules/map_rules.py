@@ -13,6 +13,8 @@ from cmj.globalrules import (
     GROUP_ARQ_OPERADOR,
     GROUP_DIARIOS_OPERADOR,
     GROUP_DRAFT_OPERADOR,
+    GROUP_CMS_ACERVO,
+    GROUP_CMS_ESTRUTURA,
     GROUP_IA_OPERADOR,
     GROUP_LOA_OPERADOR,
     GROUP_MATERIA_WORKSPACE_VIEWER,
@@ -41,6 +43,7 @@ from cmj.globalrules import (
     menu_relatorios,
     menu_tabelas_auxiliares,
 )
+from cmj.cms import models as cms_models
 from cmj.loa import models as loa_models
 from cmj.ouvidoria import models as ouvidoria_models
 from cmj.painelset import models as painelset_models
@@ -384,6 +387,36 @@ rules_sigad_view_status_restritos = {
             set(),
         ),
         (sigad_models.Documento, ["view_docume" "nto_show"], set()),
+        # cms: a leitura de conteúdo restrito vale nas telas; nenhuma permissão de
+        # model vai para grupo, e nenhum model do cms é público na API
+        # (docs/specs/cms/api-acesso.md)
+        (cms_models.Pagina, ["ler_conteudo_restrito"], set()),
+    ],
+}
+
+# cms: quem mantém as trilhas de rota e lê os registros de estrutura. O grupo nasce
+# vazio, e nenhum model do cms é público na API (docs/specs/cms/trilhas.md, CMS-TRI-042)
+rules_cms_estrutura = {
+    "group": GROUP_CMS_ESTRUTURA,
+    "rules": [
+        (get_user_model(), ["menu_administracao"], set()),
+        (cms_models.TrilhaDeRota, __base__, set()),
+        (cms_models.Navegacao, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ItemDeNavegacao, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Atalho, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.RegraDeAcesso, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ExecucaoDoMigrador, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Divergencia, [RP_LIST, RP_DETAIL], set()),
+    ],
+}
+
+# cms: quem consulta o acervo de imagens. O grupo nasce vazio e só tem leitura; a
+# leitura de conteúdo restrito fica no grupo dela (docs/specs/cms/acervo.md, CMS-ACV-010)
+rules_cms_acervo = {
+    "group": GROUP_CMS_ACERVO,
+    "rules": [
+        (cms_models.Album, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Midia, [RP_LIST, RP_DETAIL], set()),
     ],
 }
 
@@ -413,6 +446,8 @@ rules_patterns = [
     rules_arq_group_operador,
     rules_loa_group_operador,
     rules_sigad_view_status_restritos,
+    rules_cms_estrutura,
+    rules_cms_acervo,
     rules_ouvidoria_visualizacao_respostas,
     rules_painelset_group_operador,
     rules_ia_group_operador,

@@ -120,6 +120,15 @@ def v8_menu_chave(context):
 
 
 @register.simple_tag(takes_context=True)
+def v8_menu_fonte(context, contexto=s_global.CONTEXTO_PRINCIPAL):
+    """A parte da chave de cache que a fonte do menu principal informa; vazia nos
+    outros contextos (docs/specs/cms/menu-do-site.md, CMS-MEN-020)."""
+    if (contexto or s_global.CONTEXTO_PRINCIPAL) != s_global.CONTEXTO_PRINCIPAL:
+        return ""
+    return s_menu.PortaDeMenu.chave(_usuario(context))
+
+
+@register.simple_tag(takes_context=True)
 def v8_menu(context, contexto=s_global.CONTEXTO_PRINCIPAL):
     """Árvore do menu do contexto visível ao usuário, com o item ativo de
     ``v8.menu_ativo``."""

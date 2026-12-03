@@ -1,0 +1,30 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Página de notícia do cms (docs/specs/cms/noticia.md): HTML do Django, sem Vue. #}
+{% block meta %}{% if pagina.resumo %}<meta name="description" content="{{ pagina.resumo }}">{% endif %}{% endblock %}
+{% block content %}
+  <article data-cms="pagina" data-cms-tipo="noticia">
+    <header>
+      {% include "v8/partials/cms/parlamentares.html" %}
+      <h1>{{ pagina.titulo }}</h1>
+      {% if pagina.descricao %}<div data-cms="descricao">{% cms_html pagina.descricao %}</div>{% endif %}
+      <p data-cms="datas"><small>{% if pagina.autor %}{{ pagina.autor }} · {% endif %}{% if pagina.publicada_em %}Publicada em <time datetime="{{ pagina.publicada_em|date:'c' }}">{{ pagina.publicada_em|date:"d/m/Y H:i" }}</time>{% endif %}</small></p>
+    </header>
+    {% include "v8/partials/cms/blocos.html" %}
+    {% include "v8/partials/cms/materias.html" %}
+  </article>
+  {% if noticia.anterior or noticia.proxima %}
+    <nav data-cms="vizinhas" aria-label="Notícia anterior e próxima">
+      {% if noticia.anterior %}{% include "v8/partials/cms/vizinha.html" with vizinha=noticia.anterior rotulo="Anterior" rel="prev" %}{% endif %}
+      {% if noticia.proxima %}{% include "v8/partials/cms/vizinha.html" with vizinha=noticia.proxima rotulo="Próxima" rel="next" %}{% endif %}
+    </nav>
+  {% endif %}
+  {% if noticia.relacionadas %}
+    <aside data-cms="relacionadas" aria-label="Notícias relacionadas">
+      <h2>Relacionadas</h2>
+      <nav data-cms="vizinhas">
+        {% for vizinha in noticia.relacionadas %}{% include "v8/partials/cms/vizinha.html" with rotulo="" rel="" %}{% endfor %}
+      </nav>
+    </aside>
+  {% endif %}
+{% endblock %}

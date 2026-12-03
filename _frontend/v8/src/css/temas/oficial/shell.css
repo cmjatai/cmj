@@ -40,6 +40,114 @@
     top: 0.5rem;
   }
 
+  /*
+   * Tamanho da letra da barra de acessibilidade (V8-ACE-020 a 022): um passo de lista fechada,
+   * em porcento do tamanho que o navegador informa, para somar com o zoom dele.
+   */
+  :root[data-fonte="87"] {
+    font-size: 87.5%;
+  }
+
+  :root[data-fonte="112"] {
+    font-size: 112.5%;
+  }
+
+  :root[data-fonte="125"] {
+    font-size: 125%;
+  }
+
+  :root[data-fonte="150"] {
+    font-size: 150%;
+  }
+
+  /* Barra de acessibilidade, acima da faixa da marca (docs/specs/v8/barra-acessibilidade.md). */
+  .v8-acess {
+    border-bottom: 1px solid var(--cor-borda);
+    background: var(--cor-superficie-2);
+    color: var(--cor-texto);
+    font-size: 0.75rem;
+  }
+
+  .v8-acess-titulo {
+    display: none;
+    padding: 0.375rem 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .v8-acess-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 0.25rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    list-style: none;
+  }
+
+  .v8-body .v8-acess-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .v8-acess-item:hover,
+  .v8-acess-item[aria-pressed="true"] {
+    background: var(--cor-superficie);
+  }
+
+  .v8-acess-item[aria-pressed="true"] {
+    font-weight: 600;
+  }
+
+  .v8-acess-item:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .v8-acess-item kbd {
+    padding: 0 0.3rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    font: inherit;
+    font-size: 0.6875rem;
+  }
+
+  .v8-acess-fonte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding-left: 0.5rem;
+  }
+
+  /* Sem JavaScript os botões não agem: ficam só os links (V8-ACE-007). */
+  @media (scripting: none) {
+    .v8-acess-com-js {
+      display: none;
+    }
+  }
+
+  /* Tela estreita: a barra recolhe no botão "Acessibilidade" (V8-ACE-006). */
+  @media (width < 64rem) {
+    .v8-acess-titulo {
+      display: block;
+    }
+
+    .v8-acess-itens {
+      justify-content: flex-start;
+    }
+  }
+
   .v8-shell {
     display: flex;
     flex-direction: column;
@@ -480,6 +588,22 @@
 
   .v8-menu-grupo > summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* Título e linha dentro de um grupo (docs/specs/cms/menu-do-site.md, CMS-MEN-013). */
+  .v8-menu-cabecalho {
+    padding: 0.5rem 0.625rem 0.25rem;
+    color: var(--cor-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .v8-menu-separador {
+    height: 1px;
+    margin: 0.375rem 0.625rem;
+    background: var(--cor-borda);
   }
 
   /* Sidebar recolhida: só os ícones (V8-SHELL-030). */

@@ -1,0 +1,11 @@
+{# Cartões e paginação de uma lista de notícias (docs/specs/cms/listagem.md, CMS-LIS-020 a 023). #}
+{% if listagem.cartoes %}
+  <ol data-cms="cartoes">
+    {% for cartao in listagem.cartoes %}
+      <li>{% include "v8/partials/cms/cartao.html" %}</li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p data-cms="vazia">{{ listagem.aviso|default:"Não há notícias nesta seção." }}</p>
+{% endif %}
+{% include "v8/partials/cms/paginacao.html" with paginacao=listagem.paginacao endereco=listagem.endereco %}

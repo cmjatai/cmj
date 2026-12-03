@@ -134,7 +134,9 @@ def test_lista_de_temas_marca_o_tema_em_vigor(superusuario):
 
     cliente.cookies["v8_tema"] = "terracota"
     html = html_de(cliente.get(URL_TEMAS))
-    assert re.findall(r'data-ds-tema="([^"]+)" aria-current="true"', html) == ["terracota"]
+    assert re.findall(r'data-ds-tema="([^"]+)" aria-current="true"', html) == [
+        "terracota"
+    ]
 
 
 @pytest.mark.spec("V8-TEMA-022")

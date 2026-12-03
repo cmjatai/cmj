@@ -1,0 +1,27 @@
+{% load i18n %}
+{% comment %}
+  Layout version 3 do CRUD gerado (autocrud) do model cms.TrilhaDeRota; um arquivo por model.
+  Formato em docs/specs/crud/layout.md.
+{% endcomment %}
+TrilhaDeRota:
+  version: 3
+  ListView:
+    busca:
+      12:
+        {% trans 'Pesquisar' %}:
+          12:
+          - nome:8 alcance:2 ativo:2
+    tabela:
+    - nome parametros
+    - alcance
+    - ancora
+    - rotulo
+    - ativo
+  DetailView:
+    12:
+      {% trans 'Trilha de rota' %}:
+        12:
+        - alcance:3 nome:9
+        - parametros
+        - ancora:8 rotulo:4
+        - ativo

@@ -36,14 +36,14 @@ repositório e fora desta spec.
 - INFRA-OPS-005 [observado] O nginx do container repete a restrição com `allow` para as mesmas
   faixas de `ALLOWED_IPS` e `deny all` em `/metrics`, em `/health`, `/ready` e `/version` (com ou
   sem barra final) e em `/nginx_status`, sem `access_log`. Evidência:
-  `docker/nginx/cmj_docker.conf:86-96`, `docker/nginx/cmj_docker.conf:98-108`.
+  `docker/nginx/cmj_docker.conf:94-104`, `docker/nginx/cmj_docker.conf:106-116`.
 - INFRA-OPS-006 [implementado] As rotas reais, `/metrics`, `/health/`, `/ready/` e `/version/`,
   respondem 403 a IP público. Evidência: `cmj/urls.py:100-103`,
   `cmj/middleware/endpoint_restriction.py:19-27`.
 - INFRA-OPS-007 [implementado] `/health/`, `/ready/` e `/version/` informam a versão de
   `PORTALCMJ_VERSION` e, para a rede privada, `/health/` e `/version/` respondem 200 (`/ready/`
   responde 503 quando o banco ou o cache falham). Evidência: `cmj/api/views_health.py:39`,
-  `cmj/api/views_health.py:81`, `cmj/api/views_health.py:113`, `cmj/settings/project.py:90`.
+  `cmj/api/views_health.py:81`, `cmj/api/views_health.py:113`, `cmj/settings/project.py:91`.
 - INFRA-OPS-008 [implementado] `ALLOWED_IPS` aceita só loopback (`127.0.0.1` e `::1`) e as redes
   privadas `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `fc00::/7`. Evidência:
   `cmj/middleware/endpoint_restriction.py:8-15`.

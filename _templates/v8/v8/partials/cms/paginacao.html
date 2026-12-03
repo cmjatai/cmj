@@ -1,0 +1,18 @@
+{# Paginação da listagem (docs/specs/cms/listagem.md, CMS-LIS-023): os links levam só o parâmetro page. #}
+{% if paginacao.tem_mais_de_uma %}
+  <nav data-cms="paginacao" aria-label="Páginas">
+    <ul>
+      {% if paginacao.anterior %}<li><a href="{{ endereco }}?page={{ paginacao.anterior }}" rel="prev">Anterior</a></li>{% endif %}
+      {% for numero in paginacao.numeros %}
+        {% if numero is None %}
+          <li aria-hidden="true">…</li>
+        {% elif numero == paginacao.atual %}
+          <li><a href="{{ endereco }}?page={{ numero }}" aria-current="page">{{ numero }}</a></li>
+        {% else %}
+          <li><a href="{{ endereco }}?page={{ numero }}">{{ numero }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if paginacao.proxima %}<li><a href="{{ endereco }}?page={{ paginacao.proxima }}" rel="next">Próxima</a></li>{% endif %}
+    </ul>
+  </nav>
+{% endif %}

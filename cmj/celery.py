@@ -3,6 +3,7 @@ import os
 from celery import Celery
 
 from cmj import settings
+from cmj.cms.migrador.configuracao import AgendaDoMigrador
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "cmj.settings")
 
@@ -32,3 +33,7 @@ app.conf.beat_schedule = {
     #    'schedule': crontab(hour=2, minute=0),  # Diariamente às 2h
     # },
 }
+
+# Migrador do cms: intervalo em CMS_MIGRADOR_INTERVALO; zero desliga
+# (docs/specs/cms/operacao-migrador.md).
+app.conf.beat_schedule.update(AgendaDoMigrador.from_settings().entradas())

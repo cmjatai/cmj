@@ -1,0 +1,21 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Lista de álbuns do cms (docs/specs/cms/albuns.md): HTML do Django, sem Vue. #}
+{% block content %}
+  <section data-cms="albuns">
+    <header>
+      <h1>{{ albuns.titulo }}</h1>
+      {% if albuns.descricao %}<div data-cms="descricao">{% cms_html albuns.descricao %}</div>{% endif %}
+    </header>
+    {% if albuns.cartoes %}
+      <ol data-cms="cartoes-de-album">
+        {% for album in albuns.cartoes %}
+          <li>{% include "v8/partials/cms/cartao_de_album.html" %}</li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p data-cms="vazia">Não há álbuns de fotos.</p>
+    {% endif %}
+    {% include "v8/partials/cms/paginacao.html" with paginacao=albuns.paginacao endereco=albuns.endereco %}
+  </section>
+{% endblock %}

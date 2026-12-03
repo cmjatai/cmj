@@ -54,7 +54,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
     CRUD gerado, que gravam por `POST` (D3);
   - o teste da V8-ARQ-069 procurava `ocr` em qualquer ponto do código do `cmj/v8`, e `autocrud`
     contém essas letras; ele passou a procurar o termo no começo de palavra, e a regra não mudou
-    (`cmj/v8/tests/test_arquitetura.py:593-603`).
+    (`cmj/v8/tests/test_arquitetura.py:598-608`).
 
 ## Regras
 
@@ -64,15 +64,15 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `include(cmj.urls)`: só respondem com o cookie `v8_portal` válido, e sem ele o legado continua
   respondendo nos mesmos caminhos. O prefixo de cada app ou model é escrito ali pelo responsável,
   e o gerador não impõe nenhum (D1). Caminho igual ao de uma página do legado leva, com o cookie, à
-  tela do v8. Evidência: `cmj/v8/urls_raiz.py:14-35`.
+  tela do v8. Evidência: `cmj/v8/urls_raiz.py:20-61`.
 - CRUD-TEL-007 [implementado] O namespace das rotas do CRUD gerado é `autocrud:<app_label>`,
   separado dos namespaces do legado: o `reverse` de um nome do legado devolve o mesmo caminho com e
-  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:21-33`.
+  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:27-58`.
 - CRUD-TEL-047 [implementado] O admin do Django responde em `/django-admin/`, e `/admin/` não é
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
   é tela nenhuma (D8). Com o cookie, `/admin`, sem a barra, é a página de administração do v8
-  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:18-26`.
+  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:24-32`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
   legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
   telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o
@@ -83,15 +83,16 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
   `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:59-67`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
-  título, a trilha (Início, a lista, o registro, a ação), o contexto da Administração, que dá a
+  título, os níveis da trilha que a tela conhece (a lista, o registro e a ação; onde a lista se
+  pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto da Administração, que dá a
   sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
-  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-61`,
-  `cmj/v8/services/s_autocrud.py:12-46`.
+  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-63`,
+  `cmj/v8/services/s_autocrud.py:12-47`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
   com ele (CRUD-GER-010). No v8, `template_dir` é `v8/autocrud`. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:64-68`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:66-70`.
 - CRUD-TEL-006 [implementado] O `BreadCrumbMiddleware` não atua nas páginas do v8, que são as
   respostas com a variável `v8` no contexto, em qualquer caminho: não reescreve o contexto nem
   consulta o banco. As páginas do legado continuam com ele, com e sem o cookie. Evidência:
@@ -189,11 +190,11 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   varredura: 4. Evidência: `autocrud/values.py:101-112`, `autocrud/values.py:192-195`.
 - CRUD-TEL-043 [implementado] O template, o layout da página e os textos da trilha vêm da
   declaração do CRUD, nunca da requisição. Item da varredura: 4. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:35-46`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:32-47`.
 - CRUD-TEL-044 [implementado] A listagem nunca devolve mais que uma página de registros, nem com
   parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py:401-402`.
 - CRUD-TEL-045 [implementado] As telas respondem com `Cache-Control: private`, e nenhum cache guarda
-  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:57-61`.
+  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:58-63`.
 - CRUD-TEL-046 [implementado] Nome do layout nunca chama método do registro: um `delete` ou outro
   método citado no detalhe ou na tabela sai vazio, sem ser executado. O que precisa de código vai
   numa função de exibição. Achado no desenho do código; item da varredura: 4. Evidência:

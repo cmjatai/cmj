@@ -5,6 +5,7 @@
   {% block sprite %}{% include "v8/shell/icones.html" %}{% endblock %}
   {% block skiplink %}<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>{% endblock %}
   <div class="v8-shell" data-v8-layout="{% block layout_name %}{% endblock %}">
+    {% block acessibilidade %}{% include "v8/shell/acessibilidade.html" %}{% endblock %}
     {% block faixa %}
       {# Faixa da marca (V8-SHELL-060): sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
       {% v8_identidade as v8_casa %}

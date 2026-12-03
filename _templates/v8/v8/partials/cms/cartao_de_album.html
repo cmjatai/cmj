@@ -1,0 +1,9 @@
+{# Cartão de álbum (docs/specs/cms/albuns.md, CMS-ALB-022, 023 e 032): o título leva à página que tem a galeria, na altura dela. #}
+<article data-cms="cartao-de-album"{% if album.restrita %} data-restrita{% endif %}>
+  {% if album.imagem %}<a href="{{ album.url }}" tabindex="-1" aria-hidden="true"><img src="{{ album.imagem }}" alt="" loading="lazy"></a>{% endif %}
+  <div>
+    <h2><a href="{{ album.url }}">{{ album.titulo|default:"..." }}</a></h2>
+    <p><small>{% if album.publicada_em %}<time datetime="{{ album.publicada_em|date:'c' }}">{{ album.publicada_em|date:"d \d\e F \d\e Y" }}</time> · {% endif %}<span data-cms="fotos">{{ album.fotos }} foto{{ album.fotos|pluralize }}</span>{% if album.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>
+    {% if album.descricao %}<p data-cms="descricao">{{ album.descricao }}</p>{% endif %}
+  </div>
+</article>

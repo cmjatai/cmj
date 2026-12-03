@@ -1,4 +1,9 @@
 {% for item in itens %}
+  {% if item.tipo == "separador" %}
+    <li class="v8-menu-separador" role="separator"></li>
+  {% elif item.tipo == "cabecalho" %}
+    <li class="v8-menu-cabecalho">{{ item.rotulo }}</li>
+  {% else %}
   <li>
     {% if item.filhos %}
       <details class="v8-menu-grupo"{% if item.aberto %} open{% endif %}>
@@ -6,7 +11,8 @@
         <ul>{% include "v8/shell/menu_itens.html" with itens=item.filhos %}</ul>
       </details>
     {% else %}
-      <a class="v8-menu-link" href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}>{% if item.icone %}<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-{{ item.icone }}"></use></svg>{% endif %}<span class="v8-menu-rotulo">{{ item.rotulo }}</span></a>
+      <a class="v8-menu-link" href="{{ item.url }}"{% if item.externo %} target="_blank" rel="noopener noreferrer"{% endif %}{% if item.ativo %} aria-current="page"{% endif %}>{% if item.icone %}<svg class="v8-icone" aria-hidden="true"><use href="#v8-i-{{ item.icone }}"></use></svg>{% endif %}<span class="v8-menu-rotulo">{{ item.rotulo }}</span></a>
     {% endif %}
   </li>
+  {% endif %}
 {% endfor %}

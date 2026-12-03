@@ -1,0 +1,19 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Mapa do site do cms (docs/specs/cms/mapa-do-site.md): derivado das navegações. HTML do Django, sem Vue. #}
+{% block content %}
+  <section data-cms="mapa">
+    <header><h1>{{ secao.titulo }}</h1></header>
+    {% if mapa.blocos %}
+      <div data-cms="mapa-blocos">
+        {% for bloco in mapa.blocos %}
+          <section data-cms="mapa-bloco">
+            <h2>{% if bloco.url %}<a href="{{ bloco.url }}"{% if bloco.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ bloco.titulo }}</a>{% else %}{{ bloco.titulo }}{% endif %}</h2>
+            {% if bloco.itens %}<ul>{% include "v8/partials/cms/mapa_itens.html" with itens=bloco.itens %}</ul>{% endif %}
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p data-cms="vazia">O mapa do site ainda não tem itens.</p>
+    {% endif %}
+  </section>
+{% endblock %}

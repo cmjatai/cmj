@@ -78,7 +78,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 
 - CORE-TRE-010 [implementado] As telas do trecho no v8 são as do CRUD gerado, nos caminhos
   próprios do v8 (`/admin/core/trecho`, `/novo`, `/<pk>`, `/<pk>/editar`, `/<pk>/apagar`), só
-  com a troca de portal, nos nomes `autocrud:core:trecho_*` (D1 e D6). Evidência: `cmj/v8/urls_raiz.py:21-27`.
+  com a troca de portal, nos nomes `autocrud:core:trecho_*` (D1 e D6). Evidência: `cmj/v8/urls_raiz.py:27-38`.
 - CORE-TRE-011 [implementado] O layout version 3 do trecho tem:
   - a tabela com as colunas do `list_field_names` do legado: tipo e logradouro na mesma célula,
     bairro, município e CEP;

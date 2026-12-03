@@ -36,6 +36,16 @@ TRILHA_INICIO = ("Início", "/")
 COOKIE_MODO = "v8_modo"
 COOKIE_SIDEBAR = "v8_sidebar"
 COOKIE_TEMA = "v8_tema"
+# Preferências da barra de acessibilidade (docs/specs/v8/barra-acessibilidade.md): o
+# alto contraste liga o tema de contraste sem mexer no tema escolhido, o tamanho da
+# letra é um passo de uma lista fechada, em porcento, e o VLibras só carrega ligado.
+COOKIE_CONTRASTE = "v8_contraste"
+COOKIE_FONTE = "v8_fonte"
+COOKIE_VLIBRAS = "v8_vlibras"
+LIGADO = "ligado"
+TEMA_DE_CONTRASTE = "contraste"
+FONTES = ("87", "100", "112", "125", "150")
+FONTE_PADRAO = "100"
 MODOS = ("claro", "escuro")
 SIDEBARS = ("expandida", "recolhida")
 SIDEBAR_PADRAO = "expandida"
@@ -133,30 +143,50 @@ ZONAS = {
 }
 
 
+def tema_base(cookies):
+    """O tema escolhido no cookie, sem contar o alto contraste; senão o padrão."""
+    escolhido = (cookies or {}).get(COOKIE_TEMA)
+    return escolhido if escolhido in TEMAS else TEMA_PADRAO
+
+
+def contraste_ligado(cookies):
+    return (cookies or {}).get(COOKIE_CONTRASTE) == LIGADO
+
+
 def tema_em_vigor(cookies, tema=None):
-    """Tema da página: o que ela fixa, senão o do cookie, senão o padrão.
+    """Tema da página: o que ela fixa, senão o de alto contraste, quando ligado, senão
+    o do cookie, senão o padrão.
 
     Só nomes do registro passam. ``tema`` é o da página de prévia de um tema.
     """
     if tema in TEMAS:
         return tema
-    escolhido = (cookies or {}).get(COOKIE_TEMA)
-    return escolhido if escolhido in TEMAS else TEMA_PADRAO
+    if contraste_ligado(cookies) and TEMA_DE_CONTRASTE in TEMAS:
+        return TEMA_DE_CONTRASTE
+    return tema_base(cookies)
 
 
 def preferencias(cookies, tema=None):
-    """Lê tema, modo e sidebar dos cookies, aceitando só os valores previstos.
+    """Lê tema, modo, sidebar e as preferências de acessibilidade dos cookies,
+    aceitando só os valores previstos.
 
     Valor fora da lista é descartado: o tema volta ao padrão, o modo fica
-    ``None`` (o CSS segue o sistema) e a sidebar volta ao padrão.
+    ``None`` (o CSS segue o sistema), a sidebar volta ao padrão, a letra fica no
+    tamanho padrão (``None``) e o contraste e o VLibras, desligados.
     """
     cookies = cookies or {}
     modo = cookies.get(COOKIE_MODO)
     sidebar = cookies.get(COOKIE_SIDEBAR)
+    fonte = cookies.get(COOKIE_FONTE)
+    em_vigor = tema_em_vigor(cookies, tema)
     return {
-        "tema": tema_em_vigor(cookies, tema),
+        "tema": em_vigor,
+        "tema_base": tema_base(cookies),
+        "contraste": em_vigor == TEMA_DE_CONTRASTE,
         "modo": modo if modo in MODOS else None,
         "sidebar": sidebar if sidebar in SIDEBARS else SIDEBAR_PADRAO,
+        "fonte": fonte if fonte in FONTES and fonte != FONTE_PADRAO else None,
+        "vlibras": cookies.get(COOKIE_VLIBRAS) == LIGADO,
     }
 
 

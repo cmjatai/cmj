@@ -348,7 +348,7 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
 - LOA-AGR-001 [observado] Criar, editar e excluir agrupamento pela interface exige
   `emendaloa_full_editor`, que o editor contábil, o Operador da LOA e o superusuário têm. Listagem e
   detalhe são públicos. Evidência: `cmj/loa/views/v_agrupamento.py:15-59`,
-  `cmj/loa/views/v_agrupamento.py:142-143`, `cmj/globalrules/map_rules.py:270-284`.
+  `cmj/loa/views/v_agrupamento.py:142-143`, `cmj/globalrules/map_rules.py:273-287`.
 - LOA-AGR-002 [observado] Na API de `agrupamento`, `agrupamentoemendaloa` e
   `agrupamentoregistrocontabil`, todo POST, PATCH e DELETE exige `emendaloa_full_editor`, inclusive
   as actions. Os GET exigem só as permissões públicas de listagem e detalhe, salvo a prévia

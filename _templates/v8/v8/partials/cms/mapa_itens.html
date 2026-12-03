@@ -1,0 +1,11 @@
+{# Itens do mapa do site, aninhados (docs/specs/cms/mapa-do-site.md, CMS-MAP-005 e 011). #}
+{% for item in itens %}
+  {% if item.subtitulo %}
+    <li data-cms="mapa-subtitulo">{{ item.rotulo }}</li>
+  {% else %}
+    <li>
+      {% if item.url %}<a href="{{ item.url }}"{% if item.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.rotulo }}</a>{% else %}<span>{{ item.rotulo }}</span>{% endif %}
+      {% if item.filhos %}<ul>{% include "v8/partials/cms/mapa_itens.html" with itens=item.filhos %}</ul>{% endif %}
+    </li>
+  {% endif %}
+{% endfor %}

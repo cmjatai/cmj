@@ -1,0 +1,52 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{# Conferência das trilhas de rota (docs/specs/cms/trilhas.md, CMS-TRI-041): só leitura, sem Vue. #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+  </div>
+
+  <form method="get" role="search" aria-label="Pesquisar rotas">
+    <p>
+      <label for="cms-trilhas-q">Rota</label>
+      <input id="cms-trilhas-q" type="search" name="q" value="{{ busca }}" maxlength="100">
+      <label><input type="checkbox" name="sem" value="1"{% if so_sem_registro %} checked{% endif %}> Só as sem registro</label>
+      <button class="v8-btn v8-btn-primario" type="submit">Filtrar</button>
+    </p>
+  </form>
+
+  <p>{{ paginator.count }} rota{{ paginator.count|pluralize }} de página.</p>
+
+  <table class="v8-tabela" data-cms="trilhas-rotas">
+    <thead>
+      <tr><th scope="col">Rota</th><th scope="col">Trilha</th><th scope="col">De onde vem</th><th scope="col">Registro</th></tr>
+    </thead>
+    <tbody>
+      {% for linha, acoes in linhas_com_acoes %}
+        <tr>
+          <td>{% if acoes %}<a href="{{ acoes.0.url }}">{{ linha.rota }}</a>{% else %}{{ linha.rota }}{% endif %}</td>
+          <td>{{ linha.trilha|join:" › " }}</td>
+          <td>{{ linha.origem }}</td>
+          <td>{% for acao in acoes %}<a href="{{ acao.url }}">{{ acao.rotulo }}</a>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Nenhuma rota encontrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "v8/partials/autocrud/paginacao.html" %}
+
+  <h2>Registros cujo nome não existe mais nas rotas</h2>
+  {% if orfaos %}
+    <ul data-cms="trilhas-orfaos">{% for registro, url in orfaos_com_url %}<li>{{ registro.get_alcance_display }}: {% if url %}<a href="{{ url }}">{{ registro }}</a>{% else %}{{ registro }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}
+    <p>Nenhum.</p>
+  {% endif %}
+
+  <h2>Registros sem âncora</h2>
+  {% if sem_ancora %}
+    <ul data-cms="trilhas-sem-ancora">{% for registro, url in sem_ancora_com_url %}<li>{{ registro.get_alcance_display }}: {% if url %}<a href="{{ url }}">{{ registro }}</a>{% else %}{{ registro }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}
+    <p>Nenhum.</p>
+  {% endif %}
+{% endblock %}

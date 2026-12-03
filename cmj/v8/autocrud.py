@@ -18,7 +18,7 @@ from django.utils.cache import patch_cache_control
 from autocrud.autocrud import CrudBaseMixin, CrudType
 from cmj.v8.services import s_global
 from cmj.v8.services.s_autocrud import TelasDoCrud
-from cmj.v8.views import dados_layout, responder_pagina
+from cmj.v8.views import TrilhaDaPagina, dados_layout, responder_pagina
 
 
 class V8CrudMixin(CrudBaseMixin):
@@ -49,13 +49,15 @@ class V8CrudMixin(CrudBaseMixin):
         context["v8"] = dados_layout(
             self.telas.titulo(self.action, self.model, obj),
             self.telas.menu_ativo(self.model),
-            trilha=self.telas.trilha(self.action, self.model, obj, context["urls"]),
+            niveis=self.telas.niveis(self.action, self.model, obj, context["urls"]),
+            rotulo_na_trilha=self.telas.rotulo_na_trilha(self.action),
             contexto=s_global.CONTEXTO_ADMINISTRACAO,
         )
         return context
 
     def render_to_response(self, context, **response_kwargs):
         get_token(self.request)
+        TrilhaDaPagina().resolver(self.request, context["v8"])
         resposta = super().render_to_response(context, **response_kwargs)
         patch_cache_control(resposta, private=True)
         return resposta

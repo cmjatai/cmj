@@ -157,7 +157,17 @@ def test_menu_para_devolve_so_o_que_o_usuario_pode_ver(menu_de_teste, superusuar
     ]
 
     item = s_menu.menu_para(AnonymousUser())[0]
-    assert set(item) == {"id", "rotulo", "url", "icone", "ativo", "aberto", "filhos"}
+    assert set(item) == {
+        "id",
+        "rotulo",
+        "url",
+        "icone",
+        "tipo",
+        "externo",
+        "ativo",
+        "aberto",
+        "filhos",
+    }
 
 
 @pytest.mark.spec("V8-SHELL-003")
@@ -282,8 +292,15 @@ def test_cache_do_menu_tem_versao_permissoes_e_ativo_na_chave(
             if ativo == "inicio"
             else s_global.CONTEXTO_DEMONSTRACAO
         )
+        # a parte da fonte do menu principal entra na chave (CMS-MEN-020)
+        fonte = (
+            s_menu.PortaDeMenu.chave(usuario)
+            if contexto == s_global.CONTEXTO_PRINCIPAL
+            else ""
+        )
         return make_template_fragment_key(
-            "v8_menu", [versao, s_global.hash_permissoes(usuario), contexto, ativo]
+            "v8_menu",
+            [versao, s_global.hash_permissoes(usuario), fonte, contexto, ativo],
         )
 
     assert cache_real.get(chave(comum, "inicio")) is None
@@ -348,6 +365,7 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
+            s_menu.PortaDeMenu.chave(superusuario),
             s_global.CONTEXTO_PRINCIPAL,
             "demo-clientes",
         ],
@@ -1010,7 +1028,18 @@ class FontesDoV2018:
 
 @pytest.mark.spec("V8-SHELL-006")
 def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
-    arvore = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    completa = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    # Depois das tabelas auxiliares vêm os grupos próprios do v8, cada um com a
+    # permissão dele: hoje, o do CMS, com as trilhas de rota.
+    arvore = [grupo for grupo in completa if not grupo.id.startswith("cms-")]
+    proprios = completa[len(arvore) :]
+    assert [(g.id, g.permissao) for g in proprios] == [
+        ("cms-estrutura", "cms.list_trilhaderota")
+    ]
+    assert [(f.id, f.rota) for f in proprios[0].filhos] == [
+        ("cms-trilhaderota", "autocrud:cms:trilhaderota_list"),
+        ("cms-trilhas-conferencia", "cms_trilhas_conferencia"),
+    ]
     # A tela migrada troca a rota do legado pela nova; LexML não tem rota no projeto.
     migradas = {"cmj.core:trecho_list": "autocrud:core:trecho_list"}
     esperado = [

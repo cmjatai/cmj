@@ -17,6 +17,7 @@ v2018. Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [componentes.md](./componentes.md) | `V8-CMP` | Componentes base sobre o Reka UI: abas, sanfona, dica, popover, menu suspenso, seleção, caixa de marcação, opções e chave |
 | [portal.md](./portal.md) | `V8-PORTAL` | Troca de portal: o v8 nas mesmas rotas do portal, ligado por cookie assinado que só o superusuário emite |
 | [menu-paineis.md](./menu-paineis.md) | `V8-MNP` | Menu principal em painéis, no estilo do stripe.com/br, sobre a base de links do Django para busca; desejado, espera o menu do site |
+| [barra-acessibilidade.md](./barra-acessibilidade.md) | `V8-ACE` | Barra de acessibilidade acima da faixa da marca: atalhos com tecla de acesso, alto contraste pelo tema `contraste`, tamanho da letra e VLibras sob pedido |
 
 ## Os dois modos de tela
 

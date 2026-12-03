@@ -2,13 +2,19 @@
 
 Escolhidas pelo ``PortalV8Middleware`` quando o cookie ``v8_portal`` é válido.
 As rotas migradas para o v8 vêm primeiro; todo o resto é o ``cmj.urls``
-inteiro, com os mesmos caminhos e nomes.
+inteiro, com os mesmos caminhos e nomes. As duas rotas de conteúdo do CMS passam pelo
+despachante do cms (docs/specs/cms/despachante.md), que decide quem atende.
 """
 
 from django.urls.conf import include, re_path
 
+import cmj.sigad.urls
 import cmj.urls
 from autocrud.autocrud import AutoCrudConstructor
+from cmj.cms.services.s_despacho import RotasComDespachante
+from cmj.cms.views.v_despachante import DespachanteDoPortal
+from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
+from cmj.sigad.views import PathParlamentarView, PathView
 from cmj.urls import handler403  # noqa: F401  (o Django lê do urlconf da requisição)
 from cmj.v8 import views
 
@@ -24,12 +30,32 @@ autocrud = [
         r"^admin/core/",
         include((AutoCrudConstructor.get_urls("core"), "core")),
     ),
+    # cms: TrilhaDeRota (docs/specs/cms/trilhas.md)
+    re_path(
+        r"^admin/cms/",
+        include((AutoCrudConstructor.get_urls("cms"), "cms")),
+    ),
 ]
+
+# Rotas do CMS com o despachante no lugar das duas views de conteúdo: mesmo padrão e mesmo
+# nome, no mesmo namespace. Quem decide se atende o cms ou o portal atual é o serviço.
+conteudo = RotasComDespachante(
+    cmj.sigad.urls.urlpatterns,
+    (PathView, PathParlamentarView),
+    DespachanteDoPortal,
+).rotas()
 
 urlpatterns = [
     re_path(r"^$", views.InicioView.as_view(), name="portal_inicio"),
     # Administração do menu do usuário (docs/specs/v8/portal.md, V8-PORTAL-013)
     re_path(r"^admin$", views.AdminV8View.as_view(), name="portal_admin"),
+    # Conferência das trilhas de rota (docs/specs/cms/trilhas.md, CMS-TRI-041)
+    re_path(
+        r"^admin/cms/trilhas/conferencia$",
+        ConferenciaDeTrilhasView.as_view(),
+        name="cms_trilhas_conferencia",
+    ),
     re_path(r"", include((autocrud, "autocrud"))),
-    re_path(r"", include(cmj.urls)),
+    re_path(r"", include(cmj.urls.urlpatterns_sem_cms)),
+    re_path(r"", include((conteudo, cmj.sigad.urls.app_name))),
 ]

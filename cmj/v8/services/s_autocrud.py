@@ -6,14 +6,11 @@ Recebe o model, o registro e os endereços que o usuário pode seguir; nunca a r
 
 from django.utils.text import capfirst
 
-from cmj.v8.services import s_global
-
 
 class TelasDoCrud:
     """Service: os textos de cada tela do CRUD gerado, para a variável ``v8``
     (CRUD-TEL-004)."""
 
-    INICIO = s_global.TRILHA_INICIO
     ACOES = {"create": "Adicionar", "update": "Editar", "delete": "Excluir"}
 
     def titulo(self, acao, model, obj=None):
@@ -32,15 +29,19 @@ class TelasDoCrud:
         meta = model._meta
         return f"{meta.app_label}-{meta.model_name}"
 
-    def trilha(self, acao, model, obj, urls):
-        """Início, a lista, o registro e a ação; cada nível leva ao endereço dele, se o
-        usuário pode segui-lo, e o último não leva a lugar nenhum."""
-        lista = str(capfirst(model._meta.verbose_name_plural))
+    def niveis(self, acao, model, obj, urls):
+        """Os níveis que só a tela conhece: a lista e o registro, cada um com o
+        endereço dele, se o usuário pode segui-lo. Onde a lista se pendura vem do
+        registro de trilha, e não daqui (docs/specs/cms/trilhas.md, CMS-TRI-020)."""
         if acao == "list":
-            return [self.INICIO, (lista, None)]
-        niveis = [self.INICIO, (lista, urls.get("list") or None)]
-        if acao == "detail":
-            return [*niveis, (str(obj), None)]
-        if obj is not None:
+            return []
+        niveis = [
+            (str(capfirst(model._meta.verbose_name_plural)), urls.get("list") or None)
+        ]
+        if acao != "detail" and obj is not None:
             niveis.append((str(obj), urls.get("detail") or None))
-        return [*niveis, (self.ACOES[acao], None)]
+        return niveis
+
+    def rotulo_na_trilha(self, acao):
+        """O último nível, quando não é o título da tela: a ação."""
+        return self.ACOES.get(acao)
