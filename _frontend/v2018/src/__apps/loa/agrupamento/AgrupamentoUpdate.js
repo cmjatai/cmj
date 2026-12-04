@@ -1,12 +1,11 @@
 import $ from 'jquery'
-import 'jquery-mask-plugin'
 import axios from 'axios'
 import _ from 'lodash'
 import { mensagemDoErro } from '../mensagens'
+import MascaraPercentual from './MascaraPercentual'
 
 // Percentual dos registros contábeis com 7 casas (LOA-AGR-101). O campo fica fora da máscara
-// global de 2 casas do v2018 (.decimalinput) e recebe esta, com as mesmas regras de sinal.
-const MASCARA_PERCENTUAL = '#.##0,0000000'
+// global de 2 casas do v2018 (.decimalinput) e recebe a MascaraPercentual, que aceita a vírgula.
 const PERCENTUAL_INICIAL = '100,0000000'
 
 // Campos do model Agrupamento que o autosave envia, com o rótulo usado nas mensagens
@@ -191,24 +190,9 @@ export default class AgrupamentoUpdate {
     })
   }
 
-  // LOA-AGR-101: até 7 casas no percentual, digitadas da direita para a esquerda
+  // LOA-AGR-101: até 7 casas no percentual, digitado com a vírgula
   setupMascaraPercentual () {
-    this.form.find('input[name="perc_despesa"]').mask(MASCARA_PERCENTUAL, {
-      reverse: true,
-      translation: {
-        '#': {
-          pattern: /-|\d/,
-          recursive: true
-        },
-        '0': {
-          pattern: /[\d-]/,
-          optional: false
-        }
-      },
-      onChange: function (value, e) {
-        e.target.value = value.replace(/(?!^)-/g, '').replace(/^\./, '').replace(/^-\./, '-')
-      }
-    })
+    new MascaraPercentual().aplicar(this.form.find('input[name="perc_despesa"]'))
   }
 
   setupRegistroRender () {

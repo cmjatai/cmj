@@ -11,7 +11,8 @@ Código principal: `cmj/loa/views/v_agrupamento.py`, `cmj/loa/forms/f_agrupament
 `cmj/loa/models/m_agrupamento.py`, `cmj/loa/services/s_agrupamento.py`,
 `cmj/loa/services/s_agrupamentoregistrocontabil.py`, `cmj/loa/signals.py`, `cmj/api/loa/views/agrupamento.py`,
 `cmj/api/loa/views/agrupamentoemendaloa.py`, `cmj/api/loa/views/agrupamentoregistrocontabil.py`,
-`_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js`
+`_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js`,
+`_frontend/v2018/src/__apps/loa/agrupamento/MascaraPercentual.js`
 Testes: `cmj/loa/tests/test_edicao_agrupamento.py` (regras acordadas e LOA-AGR-081),
 `_frontend/v2018/tests/apps/loa/agrupamento-devolver.spec.js` (LOA-AGR-091, 093 e 096 na tela),
 `_frontend/v2018/tests/apps/loa/agrupamento-finalidade-global.spec.js` (LOA-AGR-098 e 099 na tela),
@@ -125,8 +126,8 @@ A LOA define uma despesa de dedução padrão para Saúde, Educação e Diversos
 
 - LOA-AGR-063 [acordado] O autosave só envia nome, tipo e finalidade. As buscas, os campos
   `despesa_*` e `perc_despesa` não geram requisição. Substitui LOA-AGR-061. Evidência:
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:12-18`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:676-683`. Sem teste automatizado:
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:11-17`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:660-667`. Sem teste automatizado:
   o v2018 não tem testes.
 - LOA-AGR-064 [implementado] Quando o PATCH do autosave falha, a tela:
   - mostra a mensagem do servidor como erro suspenso (LOA-AGR-090), com o título "Alteração não
@@ -136,7 +137,7 @@ A LOA define uma despesa de dedução padrão para Saúde, Educação e Diversos
   - devolve só o campo alterado ao valor gravado, lido de novo do servidor, sem recarregar a página.
     O que o editor fez nos outros campos fica. Por exemplo, apagar o nome devolve 400 e o nome
     gravado volta ao campo.
-  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:687-713`,
+  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:671-697`,
     `_frontend/v2018/src/__apps/loa/mensagens.js:4-30`.
 
   A função que monta o texto do erro passou a ser comum à emenda e ao agrupamento.
@@ -206,7 +207,7 @@ inclusão continua substituindo os registros que ela tinha.
   - Os erros de inclusão e remoção de emenda continuam na própria lista (LOA-AGR-044), e a
     confirmação do cancelamento de coletivas continua em `confirm()`.
   - Sem teste automatizado: o v2018 não tem testes.
-  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:43-105`,
+  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:42-104`,
     `_frontend/v2018/src/__apps/loa/scss/loa.scss:615-628`.
 
   Substitui os `alert()` de LOA-AGR-050, 071 e 072.
@@ -259,8 +260,8 @@ a uma.
     `POST /api/loa/agrupamento/<pk>/forcar_finalidade_nas_emendas/`.
   - Evidência: `cmj/loa/services/s_agrupamento.py:57-117`,
     `cmj/api/loa/views/agrupamento.py:94-121`, `cmj/loa/forms/f_agrupamento.py:130-136`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:159`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:564-582`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:158`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:548-566`.
 
 Requisitos de segurança (varredura de `docs/specs/README.md`):
 
@@ -284,7 +285,7 @@ emendas.
   -10 nunca são devolvidas.
   Evidência: `AgrupamentoService.fases_devolviveis` (`cmj/loa/services/s_agrupamento.py:121-130`),
   `cmj/loa/services/s_agrupamento.py:196-199`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:541-547`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:525-531`,
   `_frontend/v2018/src/__apps/loa/scss/loa.scss:380-387`.
 - LOA-AGR-092 [implementado] A emenda devolvida que está num agrupamento sai dele como na lixeira
   (LOA-AGR-043): mantém os registros contábeis (LOA-AGR-046) e a finalidade do agrupamento é
@@ -293,19 +294,19 @@ emendas.
   está no agrupamento "<nome>". Devolva-a por lá." (D9). Evidência:
   `cmj/loa/services/s_agrupamento.py:162-173`, `cmj/loa/services/s_agrupamento.py:186-194`,
   `cmj/api/loa/views/agrupamento.py:86-91`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:439-443`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:423-427`.
 - LOA-AGR-093 [implementado] Com a devolução feita, a emenda sai da lista em que estava e aparece a
   mensagem de sucesso, verde, no canto superior direito (LOA-AGR-090): "Emenda devolvida para
   correção com sucesso.". Antes, a tela pede confirmação (D10); sem ela, nada é enviado. A recusa
   do servidor aparece como mensagem de erro. Evidência:
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:535-536`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:549-562`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:519-520`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:533-546`.
 - LOA-AGR-096 [implementado] Na busca, a emenda que está em outro agrupamento vem sempre no fim
   da lista, com "No agrupamento <nome>" e link para o detalhe dele, e sem a seta de incluir e sem
   o botão de devolver (D9). A busca passa a trazer o agrupamento de cada emenda, cujo nome e
   detalhe já são públicos (LOA-AGR-001). Substitui o "aparecem" de LOA-AGR-041. Evidência:
   `cmj/api/loa/views/emendaloa.py:360-367`, `cmj/api/loa/serializers/__init__.py:145-160`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:499-506`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:483-490`.
 - LOA-AGR-094 [implementado] As regras de LOA-AGR-091 e 092 ficam em `AgrupamentoService`,
   chamado por um único ponto de entrada: `POST /api/loa/agrupamento/<pk>/devolver_emenda/`, com a
   emenda no corpo. A resposta traz a mensagem de sucesso e, quando a emenda saiu do agrupamento,
@@ -343,21 +344,27 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   - Evidência: `cmj/loa/services/s_emendaloa.py:341-358`, `cmj/loa/models/m_emendaloa.py:795`,
     `cmj/loa/models/m_emendaloa.py:808`.
 
-### Percentual com 7 casas decimais (pedidos de 2026-12-03, D15)
+### Percentual com 7 casas decimais (pedidos de 2026-12-03 e 2026-12-04, D15)
 
 O editor contábil precisava lançar percentuais como 123,1234567 e -123,1234567. O percentual tinha
 2 casas no banco, no campo da tela e na máscara global do v2018, que não deixava digitar a
-terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
+terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7. Em 2026-12-04, a máscara
+de 7 casas, reversa como a global, passou a aceitar a vírgula: ela não deixava digitá-la, e chegar
+a um número inteiro exigia digitar as 7 casas.
 
 - LOA-AGR-101 [implementado] O percentual dos registros contábeis do agrupamento tem até 7 casas
   decimais.
   - O banco guarda até 4 dígitos inteiros e 7 casas (`numeric(11,7)`; era `numeric(6,2)`, e
     `numeric(9,5)` no primeiro pedido). As migrations só alargam a coluna: os valores gravados não
     mudam, e a versão anterior continua lendo e gravando durante o deploy blue/green.
-  - Na tela, o campo aceita até 7 casas, digitadas da direita para a esquerda, com o sinal de
-    menos, como na máscara global de 2 casas (`.decimalinput`). O widget `PercentualInput` dá ao
-    campo outra classe CSS, para a máscara global não o alcançar, e a tela aplica a de 7 casas. O
-    campo começa em 100,0000000 e volta a esse valor depois de incluir um registro (LOA-AGR-021).
+  - Na tela, o número é digitado da esquerda para a direita, com a vírgula. Ficam o sinal de
+    menos no início, até 4 dígitos inteiros, uma vírgula e até 7 casas; o que passa disso é
+    descartado, e o cursor fica onde estava. Sem vírgula no texto, o ponto vale como vírgula
+    (teclado numérico); com ela, os pontos de milhar saem. Ao sair do campo, o número fica sem
+    zeros à esquerda e é completado com as 7 casas (12,5 vira 12,5000000); só o sinal, sem
+    dígito, deixa o campo vazio. O widget `PercentualInput` dá ao campo outra classe CSS, para a
+    máscara global de 2 casas (`.decimalinput`) não o alcançar, e a tela aplica a sua. O campo
+    começa em 100,0000000 e volta a esse valor depois de incluir um registro (LOA-AGR-021).
   - A inclusão pela tela (LOA-AGR-030) grava o percentual com as 7 casas. Uma oitava casa, que a
     máscara não deixa digitar, é arredondada pelo banco.
   - A lista e o detalhe do agrupamento e a lista de registros da tela mostram o percentual com 2 a
@@ -368,8 +375,9 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   - Evidência: `cmj/loa/models/m_agrupamento.py:529-536`,
     `cmj/loa/models/m_agrupamento.py:553-562`, `cmj/loa/forms/f_agrupamento.py:20-26`,
     `cmj/loa/forms/f_agrupamento.py:43-49`, `cmj/loa/forms/f_agrupamento.py:275`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:7-10`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:194-212`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:7-9`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:193-196`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/MascaraPercentual.js:10-77`,
     `cmj/loa/migrations/0033_alter_agrupamentoregistrocontabil_percentual.py:16-29`,
     `cmj/loa/migrations/0034_alter_agrupamentoregistrocontabil_percentual.py:16-29`.
 
@@ -401,7 +409,7 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   (despesa, percentual e operação), mas não leva as emendas nem a finalidade. Depois, a tela abre a
   edição da cópia. Evidência: `cmj/loa/models/m_agrupamento.py:117-137`,
   `cmj/api/loa/views/agrupamento.py:133-146`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:123-129`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:122-128`.
 
 ### Layout da tela
 
@@ -418,7 +426,7 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
 - LOA-AGR-021 [observado] O percentual da despesa começa em 100,0000000. Depois de incluir um
   registro, a tela volta o campo para 100,0000000. Até LOA-AGR-101, era 100,00. Evidência:
   `cmj/loa/forms/f_agrupamento.py:275`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:309`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:293`.
 
 ### Registros contábeis do agrupamento
 
@@ -443,8 +451,8 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   (LOA-EMD-060 e LOA-EMD-062), com duas diferenças:
   - destaca qualquer termo da busca, sem o mínimo de 3 letras;
   - não avisa quando há mais de 10 resultados.
-  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:341-368`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:214-262`.
+  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:325-352`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:198-246`.
 
   O rodapé de totais não é preenchido.
 - LOA-AGR-033 [observado] `Agrupamento.sync()` refaz os registros contábeis de cada emenda do
@@ -464,8 +472,8 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   - parlamentares;
   - fase: vermelha na 10, amarela na 12 e verde nas demais.
   - Evidência: `cmj/api/loa/views/agrupamento.py:48-49`, `cmj/api/loa/views/agrupamento.py:123-131`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:401-446`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:599-630`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:385-430`,
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:583-614`.
 
 - LOA-AGR-041 [observado] A busca de emendas exige ao menos 3 letras e consulta
   `/api/loa/emendaloa/search/`.
@@ -474,7 +482,7 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   - Ficam de fora as que já estão na lista de selecionadas. As que estão em outro agrupamento
     aparecem no fim, só como informação (LOA-AGR-096).
   - Emendas na fase 10 aparecem sem o botão de incluir.
-  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:448-562`,
+  - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:432-546`,
     `cmj/api/loa/views/emendaloa.py:344-372`.
 
 - LOA-AGR-042 [observado] Incluir uma emenda envia `POST /api/loa/agrupamentoemendaloa/`. Fases aceitas,
@@ -493,8 +501,8 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   finalidade é gerada de novo (LOA-AGR-050 e 053). Evidência:
   `cmj/api/loa/views/agrupamentoemendaloa.py:26-70`.
 - LOA-AGR-044 [observado] Os erros de inclusão e de remoção aparecem em um alerta na própria lista.
-  Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:433-436`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:528-532`.
+  Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:417-420`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:512-516`.
 
 ### Finalidade
 
@@ -513,12 +521,12 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   somente leitura com "Atualizando com I.A...". Se a geração falha, o erro aparece como mensagem
   (LOA-AGR-090) e o campo volta ao texto gravado no servidor, editável. Substitui a digitada
   (LOA-AGR-053). Evidência: `cmj/api/loa/views/agrupamento.py:148-165`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:650-673`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:634-657`.
 - LOA-AGR-052 [observado] Ao abrir a tela e depois de cada inclusão ou remoção, o campo de finalidade
   mostra "Atualizando..." até receber o valor do servidor. Evidência:
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:405`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:585-590`,
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:519`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:389`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:569-574`,
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:503`.
 
 ### Autosave
 
@@ -526,12 +534,12 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   envia `PATCH /api/loa/agrupamento/<pk>/` com `{campo: valor}`. É assim que nome, tipo e finalidade
   são gravados. Se dá certo, a tela recarrega os registros contábeis. Só os campos do model geram
   PATCH (LOA-AGR-063), e a falha aparece na tela (LOA-AGR-064). Evidência:
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:673-696`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:657-680`.
 - LOA-AGR-061 [retirada] Campos que não são do model também geravam PATCH: as buscas, os campos
   `despesa_*` e `perc_despesa`. O serializer os ignorava. Substituída por LOA-AGR-063.
 - LOA-AGR-062 [observado] Enter não envia o formulário. No campo de busca de despesa, Enter seleciona o
   resultado quando há só um. Evidência:
-  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:636-648`.
+  `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:620-632`.
 
 ### Emendas coletivas
 
@@ -554,7 +562,7 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
   - as inserções e deduções somadas por despesa;
   - a finalidade do agrupamento ou, sem ela, a automática.
   - Evidência: `cmj/loa/models/m_agrupamento.py:380-451`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:130-158`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:129-157`.
 
   Fases e dono seguem LOA-FASE-017, LOA-FASE-018 e LOA-FASE-071: sem responsável pelas Emendas
   Coletivas na LOA, a geração é recusada com mensagem de erro. A tela mostra quantas coletivas
@@ -567,7 +575,7 @@ terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
     (LOA-FASE-057), desfazendo o vínculo com a coletiva. As demais fases não mudam;
   - registra o usuário no histórico de fase (LOA-FASE-067).
   - Evidência: `cmj/loa/models/m_agrupamento.py:343-378`, `cmj/api/loa/views/agrupamento.py:191-217`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:160-211`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:159-190`.
 
   Sem coletivas, o botão só devolve as emendas da fase 17. Se alguma coletiva gerada já está na fase
   20 ou acima, em tramitação, o cancelamento é recusado com mensagem e nada muda. A resposta informa

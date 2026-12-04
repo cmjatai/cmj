@@ -38,7 +38,7 @@ const montarTela = async () => {
 
 const campo = () => $('input[name="perc_despesa"]')
 
-// o plugin da máscara escuta o evento input quando o navegador o tem, como o jsdom
+// a máscara trata o evento input, que o navegador dispara a cada tecla e a cada colagem
 const digitar = (texto) => campo().val(texto).trigger('input')
 
 describe('percentual dos registros contábeis com 7 casas', () => {
@@ -60,21 +60,85 @@ describe('percentual dos registros contábeis com 7 casas', () => {
     expect(campo().val()).toBe('100,0000000')
   })
 
-  it('LOA-AGR-101: aceita 123,1234567 e -123,1234567', async () => {
+  it('LOA-AGR-101: aceita a vírgula, 123,1234567 e -123,1234567', async () => {
     await montarTela()
 
-    digitar('1231234567')
+    digitar('12,')
+    expect(campo().val()).toBe('12,')
+
+    digitar('12,5')
+    expect(campo().val()).toBe('12,5')
+
+    digitar('123,1234567')
     expect(campo().val()).toBe('123,1234567')
 
-    digitar('-1231234567')
+    digitar('-123,1234567')
     expect(campo().val()).toBe('-123,1234567')
+  })
+
+  it('LOA-AGR-101: descarta o que passa de 4 inteiros, 7 casas, uma vírgula e o sinal no início', async () => {
+    await montarTela()
+
+    digitar('12345')
+    expect(campo().val()).toBe('1234')
+
+    digitar('1,123456789')
+    expect(campo().val()).toBe('1,1234567')
+
+    digitar('1,2,3')
+    expect(campo().val()).toBe('1,23')
+
+    digitar('12-3a%')
+    expect(campo().val()).toBe('123')
+
+    digitar(',5')
+    expect(campo().val()).toBe('0,5')
+  })
+
+  it('LOA-AGR-101: sem vírgula, o ponto vale como vírgula; com ela, o ponto de milhar sai', async () => {
+    await montarTela()
+
+    digitar('12.5')
+    expect(campo().val()).toBe('12,5')
+
+    digitar('1.234,5')
+    expect(campo().val()).toBe('1234,5')
+  })
+
+  it('LOA-AGR-101: o cursor fica onde estava quando um caractere é descartado', async () => {
+    await montarTela()
+    const elemento = campo()[0]
+    elemento.focus()
+
+    elemento.value = '1x2,5'
+    elemento.setSelectionRange(2, 2)
+    campo().trigger('input')
+
+    expect(elemento.value).toBe('12,5')
+    expect(elemento.selectionStart).toBe(1)
+  })
+
+  it('LOA-AGR-101: ao sair do campo, completa as 7 casas', async () => {
+    await montarTela()
+
+    digitar('012,5')
+    campo().trigger('blur')
+    expect(campo().val()).toBe('12,5000000')
+
+    digitar('-7,')
+    campo().trigger('blur')
+    expect(campo().val()).toBe('-7,0000000')
+
+    digitar('-')
+    campo().trigger('blur')
+    expect(campo().val()).toBe('')
   })
 
   it('LOA-AGR-101: envia o percentual digitado e volta o campo para 100,0000000', async () => {
     axios.post.mockResolvedValue({ data: {} })
     await montarTela()
 
-    digitar('-1231234567')
+    digitar('-123,1234567')
     $('#add_registro').trigger('click')
     await flush()
 

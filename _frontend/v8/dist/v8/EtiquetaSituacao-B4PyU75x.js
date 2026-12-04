@@ -1,1 +1,0 @@
-import{Do as t,Oo as o,do as e,jo as i,to as s}from"./vendor-Cd6RmHgs.js";import{i as r}from"./formatos-R8STBQoq.js";var m={__name:"EtiquetaSituacao",props:{situacao:{type:String,default:""}},setup(a){return(u,c)=>(e(),s("span",{class:o(["v8-etiqueta",a.situacao==="ativo"?"v8-etiqueta-ok":"v8-etiqueta-neutra"])},i(t(r)(a.situacao)),3))}};export{m as t};
