@@ -1,7 +1,13 @@
 import $ from 'jquery'
+import 'jquery-mask-plugin'
 import axios from 'axios'
 import _ from 'lodash'
 import { mensagemDoErro } from '../mensagens'
+
+// Percentual dos registros contábeis com 5 casas (LOA-AGR-101). O campo fica fora da máscara
+// global de 2 casas do v2018 (.decimalinput) e recebe esta, com as mesmas regras de sinal.
+const MASCARA_PERCENTUAL = '#.##0,00000'
+const PERCENTUAL_INICIAL = '100,00000'
 
 // Campos do model Agrupamento que o autosave envia, com o rótulo usado nas mensagens
 // (LOA-AGR-063 e LOA-AGR-064)
@@ -103,6 +109,7 @@ export default class AgrupamentoUpdate {
     this.mostrarErrosDoFormulario()
     this.setupRegistroRender()
     this.loadRegistrosContabeis()
+    this.setupMascaraPercentual()
     this.setupBuscaDespesa()
     this.setupEmendasAgrupamento()
     this.setupFormEvents()
@@ -181,6 +188,26 @@ export default class AgrupamentoUpdate {
             'Não foi possível cancelar as emendas coletivas.'
           )
         })
+    })
+  }
+
+  // LOA-AGR-101: até 5 casas no percentual, digitadas da direita para a esquerda
+  setupMascaraPercentual () {
+    this.form.find('input[name="perc_despesa"]').mask(MASCARA_PERCENTUAL, {
+      reverse: true,
+      translation: {
+        '#': {
+          pattern: /-|\d/,
+          recursive: true
+        },
+        '0': {
+          pattern: /[\d-]/,
+          optional: false
+        }
+      },
+      onChange: function (value, e) {
+        e.target.value = value.replace(/(?!^)-/g, '').replace(/^\./, '').replace(/^-\./, '-')
+      }
     })
   }
 
@@ -279,7 +306,7 @@ export default class AgrupamentoUpdate {
           .val('')
           .attr('readonly', false)
           .removeClass('is-invalid')
-        this.form.find('input[name="perc_despesa"]').val('100,00')
+        this.form.find('input[name="perc_despesa"]').val(PERCENTUAL_INICIAL)
 
         $('<div class="alert alert-info>Registro de Despesa Adicionado com sucesso.</div>').appendTo(inner)
 
