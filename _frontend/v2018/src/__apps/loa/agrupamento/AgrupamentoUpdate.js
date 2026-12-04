@@ -4,10 +4,10 @@ import axios from 'axios'
 import _ from 'lodash'
 import { mensagemDoErro } from '../mensagens'
 
-// Percentual dos registros contábeis com 5 casas (LOA-AGR-101). O campo fica fora da máscara
+// Percentual dos registros contábeis com 7 casas (LOA-AGR-101). O campo fica fora da máscara
 // global de 2 casas do v2018 (.decimalinput) e recebe esta, com as mesmas regras de sinal.
-const MASCARA_PERCENTUAL = '#.##0,00000'
-const PERCENTUAL_INICIAL = '100,00000'
+const MASCARA_PERCENTUAL = '#.##0,0000000'
+const PERCENTUAL_INICIAL = '100,0000000'
 
 // Campos do model Agrupamento que o autosave envia, com o rótulo usado nas mensagens
 // (LOA-AGR-063 e LOA-AGR-064)
@@ -191,7 +191,7 @@ export default class AgrupamentoUpdate {
     })
   }
 
-  // LOA-AGR-101: até 5 casas no percentual, digitadas da direita para a esquerda
+  // LOA-AGR-101: até 7 casas no percentual, digitadas da direita para a esquerda
   setupMascaraPercentual () {
     this.form.find('input[name="perc_despesa"]').mask(MASCARA_PERCENTUAL, {
       reverse: true,

@@ -5,8 +5,8 @@ Status: observado; D1 a D7 implementadas (LOA-AGR-003, 012, 045 a 047, 053, 063,
 LOA-AGR-034 implementada (dedução padrão só com percentual negativo); LOA-AGR-097 implementada
 (chaves da finalidade na prévia); LOA-AGR-098 e 099 implementadas (finalidade global nas emendas);
 LOA-AGR-100 implementada (emenda na fase 10 sai do agrupamento); LOA-AGR-101 implementada
-(percentual com 5 casas)
-Última verificação: 2026-12-03 (commit `9e7011e63`)
+(percentual com 7 casas)
+Última verificação: 2026-12-03 (commit `dc0d5abc1`)
 Código principal: `cmj/loa/views/v_agrupamento.py`, `cmj/loa/forms/f_agrupamento.py`,
 `cmj/loa/models/m_agrupamento.py`, `cmj/loa/services/s_agrupamento.py`,
 `cmj/loa/services/s_agrupamentoregistrocontabil.py`, `cmj/loa/signals.py`, `cmj/api/loa/views/agrupamento.py`,
@@ -343,32 +343,35 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   - Evidência: `cmj/loa/services/s_emendaloa.py:341-358`, `cmj/loa/models/m_emendaloa.py:795`,
     `cmj/loa/models/m_emendaloa.py:808`.
 
-### Percentual com 5 casas decimais (pedido de 2026-12-03, D15)
+### Percentual com 7 casas decimais (pedidos de 2026-12-03, D15)
 
-O editor contábil precisava lançar percentuais como 123,12345 e -123,12345. O percentual tinha 2
-casas no banco, no campo da tela e na máscara global do v2018, que não deixava digitar a terceira.
+O editor contábil precisava lançar percentuais como 123,1234567 e -123,1234567. O percentual tinha
+2 casas no banco, no campo da tela e na máscara global do v2018, que não deixava digitar a
+terceira. O primeiro pedido foi de 5 casas; o segundo, no mesmo dia, de 7.
 
-- LOA-AGR-101 [implementado] O percentual dos registros contábeis do agrupamento tem até 5 casas
+- LOA-AGR-101 [implementado] O percentual dos registros contábeis do agrupamento tem até 7 casas
   decimais.
-  - O banco guarda até 4 dígitos inteiros e 5 casas (`numeric(9,5)`, antes `numeric(6,2)`). A
-    migration só alarga a coluna: os valores gravados não mudam, e a versão anterior continua
-    lendo e gravando durante o deploy blue/green.
-  - Na tela, o campo aceita até 5 casas, digitadas da direita para a esquerda, com o sinal de
+  - O banco guarda até 4 dígitos inteiros e 7 casas (`numeric(11,7)`; era `numeric(6,2)`, e
+    `numeric(9,5)` no primeiro pedido). As migrations só alargam a coluna: os valores gravados não
+    mudam, e a versão anterior continua lendo e gravando durante o deploy blue/green.
+  - Na tela, o campo aceita até 7 casas, digitadas da direita para a esquerda, com o sinal de
     menos, como na máscara global de 2 casas (`.decimalinput`). O widget `PercentualInput` dá ao
-    campo outra classe CSS, para a máscara global não o alcançar, e a tela aplica a de 5 casas. O
-    campo começa em 100,00000 e volta a esse valor depois de incluir um registro (LOA-AGR-021).
-  - A inclusão pela tela (LOA-AGR-030) grava o percentual com as 5 casas. Uma sexta casa, que a
+    campo outra classe CSS, para a máscara global não o alcançar, e a tela aplica a de 7 casas. O
+    campo começa em 100,0000000 e volta a esse valor depois de incluir um registro (LOA-AGR-021).
+  - A inclusão pela tela (LOA-AGR-030) grava o percentual com as 7 casas. Uma oitava casa, que a
     máscara não deixa digitar, é arredondada pelo banco.
   - A lista e o detalhe do agrupamento e a lista de registros da tela mostram o percentual com 2 a
-    5 casas: saem os zeros à direita da segunda casa (100,00%, 12,50%, 33,33333%), conforme D15.
+    7 casas: saem os zeros à direita da segunda casa (100,00%, 12,50%, 33,33333%, 12,3456789%),
+    conforme D15.
   - O valor de cada registro na emenda continua em centavos, com o cálculo de LOA-AGR-033 sobre as
-    5 casas do percentual.
+    7 casas do percentual.
   - Evidência: `cmj/loa/models/m_agrupamento.py:529-536`,
     `cmj/loa/models/m_agrupamento.py:553-562`, `cmj/loa/forms/f_agrupamento.py:20-26`,
     `cmj/loa/forms/f_agrupamento.py:43-49`, `cmj/loa/forms/f_agrupamento.py:275`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:7-10`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:194-212`,
-    `cmj/loa/migrations/0033_alter_agrupamentoregistrocontabil_percentual.py:16-29`.
+    `cmj/loa/migrations/0033_alter_agrupamentoregistrocontabil_percentual.py:16-29`,
+    `cmj/loa/migrations/0034_alter_agrupamentoregistrocontabil_percentual.py:16-29`.
 
 ## Regras observadas
 
@@ -412,8 +415,8 @@ casas no banco, no campo da tela e na máscara global do v2018, que não deixava
   - Evidência: `cmj/loa/forms/f_agrupamento.py:105-272`, `cmj/loa/models/m_agrupamento.py:45-49`.
 
   O layout é o mesmo para todos os perfis que acessam a tela.
-- LOA-AGR-021 [observado] O percentual da despesa começa em 100,00000. Depois de incluir um
-  registro, a tela volta o campo para 100,00000. Até LOA-AGR-101, era 100,00. Evidência:
+- LOA-AGR-021 [observado] O percentual da despesa começa em 100,0000000. Depois de incluir um
+  registro, a tela volta o campo para 100,0000000. Até LOA-AGR-101, era 100,00. Evidência:
   `cmj/loa/forms/f_agrupamento.py:275`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:309`.
 
@@ -605,7 +608,8 @@ casas no banco, no campo da tela e na máscara global do v2018, que não deixava
   Decisão (2026-12-02): não gera; o editor usa o Ctrl+clique quando quiser.
 - D15. Com 5 casas, como o percentual aparece nas listas do agrupamento? As opções eram sempre 5
   casas, nenhum zero à direita, ou de 2 a 5 casas. Decisão (2026-12-03): de 2 a 5 casas, sem os
-  zeros à direita da segunda (LOA-AGR-101).
+  zeros à direita da segunda (LOA-AGR-101). Com o pedido de 7 casas, no mesmo dia, o critério
+  ficou o mesmo, até a sétima casa.
 
 - D8. Em que fases a emenda pode ser devolvida por esta tela? Na busca aparecem as fases 10, 12 e
   15; nas selecionadas, 15, 17 e -10. O botão da edição da emenda só age nas fases 15 e 17

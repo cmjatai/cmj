@@ -1266,18 +1266,18 @@ def test_servico_de_forcar_confere_a_permissao(
         Agrupamento.service.forcar_finalidade_nas_emendas(autor, agrupamento)
 
 
-# ------------------------------------------------- percentual com 5 casas (LOA-AGR-101)
+# ------------------------------------------------- percentual com 7 casas (LOA-AGR-101)
 
 
 @pytest.mark.spec("LOA-AGR-101")
 @pytest.mark.parametrize(
     "digitado, gravado, exibido",
     [
-        ("123,12345", Decimal("123.12345"), "123,12345"),
-        ("-123,12345", Decimal("-123.12345"), "-123,12345"),
+        ("123,1234567", Decimal("123.1234567"), "123,1234567"),
+        ("-123,1234567", Decimal("-123.1234567"), "-123,1234567"),
     ],
 )
-def test_inclusao_pela_tela_grava_o_percentual_com_5_casas(
+def test_inclusao_pela_tela_grava_o_percentual_com_7_casas(
     api, editor_contabil, agrupamento, despesa_estruturada, digitado, gravado, exibido
 ):
     despesa = despesa_estruturada()
@@ -1293,17 +1293,17 @@ def test_inclusao_pela_tela_grava_o_percentual_com_5_casas(
 
 
 @pytest.mark.spec("LOA-AGR-101")
-def test_inclusao_pela_tela_arredonda_a_sexta_casa(
+def test_inclusao_pela_tela_arredonda_a_oitava_casa(
     api, editor_contabil, agrupamento, despesa_estruturada
 ):
     r = incluir_registro(
         api(editor_contabil),
-        dados_do_registro(agrupamento, despesa_estruturada(), "1,123456"),
+        dados_do_registro(agrupamento, despesa_estruturada(), "1,12345678"),
     )
 
     assert r.status_code == 201, r.content
     registro = AgrupamentoRegistroContabil.objects.get(agrupamento=agrupamento)
-    assert registro.percentual == Decimal("1.12346")
+    assert registro.percentual == Decimal("1.1234568")
 
 
 @pytest.mark.spec("LOA-AGR-101")
@@ -1314,11 +1314,12 @@ def test_inclusao_pela_tela_arredonda_a_sexta_casa(
         ("-60", "-60,00"),
         ("12.5", "12,50"),
         ("33.33333", "33,33333"),
-        ("-123.12345", "-123,12345"),
+        ("12.3456789", "12,3456789"),
+        ("-123.1234567", "-123,1234567"),
         ("-1234.5", "-1.234,50"),
     ],
 )
-def test_exibicao_do_percentual_com_2_a_5_casas(agrupamento, loa, percentual, exibido):
+def test_exibicao_do_percentual_com_2_a_7_casas(agrupamento, loa, percentual, exibido):
     registro = AgrupamentoRegistroContabil.objects.create(
         agrupamento=agrupamento,
         despesa=mommy.make(Despesa, loa=loa),
@@ -1332,11 +1333,11 @@ def test_exibicao_do_percentual_com_2_a_5_casas(agrupamento, loa, percentual, ex
 
 
 @pytest.mark.spec("LOA-AGR-101")
-def test_sync_usa_as_5_casas_no_valor_da_emenda(
+def test_sync_usa_as_7_casas_no_valor_da_emenda(
     agrupamento, loa, make_emenda, parlamentar
 ):
     despesas = [mommy.make(Despesa, loa=loa) for _ in range(3)]
-    for despesa, percentual in zip(despesas, ("-12.34567", "-87.65433", "100")):
+    for despesa, percentual in zip(despesas, ("-12.3456789", "-87.6543211", "100")):
         AgrupamentoRegistroContabil.objects.create(
             agrupamento=agrupamento, despesa=despesa, percentual=Decimal(percentual)
         )
@@ -1363,6 +1364,6 @@ def test_campo_do_percentual_fica_fora_da_mascara_de_2_casas(
     campo = re.search(r'<input[^>]*name="perc_despesa"[^>]*>', r.content.decode())
     assert campo, "campo perc_despesa não encontrado"
     campo = campo.group(0)
-    assert 'value="100.00000"' in campo
+    assert 'value="100.0000000"' in campo
     assert "percentualinput" in campo
     assert "decimalinput" not in campo

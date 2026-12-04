@@ -22,7 +22,7 @@ const montarTela = async () => {
     <div class="container-loa agrupamento-update">
       <form>
         <input type="hidden" name="ano_loa" value="2027">
-        <input type="text" name="perc_despesa" value="100.00000"
+        <input type="text" name="perc_despesa" value="100.0000000"
           class="percentualinput form-control text-right">
         <input type="text" name="despesa_codigo">
         <input type="search" name="busca_despesa">
@@ -41,7 +41,7 @@ const campo = () => $('input[name="perc_despesa"]')
 // o plugin da máscara escuta o evento input quando o navegador o tem, como o jsdom
 const digitar = (texto) => campo().val(texto).trigger('input')
 
-describe('percentual dos registros contábeis com 5 casas', () => {
+describe('percentual dos registros contábeis com 7 casas', () => {
   beforeEach(() => {
     window.history.pushState({}, '', `/loa/agrupamento/${PK}/edit`)
     axios.get.mockResolvedValue({ data: [] })
@@ -54,34 +54,34 @@ describe('percentual dos registros contábeis com 5 casas', () => {
     axios.post.mockReset()
   })
 
-  it('LOA-AGR-101: o valor inicial do servidor aparece com 5 casas', async () => {
+  it('LOA-AGR-101: o valor inicial do servidor aparece com 7 casas', async () => {
     await montarTela()
 
-    expect(campo().val()).toBe('100,00000')
+    expect(campo().val()).toBe('100,0000000')
   })
 
-  it('LOA-AGR-101: aceita 123,12345 e -123,12345', async () => {
+  it('LOA-AGR-101: aceita 123,1234567 e -123,1234567', async () => {
     await montarTela()
 
-    digitar('12312345')
-    expect(campo().val()).toBe('123,12345')
+    digitar('1231234567')
+    expect(campo().val()).toBe('123,1234567')
 
-    digitar('-12312345')
-    expect(campo().val()).toBe('-123,12345')
+    digitar('-1231234567')
+    expect(campo().val()).toBe('-123,1234567')
   })
 
-  it('LOA-AGR-101: envia o percentual digitado e volta o campo para 100,00000', async () => {
+  it('LOA-AGR-101: envia o percentual digitado e volta o campo para 100,0000000', async () => {
     axios.post.mockResolvedValue({ data: {} })
     await montarTela()
 
-    digitar('-12312345')
+    digitar('-1231234567')
     $('#add_registro').trigger('click')
     await flush()
 
     expect(axios.post).toHaveBeenCalledWith(
       URL_INCLUIR,
-      expect.objectContaining({ percentual: '-123,12345' })
+      expect.objectContaining({ percentual: '-123,1234567' })
     )
-    expect(campo().val()).toBe('100,00000')
+    expect(campo().val()).toBe('100,0000000')
   })
 })

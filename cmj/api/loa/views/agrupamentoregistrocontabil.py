@@ -79,7 +79,7 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
         required=False,
         error_messages={
             "blank": _(
-                'O campo "Perc da Despesa" deve ser prenchido e seguir o formado 999,99999. Valores negativos serão direcionados ao Art. 1º, valores positivos ao Art. 2º.'
+                'O campo "Perc da Despesa" deve ser prenchido e seguir o formado 999,9999999. Valores negativos serão direcionados ao Art. 1º, valores positivos ao Art. 2º.'
             ),
         },
     )
@@ -162,7 +162,7 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
             raise DRFValidationError(
                 _(
                     'O campo "Perc da Despesa" deve ser prenchido e '
-                    "seguir o formado 999,99999. "
+                    "seguir o formado 999,9999999. "
                     "Valores negativos serão direcionados ao Art. 1º, "
                     "valores positivos ao Art. 2º."
                 )

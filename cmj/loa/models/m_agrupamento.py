@@ -526,10 +526,10 @@ class AgrupamentoRegistroContabil(models.Model):
         choices=OPERACAO_CHOICE, default=10, verbose_name=_("Operação")
     )
 
-    # 5 casas decimais (LOA-AGR-101); 4 dígitos inteiros, como antes
+    # 7 casas decimais (LOA-AGR-101); 4 dígitos inteiros, como antes
     percentual = models.DecimalField(
-        max_digits=9,
-        decimal_places=5,
+        max_digits=11,
+        decimal_places=7,
         default=Decimal("100.00"),
         validators=PERCENTAGE_VALIDATOR,
         verbose_name=_("Percentual do Valor da Emenda"),
@@ -552,7 +552,7 @@ class AgrupamentoRegistroContabil(models.Model):
 
     @property
     def str_percentual(self):
-        """Percentual com 2 a 5 casas: saem os zeros à direita da segunda casa
+        """Percentual com 2 a 7 casas: saem os zeros à direita da segunda casa
         (LOA-AGR-101)."""
         maximo = self._meta.get_field("percentual").decimal_places
         casas = -self.percentual.normalize().as_tuple().exponent

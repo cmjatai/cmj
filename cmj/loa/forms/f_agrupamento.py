@@ -18,11 +18,11 @@ logger = logging.getLogger(__name__)
 
 
 class PercentualInput(DecimalInput):
-    """Campo do percentual dos registros contábeis, com 5 casas (LOA-AGR-101).
+    """Campo do percentual dos registros contábeis, com 7 casas (LOA-AGR-101).
 
     O crispy põe no campo o nome da classe do widget como classe CSS. Com este nome, o
     campo fica fora da máscara global de 2 casas do v2018 (``.decimalinput``), e a tela
-    de edição aplica a máscara de 5 casas dela.
+    de edição aplica a máscara de 7 casas dela.
     """
 
 
@@ -43,8 +43,8 @@ class AgrupamentoForm(ModelForm):
     perc_despesa = DecimalField(
         label="Percentual da Despesa",
         required=False,
-        max_digits=8,
-        decimal_places=5,
+        max_digits=10,
+        decimal_places=7,
         widget=PercentualInput,
     )
 
@@ -272,7 +272,7 @@ class AgrupamentoForm(ModelForm):
         )
 
         self.initial["ano_loa"] = self.loa.ano
-        self.initial["perc_despesa"] = Decimal("100.00000")
+        self.initial["perc_despesa"] = Decimal("100.0000000")
 
     def clean(self):
         cleaned_data = super().clean()
