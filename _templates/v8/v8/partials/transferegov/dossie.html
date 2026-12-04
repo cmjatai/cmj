@@ -1,0 +1,101 @@
+{# O dossiê legível sem JavaScript (docs/specs/transferegov/telas.md, TGV-TEL-040 a 042). #}
+<p>
+  {% include "v8/partials/transferegov/etiqueta.html" with tom=dossie.situacao.tom rotulo=dossie.situacao.rotulo %}
+  {% include "v8/partials/transferegov/etiqueta.html" with tom=dossie.prazo.tom rotulo=dossie.prazo.rotulo %}
+  {% if dossie.ausente_desde %}<span class="v8-etiqueta v8-etiqueta-neutra">ausente da fonte desde {% include "v8/partials/transferegov/data.html" with data=dossie.ausente_desde %}</span>{% endif %}
+</p>
+<dl data-tgv="campos">
+  {% for campo in dossie.campos %}
+    <dt>{{ campo.rotulo }}{% if campo.calculado %} <small>(calculado)</small>{% endif %}</dt>
+    <dd>{% if campo.tipo == "moeda" %}{% include "v8/partials/transferegov/dinheiro.html" with valor=campo.valor %}{% elif campo.tipo == "data" %}{% include "v8/partials/transferegov/data.html" with data=campo.valor %}{% else %}{{ campo.valor }}{% endif %}</dd>
+  {% endfor %}
+</dl>
+{% if dossie.textos %}
+  {# justificativa (docs/specs/transferegov/justificativas.md, TGV-JUS-040) #}
+  <h2>Justificativa</h2>
+  <dl data-tgv="textos">
+    {% for texto in dossie.textos %}
+      <dt>{{ texto.rotulo }}</dt>
+      <dd data-tgv="texto">{{ texto.texto|linebreaksbr }}</dd>
+    {% endfor %}
+  </dl>
+{% endif %}
+{% if dossie.analises %}
+  <h2>Análises e pareceres</h2>
+  <div data-tgv="analises">
+    {% for analise in dossie.analises %}
+      <details data-tgv="analise">
+        <summary>{% if analise.data %}{% include "v8/partials/transferegov/data.html" with data=analise.data %}{% else %}sem data{% endif %}{% if analise.tipo %} — {{ analise.tipo }}{% endif %}{% if analise.resultado %} — {{ analise.resultado }}{% endif %}</summary>
+        <p>{{ analise.parecer|default:"Sem parecer."|linebreaksbr }}</p>
+      </details>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if dossie.execucao %}
+  {# execução financeira (docs/specs/transferegov/execucao-financeira.md, TGV-FIN-040) #}
+  <h2>Execução financeira</h2>
+  <dl data-tgv="execucao">
+    {% for valor in dossie.execucao.valores %}
+      <dt>{{ valor.rotulo }}</dt>
+      <dd>{% include "v8/partials/transferegov/dinheiro.html" with valor=valor.valor %}</dd>
+    {% endfor %}
+    {% if dossie.execucao.percentual_desembolsado %}
+      <dt>Desembolsado do repasse <small>(calculado)</small></dt>
+      <dd>{{ dossie.execucao.percentual_desembolsado }}%</dd>
+    {% endif %}
+  </dl>
+  {% if dossie.execucao.lancamentos %}
+    <table class="v8-tabela" data-tgv="lancamentos">
+      <thead><tr><th scope="col">Data</th><th scope="col">Tipo</th><th scope="col">Número</th><th scope="col">Situação</th><th scope="col">Valor</th></tr></thead>
+      <tbody>
+        {% for lancamento in dossie.execucao.lancamentos %}
+          <tr data-tgv="lancamento"><td>{% if lancamento.data %}{% include "v8/partials/transferegov/data.html" with data=lancamento.data %}{% else %}—{% endif %}</td><td>{{ lancamento.tipo }}</td><td>{{ lancamento.numero|default:"—" }}</td><td>{{ lancamento.situacao|default:"—" }}</td><td>{% include "v8/partials/transferegov/dinheiro.html" with valor=lancamento.valor %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endif %}
+{% if dossie.emendas %}
+  {# emendas (docs/specs/transferegov/emendas.md, TGV-EME-041) #}
+  <h2>Emendas</h2>
+  <table class="v8-tabela" data-tgv="emendas">
+    <thead><tr><th scope="col">Número</th><th scope="col">Ano</th><th scope="col">Parlamentar</th><th scope="col">Tipo</th><th scope="col">Impositiva</th><th scope="col">Valor</th><th scope="col">Apoiadores</th></tr></thead>
+    <tbody>
+      {% for emenda in dossie.emendas %}
+        <tr data-tgv="emenda"><th scope="row">{{ emenda.numero|default:"—" }}</th><td>{{ emenda.ano|default:"—" }}</td><td>{{ emenda.parlamentar|default:"—" }}</td><td>{{ emenda.tipo|default:"—" }}</td><td>{% if emenda.impositiva is True %}sim{% elif emenda.impositiva is False %}não{% else %}—{% endif %}</td><td>{% include "v8/partials/transferegov/dinheiro.html" with valor=emenda.valor %}</td><td>{{ emenda.apoiadores|default:"—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% if dossie.metas %}
+  {# metas e etapas (docs/specs/transferegov/metas.md, TGV-MET-040) #}
+  <h2>Metas e etapas</h2>
+  <table class="v8-tabela" data-tgv="metas">
+    <thead><tr><th scope="col">Número</th><th scope="col">Descrição</th><th scope="col">Período</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      {% for meta in dossie.metas %}
+        <tr data-tgv="meta"><th scope="row">Meta {{ meta.numero }}</th><td>{{ meta.descricao|default:"—" }}</td><td>{% if meta.inicio %}{% include "v8/partials/transferegov/data.html" with data=meta.inicio %} a {% include "v8/partials/transferegov/data.html" with data=meta.fim %}{% else %}—{% endif %}</td><td>{% include "v8/partials/transferegov/dinheiro.html" with valor=meta.valor %}</td></tr>
+        {% for etapa in meta.etapas %}
+          <tr data-tgv="etapa"><th scope="row">Etapa {{ etapa.numero }}</th><td>{{ etapa.descricao|default:"—" }}</td><td>{% if etapa.inicio %}{% include "v8/partials/transferegov/data.html" with data=etapa.inicio %} a {% include "v8/partials/transferegov/data.html" with data=etapa.fim %}{% else %}—{% endif %}</td><td>{% include "v8/partials/transferegov/dinheiro.html" with valor=etapa.valor %}</td></tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+<h2>Linha do tempo</h2>
+<ul data-tgv="eventos">
+  {% for evento in dossie.eventos %}
+    <li>{{ evento.rotulo }}: {% include "v8/partials/transferegov/data.html" with data=evento.inicio %}{% if evento.fim %} a {% include "v8/partials/transferegov/data.html" with data=evento.fim %}{% endif %}{% if evento.origem == "estimada" %} (estimado){% endif %}{% if evento.inconsistente %} — inconsistente: o início vem depois do fim{% endif %}</li>
+  {% empty %}
+    <li>Sem datas.</li>
+  {% endfor %}
+</ul>
+<h2>Histórico</h2>
+{% if dossie.mudancas %}
+  <table class="v8-tabela" data-tgv="historico">
+    <thead><tr><th scope="col">Data</th><th scope="col">Campo</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
+    <tbody>{% for mudanca in dossie.mudancas %}<tr><td>{% include "v8/partials/transferegov/data.html" with data=mudanca.em %}</td><td>{{ mudanca.rotulo }}</td><td>{{ mudanca.antes|default:"—" }}</td><td>{{ mudanca.depois|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table>
+{% else %}
+  <p>Sem mudanças desde a primeira carga.</p>
+{% endif %}

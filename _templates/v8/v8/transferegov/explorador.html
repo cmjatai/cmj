@@ -1,0 +1,33 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load v8_tags %}
+{# O explorador do transferegov (docs/specs/transferegov/telas.md, TGV-TEL-010): a primeira tela sai do Django, e a ilha monta a aplicação Vue sobre ela. #}
+{% block content %}
+  <section data-tgv="explorador">
+    <header class="v8-pagina-cabecalho flex flex-wrap items-center justify-between gap-3">
+      <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+      {# docs/specs/transferegov/programas-abertos.md, TGV-PAB-006 #}
+      <span class="flex flex-wrap gap-2">
+        <a class="v8-btn" href="{{ props_explorador.enderecos.programas_abertos }}" data-tgv="link-programas-abertos">Programas abertos</a>
+        {# docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-002 #}
+        <a class="v8-btn" href="{{ props_explorador.enderecos.sala }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" data-tgv="link-sala">Sala de situação</a>
+      </span>
+    </header>
+    {% v8_island "transferegov-explorador" props_explorador %}
+      <nav aria-label="Visões">
+        <a class="v8-btn{% if filtros.visao == 'lista' %} v8-btn-primario{% endif %}" href="{% querystring visao='lista' pagina=None %}">Lista</a>
+        <a class="v8-btn{% if filtros.visao == 'linha-do-tempo' %} v8-btn-primario{% endif %}" href="{% querystring visao='linha-do-tempo' pagina=None %}">Linha do tempo</a>
+        <a class="v8-btn{% if filtros.visao == 'painel' %} v8-btn-primario{% endif %}" href="{% querystring visao='painel' pagina=None %}">Painéis</a>
+      </nav>
+      {% include "v8/partials/transferegov/filtros.html" with enderecos=props_explorador.enderecos %}
+      {% include "v8/partials/transferegov/totais.html" %}
+      {% if filtros.visao == "linha-do-tempo" %}
+        {% include "v8/partials/transferegov/linha_do_tempo.html" %}
+      {% elif filtros.visao == "painel" %}
+        {% include "v8/partials/transferegov/painel.html" %}
+      {% else %}
+        {% include "v8/partials/transferegov/lista.html" %}
+      {% endif %}
+      {% include "v8/partials/transferegov/fonte.html" with fonte=dados.fonte %}
+    {% endv8_island %}
+  </section>
+{% endblock %}

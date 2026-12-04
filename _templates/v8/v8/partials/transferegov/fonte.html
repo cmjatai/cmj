@@ -1,0 +1,8 @@
+{# A fonte e a data da última carga de cada módulo (docs/specs/transferegov/telas.md, TGV-TEL-070). #}
+<aside data-tgv="fonte" aria-label="Fonte dos dados">
+  <p>Fonte: dados abertos do Transferegov.{% if fonte.ultima_execucao %} Última coleta concluída em {% include "v8/partials/transferegov/data.html" with data=fonte.ultima_execucao %}.{% endif %}</p>
+  <ul>
+    {% for modulo in fonte.modulos %}<li>{{ modulo.rotulo }}: carga da fonte de {% include "v8/partials/transferegov/data.html" with data=modulo.data_da_fonte %}</li>{% endfor %}
+  </ul>
+  <p>Situação normalizada, tipo de recebedor, prazo e fim projetado são calculados pelo portal.</p>
+</aside>

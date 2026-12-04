@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "id_etapa": 940,
+      "id_meta": 483,
+      "nr_numero_etapa": 1,
+      "tx_nome_etapa": "Bolsa Estudantil",
+      "tx_descricao_etapa": "Concessão de bolsas de estudo para estudantes de graduação",
+      "nr_quantidade_etapa": 6,
+      "vl_valor_unitario_etapa": 9200.0,
+      "dt_inicio_vigencia_etapa": "2022-07-01",
+      "dt_fim_vigencia_etapa": "2022-12-31",
+      "unidade_medida_etapa": "MÊS/MESES"
+    },
+    {
+      "id_etapa": 941,
+      "id_meta": 483,
+      "nr_numero_etapa": 2,
+      "tx_nome_etapa": "Aquisição de material de consumo",
+      "tx_descricao_etapa": "Aquisição de materiais de consumo para uso do Hospital Veterinário durante o exercício 2022",
+      "nr_quantidade_etapa": 1,
+      "vl_valor_unitario_etapa": 87167.0,
+      "dt_inicio_vigencia_etapa": "2022-06-07",
+      "dt_fim_vigencia_etapa": "2022-12-31",
+      "unidade_medida_etapa": "UNIDADE"
+    },
+    {
+      "id_etapa": 10947,
+      "id_meta": 6199,
+      "nr_numero_etapa": 1,
+      "tx_nome_etapa": "AQUISIÇÃO MATERIAL",
+      "tx_descricao_etapa": "AQUISIÇÃO MATERIAL",
+      "nr_quantidade_etapa": 50,
+      "vl_valor_unitario_etapa": 1500.0,
+      "dt_inicio_vigencia_etapa": "2023-08-01",
+      "dt_fim_vigencia_etapa": "2025-07-31",
+      "unidade_medida_etapa": "UNIDADE"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 3,
+  "page_number": 1,
+  "page_size": 3
+}

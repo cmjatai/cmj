@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id_plano_trabalho": 49900,
+      "dt_hora_situacao_plano_trabalho": "2026-04-23T18:48:10.208000",
+      "situacao_plano_trabalho": "Aprovado",
+      "ind_orcamento_proprio_plano_trabalho": "Sim",
+      "data_inicio_execucao_plano_trabalho": "2026-05-12",
+      "data_fim_execucao_plano_trabalho": "2029-05-12",
+      "prazo_execucao_meses_plano_trabalho": 36,
+      "id_plano_acao": 89965,
+      "classificacao_orcamentaria_pt": "27.812.2739.1.368-4.4.90.51.00",
+      "ind_justificativa_prorrogacao_atraso_pt": "NÃO",
+      "ind_justificativa_prorrogacao_paralizacao_pt": "NÃO",
+      "justificativa_prorrogacao_paralizacao_pt": "",
+      "dt_hora_pt_aprovado": "2026-04-23T18:48:00",
+      "ind_orgao_analises_pendentes": "Não"
+    },
+    {
+      "id_plano_trabalho": 6703,
+      "dt_hora_situacao_plano_trabalho": "2025-09-24T18:35:49.790999",
+      "situacao_plano_trabalho": "Legado ADPF 854 STF / NT - TCU",
+      "ind_orcamento_proprio_plano_trabalho": "Sim",
+      "data_inicio_execucao_plano_trabalho": "2025-01-01",
+      "data_fim_execucao_plano_trabalho": "2028-01-01",
+      "prazo_execucao_meses_plano_trabalho": 36,
+      "id_plano_acao": 11680,
+      "classificacao_orcamentaria_pt": "10.301.1039.2.077-3.3.90.30.09 - Manutenção do Bloco de Atenção Básica (QDD - Fundo Municipal de Saúde/2023)10.302.1039.2.088-3.3.90.30.00 - Manutenção da Unidade de Pronto Atendimento - UPA (QDD Fundo Municipal de Saúde/2023)",
+      "ind_justificativa_prorrogacao_atraso_pt": "NÃO",
+      "ind_justificativa_prorrogacao_paralizacao_pt": "NÃO",
+      "justificativa_prorrogacao_paralizacao_pt": "",
+      "dt_hora_pt_aprovado": null,
+      "ind_orgao_analises_pendentes": "Não"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

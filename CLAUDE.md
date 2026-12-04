@@ -353,6 +353,10 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   `cmj/cms`; o
   `roteiro.md` diz qual é a próxima parte, e o `trilhas.md`, de onde vem a trilha de toda tela
   migrada para o v8.
+- `docs/specs/transferegov/README.md`: índice das specs do `transferegov`, o app que mantém a
+  réplica local dos dados abertos do Transferegov sobre os municípios monitorados, começando por
+  Jataí, e os mostra no v8.
+  Leia antes de criar ou mexer em `cmj/transferegov`; o `roteiro.md` diz qual é a próxima parte.
 - `docs/tutorials/README.md`: índice dos tutoriais. Tutorial explica e não define regra: as regras
   ficam nas specs. O de `frontend/v8` é material de aprendizado para quem está chegando: para
   implementar no v8, use `docs/frontend/v8.md` e as specs. O de `rag` é o que a linha do chat RAG,

@@ -11,12 +11,16 @@
     color: var(--cor-primaria);
   }
 
+  /* Na tela estreita, os botões passam para a linha de baixo, sem quebrar o próprio texto. */
   .v8-grupo-alternadores {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .v8-grupo-alternadores > .v8-alternador {
     border-radius: 0;
+    white-space: nowrap;
   }
 
   .v8-grupo-alternadores > .v8-alternador + .v8-alternador {

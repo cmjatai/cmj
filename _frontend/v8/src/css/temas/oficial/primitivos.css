@@ -220,6 +220,15 @@
     cursor: pointer;
   }
 
+  /* O valor escolhido numa linha só: o campo não cresce com um rótulo longo. */
+  .v8-selecao-valor {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .v8-selecao-gatilho[data-placeholder] {
     color: var(--cor-texto-suave);
   }

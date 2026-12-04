@@ -215,9 +215,26 @@
     font-weight: 600;
   }
 
-  .v8-etiqueta-ok {
+  /* Um modificador por tom das cores semânticas do tema; `-ok` é o mesmo que `-sucesso`. */
+  .v8-etiqueta-ok,
+  .v8-etiqueta-sucesso {
     border-color: var(--cor-sucesso);
     color: var(--cor-sucesso);
+  }
+
+  .v8-etiqueta-aviso {
+    border-color: var(--cor-aviso);
+    color: var(--cor-aviso);
+  }
+
+  .v8-etiqueta-perigo {
+    border-color: var(--cor-perigo);
+    color: var(--cor-perigo);
+  }
+
+  .v8-etiqueta-info {
+    border-color: var(--cor-info);
+    color: var(--cor-info);
   }
 
   .v8-etiqueta-neutra {

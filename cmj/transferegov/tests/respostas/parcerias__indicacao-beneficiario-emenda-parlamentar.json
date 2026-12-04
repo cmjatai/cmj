@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "id_indicacao_beneficiario_emenda_parlamentar": 32750,
+      "id_beneficiario_emenda_parlamentar": 51832,
+      "id_apoiador_mascarado": 4336,
+      "nm_apoiador": "DANIEL AGROBOM",
+      "tp_apoiador": "Parlamentar"
+    },
+    {
+      "id_indicacao_beneficiario_emenda_parlamentar": 32751,
+      "id_beneficiario_emenda_parlamentar": 51833,
+      "id_apoiador_mascarado": 2969,
+      "nm_apoiador": "WILDER MORAIS",
+      "tp_apoiador": "Parlamentar"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

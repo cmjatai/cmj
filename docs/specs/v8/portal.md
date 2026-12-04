@@ -41,7 +41,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   (V8-PORTAL-013); e as duas rotas de conteúdo do CMS, que mantêm o padrão e o nome e passam pelo
   despachante do `cms`, que as entrega à view do portal (`docs/specs/cms/despachante.md`,
   CMS-DSP-002). O `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos.
-  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:49`, `cmj/v8/urls_raiz.py:59-60`.
+  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:50`, `cmj/v8/urls_raiz.py:114-115`.
 
 ### Cookie
 
@@ -87,7 +87,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 
 - V8-PORTAL-009 [implementado] `cmj.v8.urls_raiz` usa o mesmo `handler403` de `cmj.urls`, porque o
   Django lê o handler do conjunto de rotas da requisição: o 429 do rate limit continua igual.
-  Evidência: `cmj/v8/urls_raiz.py:18`.
+  Evidência: `cmj/v8/urls_raiz.py:19`.
 - V8-PORTAL-013 [implementado] Com o cookie, `/admin`, sem barra final, responde a página
   "Administração" do v8, aberta pelo menu do usuário (V8-SHELL-024): layout `app_sidebar`, com a
   sidebar da Administração (V8-SHELL-006), trilha com Início e Administração, e por enquanto sem
@@ -98,7 +98,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   - anônimo vai ao login, com retorno para `/admin`, e quem não tem a permissão recebe a página
     403 do v8.
 
-  Evidência: `cmj/v8/urls_raiz.py:50-51`, `cmj/v8/views.py:253-270`,
+  Evidência: `cmj/v8/urls_raiz.py:51-52`, `cmj/v8/views.py:253-270`,
   `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:83`.
 
 ## Requisitos de segurança

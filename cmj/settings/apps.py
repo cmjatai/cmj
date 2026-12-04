@@ -73,6 +73,7 @@ CMJ_APPS = (
     "cmj.dashboard",
     "cmj.v8",
     "cmj.cms",
+    "cmj.transferegov",
 )
 
 RULES_APPS = (

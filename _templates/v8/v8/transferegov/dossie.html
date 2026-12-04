@@ -1,0 +1,14 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load v8_tags %}
+{# O dossiê de uma transferência em página própria (docs/specs/transferegov/telas.md, TGV-TEL-043). #}
+{% block content %}
+  <article data-tgv="dossie">
+    <header class="v8-pagina-cabecalho">
+      <h1 class="v8-pagina-titulo">{{ dossie.titulo }}</h1>
+    </header>
+    {% v8_island "transferegov-dossie" props_dossie %}
+      {% include "v8/partials/transferegov/dossie.html" %}
+    {% endv8_island %}
+    {% include "v8/partials/transferegov/fonte.html" with fonte=dossie.fonte %}
+  </article>
+{% endblock %}

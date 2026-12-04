@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id_plano_trabalho_analise_pt": 39292,
+      "codigo_siorg_orgao_analise_pt": 308797,
+      "nome_orgao_analise_pt": "Ministério do Esporte",
+      "situacao_planejamento_pt": "CONCLUIDO_NT_TCU",
+      "situacao_parecer_analise_pt": "Solicitar Complementação",
+      "texto_parecer_analise_pt": "Com base estabelecido no parecer anterior e os motivos lá expostos, devolvemos este plano em comento, de acordo com o parágrafo segundo, do artigo 3º da Portaria Conjunta MGI/MF Nº 2, de 24 de janeiro de 2025, para que o ente federado o adeque integralmente, atendendo o que dispõe o artigo 2º, parág",
+      "situacao_analise_pt": "Concluída",
+      "data_analise_pt": "2025-02-10T00:00:00.812000",
+      "valor_reprovado_pt": null,
+      "id_plano_trabalho": 13481
+    },
+    {
+      "id_plano_trabalho_analise_pt": 21079,
+      "codigo_siorg_orgao_analise_pt": 308797,
+      "nome_orgao_analise_pt": "Ministério do Esporte",
+      "situacao_planejamento_pt": "CONCLUIDO_NT_TCU",
+      "situacao_parecer_analise_pt": "Solicitar Complementação",
+      "texto_parecer_analise_pt": "\"SOLICITAR COMPLEMENTAÇÃO:  Declaramos, em resposta ao determinado pelo egrégio Supremo Tribunal Federal nos autos da ADPF-DF nº 854/2024 e em observância à Portaria Conjunta MGI/MF nº 2/2025, que nenhuma das metas mencionadas na Plataforma Transferegov, oriundas da análise deste Plano de Trabalho, ",
+      "situacao_analise_pt": "Concluída",
+      "data_analise_pt": "2025-01-31T17:32:34.124999",
+      "valor_reprovado_pt": null,
+      "id_plano_trabalho": 13481
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

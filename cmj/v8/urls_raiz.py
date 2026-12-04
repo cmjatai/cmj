@@ -15,6 +15,7 @@ from cmj.cms.services.s_despacho import RotasComDespachante
 from cmj.cms.views.v_despachante import DespachanteDoPortal
 from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
 from cmj.sigad.views import PathParlamentarView, PathView
+from cmj.transferegov.views import v_telas as transferegov
 from cmj.urls import handler403  # noqa: F401  (o Django lê do urlconf da requisição)
 from cmj.v8 import views
 
@@ -54,6 +55,60 @@ urlpatterns = [
         r"^admin/cms/trilhas/conferencia$",
         ConferenciaDeTrilhasView.as_view(),
         name="cms_trilhas_conferencia",
+    ),
+    # Transferegov (docs/specs/transferegov/telas.md, TGV-TEL-001): páginas e o JSON do
+    # v8 que alimenta o explorador
+    re_path(
+        r"^transferencias-federais$",
+        transferegov.ExploradorView.as_view(),
+        name="transferegov_explorador",
+    ),
+    re_path(
+        r"^transferencias-federais/(?P<pk>\d+)$",
+        transferegov.DossieView.as_view(),
+        name="transferegov_dossie",
+    ),
+    # docs/specs/transferegov/programas-abertos.md, TGV-PAB-060
+    re_path(
+        r"^transferencias-federais/programas-abertos$",
+        transferegov.ProgramasAbertosView.as_view(),
+        name="transferegov_programas_abertos",
+    ),
+    # docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-060
+    re_path(
+        r"^transferencias-federais/sala-de-situacao$",
+        transferegov.SalaView.as_view(),
+        name="transferegov_sala",
+    ),
+    re_path(
+        r"^v8/transferegov/sala/$",
+        transferegov.SalaJsonView.as_view(),
+        name="transferegov_json_sala",
+    ),
+    re_path(
+        r"^v8/transferegov/transferencias/$",
+        transferegov.ListaJsonView.as_view(),
+        name="transferegov_json_lista",
+    ),
+    re_path(
+        r"^v8/transferegov/linha-do-tempo/$",
+        transferegov.LinhaDoTempoJsonView.as_view(),
+        name="transferegov_json_linha_do_tempo",
+    ),
+    re_path(
+        r"^v8/transferegov/painel/$",
+        transferegov.PainelJsonView.as_view(),
+        name="transferegov_json_painel",
+    ),
+    re_path(
+        r"^v8/transferegov/transferencias/(?P<pk>\d+)/$",
+        transferegov.DossieJsonView.as_view(),
+        name="transferegov_json_dossie",
+    ),
+    re_path(
+        r"^admin/transferegov/coletas$",
+        transferegov.ColetasView.as_view(),
+        name="transferegov_coletas",
     ),
     re_path(r"", include((autocrud, "autocrud"))),
     re_path(r"", include(cmj.urls.urlpatterns_sem_cms)),

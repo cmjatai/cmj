@@ -14,6 +14,7 @@ from .languages import *
 from .logs import *
 from .medias import *
 from .middleware import *
+from .transferegov import *
 from .zenv import DEBUG, config
 
 host = socket.gethostbyname_ex(socket.gethostname())[0]

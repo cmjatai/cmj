@@ -1,0 +1,27 @@
+{# A linha do tempo legível sem JavaScript: uma tabela das linhas do Gantt (docs/specs/transferegov/telas.md, TGV-TEL-020 a 022). #}
+{% if dados.acima_do_teto %}
+  <p data-tgv="acima-do-teto">São {{ dados.totais.quantidade }} transferências, acima do limite de {{ dados.teto }} da linha do tempo. Use os filtros para reduzir.</p>
+{% else %}
+  {% if dados.riscos %}
+    <section data-tgv="riscos" aria-labelledby="tgv-riscos">
+      <h2 id="tgv-riscos">Maiores riscos de prazo</h2>
+      <ol>{% for risco in dados.riscos %}<li><a href="{{ risco.endereco }}">{{ risco.numero|default:risco.objeto }}</a>: {% include "v8/partials/transferegov/etiqueta.html" with tom=risco.prazo.tom rotulo=risco.prazo.rotulo %}</li>{% endfor %}</ol>
+    </section>
+  {% endif %}
+  <table class="v8-tabela" data-tgv="linha-do-tempo">
+    <thead><tr><th scope="col">Ano</th><th scope="col">Transferência</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Prazo</th></tr></thead>
+    <tbody>
+      {% for linha in dados.linhas %}
+        <tr>
+          <td>{{ linha.grupo }}</td>
+          <td><a href="{{ linha.endereco }}">{{ linha.rotulo }}</a> <small>{{ linha.subrotulo }}</small></td>
+          <td>{% include "v8/partials/transferegov/data.html" with data=linha.inicio %}</td>
+          <td>{% include "v8/partials/transferegov/data.html" with data=linha.fim %}{% if linha.fim_estimado %} (estimado){% endif %}</td>
+          <td>{% include "v8/partials/transferegov/etiqueta.html" with tom=linha.prazo.tom rotulo=linha.prazo.rotulo %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Nenhuma transferência com estes filtros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}

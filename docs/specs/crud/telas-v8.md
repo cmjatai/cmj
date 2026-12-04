@@ -64,15 +64,15 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `include(cmj.urls)`: só respondem com o cookie `v8_portal` válido, e sem ele o legado continua
   respondendo nos mesmos caminhos. O prefixo de cada app ou model é escrito ali pelo responsável,
   e o gerador não impõe nenhum (D1). Caminho igual ao de uma página do legado leva, com o cookie, à
-  tela do v8. Evidência: `cmj/v8/urls_raiz.py:20-61`.
+  tela do v8. Evidência: `cmj/v8/urls_raiz.py:21-116`.
 - CRUD-TEL-007 [implementado] O namespace das rotas do CRUD gerado é `autocrud:<app_label>`,
   separado dos namespaces do legado: o `reverse` de um nome do legado devolve o mesmo caminho com e
-  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:27-58`.
+  sem o cookie. Evidência: `cmj/v8/urls_raiz.py:28-113`.
 - CRUD-TEL-047 [implementado] O admin do Django responde em `/django-admin/`, e `/admin/` não é
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
   é tela nenhuma (D8). Com o cookie, `/admin`, sem a barra, é a página de administração do v8
-  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:24-32`.
+  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:25-33`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
   legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
   telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o
@@ -109,7 +109,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `_templates/v8/v8/autocrud/list.html:1-46`, `_templates/v8/v8/partials/autocrud/acoes_busca.html:1-5`,
   `_templates/v8/v8/partials/autocrud/diagrama_campos.html:20`,
   `_frontend/v8/src/css/temas/oficial/componentes.css:14-25`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:236-243`, `autocrud/autocrud.py:414-430`,
+  `_frontend/v8/src/css/temas/oficial/componentes.css:253-260`, `autocrud/autocrud.py:414-430`,
   `autocrud/values.py:220-243`.
 - CRUD-TEL-011 [implementado] A listagem tem 20 registros por página. Página inexistente responde
   404. Os links da paginação mantêm a busca. Evidência: `autocrud/autocrud.py:402`,
@@ -119,7 +119,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   ordem, cada um quando o usuário pode fazer a ação com o registro. Depois vem o diagrama do
   detalhe, com rótulo e valor de cada célula (D10). Evidência:
   `_templates/v8/v8/autocrud/detail.html:1-17`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:247-253`, `autocrud/autocrud.py:441-448`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:264-270`, `autocrud/autocrud.py:441-448`.
 - CRUD-TEL-013 [implementado] Criação e alteração mostram o form desenhado pelo diagrama da tela,
   com o rótulo, a ajuda e os erros de cada campo, os erros gerais no topo, "Cancelar" à esquerda e
   "Salvar" na ponta direita (D10). Evidência: `_templates/v8/v8/partials/autocrud/form.html:1-17`,
@@ -127,7 +127,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - CRUD-TEL-014 [implementado] A exclusão pede confirmação num form `POST`, logo depois do aviso,
   com "Cancelar" e "Excluir" centralizados, e mostra o registro abaixo (D10); só o envio exclui.
   Evidência: `_templates/v8/v8/autocrud/delete.html:1-22`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:256-258`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:273-275`.
 - CRUD-TEL-015 [implementado] Criar, alterar e excluir deixam uma mensagem de sucesso, que o v8
   mostra como toast na página seguinte. Evidência: `autocrud/autocrud.py:367-380`,
   `autocrud/autocrud.py:472-495`.
@@ -137,7 +137,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   o mesmo espaço do fieldset do form. Evidência:
   `_templates/v8/v8/partials/autocrud/diagrama_campos.html:1-25`,
   `_templates/v8/v8/partials/autocrud/diagrama_valores.html:1-28`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:287-346`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:304-363`.
 - CRUD-TEL-017 [implementado] No form padrão e nos filtros gerados da busca, campo de data, de data
   e hora e de hora usa o tipo nativo do HTML (`date`, `datetime-local`, `time`), com o valor em
   ISO. Form ou filterset próprio mantém os widgets que declarar (D4). Evidência:

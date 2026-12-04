@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "id_empenho": 10091,
+      "id_minuta_empenho": "2021NME000000670",
+      "numero_empenho": "2021NE000146",
+      "situacao_empenho": 4,
+      "descricao_situacao_empenho": "Enviado",
+      "tipo_documento_empenho": 1,
+      "descricao_tipo_documento_empenho": "Empenho Original",
+      "status_processamento_empenho": "ENVIADA",
+      "ug_responsavel_empenho": 170860,
+      "ug_emitente_empenho": 170860,
+      "descricao_ug_emitente_empenho": "COORD. ANALISE E INF TRANS FIN INTERGOV/STN",
+      "fonte_recurso_empenho": "0188000000",
+      "plano_interno_empenho": "T.ESPECIAIS",
+      "ptres_empenho": 197383,
+      "grupo_natureza_despesa_empenho": 3,
+      "natureza_despesa_empenho": 334041,
+      "subitem_empenho": 15,
+      "categoria_despesa_empenho": "CUSTEIO",
+      "modalidade_despesa_empenho": 40,
+      "numero_ro_empenho": "2021RO000164",
+      "data_emissao_empenho": "2021-07-08",
+      "prioridade_desbloqueio_empenho": 12,
+      "valor_empenho": 100000.0,
+      "id_plano_acao": 11680
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 1,
+  "page_number": 1,
+  "page_size": 1
+}

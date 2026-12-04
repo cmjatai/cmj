@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "id_programa": 21,
+      "ano_programa": 2024,
+      "modalidade_programa": "ESPECIAL",
+      "codigo_programa": "9032024",
+      "id_orgao_superior_programa": 308800,
+      "sigla_orgao_superior_programa": "MF",
+      "cnpj_orgao_superior_programa": "00394460000141",
+      "nome_orgao_superior_programa": "Ministério da Fazenda",
+      "id_orgao_programa": 308800,
+      "sigla_orgao_programa": "MF",
+      "cnpj_orgao_programa": "00394460000141",
+      "nome_orgao_programa": "Ministério da Fazenda",
+      "id_unidade_gestora_programa": 1,
+      "documentos_origem_programa": "2024DF00026 - 2024DF00024",
+      "id_unidade_orcamentaria_responsavel_programa": 73101,
+      "data_inicio_ciencia_programa": "2024-05-07",
+      "data_fim_ciencia_programa": "2024-05-17",
+      "valor_necessidade_financeira_programa": 7639406408.0,
+      "valor_total_disponibilizado_programa": 7449988720.0,
+      "valor_impedido_programa": 189417688.0,
+      "valor_a_disponibilizar_programa": 0.0,
+      "valor_documentos_habeis_gerados_programa": 7449988720.0,
+      "valor_obs_geradas_programa": 7449988720.0,
+      "valor_disponibilidade_atual_programa": 0.0
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 1,
+  "page_number": 1,
+  "page_size": 1
+}

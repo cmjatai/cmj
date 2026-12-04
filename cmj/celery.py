@@ -4,6 +4,7 @@ from celery import Celery
 
 from cmj import settings
 from cmj.cms.migrador.configuracao import AgendaDoMigrador
+from cmj.transferegov.coleta.configuracao import AgendaDaColeta
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "cmj.settings")
 
@@ -37,3 +38,7 @@ app.conf.beat_schedule = {
 # Migrador do cms: intervalo em CMS_MIGRADOR_INTERVALO; zero desliga
 # (docs/specs/cms/operacao-migrador.md).
 app.conf.beat_schedule.update(AgendaDoMigrador.from_settings().entradas())
+
+# Coleta do transferegov: intervalo em TRANSFEREGOV_COLETA_INTERVALO; zero desliga
+# (docs/specs/transferegov/coleta.md, TGV-COL-081).
+app.conf.beat_schedule.update(AgendaDaColeta.from_settings().entradas())

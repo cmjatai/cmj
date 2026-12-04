@@ -471,6 +471,8 @@ def test_sem_javascript_as_secoes_em_html_ficam_completas(superusuario):
         "estrutura",
         "datas",
         "seletores-cor",
+        "dados",
+        "graficos",
     }
     for item in s_ds.SECOES:
         parte = secao(html, item.ancora)

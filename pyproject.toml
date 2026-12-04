@@ -36,6 +36,7 @@ markers = [
     "django_db: mark test as requiring database access",
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "spec(id): liga o teste a uma regra de docs/specs (ex.: LOA-FASE-058)",
+    "transferegov_api_real: teste de contrato com a API real do Transferegov; só roda quando o -m o pede (docs/specs/transferegov/coleta.md, TGV-COL-091)",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning:model_mommy.*",

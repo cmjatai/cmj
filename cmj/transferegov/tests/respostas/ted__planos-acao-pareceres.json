@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id_parecer": 293,
+      "id_plano_acao": 124,
+      "tp_analise_parecer": "TECNICA_FINANCEIRA",
+      "resultado_parecer": "COMPLEMENTACAO",
+      "tx_parecer": "Solicito alteração da data de vigência da etapa \"Aquisição de material de consumo\" para início 01/06/2022 e término 31/12/2022, para ajustar ao prazo de vigência do termo.",
+      "plano_acao_hist_fk": 1732,
+      "dt_data_parecer": "2022-05-25"
+    },
+    {
+      "id_parecer": 1633,
+      "id_plano_acao": 1289,
+      "tp_analise_parecer": "TECNICA",
+      "resultado_parecer": "COMPLEMENTACAO",
+      "tx_parecer": "Ajuste plano de trabalho",
+      "plano_acao_hist_fk": 12578,
+      "dt_data_parecer": "2023-08-25"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

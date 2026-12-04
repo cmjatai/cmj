@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "id_distribuicao_recurso_proposta": 10007,
+      "id_proposta": 7124,
+      "id_beneficiario_emenda_parlamentar": 14954,
+      "in_tipo_distribuicao": "Emenda",
+      "in_tipo_gnd": "GND3",
+      "nr_emenda_proposta": "2025.4399.0004",
+      "nm_parlamentar_proposta": "JEFERSON RODRIGUES",
+      "in_tipo_emenda_parlamentar_proposta": "Individual",
+      "valor_emenda": 300000.0
+    },
+    {
+      "id_distribuicao_recurso_proposta": 18671,
+      "id_proposta": 10086,
+      "id_beneficiario_emenda_parlamentar": 27785,
+      "in_tipo_distribuicao": "Emenda",
+      "in_tipo_gnd": "GND3",
+      "nr_emenda_proposta": "2025.2969.0003",
+      "nm_parlamentar_proposta": "WILDER MORAIS",
+      "in_tipo_emenda_parlamentar_proposta": "Individual",
+      "valor_emenda": 2000000.0
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

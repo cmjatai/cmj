@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "id_documento_habil": 978,
+      "id_parceria": 21101,
+      "nr_minuta_dh": "2025MDH000000978",
+      "nr_documento_habil": "2025TF848645",
+      "cd_ug_emitente_dh": 257001,
+      "tp_documento_habil": "TF",
+      "vl_documento_habil": 700000.0,
+      "dt_emissao": "2025-09-04T00:00:00",
+      "ano_emissao": 2025,
+      "mes_emissao": 9,
+      "in_situacao_dh": "Enviado",
+      "cd_credor_devedor": "06190522000180",
+      "nm_credor_devedor": "FUNDO MUNICIPAL DE SAUDE",
+      "tx_observacao": "PAGAMENTO DA PROPOSTA 36000668666202500 - UF GO - EMENDA: (29350003) MAGDA MOFATTO",
+      "nr_empenho_dh": "2025NE478872"
+    },
+    {
+      "id_documento_habil": 9341,
+      "id_parceria": 24325,
+      "nr_minuta_dh": "2025MDH000009341",
+      "nr_documento_habil": "2025TF867003",
+      "cd_ug_emitente_dh": 257001,
+      "tp_documento_habil": "TF",
+      "vl_documento_habil": 290704.0,
+      "dt_emissao": "2025-10-31T00:00:00",
+      "ano_emissao": 2025,
+      "mes_emissao": 10,
+      "in_situacao_dh": "Enviado",
+      "cd_credor_devedor": "12053489000149",
+      "nm_credor_devedor": "FUNDO MUNICIPAL DE SAUDE",
+      "tx_observacao": "PAGAMENTO DA PROPOSTA 12053489000125001 - UF GO - EMENDA: (39650003) DR. ZACHARIAS CALIL",
+      "nr_empenho_dh": "2025NE481189"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

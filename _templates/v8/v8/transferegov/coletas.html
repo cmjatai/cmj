@@ -1,0 +1,56 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{# A página de operador das coletas: só leitura, sem Vue (docs/specs/transferegov/telas.md, TGV-TEL-060 e 061). #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+  </div>
+  <p>A coleta é operada pelo command <code>transferegov_coletar</code>. Esta página só lê.</p>
+
+  <h2>Abrangência</h2>
+  <table class="v8-tabela" data-tgv="abrangencia">
+    <thead><tr><th scope="col">Município</th><th scope="col">Situação</th><th scope="col">Unidades do TED</th></tr></thead>
+    <tbody>
+      {% for registro, municipio in abrangencia %}
+        <tr><td>{{ municipio }}</td><td>{% if registro.ativo %}ativo{% else %}inativo{% endif %}</td><td>{{ municipio.unidades_ted|join:", "|default:"nenhuma" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">Vazia: a primeira execução grava a abrangência inicial.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Teto de municípios: {{ teto_de_municipios }}.</p>
+
+  <h2>Fonte</h2>
+  {% include "v8/partials/transferegov/fonte.html" %}
+
+  <h2>Execuções</h2>
+  {% for execucao in pagina %}
+    <section data-tgv="execucao">
+      <h3>#{{ execucao.pk }} — {{ execucao.inicio|date:"d/m/Y H:i" }}, {{ execucao.get_pedida_por_display }}: {{ execucao.get_resultado_display }}, {{ execucao.chamadas }} chamadas</h3>
+      {% if execucao.mensagem %}<p>{{ execucao.mensagem }}</p>{% endif %}
+      <table class="v8-tabela">
+        <thead><tr><th scope="col">Módulo</th><th scope="col">Município</th><th scope="col">Resultado</th><th scope="col">Lidos</th><th scope="col">Novos</th><th scope="col">Alterados</th><th scope="col">Ausentes</th><th scope="col">Descartados</th><th scope="col">Transferências</th><th scope="col">Mensagem</th></tr></thead>
+        <tbody>
+          {% for resultado in execucao.resultados.all %}
+            <tr><td>{{ resultado.get_modulo_display }}</td><td>{{ resultado.municipio_id }}</td><td>{{ resultado.get_situacao_display }}</td><td>{{ resultado.lidos }}</td><td>{{ resultado.novos }}</td><td>{{ resultado.alterados }}</td><td>{{ resultado.ausentes }}</td><td>{{ resultado.descartados }}</td><td>{{ resultado.transferencias_criadas }} criadas, {{ resultado.transferencias_alteradas }} refeitas</td><td>{{ resultado.mensagem }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% empty %}
+    <p>Nenhuma execução ainda.</p>
+  {% endfor %}
+  {% if is_paginated %}
+    <nav class="v8-paginacao" aria-label="Paginação">
+      {% if page_obj.has_previous %}<a class="v8-btn" href="{% querystring pagina=page_obj.previous_page_number %}" rel="prev">Anterior</a>{% endif %}
+      <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="v8-btn" href="{% querystring pagina=page_obj.next_page_number %}" rel="next">Próxima</a>{% endif %}
+    </nav>
+  {% endif %}
+
+  <h2>Situações sem mapa</h2>
+  {% if sem_mapa %}
+    <ul data-tgv="sem-mapa">{% for item in sem_mapa %}<li>{{ item.modulo }}: "{{ item.situacao_na_fonte }}" ({{ item.quantidade }})</li>{% endfor %}</ul>
+  {% else %}
+    <p>Nenhuma.</p>
+  {% endif %}
+{% endblock %}

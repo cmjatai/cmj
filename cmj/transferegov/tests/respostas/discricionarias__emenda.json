@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id_emenda": 8387,
+      "id_proposta": 1326237,
+      "id_programa": 48453,
+      "qualif_proponente": "BENEFICIARIO_EMENDA_PARLAMENTAR",
+      "cod_programa_emenda": "5100020180028",
+      "nr_emenda": "31030013",
+      "ano_emenda": 2018,
+      "nome_parlamentar": "FABIO SOUSA",
+      "beneficiario_emenda": "01165729000180",
+      "valor_repasse_proposta_emenda": "200000.00",
+      "valor_repasse_emenda": "178587.04",
+      "ind_impositivo": "SIM",
+      "tipo_parlamentar": "INDIVIDUAL",
+      "cod_parlamentar": "3103"
+    },
+    {
+      "id_emenda": 50023,
+      "id_proposta": 1987584,
+      "id_programa": 53432,
+      "qualif_proponente": "BENEFICIARIO_EMENDA_PARLAMENTAR",
+      "cod_programa_emenda": "5300020240019",
+      "nr_emenda": "50480001",
+      "ano_emenda": 2024,
+      "nome_parlamentar": "COM. DE INTEGRACAO NACIONAL E DES. REGIONAL",
+      "beneficiario_emenda": "01165729000180",
+      "valor_repasse_proposta_emenda": "477500.00",
+      "valor_repasse_emenda": "477500.00",
+      "ind_impositivo": "NÃO",
+      "tipo_parlamentar": "COMISSAO",
+      "cod_parlamentar": "5048"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id_relatorio_gestao_novo": 377,
+      "data_relatorio_gestao_novo": "2025-10-23",
+      "data_e_hora_relatorio_gestao_novo": "2025-10-23T15:02:56",
+      "tipo_relatorio_gestao_novo": "Final",
+      "valor_executado_relatorio_gestao_novo": 112391.06,
+      "valor_pendente_relatorio_gestao_novo": 0.0,
+      "situacao_relatorio_gestao_novo": "Disponibilizado",
+      "id_plano_acao": 11680,
+      "id_executor": 7028
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 1,
+  "page_number": 1,
+  "page_size": 1
+}

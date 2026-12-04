@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id_meta": 22593,
+      "id_proposta": 13277,
+      "nr_meta": 1,
+      "nr_convenio": null,
+      "data_assin_conv": null,
+      "cod_programa": "5400020080021",
+      "nome_programa": "INFRA-ESTRUTURA TURÍSTICA - EMENDAS",
+      "tipo_meta": "NORMAL",
+      "desc_meta": "IMPLANTAÇÃO DE INFRA-ESTRUTURA TURÍSTICA - CONSTRUÇÃO DE PRAÇAS.",
+      "data_inicio_meta": "2008-11-19",
+      "data_fim_meta": "2009-11-19",
+      "uf_meta": "GO",
+      "municipio_meta": "JATAÍ",
+      "endereco_meta": "Rua Fictícia, 1",
+      "cep_meta": "00000-000",
+      "qtd_meta": null,
+      "und_fornecimento_meta": null,
+      "vl_meta": 513157.89
+    },
+    {
+      "id_meta": 277234,
+      "id_proposta": 112030,
+      "nr_meta": 1,
+      "nr_convenio": null,
+      "data_assin_conv": null,
+      "cod_programa": "5400020090024",
+      "nome_programa": "SINALIZAÇÃO TURÍSTICA - PROGRAMAÇÃO",
+      "tipo_meta": "NORMAL",
+      "desc_meta": "Construção de 03 pórticos",
+      "data_inicio_meta": "2009-10-14",
+      "data_fim_meta": "2010-10-14",
+      "uf_meta": "GO",
+      "municipio_meta": "JATAÍ",
+      "endereco_meta": "Rua Fictícia, 1",
+      "cep_meta": "00000-000",
+      "qtd_meta": 3.0,
+      "und_fornecimento_meta": "un",
+      "vl_meta": 522367.0
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

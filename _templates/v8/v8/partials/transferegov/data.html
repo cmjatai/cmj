@@ -1,0 +1,1 @@
+{# Data ISO (AAAA-MM-DD) em DD/MM/AAAA, sem filtro próprio. #}{% if data %}{{ data|slice:"8:10" }}/{{ data|slice:"5:7" }}/{{ data|slice:":4" }}{% else %}—{% endif %}

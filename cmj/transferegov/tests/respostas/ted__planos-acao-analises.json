@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "id_analise": 218,
+      "id_plano_acao": 124,
+      "tx_justificativa_analise": "Após ajustes solicitados, aprovo o Plano de Ação.",
+      "resultado_analise": "APROVADO",
+      "tx_situacao_analise": "CONCLUIDA"
+    },
+    {
+      "id_analise": 1096,
+      "id_plano_acao": 1289,
+      "tx_justificativa_analise": "Considerando que os dados governamentais produzidos sobre povos ciganos, noBrasil, são escassos e encontram-se bastantes fragmentados, acreditamos ser necessárioum esforço do poder público visando promover, por um lado, a atualização, qualificação esistematização dos dados existentes, por outro, a p",
+      "resultado_analise": "APROVADO",
+      "tx_situacao_analise": "CONCLUIDA"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}
