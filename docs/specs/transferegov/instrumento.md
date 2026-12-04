@@ -203,8 +203,8 @@ anterior à assinatura, e parece ser a do modelo do termo, não a do termo assin
 ## Requisitos de segurança
 
 - TGV-INS-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. Os campos novos
-  saem só pelas telas da parte 3, que exigem o superusuário e o cookie da troca de portal
-  (TGV-TEL-002). Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:26`.
+  saem só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
+  (TGV-TEL-002). Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:30`.
 - TGV-INS-061 [implementado] Nome de pessoa do instrumento não é guardado (TGV-INS-005), e a
   transferência não ganha campo de pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py:113`, `cmj/transferegov/models/m_unificado.py:174`.
 - TGV-INS-062 [implementado] A lista de valores de uma consulta em lote só leva chaves de capturas

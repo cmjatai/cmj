@@ -51,6 +51,7 @@ from cmj.ouvidoria import models as ouvidoria_models
 from cmj.painelset import models as painelset_models
 from cmj.search import models as search_models
 from cmj.sigad import models as sigad_models
+from cmj.transferegov import models as transferegov_models
 from sapl.parlamentares import models as parlamentares_models
 from sapl.rules import SAPL_GROUP_GERAL
 from sapl.rules.map_rules import __base__
@@ -423,11 +424,13 @@ rules_cms_acervo = {
 }
 
 # v8: quem liga o novo portal no próprio navegador, como o superusuário. O grupo nasce
-# vazio e só tem essa permissão (docs/specs/v8/portal.md, V8-PORTAL-014)
+# vazio (docs/specs/v8/portal.md, V8-PORTAL-014) e também lê as telas das transferências
+# federais, menos a página das coletas (docs/specs/transferegov/telas.md, TGV-TEL-002)
 rules_v8_testadores = {
     "group": GROUP_V8_TESTADORES,
     "rules": [
         (get_user_model(), [ativar_portal_v8], set()),
+        (transferegov_models.Transferencia, [RP_LIST, RP_DETAIL], set()),
     ],
 }
 

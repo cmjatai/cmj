@@ -11,18 +11,29 @@ from cmj.core.services.s_model import CmjServicoDoModel
 
 
 class ServicoDeRegistroDoTransferegov(CmjServicoDoModel):
-    """Recusa a qualquer usuário criar, alterar e excluir; nesta parte, só o
-    superusuário lê. Quem grava é a coleta, e o município monitorado, o serviço da
-    abrangência, sem passar pelo contrato."""
+    """Recusa a qualquer usuário criar, alterar e excluir. Lê quem tem a permissão de
+    leitura do model (``list_`` e ``detail_``): o superusuário, que tem todas, e quem a
+    recebe, como o grupo "Testadores do V8" na transferência (docs/specs/transferegov/
+    telas.md, TGV-TEL-002, D1). Quem grava é a coleta, e o município monitorado, o serviço
+    da abrangência, sem passar pelo contrato."""
 
     LEITURA = ("list", "detail")
     RECUSA = _("Os registros do Transferegov só são gravados pela coleta.")
 
+    def permissao(self, acao):
+        """A permissão de uma ação de leitura do model, como ``transferegov.list_transferencia``."""
+        meta = self.model._meta
+        return f"{meta.app_label}.{acao}_{meta.model_name}"
+
     def visiveis(self, usuario, queryset):
-        return queryset if self.superusuario(usuario) else queryset.none()
+        return queryset if self.pode(usuario, "list") else queryset.none()
 
     def pode(self, usuario, acao, obj=None):
-        return acao in self.LEITURA and self.superusuario(usuario)
+        return (
+            acao in self.LEITURA
+            and self.ativo(usuario)
+            and usuario.has_perm(self.permissao(acao))
+        )
 
     def validar(self, usuario, obj, relacoes, criando):
         raise ValidationError(self.RECUSA)
@@ -34,9 +45,5 @@ class ServicoDeRegistroDoTransferegov(CmjServicoDoModel):
         raise ValidationError(self.RECUSA)
 
     @classmethod
-    def superusuario(cls, usuario):
-        return bool(
-            usuario is not None
-            and getattr(usuario, "is_active", False)
-            and getattr(usuario, "is_superuser", False)
-        )
+    def ativo(cls, usuario):
+        return bool(usuario is not None and getattr(usuario, "is_active", False))

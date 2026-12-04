@@ -66,11 +66,12 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-006 [implementado] O destino é o campo `next` só quando ele é caminho do mesmo host:
   começa por `/`, não por `//`, não tem `\` e passa em `url_has_allowed_host_and_scheme`. Senão, o
   destino é `/`. Evidência: `cmj/v8/services/s_portal.py:75`.
-- V8-PORTAL-014 [implementado] O grupo "Testadores do V8" recebe só a permissão de V8-PORTAL-004 e nasce
-  vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
+- V8-PORTAL-014 [implementado] O grupo "Testadores do V8" recebe a permissão de V8-PORTAL-004 e a
+  leitura das telas das transferências federais (`docs/specs/transferegov/telas.md`, TGV-TEL-002),
+  e nasce vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
   nas telas de usuário e de operador de área de trabalho, que só o grupo de administradores alcança. Quem sai deixa de emitir o cookie, mas o que já emitiu continua valendo até
   vencer, como o de qualquer emissor (V8-PORTAL-003, D3). Item da varredura: 1. Evidência:
-  `cmj/globalrules/map_rules.py:425-432`, `cmj/globalrules/__init__.py:60-61`.
+  `cmj/globalrules/map_rules.py:426-435`, `cmj/globalrules/__init__.py:60-61`.
 
 ### Botões
 
@@ -99,7 +100,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
     403 do v8.
 
   Evidência: `cmj/v8/urls_raiz.py:51-52`, `cmj/v8/views.py:253-270`,
-  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:83`.
+  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:84`.
 
 ## Requisitos de segurança
 
@@ -124,7 +125,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-25, na revisão do código escrito. Nem em
 2026-12-03, na revisão do grupo de testadores (V8-PORTAL-014): a permissão só emite o cookie; o
 grupo é dado pelas telas de usuário e de operador de área de trabalho, que só o grupo de
-administradores alcança (`cmj/globalrules/map_rules.py:80-91`); e o model de usuário não tem rota
+administradores alcança (`cmj/globalrules/map_rules.py:81-92`); e o model de usuário não tem rota
 na API.
 
 ## Dúvidas

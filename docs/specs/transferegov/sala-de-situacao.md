@@ -39,7 +39,7 @@ proposta (`emendas.md`, fora do escopo).
 - App que recebe o código: `cmj.transferegov`, com o serviço em `services/s_sala.py`.
 - Pontos de entrada: a página `/transferencias-federais/sala-de-situacao`, no layout `minimal`
   do v8, com uma ilha Vue, e o JSON `/v8/transferegov/sala/`, os dois só no conjunto da troca de
-  portal e para o superusuário, como as outras telas. Um botão "Sala de situação" ao lado de
+  portal e para quem tem a permissão de leitura, como as outras telas (TGV-TEL-002). Um botão "Sala de situação" ao lado de
   "Programas abertos", no cabeçalho do explorador.
 - Design system: tipos novos no `Grafico` (radar, funil e faixas de controle), com amostra na
   vitrine (D9).
@@ -72,7 +72,7 @@ proposta (`emendas.md`, fora do escopo).
 
 - TGV-SAL-001 [implementado] A sala de situação é uma página do v8 no layout `minimal`, em tela cheia,
   com o cabeçalho (município, fonte e data da carga, relógio e contador de alertas), os filtros e
-  as abas da tabela "Abas" (D1, D8). Evidência: `cmj/transferegov/services/s_sala.py:38`, `cmj/transferegov/views/v_telas.py:185`, `_templates/v8/v8/transferegov/sala.html:6`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:8`.
+  as abas da tabela "Abas" (D1, D8). Evidência: `cmj/transferegov/services/s_sala.py:38`, `cmj/transferegov/views/v_telas.py:191`, `_templates/v8/v8/transferegov/sala.html:6`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:8`.
 - TGV-SAL-002 [implementado] Os filtros são os do explorador, inclusive o período, comuns a todas as
   abas e guardados no endereço; um link leva a seleção ao explorador e o explorador leva a dele à
   sala (D2). Evidência: `cmj/transferegov/services/s_telas.py:84`, `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:9`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:356`, `_templates/v8/v8/transferegov/explorador.html:12`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:66`.
@@ -133,9 +133,9 @@ proposta (`emendas.md`, fora do escopo).
 
 ## Requisitos de segurança
 
-- TGV-SAL-060 [implementado] As duas rotas ficam só no conjunto da troca de portal e exigem o
-  superusuário, como as outras telas do app (TGV-TEL-001 e 002). Item da varredura: 1.
-  Evidência: `cmj/v8/urls_raiz.py:81`, `cmj/transferegov/views/v_telas.py:185`, `cmj/transferegov/views/v_telas.py:210`.
+- TGV-SAL-060 [implementado] As duas rotas ficam só no conjunto da troca de portal e exigem a
+  permissão de leitura, como as outras telas do app (TGV-TEL-001 e 002). Item da varredura: 1.
+  Evidência: `cmj/v8/urls_raiz.py:81`, `cmj/transferegov/views/v_telas.py:191`, `cmj/transferegov/views/v_telas.py:216`.
 - TGV-SAL-061 [implementado] A sala só mostra campos que as outras telas já mostram: nada de dado
   pessoal, e os textos da fonte (objeto, parecer) como texto puro (TGV-ROT-022 e 023). Itens da
   varredura: 2, 4 e 5. Evidência: `cmj/transferegov/services/s_sala.py:85`, `cmj/transferegov/services/s_sala.py:666`.

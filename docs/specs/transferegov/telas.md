@@ -1,7 +1,7 @@
 # Transferegov: telas no v8
 
-Status: implementado; regras acordadas pelo responsável em 2026-12-03, com as onze dúvidas decididas
-Última verificação: 2026-12-03 (commit `d25a31f3b`)
+Status: implementado; regras acordadas pelo responsável em 2026-12-03, com as onze dúvidas decididas; acesso revisto em 2026-12-04 (D1)
+Última verificação: 2026-12-04 (commit `ffccb59fa`)
 Código principal: `cmj/transferegov/services/s_telas.py`, `cmj/transferegov/views/`,
 `cmj/v8/urls_raiz.py`, `_templates/v8/v8/transferegov/`, `_templates/v8/v8/partials/transferegov/`,
 `_frontend/v8/src/modules/transferegov/`
@@ -64,13 +64,20 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   | Página de operador | `/admin/transferegov/coletas` |
 
   Evidência: `cmj/v8/urls_raiz.py:62`, `cmj/v8/urls_raiz.py:109`.
-- TGV-TEL-002 [implementado] Nesta parte, toda rota (página e JSON) exige superusuário na própria
-  view, além do cookie da troca de portal, porque o cookie continua valendo depois do logout
-  (D1). Evidência: `cmj/transferegov/views/v_telas.py:22`, `cmj/transferegov/views/v_telas.py:26`.
+- TGV-TEL-002 [implementado] Toda rota de `/transferencias-federais` e do JSON delas (explorador,
+  dossiê, linha do tempo, painel, programas abertos e sala de situação) exige, na própria view,
+  a permissão de leitura da transferência (`transferegov.list_transferencia`), além do cookie da
+  troca de portal, porque o cookie continua valendo depois do logout. Tem a permissão o
+  superusuário, que tem todas, e o grupo "Testadores do V8" (`docs/specs/v8/portal.md`,
+  V8-PORTAL-014), que recebe a leitura da transferência (`list_` e `detail_`) pelo
+  `map_rules`; como são permissões comuns, também podem ser dadas a outro usuário ou grupo
+  pelas telas de usuário. A página de operador das coletas continua só com o superusuário (D1).
+  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:433`.
 - TGV-TEL-003 [implementado] A leitura passa pelo serviço do model (`visiveis` e `pode`), com o
-  usuário. A view não decide quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
+  usuário, que confere a permissão de leitura do model (`list_` ou `detail_`). A view não decide
+  quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
 - TGV-TEL-004 [implementado] Abrir as telas ao público é decisão do responsável (TGV-ROT-025) e
-  muda o `exige` das views e o serviço, numa parte própria. Evidência: `cmj/transferegov/views/v_telas.py:26`.
+  muda o `exige` das views e o serviço, numa parte própria. Evidência: `cmj/transferegov/views/v_telas.py:30`.
 
 ### Explorador
 
@@ -82,7 +89,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - a primeira página da lista, em tabela.
 
   Os dados iniciais da aplicação vão em `json_script`, e a ilha `transferegov-explorador` monta
-  a aplicação sobre esse conteúdo. Evidência: `cmj/transferegov/views/v_telas.py:34`, `_templates/v8/v8/transferegov/explorador.html:15`.
+  a aplicação sobre esse conteúdo. Evidência: `cmj/transferegov/views/v_telas.py:38`, `_templates/v8/v8/transferegov/explorador.html:15`.
 - TGV-TEL-011 [implementado] Na aplicação, filtro, busca, ordenação, página e visão (lista ou linha do
   tempo) atualizam o endereço sem recarregar a página e pedem os dados ao JSON do v8, pelo cliente
   HTTP do v8. Abrir o mesmo endereço em outra aba dá a mesma tela (D10). Evidência: `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:258`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:287`, `cmj/transferegov/services/s_telas.py:66`.
@@ -176,19 +183,19 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   anterior, o valor novo e a data. Evidência: `cmj/transferegov/services/s_telas.py:694`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:296`.
 - TGV-TEL-043 [implementado] A página própria do dossiê sai renderizada pelo Django, legível sem
   JavaScript, e a ilha `transferegov-dossie` monta o mesmo componente do painel lateral, com os
-  dados da própria página (D7). Evidência: `cmj/transferegov/views/v_telas.py:66`, `_templates/v8/v8/transferegov/dossie.html:9`, `_frontend/v8/src/modules/transferegov/ilhas/PaginaDoDossie.vue:2`.
+  dados da própria página (D7). Evidência: `cmj/transferegov/views/v_telas.py:70`, `_templates/v8/v8/transferegov/dossie.html:9`, `_frontend/v8/src/modules/transferegov/ilhas/PaginaDoDossie.vue:2`.
 - TGV-TEL-044 [implementado] Transferência que não existe ou que o usuário não vê responde 404, na
-  página e no JSON. Evidência: `cmj/transferegov/views/v_telas.py:66`, `cmj/transferegov/views/v_telas.py:117`.
+  página e no JSON. Evidência: `cmj/transferegov/views/v_telas.py:70`, `cmj/transferegov/views/v_telas.py:121`.
 
 ### JSON do v8
 
 - TGV-TEL-050 [implementado] Os três endpoints são só de leitura e usam o mesmo serviço da página,
   com os mesmos parâmetros do endereço dela. A resposta da lista e a da linha do tempo trazem
-  também as facetas, os totais e a fonte. Evidência: `cmj/transferegov/views/v_telas.py:97`, `cmj/transferegov/views/v_telas.py:103`, `cmj/transferegov/views/v_telas.py:117`.
+  também as facetas, os totais e a fonte. Evidência: `cmj/transferegov/views/v_telas.py:101`, `cmj/transferegov/views/v_telas.py:107`, `cmj/transferegov/views/v_telas.py:121`.
 - TGV-TEL-051 [implementado] Os endpoints só respondem GET, e o erro segue o formato de resposta do
-  v8. Evidência: `cmj/transferegov/views/v_telas.py:27`.
+  v8. Evidência: `cmj/transferegov/views/v_telas.py:31`.
 - TGV-TEL-052 [implementado] Nenhum model do app fica público na API gerada (TGV-ROT-021): o JSON do
-  v8 entrega só os campos que as telas mostram. Evidência: `cmj/transferegov/views/v_telas.py:87`.
+  v8 entrega só os campos que as telas mostram. Evidência: `cmj/transferegov/views/v_telas.py:91`.
 
 ### Coletas
 
@@ -199,9 +206,9 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - a data da fonte de cada módulo;
   - as situações sem mapa.
 
-  É uma página própria, só de leitura (D3). Evidência: `cmj/transferegov/views/v_telas.py:125`, `cmj/transferegov/services/s_telas.py:1113`.
+  É uma página própria, só de leitura (D3). Evidência: `cmj/transferegov/views/v_telas.py:129`, `cmj/transferegov/services/s_telas.py:1113`.
 - TGV-TEL-061 [implementado] Nenhuma tela nem endpoint grava ou dispara coleta, task ou chamada à API
-  do Transferegov: a operação continua pelo command. Evidência: `cmj/transferegov/views/v_telas.py:125`, `cmj/transferegov/services/s_telas.py:518`.
+  do Transferegov: a operação continua pelo command. Evidência: `cmj/transferegov/views/v_telas.py:129`, `cmj/transferegov/services/s_telas.py:518`.
 
 ### Fonte e cálculo
 
@@ -219,7 +226,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - o dossiê tem o explorador como nível.
 
   A âncora vem do orquestrador de trilhas do `cms`. Sem registro, a trilha é o Início, os
-  níveis e a tela. Evidência: `cmj/transferegov/views/v_telas.py:53`, `cmj/transferegov/views/v_telas.py:81`.
+  níveis e a tela. Evidência: `cmj/transferegov/views/v_telas.py:57`, `cmj/transferegov/views/v_telas.py:85`.
 
 ### Frontend
 
@@ -325,8 +332,10 @@ As situações e os prazos da prestação de contas, que vieram com o instrument
 ## Requisitos de segurança
 
 - TGV-TEL-080 [implementado] Anônimo, conta sem vínculo e conta comum são recusados em todas as
-  páginas e em todos os endpoints, como o v8 recusa (V8-PORTAL-010). Só o superusuário os vê.
-  Testes por perfil, com e sem o cookie. Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:26`.
+  páginas e em todos os endpoints, como o v8 recusa (V8-PORTAL-010). Veem as telas quem tem a
+  leitura da transferência (TGV-TEL-002), e a página das coletas, só o superusuário. Testes por
+  perfil (anônimo, conta comum, grupo "Testadores do V8" e superusuário), com e sem o cookie.
+  Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:30`.
 - TGV-TEL-081 [implementado] Nenhum valor do endereço vira nome de campo, SQL ou template
   (TGV-TEL-012 e 014). Item da varredura: 4. Evidência: `cmj/transferegov/services/s_telas.py:111`, `cmj/transferegov/services/s_telas.py:160`.
 - TGV-TEL-082 [implementado] O texto da fonte é escapado: no template, sem `|safe`; no Vue, sem
@@ -341,7 +350,7 @@ As situações e os prazos da prestação de contas, que vieram com o instrument
 
   Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:521`, `cmj/transferegov/services/s_telas.py:522`.
 - TGV-TEL-085 [implementado] As respostas são privadas (`Cache-Control: private`), e nenhum trecho
-  vai para cache compartilhado. Item da varredura: 5. Evidência: `cmj/transferegov/views/v_telas.py:93`.
+  vai para cache compartilhado. Item da varredura: 5. Evidência: `cmj/transferegov/views/v_telas.py:97`.
 
 ## Riscos de segurança
 
@@ -353,7 +362,11 @@ das ilhas.
 
 - D1. Acesso nesta parte (TGV-TEL-002). Opções: (a) só superusuário, na view e no serviço, até
   o responsável decidir abrir; (b) um grupo novo de leitura. Recomendação: (a). Decisão (2026-12-03):
-  (a).
+  (a). Revista em 2026-12-04, a pedido do responsável ("basta que esteja no grupo Testadores do
+  V8"): o acesso passa a ser a permissão de leitura da transferência, dada ao grupo pelo
+  `map_rules`, em vez de reusar a permissão de ligar o v8 ou conferir o nome do grupo; e a
+  página das coletas, que é a operação da coleta e fica fora de `/transferencias-federais`,
+  segue só com o superusuário. Decisão (2026-12-04, do responsável): as duas na recomendação.
 - D2. Endereços (TGV-TEL-001). Opções:
   - (a) os da tabela;
   - (b) dentro da seção de Transparência do portal;

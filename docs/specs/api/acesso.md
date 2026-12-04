@@ -57,7 +57,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-005 [observado] O mapa público junta o terceiro elemento de cada regra de
   `sapl/rules/map_rules.py` e de `cmj/globalrules/map_rules.py`; o conjunto usado é
   `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py:70`,
-  `sapl/rules/map_rules.py:397-418`, `cmj/globalrules/map_rules.py:458-481`.
+  `sapl/rules/map_rules.py:397-418`, `cmj/globalrules/map_rules.py:461-484`.
 - API-ACS-006 [observado] Fora do mapa público, anônimo recebe 401 e autenticado sem a permissão
   recebe 403. Evidência: `sapl/api/permissions.py:59-63`.
 - API-ACS-007 [observado] `has_permission` chama `view.get_queryset()` antes de decidir. Um

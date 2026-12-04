@@ -108,8 +108,8 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 - TGV-COL-005 [implementado] A parte cria cinco registros: o município monitorado, a execução, o
   resultado de cada unidade na execução, a captura e a versão da captura. Evidência: `cmj/transferegov/models/m_abrangencia.py:10`, `cmj/transferegov/models/m_coleta.py:15`, `cmj/transferegov/models/m_coleta.py:57`, `cmj/transferegov/models/m_coleta.py:125`, `cmj/transferegov/models/m_coleta.py:192`.
 - TGV-COL-006 [implementado] Nenhum dos cinco aceita gravação por usuário. O serviço de cada um, pelo
-  contrato do serviço do model, recusa criar, alterar e excluir. Nesta parte, só o superusuário
-  lê. Só a coleta grava as execuções, os resultados, as capturas e as versões, e só o serviço da
+  contrato do serviço do model, recusa criar, alterar e excluir. Lê quem tem a permissão de
+  leitura do model (o superusuário tem todas; `docs/specs/transferegov/telas.md`, TGV-TEL-002). Só a coleta grava as execuções, os resultados, as capturas e as versões, e só o serviço da
   abrangência grava o município monitorado. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/services/s_abrangencia.py:95`.
 
 ### Cliente da API
@@ -350,7 +350,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 | `RelatorioDaColeta` | Builder | As linhas do `--relatorio` |
 | `ServicoDeAbrangencia` | Service | Regras da abrangência |
 | `ServicoDeColeta` | Facade | O ponto que a task e o command chamam |
-| `ServicoDeRegistroDoTransferegov` | Service, pelo contrato | Recusa as gravações por usuário e limita a leitura ao superusuário |
+| `ServicoDeRegistroDoTransferegov` | Service, pelo contrato | Recusa as gravações por usuário e limita a leitura a quem tem a permissão de leitura do model |
 
 ## Riscos de segurança
 

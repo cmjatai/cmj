@@ -156,8 +156,8 @@ O beneficiário das especiais não é transferência: é o ente que recebe, e d�
 ## Requisitos de segurança
 
 - TGV-UNI-060 [implementado] A parte não cria rota HTTP, tela nem rota na API gerada. Os registros
-  novos seguem o serviço dos registros do app: ninguém grava por usuário, e só o superusuário lê
-  (TGV-COL-006). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:17`.
+  novos seguem o serviço dos registros do app: ninguém grava por usuário, e lê quem tem a permissão de
+  leitura do model (TGV-COL-006). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:17`.
 - TGV-UNI-061 [implementado] A transferência não tem campo de contato, e o recebedor é sempre uma
   pessoa jurídica: ente, fundo, entidade ou órgão. O histórico só registra campos da
   transferência, nunca o conteúdo cru da captura. Itens da varredura: 2 e 5.

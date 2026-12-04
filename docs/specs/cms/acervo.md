@@ -110,7 +110,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   da mídia. O grupo nasce vazio e é preenchido pelo responsável; o grupo de leitura de conteúdo
   restrito não a recebe (D3; ajusta `servicos.md`, D10). Nenhuma permissão de gravação vai para
   grupo nesta parte.
-  Evidência: `cmj/globalrules/map_rules.py:415`, `cmj/cms/services/s_acervo.py:37`.
+  Evidência: `cmj/globalrules/map_rules.py:416`, `cmj/cms/services/s_acervo.py:37`.
 - CMS-ACV-011 [implementado] A tela do acervo exige ler a seção e ter a permissão de consultar o
   acervo. Quem lê a seção por regra de acesso e não tem a permissão não vê álbum nenhum.
   Evidência: `cmj/cms/views/v_acervo.py:26`, `cmj/cms/services/s_acervo.py:101`.
@@ -171,7 +171,7 @@ varredura de `docs/specs/README.md`.
 - CMS-ACV-042 [implementado] Ter a permissão de consultar o acervo não dá leitura de página
   restrita, e ler página restrita não dá o acervo: as duas são conferidas em separado e
   ficam em grupos diferentes. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_acervo.py:45`, `cmj/globalrules/map_rules.py:415`.
+  Evidência: `cmj/cms/services/s_acervo.py:45`, `cmj/globalrules/map_rules.py:416`.
 - CMS-ACV-043 [implementado] Na API, o álbum e a mídia sem citação só saem para quem consulta o
   acervo, e continuam sem ser públicos. A mídia de álbum citada por página que o usuário lê
   continua saindo para ele, sem o álbum. Item da varredura: 1.

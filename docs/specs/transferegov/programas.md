@@ -100,7 +100,7 @@ Sondagem de 2026-12-04, na API real, com os três municípios de desenvolvimento
 ## Requisitos de segurança
 
 - TGV-PRO-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada; o programa sai
-  só pelas telas da parte 3, que exigem o superusuário e o cookie da troca de portal
+  só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
   (TGV-TEL-002). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_telas.py:1049`.
 - TGV-PRO-061 [implementado] Das fontes de programa só vão para a transferência o nome, o código e o
   objetivo, este mascarado (TGV-PRO-003). Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/unificado/programas.py:34`.

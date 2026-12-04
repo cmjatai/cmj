@@ -457,11 +457,17 @@ def test_administracao_em_admin_so_com_a_troca_de_portal_e_com_a_permissao(
 
 
 @pytest.mark.spec("V8-PORTAL-014")
-def test_grupo_de_testadores_so_tem_a_permissao_de_ligar_e_nasce_vazio():
+def test_grupo_de_testadores_liga_o_v8_le_as_transferencias_e_nasce_vazio():
     grupo = grupo_de_testadores()
+    # a de ligar o v8 e a leitura das telas do transferegov (docs/specs/transferegov/
+    # telas.md, TGV-TEL-002)
     assert {
         f"{p.content_type.app_label}.{p.codename}" for p in grupo.permissions.all()
-    } == {s_portal.PERMISSAO_ATIVAR}
+    } == {
+        s_portal.PERMISSAO_ATIVAR,
+        "transferegov.list_transferencia",
+        "transferegov.detail_transferencia",
+    }
     assert grupo.user_set.count() == 0
 
 

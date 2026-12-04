@@ -128,7 +128,7 @@ Sondagem de 2026-12-03, na API real:
 ## Requisitos de segurança
 
 - TGV-MET-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. As metas e as
-  etapas saem só pelo dossiê, que exige o superusuário e o cookie da troca de portal
+  etapas saem só pelo dossiê, que exige a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
   (TGV-TEL-002), e os models novos seguem o serviço dos registros do app (TGV-COL-006). Item da
   varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:319`.
 - TGV-MET-061 [implementado] Endereço, CEP e dados bancários não são guardados (TGV-MET-002), e a

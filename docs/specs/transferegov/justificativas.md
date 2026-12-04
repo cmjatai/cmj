@@ -118,7 +118,7 @@ As especiais não têm texto de justificativa nestas fontes.
 ## Requisitos de segurança
 
 - TGV-JUS-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. Os textos saem
-  só pelo dossiê, que exige o superusuário e o cookie da troca de portal (TGV-TEL-002), e os
+  só pelo dossiê, que exige a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal (TGV-TEL-002), e os
   models novos seguem o serviço dos registros do app (TGV-COL-006). Item da varredura: 1.
   Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:458`.
 - TGV-JUS-061 [implementado] Os nomes e cargos dos responsáveis pelas análises (fundo a fundo e

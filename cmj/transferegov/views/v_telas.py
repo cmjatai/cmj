@@ -2,12 +2,15 @@
 043, 044, 050, 051, 060, 075 e 085).
 
 As views só leem os parâmetros, pedem ao serviço e respondem. Só existem no conjunto da
-troca de portal (``cmj/v8/urls_raiz.py``) e, nesta parte, só o superusuário as vê.
+troca de portal (``cmj/v8/urls_raiz.py``) e exigem a permissão de leitura da transferência,
+que o superusuário tem e o grupo "Testadores do V8" recebe (TGV-TEL-002, D1); a página das
+coletas segue só com o superusuário.
 """
 
 from django.http import Http404, JsonResponse
 from django.utils.cache import patch_cache_control
 
+from cmj.transferegov.models import Transferencia
 from cmj.transferegov.services.s_programas_abertos import ServicoDeProgramasAbertos
 from cmj.transferegov.services.s_sala import AbaDaSala, ServicoDaSala
 from cmj.transferegov.services.s_telas import (
@@ -20,10 +23,11 @@ from cmj.v8.views import JsonV8View, PaginaV8View, dados_layout, responder_pagin
 
 
 class AcessoDoTransferegov:
-    """Mixin: nesta parte, só o superusuário, na própria view, além do cookie da troca de
-    portal (TGV-TEL-002, D1)."""
+    """Mixin: a permissão de leitura da transferência, na própria view, além do cookie da
+    troca de portal, que continua valendo depois do logout (TGV-TEL-002, D1). O serviço do
+    model confere de novo ao ler (TGV-TEL-003)."""
 
-    exige = s_global.SUPERUSUARIO
+    exige = Transferencia.service.permissao("list")
     http_method_names = ["get", "head"]
     fabrica_de_servico = ServicoDasTelas.from_settings
 
@@ -123,8 +127,10 @@ class DossieJsonView(JsonDoTransferegov):
 
 
 class ColetasView(AcessoDoTransferegov, PaginaV8View):
-    """A página de operador das coletas: só leitura, sem Vue (TGV-TEL-060 e 061)."""
+    """A página de operador das coletas: só leitura, sem Vue (TGV-TEL-060 e 061), e só para
+    o superusuário: é a operação da coleta, não os dados (TGV-TEL-002, D1)."""
 
+    exige = s_global.SUPERUSUARIO
     template = "v8/transferegov/coletas.html"
     fabrica_de_painel = PainelDasColetas.from_settings
 

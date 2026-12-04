@@ -52,7 +52,7 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
 - CMS-API-002 [implementado] O grupo `Sigad - Visualização de itens com Status de Restrito` recebe
   essa permissão em `cmj/globalrules/map_rules.py`. Quem já lê restritos no portal atual passa
   a ler no `cms`, sem cadastro novo (`servicos.md`, D10).
-  Evidência: `cmj/globalrules/map_rules.py:393`.
+  Evidência: `cmj/globalrules/map_rules.py:394`.
 - CMS-API-003 [implementado] Uma peça só responde se um usuário é leitor de restritos. Serviços,
   tela e API perguntam a ela; nenhum confere a permissão por conta própria.
   Evidência: `cmj/cms/services/s_acesso.py:49`.
@@ -124,7 +124,7 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
   Evidência: `cmj/api/views_cms.py:11`, `cmj/api/views.py:47`.
 - CMS-API-031 [implementado] Nenhum model do `cms` está no mapa público: o terceiro elemento das
   regras dele em `map_rules.py` é vazio.
-  Evidência: `cmj/globalrules/map_rules.py:393`.
+  Evidência: `cmj/globalrules/map_rules.py:394`.
 - CMS-API-032 [implementado] A rota entrega os registros que o serviço do model dá ao usuário. O
   detalhe de um registro que o usuário não lê responde como registro inexistente.
   Evidência: `cmj/api/views_cms.py:11`, `cmj/cms/services/s_leitura.py:128`.

@@ -130,9 +130,9 @@ dele (D9), o período é um filtro do explorador e vale nas três visões.
 ## Requisitos de segurança
 
 - TGV-PAI-060 [implementado] A rota do JSON fica só no conjunto da troca de portal
-  (`cmj/v8/urls_raiz.py`) e exige o superusuário, como as outras da parte 3 (TGV-TEL-001 e 002):
+  (`cmj/v8/urls_raiz.py`) e exige a permissão de leitura, como as outras da parte 3 (TGV-TEL-001 e 002):
   anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência:
-  `cmj/v8/urls_raiz.py:101`, `cmj/transferegov/views/v_telas.py:109`.
+  `cmj/v8/urls_raiz.py:101`, `cmj/transferegov/views/v_telas.py:113`.
 - TGV-PAI-061 [implementado] Os painéis só agregam campos da transferência e das emendas, sem dado de
   pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/services/s_paineis.py:133`.
 - TGV-PAI-062 [implementado] Os parâmetros da visão são os mesmos do explorador, de listas fechadas

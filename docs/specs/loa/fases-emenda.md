@@ -95,7 +95,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `add_emendaloa`, `change_emendaloa` e `emendaloa_full_editor` (`EmendaLoa.edita_em_qualquer_fase`).
   A fase -10 continua oculta pelo manager padrão (LOA-FASE-002). Evidência:
   `cmj/loa/models/m_emendaloa.py:284-293`, `cmj/loa/forms/f_emendaloa.py:495-557`,
-  `cmj/globalrules/map_rules.py:244-253`.
+  `cmj/globalrules/map_rules.py:245-254`.
 - LOA-FASE-066 [implementado] A captura automática de 12 para 15 ao abrir a edição vale só para o editor
   contábil. O superusuário abre a emenda sem mudar a fase e só a altera manualmente no formulário.
   Evidência: `cmj/loa/views/v_emendaloa.py:875-885`.
@@ -226,7 +226,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   Evidência: `cmj/loa/models/m_agrupamento.py:255-261`, `cmj/loa/models/m_agrupamento.py:391-393`.
 - LOA-FASE-022 [observado] Quem tem `add_emendaloa`, incluindo superusuário e o grupo Operador da LOA,
   vê todas as fases no select, porque as limitações do campo só valem sem essa permissão. Evidência:
-  `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/globalrules/map_rules.py:244-253`.
+  `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/globalrules/map_rules.py:245-254`.
 
 ### Edição
 

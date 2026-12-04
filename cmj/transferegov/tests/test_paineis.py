@@ -30,6 +30,7 @@ from cmj.transferegov.tests.test_telas import (  # noqa: F401  (fixtures)
     hoje,
     navegador,
     superusuario,
+    testador,
 )
 
 pytestmark = pytest.mark.django_db
@@ -228,9 +229,11 @@ def test_prestacao_de_contas_atrasada(selecao):
 
 
 @pytest.mark.spec("TGV-PAI-060")
-def test_json_do_painel_so_para_o_superusuario(navegador, comum, hoje):
+def test_json_do_painel_para_quem_tem_a_leitura(navegador, comum, testador, hoje):
     assert navegador.get(JSON_PAINEL).status_code in (401, 403)
     assert navegador.get(JSON_PAINEL, comum).status_code == 403
+    # o grupo "Testadores do V8" (telas.md, TGV-TEL-002)
+    assert navegador.get(JSON_PAINEL, testador).status_code == 200
     assert (
         navegador.get(JSON_PAINEL, navegador.superusuario, cookie=False).status_code
         == 404

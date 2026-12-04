@@ -251,7 +251,7 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
 - LOA-EMD-006 [observado] Os GET da API usados pela tela (`/view/` e `/totais/`) só exigem as
   permissões de listagem e detalhe, que são públicas para `EmendaLoa`. A emenda precisa estar entre
   as que o usuário pode consultar (LOA-LST-083 em `docs/specs/loa/listagem-emendas.md`). Evidência:
-  `sapl/api/permissions.py:12-24`, `sapl/api/permissions.py:50-56`, `cmj/globalrules/map_rules.py:249-253`,
+  `sapl/api/permissions.py:12-24`, `sapl/api/permissions.py:50-56`, `cmj/globalrules/map_rules.py:250-254`,
   `cmj/api/loa/views/emendaloa.py:61-67`.
 
 ### Layout por perfil

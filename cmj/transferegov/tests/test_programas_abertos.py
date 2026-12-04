@@ -33,6 +33,7 @@ from cmj.transferegov.tests.test_telas import (  # noqa: F401  (fixtures)
     comum,
     navegador,
     superusuario,
+    testador,
 )
 from cmj.transferegov.unificado.transformador import TransformadorDeCapturas
 from cmj.transferegov.views import v_telas
@@ -462,15 +463,17 @@ def test_parametros_de_listas_fechadas(capturas):
 
 
 @pytest.mark.spec("TGV-PAB-060")
-def test_so_o_superusuario_ve_a_pagina(navegador, comum, tela):
+def test_quem_tem_a_leitura_ve_a_pagina(navegador, comum, testador, tela):
     assert navegador.get(PAGINA).status_code == 302
     assert navegador.get(PAGINA, comum).status_code == 403
+    # o grupo "Testadores do V8" (telas.md, TGV-TEL-002)
+    assert navegador.get(PAGINA, testador).status_code == 200
     sem_cookie = navegador.get(PAGINA, navegador.superusuario, cookie=False)
     assert sem_cookie.status_code == 404 or (
         sem_cookie.resolver_match
         and sem_cookie.resolver_match.view_name != "transferegov_programas_abertos"
     )
-    assert v_telas.ProgramasAbertosView.exige == "__superusuario__"
+    assert v_telas.ProgramasAbertosView.exige == "transferegov.list_transferencia"
     nomes = {
         nome
         for nome in get_resolver("cmj.v8.urls_raiz").reverse_dict

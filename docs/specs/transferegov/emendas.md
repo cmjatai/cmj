@@ -123,7 +123,7 @@ Sondagem de 2026-12-03, na API real, com Jataí:
 ## Requisitos de segurança
 
 - TGV-EME-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. As emendas saem
-  só pelo explorador e pelo dossiê, que exigem o superusuário e o cookie da troca de portal
+  só pelo explorador e pelo dossiê, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
   (TGV-TEL-002), e o model novo segue o serviço dos registros do app (TGV-COL-006). Item da
   varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:392`.
 - TGV-EME-061 [implementado] O apoiador guardado é sempre parlamentar ou comissão, a lista fechada do

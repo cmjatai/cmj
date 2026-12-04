@@ -117,7 +117,7 @@ Sondagem de 2026-12-04, na API real, com os três municípios de desenvolvimento
 ## Requisitos de segurança
 
 - TGV-FIN-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada; os valores e os
-  lançamentos saem só pelas telas da parte 3, que exigem o superusuário e o cookie da troca de
+  lançamentos saem só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de
   portal (TGV-TEL-002), e o model novo segue o serviço dos registros do app (TGV-COL-006). Item da
   varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:526`.
 - TGV-FIN-061 [implementado] Do favorecido e do credor, nada vai para a transferência nem para o

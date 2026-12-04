@@ -4,11 +4,13 @@ import json
 from datetime import date, timedelta
 
 import pytest
+from django.contrib.auth.models import Group
 from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
 from django.urls import get_resolver, resolve
 
+from cmj.globalrules import GROUP_V8_TESTADORES
 from cmj.transferegov.models import (
     Captura,
     ExecucaoDaColeta,
@@ -66,6 +68,15 @@ def superusuario(django_user_model):
 @pytest.fixture
 def comum(django_user_model):
     return django_user_model.objects.create_user("comum-tel@exemplo.invalid", "x")
+
+
+@pytest.fixture
+def testador(django_user_model):
+    """Conta comum só no grupo "Testadores do V8" (TGV-TEL-002, D1)."""
+    usuario = django_user_model.objects.create_user("testador-tel@exemplo.invalid", "x")
+    usuario.groups.add(Group.objects.get(name=GROUP_V8_TESTADORES))
+    # sem o cache de permissões do objeto
+    return django_user_model.objects.get(pk=usuario.pk)
 
 
 @pytest.fixture
@@ -204,18 +215,25 @@ def test_rotas_so_no_conjunto_da_troca_de_portal():
     "endereco, json_",
     [
         (EXPLORADOR, False),
-        ("/transferencias-federais/1", False),
+        ("/transferencias-federais/{pk}", False),
         ("/admin/transferegov/coletas", False),
         (JSON_LISTA, True),
         (JSON_LINHA, True),
-        ("/v8/transferegov/transferencias/1/", True),
+        ("/v8/transferegov/transferencias/{pk}/", True),
     ],
 )
 @pytest.mark.spec("TGV-TEL-002", "TGV-TEL-004", "TGV-TEL-080", "TGV-ROT-025")
-def test_so_o_superusuario_ve_as_telas(navegador, comum, carga, endereco, json_):
+def test_quem_tem_a_leitura_ve_as_telas(
+    navegador, comum, testador, carga, endereco, json_
+):
+    endereco = endereco.format(pk=Transferencia.objects.order_by("pk").first().pk)
     anonimo = navegador.get(endereco)
     assert anonimo.status_code == (401 if json_ else 302)
     assert navegador.get(endereco, comum).status_code == 403
+    assert navegador.do_superusuario(endereco).status_code == 200
+    # o grupo "Testadores do V8" vê tudo, menos a página das coletas
+    coletas = endereco == "/admin/transferegov/coletas"
+    assert navegador.get(endereco, testador).status_code == (403 if coletas else 200)
     sem_cookie = navegador.get(endereco, navegador.superusuario, cookie=False)
     assert sem_cookie.status_code == 404 or (
         sem_cookie.resolver_match
@@ -232,19 +250,39 @@ def test_so_o_superusuario_ve_as_telas(navegador, comum, carga, endereco, json_)
         v_telas.ListaJsonView,
         v_telas.LinhaDoTempoJsonView,
         v_telas.DossieJsonView,
-        v_telas.ColetasView,
     ):
-        assert view.exige == "__superusuario__"
+        assert view.exige == "transferegov.list_transferencia"
+    assert v_telas.ColetasView.exige == "__superusuario__"
+
+
+@pytest.mark.spec("TGV-TEL-002")
+def test_o_grupo_de_testadores_recebe_a_leitura_da_transferencia():
+    grupo = Group.objects.get(name=GROUP_V8_TESTADORES)
+    permissoes = {
+        f"{p.content_type.app_label}.{p.codename}" for p in grupo.permissions.all()
+    }
+    assert {
+        "transferegov.list_transferencia",
+        "transferegov.detail_transferencia",
+    } <= permissoes
+    # nada além da leitura da transferência no app
+    assert {p for p in permissoes if p.startswith("transferegov.")} == {
+        "transferegov.list_transferencia",
+        "transferegov.detail_transferencia",
+    }
 
 
 @pytest.mark.spec("TGV-TEL-003", "TGV-ROT-020")
-def test_leitura_passa_pelo_servico_do_model(carga, comum, superusuario):
+def test_leitura_passa_pelo_servico_do_model(carga, comum, testador, superusuario):
     servico = ServicoDasTelasDoTeste.criar()
     filtros = FiltrosDaConsulta()
+    pk = Transferencia.objects.first().pk
 
     assert servico.lista(comum, filtros)["totais"]["quantidade"] == 0
     assert servico.lista(superusuario, filtros)["totais"]["quantidade"] == 4
-    assert servico.dossie(comum, Transferencia.objects.first().pk) is None
+    assert servico.lista(testador, filtros)["totais"]["quantidade"] == 4
+    assert servico.dossie(comum, pk) is None
+    assert servico.dossie(testador, pk) is not None
 
 
 # --- Explorador ----------------------------------------------------------------------
