@@ -25,7 +25,7 @@ O `cms` tem 262 seções sem página de capa. Pela apresentação e pela tela qu
 | --- | --- | --- | --- |
 | Lista | Listagem em linha | 27 (15 públicas, 12 restritas) | D5 |
 | Lista | Transparência (PNTP) | 37 | D15 |
-| Lista | Página dos parlamentares | 1 | D14 |
+| Lista | Página dos parlamentares | 1 | fora do escopo do `cms` (era a D14) |
 | Lista | Mapa do site | 1 | D8 |
 | Página de parlamentar | Página de parlamentar | 164 | D13 |
 | Galerias, vídeos, áudios, subsite | As telas próprias | 32 | D6, D9 a D12 |
@@ -48,7 +48,7 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
 - Pontos de entrada planejados: o endereço da seção, pelo despachante, com o parâmetro `page`.
 - Legado tocado: `_frontend/v8/src/css/temas/oficial/elementos.css` (cartão da lista e
   paginação, que pede rebuild do v8, deixado para o final). O sigad é só lido.
-- Fica para depois: a Transparência (D15), a lista de parlamentares (D14), o mapa do site (D8),
+- Fica para depois: a Transparência (D15), a lista de parlamentares (era a D14, fora do escopo do `cms` desde 2026-12-05), o mapa do site (D8),
   as galerias, os vídeos e os áudios (D9 a D11), o subsite (D6), a página de parlamentar (D13),
   o compartilhamento (F7) e as metatags (D25).
 

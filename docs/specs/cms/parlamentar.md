@@ -89,7 +89,7 @@ ligações. A seção `parlamentar`, da lista por legislatura, resolve como `sec
   e menu), que pede rebuild do v8, deixado para o final. O sigad e o cadastro de parlamentares
   são só lidos. O migrador muda só se a D1 pedir o tema gravado na seção.
 - Fica para depois: a lista de parlamentares por legislatura, que é tela do sistema legislativo
-  (D14); as notícias de parlamentares na capa (E2); o painel de matérias em gráfico (D6 desta
+  (era a D14, fora do escopo do `cms` desde 2026-12-05); as notícias de parlamentares na capa (E2); o painel de matérias em gráfico (D6 desta
   spec); as metatags (D25); o compartilhamento (F7); a página para o parlamentar que não tem
   seção; a entrega de uma seção a quem cuida só dela (`servicos.md`, Fase F).
 
@@ -303,7 +303,8 @@ Nenhum: a parte só lê o legado (2026-11-30).
 
 ## Fora do escopo
 
-- Lista de parlamentares por legislatura, com Mesa e comissões (D14).
+- Lista de parlamentares por legislatura, com Mesa e comissões (era a D14; fora do escopo do
+  `cms` desde 2026-12-05, fica para a reformulação de `sapl/parlamentares`).
 - Notícias de parlamentares na capa do portal (E2).
 - Gráfico das matérias do parlamentar.
 - Edição da página pelo parlamentar ou pela equipe dele.

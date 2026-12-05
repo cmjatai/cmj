@@ -16,8 +16,9 @@ Por decisão do responsável (2026-11-30), a tela é do sistema legislativo, e n
 que ela mostra vem do cadastro de parlamentares e de comissões, e a regra de quem é titular,
 suplente ou inativo é legislativa. A regra fica num serviço de `sapl.parlamentares`, e a tela,
 no lado Django do v8. Do `cms` vêm só o endereço, que é o de uma seção, o link para a página
-de cada parlamentar e a trilha: é a parte D14 do roteiro do `cms`, em
-`docs/specs/cms/parlamentares.md`.
+de cada parlamentar e a trilha, descritos em `docs/specs/cms/parlamentares.md`. Essa parte,
+que era a D14 do roteiro do `cms`, saiu do escopo dele em 2026-12-05 e volta com a
+reformulação de `sapl/parlamentares`.
 
 Os números vêm de medição feita em 2026-11-30 no banco de desenvolvimento, com a sessão em
 somente leitura, e o comportamento de hoje, da leitura do código do portal atual.

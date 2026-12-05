@@ -175,7 +175,6 @@ Estados: não iniciada, em andamento, aguardando aprovação, pronta.
 | D11 Áudios e rádio | Lista de áudios e página da rádio (`audios.md`) | pronta |
 | D12 Acervo | Banco de Imagens como tela interna, para quem consulta o acervo (`acervo.md`) | pronta |
 | D13 Página do parlamentar | Seção de página de parlamentar, na moldura do subsite, com a ficha do cadastro, o menu e as notícias ligadas a ele; o endereço da notícia sob a página leva ao canônico (`parlamentar.md`) | pronta |
-| D14 Lista de parlamentares | Lista por legislatura, que é tela do sistema legislativo, e não do `cms` (`parlamentares.md`): `/parlamentar` continua com o portal atual | adiada pelo responsável em 2026-11-30, para a reformulação de `sapl/parlamentares` |
 | D15 Transparência | Tela das seções de Transparência, com busca: Transparência, Serviços, Acesso Rápido, Institucional e categorias (`transparencia.md`) | pronta |
 | D16 Acesso à Informação | Painel do cabeçalho, de uma navegação própria (`acesso-informacao.md`) | pronta |
 | D17 Acesso Rápido | Bloco de Acesso Rápido, em abas, na página dele e, quando a E1 vier, na capa; os Serviços saem pela tela da D15 (`acesso-rapido.md`) | pronta |
@@ -183,6 +182,8 @@ Estados: não iniciada, em andamento, aguardando aprovação, pronta.
 | D24 Pacote de galeria e contêiner de arquivos | Pacote das fotos da galeria e do álbum do acervo, guardado e gerado por task, com limites; o contêiner de arquivos sai arquivo a arquivo (`pacote-galeria.md`) | pronta (aprovada em 2026-12-05); o tipo fica só em conferência, como a mídia |
 | D25 Apelidos e erros | Endereços do portal anterior, páginas 404 e 403 do portal, metatags e endereço curto, em três fatias: D25a erros, D25b apelidos e redirecionamentos, D25c metatags e endereço curto (`apelidos-erros.md`) | pronta (aprovada em 2026-12-05) |
 | D26 Barra de acessibilidade | Barra acima da faixa da marca, em todas as telas do v8, com a aparência da barra de acessibilidade do portal atual. O que cada botão faz é repensado na mini-spec: atalhos para o conteúdo, a página inicial, a pesquisa e o mapa do site, VLibras, alto contraste, tamanho da letra, fale conosco e a página de acessibilidade. Muda a V8-TPL-020 (`docs/specs/v8/barra-acessibilidade.md`) | pronta |
+
+A D14, lista de parlamentares, saiu do escopo do `cms` em 2026-12-05 (ver Fora do escopo).
 
 A ordem das partes D2 a D26 pode mudar a pedido do responsável. Três dependências são fixas:
 D4 antes de D9; D7 antes de D8, D15, D16 e D17; e D15 antes de D17, cuja página é a tela da
@@ -289,3 +290,8 @@ Nenhum: esta spec não descreve código existente (2026-11-29).
 - A migração das telas dos outros apps para o v8, que tem roteiro próprio.
 - A trilha das telas do v2018 até a virada de escrita: continua como está (`trilhas.md`, D7).
 - O destino dos endereços curtos, que ficam onde estão (`modelo.md`, D11).
+- A lista de parlamentares por legislatura (`/parlamentar`), que era a parte D14: o responsável a
+  adiou em 2026-11-30 e a retirou do escopo do `cms` em 2026-12-05. É tela do sistema
+  legislativo e fica para a reformulação de `sapl/parlamentares`, com roteiro próprio; até lá,
+  `/parlamentar` continua com o portal atual. A mini-spec `parlamentares.md` fica como
+  referência dessa reformulação.

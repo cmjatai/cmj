@@ -1,14 +1,16 @@
 # CMS: lista de parlamentares
 
-Status: desejado; adiada pelo responsável em 2026-11-30, para a reformulação futura de
-`sapl/parlamentares`. Nada desta spec é implementado agora, e as dúvidas ficam sem decisão
+Status: desejado; fora do escopo do `cms` desde 2026-12-05, por decisão do responsável (adiada
+em 2026-11-30). Guardada como referência para a reformulação de `sapl/parlamentares`: nada
+desta spec é implementado no roteiro do `cms`, e as dúvidas ficam sem decisão
 Última verificação: 2026-11-30 (commit `cffd3833e`)
 Código principal: a criar
 Testes: a criar
 
-Esta é a mini-spec da parte D14 do `roteiro.md`. No portal atual, `/parlamentar` mostra os
-parlamentares de uma legislatura. No `cms`, a seção `parlamentar` já existe, com a apresentação
-de lista de parlamentares, mas o endereço dela ainda é atendido pelo portal atual.
+Esta era a mini-spec da parte D14 do `roteiro.md`, retirada do escopo do `cms` em 2026-12-05.
+No portal atual, `/parlamentar` mostra os parlamentares de uma legislatura. No `cms`, a seção
+`parlamentar` já existe, com a apresentação de lista de parlamentares, mas o endereço dela
+continua atendido pelo portal atual.
 
 Por decisão do responsável (2026-11-30), a tela não é do `cms`: é do sistema legislativo, com a
 regra num serviço de `sapl.parlamentares` e a tela no v8, descritas em

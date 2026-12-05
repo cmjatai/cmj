@@ -32,7 +32,7 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [audios.md](./audios.md) | `CMS-AUD` | Parte D11: as páginas de áudio e a da rádio, com o player no formato de áudio, e a lista dos áudios pela listagem de seção |
 | [acervo.md](./acervo.md) | `CMS-ACV` | Parte D12: o Banco de Imagens inteiro como álbuns e mídias, o grupo `CMS - Acervo` e a tela interna do acervo |
 | [parlamentar.md](./parlamentar.md) | `CMS-PAR` | Parte D13, implementada e aprovada: a página do parlamentar na moldura de subsite, com a ficha e as notícias ligadas a ele |
-| [parlamentares.md](./parlamentares.md) | `CMS-PLS` | Parte D14, adiada: o que cabe ao `cms` na lista de parlamentares (endereço, porta do link e trilha); a tela é do sistema legislativo, em `docs/specs/parlamentares/lista-por-legislatura.md` |
+| [parlamentares.md](./parlamentares.md) | `CMS-PLS` | Fora do escopo do `cms` desde 2026-12-05 (era a D14), guardada como referência para a reformulação de `sapl/parlamentares`: o que caberia ao `cms` na lista de parlamentares (endereço, porta do link e trilha); a tela é do sistema legislativo, em `docs/specs/parlamentares/lista-por-legislatura.md` |
 | [transparencia.md](./transparencia.md) | `CMS-TRA` | Parte D15, implementada e aprovada: a tela das seções de Transparência (Transparência, Serviços, Acesso Rápido, Institucional e categorias), com a busca |
 | [acesso-informacao.md](./acesso-informacao.md) | `CMS-AIN` | Parte D16, implementada e aprovada: o painel de Acesso à Informação no shell do v8, de uma navegação própria |
 | [acesso-rapido.md](./acesso-rapido.md) | `CMS-ARS` | Parte D17, implementada e aprovada: o bloco de Acesso Rápido, em abas, na página dele e, depois, na capa |
