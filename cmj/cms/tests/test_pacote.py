@@ -253,9 +253,16 @@ def test_nomes_saneados_e_caminho_so_no_prefixo_de_pacotes(com_fotos):
 def test_primeiro_pedido_responde_a_espera_e_pede_uma_geracao(com_fotos, abrir):
     resposta = abrir(f"{com_fotos.endereco}.zip")
     assert resposta.status_code == 202
-    assert resposta["Retry-After"] == "60"
+    assert resposta["Retry-After"] == "10"
     assert resposta["Cache-Control"] == "no-store"
-    assert 'data-cms="pacote-espera"' in resposta.content.decode()
+    html = resposta.content.decode()
+    assert 'data-cms="pacote-espera"' in html
+    # a ilha confere sem recarregar: nada de atualização automática da página
+    assert 'data-vue-island="cms-pacote-espera"' in html
+    assert 'http-equiv="refresh"' not in html
+    assert "Tente de novo" not in html
+    # o título vale também depois que a ilha diz que as fotos estão prontas
+    assert '<h1 class="v8-pagina-titulo">Baixar as fotos</h1>' in html
     assert abrir(f"{com_fotos.endereco}.zip").status_code == 202
     # uma geração por alvo e conteúdo enquanto houver uma pendente
     assert abrir.fila.pedidos == [(PAGINA, com_fotos.pagina.pk)]
@@ -446,3 +453,32 @@ def test_limites_vem_do_ambiente_com_os_padroes(settings):
         10,
         LimitesDoPacote.PENDENTES,
     )
+
+
+@pytest.mark.spec("CMS-PAC-044")
+@pytest.mark.spec("CMS-PAC-045")
+@pytest.mark.spec("CMS-PAC-072")
+def test_cliente_do_v8_recebe_so_o_estado_e_nunca_o_arquivo(
+    com_fotos, abrir, armazenamento
+):
+    endereco = f"{com_fotos.endereco}.zip"
+    html = abrir(endereco).content.decode()
+    # a ilha recebe o endereço canônico do pacote e o número de imagens
+    assert f'"endereco": "/{endereco}"' in html and '"imagens": 3' in html
+    do_cliente = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+    resposta = abrir(endereco, **do_cliente)
+    assert resposta.status_code == 200
+    assert resposta["Content-Type"] == "application/json"
+    assert resposta["Cache-Control"] == "no-store"
+    assert resposta.json() == {"estado": "espera", "imagens": 3}
+    # a conferência pede a geração como a página, uma vez só
+    assert abrir.fila.pedidos == [(PAGINA, com_fotos.pagina.pk)]
+    gerador(armazenamento).gerar(PAGINA, com_fotos.pagina.pk)
+    resposta = abrir(endereco, **do_cliente)
+    assert resposta.json() == {"estado": "pronto", "imagens": 3}
+    assert "X-Accel-Redirect" not in resposta
+    assert "Content-Disposition" not in resposta
+    # a navegação comum continua recebendo o arquivo
+    assert "X-Accel-Redirect" in abrir(endereco)
+    Pacote.objects.update(estado=Pacote.Estado.ACIMA_DO_LIMITE)
+    assert abrir(endereco, **do_cliente).json()["estado"] == "limite"

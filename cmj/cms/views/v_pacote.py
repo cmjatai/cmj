@@ -1,7 +1,7 @@
 """O pacote das fotos no v8 (docs/specs/cms/pacote-galeria.md, CMS-PAC-020 a 043)."""
 
 from django.contrib.auth.models import AnonymousUser
-from django.http import Http404, HttpResponseNotModified
+from django.http import Http404, HttpResponseNotModified, JsonResponse
 from django.views import View
 
 from cmj.cms.services.s_acervo import LocalizadorDeAlbum
@@ -24,7 +24,7 @@ from cmj.cms.services.s_pacote import (
 )
 from cmj.cms.services.s_pagina_tela import LocalizadorDePagina
 from cmj.cms.views.v_redirecionamento import RespostaDeRedirecionamento
-from cmj.v8.views import dados_layout, responder_pagina
+from cmj.v8.views import dados_layout, requisicao_do_cliente, responder_pagina
 
 
 class DisponibilidadeDoPacote:
@@ -71,13 +71,15 @@ class AlvoDoPedido:
 
 
 class PacoteDoCmsView(View):
-    """Lê só o caminho e o usuário. Responde com o arquivo, a página de espera ou a de
-    limite; o que não é pedido válido responde como endereço inexistente."""
+    """Lê o caminho, o usuário e se o pedido é do cliente do v8. Responde com o arquivo, a
+    página de espera ou a de limite; ao cliente do v8, só o estado. O que não é pedido
+    válido responde como endereço inexistente."""
 
     http_method_names = ["get", "head"]
     ESPERA = "v8/cms/pacote_espera.html"
     LIMITE = "v8/cms/pacote_limite.html"
-    NOVA_TENTATIVA = "60"
+    # a ilha da página de espera pergunta a cada 10 segundos (CMS-PAC-044)
+    NOVA_TENTATIVA = "10"
     SEM_CACHE = PoliticaDeCache.SEM_CACHE
     TIPO = "application/zip"
     alvos = None
@@ -95,6 +97,9 @@ class PacoteDoCmsView(View):
                 Redirecionamento(canonico, privado=True)
             )
         situacao = (self.localizador or LocalizadorDePacote()).situacao(pedido)
+        if requisicao_do_cliente(request):
+            # a ilha da espera pergunta pelo estado: nunca recebe o arquivo (CMS-PAC-045)
+            return self.estado_ao_cliente(situacao)
         if situacao.estado == SituacaoDoPacote.PRONTO:
             return self.entregar(request, pedido, situacao)
         modelo = (
@@ -104,12 +109,23 @@ class PacoteDoCmsView(View):
             request,
             modelo,
             dados_layout("Baixar as fotos", niveis=None),
-            {"pacote": situacao, "endereco": f"/{pedido.endereco}"},
+            {
+                "pacote": situacao,
+                "endereco": f"/{pedido.endereco}",
+                "espera": {"endereco": canonico, "imagens": situacao.imagens},
+            },
             status=202 if modelo == self.ESPERA else 200,
         )
         resposta["Cache-Control"] = self.SEM_CACHE
         if modelo == self.ESPERA:
             resposta["Retry-After"] = self.NOVA_TENTATIVA
+        return resposta
+
+    def estado_ao_cliente(self, situacao):
+        resposta = JsonResponse(
+            {"estado": situacao.estado, "imagens": situacao.imagens}
+        )
+        resposta["Cache-Control"] = self.SEM_CACHE
         return resposta
 
     def entregar(self, request, pedido, situacao):

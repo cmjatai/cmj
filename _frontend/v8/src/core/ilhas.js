@@ -15,5 +15,7 @@ export const ilhas = {
   // docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-001
   'transferegov-sala': () => import('~@/modules/transferegov/ilhas/SalaDeSituacao.vue'),
   // docs/specs/cms/acesso-rapido.md, CMS-ARS-011
-  'cms-acesso-rapido': () => import('~@/modules/cms/ilhas/AcessoRapido.vue')
+  'cms-acesso-rapido': () => import('~@/modules/cms/ilhas/AcessoRapido.vue'),
+  // docs/specs/cms/pacote-galeria.md, CMS-PAC-044
+  'cms-pacote-espera': () => import('~@/modules/cms/ilhas/EsperaDoPacote.vue')
 }

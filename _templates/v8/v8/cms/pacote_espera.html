@@ -1,9 +1,13 @@
 {% extends "v8/layouts/app_topbar.html" %}
-{# Página de espera do pacote de fotos (docs/specs/cms/pacote-galeria.md, CMS-PAC-043): o arquivo está sendo preparado; sem cache. #}
+{% load v8_tags %}
+{# Página de espera do pacote de fotos (docs/specs/cms/pacote-galeria.md, CMS-PAC-043 e 044): o arquivo está sendo preparado; sem cache. O título vale também depois que a ilha diz que as fotos estão prontas. A ilha confere a cada 10 segundos, sem recarregar a página, e começa o download quando ele fica pronto; sem JavaScript, fica o texto com o botão. #}
 {% block content %}
   <section data-cms="pacote-espera">
-    <h1 class="v8-pagina-titulo">Preparando as fotos</h1>
-    <p>O arquivo com as {{ pacote.imagens }} fotos está sendo preparado. Tente de novo em alguns minutos.</p>
+    <h1 class="v8-pagina-titulo">Baixar as fotos</h1>
+    {% v8_island "cms-pacote-espera" espera %}
+      <p>O arquivo com as {{ pacote.imagens }} fotos está sendo preparado. Quando ele ficar pronto, o botão abaixo baixa as fotos.</p>
+      <p><a class="v8-btn" href="{{ espera.endereco }}">Baixar as fotos</a></p>
+    {% endv8_island %}
     <nav class="v8-barra-acoes" aria-label="Para onde seguir"><a class="v8-btn" href="{{ endereco }}">Voltar à página</a></nav>
   </section>
 {% endblock %}

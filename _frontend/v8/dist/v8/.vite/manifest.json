@@ -31,8 +31,8 @@
       "_FonteDosDados-CjfXbylt.js"
     ]
   },
-  "_DrawerRota-BzRVaXNi.js": {
-    "file": "v8/DrawerRota-BzRVaXNi.js",
+  "_DrawerRota-DtgVCin8.js": {
+    "file": "v8/DrawerRota-DtgVCin8.js",
     "name": "DrawerRota",
     "imports": [
       "_vendor-A3HMaf_1.js",
@@ -46,8 +46,8 @@
       "_vendor-A3HMaf_1.js"
     ]
   },
-  "_EstadoCarga-Ci48oeXY.js": {
-    "file": "v8/EstadoCarga-Ci48oeXY.js",
+  "_EstadoCarga-BuPYO2Oi.js": {
+    "file": "v8/EstadoCarga-BuPYO2Oi.js",
     "name": "EstadoCarga",
     "imports": [
       "_rolldown-runtime-hkqqN4Xu.js",
@@ -141,8 +141,8 @@
       "_Recolhivel-BzxRtQdy.js"
     ]
   },
-  "_TabelaDeTransferencias-DmwwSPrL.js": {
-    "file": "v8/TabelaDeTransferencias-DmwwSPrL.js",
+  "_TabelaDeTransferencias-BidSeFNW.js": {
+    "file": "v8/TabelaDeTransferencias-BidSeFNW.js",
     "name": "TabelaDeTransferencias",
     "imports": [
       "_rolldown-runtime-hkqqN4Xu.js",
@@ -157,8 +157,8 @@
       "_FonteDosDados-CjfXbylt.js"
     ]
   },
-  "_amostras-DUt3Pj15.js": {
-    "file": "v8/amostras-DUt3Pj15.js",
+  "_amostras-DsMQxLuv.js": {
+    "file": "v8/amostras-DsMQxLuv.js",
     "name": "amostras",
     "imports": [
       "main.js",
@@ -181,24 +181,24 @@
     "file": "v8/rolldown-runtime-hkqqN4Xu.js",
     "name": "rolldown-runtime"
   },
-  "_useCliente-BPjYmIhL.js": {
-    "file": "v8/useCliente-BPjYmIhL.js",
+  "_useCliente-hDtDJam0.js": {
+    "file": "v8/useCliente-hDtDJam0.js",
     "name": "useCliente",
     "imports": [
       "_vendor-A3HMaf_1.js",
-      "_EstadoCarga-Ci48oeXY.js"
+      "_EstadoCarga-BuPYO2Oi.js"
     ]
   },
-  "_useFormModal-Cf9XEjVK.js": {
-    "file": "v8/useFormModal-Cf9XEjVK.js",
+  "_useFormModal-CJ0KJR1d.js": {
+    "file": "v8/useFormModal-CJ0KJR1d.js",
     "name": "useFormModal",
     "imports": [
       "_vendor-A3HMaf_1.js",
       "main.js"
     ]
   },
-  "_useModal-CT7w8lyo.js": {
-    "file": "v8/useModal-CT7w8lyo.js",
+  "_useModal-D2Im8tWH.js": {
+    "file": "v8/useModal-D2Im8tWH.js",
     "name": "useModal",
     "imports": [
       "main.js",
@@ -216,7 +216,7 @@
     ]
   },
   "http/ModalSessao.vue": {
-    "file": "v8/ModalSessao-BiPJsUp2.js",
+    "file": "v8/ModalSessao-D87dBxfq.js",
     "name": "ModalSessao",
     "src": "http/ModalSessao.vue",
     "isDynamicEntry": true,
@@ -226,7 +226,7 @@
     ]
   },
   "main.js": {
-    "file": "v8/main-CswAzO1L.js",
+    "file": "v8/main-ePhPjeZv.js",
     "name": "main",
     "src": "main.js",
     "isEntry": true,
@@ -247,6 +247,7 @@
       "modules/transferegov/ilhas/PaginaDoDossie.vue",
       "modules/transferegov/ilhas/SalaDeSituacao.vue",
       "modules/cms/ilhas/AcessoRapido.vue",
+      "modules/cms/ilhas/EsperaDoPacote.vue",
       "modules/demo/zona.js",
       "modules/demo/paineis/PainelCliente.vue",
       "views/Error404.vue",
@@ -267,6 +268,16 @@
       "_Abas-BRl9gc_4.js"
     ]
   },
+  "modules/cms/ilhas/EsperaDoPacote.vue": {
+    "file": "v8/EsperaDoPacote-BEQZvdKy.js",
+    "name": "EsperaDoPacote",
+    "src": "modules/cms/ilhas/EsperaDoPacote.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-A3HMaf_1.js",
+      "main.js"
+    ]
+  },
   "modules/demo/ilhas/ClientesTabela.vue": {
     "file": "v8/ClientesTabela-Bt14Rh_n.js",
     "name": "ClientesTabela",
@@ -278,7 +289,7 @@
     ]
   },
   "modules/demo/modais/ClienteForm.vue": {
-    "file": "v8/ClienteForm-19qMEgE2.js",
+    "file": "v8/ClienteForm-CPsmXUea.js",
     "name": "ClienteForm",
     "src": "modules/demo/modais/ClienteForm.vue",
     "isDynamicEntry": true,
@@ -287,13 +298,13 @@
       "_CampoForm-Bh1Qr02u.js",
       "_ErrosGerais-P18VsDqJ.js",
       "main.js",
-      "_useFormModal-Cf9XEjVK.js",
-      "_EstadoCarga-Ci48oeXY.js",
+      "_useFormModal-CJ0KJR1d.js",
+      "_EstadoCarga-BuPYO2Oi.js",
       "_formatos-R8STBQoq.js"
     ]
   },
   "modules/demo/modais/ClienteResumo.vue": {
-    "file": "v8/ClienteResumo-BKTF75Dx.js",
+    "file": "v8/ClienteResumo-P1S35Vzy.js",
     "name": "ClienteResumo",
     "src": "modules/demo/modais/ClienteResumo.vue",
     "isDynamicEntry": true,
@@ -302,13 +313,13 @@
       "_vendor-A3HMaf_1.js",
       "main.js",
       "_PedidosTabela-D00Bn0th.js",
-      "_EstadoCarga-Ci48oeXY.js",
+      "_EstadoCarga-BuPYO2Oi.js",
       "_formatos-R8STBQoq.js",
-      "_useCliente-BPjYmIhL.js"
+      "_useCliente-hDtDJam0.js"
     ]
   },
   "modules/demo/paineis/PainelCliente.vue": {
-    "file": "v8/PainelCliente-BzwNMgU6.js",
+    "file": "v8/PainelCliente--bleZEPF.js",
     "name": "PainelCliente",
     "src": "modules/demo/paineis/PainelCliente.vue",
     "isDynamicEntry": true,
@@ -316,23 +327,23 @@
       "_vendor-A3HMaf_1.js",
       "main.js",
       "_PedidosTabela-D00Bn0th.js",
-      "_EstadoCarga-Ci48oeXY.js",
-      "_useCliente-BPjYmIhL.js"
+      "_EstadoCarga-BuPYO2Oi.js",
+      "_useCliente-hDtDJam0.js"
     ]
   },
   "modules/demo/spa/ClienteDetalhe.vue": {
-    "file": "v8/ClienteDetalhe-DvGk5Gna.js",
+    "file": "v8/ClienteDetalhe-D_wHyLd-.js",
     "name": "ClienteDetalhe",
     "src": "modules/demo/spa/ClienteDetalhe.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-A3HMaf_1.js",
-      "_DrawerRota-BzRVaXNi.js",
+      "_DrawerRota-DtgVCin8.js",
       "main.js",
-      "_useModal-CT7w8lyo.js",
+      "_useModal-D2Im8tWH.js",
       "_PedidosTabela-D00Bn0th.js",
-      "_EstadoCarga-Ci48oeXY.js",
-      "_useCliente-BPjYmIhL.js"
+      "_EstadoCarga-BuPYO2Oi.js",
+      "_useCliente-hDtDJam0.js"
     ],
     "dynamicImports": [
       "modules/demo/modais/ClienteForm.vue",
@@ -340,7 +351,7 @@
     ]
   },
   "modules/demo/spa/ClientesLista.vue": {
-    "file": "v8/ClientesLista-DC3lIQcT.js",
+    "file": "v8/ClientesLista-DibODBHp.js",
     "name": "ClientesLista",
     "src": "modules/demo/spa/ClientesLista.vue",
     "isDynamicEntry": true,
@@ -348,9 +359,9 @@
       "_rolldown-runtime-hkqqN4Xu.js",
       "_vendor-A3HMaf_1.js",
       "main.js",
-      "_DrawerRota-BzRVaXNi.js",
-      "_useModal-CT7w8lyo.js",
-      "_EstadoCarga-Ci48oeXY.js",
+      "_DrawerRota-DtgVCin8.js",
+      "_useModal-D2Im8tWH.js",
+      "_EstadoCarga-BuPYO2Oi.js",
       "_EtiquetaSituacao-B3NZOyEj.js"
     ],
     "dynamicImports": [
@@ -360,16 +371,16 @@
     ]
   },
   "modules/demo/spa/PedidoDetalhe.vue": {
-    "file": "v8/PedidoDetalhe-DWK3NQ2b.js",
+    "file": "v8/PedidoDetalhe-D9oAiMns.js",
     "name": "PedidoDetalhe",
     "src": "modules/demo/spa/PedidoDetalhe.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-A3HMaf_1.js",
       "main.js",
-      "_EstadoCarga-Ci48oeXY.js",
+      "_EstadoCarga-BuPYO2Oi.js",
       "_formatos-R8STBQoq.js",
-      "_useCliente-BPjYmIhL.js"
+      "_useCliente-hDtDJam0.js"
     ]
   },
   "modules/demo/wizard/PassoIdentificacao.vue": {
@@ -404,7 +415,7 @@
     ]
   },
   "modules/demo/zona.js": {
-    "file": "v8/zona-BfBMyQ63.js",
+    "file": "v8/zona-DGRfNhkA.js",
     "name": "zona",
     "src": "modules/demo/zona.js",
     "isDynamicEntry": true,
@@ -418,7 +429,7 @@
     ]
   },
   "modules/ds/ilhas/DsCampos.vue": {
-    "file": "v8/DsCampos-AuDPFgqA.js",
+    "file": "v8/DsCampos-vYRQRtw5.js",
     "name": "DsCampos",
     "src": "modules/ds/ilhas/DsCampos.vue",
     "isDynamicEntry": true,
@@ -427,11 +438,11 @@
       "_icones-Bqmid9BC.js",
       "_GrupoAlternadores-Ds-pE_RV.js",
       "_SelecaoBusca-DvNj6Fmy.js",
-      "_amostras-DUt3Pj15.js"
+      "_amostras-DsMQxLuv.js"
     ]
   },
   "modules/ds/ilhas/DsComponentes.vue": {
-    "file": "v8/DsComponentes-zWBJ2dUq.js",
+    "file": "v8/DsComponentes-B86BAh3s.js",
     "name": "DsComponentes",
     "src": "modules/ds/ilhas/DsComponentes.vue",
     "isDynamicEntry": true,
@@ -441,7 +452,7 @@
       "_Abas-BRl9gc_4.js",
       "_Sanfona-C7ietCxb.js",
       "_Selecao-BkCRkJVW.js",
-      "_amostras-DUt3Pj15.js"
+      "_amostras-DsMQxLuv.js"
     ]
   },
   "modules/ds/ilhas/DsCor.vue": {
@@ -501,15 +512,15 @@
     ]
   },
   "modules/ds/ilhas/DsOverlays.vue": {
-    "file": "v8/DsOverlays-BcMpNxQb.js",
+    "file": "v8/DsOverlays-C5vacIZK.js",
     "name": "DsOverlays",
     "src": "modules/ds/ilhas/DsOverlays.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-A3HMaf_1.js",
-      "_useModal-CT7w8lyo.js",
+      "_useModal-D2Im8tWH.js",
       "main.js",
-      "_amostras-DUt3Pj15.js"
+      "_amostras-DsMQxLuv.js"
     ],
     "dynamicImports": [
       "modules/ds/modais/AmostraConteudo.vue",
@@ -517,7 +528,7 @@
     ]
   },
   "modules/ds/modais/AmostraConteudo.vue": {
-    "file": "v8/AmostraConteudo-Cr3Ly6e5.js",
+    "file": "v8/AmostraConteudo-CAdT5UkA.js",
     "name": "AmostraConteudo",
     "src": "modules/ds/modais/AmostraConteudo.vue",
     "isDynamicEntry": true,
@@ -527,7 +538,7 @@
     ]
   },
   "modules/ds/modais/AmostraForm.vue": {
-    "file": "v8/AmostraForm-DnfzU3FK.js",
+    "file": "v8/AmostraForm-DjHFDko5.js",
     "name": "AmostraForm",
     "src": "modules/ds/modais/AmostraForm.vue",
     "isDynamicEntry": true,
@@ -536,19 +547,19 @@
       "_CampoForm-Bh1Qr02u.js",
       "_ErrosGerais-P18VsDqJ.js",
       "main.js",
-      "_useFormModal-Cf9XEjVK.js",
-      "_amostras-DUt3Pj15.js"
+      "_useFormModal-CJ0KJR1d.js",
+      "_amostras-DsMQxLuv.js"
     ]
   },
   "modules/ds/modais/PassoBairro.vue": {
-    "file": "v8/PassoBairro-T-Tj7rJx.js",
+    "file": "v8/PassoBairro-CqbYurG8.js",
     "name": "PassoBairro",
     "src": "modules/ds/modais/PassoBairro.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-A3HMaf_1.js",
       "_CampoForm-Bh1Qr02u.js",
-      "_amostras-DUt3Pj15.js"
+      "_amostras-DsMQxLuv.js"
     ]
   },
   "modules/ds/modais/PassoIdentificacao.vue": {
@@ -562,7 +573,7 @@
     ]
   },
   "modules/transferegov/componentes/PainelDoDossie.vue": {
-    "file": "v8/PainelDoDossie-DQuLOjac.js",
+    "file": "v8/PainelDoDossie-CcPhPA0o.js",
     "name": "PainelDoDossie",
     "src": "modules/transferegov/componentes/PainelDoDossie.vue",
     "isDynamicEntry": true,
@@ -584,7 +595,7 @@
     ]
   },
   "modules/transferegov/ilhas/ExploradorDeTransferencias.vue": {
-    "file": "v8/ExploradorDeTransferencias-cH8tUies.js",
+    "file": "v8/ExploradorDeTransferencias-DMVNDbGd.js",
     "name": "ExploradorDeTransferencias",
     "src": "modules/transferegov/ilhas/ExploradorDeTransferencias.vue",
     "isDynamicEntry": true,
@@ -592,7 +603,7 @@
       "_vendor-A3HMaf_1.js",
       "_Abas-BRl9gc_4.js",
       "main.js",
-      "_TabelaDeTransferencias-DmwwSPrL.js",
+      "_TabelaDeTransferencias-BidSeFNW.js",
       "_FonteDosDados-CjfXbylt.js",
       "_Tabela-CvdxHQJa.js",
       "_Grafico-CxNrXlxt.js"
@@ -612,7 +623,7 @@
     ]
   },
   "modules/transferegov/ilhas/SalaDeSituacao.vue": {
-    "file": "v8/SalaDeSituacao-BEmemTRX.js",
+    "file": "v8/SalaDeSituacao-B10u9DdY.js",
     "name": "SalaDeSituacao",
     "src": "modules/transferegov/ilhas/SalaDeSituacao.vue",
     "isDynamicEntry": true,
@@ -621,7 +632,7 @@
       "_Abas-BRl9gc_4.js",
       "_Tabela-CvdxHQJa.js",
       "main.js",
-      "_TabelaDeTransferencias-DmwwSPrL.js",
+      "_TabelaDeTransferencias-BidSeFNW.js",
       "_FonteDosDados-CjfXbylt.js",
       "_Grafico-CxNrXlxt.js",
       "_Recolhivel-BzxRtQdy.js"
@@ -632,7 +643,7 @@
     ]
   },
   "overlays/ModalWizard.vue": {
-    "file": "v8/ModalWizard-BRa-jf8H.js",
+    "file": "v8/ModalWizard-C2qjLB0A.js",
     "name": "ModalWizard",
     "src": "overlays/ModalWizard.vue",
     "isDynamicEntry": true,
