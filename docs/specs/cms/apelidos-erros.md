@@ -156,7 +156,7 @@ caminho do `cms` começa por `j`.
   procurado sem esse primeiro segmento. Se o resto leva a um alvo de tipo ligado, a resposta é um
   301 para o endereço canônico desse alvo. Se não leva, o pedido segue para o portal atual, como
   hoje. Só o primeiro segmento sai: a palavra `portal` no meio do endereço fica (D2).
-  Evidência: `cmj/cms/services/s_apelidos.py:36`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/views/v_ligados.py:128`.
+  Evidência: `cmj/cms/services/s_apelidos.py:36`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/views/v_ligados.py:130`.
 - CMS-APE-004 [implementado] O caminho de redirecionamento, deixado pela classe de redirecionamento
   por endereço (`navegacao.md`, CMS-NAV-013), passa a ser atendido pelo `cms`. Ele leva ao destino
   guardado: permanente (301) quando o caminho tem a marca de permanente, e temporário (302) nos

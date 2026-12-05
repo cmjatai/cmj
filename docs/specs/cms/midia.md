@@ -4,7 +4,8 @@ Status: implementado; aprovado pelo responsável em 2026-11-30. Desligado no des
 2026-12-03, por decisão do responsável, para a publicação parcial do `cms`: o tipo `midia` fica
 fora de `DespachoDoCms.APROVADOS` (CMS-MID-005) até a entrega pelo nginx (`X-Accel-Redirect`,
 pedido de parte do arquivo e 404 de fora para `/midiaprotegida/`) e a task de miniatura serem
-conferidas em produção simulada. Em desenvolvimento, liga com `CMS_TIPOS_EM_CONFERENCIA=midia`.
+conferidas em produção simulada. Religado em 2026-12-05, depois dessa conferência
+(`docker/prodsim/midia.sh`, sem falha), por decisão do responsável.
 Última verificação: 2026-11-30 (commit `e8edd1a83`)
 Código principal: `cmj/cms/services/s_midia.py`, `cmj/cms/views/v_midia.py`,
 `cmj/cms/tasks/t_miniaturas.py`, `cmj/cms/services/s_despacho.py`,
@@ -100,7 +101,8 @@ Como o portal atual entrega:
   canônico, sem redirecionar.
   Evidência: `cmj/cms/services/s_midia.py:585`.
 - CMS-MID-005 [implementado] Com o tipo mídia desligado, todos esses endereços continuam com o
-  portal atual, como hoje. Ligar e desligar o tipo é a virada e a volta atrás desta parte.
+  portal atual, como hoje. Ligar e desligar o tipo é a virada e a volta atrás desta parte: o
+  tipo está em `DespachoDoCms.APROVADOS` desde 2026-12-05.
   Evidência: `cmj/cms/services/s_despacho.py:174`.
 
 ### Leitura
@@ -276,8 +278,12 @@ a task de miniatura, pelos sete itens da varredura de `docs/specs/README.md`.
 
 Na entrega pelo servidor web, o validador que chega ao cliente pode ser o que o servidor web
 calcula do arquivo, e não o da aplicação: nos dois casos o pedido condicional passa antes pela
-conferência de leitura. Isso e o pedido de parte do arquivo não foram conferidos em produção
-simulada (2026-11-30): a conferência em dev usa a entrega em fluxo.
+conferência de leitura. A conferência em dev usa a entrega em fluxo; a entrega pelo servidor
+web foi conferida na produção simulada em 2026-12-05, com a mídia do dev montada, pelo
+`docker/prodsim/midia.sh`: o original sem o local interno na resposta, o pedido de parte do
+arquivo (206), o pedido condicional (304), `/midiaprotegida/` pedido de fora (404), a imagem
+substituta e a miniatura gerada pela task no worker, com o cache de verdade (registrada em 6 s).
+Os limites da geração seguem sem base medida, porque o volume de mídia não é lido.
 
 O local interno novo não redefine o cabeçalho do IP do cliente: ele não passa pelo proxy da
 aplicação. A conferência em dev compara, para uma amostra de mídias lidas pelo anônimo, o

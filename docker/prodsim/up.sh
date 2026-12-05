@@ -14,6 +14,14 @@ done
 
 [ -f "$PRODSIM_DIR/certs/prodsim.crt" ] || bash "$PRODSIM_DIR/gen-cert.sh"
 
+# Com a mídia do dev, a pasta tem de estar montada: sem ela o docker criaria uma vazia.
+# Só confere a pasta de cima, sem percorrer o volume.
+if [ -n "${PRODSIM_MEDIA_SRC:-}" ] && [ ! -d "$PRODSIM_MEDIA_SRC/media_protected" ]; then
+    echo "A mídia não está em $PRODSIM_MEDIA_SRC (falta media_protected). Monte o volume" >&2
+    echo "ou comente PRODSIM_MEDIA_SRC em docker/prodsim/compose.env." >&2
+    exit 2
+fi
+
 if [ ! -f "$PRODSIM_DIR/cmj.env" ]; then
     SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
     sed "s#__GERADO_PELO_UP_SH__#${SECRET}#" "$PRODSIM_DIR/cmj.env.example" > "$PRODSIM_DIR/cmj.env"

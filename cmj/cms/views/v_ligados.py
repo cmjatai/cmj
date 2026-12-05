@@ -81,10 +81,10 @@ class DespachoDoCms:
     # página institucional (C3), notícia (D1), listagem de seção (D5), subsite (D6),
     # mapa do site (D8), álbuns (D9), vídeos (D10), áudios (D11), acervo (D12) e página
     # do parlamentar, com o endereço da notícia sob ela (D13), e as seções de
-    # Transparência, Serviços, Acesso Rápido e Institucional (D15), e o caminho de
-    # redirecionamento (D25). A mídia
-    # (D23) fica fora até a entrega pelo nginx ser conferida (midia.md, CMS-MID-005); em
-    # desenvolvimento, liga com CMS_TIPOS_EM_CONFERENCIA=midia.
+    # Transparência, Serviços, Acesso Rápido e Institucional (D15), o caminho de
+    # redirecionamento (D25), e a mídia (D23) e o pacote de fotos (D24), ligados depois
+    # da conferência da entrega pelo nginx na produção simulada (midia.md, CMS-MID-005;
+    # pacote-galeria.md). Tirar um tipo daqui é a volta atrás dele.
     APROVADOS = (
         ResolvedorDeCaminhos.TIPO_PAGINA,
         TIPO_NOTICIA,
@@ -103,6 +103,8 @@ class DespachoDoCms:
         TIPO_NOTICIA_SOB_PARLAMENTAR,
         TIPO_TRANSPARENCIA,
         TIPO_REDIRECIONAMENTO,
+        TIPO_MIDIA,
+        TIPO_PACOTE,
     )
 
     def __init__(self, em_conferencia=()):

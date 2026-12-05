@@ -1,6 +1,7 @@
 # CMS: pacote de galeria e contêiner de arquivos
 
-Status: implementado; aprovado pelo responsável em 2026-12-05
+Status: implementado; aprovado pelo responsável em 2026-12-05; ligado no despachante no mesmo
+dia, depois da conferência na produção simulada, junto da mídia
 Última verificação: 2026-12-05 (commit `9284a0079`)
 Código principal: `cmj/cms/services/s_pacote.py`, `cmj/cms/views/v_pacote.py`,
 `cmj/cms/models/m_pacote.py`, `cmj/cms/tasks/t_pacotes.py`, `cmj/cms/conferencia/pacote.py`
@@ -157,8 +158,11 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
   - tamanho máximo do pacote: 1 GiB, somado arquivo a arquivo pelo tamanho no armazenamento.
 
   O alvo acima de um limite fica registrado como sem pacote, com o motivo, e o pedido não se
-  repete enquanto o conteúdo não mudar. Os limites vêm das settings, com esses valores como
-  padrão. Evidência: `cmj/cms/services/s_pacote.py:57`, `cmj/cms/services/s_pacote.py:336`.
+  repete enquanto o conteúdo não mudar. Os limites vêm das variáveis de ambiente
+  `CMS_PACOTE_IMAGENS_DA_PAGINA`, `CMS_PACOTE_IMAGENS_DO_ALBUM`, `CMS_PACOTE_MAXIMO_DE_BYTES` e
+  `CMS_PACOTE_MAXIMO_DE_PENDENTES`, declaradas nas settings do `cms`, com esses valores como
+  padrão; valor que não é número positivo vale o padrão. Até 2026-12-05 elas não estavam
+  declaradas, e só os padrões valiam. Evidência: `cmj/settings/cms.py:39`, `cmj/cms/services/s_pacote.py:57`, `cmj/cms/services/s_pacote.py:336`.
 - CMS-PAC-034 [implementado] A task monta o pacote arquivo a arquivo, lendo e escrevendo em blocos,
   sem carregar uma imagem inteira em memória. Grava num arquivo provisório e troca o nome no fim,
   para ninguém receber pacote pela metade. Só depois registra o pacote como pronto, com o número
@@ -286,12 +290,19 @@ Conferência em desenvolvimento, em 2026-12-05: 30 páginas com galeria comparad
 diferença. A tela não foi conferida, porque o tipo do pacote não está ligado no servidor de
 desenvolvimento.
 
+Conferência na produção simulada, em 2026-12-05, pelo `docker/prodsim/midia.sh`, com a mídia do
+dev montada e o tipo ligado: o pedido de uma galeria de 3 imagens passou pela página de espera
+(202, com `Retry-After` e sem cache), a task gerou o pacote no worker em 12 s, e o arquivo saiu
+íntegro, com o pedido de parte (206) e o condicional (304); o pacote de página restrita
+respondeu 404.
+
 Decisões tomadas na implementação, em 2026-12-05, sem o responsável, pela opção que seria a
 recomendada:
 - O tipo do pacote fica só em conferência no despachante, como a mídia (`midia.md`,
   CMS-MID-005): o pacote é entregue pelo mesmo local interno do servidor web, que ainda não foi
   conferido em produção. O botão só aparece com o tipo ligado, para nunca levar a um endereço que
-  o portal atual não atende.
+  o portal atual não atende. Ligado em 2026-12-05, junto da mídia, depois da conferência na
+  produção simulada.
 - O caminho do pacote é conferido por uma peça própria, só com o prefixo de pacotes; os prefixos
   da mídia não mudam (CMS-MID-021 e 056 ficam como estão).
 - O nome e os créditos usam o título, a descrição e o crédito da citação e, sem eles, os da mídia.

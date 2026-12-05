@@ -314,11 +314,18 @@ def test_apelido_leva_ao_pacote_no_canonico(com_fotos, abrir):
 
 @pytest.mark.spec("CMS-PAC-003")
 @pytest.mark.spec("CMS-PAC-023")
-def test_outros_sufixos_e_o_zipfile_continuam_com_o_portal_atual(com_fotos):
-    despacho = DespachoDoCms(em_conferencia=(Alvo.TIPO_PACOTE,)).despacho()
+def test_outros_sufixos_e_o_zipfile_continuam_com_o_portal_atual(
+    com_fotos, monkeypatch
+):
+    despacho = DespachoDoCms().despacho()
     for endereco in (f"{com_fotos.endereco}.pdf", f"{com_fotos.endereco}.zip.zip"):
         assert not despacho.decidir("GET", endereco, None).e_do_cms, endereco
-    # sem o tipo ligado, o .zip também fica com o portal atual
+    # sem o tipo ligado, que é a volta atrás, o .zip também fica com o portal atual
+    monkeypatch.setattr(
+        DespachoDoCms,
+        "APROVADOS",
+        tuple(t for t in DespachoDoCms.APROVADOS if t != Alvo.TIPO_PACOTE),
+    )
     assert (
         not DespachoDoCms()
         .despacho()
@@ -414,3 +421,28 @@ def test_conferencia_compara_as_imagens_com_as_citacoes_do_portal_atual(
     resultado = ResultadoDaConferencia()
     ConferidorDePacotes(ColetorDeTeste(abrir)).comparar(resultado)
     assert [d.campo for d in resultado.diferencas] == ["imagens"]
+
+
+@pytest.mark.spec("CMS-PAC-032")
+@pytest.mark.spec("CMS-PAC-033")
+def test_limites_vem_do_ambiente_com_os_padroes(settings):
+    from cmj.settings import cms as settings_do_cms
+
+    nomes = (
+        "CMS_PACOTE_IMAGENS_DA_PAGINA",
+        "CMS_PACOTE_IMAGENS_DO_ALBUM",
+        "CMS_PACOTE_MAXIMO_DE_BYTES",
+        "CMS_PACOTE_MAXIMO_DE_PENDENTES",
+    )
+    # declaradas nas settings do cms, que as leem do ambiente: sem isso o .env não vale
+    assert all(hasattr(settings_do_cms, nome) for nome in nomes)
+    for nome in nomes:
+        setattr(settings, nome, "")
+    assert LimitesDoPacote.from_settings() == LimitesDoPacote()
+    settings.CMS_PACOTE_IMAGENS_DA_PAGINA = "10"
+    settings.CMS_PACOTE_MAXIMO_DE_PENDENTES = "-3"
+    limites = LimitesDoPacote.from_settings()
+    assert (limites.imagens_da_pagina, limites.maximo_de_pendentes) == (
+        10,
+        LimitesDoPacote.PENDENTES,
+    )

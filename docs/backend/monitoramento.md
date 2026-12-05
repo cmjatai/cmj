@@ -281,6 +281,11 @@ em localhost.
   `X-Simula-IP-Cliente` troca o IP do cliente, para testar como cliente da internet.
 - O `.env` da aplicação é `docker/prodsim/cmj.env`, criado pelo `up.sh` a partir do
   `cmj.env.example`. Não ponha nele chave de serviço externo.
+- A mídia é a mesma pasta que o compose de desenvolvimento monta (`PRODSIM_MEDIA_SRC` em
+  `compose.env`), para o banco copiado do dev achar os arquivos. Leitura e escrita, como no dev:
+  a simulação grava nela só o que é da aplicação, como as miniaturas e os pacotes de fotos do
+  `cms`. Nunca varrer, medir nem apagar arquivos dela. Sem a pasta montada, o `up.sh` para; com
+  a linha comentada, a simulação usa um volume vazio próprio.
 
 | Serviço | Endereço |
 | --- | --- |
@@ -295,6 +300,7 @@ sudo docker/prodsim/up.sh             # gera certificado e cmj.env se faltarem, 
 sudo docker/prodsim/up.sh --green     # com o cmj-green também
 sudo docker/prodsim/db-from-dev.sh    # APAGA o banco da simulação e copia o do dev (pede confirmação)
 sudo docker/prodsim/smoke.sh          # verificações de ponta a ponta
+sudo docker/prodsim/midia.sh          # entrega de mídia e do pacote de fotos do cms pelo nginx
 sudo docker/prodsim/down.sh           # para; --volumes apaga os dados da simulação
 ```
 
@@ -306,3 +312,18 @@ O `smoke.sh` confere: home, estático, API e WebSocket pelo front; o 444; `/metr
 forjado; o contador de requisições que não diminui entre coletas (modo multiprocess); nenhuma
 resposta 1xx, 2xx ou 3xx no log do fail2ban; Grafana e Prometheus no ar e todos os alvos `UP`
 (os do green só contam com `--green`).
+
+O `midia.sh` confere a entrega do `cms` pelo local interno do nginx do container
+(`docs/specs/cms/midia.md` e `docs/specs/cms/pacote-galeria.md`). Pede a imagem construída com a
+mídia e o pacote ligados no despachante, o banco copiado do dev e a mídia montada. Com uma amostra
+lida do banco da simulação, confere:
+- o original de uma imagem pública, sem o local interno na resposta;
+- o pedido de parte do arquivo (`Range`) e o pedido condicional;
+- `/midiaprotegida/` pedido de fora, que responde 404;
+- a imagem fechada ao anônimo, que sai como a substituta;
+- a miniatura gerada e registrada pela task, no worker de verdade;
+- o pacote de fotos de uma galeria pequena: a espera, o arquivo pronto, íntegro, em parte e
+  condicional, e o 404 do pacote de página restrita.
+
+A miniatura e o pacote são gravados na mídia, como a aplicação faria. `ESPERA_MINIATURA` e
+`ESPERA_PACOTE` mudam a espera, em segundos.

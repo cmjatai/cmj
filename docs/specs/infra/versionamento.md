@@ -36,7 +36,7 @@ build da imagem (passo do usuário).
   `PORTALCMJ_VERSION`, repassado pelo compose de produção e pelo da produção simulada; sem ele, vale
   `master`. Evidência: `docker/Dockerfile:65-66`, `docker/docker-compose.yaml:58`,
   `docker/docker-compose.yaml:88`, `docker/docker-compose-dev-mode-prod.yaml:59`,
-  `docker/prodsim/up.sh:28-33`.
+  `docker/prodsim/up.sh:36-41`.
 - INFRA-VER-006 [implementado] A cada push no master o CI cria e envia a tag com a versão do último
   commit do push. Tag que já existe no mesmo commit não é recriada nem é erro; tag que existe em
   outro commit é erro (histórico reescrito). Evidência: `cmj/core/services/s_versao.py:60-81`, `.github/workflows/ci.yml:32`.

@@ -52,8 +52,8 @@ cd _frontend/v2018 && npm run serve | build | lint | test
 | PostgreSQL / Redis / Solr | 5433 / 6379 / 8983 |
 | Prometheus / Grafana (só em 127.0.0.1) | 9090 / 3000 |
 
-Produção simulada (imagem da produção, isolada do dev, só localhost): `sudo docker/prodsim/up.sh`,
-`smoke.sh`, `db-from-dev.sh` e `down.sh`. Portal em `https://localhost:8443`, Grafana em 3001 e
+Produção simulada (imagem da produção, isolada do dev, só localhost, com a mídia do dev):
+`sudo docker/prodsim/up.sh`, `smoke.sh`, `midia.sh`, `db-from-dev.sh` e `down.sh`. Portal em `https://localhost:8443`, Grafana em 3001 e
 Prometheus em 9091. Detalhes em `docs/backend/monitoramento.md`.
 
 ## Mapa do projeto

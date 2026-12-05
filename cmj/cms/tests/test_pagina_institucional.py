@@ -726,9 +726,12 @@ def test_tipo_aprovado_esta_ligado_e_o_de_conferencia_so_vale_em_desenvolvimento
         "parlamentar:noticia",
         "secao:transparencia",
         "redirecionamento",
+        "midia",
+        "pacote",
     )
-    # a mídia (D23) fica fora até a conferência da entrega pelo nginx
-    assert DespachoDoCms().tipos().tela_de("midia") is None
+    # a mídia (D23) e o pacote (D24), ligados depois da conferência pelo nginx
+    assert DespachoDoCms().tipos().tela_de("midia") is not None
+    assert DespachoDoCms().tipos().tela_de("pacote") is not None
     assert DespachoDoCms().tipos().tela_de("pagina") is not None
     assert DespachoDoCms().tipos().tela_de("pagina:noticia") is not None
     # o tipo que ainda não tem tela aprovada não é ligado

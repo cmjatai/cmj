@@ -34,6 +34,18 @@ CMS_MIDIA_MAXIMO_DE_PONTOS = config("CMS_MIDIA_MAXIMO_DE_PONTOS", default="", ca
 CMS_MIDIA_MAXIMO_DE_PENDENTES = config(
     "CMS_MIDIA_MAXIMO_DE_PENDENTES", default="", cast=str
 )
+# Pacote de fotos (docs/specs/cms/pacote-galeria.md, CMS-PAC-032 e 033). Limites da
+# geração; valor que não é número positivo vale o padrão de LimitesDoPacote.
+CMS_PACOTE_IMAGENS_DA_PAGINA = config(
+    "CMS_PACOTE_IMAGENS_DA_PAGINA", default="", cast=str
+)
+CMS_PACOTE_IMAGENS_DO_ALBUM = config(
+    "CMS_PACOTE_IMAGENS_DO_ALBUM", default="", cast=str
+)
+CMS_PACOTE_MAXIMO_DE_BYTES = config("CMS_PACOTE_MAXIMO_DE_BYTES", default="", cast=str)
+CMS_PACOTE_MAXIMO_DE_PENDENTES = config(
+    "CMS_PACOTE_MAXIMO_DE_PENDENTES", default="", cast=str
+)
 # Dias que fica o registro da execução que não fez nada.
 CMS_MIGRADOR_RETENCAO_EM_DIAS = config(
     "CMS_MIGRADOR_RETENCAO_EM_DIAS", default="7", cast=str
