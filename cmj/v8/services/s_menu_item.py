@@ -15,6 +15,8 @@ class ItemMenu:
     ``tipo`` vazio é link ou, com filhos, grupo. ``CABECALHO`` é um título sem link e
     ``SEPARADOR``, uma linha, os dois só dentro de um grupo. ``externo`` marca o link
     que leva para fora do portal (docs/specs/cms/menu-do-site.md, CMS-MEN-013 e 014).
+    ``descricao`` é texto puro, sem marcação, e só o painel de Acesso à Informação a
+    mostra (docs/specs/cms/acesso-informacao.md, CMS-AIN-024).
     """
 
     LINK = "link"
@@ -31,6 +33,7 @@ class ItemMenu:
     rota: str = ""
     tipo: str = ""
     externo: bool = False
+    descricao: str = ""
 
     @property
     def tipo_efetivo(self):

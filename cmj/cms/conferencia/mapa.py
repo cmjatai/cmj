@@ -9,8 +9,10 @@ Não grava nada.
 """
 
 from bs4 import BeautifulSoup
+from django.db.models import Q
 
-from cmj.cms.models import Atalho, Caminho, Secao
+from cmj.cms.models import Atalho, Caminho, ItemDeNavegacao, Secao
+from cmj.cms.services.s_mapa import MontadorDoMapa
 
 
 class RotulosDoMapa:
@@ -95,7 +97,8 @@ class ConferidorDeMapa:
 
     def _fora_das_navegacoes(self, href):
         """O link do mapa de hoje leva a uma seção ou página do cms que nenhum atalho
-        aponta."""
+        das navegações do mapa aponta: as que ele deixa de fora não contam
+        (docs/specs/cms/acesso-informacao.md, CMS-AIN-004)."""
         caminho = (
             Caminho.objects.filter(endereco__iexact=(href or "").lstrip("/"))
             .values_list("secao_id", "pagina_id")
@@ -104,8 +107,17 @@ class ConferidorDeMapa:
         if caminho is None:
             return False
         secao_id, pagina_id = caminho
+        # o atalho de raiz não tem item; o de item conta se está numa navegação do mapa
+        atalhos = Atalho.objects.filter(
+            Q(itens__isnull=True)
+            | Q(
+                itens__in=ItemDeNavegacao.objects.exclude(
+                    navegacao__chave__in=MontadorDoMapa.FORA
+                )
+            )
+        ).distinct()
         if secao_id:
-            return not Atalho.objects.filter(secao_id=secao_id).exists()
+            return not atalhos.filter(secao_id=secao_id).exists()
         if pagina_id:
-            return not Atalho.objects.filter(pagina_id=pagina_id).exists()
+            return not atalhos.filter(pagina_id=pagina_id).exists()
         return False

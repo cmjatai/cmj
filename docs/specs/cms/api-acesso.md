@@ -102,13 +102,13 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
   permissão não migra. A de classe que não virou seção, a de alvo que não está no `cms` e a
   que repete outra não são gravadas e saem como divergência. A que some na origem é apagada,
   e a criada no próprio `cms` nunca é tocada (`migrador.md`, CMS-MIG-004, 032 e 101).
-  Evidência: `cmj/cms/migrador/transformacao.py:782`, `cmj/cms/migrador/gravacao.py:1133`, `cmj/cms/migrador/origem.py:388`.
+  Evidência: `cmj/cms/migrador/transformacao.py:782`, `cmj/cms/migrador/gravacao.py:1163`, `cmj/cms/migrador/origem.py:406`.
 - CMS-API-065 [implementado] A regra de acesso é lida pelo superusuário e pelo grupo de
   estrutura, e nunca é pública.
   Evidência: `cmj/cms/services/s_acesso.py:111`.
 - CMS-API-066 [implementado] A página ou a seção que o migrador exclui leva junto as regras de
   acesso dela.
-  Evidência: `cmj/cms/migrador/gravacao.py:1133`.
+  Evidência: `cmj/cms/migrador/gravacao.py:1163`.
 
 ### Tela
 

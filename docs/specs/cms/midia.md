@@ -84,7 +84,7 @@ Como o portal atual entrega:
 - CMS-MID-001 [implementado] O endereço de um caminho de mídia, o canônico, o de uma citação ou um
   apelido, é do tipo mídia e, com o tipo ligado, é atendido pelo `cms`, que entrega o arquivo da
   versão em uso.
-  Evidência: `cmj/cms/views/v_ligados.py:52`, `cmj/cms/services/s_midia.py:551`.
+  Evidência: `cmj/cms/views/v_ligados.py:57`, `cmj/cms/services/s_midia.py:551`.
 - CMS-MID-002 [implementado] O endereço de um caminho de mídia seguido de um ponto e de uma largura
   só de algarismos também é do tipo mídia e pede a miniatura dessa largura. É a única exceção à
   regra de que endereço com ponto fica com o portal atual (`despachante.md`, CMS-DSP-010):

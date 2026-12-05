@@ -21,11 +21,14 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 
 from cmj.cms.conferencia.acervo import ConferidorDeAcervo
+from cmj.cms.conferencia.acesso_rapido import ConferidorDeAcessoRapido
 from cmj.cms.conferencia.albuns import ConferidorDeAlbuns
 from cmj.cms.conferencia.listagem import ConferidorDeListagem
 from cmj.cms.conferencia.mapa import ConferidorDeMapa
 from cmj.cms.conferencia.midia import ConferidorDeMidia
 from cmj.cms.conferencia.navegacao import ConferidorDeNavegacao
+from cmj.cms.conferencia.parlamentar import ConferidorDeParlamentar
+from cmj.cms.conferencia.transparencia import ConferidorDaTransparencia
 from cmj.cms.conferencia.videos import ConferidorDeVideos
 from cmj.cms.migrador.origem import LeitorDaOrigem
 from cmj.cms.models import Caminho, Divergencia, Pagina
@@ -419,6 +422,9 @@ class Conferencia:
         "videos",
         "acervo",
         "midia",
+        "parlamentar",
+        "transparencia",
+        "acesso-rapido",
     )
 
     def __init__(
@@ -434,6 +440,9 @@ class Conferencia:
         self.videos = ConferidorDeVideos(coletor)
         self.acervo = ConferidorDeAcervo(coletor)
         self.midias = ConferidorDeMidia(coletor)
+        self.parlamentares = ConferidorDeParlamentar(coletor)
+        self.transparencias = ConferidorDaTransparencia(coletor)
+        self.acessos_rapidos = ConferidorDeAcessoRapido(coletor)
         self.atual = ExtratorDeConteudo.do_portal_atual()
         self.v8 = ExtratorDeConteudo.do_v8()
 
@@ -476,6 +485,12 @@ class Conferencia:
             self.acervo.comparar(resultado)
         if "midia" in camadas:
             self.midias.comparar(resultado)
+        if "parlamentar" in camadas:
+            self.parlamentares.comparar(resultado)
+        if "transparencia" in camadas:
+            self.transparencias.comparar(resultado)
+        if "acesso-rapido" in camadas:
+            self.acessos_rapidos.comparar(resultado)
         return resultado
 
     def _conteudo(self, endereco, resultado):

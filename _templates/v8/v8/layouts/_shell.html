@@ -11,6 +11,7 @@
       {% v8_identidade as v8_casa %}
       <div class="v8-faixa" data-v8-faixa>
         <a class="v8-faixa-marca" href="/">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
+        {% include "v8/shell/acesso_informacao.html" %}
       </div>
     {% endblock %}
     {% block header %}

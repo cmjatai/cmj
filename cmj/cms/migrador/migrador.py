@@ -292,10 +292,16 @@ class MigradorDoSigad:
         for papel in (
             transformador.PAPEL,
             transformador.PAPEL_DE_ATALHO,
+            transformador.PAPEL_DE_ATALHO_DE_DOCUMENTO,
             self.gravador.PAPEL_ENDERECO_DE_SECAO,
         ):
             self.relator.examinar_papel(papel)
-        plano = transformador.projetar(classes, self.leitor.relacoes(), secao_de)
+        plano = transformador.projetar(
+            classes,
+            self.leitor.relacoes(),
+            secao_de,
+            self.leitor.documentos_pntp(),
+        )
         self.relator.contar("itens_lidos", len(plano.itens))
         self.gravador.navegacoes(
             plano, apagar=not self.relator.contagens.get("exclusoes_retidas")

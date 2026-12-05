@@ -16,7 +16,7 @@ Nada aqui recebe a requisição.
 from dataclasses import dataclass
 
 from django.core.paginator import EmptyPage, Paginator
-from django.db.models import F
+from django.db.models import F, Q
 
 from cmj.cms.models import Caminho, Pagina, Secao, Visibilidade
 from cmj.cms.services.s_html import PoliticaDeHtml
@@ -103,17 +103,23 @@ class NumeroDaPagina:
 class ListaDaSecao:
     """As páginas de um tipo, as notícias quando ele não é dito, da própria seção, que
     o usuário lê e que têm a marca de aparecer nas listagens, da publicação mais nova
-    para a mais antiga (CMS-LIS-010, 011 e 014)."""
+    para a mais antiga (CMS-LIS-010, 011 e 014).
+
+    Template Method: ``criterio`` diz de onde vêm as páginas; a subclasse o troca e
+    fica com a leitura, a marca e a ordem."""
 
     def __init__(self, tipo=Pagina.Tipo.NOTICIA):
         self.tipo = tipo
+
+    def criterio(self, secao):
+        return Q(secao=secao)
 
     def da(self, secao, usuario):
         return (
             Pagina.service.visiveis(
                 usuario,
                 Pagina.objects.filter(
-                    secao=secao,
+                    self.criterio(secao),
                     tipo=self.tipo,
                     listar=True,
                     caminhos__canonico=True,

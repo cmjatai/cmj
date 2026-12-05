@@ -72,7 +72,7 @@ Imagens, que são restritas e têm outra tela, foram copiadas com a mesma aprese
 - CMS-ALB-010 [implementado] O endereço da página do tipo galeria abre a página no v8, com o título,
   a descrição, o texto e a grade de miniaturas da galeria, como a galeria numa notícia
   (`galeria.md`, CMS-GAL-030 a 032).
-  Evidência: `cmj/cms/views/v_ligados.py:45`, `_templates/v8/v8/partials/cms/blocos.html:38`.
+  Evidência: `cmj/cms/views/v_ligados.py:50`, `_templates/v8/v8/partials/cms/blocos.html:38`.
 - CMS-ALB-011 [implementado] Quem não lê a página recebe a resposta de endereço inexistente do v8.
   Evidência: `cmj/cms/services/s_pagina_tela.py:137`.
 
@@ -81,7 +81,7 @@ Imagens, que são restritas e têm outra tela, foram copiadas com a mesma aprese
 - CMS-ALB-020 [implementado] O endereço da seção de apresentação galerias abre a lista de álbuns:
   um cartão para cada bloco de galeria, com pelo menos uma imagem, de página que o usuário lê e
   que tem a marca de aparecer nas listagens, qualquer que seja a seção e o tipo da página.
-  Evidência: `cmj/cms/services/s_albuns.py:49`, `cmj/cms/views/v_ligados.py:44`.
+  Evidência: `cmj/cms/services/s_albuns.py:49`, `cmj/cms/views/v_ligados.py:49`.
 - CMS-ALB-021 [implementado] A ordem é a da publicação da página, da mais nova para a mais antiga; no
   empate, da criada por último para a primeira. A lista é paginada em 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-012 e 013).
@@ -105,7 +105,7 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
 - CMS-ALB-030 [implementado] A seção e as páginas são buscadas pelos serviços delas, com o usuário
   da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta: o número de
   páginas não revela álbum que o usuário não lê. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_albuns.py:55`, `cmj/cms/services/s_listagem.py:177`.
+  Evidência: `cmj/cms/services/s_albuns.py:55`, `cmj/cms/services/s_listagem.py:183`.
 - CMS-ALB-031 [implementado] A imagem de um álbum do acervo só aparece no cartão quando uma página
   que o usuário lê a cita; o álbum interno continua fora do alcance de quem não consulta o
   acervo (`galeria.md`, CMS-GAL-040). Item da varredura: 1.

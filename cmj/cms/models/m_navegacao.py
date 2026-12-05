@@ -47,9 +47,9 @@ class Atalho(RegistroDoCms):
     """Destino nomeado e reutilizável: o mesmo atalho serve a vários itens."""
 
     rotulo = models.CharField(verbose_name=_("rótulo"), max_length=250)
-    subtitulo = models.CharField(
-        verbose_name=_("subtítulo"), max_length=250, blank=True, default=""
-    )
+    # HTML, pela política do cms, sem limite de tamanho (docs/specs/cms/transparencia.md,
+    # D6)
+    subtitulo = models.TextField(verbose_name=_("subtítulo"), blank=True, default="")
     descricao = models.TextField(verbose_name=_("descrição"), blank=True, default="")
     icone = models.CharField(
         verbose_name=_("ícone"), max_length=50, blank=True, default=""

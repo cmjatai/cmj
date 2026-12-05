@@ -810,7 +810,9 @@ class GravadorDoDestino:
 
     PAPEL_NAVEGACAO = "sigad.navegacao"
     PAPEL_ATALHO = "sigad.classe.atalho"
-    PAPEIS_DE_ITEM = ("sigad.classe:", "sigad.relacao:")
+    PAPEL_ATALHO_DE_DOCUMENTO = "sigad.documento.atalho"
+    PAPEIS_DE_ATALHO = (PAPEL_ATALHO, PAPEL_ATALHO_DE_DOCUMENTO)
+    PAPEIS_DE_ITEM = ("sigad.classe:", "sigad.relacao:", "sigad.documento:")
     CAMPOS_DO_ATALHO = (
         "rotulo",
         "subtitulo",
@@ -840,7 +842,7 @@ class GravadorDoDestino:
             navegacao = gravadas.get(projecao.chave)
             digital = projecao.digital()
             # o atalho de raiz que não foi gravado deixa a navegação sem raiz
-            raiz_id = atalhos.get(projecao.raiz_origem_id) or None
+            raiz_id = atalhos.get((self.PAPEL_ATALHO, projecao.raiz_origem_id)) or None
             mudou = navegacao is None or navegacao.projecao_digital != digital
             if not mudou and not self.simular:
                 mudou = navegacao.raiz_id != raiz_id
@@ -873,54 +875,76 @@ class GravadorDoDestino:
         return mapa
 
     def _gravar_atalhos(self, projecoes, apagar):
-        """Devolve, por id da classe, o id do atalho."""
+        """Devolve, pela origem, papel e id da classe ou do documento, o id do
+        atalho."""
         secoes = dict(
             Secao.objects.filter(origem_papel=self.PAPEL_SECAO).values_list(
                 "origem_id", "pk"
             )
         )
+        paginas = dict(
+            Pagina.objects.filter(
+                origem_papel=self.PAPEL_PAGINA,
+                origem_id__in=[
+                    projecao.pagina_origem_id
+                    for projecao in projecoes
+                    if projecao.pagina_origem_id is not None
+                ],
+            ).values_list("origem_id", "pk")
+        )
         gravados = {
-            atalho.origem_id: atalho
-            for atalho in Atalho.objects.filter(origem_papel=self.PAPEL_ATALHO)
+            (atalho.origem_papel, atalho.origem_id): atalho
+            for atalho in Atalho.objects.filter(origem_papel__in=self.PAPEIS_DE_ATALHO)
         }
         mapa = {}
         for projecao in projecoes:
-            with self.relator.examinando(self.PAPEL_ATALHO, projecao.origem_id):
-                secao_id = None
+            with self.relator.examinando(projecao.origem_papel, projecao.origem_id):
+                secao_id = pagina_id = None
                 if projecao.secao_origem_id is not None:
                     secao_id = secoes.get(projecao.secao_origem_id)
                     if secao_id is None and not self.simular:
                         self.relator.divergir(
                             "atalho_sem_alvo",
-                            self.PAPEL_ATALHO,
+                            projecao.origem_papel,
                             projecao.origem_id,
                             "A seção do atalho não está no cms.",
                         )
                         continue
-                atalho = gravados.get(projecao.origem_id)
+                if projecao.pagina_origem_id is not None:
+                    pagina_id = paginas.get(projecao.pagina_origem_id)
+                    if pagina_id is None and not self.simular:
+                        self.relator.divergir(
+                            "atalho_sem_alvo",
+                            projecao.origem_papel,
+                            projecao.origem_id,
+                            "A página do atalho não está no cms.",
+                        )
+                        continue
+                atalho = gravados.get(projecao.origem)
                 digital = projecao.digital()
                 mudou = (
                     atalho is None
                     or atalho.projecao_digital != digital
                     or atalho.secao_id != secao_id
+                    or atalho.pagina_id != pagina_id
                 )
                 if mudou:
                     self.relator.contar("atalhos_gravados")
                     if not self.simular:
                         atalho = self._gravar_atalho(
-                            atalho, projecao, digital, secao_id
+                            atalho, projecao, digital, secao_id, pagina_id
                         )
-                mapa[projecao.origem_id] = atalho.pk if atalho is not None else 0
+                mapa[projecao.origem] = atalho.pk if atalho is not None else 0
         return mapa
 
-    def _gravar_atalho(self, atalho, projecao, digital, secao_id):
+    def _gravar_atalho(self, atalho, projecao, digital, secao_id, pagina_id=None):
         nova = atalho is None
         atalho = atalho or Atalho(
-            origem_papel=self.PAPEL_ATALHO, origem_id=projecao.origem_id
+            origem_papel=projecao.origem_papel, origem_id=projecao.origem_id
         )
         for campo in self.CAMPOS_DO_ATALHO:
             setattr(atalho, campo, getattr(projecao, campo))
-        atalho.secao_id, atalho.pagina_id = secao_id, None
+        atalho.secao_id, atalho.pagina_id = secao_id, pagina_id
         atalho.projecao_digital = digital
         atalho.modified = projecao.created if nova else self.relogio()
         if nova:
@@ -955,10 +979,10 @@ class GravadorDoDestino:
                 # o item de cima não foi gravado: este também não é
                 continue
             atalho_id = None
-            if projecao.atalho_origem_id is not None:
-                if projecao.atalho_origem_id not in atalhos:
+            if projecao.atalho is not None:
+                if projecao.atalho not in atalhos:
                     continue
-                atalho_id = atalhos[projecao.atalho_origem_id]
+                atalho_id = atalhos[projecao.atalho]
             navegacao_id = navegacoes[projecao.chave]
             pai_id = mapa[projecao.pai] if projecao.pai is not None else None
             item = gravados.get(projecao.origem)
@@ -1025,9 +1049,15 @@ class GravadorDoDestino:
     def _apagar_atalhos_ausentes(self, projecoes, apagar):
         if not apagar:
             return
-        presentes = {projecao.origem_id for projecao in projecoes}
-        ausentes = Atalho.objects.filter(origem_papel=self.PAPEL_ATALHO).exclude(
-            origem_id__in=presentes
+        presentes = {projecao.origem for projecao in projecoes}
+        ausentes = Atalho.objects.filter(
+            pk__in=[
+                pk
+                for pk, papel, origem_id in Atalho.objects.filter(
+                    origem_papel__in=self.PAPEIS_DE_ATALHO
+                ).values_list("pk", "origem_papel", "origem_id")
+                if (papel, origem_id) not in presentes
+            ]
         )
         quantos = ausentes.count()
         self.relator.contar("atalhos_excluidos", quantos)

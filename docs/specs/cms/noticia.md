@@ -80,7 +80,7 @@ publicação.
   v8. O tipo só é ligado no despachante depois da aprovação visual do responsável; antes, pela
   configuração de conferência (`pagina-institucional.md`, CMS-PIN-034). A notícia foi aprovada
   em 2026-11-29 e está ligada.
-  Evidência: `cmj/cms/views/v_ligados.py:25`, `cmj/cms/views/v_pagina.py:27`.
+  Evidência: `cmj/cms/views/v_ligados.py:27`, `cmj/cms/views/v_pagina.py:27`.
 - CMS-NOT-011 [implementado] A página usa o layout `app_topbar` e mostra, nesta ordem: os
   parlamentares ligados, o título, a descrição, o autor e a data de publicação, os blocos, as
   matérias ligadas, a anterior e a próxima, e as relacionadas.

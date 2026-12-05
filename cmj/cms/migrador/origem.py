@@ -385,6 +385,24 @@ class LeitorDaOrigem:
             )
         )
 
+    def documentos_pntp(self):
+        """Os documentos públicos marcados como PNTP, como a página atual os lista
+        (docs/specs/cms/transparencia.md, CMS-TRA-040)."""
+        return list(
+            Documento.objects.public_all_docs()
+            .filter(pntp=True, classe__isnull=False)
+            .order_by("-public_date", "-created", "id")
+            .values(
+                "id",
+                "classe_id",
+                "titulo",
+                "descricao",
+                "icon_doc",
+                "owner_id",
+                "created",
+            )
+        )
+
     def regras_de_classe(self):
         """As regras de classe que têm usuário: a regra só de permissão não migra
         (CMS-MIG-101)."""

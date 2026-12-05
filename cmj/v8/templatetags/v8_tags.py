@@ -119,13 +119,32 @@ def v8_menu_chave(context):
     return s_global.hash_permissoes(_usuario(context))
 
 
+# Atributo da requisição que guarda a parte da chave da fonte: calculada uma vez, serve ao
+# menu principal e ao painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md,
+# CMS-AIN-051).
+_CHAVE_DA_FONTE = "_v8_chave_da_fonte"
+
+
 @register.simple_tag(takes_context=True)
 def v8_menu_fonte(context, contexto=s_global.CONTEXTO_PRINCIPAL):
     """A parte da chave de cache que a fonte do menu principal informa; vazia nos
     outros contextos (docs/specs/cms/menu-do-site.md, CMS-MEN-020)."""
     if (contexto or s_global.CONTEXTO_PRINCIPAL) != s_global.CONTEXTO_PRINCIPAL:
         return ""
-    return s_menu.PortaDeMenu.chave(_usuario(context))
+    request = context.get("request")
+    guardada = getattr(request, _CHAVE_DA_FONTE, None)
+    if guardada is None:
+        guardada = s_menu.PortaDeMenu.chave(_usuario(context))
+        if request is not None:
+            setattr(request, _CHAVE_DA_FONTE, guardada)
+    return guardada
+
+
+@register.simple_tag(takes_context=True)
+def v8_painel_acesso(context):
+    """O painel de Acesso à Informação da faixa da marca, da porta de menu; vazio sem
+    fonte ou na falha dela (docs/specs/cms/acesso-informacao.md, CMS-AIN-030 e 031)."""
+    return s_menu.PortaDeMenu.painel(_usuario(context))
 
 
 @register.simple_tag(takes_context=True)

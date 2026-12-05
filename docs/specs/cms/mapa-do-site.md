@@ -59,28 +59,29 @@ dos Serviços e do Acesso Rápido.
 
 - CMS-MAP-001 [implementado] O mapa é montado das navegações que o usuário lê, sem marcação própria:
   só os itens ativos cujo alvo ele lê, com a mesma poda do menu (`navegacao.md`).
-  Evidência: `cmj/cms/services/s_mapa.py:75`.
+  Evidência: `cmj/cms/services/s_mapa.py:78`.
 - CMS-MAP-002 [implementado] A base do mapa é o menu geral, na ordem dele: cada item de primeiro
   nível é um bloco do mapa, com os itens dele abaixo.
-  Evidência: `cmj/cms/services/s_mapa.py:85`.
+  Evidência: `cmj/cms/services/s_mapa.py:92`.
 - CMS-MAP-003 [implementado] O item que leva à raiz de outra navegação recebe, abaixo dele, os itens
   dessa navegação. É o caso de "Transparência" e de "Serviços".
-  Evidência: `cmj/cms/services/s_mapa.py:120`.
+  Evidência: `cmj/cms/services/s_mapa.py:127`.
 - CMS-MAP-004 [implementado] A navegação que não foi pendurada em nenhum item entra como um bloco a
   mais, no fim, com o título dela e o link da raiz, na ordem de cadastro. A navegação cujos
-  links já estão todos no mapa não entra de novo.
-  Evidência: `cmj/cms/services/s_mapa.py:94`.
+  links já estão todos no mapa não entra de novo, e a do painel de Acesso à Informação, que
+  repete a Transparência, não entra (`acesso-informacao.md`, CMS-AIN-004).
+  Evidência: `cmj/cms/services/s_mapa.py:101`.
 - CMS-MAP-005 [implementado] O atalho com itens abaixo aparece como link, com os itens dele abaixo.
   O grupo aparece como título sem link. O cabeçalho vira um subtítulo dentro do bloco, e o
   separador não aparece.
-  Evidência: `cmj/cms/services/s_mapa.py:130`, `_templates/v8/v8/partials/cms/mapa_itens.html:4`.
+  Evidência: `cmj/cms/services/s_mapa.py:137`, `_templates/v8/v8/partials/cms/mapa_itens.html:4`.
 
 ### Tela
 
 - CMS-MAP-010 [implementado] O endereço da seção de apresentação mapa abre o mapa do site no v8: o
   título da seção e os blocos, cada um com o título e a lista aninhada dos itens. A tela é HTML
   do Django, sem Vue, e funciona sem JavaScript.
-  Evidência: `cmj/cms/views/v_mapa.py:7`, `_templates/v8/v8/cms/mapa.html:4`, `cmj/cms/views/v_ligados.py:28`.
+  Evidência: `cmj/cms/views/v_mapa.py:7`, `_templates/v8/v8/cms/mapa.html:4`, `cmj/cms/views/v_ligados.py:30`.
 - CMS-MAP-011 [implementado] O link para fora do portal abre em outra aba, sem dar à página aberta
   acesso à do portal.
   Evidência: `_templates/v8/v8/partials/cms/mapa_itens.html:7`.
@@ -95,14 +96,14 @@ Modelagem feita em 2026-11-29 sobre o endereço do mapa, pelos sete itens da var
 - CMS-MAP-020 [implementado] A seção é buscada pelo serviço dela, e os itens, pelo serviço de
   navegação, com o usuário da requisição: o item cujo alvo ele não lê não aparece nem com o
   rótulo. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_listagem.py:177`, `cmj/cms/services/s_navegacao.py:266`.
+  Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/services/s_navegacao.py:268`.
 - CMS-MAP-021 [implementado] O endereço de cada link vem do registro do atalho, conferido na cópia,
   e os rótulos saem com escape. Nenhum valor da requisição entra no mapa. Itens da varredura: 3
   e 4.
   Evidência: `_templates/v8/v8/partials/cms/mapa_itens.html:7`, `cmj/cms/views/v_mapa.py:11`.
 - CMS-MAP-022 [implementado] A tela faz um número fixo de consultas, qualquer que seja o número de
   navegações e de itens. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_navegacao.py:184`.
+  Evidência: `cmj/cms/services/s_navegacao.py:186`.
 
 ## Desenho
 

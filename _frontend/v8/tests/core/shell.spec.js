@@ -120,6 +120,25 @@ function montarMenuDoUsuario() {
     <main><p id="fora">fora</p></main>`
 }
 
+// A faixa da marca com o painel de Acesso à Informação, acima da topbar com um grupo do menu e o
+// menu do usuário (docs/specs/cms/acesso-informacao.md, CMS-AIN-041).
+function montarPainelDeAcesso() {
+  montarMenuDoUsuario()
+  document.body.insertAdjacentHTML('afterbegin', `
+    <div class="v8-faixa">
+      <a href="/">Câmara</a>
+      <div class="v8-acesso">
+        <details id="acesso" class="v8-acesso-painel">
+          <summary id="gatilho-acesso" tabindex="0">Acesso à Informação</summary>
+          <nav class="v8-acesso-conteudo" aria-label="Acesso à Informação">
+            <p id="categoria-acesso">Despesas</p>
+            <ul><li><a id="item-acesso" href="#diarias">Diárias</a></li></ul>
+          </nav>
+        </details>
+      </div>
+    </div>`)
+}
+
 // A sidebar do app_sidebar como o Django a renderiza: a primeira linha e um grupo com ícone, cujo
 // filho não tem ícone, mais um link com ícone.
 function montarSidebar({ sidebar = 'recolhida' } = {}) {
@@ -538,6 +557,56 @@ describe('shell', () => {
       clicar('fora')
 
       expect(grupo('usuario').open).toBe(false)
+    })
+  })
+
+  describe('painel de Acesso à Informação', () => {
+    it('CMS-AIN-041: clique dentro do painel o mantém aberto, e clique fora o fecha', () => {
+      ambiente({ telaLarga: true })
+      montarPainelDeAcesso()
+      iniciar()
+      grupo('acesso').open = true
+
+      clicar('categoria-acesso')
+      expect(grupo('acesso').open).toBe(true)
+
+      clicar('fora')
+      expect(grupo('acesso').open).toBe(false)
+    })
+
+    it('CMS-AIN-041: abrir um grupo do menu ou o menu do usuário fecha o painel, e abrir o painel fecha os grupos', () => {
+      ambiente({ telaLarga: true })
+      montarPainelDeAcesso()
+      iniciar()
+      grupo('acesso').open = true
+      clicar('dentro-1')
+      expect(grupo('acesso').open).toBe(false)
+
+      grupo('acesso').open = true
+      clicar('nome-completo')
+      expect(grupo('acesso').open).toBe(false)
+
+      grupo('grupo-1').open = true
+      grupo('usuario').open = true
+      clicar('gatilho-acesso')
+      expect([grupo('grupo-1').open, grupo('usuario').open]).toEqual([false, false])
+    })
+
+    it('CMS-AIN-041: ESC fecha o painel e devolve o foco ao botão, em tela larga e estreita', () => {
+      for (const telaLarga of [true, false]) {
+        ambiente({ telaLarga })
+        montarPainelDeAcesso()
+        iniciar()
+        grupo('acesso').open = true
+        document.getElementById('item-acesso').focus()
+
+        teclar('Escape')
+
+        expect(grupo('acesso').open).toBe(false)
+        expect(document.activeElement).toBe(document.getElementById('gatilho-acesso'))
+        parar()
+        parar = null
+      }
     })
   })
 

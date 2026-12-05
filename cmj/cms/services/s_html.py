@@ -125,7 +125,7 @@ CAMPOS_DE_TEXTO = (
     .declarar("cms.Pagina", html=("descricao",))
     .declarar("cms.Bloco", html=("descricao", "texto"))
     .declarar("cms.Midia", html=("descricao",))
-    .declarar("cms.Atalho", html=("descricao",))
+    .declarar("cms.Atalho", html=("subtitulo", "descricao"))
     .declarar("cms.Album", html=("descricao",))
     .declarar("cms.ItemDeGaleria", html=("descricao",))
 )

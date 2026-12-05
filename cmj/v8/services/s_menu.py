@@ -11,6 +11,7 @@ CMS-MEN-001 a 004). O v8 não conhece quem registra a fonte.
 """
 
 import logging
+from dataclasses import dataclass
 
 from django.urls import NoReverseMatch, reverse
 
@@ -129,6 +130,20 @@ MENUS = {
 }
 
 
+@dataclass(frozen=True)
+class PainelDeAcesso:
+    """Value Object: o painel de Acesso à Informação da faixa da marca
+    (docs/specs/cms/acesso-informacao.md, CMS-AIN-030). ``colunas`` é uma tupla de
+    colunas, cada uma uma tupla de categorias (``ItemMenu`` sem link, com os itens em
+    ``filhos``). Vazio, o shell não mostra o painel, nem o Radar, nem o selo."""
+
+    titulo: str = ""
+    colunas: tuple = ()
+
+    def __bool__(self):
+        return bool(self.colunas)
+
+
 class FonteDeMenuPadrao:
     """Null Object: o menu principal sem fonte registrada."""
 
@@ -146,6 +161,10 @@ class FonteDeMenuPadrao:
     def do_usuario(self, usuario):
         """Os itens que a fonte acrescenta ao menu do usuário, antes dos declarados."""
         return ()
+
+    def painel(self, usuario):
+        """O painel de Acesso à Informação: sem fonte, vazio."""
+        return PainelDeAcesso()
 
 
 class PortaDeMenu:
@@ -186,6 +205,10 @@ class PortaDeMenu:
     @classmethod
     def do_usuario(cls, usuario):
         return cls._pedir("do_usuario", usuario)
+
+    @classmethod
+    def painel(cls, usuario):
+        return cls._pedir("painel", usuario)
 
 
 class MenuVisivel:

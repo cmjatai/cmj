@@ -52,69 +52,72 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
   de `modelo.md`, CMS-MOD-060 a 066 e 068.
   Evidência: `cmj/cms/models/m_navegacao.py:17`, `cmj/cms/models/m_navegacao.py:46`, `cmj/cms/models/m_navegacao.py:116`.
 - CMS-NAV-002 [implementado] A navegação tem chave textual única e título. As chaves são `menu`,
-  `transparencia`, `acesso-rapido`, `servicos` e `institucional`. A de uma árvore PNTP só
-  existe quando a classe raiz existe e está marcada como PNTP.
-  Evidência: `cmj/cms/models/m_navegacao.py:20`, `cmj/cms/migrador/navegacao.py:128`.
+  `transparencia`, `acesso-rapido`, `servicos`, `institucional` e `acesso-a-informacao`, a do
+  painel do cabeçalho (`acesso-informacao.md`). A de uma árvore PNTP só existe quando a classe
+  raiz existe e está marcada como PNTP.
+  Evidência: `cmj/cms/models/m_navegacao.py:20`, `cmj/cms/migrador/navegacao.py:232`.
 - CMS-NAV-003 [implementado] O banco garante: o atalho tem um alvo só (seção, página, caminho do
   portal ou endereço externo); só o item do tipo atalho aponta um atalho, e ele sempre aponta.
   O registro recusa item cujo pai é de outra navegação.
   Evidência: `cmj/cms/models/m_navegacao.py:91`, `cmj/cms/models/m_navegacao.py:162`, `cmj/cms/models/m_navegacao.py:175`.
 - CMS-NAV-004 [implementado] O item de grupo e o de cabeçalho têm rótulo próprio. O de atalho usa o
   rótulo do atalho, e o separador não tem rótulo.
-  Evidência: `cmj/cms/migrador/navegacao.py:230`, `cmj/cms/services/s_navegacao.py:252`.
+  Evidência: `cmj/cms/migrador/navegacao.py:396`, `cmj/cms/services/s_navegacao.py:254`.
 - CMS-NAV-005 [implementado] O caminho do portal guardado no atalho é relativo: começa por uma
   barra só, sem esquema nem host, e pode levar parâmetros. O endereço externo só aceita `http`
   e `https`.
   Evidência: `cmj/cms/services/s_navegacao.py:56`, `cmj/cms/models/m_navegacao.py:91`.
-- CMS-NAV-006 [implementado] A descrição do atalho é HTML, declarada no registro de campos de texto
-  do `cms` e no saneamento global. Rótulo, ícone e código de transparência são texto puro.
-  Evidência: `cmj/cms/services/s_html.py:128`, `sapl/sanitize.py:136`, `cmj/cms/migrador/navegacao.py:250`.
+- CMS-NAV-006 [implementado] O subtítulo e a descrição do atalho são HTML, declarados no registro
+  de campos de texto do `cms` e no saneamento global; o subtítulo não tem limite de tamanho
+  (`transparencia.md`, D6). Rótulo, ícone e código de transparência são texto puro.
+  Evidência: `cmj/cms/services/s_html.py:128`, `sapl/sanitize.py:136`, `cmj/cms/migrador/navegacao.py:414`.
 
 ### Atalhos copiados
 
 - CMS-NAV-010 [implementado] Cada classe que aparece em alguma navegação dá origem a um atalho só,
   achado pelo id da classe, com o rótulo (o apelido ou, sem ele, o título), o subtítulo, a
-  descrição, o ícone e o código de transparência dela.
-  Evidência: `cmj/cms/migrador/navegacao.py:250`, `cmj/cms/migrador/gravacao.py:875`.
+  descrição, o ícone e o código de transparência dela. O documento marcado como PNTP dá origem
+  ao atalho da página dele (`transparencia.md`, CMS-TRA-040).
+  Evidência: `cmj/cms/migrador/navegacao.py:414`, `cmj/cms/migrador/gravacao.py:877`.
 - CMS-NAV-011 [implementado] O atalho da classe que virou seção aponta a seção.
-  Evidência: `cmj/cms/migrador/navegacao.py:250`.
+  Evidência: `cmj/cms/migrador/navegacao.py:414`.
 - CMS-NAV-012 [implementado] O atalho da classe de redirecionamento por endereço aponta o destino:
   caminho do portal, quando o destino é relativo ou é o endereço completo do portal em
   produção, e endereço externo nos demais casos (`migrador.md`, CMS-MIG-055).
-  Evidência: `cmj/cms/migrador/navegacao.py:250`, `cmj/cms/services/s_navegacao.py:56`.
+  Evidência: `cmj/cms/migrador/navegacao.py:414`, `cmj/cms/services/s_navegacao.py:56`.
 - CMS-NAV-013 [implementado] A classe de redirecionamento por endereço deixa, no endereço dela, um
   caminho de redirecionamento para o destino (`migrador.md`, CMS-MIG-051). A classe que não é
   pública não deixa caminho. O caminho que colide com outro não é gravado e sai como
   divergência.
-  Evidência: `cmj/cms/migrador/navegacao.py:300`, `cmj/cms/migrador/gravacao.py:1066`.
+  Evidência: `cmj/cms/migrador/navegacao.py:465`, `cmj/cms/migrador/gravacao.py:1096`.
 - CMS-NAV-014 [implementado] A classe de redirecionamento por nome de rota não vira atalho nem
   item: dá origem a registro de trilha, na carga inicial da segunda etapa. Marcada em alguma
   navegação, sai como divergência.
-  Evidência: `cmj/cms/migrador/navegacao.py:250`.
+  Evidência: `cmj/cms/migrador/navegacao.py:414`.
 - CMS-NAV-015 [implementado] A seção que tem destino de redirecionamento continua com o atalho
   apontando a seção, e o caso sai como divergência.
-  Evidência: `cmj/cms/migrador/navegacao.py:250`.
+  Evidência: `cmj/cms/migrador/navegacao.py:414`.
 - CMS-NAV-016 [implementado] O destino que não é caminho válido do portal nem endereço `http` ou
   `https` não vira alvo: o atalho não é gravado, os itens dele também não, e o caso sai como
   divergência.
-  Evidência: `cmj/cms/migrador/navegacao.py:293`, `cmj/cms/services/s_navegacao.py:56`.
+  Evidência: `cmj/cms/migrador/navegacao.py:458`, `cmj/cms/services/s_navegacao.py:56`.
 
 ### Menu geral
 
 - CMS-NAV-020 [implementado] O menu geral é a árvore das classes marcadas para o menu, a partir
   das raízes marcadas; a filha entra quando também está marcada. A ordem entre irmãos é a do
   código da classe.
-  Evidência: `cmj/cms/migrador/navegacao.py:35`.
+  Evidência: `cmj/cms/migrador/navegacao.py:58`.
 - CMS-NAV-021 [implementado] A classe de título `__` vira separador. A de destino `__` vira grupo,
   quando tem filha no menu, ou cabeçalho, quando não tem, com o rótulo da classe. As demais
   viram item de atalho.
-  Evidência: `cmj/cms/migrador/navegacao.py:223`.
+  Evidência: `cmj/cms/migrador/navegacao.py:389`.
 - CMS-NAV-022 [implementado] A classe marcada que não é pública vira item inativo
   (`migrador.md`, CMS-MIG-054).
-  Evidência: `cmj/cms/migrador/navegacao.py:180`.
+  Evidência: `cmj/cms/migrador/navegacao.py:293`.
 - CMS-NAV-023 [implementado] A classe marcada cujo pai não está no menu não vira item, como hoje
   não aparece, e sai como divergência.
-  Evidência: `cmj/cms/migrador/navegacao.py:233`.
+  Evidência: `cmj/cms/migrador/navegacao.py:399`.
 
 ### Transparência, Acesso Rápido, Serviços e Institucional
 
@@ -123,25 +126,26 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
   relação, na ordem da relação, depois as filhas marcadas como PNTP, na ordem do código, todas
   do mesmo ramo, de serviço ou não, da raiz. No Acesso Rápido o ramo não filtra: a capa atual
   o lê pelo endereço, sem esse filtro.
-  Evidência: `cmj/cms/migrador/navegacao.py:67`, `cmj/cms/migrador/navegacao.py:128`.
+  Evidência: `cmj/cms/migrador/navegacao.py:164`, `cmj/cms/migrador/navegacao.py:232`.
 - CMS-NAV-031 [implementado] O item que vem de uma relação entre classes aponta o atalho da classe
   referenciada: o mesmo atalho serve a todos os itens que o citam.
-  Evidência: `cmj/cms/migrador/navegacao.py:101`, `cmj/cms/migrador/gravacao.py:947`.
+  Evidência: `cmj/cms/migrador/navegacao.py:204`, `cmj/cms/migrador/gravacao.py:971`.
 - CMS-NAV-032 [implementado] A classe que não é pública vira item inativo.
-  Evidência: `cmj/cms/migrador/navegacao.py:180`.
-- CMS-NAV-033 [implementado] O item de primeiro nível da Transparência guarda o valor de coluna do
-  Acesso à Informação da classe, quando ela está marcada para ele (`modelo.md`, CMS-MOD-065).
-  Evidência: `cmj/cms/migrador/navegacao.py:116`.
+  Evidência: `cmj/cms/migrador/navegacao.py:293`.
+- CMS-NAV-033 [implementado] Os itens das árvores PNTP não guardam coluna: a coluna do Acesso à
+  Informação fica só nos itens de primeiro nível da navegação do painel (`modelo.md`,
+  CMS-MOD-065; `acesso-informacao.md`, CMS-AIN-003).
+  Evidência: `cmj/cms/migrador/navegacao.py:219`.
 - CMS-NAV-034 [implementado] A classe que apareceria duas vezes na mesma linha de ascendentes não é
   repetida: a árvore não tem ciclo.
-  Evidência: `cmj/cms/migrador/navegacao.py:180`.
+  Evidência: `cmj/cms/migrador/navegacao.py:293`.
 - CMS-NAV-035 [implementado] A navegação de uma árvore PNTP tem como atalho de raiz o da classe
   raiz dela: é para onde a própria navegação leva, e o primeiro nível, depois do Início, da
   trilha das telas penduradas nela (`trilhas.md`, CMS-TRI-012). O menu geral não tem raiz. A
   raiz que o usuário não lê não é entregue, e o atalho de raiz que é apagado deixa a navegação
   sem raiz. Decisão do responsável em 2026-11-29, na conferência das trilhas.
-  Evidência: `cmj/cms/models/m_navegacao.py:22`, `cmj/cms/migrador/navegacao.py:170`,
-  `cmj/cms/services/s_navegacao.py:266`.
+  Evidência: `cmj/cms/models/m_navegacao.py:22`, `cmj/cms/migrador/navegacao.py:283`,
+  `cmj/cms/services/s_navegacao.py:268`.
 
 ### Cópia
 
@@ -152,14 +156,14 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
 - CMS-NAV-041 [implementado] Navegação, item e atalho são achados pela origem. O item é achado
   pela navegação e pela classe ou pela relação de que veio. Rodar de novo sem mudança no sigad
   não grava nada.
-  Evidência: `cmj/cms/migrador/gravacao.py:826`, `cmj/cms/migrador/gravacao.py:947`.
+  Evidência: `cmj/cms/migrador/gravacao.py:828`, `cmj/cms/migrador/gravacao.py:971`.
 - CMS-NAV-042 [implementado] O item e o atalho cuja origem não existe mais, ou deixou de estar na
   navegação, são apagados, o filho antes do pai. Com a exclusão de páginas ou de seções retida
   pelo limite, nenhum item, atalho ou caminho de redirecionamento é apagado.
-  Evidência: `cmj/cms/migrador/gravacao.py:1025`, `cmj/cms/migrador/migrador.py:288`, `cmj/cms/migrador/migrador.py:473`.
+  Evidência: `cmj/cms/migrador/gravacao.py:1049`, `cmj/cms/migrador/migrador.py:288`, `cmj/cms/migrador/migrador.py:479`.
 - CMS-NAV-043 [implementado] A seção ou a página que o migrador exclui leva junto os atalhos que a
   apontam e os itens deles.
-  Evidência: `cmj/cms/migrador/gravacao.py:1037`, `cmj/cms/migrador/gravacao.py:283`.
+  Evidência: `cmj/cms/migrador/gravacao.py:1067`, `cmj/cms/migrador/gravacao.py:283`.
 - CMS-NAV-044 [implementado] Gravar ou apagar navegação, item, atalho ou caminho de
   redirecionamento conta como gravação de conteúdo e avança a geração.
   Evidência: `cmj/cms/migrador/migrador.py:59`.
@@ -169,23 +173,25 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
 - CMS-NAV-050 [implementado] Uma peça só entrega a navegação pronta para um usuário: a árvore dos
   itens ativos, com os de cima ativos, e cujo atalho, quando aponta seção ou página, o usuário
   lê (`servicos.md`, CMS-SRV-038).
-  Evidência: `cmj/cms/services/s_navegacao.py:156`.
+  Evidência: `cmj/cms/services/s_navegacao.py:158`.
 - CMS-NAV-051 [implementado] O grupo que fica sem nenhum item abaixo para o usuário não é
   entregue. O cabeçalho que não encabeça item nenhum e o separador repetido ou na ponta
   também não.
-  Evidência: `cmj/cms/services/s_navegacao.py:119`.
+  Evidência: `cmj/cms/services/s_navegacao.py:121`.
 - CMS-NAV-052 [implementado] O serviço de cada um dos três registros lê pela mesma peça: o item e o
   atalho que ela não entrega ao usuário não existem para ele, em nenhuma interface.
-  Evidência: `cmj/cms/services/s_navegacao.py:326`, `cmj/cms/services/s_navegacao.py:333`.
+  Evidência: `cmj/cms/services/s_navegacao.py:329`, `cmj/cms/services/s_navegacao.py:336`.
 - CMS-NAV-053 [implementado] A navegação inteira, com os inativos, é lida só pelo superusuário e
   por quem tem a permissão de listar os itens, que o grupo de estrutura recebe.
-  Evidência: `cmj/cms/services/s_navegacao.py:172`.
+  Evidência: `cmj/cms/services/s_navegacao.py:174`.
 
 ### Conferência
 
 - CMS-NAV-060 [implementado] O command `cms_conferir` compara, para anônimo, cada navegação do
-  `cms` com a árvore que o portal atual monta: rótulos, ordem, níveis e endereço de cada item.
-  Evidência: `cmj/cms/conferencia/navegacao.py:106`, `cmj/cms/management/commands/cms_conferir.py:20`.
+  `cms` com a árvore que o portal atual monta, com os documentos marcados como PNTP abaixo das
+  classes: rótulos, ordem, níveis e endereço de cada item, e, no painel de Acesso à Informação,
+  a coluna de cada categoria.
+  Evidência: `cmj/cms/conferencia/navegacao.py:184`, `cmj/cms/management/commands/cms_conferir.py:20`.
 
 ## Requisitos de segurança
 
@@ -195,26 +201,26 @@ itens da varredura de `docs/specs/README.md`.
 - CMS-NAV-070 [implementado] O item cujo alvo o usuário não lê não é entregue: nem o rótulo, nem o
   endereço. Vale para anônimo, para conta sem vínculo e para o leitor por regra, fora do
   alcance da regra. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_navegacao.py:252`.
+  Evidência: `cmj/cms/services/s_navegacao.py:254`.
 - CMS-NAV-071 [implementado] O item inativo e os que estão abaixo dele só são lidos pelo
   superusuário. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_navegacao.py:184`.
+  Evidência: `cmj/cms/services/s_navegacao.py:186`.
 - CMS-NAV-072 [implementado] Nenhum dos três registros é público na API, e os campos de origem
   seguem reservados ao superusuário. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_navegacao.py:300`, `cmj/api/views_cms.py:11`.
+  Evidência: `cmj/cms/services/s_navegacao.py:303`, `cmj/api/views_cms.py:11`.
 - CMS-NAV-073 [implementado] O destino copiado nunca vira `javascript:`, `data:` nem endereço sem
   esquema conhecido: o alvo é caminho relativo validado ou endereço `http` ou `https`.
   Item da varredura: 4.
   Evidência: `cmj/cms/services/s_navegacao.py:56`.
 - CMS-NAV-074 [implementado] Rótulo, ícone e código de transparência são gravados como texto puro,
-  sem marcação, e a descrição passa pela política de HTML do `cms`. Item da varredura: 4.
-  Evidência: `cmj/cms/migrador/navegacao.py:250`.
+  sem marcação, e o subtítulo e a descrição passam pela política de HTML do `cms`. Item da varredura: 4.
+  Evidência: `cmj/cms/migrador/navegacao.py:414`.
 - CMS-NAV-075 [implementado] A navegação pronta de um usuário custa um número fixo de consultas,
   que não cresce com o número de itens. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_navegacao.py:184`.
+  Evidência: `cmj/cms/services/s_navegacao.py:186`.
 - CMS-NAV-076 [implementado] A cópia das navegações grava só em tabelas do `cms`.
   Item da varredura: 1.
-  Evidência: `cmj/cms/migrador/gravacao.py:826`.
+  Evidência: `cmj/cms/migrador/gravacao.py:828`.
 
 ## Desenho
 

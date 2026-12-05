@@ -31,8 +31,11 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [albuns.md](./albuns.md) | `CMS-ALB` | Parte D9: os documentos de galeria como páginas de álbum e a lista paginada dos álbuns de todo o portal |
 | [audios.md](./audios.md) | `CMS-AUD` | Parte D11: as páginas de áudio e a da rádio, com o player no formato de áudio, e a lista dos áudios pela listagem de seção |
 | [acervo.md](./acervo.md) | `CMS-ACV` | Parte D12: o Banco de Imagens inteiro como álbuns e mídias, o grupo `CMS - Acervo` e a tela interna do acervo |
-| [parlamentar.md](./parlamentar.md) | `CMS-PAR` | Parte D13, especificada e decidida, sem código: a página do parlamentar na moldura de subsite, com a ficha e as notícias ligadas a ele |
+| [parlamentar.md](./parlamentar.md) | `CMS-PAR` | Parte D13, implementada e aprovada: a página do parlamentar na moldura de subsite, com a ficha e as notícias ligadas a ele |
 | [parlamentares.md](./parlamentares.md) | `CMS-PLS` | Parte D14, adiada: o que cabe ao `cms` na lista de parlamentares (endereço, porta do link e trilha); a tela é do sistema legislativo, em `docs/specs/parlamentares/lista-por-legislatura.md` |
+| [transparencia.md](./transparencia.md) | `CMS-TRA` | Parte D15, implementada e aprovada: a tela das seções de Transparência (Transparência, Serviços, Acesso Rápido, Institucional e categorias), com a busca |
+| [acesso-informacao.md](./acesso-informacao.md) | `CMS-AIN` | Parte D16, implementada e aprovada: o painel de Acesso à Informação no shell do v8, de uma navegação própria |
+| [acesso-rapido.md](./acesso-rapido.md) | `CMS-ARS` | Parte D17, implementada e aprovada: o bloco de Acesso Rápido, em abas, na página dele e, depois, na capa |
 | [capa-destaques.md](./capa-destaques.md) | `CMS-CAP` | Parte E1, especificada, com as dúvidas sem decisão: os destaques da capa, copiados das caixas de publicação |
 | [midia.md](./midia.md) | `CMS-MID` | Parte D23: a entrega do arquivo e das miniaturas pelo `cms`, com conferência de leitura a cada pedido, local interno do servidor web e geração de miniatura por task |
 | [videos.md](./videos.md) | `CMS-VID` | Parte D10: as páginas de vídeo, com os dados lidos do registro do vídeo do canal, e a lista paginada dos vídeos de cada seção |

@@ -71,7 +71,7 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
   Evidência: `cmj/cms/migrador/migrador.py:205`, `cmj/cms/migrador/diario.py:115`.
 - CMS-OPE-012 [implementado] A falha de uma página não muda o resultado da execução: ela conta nas
   falhas, vira divergência e as demais páginas seguem (`migrador.md`, CMS-MIG-115).
-  Evidência: `cmj/cms/migrador/migrador.py:353`.
+  Evidência: `cmj/cms/migrador/migrador.py:359`.
 - CMS-OPE-013 [implementado] A geração do conteúdo é a da execução anterior, mais um quando a
   execução gravou ou excluiu algo no conteúdo. Gravar só registro de execução ou divergência não
   avança a geração.
@@ -100,7 +100,7 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
 - CMS-OPE-030 [implementado] A execução da task transforma no máximo o teto configurado de páginas
   candidatas, 200 por padrão. As que sobram ficam pendentes, são contadas no registro e entram
   na execução seguinte.
-  Evidência: `cmj/cms/migrador/selecao.py:15`, `cmj/cms/migrador/migrador.py:315`.
+  Evidência: `cmj/cms/migrador/selecao.py:15`, `cmj/cms/migrador/migrador.py:321`.
 - CMS-OPE-031 [implementado] As seções, as capas e a exclusão por ausência não dependem do teto: são
   vistas inteiras em toda execução que não é limitada a uma página.
   Evidência: `cmj/cms/migrador/migrador.py:254`.
@@ -121,13 +121,13 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
 - CMS-OPE-041 [implementado] Quando as páginas a excluir passam do limite, a execução não exclui
   nenhuma página nem seção, marca a exclusão retida no registro, grava uma divergência desse
   tipo e segue com as demais mudanças.
-  Evidência: `cmj/cms/migrador/migrador.py:454`, `cmj/cms/migrador/migrador.py:464`.
+  Evidência: `cmj/cms/migrador/migrador.py:460`, `cmj/cms/migrador/migrador.py:470`.
 - CMS-OPE-042 [implementado] A mesma regra vale para as seções, com o mesmo percentual e o mesmo
   piso sobre as seções do destino.
-  Evidência: `cmj/cms/migrador/migrador.py:473`.
+  Evidência: `cmj/cms/migrador/migrador.py:479`.
 - CMS-OPE-043 [implementado] A exclusão acima do limite só acontece pelo command, com a opção
   `--excluir-acima-do-limite`. A task nunca passa do limite.
-  Evidência: `cmj/cms/migrador/migrador.py:449`, `cmj/cms/management/commands/cms_migrar.py:44`.
+  Evidência: `cmj/cms/migrador/migrador.py:455`, `cmj/cms/management/commands/cms_migrar.py:44`.
 
 ### Divergências
 
@@ -156,7 +156,7 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
 - CMS-OPE-061 [implementado] Com `--completa`, toda página é candidata, mesmo com a impressão
   digital de origem igual à guardada. A gravação continua decidida pela impressão digital da
   projeção.
-  Evidência: `cmj/cms/migrador/migrador.py:315`.
+  Evidência: `cmj/cms/migrador/migrador.py:321`.
 - CMS-OPE-062 [implementado] `--teto N` aplica o teto ao command. `--tipo secao` ou `--tipo pagina`
   limita a execução a um tipo, e `--pagina <id>` a uma página, pelo id do documento no sigad.
   Evidência: `cmj/cms/management/commands/cms_migrar.py:29`, `cmj/cms/migrador/configuracao.py:65`.

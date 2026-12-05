@@ -1,0 +1,34 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Página do parlamentar (docs/specs/cms/parlamentar.md): a moldura do subsite, com a faixa e a ficha do parlamentar e a lateral do subsite. HTML do Django, sem Vue. #}
+{% block content %}
+  {% with ficha=subsite.miolo.ficha %}
+    <section data-cms="subsite" data-tema="{{ subsite.moldura.tema }}">
+      <header data-cms="faixa">
+        {% if subsite.moldura.imagem_de_capa %}<img data-cms="capa" src="{{ subsite.moldura.imagem_de_capa }}" alt="">{% endif %}
+        <div data-cms="identidade">
+          {% if ficha %}
+            {% if ficha.fotografia %}
+              <img data-cms="fotografia" src="{{ ficha.fotografia }}" alt="" width="128" height="128">
+            {% else %}
+              <svg data-cms="fotografia" aria-hidden="true"><use href="#v8-i-usuario"></use></svg>
+            {% endif %}
+          {% endif %}
+          <h1>{% if ficha %}{{ ficha.nome_parlamentar }}{% else %}{{ subsite.moldura.titulo }}{% endif %}</h1>
+        </div>
+        {% if subsite.miolo.menu %}
+          <nav data-cms="menu-do-parlamentar" aria-label="Telas do parlamentar">
+            <ul>
+              {% for item in subsite.miolo.menu %}<li><a href="{{ item.url }}">{{ item.rotulo }}</a></li>{% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      </header>
+      <div data-cms="colunas">
+        <div data-cms="miolo">
+          {% if ficha %}{% include "v8/partials/cms/ficha_do_parlamentar.html" %}{% endif %}
+        </div>
+        {% include "v8/partials/cms/lateral_do_subsite.html" %}
+      </div>
+    </section>
+  {% endwith %}
+{% endblock %}

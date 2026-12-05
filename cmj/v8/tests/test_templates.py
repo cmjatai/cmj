@@ -944,6 +944,10 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
     parciais = sorted(n for n in nomes() if n.startswith("v8/shell/"))
     assert parciais == [
         "v8/shell/acessibilidade.html",
+        # o painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md)
+        "v8/shell/acesso_informacao.html",
+        "v8/shell/acesso_informacao_itens.html",
+        "v8/shell/acesso_informacao_marcas.html",
         "v8/shell/icones.html",
         "v8/shell/mensagens.html",
         "v8/shell/menu.html",
@@ -958,6 +962,7 @@ def test_parciais_do_shell_sao_sprite_menu_e_mensagens():
 
     assert incluidos(SHELL) == [
         "v8/shell/acessibilidade.html",
+        "v8/shell/acesso_informacao.html",
         "v8/shell/icones.html",
         "v8/shell/mensagens.html",
         "v8/shell/menu_usuario_itens.html",

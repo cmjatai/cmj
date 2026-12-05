@@ -139,7 +139,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `_frontend/v8/src/core/IslandHost.vue:14`.
 - V8-ARQ-036 [implementado] `{% v8_island "nome" props %}...{% endv8_island %}` emite o elemento da
   ilha, o `json_script` das props com id único na página e o conteúdo do bloco como HTML de espera.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:203`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:222`.
 - V8-ARQ-037 [implementado] Há um único Vue Router. Numa página de zona, o boot importa só o módulo
   de rotas daquela zona e o registra sob o prefixo lido de `#v8-global`. O `<RouterView>` aparece em
   `[data-vue-zone]`. Evidência: `_frontend/v8/src/core/ZoneOutlet.vue:30`,

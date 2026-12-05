@@ -67,12 +67,19 @@ class MontadorDoMapa:
     navegação consulta."""
 
     BASE = "menu"
+    # o painel de Acesso à Informação repete a Transparência: não vira bloco
+    # (docs/specs/cms/acesso-informacao.md, CMS-AIN-004)
+    FORA = frozenset({"acesso-a-informacao"})
 
     def __init__(self, montador=None):
         self.montador = montador or MontadorDeNavegacao()
 
     def montar(self, usuario):
-        prontas = self.montador.prontas(usuario)
+        prontas = {
+            chave: navegacao
+            for chave, navegacao in self.montador.prontas(usuario).items()
+            if chave not in self.FORA
+        }
         # a navegação que tem raiz com endereço pode ser pendurada no item que a aponta
         raizes = {
             navegacao.raiz.url: navegacao

@@ -1,18 +1,71 @@
 """Endereços do cms para o despachante (docs/specs/cms/pagina-institucional.md,
-CMS-PIN-022, 030 e 031)."""
+CMS-PIN-022, 030 e 031).
 
-from django.db.models.functions import Lower
+- ``ResolvedorDeCaminhos`` (Strategy): o caminho de um endereço e o tipo do que ele abre.
+- ``NoticiaSobParlamentar`` (Value Object) e ``EnderecosSobParlamentar`` (Query
+  Object): o endereço da notícia sob a página do parlamentar
+  (docs/specs/cms/parlamentar.md, CMS-PAR-003).
+"""
 
-from cmj.cms.models import Caminho, Pagina
+from dataclasses import dataclass
+
+from django.db.models.functions import Length, Lower
+
+from cmj.cms.models import Caminho, Pagina, Secao
 from cmj.cms.services.s_despacho import Alvo, ResolvedorDeEndereco
+
+
+@dataclass(frozen=True)
+class NoticiaSobParlamentar:
+    """A seção do parlamentar e a notícia de um endereço alternativo. Só os números:
+    a leitura é conferida pela tela."""
+
+    secao_id: int
+    pagina_id: int
+
+
+class EnderecosSobParlamentar:
+    """Acha, em até duas consultas, a notícia cujo endereço vem depois do endereço de
+    uma seção de página de parlamentar, como ``parlamentar/<endereço>/<notícia>``. O
+    endereço da notícia é qualquer um dos dela: o canônico ou um anterior."""
+
+    def resolver(self, endereco):
+        partes = [parte for parte in endereco.lower().split("/") if parte]
+        if len(partes) < 2:
+            return None
+        prefixos = {"/".join(partes[:fim]): fim for fim in range(1, len(partes))}
+        da_secao = (
+            Caminho.objects.annotate(endereco_minusculo=Lower("endereco"))
+            .filter(
+                endereco_minusculo__in=prefixos,
+                secao__apresentacao=Secao.Apresentacao.PARLAMENTAR,
+            )
+            .order_by(Length("endereco").desc())
+            .values_list("secao_id", "endereco_minusculo")
+            .first()
+        )
+        if da_secao is None:
+            return None
+        secao_id, prefixo = da_secao
+        resto = "/".join(partes[prefixos[prefixo] :])
+        pagina_id = (
+            Caminho.objects.annotate(endereco_minusculo=Lower("endereco"))
+            .filter(endereco_minusculo=resto, pagina__tipo=Pagina.Tipo.NOTICIA)
+            .values_list("pagina_id", flat=True)
+            .first()
+        )
+        if pagina_id is None:
+            return None
+        return NoticiaSobParlamentar(secao_id=secao_id, pagina_id=pagina_id)
 
 
 class ResolvedorDeCaminhos(ResolvedorDeEndereco):
     """Acha, numa consulta, o caminho de um endereço e diz o tipo do que ele abre.
 
     Não confere a leitura: isso é da tela, pelo serviço do registro. O endereço de uma
-    seção abre a página de capa dela; a seção sem capa, e a de subsite, têm o tipo da
-    apresentação delas.
+    seção abre a página de capa dela; a seção sem capa, e as de apresentação com tela
+    própria, têm o tipo da apresentação delas. O endereço que não é de nenhum caminho
+    pode ser o de uma notícia sob a página do parlamentar.
     """
 
     TIPO_PAGINA = "pagina"
@@ -20,9 +73,15 @@ class ResolvedorDeCaminhos(ResolvedorDeEndereco):
     TIPO_MIDIA = Alvo.TIPO_MIDIA
     TIPO_ALBUM = "album"
     TIPO_REDIRECIONAMENTO = "redirecionamento"
+    TIPO_NOTICIA_SOB_PARLAMENTAR = "parlamentar:noticia"
     # apresentações cuja seção tem tela própria mesmo com página de capa
-    # (docs/specs/cms/subsite.md, CMS-SUB-005)
-    COM_TELA_PROPRIA = frozenset({"subsite"})
+    # (docs/specs/cms/subsite.md, CMS-SUB-005; parlamentar.md, CMS-PAR-001)
+    COM_TELA_PROPRIA = frozenset(
+        {Secao.Apresentacao.SUBSITE, Secao.Apresentacao.PARLAMENTAR}
+    )
+
+    def __init__(self, sob_parlamentar=None):
+        self.sob_parlamentar = sob_parlamentar or EnderecosSobParlamentar()
 
     def resolver(self, caminho, usuario):
         achado = (
@@ -32,7 +91,10 @@ class ResolvedorDeCaminhos(ResolvedorDeEndereco):
             .first()
         )
         if achado is None:
-            return None
+            noticia = self.sob_parlamentar.resolver(caminho)
+            if noticia is None:
+                return None
+            return Alvo(self.TIPO_NOTICIA_SOB_PARLAMENTAR, noticia)
         return Alvo(self.tipo_de(achado), achado)
 
     def tipo_de(self, caminho):

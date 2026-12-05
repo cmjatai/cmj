@@ -215,6 +215,7 @@ Nenhum: a parte só lê o legado (2026-11-30).
   parte no roteiro. Opções: (a) fica fora da capa do `cms` até virar conteúdo que a redação
   mantenha, como uma navegação de atalhos; (b) é copiado como HTML fixo no template da capa;
   (c) deixa de existir. Recomendação: (a), a decidir com o responsável junto com a D17.
+  Decisão (2026-12-04, com a D8 de `acesso-rapido.md`): (a).
 - D9. As caixas que não migram: as cinco `video_destaque`, vazias, e a `folder_noticias`, que
   nenhuma tela lê (`dados.md`, D8). Opções: (a) ficam para trás, como `migrador.md` já diz;
   (b) a `video_destaque` migra, para um futuro destaque de vídeos por seção.

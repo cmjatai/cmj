@@ -136,6 +136,8 @@ class ConferidorDeListagem:
         self._fora_do_intervalo(caminho.endereco, ultima + 1, resultado)
 
     def _pagina(self, endereco, numero, resultado):
+        """Compara uma página da lista; devolve a resposta do portal atual quando as
+        duas foram comparadas."""
         pedido = f"{endereco}?page={numero}"
         atual, v8 = (self.coletor.pedir(pedido, v8=modo) for modo in (False, True))
         resultado.contar(f"{self.CAMADA}_paginas")
@@ -143,10 +145,11 @@ class ConferidorDeListagem:
             resultado.diferir(
                 self.CAMADA, pedido, "codigo", f"{atual.status_code} e {v8.status_code}"
             )
-            return
+            return None
         if v8.status_code != 200:
-            return
-        do_atual, do_v8 = self.atual.extrair(atual.text), self.v8.extrair(v8.text)
+            return None
+        do_atual = self.links_do_portal_atual(endereco).extrair(atual.text)
+        do_v8 = self.v8.extrair(v8.text)
         if do_atual != do_v8:
             iguais = sum(1 for a, b in zip(do_atual, do_v8) if a == b)
             resultado.diferir(
@@ -157,6 +160,12 @@ class ConferidorDeListagem:
                 f"{iguais} na mesma posição",
             )
         resultado.contar(self.COMPARADOS, len(do_v8))
+        return atual
+
+    def links_do_portal_atual(self, endereco):
+        """Os links da lista do portal atual na página da seção; a subclasse troca
+        quando eles têm outra forma."""
+        return self.atual
 
     def _fora_do_intervalo(self, endereco, numero, resultado):
         pedido = f"{endereco}?page={numero}"

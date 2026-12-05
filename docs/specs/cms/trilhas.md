@@ -125,7 +125,7 @@ em somente leitura.
   Evidência: `cmj/cms/services/s_trilhas.py:50`, `cmj/cms/services/s_trilhas.py:56`.
 - CMS-TRI-033 [implementado] Quando o item de navegação de uma âncora deixa de existir, o registro
   fica sem âncora e aparece na tela de conferência.
-  Evidência: `cmj/cms/migrador/gravacao.py:1060`, `cmj/cms/services/s_trilhas.py:402`.
+  Evidência: `cmj/cms/migrador/gravacao.py:1090`, `cmj/cms/services/s_trilhas.py:402`.
 
 ### Telas
 
@@ -199,7 +199,7 @@ sete itens da varredura de `docs/specs/README.md`.
 - CMS-TRI-073 [implementado] O rótulo é texto puro, exibido com escape. O registro não guarda
   endereço: todo link da trilha vem do alvo de um atalho ou do nome de uma rota.
   Item da varredura: 4.
-  Evidência: `cmj/cms/models/m_trilha.py:12`, `_templates/v8/v8/layouts/_shell.html:66`.
+  Evidência: `cmj/cms/models/m_trilha.py:12`, `_templates/v8/v8/layouts/_shell.html:67`.
 - CMS-TRI-074 [implementado] O nome de rota é conferido contra a lista de rotas do portal, e os
   parâmetros são só comparados com os da requisição, por igualdade. Nenhum valor do registro é
   interpretado como expressão regular nem como template. Item da varredura: 4.

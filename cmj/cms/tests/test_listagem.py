@@ -151,8 +151,11 @@ def test_cada_secao_sem_capa_tem_o_tipo_da_apresentacao_dela(redacao):
 
     ligados = DespachoDoCms().tipos()
     assert ligados.tela_de("secao:lista") is not None
-    for outro in ("transparencia", "parlamentares", "parlamentar"):
-        assert ligados.tela_de(f"secao:{outro}") is None
+    # a página de parlamentar tem tela própria (docs/specs/cms/parlamentar.md)
+    assert ligados.tela_de("secao:parlamentar") is not None
+    # a de Transparência também (docs/specs/cms/transparencia.md)
+    assert ligados.tela_de("secao:transparencia") is not None
+    assert ligados.tela_de("secao:parlamentares") is None
 
 
 # --- Lista -------------------------------------------------------------------------

@@ -722,13 +722,16 @@ def test_tipo_aprovado_esta_ligado_e_o_de_conferencia_so_vale_em_desenvolvimento
         "pagina:audio",
         "secao:acervo",
         "album",
+        "secao:parlamentar",
+        "parlamentar:noticia",
+        "secao:transparencia",
     )
     # a mídia (D23) fica fora até a conferência da entrega pelo nginx
     assert DespachoDoCms().tipos().tela_de("midia") is None
     assert DespachoDoCms().tipos().tela_de("pagina") is not None
     assert DespachoDoCms().tipos().tela_de("pagina:noticia") is not None
     # o tipo que ainda não tem tela aprovada não é ligado
-    assert DespachoDoCms().tipos().tela_de("secao:transparencia") is None
+    assert DespachoDoCms().tipos().tela_de("secao:parlamentares") is None
     assert (
         not DespachoDoCms(em_conferencia=("nao-existe",)).tipos().tela_de("nao-existe")
     )
@@ -835,8 +838,9 @@ def test_tela_faz_numero_fixo_de_consultas(sigad, migrar, navegador, em_conferen
     da_pequena, da_grande = consultas_de(pequena), consultas_de(grande)
     assert len(da_pequena) == len(da_grande)
     # duas a mais desde a parte da notícia: os parlamentares e as matérias ligados
-    # e, sem cache, como nos testes, as do menu do site (CMS-MEN-034)
-    assert len(da_grande) <= 14
+    # e, sem cache, como nos testes, as do menu do site (CMS-MEN-034) e as do painel de
+    # Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-052)
+    assert len(da_grande) <= 16
     assert pagina_de(grande).blocos.count() == 24
 
 

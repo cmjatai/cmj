@@ -1,8 +1,11 @@
 """Das marcações das classes do sigad para as navegações do cms
-(docs/specs/cms/navegacao.md, CMS-NAV-010 a 034).
+(docs/specs/cms/navegacao.md, CMS-NAV-010 a 034; docs/specs/cms/transparencia.md,
+CMS-TRA-040 e 041).
 
-- ``ArvoreDoMenu`` e ``ArvorePntp`` (Strategy): quais classes ficam sob cada classe, em
-  cada navegação, como o portal atual as lê.
+- ``ArvoreDoMenu``, ``ArvorePntp`` e ``ArvoreDoAcessoAInformacao`` (Strategy): quais
+  classes ficam sob cada classe, em cada navegação, como o portal atual as lê.
+- ``DocumentosPntp`` e ``SemDocumentos`` (Strategy e Null Object): os documentos que
+  ficam sob cada classe, na árvore PNTP.
 - ``TransformadorDeNavegacoes`` (Builder): gera o plano, com navegações, atalhos, itens
   e caminhos de redirecionamento.
 """
@@ -32,12 +35,38 @@ class Galho:
     origem_id: int
 
 
+class SemDocumentos:
+    """Null Object: a árvore que não tem documentos, como o menu geral."""
+
+    def sob(self, classe):
+        return ()
+
+
+class DocumentosPntp:
+    """Os documentos públicos marcados como PNTP de cada classe, na ordem em que a
+    página atual os lista: da publicação mais nova para a mais antiga (CMS-TRA-040)."""
+
+    def __init__(self, documentos):
+        self.por_classe = defaultdict(list)
+        for documento in documentos:
+            self.por_classe[documento["classe_id"]].append(documento)
+
+    def sob(self, classe):
+        return tuple(self.por_classe.get(classe.id, ())) if classe else ()
+
+
 class ArvoreDoMenu:
     """O menu geral: as classes marcadas para o menu, a partir das raízes marcadas; a
     filha entra quando também está marcada (CMS-NAV-020)."""
 
     CHAVE = "menu"
     TITULO = "Menu geral"
+    FORA = (
+        "fora_da_arvore_do_menu",
+        "A classe está marcada para o menu e o pai dela não está.",
+    )
+
+    documentos = SemDocumentos()
 
     def __init__(self, classes):
         self.filhas = defaultdict(list)
@@ -64,6 +93,74 @@ class ArvoreDoMenu:
         return None
 
 
+class ArvoreDoAcessoAInformacao:
+    """O painel de Acesso à Informação: as classes marcadas para ele, a partir da raiz
+    marcada de menor código, só pela relação de pai e filha, até o terceiro nível. Entre
+    as categorias, a ordem é a do número de coluna, como está gravado, e, no empate, a
+    do código; nos outros níveis, a do código. A categoria sem número, o zero, fica na
+    coluna 1 (docs/specs/cms/acesso-informacao.md, CMS-AIN-010 a 014). A navegação não
+    tem atalho de raiz nem origem própria: a raiz é a da Transparência."""
+
+    CHAVE = "acesso-a-informacao"
+    TITULO = "Acesso à Informação"
+    NIVEIS = 3
+    COLUNA_PADRAO = 1
+    FORA = (
+        "fora_da_arvore_do_acesso",
+        "A classe está marcada para o Acesso à Informação e o pai dela não está.",
+    )
+
+    documentos = SemDocumentos()
+
+    def __init__(self, classes):
+        marcadas = sorted(
+            (classe for classe in classes if classe.list_in_inf),
+            key=lambda c: (c.codigo or 0, c.id),
+        )
+        raizes = [classe for classe in marcadas if classe.parent_id is None]
+        self.origem = raizes[0] if raizes else None
+        self.filhas = defaultdict(list)
+        for classe in marcadas:
+            self.filhas[classe.parent_id].append(classe)
+        self.niveis = {}
+        if self.origem is not None:
+            self.filhas[self.origem.id].sort(
+                key=lambda c: (c.col_in_inf or 0, c.codigo or 0, c.id)
+            )
+            self._medir(self.origem, 0)
+        self.marcadas = [classe for classe in marcadas if classe is not self.origem]
+
+    def _medir(self, classe, nivel):
+        self.niveis[classe.id] = nivel
+        if nivel < self.NIVEIS:
+            for filha in self.filhas[classe.id]:
+                if filha.id not in self.niveis:
+                    self._medir(filha, nivel + 1)
+
+    def _coluna(self, classe):
+        return classe.col_in_inf or self.COLUNA_PADRAO
+
+    @property
+    def raiz_id(self):
+        return None
+
+    def existe(self):
+        return self.origem is not None
+
+    def sob(self, classe):
+        classe = classe or self.origem
+        if self.niveis.get(classe.id, self.NIVEIS) >= self.NIVEIS:
+            # a classe mais funda que o terceiro nível não vira item (CMS-AIN-014)
+            return []
+        return [
+            Galho(filha, f"sigad.classe:{self.CHAVE}", filha.id)
+            for filha in self.filhas[classe.id]
+        ]
+
+    def coluna(self, classe, nivel):
+        return self._coluna(classe) if nivel == 1 else None
+
+
 class ArvorePntp:
     """A árvore PNTP de uma classe raiz, como a página atual a monta: sob cada classe,
     primeiro as ligadas a ela por relação, na ordem da relação, depois as filhas
@@ -72,10 +169,16 @@ class ArvorePntp:
     pelo endereço, sem esse filtro."""
 
     def __init__(
-        self, chave, titulo, classes, relacoes, filtra_ramo=True, com_coluna=False
+        self,
+        chave,
+        titulo,
+        classes,
+        relacoes,
+        filtra_ramo=True,
+        documentos=None,
     ):
         self.CHAVE, self.TITULO = chave, titulo
-        self.com_coluna = com_coluna
+        self.documentos = documentos or SemDocumentos()
         self.por_id = {classe.id: classe for classe in classes}
         self.raiz = next((c for c in classes if c.slug == chave), None)
         self.ramo = self.raiz.pntp_servico if self.raiz and filtra_ramo else None
@@ -114,22 +217,23 @@ class ArvorePntp:
         return galhos
 
     def coluna(self, classe, nivel):
-        if self.com_coluna and nivel == 1 and classe.list_in_inf:
-            return classe.col_in_inf or 1
+        """A coluna do painel de Acesso à Informação fica só na navegação dele
+        (docs/specs/cms/acesso-informacao.md, CMS-AIN-003)."""
         return None
 
 
 class TransformadorDeNavegacoes:
     PAPEL = "sigad.classe.navegacao"
     PAPEL_DE_ATALHO = "sigad.classe.atalho"
+    PAPEL_DE_ATALHO_DE_DOCUMENTO = "sigad.documento.atalho"
     PAPEL_DE_NAVEGACAO = "sigad.navegacao"
-    PAPEIS_DE_ITEM = ("sigad.classe:", "sigad.relacao:")
-    # chave, título, só o ramo da raiz, guarda a coluna do Acesso à Informação
+    PAPEIS_DE_ITEM = ("sigad.classe:", "sigad.relacao:", "sigad.documento:")
+    # chave, título, só o ramo da raiz
     PNTP = (
-        ("transparencia", "Transparência", True, True),
-        ("acesso-rapido", "Acesso Rápido", False, False),
-        ("servicos", "Serviços", True, False),
-        ("institucional", "Institucional", True, False),
+        ("transparencia", "Transparência", True),
+        ("acesso-rapido", "Acesso Rápido", False),
+        ("servicos", "Serviços", True),
+        ("institucional", "Institucional", True),
     )
 
     def __init__(self, politica, alvos, enderecos, relator):
@@ -138,17 +242,23 @@ class TransformadorDeNavegacoes:
         self.enderecos = enderecos
         self.relator = relator
 
-    def arvores(self, classes, relacoes):
-        return [ArvoreDoMenu(classes)] + [
-            ArvorePntp(chave, titulo, classes, relacoes, filtra, coluna)
-            for chave, titulo, filtra, coluna in self.PNTP
+    def arvores(self, classes, relacoes, documentos=()):
+        pntp = DocumentosPntp(documentos)
+        return [
+            ArvoreDoMenu(classes),
+            *(
+                ArvorePntp(chave, titulo, classes, relacoes, filtra, pntp)
+                for chave, titulo, filtra in self.PNTP
+            ),
+            ArvoreDoAcessoAInformacao(classes),
         ]
 
-    def projetar(self, classes, relacoes, secao_de):
+    def projetar(self, classes, relacoes, secao_de, documentos=()):
         self.secao_de = secao_de
         self.atalhos, self.sem_atalho = {}, set()
+        self.atalhos_de_documento = {}
         navegacoes, itens = [], []
-        for arvore in self.arvores(classes, relacoes):
+        for arvore in self.arvores(classes, relacoes, documentos):
             if not arvore.existe():
                 continue
             navegacoes.append(
@@ -158,11 +268,14 @@ class TransformadorDeNavegacoes:
             )
             vistos = set()
             self._galhos(arvore, None, None, (), 1, vistos, itens)
-            if isinstance(arvore, ArvoreDoMenu):
+            if hasattr(arvore, "marcadas"):
                 self._fora_da_arvore(arvore, vistos)
         return PlanoDeNavegacao(
             navegacoes=tuple(navegacoes),
-            atalhos=tuple(self.atalhos.values()),
+            atalhos=(
+                *self.atalhos.values(),
+                *self.atalhos_de_documento.values(),
+            ),
             itens=tuple(itens),
             redirecionamentos=tuple(self._redirecionamentos(classes)),
         )
@@ -193,7 +306,7 @@ class TransformadorDeNavegacoes:
                     "A classe aparece mais de uma vez pela mesma origem.",
                 )
                 continue
-            abaixo = arvore.sob(filha)
+            abaixo = arvore.sob(filha) or arvore.documentos.sob(filha)
             tipo = self._tipo(filha, bool(abaixo))
             if tipo == ATALHO and self._atalho(filha) is None:
                 continue
@@ -219,6 +332,59 @@ class TransformadorDeNavegacoes:
                 self._galhos(
                     arvore, filha, origem, (*linha, filha.id), nivel + 1, vistos, itens
                 )
+        self._documentos(
+            arvore, classe or getattr(arvore, "raiz", None), pai, ordem, vistos, itens
+        )
+
+    def _documentos(self, arvore, classe, pai, ordem, vistos, itens):
+        """Os documentos da classe, logo abaixo do item dela e depois das classes. Na
+        navegação em que a classe aparece mais de uma vez, eles ficam só sob a primeira
+        (CMS-TRA-040)."""
+        papel = f"sigad.documento:{arvore.CHAVE}"
+        for documento in arvore.documentos.sob(classe):
+            origem = (papel, documento["id"])
+            if origem in vistos:
+                continue
+            vistos.add(origem)
+            ordem += 1
+            self._atalho_do_documento(documento)
+            itens.append(
+                ProjecaoDeItem(
+                    chave=arvore.CHAVE,
+                    origem_papel=papel,
+                    origem_id=documento["id"],
+                    pai=pai,
+                    ordem=ordem,
+                    tipo=ATALHO,
+                    atalho_origem_id=documento["id"],
+                    rotulo="",
+                    ativo=True,
+                    coluna=None,
+                    owner_id=documento["owner_id"],
+                    created=documento["created"],
+                    atalho_papel=self.PAPEL_DE_ATALHO_DE_DOCUMENTO,
+                )
+            )
+
+    def _atalho_do_documento(self, documento):
+        """O atalho de um documento aponta a página dele: a leitura é conferida a cada
+        pedido, e nenhum endereço é copiado (CMS-TRA-067)."""
+        if documento["id"] not in self.atalhos_de_documento:
+            self.atalhos_de_documento[documento["id"]] = ProjecaoDeAtalho(
+                origem_id=documento["id"],
+                rotulo=self.politica.texto(documento["titulo"])[:250],
+                subtitulo="",
+                descricao=self.politica.html(documento["descricao"]),
+                icone=self.politica.texto(documento["icon_doc"])[:50],
+                codigo_de_transparencia="",
+                secao_origem_id=None,
+                caminho="",
+                externo="",
+                owner_id=documento["owner_id"],
+                created=documento["created"],
+                origem_papel=self.PAPEL_DE_ATALHO_DE_DOCUMENTO,
+                pagina_origem_id=documento["id"],
+            )
 
     def _tipo(self, classe, tem_filhas):
         if (classe.titulo or "").startswith(MARCA_DE_VAZIO):
@@ -231,15 +397,13 @@ class TransformadorDeNavegacoes:
         return self.politica.texto(classe.apelido or classe.titulo)[:250]
 
     def _fora_da_arvore(self, arvore, vistos):
+        """A classe marcada que a árvore não alcança sai como divergência: no menu e no
+        painel de Acesso à Informação (CMS-NAV-023, CMS-AIN-014)."""
         alcancadas = {origem_id for _papel, origem_id in vistos}
+        tipo, frase = arvore.FORA
         for classe in arvore.marcadas:
             if classe.id not in alcancadas and self._alcancavel(classe):
-                self.relator.divergir(
-                    "fora_da_arvore_do_menu",
-                    self.PAPEL,
-                    classe.id,
-                    "A classe está marcada para o menu e o pai dela não está.",
-                )
+                self.relator.divergir(tipo, self.PAPEL, classe.id, frase)
 
     def _alcancavel(self, classe):
         """A que ficou de fora por não ter atalho já saiu noutra divergência."""
@@ -278,7 +442,8 @@ class TransformadorDeNavegacoes:
         self.atalhos[classe.id] = ProjecaoDeAtalho(
             origem_id=classe.id,
             rotulo=self._rotulo(classe),
-            subtitulo=self.politica.texto(classe.subtitle)[:250],
+            # HTML saneado e sem corte (docs/specs/cms/transparencia.md, D6)
+            subtitulo=self.politica.html(classe.subtitle),
             descricao=self.politica.html(classe.descricao),
             icone=self.politica.texto(classe.icon_classe)[:50],
             codigo_de_transparencia=self.politica.texto(classe.atricon)[:60],

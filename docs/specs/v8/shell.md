@@ -42,17 +42,19 @@ quando a faixa sai da tela.
   `docs/specs/cms/menu-do-site.md`). Cada item tem `id`, único na árvore, rótulo, destino, ícone,
   permissão exigida (nenhuma, uma, ou lista em que basta uma) e filhos, e pode ser título ou
   linha dentro de um grupo, ou link para fora do portal. O destino é uma URL ou um nome de rota
-  do Django, resolvido ao montar o menu, para as telas do portal.
-  Evidência: `cmj/v8/services/s_menu_item.py:7`, `cmj/v8/services/s_menu.py:151`,
-  `cmj/v8/services/s_menu.py:124`.
+  do Django, resolvido ao montar o menu, para as telas do portal. A porta entrega também o
+  painel de Acesso à Informação da faixa da marca, vazio sem fonte
+  (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-030).
+  Evidência: `cmj/v8/services/s_menu_item.py:7`, `cmj/v8/services/s_menu.py:170`,
+  `cmj/v8/services/s_menu.py:125`.
 - V8-SHELL-002 [implementado] `menu_para(usuario, ativo, contexto)` devolve só os itens do contexto
   que o usuário pode ver. Item sem permissão exigida aparece para todos, inclusive anônimo. Grupo
   sem filho visível some, e também o item cuja rota não existe no conjunto de rotas da requisição:
-  o menu não leva a página que não responde. Evidência: `cmj/v8/services/s_menu.py:247-272`,
-  `cmj/v8/services/s_menu.py:275`.
+  o menu não leva a página que não responde. Evidência: `cmj/v8/services/s_menu.py:270-295`,
+  `cmj/v8/services/s_menu.py:298`.
 - V8-SHELL-003 [implementado] A view informa o item ativo pelo `id`. Esse item sai com
   `aria-current="page"`, e os grupos acima dele saem abertos, também no menu do usuário
-  (V8-SHELL-024). Evidência: `cmj/v8/services/s_menu.py:267`,
+  (V8-SHELL-024). Evidência: `cmj/v8/services/s_menu.py:290`,
   `_templates/v8/v8/shell/menu_itens.html:14`, `_templates/v8/v8/shell/menu_usuario_itens.html:10`.
 - V8-SHELL-004 [implementado] Sem fonte registrada na porta de menu, o menu principal só tem
   "Início", para todos. Com o `cms`, ele tem "Início" e, depois, o menu geral do site
@@ -60,8 +62,8 @@ quando a faixa sai da tela.
   `/v8/`, pelo nome da rota da página inicial (V8-SHELL-001, D5). O grupo "Demonstração", com os
   itens de `demo.md`, e o grupo "Design system", com os de `ds.md`, ficam no menu do usuário
   (V8-SHELL-024, D3). A sidebar da demonstração tem só os itens do grupo "Demonstração" (D1).
-  Evidência: `cmj/v8/services/s_menu.py:77`, `cmj/v8/services/s_menu.py:132`,
-  `cmj/v8/services/s_menu.py:34`, `cmj/v8/services/s_menu.py:124`.
+  Evidência: `cmj/v8/services/s_menu.py:78`, `cmj/v8/services/s_menu.py:147`,
+  `cmj/v8/services/s_menu.py:35`, `cmj/v8/services/s_menu.py:125`.
 - V8-SHELL-005 [implementado] O menu principal está no cabeçalho de todo layout com shell; só o
   `minimal` não o tem. A página informa o contexto do menu (`dados_layout(..., contexto=...)`), e a
   sidebar é sempre a do contexto (D1):
@@ -73,7 +75,7 @@ quando a faixa sai da tela.
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-28`,
-  `cmj/v8/templatetags/v8_tags.py:143-153`, `cmj/v8/services/s_menu.py:222-226`,
+  `cmj/v8/templatetags/v8_tags.py:162-172`, `cmj/v8/services/s_menu.py:245-249`,
   `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
   negrito, e uma seta (D1). Detalhes:
@@ -85,8 +87,8 @@ quando a faixa sai da tela.
     menu da seção como drawer, com o título dela (V8-SHELL-032);
   - o cabeçalho fica com um botão de menu só, o do menu principal.
 
-  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:20-24`, `cmj/v8/services/s_menu.py:116-120`,
-  `cmj/v8/services/s_menu.py:218-220`, `_frontend/v8/src/css/temas/oficial/shell.css:627-664`, `_frontend/v8/src/css/temas/oficial/shell.css:670-709`.
+  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:20-24`, `cmj/v8/services/s_menu.py:117-121`,
+  `cmj/v8/services/s_menu.py:241-243`, `_frontend/v8/src/css/temas/oficial/shell.css:786-823`, `_frontend/v8/src/css/temas/oficial/shell.css:829-868`.
 - V8-SHELL-006 [implementado] A árvore da Administração é o contexto da página Administração e das
   telas do CRUD gerado, e reproduz as tabelas auxiliares do v2018. Detalhes:
   - é a junção de `cmj_sistema.html` e `menu_tabelas_auxiliares.yaml`, na ordem da página
@@ -116,7 +118,7 @@ quando a faixa sai da tela.
   seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:253`.
 - V8-SHELL-012 [implementado] O trecho em cache não contém nome, avatar, token CSRF, mensagem nem
   outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:6`,
-  `_templates/v8/v8/layouts/_shell.html:30`.
+  `_templates/v8/v8/layouts/_shell.html:31`.
 
 ### Topbar e breadcrumbs
 
@@ -124,7 +126,7 @@ quando a faixa sai da tela.
   em cache. Os três layouts com shell têm o botão do menu principal, que só aparece em tela
   estreita; o botão da sidebar fica na própria sidebar (V8-SHELL-007). Autenticado vê o avatar e o
   primeiro nome, que abrem o menu do usuário
-  (V8-SHELL-024). Anônimo vê "Entrar", com retorno para a página atual. Evidência: `_templates/v8/v8/layouts/_shell.html:17`,
+  (V8-SHELL-024). Anônimo vê "Entrar", com retorno para a página atual. Evidência: `_templates/v8/v8/layouts/_shell.html:18`,
   `_templates/v8/v8/layouts/app_sidebar.html:6-10`.
 - V8-SHELL-021 [implementado] As breadcrumbs são pares de rótulo e URL, montados pela porta de
   trilha na resposta da página: a view informa só os níveis que ela conhece, entre onde a tela
@@ -133,7 +135,7 @@ quando a faixa sai da tela.
   "Início", na raiz do portal, `/`, como o item do menu e o brasão da faixa (D5). O último item
   não é link e tem `aria-current="page"`. A página que não declara níveis não mostra
   breadcrumbs, e o layout `landing` também não.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:66`, `cmj/v8/services/s_global.py:33`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:67`, `cmj/v8/services/s_global.py:33`,
   `cmj/v8/views.py:80`, `cmj/v8/services/s_trilha.py:47`.
 - V8-SHELL-022 [implementado] Dentro de uma zona SPA, a rota atual acrescenta seus níveis às
   breadcrumbs do servidor, a partir de `meta.breadcrumb`. Evidência:
@@ -158,15 +160,16 @@ quando a faixa sai da tela.
   - com os submenus abertos, o painel rola sem passar da altura da tela;
   - "Sair" é sempre a última opção.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:33-52`,
-  `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:83`,
-  `cmj/v8/templatetags/v8_tags.py:157-161`, `_frontend/v8/src/css/temas/oficial/shell.css:318`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:405`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:34-53`,
+  `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:84`,
+  `cmj/v8/templatetags/v8_tags.py:176-180`, `_frontend/v8/src/css/temas/oficial/shell.css:477`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:564`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
-  (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu e com ESC,
-  que devolve o foco ao gatilho. Abrir um submenu dele, ou clicar dentro de um, não o fecha.
-  Evidência: `_frontend/v8/src/core/shell.js:20-23`,
-  `_frontend/v8/src/core/shell.js:148`.
+  (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu ou o painel
+  de Acesso à Informação e com ESC, que devolve o foco ao gatilho. Abrir um submenu dele, ou
+  clicar dentro de um, não o fecha.
+  Evidência: `_frontend/v8/src/core/shell.js:21-25`,
+  `_frontend/v8/src/core/shell.js:150`.
 
 ### Sidebar
 
@@ -175,16 +178,16 @@ quando a faixa sai da tela.
   lê o cookie e renderiza `<html data-sidebar="...">`, de modo que a página já chega no estado
   certo. Sem cookie, vale `expandida`. Os outros layouts, e o `app_sidebar` sem barra lateral, não
   emitem o atributo. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:609`.
+  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:768`.
 - V8-SHELL-031 [implementado] O botão da sidebar, a primeira linha dela (V8-SHELL-007), alterna o
-  estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:79`.
+  estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:81`.
 - V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral: fica só a primeira
   linha, uma barra no topo da página. O mesmo botão abre o menu da seção (`#v8-menu-lateral`) como
-  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:22-33`, `_frontend/v8/src/core/shell.js:140`.
+  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:22-33`, `_frontend/v8/src/core/shell.js:142`.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
   `@media (scripting: none)`. O menu do usuário e os submenus dele são `<details>`, que abrem sem
-  script. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:785`.
+  script. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:944`.
 
 - V8-SHELL-036 [implementado] Com a sidebar recolhida, que só mostra os ícones (D2):
   - em tela larga, abrir um grupo dela, por clique, Enter ou Espaço, expande a sidebar, grava o
@@ -196,8 +199,8 @@ quando a faixa sai da tela.
     novo não reabre nada. Em tela estreita os grupos não mudam, porque o menu da seção abre no
     drawer.
 
-  Evidência: `_frontend/v8/src/core/shell.js:87-99`, `_frontend/v8/src/core/shell.js:101-129`,
-  `_frontend/v8/src/core/shell.js:190`, `_frontend/v8/src/core/shell.js:234-238`.
+  Evidência: `_frontend/v8/src/core/shell.js:89-101`, `_frontend/v8/src/core/shell.js:103-131`,
+  `_frontend/v8/src/core/shell.js:192`, `_frontend/v8/src/core/shell.js:236-240`.
 - V8-SHELL-037 [implementado] A barra de rolagem da sidebar é a mesma em todo navegador: uma
   linha fina, sobre o conteúdo e sem ocupar largura, como a barra sobreposta do Firefox. Detalhes:
   - o `<aside>` traz `data-v8-rolagem`, e o JavaScript o assume: a barra nativa só sai depois disso,
@@ -215,7 +218,7 @@ quando a faixa sai da tela.
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:19`, `_frontend/v8/src/core/rolagem.js:26`,
   `_frontend/v8/src/core/rolagem.js:98`, `_frontend/v8/src/core/rolagem.js:151-171`,
   `_frontend/v8/src/core/rolagem.js:187`, `_frontend/v8/src/core/boot.js:54`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:493`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:652`.
 
 ### Menu no cabeçalho
 
@@ -223,12 +226,13 @@ quando a faixa sai da tela.
   cabeçalho, na horizontal, com os filhos de cada grupo num painel suspenso (V8-SHELL-005). Em tela
   estreita ele sai do cabeçalho, e o botão `data-v8-acao="menu"`, que só aparece nessa largura, o
   abre como drawer, sem gravar cookie.
-  Evidência: `_frontend/v8/src/core/shell.js:205`, `_frontend/v8/src/css/temas/oficial/shell.css:649`.
+  Evidência: `_frontend/v8/src/core/shell.js:207`, `_frontend/v8/src/css/temas/oficial/shell.css:808`.
 - V8-SHELL-035 [implementado] No menu do cabeçalho, em tela larga, o grupo do item ativo começa
   fechado, embora o servidor o entregue aberto, para a sidebar. Um grupo aberto fecha ao clicar fora
-  dele, ao abrir outro grupo ou com ESC, que devolve o foco ao rótulo do grupo. Os grupos da sidebar
-  não são afetados. Evidência: `_frontend/v8/src/core/shell.js:148`,
-  `_frontend/v8/src/core/shell.js:158`, `_frontend/v8/src/css/temas/oficial/shell.css:771`.
+  dele, ao abrir outro grupo ou o painel de Acesso à Informação da faixa, que fecha do mesmo jeito
+  (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-041), ou com ESC, que devolve o foco ao rótulo do
+  grupo. Os grupos da sidebar não são afetados. Evidência: `_frontend/v8/src/core/shell.js:150`,
+  `_frontend/v8/src/core/shell.js:160`, `_frontend/v8/src/css/temas/oficial/shell.css:930`.
 
 ### Faixa da marca e marca compacta
 
@@ -239,13 +243,15 @@ quando a faixa sai da tela.
     da barra de acessibilidade (`barra-acessibilidade.md`);
   - rola com a página, e a topbar, que vem depois dela, fica presa no topo;
   - em tela estreita é a mesma faixa, mais baixa, com o brasão menor;
+  - à direita, tem o painel de Acesso à Informação, com o Radar da Transparência Pública e o selo
+    (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-032);
   - a parte azul, a faixa e a topbar, tem a textura do `assets/imgs/bg.png`, um granulado quase
     branco multiplicado pela cor do topo, que funciona no claro, no escuro e nos outros temas;
   - a faixa é 5% mais escura que a topbar: a cor do topo misturada a 5% de preto, em todo tema e
     modo, pelo token `--cor-faixa`, derivado da cor do topo no `tokens.css`;
   - o `minimal` não a tem.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:9-15`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:9-16`,
   `_frontend/v8/src/css/temas/oficial/shell.css:171`,
   `_frontend/v8/src/css/temas/oficial/shell.css:194`, `_frontend/v8/src/css/temas/oficial/shell.css:200`.
 - V8-SHELL-061 [implementado] A marca da topbar é compacta: o brasão pequeno e "Câmara de
@@ -261,9 +267,9 @@ quando a faixa sai da tela.
     também;
   - em tela bem estreita, abaixo de 40rem, mostra só o brasão.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:19`, `_frontend/v8/src/core/shell.js:171`,
-  `_frontend/v8/src/core/shell.js:230`, `_frontend/v8/src/css/temas/oficial/shell.css:257`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:283`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:20`, `_frontend/v8/src/core/shell.js:173`,
+  `_frontend/v8/src/core/shell.js:232`, `_frontend/v8/src/css/temas/oficial/shell.css:416`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:442`.
 - V8-SHELL-062 [implementado] O brasão e o nome vêm do cadastro da `CasaLegislativa`, lido pelo
   `casa_cache()` (D4). Detalhes:
   - o brasão é uma miniatura do `logotipo` com 128 px de largura e a altura proporcional, gerada
@@ -279,7 +285,7 @@ quando a faixa sai da tela.
 
   Evidência: `cmj/v8/services/s_casa.py:17`, `cmj/v8/services/s_casa.py:33`,
   `cmj/v8/services/s_casa.py:41`, `cmj/v8/services/s_casa.py:53`,
-  `cmj/v8/templatetags/v8_tags.py:64`, `_templates/v8/v8/layouts/_shell.html:97`.
+  `cmj/v8/templatetags/v8_tags.py:64`, `_templates/v8/v8/layouts/_shell.html:98`.
 
 - V8-SHELL-063 [implementado] O cadastro da casa, lido pelo `casa_cache()` em toda página (a
   faixa, a marca compacta, a marca e a localização do rodapé e o context processor do SAPL), fica
@@ -294,11 +300,11 @@ quando a faixa sai da tela.
 
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
-  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:39`,
+  CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:41`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:107`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
-  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:62`.
+  botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:64`.
 - V8-SHELL-042 [retirada] Toda cor vinha de token com valor nos dois modos, e cor literal só existia
   em `src/css/tokens.css`. Substituída por V8-TEMA-012 e V8-TEMA-013.
 
@@ -310,10 +316,10 @@ quando a faixa sai da tela.
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
   `cmj/v8/services/s_global.py:253`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
-  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:61`.
+  nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:63`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página
   atual, codificados, sem host. "Sair" usa a rota de logout existente. Item da varredura: 6.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:54`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:55`.
 
 ## Riscos de segurança
 

@@ -262,7 +262,7 @@ desenvolvimento, com a sessão em somente leitura.
 | Marca PNTP, `pntp_servico`, classe com template PNTP | Itens das navegações de Transparência e de Serviços |
 | `atricon`, `icon_classe` | Código de transparência e ícone do atalho |
 | Relação entre classes referente e referenciada | Itens de navegação que apontam o mesmo atalho |
-| Marca de Acesso à Informação, `col_in_inf` | Coluna do item de primeiro nível da Transparência |
+| Marca de Acesso à Informação, `col_in_inf` | Navegação `acesso-a-informacao`, com a coluna em cada categoria (`acesso-informacao.md`) |
 | Documento raiz | `Pagina` |
 | Contêiner e parte | `Bloco`, com a largura do contêiner |
 | Parte de vídeo e de áudio | Bloco de incorporação |

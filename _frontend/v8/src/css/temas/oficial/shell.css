@@ -254,6 +254,165 @@
   }
 
   /*
+   * Painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-032 a 043): à
+   * direita da faixa, com o Radar e o selo. Aberto, cobre a página logo abaixo da faixa, na largura
+   * do conteúdo, acima da topbar. Em tela estreita, as colunas se empilham, e o Radar e o selo
+   * passam para dentro dele. As imagens são do v8 e entram pelo CSS.
+   */
+  .v8-faixa {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .v8-acesso {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 0.75rem;
+  }
+
+  .v8-acesso-gatilho {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 35%, transparent);
+    border-radius: var(--raio);
+    color: var(--cor-sobre-topo);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .v8-acesso-gatilho::-webkit-details-marker {
+    display: none;
+  }
+
+  .v8-acesso-gatilho:hover,
+  .v8-acesso-painel[open] > .v8-acesso-gatilho {
+    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+  }
+
+  .v8-acesso-sic {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: url("/imgs/acesso/marca_sic.png") center / contain no-repeat;
+  }
+
+  .v8-acesso-conteudo {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    max-width: var(--largura-conteudo);
+    max-height: 75vh;
+    margin: 0 auto;
+    padding: 1.25rem;
+    overflow-y: auto;
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-top: 0;
+    border-radius: var(--raio);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: var(--sombra-3);
+  }
+
+  .v8-acesso-colunas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem 2rem;
+  }
+
+  .v8-acesso-categoria + .v8-acesso-categoria {
+    margin-top: 1rem;
+  }
+
+  .v8-acesso-categoria-titulo {
+    margin: 0 0 0.375rem;
+    color: var(--cor-primaria);
+    font-weight: 700;
+  }
+
+  .v8-acesso-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v8-acesso-lista .v8-acesso-lista {
+    padding-left: 1rem;
+  }
+
+  .v8-acesso-item {
+    margin: 0.25rem 0;
+  }
+
+  .v8-body .v8-acesso-link {
+    color: var(--cor-texto);
+    text-decoration: none;
+  }
+
+  .v8-body .v8-acesso-link:hover {
+    text-decoration: underline;
+  }
+
+  .v8-acesso-descricao {
+    display: block;
+    color: var(--cor-texto-suave);
+    font-size: 0.8125rem;
+  }
+
+  .v8-acesso-marcas {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .v8-acesso-radar {
+    display: block;
+    width: 7.5rem;
+    height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--raio);
+    background: var(--cor-superficie) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
+    background-origin: content-box;
+  }
+
+  .v8-acesso-selo {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: url("/imgs/acesso/selo_pntp_2026.png") center / contain no-repeat;
+  }
+
+  .v8-acesso-marcas-no-painel {
+    display: none;
+  }
+
+  @media (width < 64rem) {
+    .v8-acesso-marcas-na-faixa {
+      display: none;
+    }
+
+    .v8-acesso-marcas-no-painel {
+      display: flex;
+      margin-top: 1.25rem;
+    }
+
+    .v8-acesso-gatilho {
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  /*
    * Marca compacta (V8-SHELL-061): o brasão pequeno e o nome curto, na topbar. Enquanto a faixa
    * está à vista, fica fechada, fora do foco e da leitura; quando a faixa sai da tela, o shell.js
    * marca <html data-v8-topo="compacto">, e ela se abre. Sem JavaScript, fica sempre aberta.

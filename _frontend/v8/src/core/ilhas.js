@@ -13,5 +13,7 @@ export const ilhas = {
   'transferegov-explorador': () => import('~@/modules/transferegov/ilhas/ExploradorDeTransferencias.vue'),
   'transferegov-dossie': () => import('~@/modules/transferegov/ilhas/PaginaDoDossie.vue'),
   // docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-001
-  'transferegov-sala': () => import('~@/modules/transferegov/ilhas/SalaDeSituacao.vue')
+  'transferegov-sala': () => import('~@/modules/transferegov/ilhas/SalaDeSituacao.vue'),
+  // docs/specs/cms/acesso-rapido.md, CMS-ARS-011
+  'cms-acesso-rapido': () => import('~@/modules/cms/ilhas/AcessoRapido.vue')
 }

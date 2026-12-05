@@ -93,6 +93,8 @@ class ItemPronto:
     coluna: int = None
     ativo: bool = True
     atalho_id: int = None
+    # a seção que o atalho aponta, quando aponta uma
+    secao_id: int = None
     filhos: tuple = ()
 
     def todos(self):
@@ -294,6 +296,7 @@ class MontadorDeNavegacao:
             icone=atalho.icone,
             codigo_de_transparencia=atalho.codigo_de_transparencia,
             atalho_id=atalho.pk,
+            secao_id=atalho.secao_id,
         )
 
 

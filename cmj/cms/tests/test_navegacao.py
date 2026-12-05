@@ -433,14 +433,11 @@ def test_arvores_pntp_seguem_relacoes_filhas_e_ramo(portal, superusuario):
         f"  atalho:Receitas>/{portal.receitas.slug}",
     ]
     itens = ItemDeNavegacao.objects
-    assert (
-        itens.get(navegacao__chave="transparencia", origem_id=portal.receitas.id).coluna
-        == 12
-    )
-    assert (
-        itens.get(navegacao__chave="transparencia", origem_id=portal.despesas.id).coluna
-        is None
-    )
+    # a coluna do Acesso à Informação fica só na navegação do painel
+    # (docs/specs/cms/acesso-informacao.md, CMS-AIN-003)
+    assert not itens.filter(
+        navegacao__chave="transparencia", coluna__isnull=False
+    ).exists()
     por_relacao = itens.get(origem_papel="sigad.relacao:acesso-rapido", ordem=2)
     assert por_relacao.atalho == portal.atalho(portal.receitas)
     assert por_relacao.origem_id == portal.relacoes[0].id

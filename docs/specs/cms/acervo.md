@@ -90,16 +90,16 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   Evidência: `cmj/cms/migrador/gravacao.py:553`.
 - CMS-ACV-004 [implementado] O álbum privado não é copiado e sai como divergência. Se uma galeria
   cita imagem dele, a imagem continua vindo pela citação, como hoje.
-  Evidência: `cmj/cms/migrador/migrador.py:388`, `cmj/cms/migrador/origem.py:270`.
+  Evidência: `cmj/cms/migrador/migrador.py:394`, `cmj/cms/migrador/origem.py:270`.
 - CMS-ACV-005 [implementado] O álbum é uma unidade de trabalho do migrador, com impressão digital
   própria: a task copia o álbum novo e o que mudou, dentro do teto dela, e a carga inicial é
   feita pelo command, sem teto. No teto, um álbum pesa como dez páginas. O álbum cuja projeção
   não mudou não é regravado.
-  Evidência: `cmj/cms/migrador/migrador.py:378`, `cmj/cms/migrador/migrador.py:141`, `cmj/cms/migrador/gravacao.py:563`.
+  Evidência: `cmj/cms/migrador/migrador.py:384`, `cmj/cms/migrador/migrador.py:141`, `cmj/cms/migrador/gravacao.py:563`.
 - CMS-ACV-006 [implementado] O álbum que some da origem é apagado do `cms` com as mídias dele que
   nenhuma página cita; a mídia citada fica, sem álbum. A imagem que some de um álbum segue a
   mesma regra. A exclusão respeita o limite de exclusão do migrador.
-  Evidência: `cmj/cms/migrador/gravacao.py:588`, `cmj/cms/migrador/gravacao.py:612`, `cmj/cms/migrador/migrador.py:434`.
+  Evidência: `cmj/cms/migrador/gravacao.py:588`, `cmj/cms/migrador/gravacao.py:612`, `cmj/cms/migrador/migrador.py:440`.
 - CMS-ACV-007 [implementado] O endereço que o álbum tem hoje é copiado como caminho canônico dele.
   Evidência: `cmj/cms/migrador/gravacao.py:583`, `cmj/cms/models/m_caminho.py:43`.
 
@@ -121,7 +121,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
 - CMS-ACV-013 [implementado] O menu do usuário do v8 tem o item "Banco de Imagens", que leva à
   seção de entrada do acervo, só para quem o consulta e lê essa seção (D8). O item vem do
   `cms`, pela porta de menu: o v8 não conhece o endereço.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:85`, `cmj/cms/services/s_acervo.py:49`, `cmj/v8/services/s_menu.py:187`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py:94`, `cmj/cms/services/s_acervo.py:49`, `cmj/v8/services/s_menu.py:206`.
 
 ### Lista de álbuns
 
@@ -129,7 +129,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   seção, do mais novo para o mais antigo pela data do álbum; no empate, do criado por último
   para o primeiro. A lista é paginada em 24, pelo parâmetro `page`, como a listagem de seção
   (`listagem.md`, CMS-LIS-012 e 013).
-  Evidência: `cmj/cms/services/s_acervo.py:73`, `cmj/cms/services/s_acervo.py:161`, `cmj/cms/views/v_ligados.py:50`.
+  Evidência: `cmj/cms/services/s_acervo.py:73`, `cmj/cms/services/s_acervo.py:161`, `cmj/cms/views/v_ligados.py:55`.
 - CMS-ACV-021 [implementado] O cartão do álbum tem a primeira imagem, o título, que é o link para o
   álbum, a descrição sem marcação, a data e o número de fotos. O álbum sem imagem aparece sem
   imagem, com zero fotos.
@@ -143,7 +143,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
 
 - CMS-ACV-030 [implementado] O endereço do álbum abre o título, a descrição, a data e a grade de
   miniaturas das imagens dele, na ordem do álbum, paginada em 48, pelo parâmetro `page`.
-  Evidência: `cmj/cms/services/s_acervo.py:233`, `cmj/cms/services/s_acervo.py:237`, `cmj/cms/views/v_ligados.py:51`.
+  Evidência: `cmj/cms/services/s_acervo.py:233`, `cmj/cms/services/s_acervo.py:237`, `cmj/cms/views/v_ligados.py:56`.
 - CMS-ACV-031 [implementado] Cada miniatura abre a imagem grande, em outra aba, e mostra o título,
   a descrição e o autor da imagem, como o item de galeria (`galeria.md`, CMS-GAL-030 a 032).
   Não há página própria de imagem.
@@ -178,7 +178,7 @@ varredura de `docs/specs/README.md`.
   Evidência: `cmj/cms/services/s_leitura.py:140`, `cmj/cms/services/s_leitura.py:177`.
 - CMS-ACV-044 [implementado] O álbum privado e as imagens dele não entram no `cms` pelo acervo, e a
   divergência dele não leva título nem descrição. Item da varredura: 2.
-  Evidência: `cmj/cms/migrador/migrador.py:391`.
+  Evidência: `cmj/cms/migrador/migrador.py:397`.
 - CMS-ACV-045 [implementado] As telas não mostram quem enviou a imagem, a data de envio nem o
   caminho do arquivo no armazenamento. Do álbum e da imagem saem só o título, a descrição, o
   autor e a data. Item da varredura: 2.

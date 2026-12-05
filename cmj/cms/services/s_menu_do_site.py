@@ -12,6 +12,7 @@ Nada aqui recebe a requisição.
 from django.apps import apps
 
 from cmj.cms.services.s_acesso import RepositorioDeAcesso
+from cmj.cms.services.s_acesso_informacao import PainelDoAcessoAInformacao
 from cmj.cms.services.s_migrador import GeracaoDoConteudo
 from cmj.cms.services.s_navegacao import (
     ATALHO,
@@ -61,10 +62,11 @@ class FonteDoMenuDoSite:
     PREFIXO = "nav-"
     SUFIXO_DE_GRUPO = "-grupo"
 
-    def __init__(self, montador=None, grupo=None, fixos=None):
+    def __init__(self, montador=None, grupo=None, fixos=None, painel=None):
         self.montador = montador or MontadorDeNavegacao()
         self.grupo = grupo or GrupoDeLeitura()
         self.fixos = FonteDeMenuPadrao() if fixos is None else fixos
+        self._painel = painel
 
     @classmethod
     def from_settings(cls):
@@ -79,6 +81,13 @@ class FonteDoMenuDoSite:
 
     def chave(self, usuario):
         return self.grupo.chave(usuario)
+
+    def painel(self, usuario):
+        """O painel de Acesso à Informação da faixa da marca
+        (docs/specs/cms/acesso-informacao.md, CMS-AIN-030)."""
+        if self._painel is None:
+            self._painel = PainelDoAcessoAInformacao(montador=self.montador)
+        return self._painel.montar(usuario)
 
     ROTULO_DO_ACERVO = "Banco de Imagens"
 

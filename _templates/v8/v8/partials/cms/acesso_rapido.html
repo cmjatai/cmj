@@ -1,0 +1,17 @@
+{% load v8_tags %}
+{# Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 012): o mesmo em todo lugar. Sem JavaScript, os grupos em sequência; a ilha os mostra em abas. Recebe acesso_rapido, com_titulo, nivel (o do título do bloco) e nivel_do_grupo. #}
+{% if acesso_rapido %}
+  <section data-cms="acesso-rapido"{% if com_titulo %} aria-labelledby="cms-acesso-rapido-titulo"{% else %} aria-label="{{ acesso_rapido.titulo }}"{% endif %}>
+    {% if com_titulo %}<h{{ nivel }} id="cms-acesso-rapido-titulo">{{ acesso_rapido.titulo }}</h{{ nivel }}>{% endif %}
+    {% v8_island "cms-acesso-rapido" acesso_rapido.props %}
+      {% for grupo in acesso_rapido.grupos %}
+        <section data-cms="grupo-de-acesso">
+          <h{{ nivel_do_grupo }}>{{ grupo.rotulo }}</h{{ nivel_do_grupo }}>
+          <ul data-cms="cartoes-de-acesso">
+            {% for cartao in grupo.cartoes %}<li data-cms="cartao-de-acesso"><a href="{{ cartao.url }}"{% if cartao.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ cartao.rotulo }}</a></li>{% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    {% endv8_island %}
+  </section>
+{% endif %}

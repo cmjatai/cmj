@@ -33,7 +33,11 @@ class TemaDeSubsite:
 
 class TemasDeSubsite:
     """A lista fechada de temas. O nome que não está nela vira o padrão: nenhum valor
-    do banco chega à tela sem passar por aqui (CMS-SUB-015 e 022)."""
+    do banco chega à tela sem passar por aqui (CMS-SUB-015 e 022).
+
+    ``TEMAS`` são os que a seção grava; ``POR_APRESENTACAO``, os que vêm da
+    apresentação da seção, sem nada gravado nela, como o da página de parlamentar
+    (docs/specs/cms/parlamentar.md, CMS-PAR-010)."""
 
     PADRAO = TemaDeSubsite("padrao")
     TEMAS = {
@@ -45,9 +49,13 @@ class TemasDeSubsite:
             TemaDeSubsite("procuradoria-da-mulher"),
         )
     }
+    POR_APRESENTACAO = {"parlamentar": TemaDeSubsite("parlamentar")}
 
     def de(self, nome):
         return self.TEMAS.get(nome, self.PADRAO)
+
+    def da_secao(self, secao):
+        return self.POR_APRESENTACAO.get(secao.apresentacao) or self.de(secao.tema)
 
 
 @dataclass(frozen=True)
@@ -128,7 +136,7 @@ class MontadorDoSubsite:
         self.temas = temas or TemasDeSubsite()
 
     def montar(self, secao, usuario, numero=None, endereco=""):
-        tema = self.temas.de(secao.tema)
+        tema = self.temas.da_secao(secao)
         miolo = self.miolo.de(secao, usuario, tema.com_faixa)
         return SubsitePronto(
             moldura=MolduraDoSubsite(

@@ -105,7 +105,7 @@ endereço delas. Nenhuma tem endereço do portal anterior.
   Evidência: `cmj/cms/migrador/transformacao.py:703`, `cmj/cms/migrador/transformacao.py:710`.
 - CMS-PIN-018 [implementado] A data de alteração da página só anda quando a origem muda. A regravação
   provocada por mudança de versão do transformador não a altera.
-  Evidência: `cmj/cms/migrador/gravacao.py:372`, `cmj/cms/migrador/projecao.py:23`.
+  Evidência: `cmj/cms/migrador/gravacao.py:372`, `cmj/cms/migrador/projecao.py:25`.
 - CMS-PIN-019 [retirada] Substituída por CMS-NOT-004.
 
 ### Leitura
@@ -121,17 +121,17 @@ endereço delas. Nenhuma tem endereço do portal anterior.
   `cmj/cms/services/s_leitura.py:189`.
 - CMS-PIN-022 [implementado] A peça que resolve endereços para o despachante lê os caminhos: acha o
   alvo de um endereço sem conferir a leitura, que é da tela.
-  Evidência: `cmj/cms/services/s_caminhos.py:27`.
+  Evidência: `cmj/cms/services/s_caminhos.py:86`.
 
 ### Endereços
 
 - CMS-PIN-030 [implementado] O endereço canônico de uma página copiada abre a página no v8. O tipo
   ligado no despachante é a página do tipo página.
-  Evidência: `cmj/cms/views/v_ligados.py:38`, `cmj/cms/views/v_pagina.py:38`.
+  Evidência: `cmj/cms/views/v_ligados.py:43`, `cmj/cms/views/v_pagina.py:38`.
 - CMS-PIN-031 [implementado] O endereço de uma seção que tem capa abre a página de capa, quando a
   capa é uma página copiada. O endereço da seção sem capa, ou com capa que não foi copiada,
   continua no portal atual.
-  Evidência: `cmj/cms/services/s_caminhos.py:42`, `cmj/cms/services/s_pagina_tela.py:137`.
+  Evidência: `cmj/cms/services/s_caminhos.py:104`, `cmj/cms/services/s_pagina_tela.py:137`.
 - CMS-PIN-032 [implementado] O endereço da página que é capa da seção dela redireciona para o
   endereço da seção, como hoje.
   Evidência: `cmj/cms/views/v_pagina.py:46`, `cmj/cms/services/s_pagina_tela.py:147`.
@@ -142,7 +142,7 @@ endereço delas. Nenhuma tem endereço do portal anterior.
   responsável. A página do tipo página foi aprovada em 2026-11-29 e está ligada. Antes da
   aprovação, a tela de um tipo é exercitada pelos testes e pela conferência, que o liga pela
   configuração `CMS_TIPOS_EM_CONFERENCIA`, válida só em modo de desenvolvimento.
-  Evidência: `cmj/cms/views/v_ligados.py:58`, `cmj/settings/cms.py:14`.
+  Evidência: `cmj/cms/views/v_ligados.py:68`, `cmj/settings/cms.py:14`.
 
 ### Tela
 
@@ -193,12 +193,12 @@ command, pelos sete itens da varredura de `docs/specs/README.md`.
   no que esta parte alcança: grava só em tabelas do `cms`, não toca arquivo, não copia o
   `metadata` da versão e tira primeiro do público o que deixou de ser público.
   Item da varredura: 1.
-  Evidência: `cmj/cms/migrador/gravacao.py:100`, `cmj/cms/migrador/gravacao.py:1227`.
+  Evidência: `cmj/cms/migrador/gravacao.py:100`, `cmj/cms/migrador/gravacao.py:1257`.
 - CMS-PIN-060 [implementado] O command `cms_conferir` compara as páginas copiadas com o portal atual:
   os dados, o conteúdo e o acesso. Ele só roda em modo de desenvolvimento, só pede ao servidor
   local e abre a própria transação em somente leitura (`conferencia.md`, CMS-CNF-014 e 070).
   Item da varredura: 6.
-  Evidência: `cmj/cms/conferencia/conferencia.py:407`,
+  Evidência: `cmj/cms/conferencia/conferencia.py:410`,
   `cmj/cms/management/commands/cms_conferir.py:33`.
 
 ## Desenho

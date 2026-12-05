@@ -1,7 +1,7 @@
 # CMS: roteiro de construção
 
 Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
-Última verificação: 2026-11-29 (commit `d712477f7`)
+Última verificação: 2026-12-04 (commit `2ad303946`)
 Código principal: a criar, no app novo cmj/cms
 Testes: a criar
 
@@ -174,18 +174,19 @@ Estados: não iniciada, em andamento, aguardando aprovação, pronta.
 | D10 Vídeos | Galeria de vídeos e página de vídeo, lendo o registro do vídeo (`videos.md`) | pronta |
 | D11 Áudios e rádio | Lista de áudios e página da rádio (`audios.md`) | pronta |
 | D12 Acervo | Banco de Imagens como tela interna, para quem consulta o acervo (`acervo.md`) | pronta |
-| D13 Página do parlamentar | Seção de página de parlamentar | não iniciada |
+| D13 Página do parlamentar | Seção de página de parlamentar, na moldura do subsite, com a ficha do cadastro, o menu e as notícias ligadas a ele; o endereço da notícia sob a página leva ao canônico (`parlamentar.md`) | pronta |
 | D14 Lista de parlamentares | Lista por legislatura, que é tela do sistema legislativo, e não do `cms` (`parlamentares.md`): `/parlamentar` continua com o portal atual | adiada pelo responsável em 2026-11-30, para a reformulação de `sapl/parlamentares` |
-| D15 Transparência | Navegação da Transparência, com busca | não iniciada |
-| D16 Acesso à Informação | Painel do cabeçalho | não iniciada |
-| D17 Acesso Rápido e Serviços | Navegações de Acesso Rápido e de Serviços | não iniciada |
+| D15 Transparência | Tela das seções de Transparência, com busca: Transparência, Serviços, Acesso Rápido, Institucional e categorias (`transparencia.md`) | pronta |
+| D16 Acesso à Informação | Painel do cabeçalho, de uma navegação própria (`acesso-informacao.md`) | pronta |
+| D17 Acesso Rápido | Bloco de Acesso Rápido, em abas, na página dele e, quando a E1 vier, na capa; os Serviços saem pela tela da D15 (`acesso-rapido.md`) | pronta |
 | D23 Mídia pelo `cms` | Arquivo original e miniaturas entregues pelo `cms`, com a conferência de leitura (`midia.md`) | pronta; desligada no despachante até a conferência da entrega pelo nginx |
 | D24 Pacote de galeria e contêiner de arquivos | O que continua, com limite | não iniciada |
 | D25 Apelidos e erros | Endereços do portal anterior, páginas 404 e 403 do portal, metatags | não iniciada |
 | D26 Barra de acessibilidade | Barra acima da faixa da marca, em todas as telas do v8, com a aparência da barra de acessibilidade do portal atual. O que cada botão faz é repensado na mini-spec: atalhos para o conteúdo, a página inicial, a pesquisa e o mapa do site, VLibras, alto contraste, tamanho da letra, fale conosco e a página de acessibilidade. Muda a V8-TPL-020 (`docs/specs/v8/barra-acessibilidade.md`) | pronta |
 
-A ordem das partes D2 a D26 pode mudar a pedido do responsável. Duas dependências são fixas:
-D4 antes de D9, e D7 antes de D8, D15, D16 e D17. O levantamento dos parlamentares vem antes de
+A ordem das partes D2 a D26 pode mudar a pedido do responsável. Três dependências são fixas:
+D4 antes de D9; D7 antes de D8, D15, D16 e D17; e D15 antes de D17, cuja página é a tela da
+D15. O levantamento dos parlamentares vem antes de
 D13, e o dos endereços curtos antes de D25.
 
 ### Fase E: capa

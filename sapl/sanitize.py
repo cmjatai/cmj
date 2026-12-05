@@ -133,7 +133,7 @@ RICH_TEXT_FIELDS = {
     "cms.Pagina": {"descricao"},
     "cms.Bloco": {"descricao", "texto"},
     "cms.Midia": {"descricao"},
-    "cms.Atalho": {"descricao"},
+    "cms.Atalho": {"subtitulo", "descricao"},
     "cms.Album": {"descricao"},
     "cms.ItemDeGaleria": {"descricao"},
 }

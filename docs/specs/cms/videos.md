@@ -114,7 +114,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
   lista das páginas do tipo vídeo da própria seção que o usuário lê e que têm a marca de
   listagem, da publicação mais nova para a mais antiga, em páginas de 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-011 a 014).
-  Evidência: `cmj/cms/services/s_videos.py:243`, `cmj/cms/services/s_videos.py:296`, `cmj/cms/views/v_ligados.py:46`.
+  Evidência: `cmj/cms/services/s_videos.py:243`, `cmj/cms/services/s_videos.py:296`, `cmj/cms/views/v_ligados.py:51`.
 - CMS-VID-021 [implementado] O cartão tem a miniatura, a duração, o título, que é o link para a
   página, a data de publicação e as contagens. A miniatura é a primeira imagem da página ou, sem
   ela, a do registro do vídeo. Sem nenhuma das duas, o cartão sai sem imagem.
@@ -126,7 +126,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
 - CMS-VID-023 [implementado] A seção sem vídeo mostra o aviso de que não há vídeos, e as seções logo
   abaixo que o usuário lê aparecem como links, como na listagem de seção (`listagem.md`,
   CMS-LIS-024). A trilha é Início, as seções acima e a seção, por último e sem link.
-  Evidência: `_templates/v8/v8/cms/videos.html:24`, `cmj/cms/services/s_listagem.py:263`, `cmj/cms/services/s_pagina_tela.py:91`.
+  Evidência: `_templates/v8/v8/cms/videos.html:24`, `cmj/cms/services/s_listagem.py:269`, `cmj/cms/services/s_pagina_tela.py:91`.
 - CMS-VID-024 [implementado] A página restrita aparece na lista, marcada como restrita, só para quem
   a lê.
   Evidência: `cmj/cms/services/s_videos.py:343`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`.
@@ -139,7 +139,7 @@ de `docs/specs/README.md`.
 - CMS-VID-030 [implementado] A seção e as páginas são buscadas pelos serviços delas, com o usuário
   da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta. O registro do
   vídeo só é lido por meio de uma página que o usuário lê. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_videos.py:306`, `cmj/cms/services/s_listagem.py:177`, `cmj/cms/services/s_videos.py:232`.
+  Evidência: `cmj/cms/services/s_videos.py:306`, `cmj/cms/services/s_listagem.py:183`, `cmj/cms/services/s_videos.py:232`.
 - CMS-VID-031 [implementado] Do registro do vídeo saem só o identificador, a duração, as contagens,
   a miniatura e o estado de transmissão. Quem criou ou alterou o registro, a execução da coleta
   e o restante dos dados guardados não aparecem. Item da varredura: 2.

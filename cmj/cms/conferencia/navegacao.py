@@ -14,7 +14,10 @@ from dataclasses import dataclass
 
 from django.contrib.auth.models import AnonymousUser
 
-from cmj.cms.migrador.navegacao import TransformadorDeNavegacoes
+from cmj.cms.migrador.navegacao import (
+    ArvoreDoAcessoAInformacao,
+    TransformadorDeNavegacoes,
+)
 from cmj.cms.models import Caminho
 from cmj.cms.services.s_navegacao import MontadorDeNavegacao, PodaNula
 from cmj.sigad.models import Classe, RelacionamentoEntreClasses
@@ -25,20 +28,29 @@ class No:
     rotulo: str
     url: str
     filhos: tuple = ()
+    # a coluna da categoria no painel de Acesso à Informação
+    coluna: int = None
 
 
 class ArvoresDoPortalAtual:
     MENU = "menu"
+    ACESSO = ArvoreDoAcessoAInformacao.CHAVE
 
     def chaves(self):
-        return [self.MENU] + [chave for chave, *_ in TransformadorDeNavegacoes.PNTP]
+        return [
+            self.MENU,
+            *(chave for chave, *_ in TransformadorDeNavegacoes.PNTP),
+            self.ACESSO,
+        ]
 
     def arvore(self, chave):
         """Os nós de primeiro nível da navegação, ou ``None`` se ela não existe."""
         if chave == self.MENU:
             return self._menu(None)
+        if chave == self.ACESSO:
+            return self._acesso()
         configuracao = {
-            c: (filtra,) for c, _t, filtra, _col in TransformadorDeNavegacoes.PNTP
+            c: (filtra,) for c, _t, filtra in TransformadorDeNavegacoes.PNTP
         }
         raiz = Classe.objects.filter(slug=chave).first()
         if raiz is None or not raiz.pntp:
@@ -65,6 +77,47 @@ class ArvoresDoPortalAtual:
             )
         return tuple(nos)
 
+    def _acesso(self):
+        """O painel de Acesso à Informação como o filtro de template do portal atual o
+        lê: a raiz marcada de menor código, as categorias pela coluna, e os níveis de
+        baixo pelo código; para o anônimo, só o que é público
+        (docs/specs/cms/acesso-informacao.md, CMS-AIN-060)."""
+        raiz = (
+            Classe.objects.filter(list_in_inf=True, parent__isnull=True)
+            .order_by("codigo", "id")
+            .first()
+        )
+        if raiz is None:
+            return None
+        # pelo número de coluna gravado, como o filtro de hoje, e, no empate, pelo código
+        categorias = sorted(
+            Classe.objects.qs_classes_publicas().filter(list_in_inf=True, parent=raiz),
+            key=lambda c: (c.col_in_inf or 0, c.codigo or 0, c.id),
+        )
+        return tuple(
+            No(
+                rotulo=categoria.apelido or categoria.titulo,
+                url=f"/{categoria.slug}",
+                filhos=self._abaixo_no_acesso(categoria, 2),
+                coluna=categoria.col_in_inf or 1,
+            )
+            for categoria in categorias
+        )
+
+    def _abaixo_no_acesso(self, classe, nivel):
+        if nivel > ArvoreDoAcessoAInformacao.NIVEIS:
+            return ()
+        return tuple(
+            No(
+                rotulo=filha.apelido or filha.titulo,
+                url=f"/{filha.slug}",
+                filhos=self._abaixo_no_acesso(filha, nivel + 1),
+            )
+            for filha in Classe.objects.qs_classes_publicas()
+            .filter(list_in_inf=True, parent=classe)
+            .order_by("codigo", "id")
+        )
+
     def _pntp(self, classe, filtro, linha):
         referenciadas = [
             relacao.referenciada
@@ -76,7 +129,7 @@ class ArvoresDoPortalAtual:
             .order_by("ordem", "id")
         ]
         filhas = list(classe.childs.qs_pntp().filter(**filtro).order_by("codigo", "id"))
-        return tuple(
+        classes = tuple(
             No(
                 rotulo=abaixo.apelido or abaixo.titulo,
                 url=f"/{abaixo.slug}",
@@ -84,6 +137,30 @@ class ArvoresDoPortalAtual:
             )
             for abaixo in referenciadas + filhas
             if abaixo.id not in linha
+        )
+        return classes + self._documentos(classe)
+
+    def _documentos(self, classe):
+        """Os documentos públicos marcados como PNTP, abaixo das classes, levando à
+        página do cms (docs/specs/cms/transparencia.md, CMS-TRA-040)."""
+        documentos = list(
+            classe.documento_set.public_all_docs()
+            .filter(pntp=True)
+            .order_by("-public_date", "-created", "id")
+            .values_list("id", "titulo")
+        )
+        if not documentos:
+            return ()
+        enderecos = dict(
+            Caminho.objects.filter(
+                canonico=True,
+                pagina__origem_papel="sigad.documento",
+                pagina__origem_id__in=[pk for pk, _titulo in documentos],
+            ).values_list("pagina__origem_id", "endereco")
+        )
+        return tuple(
+            No(rotulo=titulo, url=f"/{enderecos[pk]}" if pk in enderecos else "")
+            for pk, titulo in documentos
         )
 
 
@@ -99,7 +176,8 @@ class ArvoresDoCms:
 
     def _nos(self, itens):
         return tuple(
-            No(item.rotulo, item.url, self._nos(item.filhos)) for item in itens
+            No(item.rotulo, item.url, self._nos(item.filhos), item.coluna)
+            for item in itens
         )
 
 
@@ -144,6 +222,11 @@ class ConferidorDeNavegacao:
             if not self._mesmo_endereco(atual.url, cms.url):
                 self.diferencas += 1
                 resultado.diferir(self.CAMADA, aqui, "endereco")
+            if atual.coluna != cms.coluna:
+                self.diferencas += 1
+                resultado.diferir(
+                    self.CAMADA, aqui, "coluna", f"{atual.coluna} e {cms.coluna}"
+                )
             self._nivel(aqui, atual.filhos, cms.filhos, resultado)
 
     def _mesmo_endereco(self, do_atual, do_cms):

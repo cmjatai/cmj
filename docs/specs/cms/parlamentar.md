@@ -1,9 +1,11 @@
 # CMS: página do parlamentar
 
-Status: desejado
-Última verificação: 2026-11-30 (commit `f302f1add`)
-Código principal: a criar
-Testes: a criar
+Status: implementado; aprovado pelo responsável em 2026-12-04
+Última verificação: 2026-12-04 (commit `a25243751`)
+Código principal: `cmj/cms/services/s_parlamentar.py`, `cmj/cms/services/s_caminhos.py`,
+`cmj/cms/views/v_parlamentar.py`, `_templates/v8/v8/cms/parlamentar.html`,
+`_templates/v8/v8/partials/cms/ficha_do_parlamentar.html`
+Testes: `cmj/cms/tests/test_parlamentar.py`
 
 Esta é a mini-spec da parte D13 do `roteiro.md`. No portal atual, cada parlamentar tem uma
 página em `/parlamentar/<endereço>`: no alto, a imagem de capa, a fotografia, o nome e um menu
@@ -18,7 +20,8 @@ CMS-SUB-017 e D5): reaproveita a moldura, que é a faixa, o tema e as duas colun
 miolo, a ficha do parlamentar, e outra fonte de notícias, as ligadas a ele. Os dados do
 parlamentar são os do cadastro do sistema legislativo: o `cms` não guarda cópia deles.
 
-As regras da moldura estão em `subsite.md`; as da lista paginada e do cartão de notícia, em
+As dez dúvidas foram decididas pelo responsável em 2026-11-30, todas na opção recomendada, e
+todas as regras estão implementadas, com teste. As regras da moldura estão em `subsite.md`; as da lista paginada e do cartão de notícia, em
 `listagem.md`; as do parlamentar na notícia, em `noticia.md`, CMS-NOT-012. Os números vêm de
 medição feita em 2026-11-30 no banco de desenvolvimento, com a sessão em somente leitura, e o
 comportamento de hoje, da leitura do código do portal atual.
@@ -94,119 +97,142 @@ ligações. A seção `parlamentar`, da lista por legislatura, resolve como `sec
 
 ### Despacho
 
-- CMS-PAR-001 [desejado] O endereço da seção de apresentação página de parlamentar tem tipo
+- CMS-PAR-001 [implementado] O endereço da seção de apresentação página de parlamentar tem tipo
   próprio, com ou sem página de capa, e é atendido pela tela da página de parlamentar, como o
-  subsite (`subsite.md`, CMS-SUB-005). Evidência: a criar.
-- CMS-PAR-002 [desejado] A seção de página de parlamentar que não aponta parlamentar não tem
+  subsite (`subsite.md`, CMS-SUB-005). Evidência: `cmj/cms/services/s_caminhos.py:79`, `cmj/cms/views/v_ligados.py:58`.
+- CMS-PAR-002 [implementado] A seção de página de parlamentar que não aponta parlamentar não tem
   ficha: a tela mostra o título da seção e a lista de notícias vazia, sem erro.
-  Evidência: a criar.
-- CMS-PAR-003 [desejado] O endereço formado pelo da página do parlamentar seguido do endereço
-  canônico de uma notícia redireciona para o endereço canônico da notícia, quando o usuário lê
-  a seção e a notícia. Fora disso, a resposta é a de endereço inexistente do v8.
-  Evidência: a criar.
+  Evidência: `cmj/cms/services/s_parlamentar.py:246`, `cmj/cms/services/s_parlamentar.py:265`, `_templates/v8/v8/cms/parlamentar.html:16`.
+- CMS-PAR-003 [implementado] O endereço formado pelo da página do parlamentar seguido de um
+  endereço de uma notícia, o canônico ou um anterior, redireciona para o endereço canônico da
+  notícia, quando o usuário lê a seção e a notícia. Fora disso, a resposta é a de endereço
+  inexistente do v8. O endereço sob a página que não leva a uma notícia continua com o portal
+  atual.
+  Evidência: `cmj/cms/services/s_caminhos.py:32`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/services/s_parlamentar.py:276`, `cmj/cms/views/v_parlamentar.py:40`.
 
 ### Moldura
 
-- CMS-PAR-010 [desejado] A tela usa a moldura do subsite: faixa, tema e duas colunas, que em
+- CMS-PAR-010 [implementado] A tela usa a moldura do subsite: faixa, tema e duas colunas, que em
   tela estreita ficam uma sob a outra (`subsite.md`, CMS-SUB-010 e 017). O tema é o da página de
-  parlamentar, da lista fechada. Evidência: a criar.
-- CMS-PAR-011 [desejado] A faixa tem a imagem de capa do parlamentar, quando ele tem, a
+  parlamentar, da lista fechada. Evidência: `cmj/cms/views/v_parlamentar.py:24`, `cmj/cms/services/s_subsite.py:57`, `_templates/v8/v8/cms/parlamentar.html:5`.
+- CMS-PAR-011 [implementado] A faixa tem a imagem de capa do parlamentar, quando ele tem, a
   fotografia e o nome parlamentar, que é o título da tela. Sem imagem de capa, a faixa sai na
-  cor do tema; sem fotografia, sai a imagem padrão de perfil do v8. Evidência: a criar.
-- CMS-PAR-012 [desejado] Abaixo do nome, a faixa tem o menu do parlamentar: links para a ficha
+  cor do tema; sem fotografia, sai a imagem padrão de perfil do v8. Evidência: `cmj/cms/services/s_parlamentar.py:246`, `_templates/v8/v8/cms/parlamentar.html:7`, `_templates/v8/v8/cms/parlamentar.html:13`.
+- CMS-PAR-012 [implementado] Abaixo do nome, a faixa tem o menu do parlamentar: links para a ficha
   dele, a atividade legislativa, as comissões, as filiações partidárias, os mandatos e os
   afastamentos, nas telas do sistema legislativo. Só entra o link cuja tela existe e que
   qualquer visitante alcança; a atividade legislativa só entra para o parlamentar que tem
-  registro de autor. Evidência: a criar.
-- CMS-PAR-013 [desejado] A trilha é Início, as seções acima que o usuário lê e a seção do
+  registro de autor. Evidência: `cmj/cms/services/s_parlamentar.py:198`, `cmj/cms/services/s_parlamentar.py:221`, `_templates/v8/v8/cms/parlamentar.html:19`.
+- CMS-PAR-013 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção do
   parlamentar, por último e sem link, pela porta de trilhas do v8 (`trilhas.md`). O título do
-  documento é o da seção. Evidência: a criar.
+  documento é o da seção. Evidência: `cmj/cms/views/v_listagem.py:65`, `cmj/cms/views/v_parlamentar.py:17`.
 
 ### Ficha
 
-- CMS-PAR-020 [desejado] A primeira coluna é a ficha do parlamentar, lida do cadastro do
+- CMS-PAR-020 [implementado] A primeira coluna é a ficha do parlamentar, lida do cadastro do
   sistema legislativo a cada requisição: nome parlamentar, nome completo e se está ativo na
-  Casa. O `cms` não guarda cópia de nenhum desses dados. Evidência: a criar.
-- CMS-PAR-021 [desejado] O e-mail e o telefone só aparecem para o parlamentar ativo, e só os
-  que estiverem preenchidos. Evidência: a criar.
-- CMS-PAR-022 [desejado] O texto da equipe, que é markdown, e a biografia, que é HTML, saem pela
+  Casa. O `cms` não guarda cópia de nenhum desses dados. Evidência: `cmj/cms/services/s_parlamentar.py:108`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:3`.
+- CMS-PAR-021 [implementado] O e-mail e o telefone só aparecem para o parlamentar ativo, e só os
+  que estiverem preenchidos. Evidência: `cmj/cms/services/s_parlamentar.py:118`.
+- CMS-PAR-022 [implementado] O texto da equipe, que é markdown, e a biografia, que é HTML, saem pela
   política de HTML do `cms`, na hora de exibir (`fundacao.md`, CMS-FUN-014). O campo vazio não
-  deixa título nem espaço. Evidência: a criar.
-- CMS-PAR-023 [desejado] A ficha lista as participações do parlamentar em Mesas Diretoras, com
+  deixa título nem espaço. Evidência: `cmj/cms/services/s_parlamentar.py:120`, `cmj/cms/services/s_parlamentar.py:178`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:10`.
+- CMS-PAR-023 [implementado] A ficha lista as participações do parlamentar em Mesas Diretoras, com
   o cargo e o período, da mais recente para a mais antiga, e as participações em comissões, com
   a sigla, o nome, o cargo e o período, cada uma com o link para a composição. Sem
-  participações, o quadro não aparece. Evidência: a criar.
-- CMS-PAR-024 [desejado] Nenhuma regra da tela depende do número do registro de um parlamentar.
-  Evidência: a criar.
+  participações, o quadro não aparece. Evidência: `cmj/cms/services/s_parlamentar.py:130`, `cmj/cms/services/s_parlamentar.py:145`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:27`.
+- CMS-PAR-024 [implementado] Nenhuma regra da tela depende do número do registro de um parlamentar.
+  Evidência: `cmj/cms/services/s_parlamentar.py:130`, `cmj/cms/services/s_parlamentar.py:145`.
 
 ### Notícias
 
-- CMS-PAR-030 [desejado] A segunda coluna lista as páginas do tipo notícia, de qualquer seção,
+- CMS-PAR-030 [implementado] A segunda coluna lista as páginas do tipo notícia, de qualquer seção,
   ligadas ao parlamentar da seção, que o usuário lê e que têm a marca de aparecer nas
-  listagens, da publicação mais nova para a mais antiga. Evidência: a criar.
-- CMS-PAR-031 [desejado] A lista usa o mesmo cartão e a mesma paginação da listagem de seção,
+  listagens, da publicação mais nova para a mais antiga. Evidência: `cmj/cms/services/s_parlamentar.py:261`.
+- CMS-PAR-031 [implementado] A lista usa o mesmo cartão e a mesma paginação da listagem de seção,
   em páginas de 24, pelo parâmetro `page` (`listagem.md`, CMS-LIS-012, 013, 021 e 023). O link
-  de cada cartão é o endereço canônico da notícia. Evidência: a criar.
-- CMS-PAR-032 [desejado] O parlamentar sem notícia mostra o aviso de que não há notícias, e a
-  ficha continua aparecendo. Evidência: a criar.
+  de cada cartão é o endereço canônico da notícia. Evidência: `cmj/cms/views/v_parlamentar.py:24`, `cmj/cms/services/s_listagem.py:202`.
+- CMS-PAR-032 [implementado] O parlamentar sem notícia mostra o aviso de que não há notícias, e a
+  ficha continua aparecendo. Evidência: `cmj/cms/views/v_parlamentar.py:22`.
 
 ## Requisitos de segurança
 
 Modelagem feita em 2026-11-30 sobre o endereço da seção e o endereço alternativo da notícia,
 pelos sete itens da varredura de `docs/specs/README.md`.
 
-- CMS-PAR-040 [desejado] A seção é buscada pelo serviço dela: quem não a lê recebe a resposta de
+- CMS-PAR-040 [implementado] A seção é buscada pelo serviço dela: quem não a lê recebe a resposta de
   endereço inexistente do v8, sem redirecionamento. As notícias saem pelo serviço da página, com
   o usuário da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta. O
   redirecionamento do endereço alternativo só acontece para notícia que o usuário lê.
-  Item da varredura: 1. Evidência: a criar.
-- CMS-PAR-041 [desejado] Do cadastro do parlamentar saem só os campos da ficha: nome
+  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:37`, `cmj/cms/services/s_parlamentar.py:276`.
+- CMS-PAR-041 [implementado] Do cadastro do parlamentar saem só os campos da ficha: nome
   parlamentar, nome completo, situação, e-mail e telefone do ativo, equipe, biografia,
   fotografia e imagem de capa. Documentos pessoais, data de nascimento, endereço e telefone de
   residência, dados de instrução e os demais campos nunca chegam ao contexto do template: a
-  ficha é montada com uma lista fechada de campos. Item da varredura: 2. Evidência: a criar.
-- CMS-PAR-042 [desejado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
+  ficha é montada com uma lista fechada de campos. Item da varredura: 2. Evidência: `cmj/cms/services/s_parlamentar.py:90`, `cmj/cms/services/s_parlamentar.py:110`.
+- CMS-PAR-042 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. O parlamentar vem da seção, nunca de parâmetro. O destino do
   redirecionamento do endereço alternativo é sempre um endereço canônico gravado no `cms`, e não
-  um trecho do endereço pedido. Itens da varredura: 3 e 6. Evidência: a criar.
-- CMS-PAR-043 [desejado] A biografia e o texto da equipe passam pela política de HTML do `cms`
+  um trecho do endereço pedido. Itens da varredura: 3 e 6. Evidência: `cmj/cms/views/v_listagem.py:45`, `cmj/cms/services/s_parlamentar.py:265`, `cmj/cms/services/s_parlamentar.py:287`.
+- CMS-PAR-043 [implementado] A biografia e o texto da equipe passam pela política de HTML do `cms`
   antes de sair: script, manipulador de evento, `iframe`, classe e estilo que não seja
   alinhamento são retirados. Nomes, cargos, e-mail e telefone saem com escape. Nenhum CSS,
-  classe ou atributo de estilo vem do banco. Item da varredura: 4. Evidência: a criar.
-- CMS-PAR-044 [desejado] Os links do menu do parlamentar são montados pelo nome da rota, com o
+  classe ou atributo de estilo vem do banco. Item da varredura: 4. Evidência: `cmj/cms/services/s_parlamentar.py:178`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:14`, `_templates/v8/v8/cms/parlamentar.html:16`.
+- CMS-PAR-044 [implementado] Os links do menu do parlamentar são montados pelo nome da rota, com o
   identificador do parlamentar ou do autor dele; nenhum endereço vem do banco ou da requisição.
   O menu não tem item que dependa de permissão: as telas de operação ficam no sistema
-  legislativo. Itens da varredura: 1 e 3. Evidência: a criar.
-- CMS-PAR-045 [desejado] A tela não carrega script nem biblioteca de outro site e não chama
-  serviço de fora. Item da varredura: 6. Evidência: a criar.
-- CMS-PAR-046 [desejado] A tela faz um número fixo de consultas, qualquer que seja o número de
+  legislativo. Itens da varredura: 1 e 3. Evidência: `cmj/cms/services/s_parlamentar.py:209`, `cmj/cms/services/s_parlamentar.py:230`.
+- CMS-PAR-045 [implementado] A tela não carrega script nem biblioteca de outro site e não chama
+  serviço de fora. Item da varredura: 6. Evidência: `_templates/v8/v8/cms/parlamentar.html:1`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:1`.
+- CMS-PAR-046 [implementado] A tela faz um número fixo de consultas, qualquer que seja o número de
   notícias, de participações em Mesas e em comissões, e nunca lê mais de 24 notícias.
-  Item da varredura: 7. Evidência: a criar.
+  Item da varredura: 7. Evidência: `cmj/cms/services/s_parlamentar.py:85`, `cmj/cms/services/s_listagem.py:202`.
 
 ## Desenho
 
 | Peça | Onde | Padrão | Papel |
 | --- | --- | --- | --- |
-| `ResolvedorDeCaminhos` | serviços | Strategy | A apresentação página de parlamentar entra entre as que têm tela própria mesmo com capa; resolve o endereço alternativo da notícia como redirecionamento |
-| `TemasDeSubsite` | serviços | Registry | Ganha o tema da página de parlamentar, escolhido pela apresentação da seção |
-| `CadastroDoParlamentar` | serviços | Repository | Lê do sistema legislativo, em consultas fixas, só os campos da lista fechada, as participações em Mesas e em comissões e o registro de autor |
-| `FichaDoParlamentar`, `ParticipacaoPronta` | serviços | Value Object | Os dados prontos para o template, com a biografia e a equipe já saneadas |
+| `ResolvedorDeCaminhos` | serviços | Strategy | A apresentação página de parlamentar entra entre as que têm tela própria mesmo com capa; o endereço que não é de nenhum caminho vai ao `EnderecosSobParlamentar` |
+| `EnderecosSobParlamentar`, `NoticiaSobParlamentar` | serviços | Query Object, Value Object | Acham, em até duas consultas, a seção de página de parlamentar no começo do endereço e a notícia no resto; tipo `parlamentar:noticia` |
+| `TemasDeSubsite` | serviços | Registry | Ganha o tema da página de parlamentar, escolhido pela apresentação da seção (`POR_APRESENTACAO`), sem mudar a lista de temas que a seção grava |
+| `CadastroDoParlamentar` | serviços | Repository | Lê do sistema legislativo, em quatro consultas, só os campos da lista fechada, as participações em Mesas e em comissões e o registro de autor |
+| `FichaDoParlamentar`, `ParticipacaoPronta`, `ItemDoMenu` | serviços | Value Object | Os dados prontos para o template, com a biografia e a equipe já saneadas |
 | `MenuDoParlamentar` | serviços | Builder | Os links do menu, montados pelo nome das rotas que existem |
-| `MioloDoParlamentar` | serviços | Strategy | O miolo da moldura: a ficha no lugar dos blocos da capa, a fotografia e a imagem de capa para a faixa; mesma interface de `MioloDaCapa` |
-| `NoticiasDoParlamentar` | serviços | Query Object | As notícias ligadas ao parlamentar da seção que o usuário lê, na ordem; mesma interface de `RelacionadasDaSecao` |
+| `MioloDoParlamentar`, `MioloDoParlamentarPronto` | serviços | Strategy, Value Object | O miolo da moldura: a ficha e o menu no lugar dos blocos da capa, e a imagem de capa para a faixa; mesma interface de `MioloDaCapa` |
+| `NoticiasDoParlamentar` | serviços | Query Object | Subclasse de `ListaDaSecao`, que ganhou o gancho `criterio`: as notícias ligadas ao parlamentar da seção, com a leitura, a marca e a ordem da listagem |
+| `DestinoSobParlamentar` | serviços | Service | O endereço canônico da notícia, só para quem lê a seção e a notícia |
 | `MontadorDoSubsite` | serviços | Builder | O mesmo da D6, montado com o miolo e a fonte de notícias do parlamentar |
-| `ParlamentarDoCmsView` | views | Template Method | Herda de `SecaoDoCmsView`; entrega o montador com as peças do parlamentar |
-| Tela do endereço alternativo | views | | Redireciona para o endereço canônico da notícia |
-| `cms/parlamentar.html` | templates | | Estende `cms/subsite.html` e troca os blocos `subsite_faixa` e `subsite_miolo` |
+| `ParlamentarDoCmsView` | views | Template Method | Herda de `SubsiteDoCmsView` e troca o template e o `montador_padrao` |
+| `NoticiaSobParlamentarView` | views | | Redireciona para o endereço canônico da notícia, sem cache compartilhado |
+| `cms/parlamentar.html` | templates | | Estende o layout `app_topbar` diretamente, como toda página do v8 (V8-TPL-050), com a marcação da moldura do subsite; a ficha fica no parcial `ficha_do_parlamentar.html`, e a lateral é o parcial `lateral_do_subsite.html`, o mesmo do subsite |
+| `ConferidorDeParlamentar` | conferência | | Camada `parlamentar` do `cms_conferir`: a ordem das notícias de cada página e o endereço da primeira notícia sob a página |
 
 O `MioloPronto` de hoje leva blocos, apresentação e imagem de capa. A ficha é um conteúdo de
 outra forma: o valor entregue pelo miolo do parlamentar acrescenta a ficha e o menu, e o
 template troca o bloco do miolo para exibi-los. A moldura e o montador não mudam.
 
-Sem componente Vue: a tela é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017).
+O nome na faixa é o nome parlamentar do cadastro; o título do documento e o último nível da
+trilha são o título da seção. Os dois diferem em 5 das 164 seções do banco de desenvolvimento
+(por exemplo, "Patrick" e "Marcos Patrick").
+
+Sem componente Vue: a tela é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017). Sem fotografia,
+a faixa mostra o ícone de usuário do v8 (`#v8-i-usuario`, do conjunto de ícones do shell).
 
 A fotografia e a imagem de capa são arquivos do cadastro do parlamentar, entregues pelo
 endereço de mídia de hoje, como a fotografia na notícia (`noticia.md`, CMS-NOT-012).
+
+## Diferenças esperadas na conferência
+
+A camada `parlamentar` do `cms_conferir` (2026-12-04, banco de desenvolvimento) conferiu as 164
+seções, 230 páginas de lista e 2.002 notícias na mesma ordem, e o endereço da primeira notícia
+sob a página de cada um dos 39 parlamentares com notícia, sem nenhuma diferença. Diferem do
+portal atual, por decisão:
+
+- O link de cada notícia da lista é o endereço canônico, e não o endereço sob a página do
+  parlamentar, que no v8 redireciona para ele (D3).
+- A ficha não tem o gráfico das matérias (D6) e mostra Mesas e comissões de todo parlamentar
+  que as tem (D8).
+- A biografia e a equipe perdem o estilo embutido que não é alinhamento (D5).
 
 ## Riscos de segurança
 

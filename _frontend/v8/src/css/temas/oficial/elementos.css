@@ -425,6 +425,85 @@
       text-align: left;
     }
 
+    /* Página do parlamentar (docs/specs/cms/parlamentar.md, CMS-PAR-010 a 012): a faixa
+       tem a imagem de capa do cadastro, quando há, e embaixo, na cor do topo do portal,
+       a fotografia, o nome e o menu. */
+    [data-cms="subsite"][data-tema="parlamentar"]:not([class]) > [data-cms="faixa"] {
+      overflow: hidden;
+      padding: 0;
+      background: var(--cor-topo);
+      color: var(--cor-sobre-topo);
+      text-align: left;
+    }
+
+    [data-tema="parlamentar"] > [data-cms="faixa"] > img[data-cms="capa"]:not([class]) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8 / 3;
+      object-fit: cover;
+    }
+
+    [data-tema="parlamentar"] > [data-cms="faixa"] > [data-cms="identidade"]:not([class]) {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1rem 0.5rem;
+    }
+
+    [data-cms="identidade"]:not([class]) > [data-cms="fotografia"]:not([class]) {
+      flex: none;
+      width: 6rem;
+      height: 6rem;
+      padding: 0;
+      border: 3px solid var(--cor-sobre-topo);
+      border-radius: 50%;
+      background: var(--cor-superficie);
+      color: var(--cor-texto-suave);
+      object-fit: cover;
+    }
+
+    [data-cms="identidade"]:not([class]) > h1:not([class]) {
+      margin: 0;
+      color: inherit;
+    }
+
+    [data-cms="menu-do-parlamentar"]:not([class]) > ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      margin: 0;
+      padding: 0 1rem 1rem;
+      list-style: none;
+    }
+
+    [data-cms="menu-do-parlamentar"]:not([class]) a {
+      color: inherit;
+      font-weight: 600;
+    }
+
+    [data-cms="ficha"]:not([class]) > div {
+      margin: 0 0 0.5rem;
+    }
+
+    [data-cms="ficha"]:not([class]) dd {
+      margin: 0;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) li {
+      margin: 0 0 0.5rem;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
     /* Sem consulta de mídia: as colunas se empilham quando não cabem. */
     [data-cms="colunas"]:not([class]) {
       display: grid;
@@ -471,6 +550,151 @@
       font-size: 0.8125rem;
       font-weight: 600;
       list-style: none;
+    }
+
+    /* Tela de Transparência (docs/specs/cms/transparencia.md, CMS-TRA-012 a 014 e 020):
+       o menu de categorias ao lado dos cartões e, quando não cabe, antes deles, sem
+       consulta de mídia. */
+    [data-cms="busca-da-transparencia"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 1.5rem;
+    }
+
+    [data-cms="busca-da-transparencia"]:not([class]) > input {
+      flex: 1 1 16rem;
+      max-width: 32rem;
+    }
+
+    [data-cms="transparencia-colunas"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 2rem;
+    }
+
+    [data-cms="categorias"]:not([class]) {
+      flex: 1 1 15rem;
+    }
+
+    [data-cms="transparencia-conteudo"]:not([class]) {
+      flex: 999 1 30rem;
+      min-width: 0;
+    }
+
+    /* mais específico que a lista aninhada da base, que põe marcador */
+    [data-cms="categorias"]:not([class]) ul:not([class]) {
+      margin: 0;
+      padding-left: 1rem;
+      list-style: none;
+    }
+
+    [data-cms="categorias"]:not([class]) > ul:not([class]) {
+      padding-left: 0;
+    }
+
+    [data-cms="categorias"]:not([class]) li {
+      margin: 0.25rem 0;
+    }
+
+    [data-cms="categorias"]:not([class]) [aria-current="page"] {
+      font-weight: 700;
+    }
+
+    [data-cms="grupo-da-transparencia"]:not([class]) + [data-cms="grupo-da-transparencia"]:not([class]) {
+      margin-top: 1.5rem;
+    }
+
+    [data-cms="grupo-da-transparencia"]:not([class]) > h2,
+    [data-cms="resultado-da-busca"]:not([class]) > h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.125rem;
+    }
+
+    /* cada cartão com a altura do próprio texto: o subtítulo de um não estica o
+       vizinho */
+    [data-cms="cartoes-da-transparencia"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      align-items: start;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) {
+      min-width: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > p {
+      margin: 0 0 0.25rem;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] {
+      font-weight: 600;
+    }
+
+    [data-cms="codigo-de-transparencia"]:not([class]) {
+      display: inline-block;
+      margin: 0 0 0.25rem;
+      padding: 0 0.4rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-sm);
+      color: var(--cor-texto-suave);
+      font-family: var(--fonte-mono);
+      font-size: 0.8125rem;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > :where([data-cms="categoria-do-cartao"], [data-cms="subtitulo"], [data-cms="descricao"]) {
+      color: var(--cor-texto-suave);
+      font-size: 0.875rem;
+    }
+
+    /* Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 011): os
+       grupos em sequência sem JavaScript, ou um por aba na ilha; os cartões em colunas que
+       se ajustam à largura, sem ícone. */
+    [data-cms="grupo-de-acesso"]:not([class]) + [data-cms="grupo-de-acesso"]:not([class]) {
+      margin-top: 1.5rem;
+    }
+
+    [data-cms="grupo-de-acesso"]:not([class]) > :is(h2, h3, h4) {
+      margin: 0 0 0.75rem;
+      font-size: 1.125rem;
+    }
+
+    [data-cms="cartoes-de-acesso"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .v8-abas-painel > [data-cms="cartoes-de-acesso"]:not([class]) {
+      margin-top: 1rem;
+    }
+
+    [data-cms="cartao-de-acesso"]:not([class]) > a {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      min-height: 3.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    [data-cms="cartao-de-acesso"]:not([class]) > a:hover {
+      background: var(--cor-superficie-2);
     }
 
     /* Lista de álbuns (docs/specs/cms/albuns.md, CMS-ALB-022): os cartões em colunas que

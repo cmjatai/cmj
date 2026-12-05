@@ -103,7 +103,7 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
   texto de exemplo. As quatro páginas estão no grupo "Demonstração" do menu do usuário
   (V8-SHELL-024), e a página aberta sai
   como item ativo nos layouts que têm menu. Evidência:
-  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py:47`.
+  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py:48`.
 
 ## Requisitos de segurança
 

@@ -10,7 +10,9 @@ from cmj.cms.views.v_listagem import AudiosDoCmsView, ListagemDoCmsView
 from cmj.cms.views.v_mapa import MapaDoSiteView
 from cmj.cms.views.v_midia import MidiaDoCmsView
 from cmj.cms.views.v_pagina import PaginaDoCmsView
+from cmj.cms.views.v_parlamentar import NoticiaSobParlamentarView, ParlamentarDoCmsView
 from cmj.cms.views.v_subsite import SubsiteDoCmsView
+from cmj.cms.views.v_transparencia import TransparenciaDoCmsView
 from cmj.cms.views.v_videos import VideosDoCmsView
 
 
@@ -35,6 +37,9 @@ class DespachoDoCms:
     TIPO_ACERVO = f"{ResolvedorDeCaminhos.TIPO_SECAO}:acervo"
     TIPO_ALBUM_DO_ACERVO = ResolvedorDeCaminhos.TIPO_ALBUM
     TIPO_MIDIA = ResolvedorDeCaminhos.TIPO_MIDIA
+    TIPO_PARLAMENTAR = f"{ResolvedorDeCaminhos.TIPO_SECAO}:parlamentar"
+    TIPO_NOTICIA_SOB_PARLAMENTAR = ResolvedorDeCaminhos.TIPO_NOTICIA_SOB_PARLAMENTAR
+    TIPO_TRANSPARENCIA = f"{ResolvedorDeCaminhos.TIPO_SECAO}:transparencia"
     TELAS = {
         ResolvedorDeCaminhos.TIPO_PAGINA: PaginaDoCmsView,
         TIPO_NOTICIA: PaginaDoCmsView,
@@ -50,9 +55,14 @@ class DespachoDoCms:
         TIPO_ACERVO: AcervoDoCmsView,
         TIPO_ALBUM_DO_ACERVO: AlbumDoAcervoView,
         TIPO_MIDIA: MidiaDoCmsView,
+        TIPO_PARLAMENTAR: ParlamentarDoCmsView,
+        TIPO_NOTICIA_SOB_PARLAMENTAR: NoticiaSobParlamentarView,
+        TIPO_TRANSPARENCIA: TransparenciaDoCmsView,
     }
     # página institucional (C3), notícia (D1), listagem de seção (D5), subsite (D6),
-    # mapa do site (D8), álbuns (D9), vídeos (D10), áudios (D11) e acervo (D12). A mídia
+    # mapa do site (D8), álbuns (D9), vídeos (D10), áudios (D11), acervo (D12) e página
+    # do parlamentar, com o endereço da notícia sob ela (D13), e as seções de
+    # Transparência, Serviços, Acesso Rápido e Institucional (D15). A mídia
     # (D23) fica fora até a entrega pelo nginx ser conferida (midia.md, CMS-MID-005); em
     # desenvolvimento, liga com CMS_TIPOS_EM_CONFERENCIA=midia.
     APROVADOS = (
@@ -69,6 +79,9 @@ class DespachoDoCms:
         TIPO_AUDIO,
         TIPO_ACERVO,
         TIPO_ALBUM_DO_ACERVO,
+        TIPO_PARLAMENTAR,
+        TIPO_NOTICIA_SOB_PARLAMENTAR,
+        TIPO_TRANSPARENCIA,
     )
 
     def __init__(self, em_conferencia=()):

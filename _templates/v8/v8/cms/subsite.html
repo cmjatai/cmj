@@ -1,27 +1,17 @@
 {% extends "v8/layouts/app_topbar.html" %}
-{% load cms_tags %}
 {# Subsite do cms (docs/specs/cms/subsite.md): a moldura, o miolo e as notícias. HTML do Django, sem Vue. #}
 {% block meta %}{% if subsite.miolo.descricao %}<meta name="description" content="{{ subsite.miolo.descricao }}">{% endif %}{% endblock %}
 {% block content %}
   <section data-cms="subsite" data-tema="{{ subsite.moldura.tema }}">
-    {% block subsite_faixa %}
-      <header data-cms="faixa">
-        {% if subsite.moldura.imagem_de_capa %}<img src="{{ subsite.moldura.imagem_de_capa }}" alt="{{ subsite.moldura.titulo }}">{% endif %}
-        <h1{% if subsite.moldura.imagem_de_capa %} data-so-leitor{% endif %}>{{ subsite.moldura.titulo }}</h1>
-      </header>
-    {% endblock %}
+    <header data-cms="faixa">
+      {% if subsite.moldura.imagem_de_capa %}<img src="{{ subsite.moldura.imagem_de_capa }}" alt="{{ subsite.moldura.titulo }}">{% endif %}
+      <h1{% if subsite.moldura.imagem_de_capa %} data-so-leitor{% endif %}>{{ subsite.moldura.titulo }}</h1>
+    </header>
     <div data-cms="colunas">
       <div data-cms="miolo">
-        {% block subsite_miolo %}
-          {% include "v8/partials/cms/blocos.html" with pagina=subsite.miolo %}
-        {% endblock %}
+        {% include "v8/partials/cms/blocos.html" with pagina=subsite.miolo %}
       </div>
-      <aside data-cms="lateral">
-        {% block subsite_lateral %}
-          {% if subsite.miolo.apresentacao %}<div data-cms="apresentacao">{% cms_html subsite.miolo.apresentacao %}</div>{% endif %}
-          {% include "v8/partials/cms/lista_de_noticias.html" %}
-        {% endblock %}
-      </aside>
+      {% include "v8/partials/cms/lateral_do_subsite.html" %}
     </div>
   </section>
 {% endblock %}

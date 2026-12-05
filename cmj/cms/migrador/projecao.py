@@ -17,7 +17,9 @@ from dataclasses import astuple, dataclass
 #     redirecionamento
 # 12: página de áudio e a seção da rádio como pública
 # 13: o álbum do acervo como unidade de cópia, com o caminho dele
-VERSAO_DO_TRANSFORMADOR = 13
+# 14: subtítulo do atalho em HTML, sem corte, e os documentos marcados como PNTP como
+#     itens das navegações (docs/specs/cms/transparencia.md, CMS-TRA-040 e D6)
+VERSAO_DO_TRANSFORMADOR = 14
 
 
 class SeloDaVersao:
@@ -190,7 +192,8 @@ class ProjecaoDeNavegacao(Projecao):
 
 @dataclass(frozen=True)
 class ProjecaoDeAtalho(Projecao):
-    """Atalho de uma classe, com a seção ainda pelo id de origem."""
+    """Atalho de uma classe ou de um documento, com a seção ou a página ainda pelo id
+    de origem."""
 
     origem_id: int
     rotulo: str
@@ -203,11 +206,18 @@ class ProjecaoDeAtalho(Projecao):
     externo: str
     owner_id: int
     created: object
+    origem_papel: str = "sigad.classe.atalho"
+    pagina_origem_id: int = None
+
+    @property
+    def origem(self):
+        return (self.origem_papel, self.origem_id)
 
 
 @dataclass(frozen=True)
 class ProjecaoDeItem(Projecao):
-    """Item de navegação. ``pai`` é a origem, papel e id, do item de cima."""
+    """Item de navegação. ``pai`` é a origem, papel e id, do item de cima, e o atalho é
+    achado por ``atalho_papel`` e ``atalho_origem_id``."""
 
     chave: str
     origem_papel: str
@@ -221,10 +231,17 @@ class ProjecaoDeItem(Projecao):
     coluna: int
     owner_id: int
     created: object
+    atalho_papel: str = "sigad.classe.atalho"
 
     @property
     def origem(self):
         return (self.origem_papel, self.origem_id)
+
+    @property
+    def atalho(self):
+        if self.atalho_origem_id is None:
+            return None
+        return (self.atalho_papel, self.atalho_origem_id)
 
 
 @dataclass(frozen=True)

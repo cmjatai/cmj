@@ -1,0 +1,35 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Tela das seções de Transparência do cms (docs/specs/cms/transparencia.md): HTML do Django, sem Vue. A busca é um formulário GET, sem script. #}
+{% block content %}
+  <section data-cms="transparencia">
+    <header><h1>{{ transparencia.titulo }}</h1></header>
+    <form data-cms="busca-da-transparencia" method="get" action="{{ transparencia.endereco }}" role="search">
+      <label for="cms-busca-da-transparencia">Buscar nesta seção</label>
+      <input id="cms-busca-da-transparencia" type="search" name="search" value="{{ transparencia.texto_buscado }}" maxlength="100">
+      <button type="submit">Buscar</button>
+    </form>
+    <div data-cms="transparencia-colunas">
+      {% if transparencia.menu %}
+        <nav data-cms="categorias" aria-label="Categorias">
+          <ul>{% include "v8/partials/cms/transparencia_menu.html" with categorias=transparencia.menu %}</ul>
+        </nav>
+      {% endif %}
+      <div data-cms="transparencia-conteudo">
+        {% if transparencia.busca %}
+          <section data-cms="resultado-da-busca">
+            <h2>{% if transparencia.busca.total %}{{ transparencia.busca.total }} {% if transparencia.busca.total == 1 %}item achado{% else %}itens achados{% endif %} para “{{ transparencia.busca.texto }}”{% else %}Nada foi achado para “{{ transparencia.busca.texto }}”.{% endif %}</h2>
+            {% if transparencia.busca.cartoes %}
+              <ul data-cms="cartoes-da-transparencia">
+                {% for cartao in transparencia.busca.cartoes %}{% include "v8/partials/cms/cartao_da_transparencia.html" %}{% endfor %}
+              </ul>
+            {% endif %}
+          </section>
+        {% elif transparencia.vazia %}
+          <p data-cms="vazia">Não há itens nesta seção.</p>
+        {% else %}
+          {% include transparencia.parcial with conteudo=transparencia.conteudo %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

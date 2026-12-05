@@ -1,0 +1,9 @@
+{% load cms_tags %}
+{# Cartão de um item da Transparência (docs/specs/cms/transparencia.md, CMS-TRA-020 a 023): sem ícone; subtítulo e descrição só pela tag de HTML do cms. #}
+<li data-cms="cartao-da-transparencia">
+  {% if cartao.codigo %}<span data-cms="codigo-de-transparencia">{{ cartao.codigo }}</span>{% endif %}
+  <p data-cms="rotulo">{% if cartao.url %}<a href="{{ cartao.url }}"{% if cartao.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ cartao.rotulo }}</a>{% else %}{{ cartao.rotulo }}{% endif %}</p>
+  {% if cartao.categoria %}<p data-cms="categoria-do-cartao">{{ cartao.categoria }}</p>{% endif %}
+  {% if cartao.subtitulo %}<div data-cms="subtitulo">{% cms_html cartao.subtitulo %}</div>{% endif %}
+  {% if cartao.descricao %}<div data-cms="descricao">{% cms_html cartao.descricao %}</div>{% endif %}
+</li>

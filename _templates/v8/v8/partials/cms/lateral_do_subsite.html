@@ -1,0 +1,6 @@
+{% load cms_tags %}
+{# Lateral da moldura do subsite (docs/specs/cms/subsite.md, CMS-SUB-012 e 017): o texto de apresentação e as notícias. A página de parlamentar também a inclui. #}
+<aside data-cms="lateral">
+  {% if subsite.miolo.apresentacao %}<div data-cms="apresentacao">{% cms_html subsite.miolo.apresentacao %}</div>{% endif %}
+  {% include "v8/partials/cms/lista_de_noticias.html" %}
+</aside>
