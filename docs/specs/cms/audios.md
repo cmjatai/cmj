@@ -84,7 +84,7 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
 - CMS-AUD-010 [implementado] O endereço da página do tipo áudio abre a página no v8, com a tela da
   notícia: título, descrição, data de publicação, parlamentares ligados e os blocos, entre eles o
   player.
-  Evidência: `cmj/cms/views/v_pagina.py:29`, `cmj/cms/services/s_audios.py:29`.
+  Evidência: `cmj/cms/views/v_pagina.py:36`, `cmj/cms/services/s_audios.py:29`.
 - CMS-AUD-011 [implementado] A página de áudio mostra a anterior e a próxima entre as páginas de
   áudio da mesma seção que o usuário lê e que têm a marca de listagem. Não mostra relacionadas.
   Evidência: `cmj/cms/services/s_audios.py:21`, `cmj/cms/services/s_videos.py:368`.
@@ -95,7 +95,7 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
 - CMS-AUD-013 [implementado] A página da rádio é uma página de áudio como as outras: abre no
   endereço de hoje, `/radio-cmj/ao-vivo`, e o item do menu geral e o redirecionamento que levam
   a ela continuam valendo.
-  Evidência: `cmj/cms/views/v_ligados.py:54`.
+  Evidência: `cmj/cms/views/v_ligados.py:64`.
 
 ### Lista de áudios
 
@@ -103,7 +103,7 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
   tipo áudio da própria seção que o usuário lê e que têm a marca de listagem, da publicação mais
   nova para a mais antiga, 24 por página, pelo parâmetro `page`, como a listagem de seção
   (`listagem.md`, CMS-LIS-010 a 014).
-  Evidência: `cmj/cms/services/s_listagem.py:103`, `cmj/cms/views/v_listagem.py:88`, `cmj/cms/views/v_ligados.py:53`.
+  Evidência: `cmj/cms/services/s_listagem.py:103`, `cmj/cms/views/v_listagem.py:113`, `cmj/cms/views/v_ligados.py:63`.
 - CMS-AUD-021 [implementado] O cartão é o da listagem de seção: imagem, quando a página tem, data,
   título, que é o link para a página, descrição e parlamentares. O cartão não traz o player:
   a lista não carrega nada de outra origem.
@@ -111,7 +111,7 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
 - CMS-AUD-022 [implementado] A tela, a paginação, a página fora do intervalo, a seção sem áudio, as
   seções abaixo, a trilha e o título do documento seguem a listagem de seção (`listagem.md`,
   CMS-LIS-013 e 020 a 026).
-  Evidência: `cmj/cms/views/v_listagem.py:92`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
+  Evidência: `cmj/cms/views/v_listagem.py:117`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
 
 ## Requisitos de segurança
 
@@ -130,7 +130,7 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
 - CMS-AUD-032 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Título, descrição e nomes saem com escape. Itens da varredura: 3
   e 4.
-  Evidência: `cmj/cms/views/v_listagem.py:45`, `_templates/v8/v8/partials/cms/cartao.html:6`.
+  Evidência: `cmj/cms/views/v_listagem.py:54`, `_templates/v8/v8/partials/cms/cartao.html:6`.
 - CMS-AUD-033 [implementado] A página e o cartão não mostram quem criou ou alterou o documento. Do
   parlamentar saem só o nome parlamentar e a fotografia. Item da varredura: 2.
   Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:75`.

@@ -43,6 +43,7 @@
           </li>
         {% endfor %}
       </ul>
+      {% if botao_do_pacote and botao_do_pacote.apos == forloop.counter %}{% include "v8/partials/cms/botao_do_pacote.html" %}{% endif %}
     {% endif %}
   </section>
 {% endfor %}

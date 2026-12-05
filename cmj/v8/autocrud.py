@@ -18,7 +18,12 @@ from django.utils.cache import patch_cache_control
 from autocrud.autocrud import CrudBaseMixin, CrudType
 from cmj.v8.services import s_global
 from cmj.v8.services.s_autocrud import TelasDoCrud
-from cmj.v8.views import TrilhaDaPagina, dados_layout, responder_pagina
+from cmj.v8.views import (
+    AcessoNegado,
+    PaginaNaoEncontrada,
+    TrilhaDaPagina,
+    dados_layout,
+)
 
 
 class V8CrudMixin(CrudBaseMixin):
@@ -32,16 +37,9 @@ class V8CrudMixin(CrudBaseMixin):
         try:
             return super().dispatch(request, *args, **kwargs)
         except PermissionDenied:
-            return self.responder_erro("v8/erros/403.html", "Acesso negado", 403)
+            return AcessoNegado().responder(request)
         except Http404:
-            return self.responder_erro(
-                "v8/erros/404.html", "Página não encontrada", 404
-            )
-
-    def responder_erro(self, template, titulo, status):
-        return responder_pagina(
-            self.request, template, dados_layout(titulo), status=status
-        )
+            return PaginaNaoEncontrada().responder(request)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

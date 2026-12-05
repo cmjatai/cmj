@@ -1,6 +1,6 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {# Subsite do cms (docs/specs/cms/subsite.md): a moldura, o miolo e as notícias. HTML do Django, sem Vue. #}
-{% block meta %}{% if subsite.miolo.descricao %}<meta name="description" content="{{ subsite.miolo.descricao }}">{% endif %}{% endblock %}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <section data-cms="subsite" data-tema="{{ subsite.moldura.tema }}">
     <header data-cms="faixa">
@@ -14,4 +14,5 @@
       {% include "v8/partials/cms/lateral_do_subsite.html" %}
     </div>
   </section>
+  {% include "v8/partials/cms/endereco_curto.html" %}
 {% endblock %}

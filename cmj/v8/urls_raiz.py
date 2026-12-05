@@ -16,8 +16,15 @@ from cmj.cms.views.v_despachante import DespachanteDoPortal
 from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
 from cmj.sigad.views import PathParlamentarView, PathView
 from cmj.transferegov.views import v_telas as transferegov
-from cmj.urls import handler403  # noqa: F401  (o Django lê do urlconf da requisição)
 from cmj.v8 import views
+
+# Com o cookie, todo 404 e todo 403 de uma navegação é a página de erro do v8, venha da
+# resolução de rotas, de uma view do portal atual ou de uma tela do cms; o 429 do limite de
+# tentativas continua o do portal atual (docs/specs/cms/apelidos-erros.md, CMS-APE-010 e
+# 011). O Django lê os dois do urlconf da requisição.
+_erros = views.ErrosDoPortal()
+handler404 = _erros.nao_encontrado
+handler403 = _erros.acesso_negado
 
 # Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
 # model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à

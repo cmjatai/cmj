@@ -1,15 +1,21 @@
 """Telas de seção no v8: a base comum e a listagem (docs/specs/cms/listagem.md)."""
 
-from django.http import Http404, HttpResponseRedirect
-from django.utils.cache import patch_cache_control
+from django.http import Http404
 
 from cmj.cms.models import Pagina
+from cmj.cms.services.s_apelidos import DestinoDoCaminho
+from cmj.cms.services.s_endereco_curto import EnderecoCurtoDoPortal
 from cmj.cms.services.s_listagem import (
     ListaDaSecao,
     LocalizadorDeSecao,
     MontadorDaListagem,
     NumeroDaPagina,
     PaginaInexistente,
+)
+from cmj.cms.services.s_metadados import MontadorDeMetadados
+from cmj.cms.views.v_redirecionamento import (
+    CabecalhoDeRobots,
+    RespostaDeRedirecionamento,
 )
 from cmj.v8.views import PaginaV8View, dados_layout, responder_pagina
 
@@ -29,6 +35,11 @@ class SecaoDoCmsView(PaginaV8View):
     PARAMETRO = "page"
     localizador = None
     montador = None
+    destino = None
+    metadados = None
+    encurtador = None
+    # a capa de subsite mostra o endereço curto, como hoje (CMS-APE-030)
+    com_endereco_curto = False
 
     def get(self, request, alvo):
         caminho = alvo.registro
@@ -36,10 +47,14 @@ class SecaoDoCmsView(PaginaV8View):
         secao = localizador.secao_de(caminho, request.user)
         if secao is None:
             raise Http404
+        destinos = self.destino or DestinoDoCaminho()
         if secao.destino:
             # o endereço da seção leva a outro lugar, como hoje (CMS-LIS-007); o destino
             # vem do registro, nunca da requisição
-            return self.redirecionar(secao.destino)
+            redirecionamento = destinos.da_secao_com_destino(secao)
+            if redirecionamento is None:
+                raise Http404
+            return RespostaDeRedirecionamento().de(redirecionamento)
         try:
             numero = (
                 NumeroDaPagina.de(request.GET.get(self.PARAMETRO))
@@ -49,9 +64,11 @@ class SecaoDoCmsView(PaginaV8View):
         except PaginaInexistente as erro:
             raise Http404 from erro
         canonico = localizador.endereco_de(secao) or caminho.endereco
-        if canonico.lower() != caminho.endereco.lower():
-            sufixo = f"?{self.PARAMETRO}={numero.valor}" if numero.valor > 1 else ""
-            return self.redirecionar(f"/{canonico}{sufixo}")
+        # o pedido que não é o endereço canônico leva a ele com 301 (CMS-APE-001)
+        sufixo = f"?{self.PARAMETRO}={numero.valor}" if numero.valor > 1 else ""
+        redirecionamento = destinos.da_secao(request.path, canonico, secao, sufixo)
+        if redirecionamento is not None:
+            return RespostaDeRedirecionamento().de(redirecionamento)
         try:
             contexto = self.contexto(secao, request.user, numero, f"/{canonico}")
         except PaginaInexistente as erro:
@@ -59,20 +76,31 @@ class SecaoDoCmsView(PaginaV8View):
         titulo = secao.titulo
         if numero.valor > 1:
             titulo = f"{titulo} - página {numero.valor}"
-        return responder_pagina(
+        # metadados e, na capa de subsite, o endereço curto
+        # (docs/specs/cms/apelidos-erros.md, CMS-APE-020 e 030)
+        metadados = (self.metadados or MontadorDeMetadados()).da_secao(
+            secao, canonico, numero.valor, self.descricao_dos_metadados(contexto)
+        )
+        contexto["metadados"] = metadados
+        if self.com_endereco_curto:
+            contexto["endereco_curto"] = (
+                self.encurtador or EnderecoCurtoDoPortal()
+            ).de(canonico)
+        resposta = responder_pagina(
             request,
             self.template,
             dados_layout(titulo, niveis=(), objeto=secao),
             contexto,
         )
-
-    def redirecionar(self, destino):
-        resposta = HttpResponseRedirect(destino)
-        patch_cache_control(resposta, private=True)
-        return resposta
+        return CabecalhoDeRobots().aplicar(resposta, metadados)
 
     def contexto(self, secao, usuario, numero, endereco):
         raise NotImplementedError
+
+    def descricao_dos_metadados(self, contexto):
+        """Gancho: a descrição dos metadados, quando a tela tem uma melhor que a da
+        seção; ``None`` usa a da seção."""
+        return None
 
 
 class ListagemDoCmsView(SecaoDoCmsView):

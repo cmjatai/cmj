@@ -1,5 +1,6 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {# Mapa do site do cms (docs/specs/cms/mapa-do-site.md): derivado das navegações. HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <section data-cms="mapa">
     <header><h1>{{ secao.titulo }}</h1></header>

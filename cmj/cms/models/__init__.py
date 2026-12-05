@@ -4,6 +4,7 @@ from cmj.cms.models.m_caminho import Caminho
 from cmj.cms.models.m_midia import Album, Midia, VersaoDeMidia
 from cmj.cms.models.m_migrador import Divergencia, ExecucaoDoMigrador
 from cmj.cms.models.m_navegacao import Atalho, ItemDeNavegacao, Navegacao
+from cmj.cms.models.m_pacote import Pacote
 from cmj.cms.models.m_pagina import Bloco, ItemDeGaleria, Pagina
 from cmj.cms.models.m_secao import Secao
 from cmj.cms.models.m_trilha import TrilhaDeRota
@@ -19,6 +20,7 @@ __all__ = [
     "ItemDeNavegacao",
     "Midia",
     "Navegacao",
+    "Pacote",
     "Pagina",
     "RegistroDoCms",
     "RegraDeAcesso",

@@ -72,7 +72,7 @@ class ConferidorDeParlamentar(ConferidorDeListagem):
         canonico = self.links_do_portal_atual(endereco).extrair(atual.text)[0]
         v8 = self.coletor.pedir(sob_a_secao[0].lstrip("/"), v8=True)
         resultado.contar(f"{self.CAMADA}_enderecos_sob_a_secao")
-        if v8.status_code != 302 or v8.headers.get("Location") != canonico:
+        if v8.status_code != 301 or v8.headers.get("Location") != canonico:
             resultado.diferir(
                 self.CAMADA,
                 sob_a_secao[0].lstrip("/"),

@@ -434,7 +434,9 @@ def test_tela_da_noticia_faz_numero_fixo_de_consultas(redacao, abrir):
         redacao.noticia(f"Mais {n}", 10 + n, parlamentares=[redacao.ana])
     migrar()
     # sem cache, como nos testes, o menu do site soma as consultas dele (CMS-MEN-034)
-    assert len(consultas_de(grande)) == antes <= 24
+    # mais as dos metadados: a leitura pública e a primeira imagem
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-055)
+    assert len(consultas_de(grande)) == antes <= 27
     assert len(consultas_de(pequena)) <= antes
 
 

@@ -1,7 +1,7 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {% load cms_tags %}
 {# Página do cms (docs/specs/cms/pagina-institucional.md): HTML do Django, sem Vue. #}
-{% block meta %}{% if pagina.resumo %}<meta name="description" content="{{ pagina.resumo }}">{% endif %}{% endblock %}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <article data-cms="pagina">
     <header>
@@ -15,4 +15,5 @@
     {% include "v8/partials/cms/parlamentares.html" %}
     {% include "v8/partials/cms/materias.html" %}
   </article>
+  {% include "v8/partials/cms/endereco_curto.html" %}
 {% endblock %}

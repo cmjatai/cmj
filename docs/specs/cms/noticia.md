@@ -80,7 +80,7 @@ publicação.
   v8. O tipo só é ligado no despachante depois da aprovação visual do responsável; antes, pela
   configuração de conferência (`pagina-institucional.md`, CMS-PIN-034). A notícia foi aprovada
   em 2026-11-29 e está ligada.
-  Evidência: `cmj/cms/views/v_ligados.py:27`, `cmj/cms/views/v_pagina.py:27`.
+  Evidência: `cmj/cms/views/v_ligados.py:33`, `cmj/cms/views/v_pagina.py:34`.
 - CMS-NOT-011 [implementado] A página usa o layout `app_topbar` e mostra, nesta ordem: os
   parlamentares ligados, o título, a descrição, o autor e a data de publicação, os blocos, as
   matérias ligadas, a anterior e a próxima, e as relacionadas.
@@ -95,7 +95,7 @@ publicação.
   Evidência: `_templates/v8/v8/partials/cms/materias.html:1`, `cmj/cms/services/s_noticia.py:115`.
 - CMS-NOT-014 [implementado] A trilha é o Início, as seções acima e a notícia (`trilhas.md`,
   CMS-TRI-017).
-  Evidência: `cmj/cms/views/v_pagina.py:38`.
+  Evidência: `cmj/cms/views/v_pagina.py:45`.
 - CMS-NOT-015 [implementado] A página tem título de aba e descrição nas metatags e não tem Vue.
   Evidência: `_templates/v8/v8/cms/noticia.html:4`.
 - CMS-NOT-016 [implementado] A página institucional ligada a parlamentar ou a matéria mostra essas
@@ -131,13 +131,13 @@ varredura de `docs/specs/README.md`.
 - CMS-NOT-030 [implementado] A notícia que o usuário não lê responde como endereço inexistente, pelo
   v8. Vale para a restrita, a privada, a pública fora do período e a pública sob seção restrita.
   Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_pagina.py:38`.
+  Evidência: `cmj/cms/views/v_pagina.py:45`.
 - CMS-NOT-031 [implementado] Anterior, próxima e relacionadas saem do serviço de leitura da página:
   a notícia que o usuário não lê não aparece ali, nem o título. Item da varredura: 1.
   Evidência: `cmj/cms/services/s_noticia.py:216`.
 - CMS-NOT-032 [implementado] A tela só responde a `GET` e `HEAD` e não grava nada: abrir a notícia
   não cria endereço curto nem registro nenhum. Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_pagina.py:14`.
+  Evidência: `cmj/cms/views/v_pagina.py:21`.
 - CMS-NOT-033 [implementado] Do parlamentar a página mostra só o nome parlamentar e a fotografia, e
   da matéria, o que a tela pública da matéria já mostra. Nenhum dado pessoal além desses.
   Item da varredura: 2.

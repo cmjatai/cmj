@@ -86,8 +86,10 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 
 ### Rotas da raiz
 
-- V8-PORTAL-009 [implementado] `cmj.v8.urls_raiz` usa o mesmo `handler403` de `cmj.urls`, porque o
-  Django lê o handler do conjunto de rotas da requisição: o 429 do rate limit continua igual.
+- V8-PORTAL-009 [implementado] `cmj.v8.urls_raiz` tem os próprios `handler404` e `handler403`, porque
+  o Django lê o handler do conjunto de rotas da requisição: com o cookie, todo 404 e todo 403 de
+  uma navegação é a página de erro do v8 (`docs/specs/cms/apelidos-erros.md`, CMS-APE-010 e 011).
+  O 429 do rate limit continua o de `cmj.urls`, com o mesmo texto e o mesmo `Retry-After`.
   Evidência: `cmj/v8/urls_raiz.py:19`.
 - V8-PORTAL-013 [implementado] Com o cookie, `/admin`, sem barra final, responde a página
   "Administração" do v8, aberta pelo menu do usuário (V8-SHELL-024): layout `app_sidebar`, com a

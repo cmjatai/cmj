@@ -385,8 +385,23 @@ def test_botao_de_voltar_so_aparece_com_o_v8_ligado(superusuario):
 
 
 @pytest.mark.spec("V8-PORTAL-009")
-def test_rotas_da_raiz_usam_o_mesmo_handler403():
-    assert urls_raiz.handler403 is cmj.urls.handler403
+def test_rotas_da_raiz_tem_os_handlers_do_v8_e_o_429_do_portal():
+    from django.test import RequestFactory
+    from django_ratelimit.exceptions import Ratelimited
+
+    from cmj.v8.views import ErrosDoPortal
+
+    assert urls_raiz.handler403.__func__ is ErrosDoPortal.acesso_negado
+    assert urls_raiz.handler404.__func__ is ErrosDoPortal.nao_encontrado
+    # o limite de tentativas continua o do portal atual: 429, com o Retry-After
+    pedido = RequestFactory().get("/login/")
+    resposta = urls_raiz.handler403(pedido, Ratelimited())
+    assert resposta.status_code == 429
+    esperada = cmj.urls.handler403(pedido, Ratelimited())
+    assert (resposta.content, resposta["Retry-After"]) == (
+        esperada.content,
+        esperada["Retry-After"],
+    )
 
 
 # --- Segurança ---------------------------------------------------------------

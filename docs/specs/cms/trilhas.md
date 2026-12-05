@@ -95,7 +95,7 @@ em somente leitura.
   Evidência: `cmj/cms/services/s_trilhas.py:289`, `cmj/v8/services/s_trilha.py:47`.
 - CMS-TRI-017 [implementado] A página do `cms` não usa registro de trilha: a trilha dela é o Início,
   as seções acima, com o rótulo curto ou o título de cada uma, e a página.
-  Evidência: `cmj/cms/services/s_trilhas.py:158`, `cmj/cms/views/v_pagina.py:54`.
+  Evidência: `cmj/cms/services/s_trilhas.py:158`, `cmj/cms/views/v_pagina.py:73`.
 - CMS-TRI-018 [implementado] A âncora diz também qual item do menu fica marcado como ativo, quando o
   menu o mostra: a página recebe o id do item de navegação da âncora, para o menu do site, que
   é de outra parte.

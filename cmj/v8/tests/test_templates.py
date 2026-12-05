@@ -1084,8 +1084,9 @@ def test_cada_pagina_existente_usa_o_layout_previsto(comum, superusuario):
     assert layout_de(cliente.get("/v8/ds/")) == "app_sidebar"
     assert layout_de(cliente.get("/v8/ds/temas/")) == "app_sidebar"
     assert layout_de(cliente.get("/v8/ds/temas/verde/")) == "app_sidebar"
-    assert layout_de(cliente.get("/v8/nao-existe/")) == "minimal"
-    assert layout_de(cliente_http(comum).get("/v8/demo/clientes/")) == "minimal"
+    # as páginas de erro (docs/specs/cms/apelidos-erros.md, CMS-APE-012)
+    assert layout_de(cliente.get("/v8/nao-existe/")) == "app_topbar"
+    assert layout_de(cliente_http(comum).get("/v8/demo/clientes/")) == "app_topbar"
 
 
 @pytest.mark.spec("V8-TPL-054")

@@ -238,7 +238,7 @@ def test_endereco_da_secao_abre_o_subsite_e_o_da_capa_leva_a_ele(escola, abrir):
         assert abrir(f"{endereco}?page={invalida}").status_code == 404
 
     pela_capa = abrir(escola.capa.slug)
-    assert pela_capa.status_code == 302
+    assert pela_capa.status_code == 301
     assert pela_capa["Location"] == f"/{endereco}"
 
 

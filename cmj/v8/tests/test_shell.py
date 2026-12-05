@@ -623,8 +623,9 @@ def test_trilha_vem_da_view_e_o_ultimo_item_nao_e_link(superusuario):
         '<li aria-current="page">Demonstração SPA</li>',
     ]
 
-    # Sem trilha informada, nada é renderizado.
-    assert "v8-trilha" not in html_de(cliente.get("/v8/nao-existe/"))
+    # A página de erro tem a trilha fixa, só com o Início, que não depende do endereço
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-012).
+    assert itens(trilha("/v8/nao-existe/")) == ['<li aria-current="page">Início</li>']
 
 
 @pytest.mark.spec("V8-SHELL-023")

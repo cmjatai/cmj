@@ -17,6 +17,9 @@ class Alvo:
     pedido de miniatura, leva também a largura pedida, já convertida."""
 
     TIPO_MIDIA = "midia"
+    # o pedido do pacote de fotos: o registro é o alvo da página ou do álbum, ou nada
+    # (docs/specs/cms/pacote-galeria.md, CMS-PAC-020)
+    TIPO_PACOTE = "pacote"
 
     tipo: str
     registro: object = None
@@ -35,6 +38,18 @@ class PedidoDeMiniatura:
         if achado is None:
             return None
         return achado.group("base"), int(achado.group("largura"))
+
+
+class PedidoDePacote:
+    """Specification: o pedido do pacote de fotos tem um ponto só, seguido de ``zip``
+    (docs/specs/cms/pacote-galeria.md, CMS-PAC-020)."""
+
+    PADRAO = re.compile(r"(?P<base>[^.]+)\.zip", re.ASCII)
+
+    def de(self, endereco):
+        """O endereço sem o sufixo; ``None`` quando não é pedido de pacote."""
+        achado = self.PADRAO.fullmatch(endereco)
+        return achado.group("base") if achado is not None else None
 
 
 @dataclass(frozen=True)
@@ -124,10 +139,11 @@ class Despacho:
     METODOS_DE_LEITURA = frozenset({"GET", "HEAD"})
     PREFIXO_DE_ENDERECO_CURTO = "j"
 
-    def __init__(self, tipos, resolvedor, miniaturas=None):
+    def __init__(self, tipos, resolvedor, miniaturas=None, pacotes=None):
         self.tipos = tipos
         self.resolvedor = resolvedor
         self.miniaturas = miniaturas or PedidoDeMiniatura()
+        self.pacotes = pacotes or PedidoDePacote()
 
     @classmethod
     def from_settings(cls):
@@ -139,8 +155,21 @@ class Despacho:
             return Decisao.pelo_legado(Decisao.METODO)
         largura = None
         if "." in endereco:
-            # a única exceção à regra do ponto é o pedido de miniatura de uma mídia do
-            # cms, e só com o tipo mídia ligado
+            # as exceções à regra do ponto são o pedido do pacote de fotos e o de
+            # miniatura de uma mídia do cms, cada um só com o tipo dele ligado
+            pacote = self.pacotes.de(endereco)
+            tela_do_pacote = self.tipos.tela_de(Alvo.TIPO_PACOTE)
+            if pacote is not None and tela_do_pacote is not None:
+                if pacote.startswith(self.PREFIXO_DE_ENDERECO_CURTO):
+                    return Decisao.pelo_legado(Decisao.ENDERECO_CURTO)
+                # o que não leva a página ou álbum responde como inexistente na tela
+                return Decisao.pelo_cms(
+                    tela_do_pacote,
+                    Alvo(
+                        Alvo.TIPO_PACOTE,
+                        self.resolvedor.resolver(pacote, usuario),
+                    ),
+                )
             miniatura = self.miniaturas.de(endereco)
             if miniatura is None or self.tipos.tela_de(Alvo.TIPO_MIDIA) is None:
                 return Decisao.pelo_legado(Decisao.PONTO)

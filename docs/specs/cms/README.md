@@ -36,6 +36,8 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [transparencia.md](./transparencia.md) | `CMS-TRA` | Parte D15, implementada e aprovada: a tela das seções de Transparência (Transparência, Serviços, Acesso Rápido, Institucional e categorias), com a busca |
 | [acesso-informacao.md](./acesso-informacao.md) | `CMS-AIN` | Parte D16, implementada e aprovada: o painel de Acesso à Informação no shell do v8, de uma navegação própria |
 | [acesso-rapido.md](./acesso-rapido.md) | `CMS-ARS` | Parte D17, implementada e aprovada: o bloco de Acesso Rápido, em abas, na página dele e, depois, na capa |
+| [pacote-galeria.md](./pacote-galeria.md) | `CMS-PAC` | Parte D24, implementada e aprovada: o pacote das fotos da galeria e do álbum do acervo, guardado, com limites, e o contêiner de arquivos |
+| [apelidos-erros.md](./apelidos-erros.md) | `CMS-APE` | Parte D25, implementada e aprovada: páginas 404 e 403 do v8, apelidos e redirecionamentos, metatags e endereço curto, em três fatias |
 | [capa-destaques.md](./capa-destaques.md) | `CMS-CAP` | Parte E1, especificada, com as dúvidas sem decisão: os destaques da capa, copiados das caixas de publicação |
 | [midia.md](./midia.md) | `CMS-MID` | Parte D23: a entrega do arquivo e das miniaturas pelo `cms`, com conferência de leitura a cada pedido, local interno do servidor web e geração de miniatura por task |
 | [videos.md](./videos.md) | `CMS-VID` | Parte D10: as páginas de vídeo, com os dados lidos do registro do vídeo do canal, e a lista paginada dos vídeos de cada seção |

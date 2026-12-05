@@ -670,7 +670,7 @@ def test_secao_com_capa_abre_a_capa_e_a_capa_redireciona_para_a_secao(
     assert "<h1>Sobre o portal</h1>" in pela_secao.content.decode()
 
     pela_pagina = navegador().abrir(site["capa"].slug)
-    assert pela_pagina.status_code == 302
+    assert pela_pagina.status_code == 301
     assert pela_pagina["Location"] == "/" + site["secao_com_capa"].slug
 
     sem_capa = navegador().abrir(site["secao_sem_capa"].slug)
@@ -725,6 +725,7 @@ def test_tipo_aprovado_esta_ligado_e_o_de_conferencia_so_vale_em_desenvolvimento
         "secao:parlamentar",
         "parlamentar:noticia",
         "secao:transparencia",
+        "redirecionamento",
     )
     # a mídia (D23) fica fora até a conferência da entrega pelo nginx
     assert DespachoDoCms().tipos().tela_de("midia") is None
@@ -773,7 +774,10 @@ def test_tela_so_responde_a_leitura_e_com_cache_privado(
     resposta = cliente.abrir(site["comum"].slug)
     assert "private" in resposta["Cache-Control"]
     redireciona = cliente.abrir(site["capa"].slug)
-    assert "private" in redireciona["Cache-Control"]
+    # o 301 para a seção pública pode ir a cache compartilhado
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-052)
+    assert redireciona.status_code == 301
+    assert "private" not in redireciona.get("Cache-Control", "")
     antes = (Pagina.objects.count(), Caminho.objects.count(), Bloco.objects.count())
     assert cliente.cliente.head("/" + site["comum"].slug).status_code == 200
     # a escrita nem chega ao cms: o despachante a entrega ao portal atual
@@ -839,8 +843,9 @@ def test_tela_faz_numero_fixo_de_consultas(sigad, migrar, navegador, em_conferen
     assert len(da_pequena) == len(da_grande)
     # duas a mais desde a parte da notícia: os parlamentares e as matérias ligados
     # e, sem cache, como nos testes, as do menu do site (CMS-MEN-034) e as do painel de
-    # Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-052)
-    assert len(da_grande) <= 16
+    # Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-052), e as dos
+    # metadados, a leitura pública e a primeira imagem (apelidos-erros.md, CMS-APE-055)
+    assert len(da_grande) <= 19
     assert pagina_de(grande).blocos.count() == 24
 
 

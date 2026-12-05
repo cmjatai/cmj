@@ -72,7 +72,7 @@ Imagens, que são restritas e têm outra tela, foram copiadas com a mesma aprese
 - CMS-ALB-010 [implementado] O endereço da página do tipo galeria abre a página no v8, com o título,
   a descrição, o texto e a grade de miniaturas da galeria, como a galeria numa notícia
   (`galeria.md`, CMS-GAL-030 a 032).
-  Evidência: `cmj/cms/views/v_ligados.py:50`, `_templates/v8/v8/partials/cms/blocos.html:38`.
+  Evidência: `cmj/cms/views/v_ligados.py:60`, `_templates/v8/v8/partials/cms/blocos.html:38`.
 - CMS-ALB-011 [implementado] Quem não lê a página recebe a resposta de endereço inexistente do v8.
   Evidência: `cmj/cms/services/s_pagina_tela.py:137`.
 
@@ -81,7 +81,7 @@ Imagens, que são restritas e têm outra tela, foram copiadas com a mesma aprese
 - CMS-ALB-020 [implementado] O endereço da seção de apresentação galerias abre a lista de álbuns:
   um cartão para cada bloco de galeria, com pelo menos uma imagem, de página que o usuário lê e
   que tem a marca de aparecer nas listagens, qualquer que seja a seção e o tipo da página.
-  Evidência: `cmj/cms/services/s_albuns.py:49`, `cmj/cms/views/v_ligados.py:49`.
+  Evidência: `cmj/cms/services/s_albuns.py:49`, `cmj/cms/views/v_ligados.py:59`.
 - CMS-ALB-021 [implementado] A ordem é a da publicação da página, da mais nova para a mais antiga; no
   empate, da criada por último para a primeira. A lista é paginada em 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-012 e 013).
@@ -115,7 +115,7 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
   Evidência: `_templates/v8/v8/partials/cms/cartao_de_album.html:5`.
 - CMS-ALB-033 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Títulos e descrições saem com escape. Itens da varredura: 3 e 4.
-  Evidência: `cmj/cms/views/v_listagem.py:45`, `_templates/v8/v8/partials/cms/cartao_de_album.html:7`.
+  Evidência: `cmj/cms/views/v_listagem.py:54`, `_templates/v8/v8/partials/cms/cartao_de_album.html:7`.
 - CMS-ALB-034 [implementado] A lista faz um número fixo de consultas, qualquer que seja o número de
   álbuns e de fotos, e nunca lê mais de 24 álbuns nem conta as fotos uma a uma. Item da
   varredura: 7.

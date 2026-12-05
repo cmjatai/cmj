@@ -1,0 +1,9 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Página de espera do pacote de fotos (docs/specs/cms/pacote-galeria.md, CMS-PAC-043): o arquivo está sendo preparado; sem cache. #}
+{% block content %}
+  <section data-cms="pacote-espera">
+    <h1 class="v8-pagina-titulo">Preparando as fotos</h1>
+    <p>O arquivo com as {{ pacote.imagens }} fotos está sendo preparado. Tente de novo em alguns minutos.</p>
+    <nav class="v8-barra-acoes" aria-label="Para onde seguir"><a class="v8-btn" href="{{ endereco }}">Voltar à página</a></nav>
+  </section>
+{% endblock %}

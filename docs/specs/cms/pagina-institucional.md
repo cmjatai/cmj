@@ -118,7 +118,7 @@ endereço delas. Nenhuma tem endereço do portal anterior.
 - CMS-PIN-021 [implementado] O serviço da seção, o do bloco, o da mídia e o do caminho seguem
   `servicos.md`, CMS-SRV-023, 033, 036 e 040.
   Evidência: `cmj/cms/services/s_leitura.py:133`, `cmj/cms/services/s_leitura.py:140`,
-  `cmj/cms/services/s_leitura.py:189`.
+  `cmj/cms/services/s_leitura.py:203`.
 - CMS-PIN-022 [implementado] A peça que resolve endereços para o despachante lê os caminhos: acha o
   alvo de um endereço sem conferir a leitura, que é da tela.
   Evidência: `cmj/cms/services/s_caminhos.py:86`.
@@ -127,22 +127,22 @@ endereço delas. Nenhuma tem endereço do portal anterior.
 
 - CMS-PIN-030 [implementado] O endereço canônico de uma página copiada abre a página no v8. O tipo
   ligado no despachante é a página do tipo página.
-  Evidência: `cmj/cms/views/v_ligados.py:43`, `cmj/cms/views/v_pagina.py:38`.
+  Evidência: `cmj/cms/views/v_ligados.py:49`, `cmj/cms/views/v_pagina.py:45`.
 - CMS-PIN-031 [implementado] O endereço de uma seção que tem capa abre a página de capa, quando a
   capa é uma página copiada. O endereço da seção sem capa, ou com capa que não foi copiada,
   continua no portal atual.
   Evidência: `cmj/cms/services/s_caminhos.py:104`, `cmj/cms/services/s_pagina_tela.py:137`.
 - CMS-PIN-032 [implementado] O endereço da página que é capa da seção dela redireciona para o
   endereço da seção, como hoje.
-  Evidência: `cmj/cms/views/v_pagina.py:46`, `cmj/cms/services/s_pagina_tela.py:147`.
+  Evidência: `cmj/cms/views/v_pagina.py:64`, `cmj/cms/services/s_pagina_tela.py:147`.
 - CMS-PIN-033 [implementado] A página que o usuário não lê responde como endereço inexistente, pelo
   v8, e a requisição não vai ao portal atual.
-  Evidência: `cmj/cms/views/v_pagina.py:43`.
+  Evidência: `cmj/cms/views/v_pagina.py:61`.
 - CMS-PIN-034 [implementado] O tipo só é ligado no despachante depois da aprovação visual do
   responsável. A página do tipo página foi aprovada em 2026-11-29 e está ligada. Antes da
   aprovação, a tela de um tipo é exercitada pelos testes e pela conferência, que o liga pela
   configuração `CMS_TIPOS_EM_CONFERENCIA`, válida só em modo de desenvolvimento.
-  Evidência: `cmj/cms/views/v_ligados.py:68`, `cmj/settings/cms.py:14`.
+  Evidência: `cmj/cms/views/v_ligados.py:79`, `cmj/settings/cms.py:14`.
 
 ### Tela
 
@@ -160,8 +160,8 @@ endereço delas. Nenhuma tem endereço do portal anterior.
   informa ao shell como as demais páginas do v8 fazem hoje; o orquestrador assume na C6.
   Evidência: `cmj/cms/services/s_pagina_tela.py:77`.
 - CMS-PIN-044 [implementado] A página tem título de aba e descrição nas metatags, e não tem Vue: é
-  HTML do Django. O endereço canônico fica para a parte das metatags, porque o portal não tem
-  o endereço dele configurado e o v8 não o deduz da requisição.
+  HTML do Django. O endereço canônico e o Open Graph vêm do parcial de metadados da D25, com o
+  endereço base lido da configuração (`apelidos-erros.md`, CMS-APE-020 a 022).
   Evidência: `_templates/v8/v8/cms/pagina.html:4`.
 
 ## Requisitos de segurança
@@ -176,10 +176,10 @@ command, pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-PIN-051 [implementado] A tela busca a página pelo serviço. O redirecionamento da capa só
   acontece para quem lê a página: quem não lê recebe a resposta de endereço inexistente, sem o
   endereço da seção. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:142`, `cmj/cms/views/v_pagina.py:42`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py:142`, `cmj/cms/views/v_pagina.py:60`.
 - CMS-PIN-052 [implementado] A tela só responde a `GET` e `HEAD` e não grava nada. A resposta de
   página que não é pública leva cache privado. Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_pagina.py:14`, `cmj/cms/views/v_pagina.py:47`.
+  Evidência: `cmj/cms/views/v_pagina.py:21`, `cmj/cms/views/v_pagina.py:65`.
 - CMS-PIN-053 [implementado] Título, descrição e legenda saem com escape, e o HTML dos blocos sai só
   pela tag de conteúdo. O template não usa `|safe`. Item da varredura: 4.
   Evidência: `_templates/v8/v8/cms/pagina.html:8`.
@@ -198,7 +198,7 @@ command, pelos sete itens da varredura de `docs/specs/README.md`.
   os dados, o conteúdo e o acesso. Ele só roda em modo de desenvolvimento, só pede ao servidor
   local e abre a própria transação em somente leitura (`conferencia.md`, CMS-CNF-014 e 070).
   Item da varredura: 6.
-  Evidência: `cmj/cms/conferencia/conferencia.py:410`,
+  Evidência: `cmj/cms/conferencia/conferencia.py:412`,
   `cmj/cms/management/commands/cms_conferir.py:33`.
 
 ## Desenho

@@ -281,7 +281,10 @@ def test_bloco_segue_a_leitura_da_pagina(redacao, abrir):
     resposta = abrir(restrita.slug)
     # o emissor do cookie é superusuário, mas quem pede é anônimo
     assert resposta.status_code == 404
-    assert "youtube" not in resposta.content.decode()
+    # o conteúdo da página de erro não tem o vídeo; o rodapé comum tem o link do canal
+    html = resposta.content.decode()
+    conteudo = html[html.index('<main id="conteudo"') : html.index("</main>")]
+    assert "youtube" not in conteudo and "<iframe" not in html
     from django.contrib.auth.models import AnonymousUser
 
     assert Bloco.service.visiveis(AnonymousUser(), Bloco.objects.all()).count() == 0

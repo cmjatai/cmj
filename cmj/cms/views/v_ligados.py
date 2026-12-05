@@ -3,14 +3,21 @@
 from django.conf import settings
 
 from cmj.cms.services.s_caminhos import ResolvedorDeCaminhos
-from cmj.cms.services.s_despacho import Despacho, ResolvedorDeEndereco, TiposLigados
+from cmj.cms.services.s_despacho import (
+    Alvo,
+    Despacho,
+    ResolvedorDeEndereco,
+    TiposLigados,
+)
 from cmj.cms.views.v_acervo import AcervoDoCmsView, AlbumDoAcervoView
 from cmj.cms.views.v_albuns import AlbunsDoCmsView
 from cmj.cms.views.v_listagem import AudiosDoCmsView, ListagemDoCmsView
 from cmj.cms.views.v_mapa import MapaDoSiteView
 from cmj.cms.views.v_midia import MidiaDoCmsView
+from cmj.cms.views.v_pacote import PacoteDoCmsView
 from cmj.cms.views.v_pagina import PaginaDoCmsView
 from cmj.cms.views.v_parlamentar import NoticiaSobParlamentarView, ParlamentarDoCmsView
+from cmj.cms.views.v_redirecionamento import RedirecionamentoDoCmsView
 from cmj.cms.views.v_subsite import SubsiteDoCmsView
 from cmj.cms.views.v_transparencia import TransparenciaDoCmsView
 from cmj.cms.views.v_videos import VideosDoCmsView
@@ -40,6 +47,12 @@ class DespachoDoCms:
     TIPO_PARLAMENTAR = f"{ResolvedorDeCaminhos.TIPO_SECAO}:parlamentar"
     TIPO_NOTICIA_SOB_PARLAMENTAR = ResolvedorDeCaminhos.TIPO_NOTICIA_SOB_PARLAMENTAR
     TIPO_TRANSPARENCIA = f"{ResolvedorDeCaminhos.TIPO_SECAO}:transparencia"
+    TIPO_REDIRECIONAMENTO = ResolvedorDeCaminhos.TIPO_REDIRECIONAMENTO
+    # o pacote de fotos é entregue pelo local interno do servidor web, como a mídia, e
+    # fica só em conferência até essa entrega ser conferida
+    # (docs/specs/cms/pacote-galeria.md; midia.md, CMS-MID-005)
+    TIPO_PACOTE = Alvo.TIPO_PACOTE
+    TIPO_ANTERIOR = ResolvedorDeCaminhos.TIPO_ANTERIOR
     TELAS = {
         ResolvedorDeCaminhos.TIPO_PAGINA: PaginaDoCmsView,
         TIPO_NOTICIA: PaginaDoCmsView,
@@ -58,11 +71,18 @@ class DespachoDoCms:
         TIPO_PARLAMENTAR: ParlamentarDoCmsView,
         TIPO_NOTICIA_SOB_PARLAMENTAR: NoticiaSobParlamentarView,
         TIPO_TRANSPARENCIA: TransparenciaDoCmsView,
+        TIPO_REDIRECIONAMENTO: RedirecionamentoDoCmsView,
+        TIPO_PACOTE: PacoteDoCmsView,
     }
+    # o prefixo portal/ só vale para os tipos cujas telas levam o pedido ao endereço
+    # canônico; a mídia e o álbum do acervo ficam de fora
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-003)
+    SEM_PREFIXO_ANTERIOR = frozenset({TIPO_MIDIA, TIPO_ALBUM_DO_ACERVO, TIPO_PACOTE})
     # página institucional (C3), notícia (D1), listagem de seção (D5), subsite (D6),
     # mapa do site (D8), álbuns (D9), vídeos (D10), áudios (D11), acervo (D12) e página
     # do parlamentar, com o endereço da notícia sob ela (D13), e as seções de
-    # Transparência, Serviços, Acesso Rápido e Institucional (D15). A mídia
+    # Transparência, Serviços, Acesso Rápido e Institucional (D15), e o caminho de
+    # redirecionamento (D25). A mídia
     # (D23) fica fora até a entrega pelo nginx ser conferida (midia.md, CMS-MID-005); em
     # desenvolvimento, liga com CMS_TIPOS_EM_CONFERENCIA=midia.
     APROVADOS = (
@@ -82,6 +102,7 @@ class DespachoDoCms:
         TIPO_PARLAMENTAR,
         TIPO_NOTICIA_SOB_PARLAMENTAR,
         TIPO_TRANSPARENCIA,
+        TIPO_REDIRECIONAMENTO,
     )
 
     def __init__(self, em_conferencia=()):
@@ -92,11 +113,20 @@ class DespachoDoCms:
         em_conferencia = getattr(settings, "CMS_TIPOS_EM_CONFERENCIA", ())
         return cls(em_conferencia if settings.DEBUG else ())
 
+    def liga(self, tipo):
+        """Diz se o tipo está ligado: aprovado ou em conferência, e com tela."""
+        return tipo in self.TELAS and tipo in (*self.APROVADOS, *self.em_conferencia)
+
     def tipos(self):
+        """Os tipos ligados e, para cada um que aceita, o mesmo tipo pedido com o prefixo
+        portal/, atendido pela mesma tela, que leva ao canônico (CMS-APE-003)."""
         tipos = TiposLigados()
         for tipo in (*self.APROVADOS, *self.em_conferencia):
             if tipo in self.TELAS:
-                tipos.registrar(tipo, self.TELAS[tipo].as_view())
+                tela = self.TELAS[tipo].as_view()
+                tipos.registrar(tipo, tela)
+                if tipo not in self.SEM_PREFIXO_ANTERIOR:
+                    tipos.registrar(f"{self.TIPO_ANTERIOR}:{tipo}", tela)
         return tipos
 
     def despacho(self):

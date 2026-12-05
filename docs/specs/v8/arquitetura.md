@@ -79,8 +79,8 @@ na página inicial do v2018.
   prefixo e layout. A rota da zona responde 200 com a página da zona, no layout que ela declara,
   para o prefixo e para qualquer subcaminho dele, com ou sem barra final. Evidência:
   `cmj/v8/services/s_global.py:134`, `_frontend/v8/src/core/router.js:35`.
-- V8-ARQ-012 [implementado] Caminho `/v8/...` que não é página, zona nem fragmento responde 404, no
-  layout `minimal`. Evidência: `cmj/v8/views.py:301`.
+- V8-ARQ-012 [implementado] Caminho `/v8/...` que não é página, zona nem fragmento responde 404, com
+  a página de erro do v8, no layout `app_topbar` (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `cmj/v8/views.py:301`.
 - V8-ARQ-013 [implementado] Páginas e fragmentos renderizados pelo Django têm URL terminada em `/`.
   Evidência: `cmj/v8/urls.py:19`.
 - V8-ARQ-014 [implementado] As views do v8 só autenticam, validam a entrada, chamam o serviço e

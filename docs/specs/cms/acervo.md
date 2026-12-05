@@ -113,7 +113,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   Evidência: `cmj/globalrules/map_rules.py:416`, `cmj/cms/services/s_acervo.py:37`.
 - CMS-ACV-011 [implementado] A tela do acervo exige ler a seção e ter a permissão de consultar o
   acervo. Quem lê a seção por regra de acesso e não tem a permissão não vê álbum nenhum.
-  Evidência: `cmj/cms/views/v_acervo.py:26`, `cmj/cms/services/s_acervo.py:101`.
+  Evidência: `cmj/cms/views/v_acervo.py:30`, `cmj/cms/services/s_acervo.py:101`.
 - CMS-ACV-012 [implementado] O álbum não tem visibilidade própria: o que era público no portal
   atual passa a ser lido só por quem consulta o acervo.
   Evidência: `cmj/cms/services/s_leitura.py:168`.
@@ -129,7 +129,7 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   seção, do mais novo para o mais antigo pela data do álbum; no empate, do criado por último
   para o primeiro. A lista é paginada em 24, pelo parâmetro `page`, como a listagem de seção
   (`listagem.md`, CMS-LIS-012 e 013).
-  Evidência: `cmj/cms/services/s_acervo.py:73`, `cmj/cms/services/s_acervo.py:161`, `cmj/cms/views/v_ligados.py:55`.
+  Evidência: `cmj/cms/services/s_acervo.py:73`, `cmj/cms/services/s_acervo.py:161`, `cmj/cms/views/v_ligados.py:65`.
 - CMS-ACV-021 [implementado] O cartão do álbum tem a primeira imagem, o título, que é o link para o
   álbum, a descrição sem marcação, a data e o número de fotos. O álbum sem imagem aparece sem
   imagem, com zero fotos.
@@ -137,17 +137,17 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
 - CMS-ACV-022 [implementado] A tela mostra as seções logo abaixo e a trilha como a listagem de seção
   (`listagem.md`, CMS-LIS-024 e 025). A seção `banco-de-imagens`, que é de lista, continua sendo
   a porta de entrada, com os links dos anos.
-  Evidência: `_templates/v8/v8/cms/acervo.html:11`, `cmj/cms/services/s_pagina_tela.py:91`.
+  Evidência: `_templates/v8/v8/cms/acervo.html:12`, `cmj/cms/services/s_pagina_tela.py:91`.
 
 ### Página do álbum
 
 - CMS-ACV-030 [implementado] O endereço do álbum abre o título, a descrição, a data e a grade de
   miniaturas das imagens dele, na ordem do álbum, paginada em 48, pelo parâmetro `page`.
-  Evidência: `cmj/cms/services/s_acervo.py:233`, `cmj/cms/services/s_acervo.py:237`, `cmj/cms/views/v_ligados.py:56`.
+  Evidência: `cmj/cms/services/s_acervo.py:233`, `cmj/cms/services/s_acervo.py:237`, `cmj/cms/views/v_ligados.py:66`.
 - CMS-ACV-031 [implementado] Cada miniatura abre a imagem grande, em outra aba, e mostra o título,
   a descrição e o autor da imagem, como o item de galeria (`galeria.md`, CMS-GAL-030 a 032).
   Não há página própria de imagem.
-  Evidência: `_templates/v8/v8/cms/album.html:15`, `cmj/cms/services/s_acervo.py:125`.
+  Evidência: `_templates/v8/v8/cms/album.html:17`, `cmj/cms/services/s_acervo.py:125`.
 - CMS-ACV-032 [implementado] A imagem é pedida no endereço canônico da mídia, em largura de uma
   lista fechada, e continua sendo entregue pelo portal atual até a D23.
   Evidência: `cmj/cms/services/s_acervo.py:266`, `cmj/cms/services/s_acervo.py:238`.
@@ -163,7 +163,7 @@ varredura de `docs/specs/README.md`.
 - CMS-ACV-040 [implementado] Anônimo, e autenticado sem a permissão de consultar o acervo, recebem
   nos endereços da seção de acervo e do álbum a resposta de endereço inexistente do v8, igual à
   de endereço que não existe, sem redirecionamento e sem o título do álbum. Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_acervo.py:27`, `cmj/cms/services/s_acervo.py:94`.
+  Evidência: `cmj/cms/views/v_acervo.py:31`, `cmj/cms/services/s_acervo.py:94`.
 - CMS-ACV-041 [implementado] A seção, os álbuns e as mídias saem pelos serviços deles, com o
   usuário da requisição, e a contagem de páginas e de fotos é feita sobre a mesma consulta.
   Nenhuma tela busca álbum ou mídia direto no model. Item da varredura: 1.
@@ -182,18 +182,18 @@ varredura de `docs/specs/README.md`.
 - CMS-ACV-045 [implementado] As telas não mostram quem enviou a imagem, a data de envio nem o
   caminho do arquivo no armazenamento. Do álbum e da imagem saem só o título, a descrição, o
   autor e a data. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_acervo.py:125`, `_templates/v8/v8/cms/album.html:15`.
+  Evidência: `cmj/cms/services/s_acervo.py:125`, `_templates/v8/v8/cms/album.html:17`.
 - CMS-ACV-046 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. O endereço da imagem é montado do caminho gravado da mídia, nunca
   de valor da requisição. Item da varredura: 3.
-  Evidência: `cmj/cms/views/v_acervo.py:53`, `cmj/cms/services/s_acervo.py:275`.
+  Evidência: `cmj/cms/views/v_acervo.py:57`, `cmj/cms/services/s_acervo.py:275`.
 - CMS-ACV-047 [implementado] Título, autor e data saem com escape, e a descrição, pela tag de
   conteúdo do `cms`. O link da imagem abre em outra aba sem dar à página aberta acesso à do
   portal. Item da varredura: 4.
-  Evidência: `_templates/v8/v8/cms/album.html:16`, `_templates/v8/v8/cms/album.html:15`.
+  Evidência: `_templates/v8/v8/cms/album.html:18`, `_templates/v8/v8/cms/album.html:17`.
 - CMS-ACV-048 [implementado] A resposta das duas telas é privada: não vai para cache compartilhado.
   Item da varredura: 5.
-  Evidência: `cmj/cms/views/v_acervo.py:29`.
+  Evidência: `cmj/cms/views/v_acervo.py:33`.
 - CMS-ACV-049 [implementado] As duas telas fazem um número fixo de consultas, qualquer que seja o
   tamanho da seção e do álbum, nunca leem mais de 24 álbuns nem mais de 48 imagens, e não
   contam as fotos uma a uma. Nenhuma requisição abre arquivo nem gera miniatura no `cms`.

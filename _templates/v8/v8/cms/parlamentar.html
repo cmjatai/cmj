@@ -1,5 +1,6 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {# Página do parlamentar (docs/specs/cms/parlamentar.md): a moldura do subsite, com a faixa e a ficha do parlamentar e a lateral do subsite. HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   {% with ficha=subsite.miolo.ficha %}
     <section data-cms="subsite" data-tema="{{ subsite.moldura.tema }}">

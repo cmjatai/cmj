@@ -64,7 +64,7 @@ própria seção, em páginas de 24.
 
 - CMS-SUB-005 [implementado] O endereço da seção de apresentação subsite tem tipo próprio, com ou
   sem página de capa, e é atendido pela tela de subsite.
-  Evidência: `cmj/cms/services/s_caminhos.py:79`, `cmj/cms/views/v_ligados.py:29`.
+  Evidência: `cmj/cms/services/s_caminhos.py:79`, `cmj/cms/views/v_ligados.py:35`.
 - CMS-SUB-006 [implementado] O endereço da página de capa redireciona para o da seção, como o de
   toda capa (`pagina-institucional.md`, CMS-PIN-031).
   Evidência: `cmj/cms/services/s_pagina_tela.py:147`, `cmj/cms/services/s_caminhos.py:102`.
@@ -101,7 +101,7 @@ própria seção, em páginas de 24.
   Evidência: `cmj/cms/services/s_subsite.py:129`, `_templates/v8/v8/cms/subsite.html:14`, `_templates/v8/v8/partials/cms/lateral_do_subsite.html:3`.
 - CMS-SUB-016 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por
   último e sem link. O título do documento é o da seção.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:91`, `cmj/cms/views/v_listagem.py:65`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py:91`, `cmj/cms/views/v_listagem.py:74`.
 
 ## Requisitos de segurança
 
@@ -114,7 +114,7 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
   Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/services/s_subsite.py:102`.
 - CMS-SUB-021 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Item da varredura: 3.
-  Evidência: `cmj/cms/views/v_listagem.py:45`.
+  Evidência: `cmj/cms/views/v_listagem.py:54`.
 - CMS-SUB-022 [implementado] O tema só é aceito se estiver na lista fechada; valor de fora dela vira
   o padrão, na cópia e na tela. Nenhum CSS, classe ou atributo de estilo vem do banco ou da
   requisição. Item da varredura: 4.

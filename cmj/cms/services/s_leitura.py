@@ -186,6 +186,20 @@ class ServicoDaVersaoDeMidia(ServicoDeLeitura):
         )
 
 
+class ServicoDoPacote(ServicoDeLeitura):
+    """O pacote segue o alvo: a página que o usuário lê ou o álbum do acervo que ele
+    consulta (docs/specs/cms/pacote-galeria.md, CMS-PAC-070)."""
+
+    def visiveis(self, usuario, queryset):
+        if self.leitura.le_tudo(usuario):
+            return queryset
+        pagina, album = (self.relacionado(campo) for campo in ("pagina", "album"))
+        return queryset.filter(
+            Q(pagina__in=pagina.service.visiveis(usuario, pagina._base_manager.all()))
+            | Q(album__in=album.service.visiveis(usuario, album._base_manager.all()))
+        )
+
+
 class ServicoDoCaminho(ServicoDeLeitura):
     """Um endereço só existe para quem lê o alvo dele (CMS-SRV-040)."""
 

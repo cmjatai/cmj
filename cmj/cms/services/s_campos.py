@@ -50,5 +50,7 @@ class CamposReservados:
 CAMPOS_RESERVADOS = (
     CamposReservados()
     .declarar("cms.VersaoDeMidia", ninguem=("arquivo",))
+    # docs/specs/cms/pacote-galeria.md, CMS-PAC-071
+    .declarar("cms.Pacote", ninguem=("caminho",))
     .declarar("cms.Pagina", quem_lista=("envio",))
 )

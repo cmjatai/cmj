@@ -9,10 +9,11 @@ do legado ignora a ``TemplateResponse`` com a variável ``v8`` (CRUD-TEL-006).
 
 import hashlib
 import json
+import logging
 from urllib.parse import quote, urlencode
 
 from django.contrib import messages
-from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.urls import reverse
@@ -30,6 +31,9 @@ from cmj.v8.services import (
 )
 
 PASTA_FRAGMENTOS = "v8/partials/"
+
+
+logger = logging.getLogger(__name__)
 
 
 def requisicao_do_cliente(request):
@@ -130,6 +134,86 @@ def _inteiro(valor, padrao):
         return padrao
 
 
+class RespostaDeErro:
+    """Template Method: a resposta de erro do v8 a uma navegação, a mesma em todo lugar
+    (docs/specs/cms/apelidos-erros.md, CMS-APE-010 a 015). O cliente HTTP do frontend
+    recebe o JSON de erro; a navegação, a página do v8, sem nada do pedido: nem caminho,
+    nem consulta, nem trilha ou menu que dependam dele. Se a página falhar, sai um texto
+    simples com o mesmo código, e do erro fica só o nome da classe."""
+
+    TEMPLATE = ""
+    TITULO = ""
+    STATUS = 500
+    # a trilha fixa da página de erro: só o Início, que não depende do endereço
+    TRILHA = (("Início", "/"),)
+
+    def responder(self, request):
+        try:
+            if requisicao_do_cliente(request):
+                return JsonResponse(self.corpo(), status=self.STATUS)
+            v8 = dados_layout(self.TITULO)
+            v8["trilha"] = list(self.TRILHA)
+            return responder_pagina(request, self.TEMPLATE, v8, status=self.STATUS)
+        except Exception as erro:
+            logger.error("v8: a página de erro falhou (%s)", type(erro).__name__)
+            resposta = HttpResponse(
+                self.TITULO,
+                status=self.STATUS,
+                content_type="text/plain; charset=utf-8",
+            )
+            patch_cache_control(resposta, private=True)
+            return resposta
+
+    def corpo(self):
+        raise NotImplementedError
+
+
+class PaginaNaoEncontrada(RespostaDeErro):
+    TEMPLATE = "v8/erros/404.html"
+    TITULO = "Página não encontrada"
+    STATUS = 404
+
+    def corpo(self):
+        return s_respostas.nao_encontrado()
+
+
+class AcessoNegado(RespostaDeErro):
+    TEMPLATE = "v8/erros/403.html"
+    TITULO = "Acesso negado"
+    STATUS = 403
+
+    def corpo(self):
+        return s_respostas.sem_permissao()
+
+
+class ErrosDoPortal:
+    """Os handlers 404 e 403 das rotas da troca de portal: o mesmo erro do v8 para toda
+    navegação com o cookie, venha de onde vier (CMS-APE-010 e 011). O limite de
+    tentativas continua respondendo 429, pela regra do portal atual."""
+
+    def __init__(self, nao_encontrada=None, negado=None, limite=None):
+        self.nao_encontrada = nao_encontrada or PaginaNaoEncontrada()
+        self.negado = negado or AcessoNegado()
+        self._limite = limite
+
+    def nao_encontrado(self, request, exception=None):
+        return self.nao_encontrada.responder(request)
+
+    def acesso_negado(self, request, exception=None):
+        from django_ratelimit.exceptions import Ratelimited
+
+        if isinstance(exception, Ratelimited):
+            return self.limite(request, exception)
+        return self.negado.responder(request)
+
+    def limite(self, request, exception):
+        if self._limite is None:
+            from cmj.urls import handler403 as limite_do_portal
+
+            self._limite = limite_do_portal
+        return self._limite(request, exception)
+
+
 class AcessoV8Mixin:
     """Regra de acesso comum a todas as views do v8.
 
@@ -173,23 +257,14 @@ class AcessoV8Mixin:
     def responder_sem_permissao(self):
         if self.quer_json():
             return JsonResponse(s_respostas.sem_permissao(), status=403)
-        return responder_pagina(
-            self.request,
-            "v8/erros/403.html",
-            dados_layout("Acesso negado"),
-            status=403,
-        )
+        return AcessoNegado().responder(self.request)
 
     def responder_nao_encontrado(self):
         if self.quer_json():
             return JsonResponse(s_respostas.nao_encontrado(), status=404)
-        # A página não reproduz o caminho pedido.
-        return responder_pagina(
-            self.request,
-            "v8/erros/404.html",
-            dados_layout("Página não encontrada"),
-            status=404,
-        )
+        # A página não reproduz o caminho pedido, e é a mesma do handler 404
+        # (docs/specs/cms/apelidos-erros.md, CMS-APE-010).
+        return PaginaNaoEncontrada().responder(self.request)
 
 
 class PaginaV8View(AcessoV8Mixin, View):

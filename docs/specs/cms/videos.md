@@ -96,7 +96,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
   descrição, a data de publicação e o player, que é o bloco de incorporação, com o isolamento de
   `incorporacao.md`, CMS-INC-021. A imagem própria da página é só a miniatura dela nas listas e
   não aparece na página, como hoje.
-  Evidência: `cmj/cms/views/v_pagina.py:28`, `_templates/v8/v8/cms/video.html:12`, `cmj/cms/services/s_videos.py:414`.
+  Evidência: `cmj/cms/views/v_pagina.py:35`, `_templates/v8/v8/cms/video.html:12`, `cmj/cms/services/s_videos.py:414`.
 - CMS-VID-011 [implementado] Quando a página aponta um registro de vídeo, a tela mostra também a
   duração e as contagens guardadas nele. Sem registro, ou com o registro sem esses dados, a tela
   mostra só o que a página tem.
@@ -114,7 +114,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
   lista das páginas do tipo vídeo da própria seção que o usuário lê e que têm a marca de
   listagem, da publicação mais nova para a mais antiga, em páginas de 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-011 a 014).
-  Evidência: `cmj/cms/services/s_videos.py:243`, `cmj/cms/services/s_videos.py:296`, `cmj/cms/views/v_ligados.py:51`.
+  Evidência: `cmj/cms/services/s_videos.py:243`, `cmj/cms/services/s_videos.py:296`, `cmj/cms/views/v_ligados.py:61`.
 - CMS-VID-021 [implementado] O cartão tem a miniatura, a duração, o título, que é o link para a
   página, a data de publicação e as contagens. A miniatura é a primeira imagem da página ou, sem
   ela, a do registro do vídeo. Sem nenhuma das duas, o cartão sai sem imagem.
@@ -126,7 +126,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
 - CMS-VID-023 [implementado] A seção sem vídeo mostra o aviso de que não há vídeos, e as seções logo
   abaixo que o usuário lê aparecem como links, como na listagem de seção (`listagem.md`,
   CMS-LIS-024). A trilha é Início, as seções acima e a seção, por último e sem link.
-  Evidência: `_templates/v8/v8/cms/videos.html:24`, `cmj/cms/services/s_listagem.py:269`, `cmj/cms/services/s_pagina_tela.py:91`.
+  Evidência: `_templates/v8/v8/cms/videos.html:25`, `cmj/cms/services/s_listagem.py:269`, `cmj/cms/services/s_pagina_tela.py:91`.
 - CMS-VID-024 [implementado] A página restrita aparece na lista, marcada como restrita, só para quem
   a lê.
   Evidência: `cmj/cms/services/s_videos.py:343`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`.
@@ -156,7 +156,7 @@ de `docs/specs/README.md`.
 - CMS-VID-034 [implementado] Nenhuma tela do `cms` chama o YouTube nem outro serviço: os dados do
   vídeo são os já guardados pelo app de vídeos. Da requisição só é lido o parâmetro `page`,
   convertido para inteiro antes de qualquer consulta. Itens da varredura: 3 e 6.
-  Evidência: `cmj/cms/views/v_listagem.py:45`, `cmj/cms/services/s_videos.py:182`.
+  Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/services/s_videos.py:182`.
 - CMS-VID-035 [implementado] A lista e a página fazem um número fixo de consultas, qualquer que seja
   o número de vídeos, e a lista nunca lê mais de 24 páginas nem os registros de vídeo de outras.
   Item da varredura: 7.

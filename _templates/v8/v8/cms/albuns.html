@@ -1,6 +1,7 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {% load cms_tags %}
 {# Lista de álbuns do cms (docs/specs/cms/albuns.md): HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <section data-cms="albuns">
     <header>

@@ -70,7 +70,7 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
   Evidência: `cmj/cms/services/s_leitura.py:100`.
 - CMS-API-013 [implementado] Bloco, mídia, versão de mídia e caminho seguem a página ou o alvo: o
   leitor de restritos os lê quando lê a página que os contém, que os cita ou a que levam.
-  Evidência: `cmj/cms/services/s_leitura.py:133`, `cmj/cms/services/s_leitura.py:140`, `cmj/cms/services/s_leitura.py:189`.
+  Evidência: `cmj/cms/services/s_leitura.py:133`, `cmj/cms/services/s_leitura.py:140`, `cmj/cms/services/s_leitura.py:203`.
 - CMS-API-014 [implementado] A conta sem vínculo lê exatamente o que o anônimo lê, em todo serviço.
   Evidência: `cmj/cms/services/s_acesso.py:49`, `cmj/cms/services/s_leitura.py:73`.
 - CMS-API-015 [implementado] A página privada é lida pelo dono e pelo superusuário, e por mais

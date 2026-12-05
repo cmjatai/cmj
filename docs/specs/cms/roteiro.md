@@ -180,14 +180,14 @@ Estados: não iniciada, em andamento, aguardando aprovação, pronta.
 | D16 Acesso à Informação | Painel do cabeçalho, de uma navegação própria (`acesso-informacao.md`) | pronta |
 | D17 Acesso Rápido | Bloco de Acesso Rápido, em abas, na página dele e, quando a E1 vier, na capa; os Serviços saem pela tela da D15 (`acesso-rapido.md`) | pronta |
 | D23 Mídia pelo `cms` | Arquivo original e miniaturas entregues pelo `cms`, com a conferência de leitura (`midia.md`) | pronta; desligada no despachante até a conferência da entrega pelo nginx |
-| D24 Pacote de galeria e contêiner de arquivos | O que continua, com limite | não iniciada |
-| D25 Apelidos e erros | Endereços do portal anterior, páginas 404 e 403 do portal, metatags | não iniciada |
+| D24 Pacote de galeria e contêiner de arquivos | Pacote das fotos da galeria e do álbum do acervo, guardado e gerado por task, com limites; o contêiner de arquivos sai arquivo a arquivo (`pacote-galeria.md`) | pronta (aprovada em 2026-12-05); o tipo fica só em conferência, como a mídia |
+| D25 Apelidos e erros | Endereços do portal anterior, páginas 404 e 403 do portal, metatags e endereço curto, em três fatias: D25a erros, D25b apelidos e redirecionamentos, D25c metatags e endereço curto (`apelidos-erros.md`) | pronta (aprovada em 2026-12-05) |
 | D26 Barra de acessibilidade | Barra acima da faixa da marca, em todas as telas do v8, com a aparência da barra de acessibilidade do portal atual. O que cada botão faz é repensado na mini-spec: atalhos para o conteúdo, a página inicial, a pesquisa e o mapa do site, VLibras, alto contraste, tamanho da letra, fale conosco e a página de acessibilidade. Muda a V8-TPL-020 (`docs/specs/v8/barra-acessibilidade.md`) | pronta |
 
 A ordem das partes D2 a D26 pode mudar a pedido do responsável. Três dependências são fixas:
 D4 antes de D9; D7 antes de D8, D15, D16 e D17; e D15 antes de D17, cuja página é a tela da
 D15. O levantamento dos parlamentares vem antes de
-D13, e o dos endereços curtos antes de D25.
+D13, e o dos endereços curtos antes de D25 (feito em 2026-12-04, guardado com as specs de legado que têm risco).
 
 ### Fase E: capa
 

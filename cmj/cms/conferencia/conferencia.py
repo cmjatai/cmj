@@ -23,10 +23,12 @@ from django.contrib.auth import get_user_model
 from cmj.cms.conferencia.acervo import ConferidorDeAcervo
 from cmj.cms.conferencia.acesso_rapido import ConferidorDeAcessoRapido
 from cmj.cms.conferencia.albuns import ConferidorDeAlbuns
+from cmj.cms.conferencia.apelidos import ConferidorDeApelidos
 from cmj.cms.conferencia.listagem import ConferidorDeListagem
 from cmj.cms.conferencia.mapa import ConferidorDeMapa
 from cmj.cms.conferencia.midia import ConferidorDeMidia
 from cmj.cms.conferencia.navegacao import ConferidorDeNavegacao
+from cmj.cms.conferencia.pacote import ConferidorDePacotes
 from cmj.cms.conferencia.parlamentar import ConferidorDeParlamentar
 from cmj.cms.conferencia.transparencia import ConferidorDaTransparencia
 from cmj.cms.conferencia.videos import ConferidorDeVideos
@@ -425,6 +427,8 @@ class Conferencia:
         "parlamentar",
         "transparencia",
         "acesso-rapido",
+        "apelidos",
+        "pacote",
     )
 
     def __init__(
@@ -443,6 +447,8 @@ class Conferencia:
         self.parlamentares = ConferidorDeParlamentar(coletor)
         self.transparencias = ConferidorDaTransparencia(coletor)
         self.acessos_rapidos = ConferidorDeAcessoRapido(coletor)
+        self.apelidos = ConferidorDeApelidos(coletor)
+        self.pacotes = ConferidorDePacotes(coletor)
         self.atual = ExtratorDeConteudo.do_portal_atual()
         self.v8 = ExtratorDeConteudo.do_v8()
 
@@ -491,12 +497,38 @@ class Conferencia:
             self.transparencias.comparar(resultado)
         if "acesso-rapido" in camadas:
             self.acessos_rapidos.comparar(resultado)
+        if "apelidos" in camadas:
+            self.apelidos.comparar(resultado)
+        if "pacote" in camadas:
+            self.pacotes.comparar(resultado)
         return resultado
+
+    REDIRECIONAMENTO_PERMANENTE = DiferencaEsperada(
+        "conteudo",
+        "codigo",
+        "CMS-APE-001",
+        "o v8 leva ao endereço canônico com 301; o portal atual, com 302",
+    )
 
     def _conteudo(self, endereco, resultado):
         atual, v8 = (self.coletor.pedir(endereco, v8=modo) for modo in (False, True))
         resultado.contar("conteudo_enderecos")
-        if atual.status_code != v8.status_code:
+        redirecionamentos = (301, 302)
+        if (
+            atual.status_code != v8.status_code
+            and atual.status_code in redirecionamentos
+            and v8.status_code in redirecionamentos
+        ):
+            # o v8 leva ao endereço canônico com 301 (docs/specs/cms/apelidos-erros.md,
+            # CMS-APE-001); o destino continua conferido abaixo
+            resultado.aceitas.aceitar(endereco, self.REDIRECIONAMENTO_PERMANENTE)
+            resultado.diferir(
+                "conteudo",
+                endereco,
+                "codigo",
+                f"{atual.status_code} e {v8.status_code}",
+            )
+        elif atual.status_code != v8.status_code:
             resultado.diferir(
                 "conteudo",
                 endereco,

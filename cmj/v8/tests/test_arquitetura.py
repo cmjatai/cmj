@@ -173,13 +173,13 @@ def test_zona_responde_no_prefixo_e_em_qualquer_subcaminho(superusuario):
 
 
 @pytest.mark.spec("V8-ARQ-012")
-def test_caminho_desconhecido_responde_404_no_layout_minimal():
+def test_caminho_desconhecido_responde_404_com_a_pagina_de_erro_do_v8():
     for caminho in ["/v8/nao-existe/", "/v8/nao/existe.png", "/v8/_frag/nada/"]:
         resposta = cliente_http().get(caminho)
         html = html_de(resposta)
         assert resposta.status_code == 404, caminho
-        assert '<main id="conteudo" class="v8-nua" data-v8-layout="minimal">' in html
-        assert 'class="v8-shell"' not in html
+        assert 'data-v8-layout="app_topbar"' in html
+        assert 'data-v8-erro="404"' in html
         assert "Página não encontrada" in html
 
 

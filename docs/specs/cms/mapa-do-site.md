@@ -81,7 +81,7 @@ dos Serviços e do Acesso Rápido.
 - CMS-MAP-010 [implementado] O endereço da seção de apresentação mapa abre o mapa do site no v8: o
   título da seção e os blocos, cada um com o título e a lista aninhada dos itens. A tela é HTML
   do Django, sem Vue, e funciona sem JavaScript.
-  Evidência: `cmj/cms/views/v_mapa.py:7`, `_templates/v8/v8/cms/mapa.html:4`, `cmj/cms/views/v_ligados.py:30`.
+  Evidência: `cmj/cms/views/v_mapa.py:7`, `_templates/v8/v8/cms/mapa.html:5`, `cmj/cms/views/v_ligados.py:36`.
 - CMS-MAP-011 [implementado] O link para fora do portal abre em outra aba, sem dar à página aberta
   acesso à do portal.
   Evidência: `_templates/v8/v8/partials/cms/mapa_itens.html:7`.

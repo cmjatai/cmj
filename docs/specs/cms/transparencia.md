@@ -114,12 +114,12 @@ Transparência e de 86 a 91 KB nas demais.
 
 - CMS-TRA-001 [implementado] O endereço da seção de apresentação Transparência sem página de capa tem
   o tipo `secao:transparencia` e é atendido pela tela da Transparência. A seção com página de
-  capa abre a página de capa, como hoje. Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:60`.
+  capa abre a página de capa, como hoje. Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:70`.
 - CMS-TRA-002 [implementado] A seção com destino de redirecionamento leva a ele, como as demais seções
   (`listagem.md`, CMS-LIS-007), e quem não lê a seção recebe a resposta de endereço inexistente
-  do v8. Evidência: `cmj/cms/views/v_listagem.py:37`, `cmj/cms/views/v_listagem.py:39`.
+  do v8. Evidência: `cmj/cms/views/v_listagem.py:46`, `cmj/cms/views/v_listagem.py:48`.
 - CMS-TRA-003 [implementado] O tipo é um só para as quatro raízes e para as categorias delas: ligá-lo
-  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py:84`.
+  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py:95`.
 
 ### Árvore da tela
 
@@ -128,7 +128,7 @@ Transparência e de 86 a 91 KB nas demais.
   vale o primeiro item que aponta a seção e tem itens abaixo, procurado fora do menu geral, na
   ordem das navegações e da árvore, e a árvore são os itens abaixo dele. Evidência: `cmj/cms/services/s_transparencia.py:132`.
 - CMS-TRA-011 [implementado] Se a seção fica sem árvore, ou se a árvore sai vazia para o usuário, a
-  tela mostra o título e o aviso "Não há itens nesta seção.", sem erro. Evidência: `_templates/v8/v8/cms/transparencia.html:28`.
+  tela mostra o título e o aviso "Não há itens nesta seção.", sem erro. Evidência: `_templates/v8/v8/cms/transparencia.html:29`.
 - CMS-TRA-012 [implementado] Os itens finais aparecem agrupados pela categoria mais próxima, que é o
   item com itens abaixo, na ordem da árvore. Os itens finais logo abaixo da raiz vêm primeiro, sem
   título de grupo. O título de cada grupo é o rótulo da categoria, com link para o alvo dela.
@@ -145,7 +145,7 @@ Transparência e de 86 a 91 KB nas demais.
   ele não existisse (D2). Evidência: `cmj/cms/views/v_transparencia.py:25`.
 - CMS-TRA-016 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por último
   e sem link (`trilhas.md`, CMS-TRI-017). O título da tela e o do documento são o da seção.
-  Evidência: `cmj/cms/views/v_listagem.py:65`.
+  Evidência: `cmj/cms/views/v_listagem.py:74`.
 - CMS-TRA-017 [implementado] As categorias do Acesso Rápido seguem a regra geral e mostram a árvore
   da navegação dele. O conteúdo principal da tela é trocável por navegação: a árvore é o padrão,
   e a página da raiz do Acesso Rápido mostra o bloco de abas e cartões da D17
@@ -176,7 +176,7 @@ Transparência e de 86 a 91 KB nas demais.
 
 - CMS-TRA-030 [implementado] A tela tem um formulário de busca enviado por GET, no parâmetro `search`,
   o mesmo de hoje, sem script: a resposta é a própria tela com o resultado (D3).
-  Evidência: `_templates/v8/v8/cms/transparencia.html:6`.
+  Evidência: `_templates/v8/v8/cms/transparencia.html:7`.
 - CMS-TRA-031 [implementado] A busca procura nos itens finais da árvore da tela: na tela da raiz, na
   navegação inteira; na de uma categoria, só nela. Os campos procurados são o rótulo, o
   subtítulo, a descrição sem marcação e o código de transparência. O texto é dividido em
@@ -185,11 +185,11 @@ Transparência e de 86 a 91 KB nas demais.
 - CMS-TRA-032 [implementado] O resultado lista os itens na ordem da árvore, cada um com o rótulo da
   categoria dele. O atalho que está em duas categorias sai uma vez só, com a primeira. A tela
   diz quantos itens foram achados; sem nenhum, mostra o aviso de que nada foi achado para o texto
-  buscado. O menu de categorias continua na tela. Evidência: `cmj/cms/services/s_transparencia.py:293`, `_templates/v8/v8/cms/transparencia.html:19`.
+  buscado. O menu de categorias continua na tela. Evidência: `cmj/cms/services/s_transparencia.py:293`, `_templates/v8/v8/cms/transparencia.html:20`.
 - CMS-TRA-033 [implementado] O texto buscado vale até 100 caracteres, sem espaços nas pontas e sem
   caracteres de controle; o que passa disso é cortado. Texto vazio, ou só com espaços, dá a tela
   sem busca. Nenhum texto faz a tela responder erro. Evidência: `cmj/cms/services/s_transparencia.py:29`.
-- CMS-TRA-034 [implementado] O campo de busca volta preenchido com o texto buscado. Evidência: `_templates/v8/v8/cms/transparencia.html:8`.
+- CMS-TRA-034 [implementado] O campo de busca volta preenchido com o texto buscado. Evidência: `_templates/v8/v8/cms/transparencia.html:9`.
 
 ### Documentos marcados como PNTP
 
@@ -223,7 +223,7 @@ camada de conferência, pelos sete itens da varredura de `docs/specs/README.md`.
 
 - CMS-TRA-060 [implementado] A seção é buscada pelo serviço dela, com o usuário da requisição. A
   restrita responde como inexistente a quem não a lê, sem título nem destino.
-  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:37`.
+  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:46`.
 - CMS-TRA-061 [implementado] A árvore, o menu e a busca usam só os itens que a navegação pronta
   entrega ao usuário. O item inativo e o item cujo alvo ele não lê não aparecem em nenhum deles,
   nem na contagem do resultado. Item da varredura: 1. Evidência: `cmj/cms/services/s_transparencia.py:245`.

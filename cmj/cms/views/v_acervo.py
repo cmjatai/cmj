@@ -10,7 +10,11 @@ from cmj.cms.services.s_acervo import (
     MontadorDoAlbum,
 )
 from cmj.cms.services.s_listagem import NumeroDaPagina, PaginaInexistente
+from cmj.cms.services.s_metadados import MontadorDeMetadados
+from cmj.cms.services.s_pacote import MontadorDoBotao
 from cmj.cms.views.v_listagem import SecaoDoCmsView
+from cmj.cms.views.v_pacote import DisponibilidadeDoPacote
+from cmj.cms.views.v_redirecionamento import CabecalhoDeRobots
 from cmj.v8.views import PaginaV8View, dados_layout, responder_pagina
 
 
@@ -67,11 +71,22 @@ class AlbumDoAcervoView(PaginaV8View):
             titulo = album.titulo
             if numero.valor > 1:
                 titulo = f"{titulo} - página {numero.valor}"
+            # o acervo é interno: metadados com noindex (CMS-APE-023)
+            metadados = MontadorDeMetadados().do_album_do_acervo(album, canonico)
             resposta = responder_pagina(
                 request,
                 self.template,
                 dados_layout(titulo, niveis=(), objeto=album),
-                {"album": pronto},
+                {
+                    "album": pronto,
+                    "metadados": metadados,
+                    "botao_do_pacote": (
+                        MontadorDoBotao().do_album(album, canonico)
+                        if DisponibilidadeDoPacote().ligado()
+                        else None
+                    ),
+                },
             )
+            CabecalhoDeRobots().aplicar(resposta, metadados)
         patch_cache_control(resposta, private=True)
         return resposta

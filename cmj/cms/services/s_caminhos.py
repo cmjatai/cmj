@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from django.db.models.functions import Length, Lower
 
 from cmj.cms.models import Caminho, Pagina, Secao
+from cmj.cms.services.s_apelidos import PrefixoDoPortalAnterior
 from cmj.cms.services.s_despacho import Alvo, ResolvedorDeEndereco
 
 
@@ -74,16 +75,32 @@ class ResolvedorDeCaminhos(ResolvedorDeEndereco):
     TIPO_ALBUM = "album"
     TIPO_REDIRECIONAMENTO = "redirecionamento"
     TIPO_NOTICIA_SOB_PARLAMENTAR = "parlamentar:noticia"
+    # o endereço com o prefixo portal/ do site anterior: o tipo do alvo vem depois
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-003)
+    TIPO_ANTERIOR = "anterior"
     # apresentações cuja seção tem tela própria mesmo com página de capa
     # (docs/specs/cms/subsite.md, CMS-SUB-005; parlamentar.md, CMS-PAR-001)
     COM_TELA_PROPRIA = frozenset(
         {Secao.Apresentacao.SUBSITE, Secao.Apresentacao.PARLAMENTAR}
     )
 
-    def __init__(self, sob_parlamentar=None):
+    def __init__(self, sob_parlamentar=None, prefixo=None):
         self.sob_parlamentar = sob_parlamentar or EnderecosSobParlamentar()
+        self.prefixo = prefixo or PrefixoDoPortalAnterior()
 
     def resolver(self, caminho, usuario):
+        alvo = self._resolver(caminho)
+        if alvo is not None:
+            return alvo
+        # sem caminho, o endereço com o prefixo portal/ é procurado sem ele; o resto só
+        # serve para achar o alvo, e a tela leva ao canônico dele (CMS-APE-003 e 050)
+        resto = self.prefixo.resto(caminho)
+        interno = self._resolver(resto) if resto else None
+        if interno is None:
+            return None
+        return Alvo(f"{self.TIPO_ANTERIOR}:{interno.tipo}", interno.registro)
+
+    def _resolver(self, caminho):
         achado = (
             Caminho.objects.annotate(endereco_minusculo=Lower("endereco"))
             .filter(endereco_minusculo=caminho.lower())

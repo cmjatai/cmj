@@ -84,12 +84,13 @@ Como o portal atual entrega:
 - CMS-MID-001 [implementado] O endereço de um caminho de mídia, o canônico, o de uma citação ou um
   apelido, é do tipo mídia e, com o tipo ligado, é atendido pelo `cms`, que entrega o arquivo da
   versão em uso.
-  Evidência: `cmj/cms/views/v_ligados.py:57`, `cmj/cms/services/s_midia.py:551`.
+  Evidência: `cmj/cms/views/v_ligados.py:67`, `cmj/cms/services/s_midia.py:551`.
 - CMS-MID-002 [implementado] O endereço de um caminho de mídia seguido de um ponto e de uma largura
-  só de algarismos também é do tipo mídia e pede a miniatura dessa largura. É a única exceção à
-  regra de que endereço com ponto fica com o portal atual (`despachante.md`, CMS-DSP-010):
+  só de algarismos também é do tipo mídia e pede a miniatura dessa largura. É uma das duas
+  exceções à regra de que endereço com ponto fica com o portal atual (`despachante.md`,
+  CMS-DSP-010), ao lado do pedido do pacote de fotos (`pacote-galeria.md`, CMS-PAC-020):
   qualquer outro endereço com ponto continua com ele.
-  Evidência: `cmj/cms/services/s_despacho.py:26`, `cmj/cms/services/s_despacho.py:144`.
+  Evidência: `cmj/cms/services/s_despacho.py:29`, `cmj/cms/services/s_despacho.py:173`.
 - CMS-MID-003 [implementado] A largura tem de estar na lista fechada do `cms`. O pedido de largura
   numérica fora da lista é redirecionado para o mesmo endereço com a largura da lista mais
   próxima; o sufixo que não é número responde como endereço inexistente. Nenhuma miniatura é
@@ -100,7 +101,7 @@ Como o portal atual entrega:
   Evidência: `cmj/cms/services/s_midia.py:585`.
 - CMS-MID-005 [implementado] Com o tipo mídia desligado, todos esses endereços continuam com o
   portal atual, como hoje. Ligar e desligar o tipo é a virada e a volta atrás desta parte.
-  Evidência: `cmj/cms/services/s_despacho.py:145`.
+  Evidência: `cmj/cms/services/s_despacho.py:174`.
 
 ### Leitura
 
@@ -217,7 +218,7 @@ a task de miniatura, pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-MID-055 [implementado] Da requisição só são lidos o caminho e a largura, e a largura é
   convertida para inteiro e conferida contra a lista antes de qualquer consulta. Nenhum
   parâmetro escolhe versão, arquivo, tipo ou nome. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_despacho.py:30`, `cmj/cms/services/s_midia.py:332`.
+  Evidência: `cmj/cms/services/s_despacho.py:33`, `cmj/cms/services/s_midia.py:332`.
 - CMS-MID-056 [implementado] O caminho interno é montado só do registro e codificado para o
   cabeçalho, sem quebra de linha nem caractere que o servidor web interprete. Travessia de
   pasta, caminho absoluto e prefixo fora da lista são recusados. Item da varredura: 3.

@@ -253,7 +253,8 @@ Regras de outras specs que mudaram com esta (D9):
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
   `cmj/v8/services/s_global.py:124`, `cmj/v8/views.py:297`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
-  403 e o 404 do v8 usam `minimal`. Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
+  403 e o 404 do v8 usam `app_topbar`, para que a pessoa siga navegando
+  (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
   `_templates/v8/v8/demo/clientes.html:1`, `_templates/v8/v8/erros/403.html:1`.
 - V8-TPL-054 [implementado] Os fragmentos de `v8/partials/` não estendem nada e não entram na
   herança. Evidência: `_templates/v8/v8/partials/demo/cliente_historico.html:1`.

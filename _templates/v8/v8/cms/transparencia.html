@@ -1,5 +1,6 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {# Tela das seções de Transparência do cms (docs/specs/cms/transparencia.md): HTML do Django, sem Vue. A busca é um formulário GET, sem script. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <section data-cms="transparencia">
     <header><h1>{{ transparencia.titulo }}</h1></header>

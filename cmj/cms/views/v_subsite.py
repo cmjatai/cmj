@@ -9,6 +9,11 @@ class SubsiteDoCmsView(SecaoDoCmsView):
     subclasse troca o template e as peças do montador (CMS-SUB-017)."""
 
     template = "v8/cms/subsite.html"
+    com_endereco_curto = True
+
+    def descricao_dos_metadados(self, contexto):
+        """O resumo da página de capa, como a tela já usava (CMS-APE-021)."""
+        return contexto["subsite"].miolo.descricao or None
 
     def montador_padrao(self):
         return MontadorDoSubsite()

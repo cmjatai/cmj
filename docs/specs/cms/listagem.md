@@ -72,13 +72,13 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
 - CMS-LIS-005 [implementado] O endereço de uma seção sem página de capa tem tipo próprio por
   apresentação. Só o da apresentação de lista é atendido pelo `cms`; os demais continuam com o
   portal atual até a parte deles.
-  Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:28`.
+  Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:34`.
 - CMS-LIS-006 [implementado] O endereço de uma seção com página de capa continua abrindo a capa
   (`pagina-institucional.md`, CMS-PIN-031).
   Evidência: `cmj/cms/services/s_caminhos.py:104`.
 - CMS-LIS-007 [implementado] O endereço da seção de lista que tem destino de redirecionamento leva
   a ele, com redirecionamento temporário, como hoje, e a lista não é montada.
-  Evidência: `cmj/cms/views/v_listagem.py:39`.
+  Evidência: `cmj/cms/views/v_listagem.py:48`.
 
 ### Lista
 
@@ -90,7 +90,7 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
   Evidência: `cmj/cms/services/s_listagem.py:128`.
 - CMS-LIS-012 [implementado] A lista é paginada em 24 por página, pelo parâmetro `page`. O tamanho
   da página não vem da requisição.
-  Evidência: `cmj/cms/services/s_listagem.py:202`, `cmj/cms/views/v_listagem.py:29`.
+  Evidência: `cmj/cms/services/s_listagem.py:202`, `cmj/cms/views/v_listagem.py:34`.
 - CMS-LIS-013 [implementado] Página que não é número inteiro positivo, ou que passa da última,
   recebe a resposta de endereço inexistente do v8. A seção sem notícia tem uma página só, vazia.
   Evidência: `cmj/cms/services/s_listagem.py:91`, `cmj/cms/services/s_listagem.py:226`.
@@ -101,7 +101,7 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
 
 - CMS-LIS-020 [implementado] A tela mostra o título da seção, a descrição dela, quando há, a lista
   e a paginação. Sem notícia, mostra o aviso de que não há notícias.
-  Evidência: `_templates/v8/v8/cms/listagem.html:7`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
+  Evidência: `_templates/v8/v8/cms/listagem.html:8`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
 - CMS-LIS-021 [implementado] Cada notícia aparece como um cartão com a primeira imagem, a data de
   publicação, o título, que é o link para a notícia, a descrição sem marcação e os parlamentares
   ligados, com fotografia e nome, cada um com o link da página dele quando o usuário a lê.
@@ -113,13 +113,13 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
   Evidência: `cmj/cms/services/s_listagem.py:154`, `_templates/v8/v8/partials/cms/paginacao.html:3`.
 - CMS-LIS-024 [implementado] As seções logo abaixo que o usuário lê aparecem como uma lista de
   links, na ordem delas, com o rótulo ou, sem ele, o título.
-  Evidência: `cmj/cms/services/s_listagem.py:269`, `_templates/v8/v8/cms/listagem.html:11`.
+  Evidência: `cmj/cms/services/s_listagem.py:269`, `_templates/v8/v8/cms/listagem.html:12`.
 - CMS-LIS-025 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por
   último e sem link (`trilhas.md`, CMS-TRI-017).
   Evidência: `cmj/cms/services/s_pagina_tela.py:91`, `cmj/cms/services/s_trilhas.py:187`.
 - CMS-LIS-026 [implementado] O título do documento é o da seção; da segunda página em diante, leva
   o número da página.
-  Evidência: `cmj/cms/views/v_listagem.py:61`.
+  Evidência: `cmj/cms/views/v_listagem.py:70`.
 
 ## Requisitos de segurança
 
@@ -129,7 +129,7 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
 - CMS-LIS-030 [implementado] A seção é buscada pelo serviço dela: quem não a lê recebe a resposta de
   endereço inexistente do v8, igual à de endereço que não existe, sem redirecionamento.
   Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/views/v_listagem.py:37`.
+  Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/views/v_listagem.py:46`.
 - CMS-LIS-031 [implementado] A lista e os links das seções abaixo saem pelos serviços da página e da
   seção, com o usuário da requisição. A contagem de páginas é feita sobre a mesma consulta: o
   número de páginas não revela notícia que o usuário não lê. Item da varredura: 1.
@@ -140,7 +140,7 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
 - CMS-LIS-033 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Nenhum valor da requisição entra em filtro, ordenação ou link.
   Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_listagem.py:82`, `cmj/cms/views/v_listagem.py:45`.
+  Evidência: `cmj/cms/services/s_listagem.py:82`, `cmj/cms/views/v_listagem.py:54`.
 - CMS-LIS-034 [implementado] Título, descrição e nomes saem com escape; a descrição do cartão, como
   texto sem marcação. Item da varredura: 4.
   Evidência: `_templates/v8/v8/partials/cms/cartao.html:7`, `cmj/cms/services/s_listagem.py:260`.
@@ -150,11 +150,11 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
   Evidência: `cmj/cms/services/s_listagem.py:223`, `cmj/cms/services/s_listagem.py:243`.
 - CMS-LIS-036 [implementado] A resposta da lista de seção restrita, ou pedida por usuário
   autenticado, não é guardada em cache compartilhado. Item da varredura: 2.
-  Evidência: `cmj/v8/views.py:122`, `cmj/cms/views/v_listagem.py:62`.
+  Evidência: `cmj/v8/views.py:122`, `cmj/cms/views/v_listagem.py:71`.
 - CMS-LIS-037 [implementado] O destino do redirecionamento vem só do registro da seção, conferido na
   cópia, e nunca de valor da requisição. Quem não lê a seção recebe a resposta de endereço
   inexistente, sem o destino. Item da varredura: 3.
-  Evidência: `cmj/cms/views/v_listagem.py:45`, `cmj/cms/migrador/transformacao.py:303`.
+  Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/migrador/transformacao.py:303`.
 
 ## Desenho
 

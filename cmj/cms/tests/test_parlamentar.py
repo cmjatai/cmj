@@ -533,7 +533,8 @@ def test_endereco_da_noticia_sob_o_parlamentar_leva_ao_canonico(
     canonico = canonico_de(noticia)
 
     resposta = abrir(f"{da_ana}/{canonico}")
-    assert resposta.status_code == 302
+    # 301 e privado, pela peça única dos redirecionamentos (apelidos-erros.md, D1)
+    assert resposta.status_code == 301
     assert resposta["Location"] == f"/{canonico}"
     assert "private" in resposta["Cache-Control"]
     # a caixa do endereço pedido não muda o destino, que vem do cms
@@ -548,7 +549,7 @@ def test_endereco_da_noticia_sob_o_parlamentar_leva_ao_canonico(
 
     # a notícia que o usuário não lê, ou sob a seção que ele não lê: inexistente
     assert abrir(f"{da_ana}/{canonico_de(interna)}").status_code == 404
-    assert abrir(f"{da_ana}/{canonico_de(interna)}", leitor).status_code == 302
+    assert abrir(f"{da_ana}/{canonico_de(interna)}", leitor).status_code == 301
     assert abrir(f"{da_bia}/{canonico}").status_code == 404
     assert abrir(f"{da_bia}/{canonico}", leitor)["Location"] == f"/{canonico}"
 

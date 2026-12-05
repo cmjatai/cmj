@@ -1,9 +1,9 @@
 """Página do parlamentar no v8 (docs/specs/cms/parlamentar.md)."""
 
-from django.http import Http404, HttpResponseRedirect
-from django.utils.cache import patch_cache_control
+from django.http import Http404
 from django.views import View
 
+from cmj.cms.services.s_apelidos import DestinoDoCaminho
 from cmj.cms.services.s_listagem import MontadorDaListagem
 from cmj.cms.services.s_parlamentar import (
     DestinoSobParlamentar,
@@ -11,6 +11,7 @@ from cmj.cms.services.s_parlamentar import (
     NoticiasDoParlamentar,
 )
 from cmj.cms.services.s_subsite import MontadorDoSubsite
+from cmj.cms.views.v_redirecionamento import RespostaDeRedirecionamento
 from cmj.cms.views.v_subsite import SubsiteDoCmsView
 
 
@@ -19,6 +20,8 @@ class ParlamentarDoCmsView(SubsiteDoCmsView):
     miolo e as notícias ligadas ao parlamentar (CMS-PAR-001, 010 e 030)."""
 
     template = "v8/cms/parlamentar.html"
+    # a página do parlamentar não mostra o endereço curto, como hoje
+    com_endereco_curto = False
     AVISO = "Não há notícias deste parlamentar."
 
     def montador_padrao(self):
@@ -43,6 +46,9 @@ class NoticiaSobParlamentarView(View):
         )
         if destino is None:
             raise Http404
-        resposta = HttpResponseRedirect(destino)
-        patch_cache_control(resposta, private=True)
-        return resposta
+        # 301 e privado, pela peça única dos redirecionamentos
+        # (docs/specs/cms/apelidos-erros.md, CMS-APE-002)
+        redirecionamento = DestinoDoCaminho().do_destino(request.path, destino)
+        if redirecionamento is None:
+            raise Http404
+        return RespostaDeRedirecionamento().de(redirecionamento)

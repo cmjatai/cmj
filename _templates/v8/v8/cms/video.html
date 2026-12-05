@@ -1,7 +1,7 @@
 {% extends "v8/layouts/app_topbar.html" %}
 {% load cms_tags %}
 {# Página de vídeo do cms (docs/specs/cms/videos.md): HTML do Django, sem Vue. O player é o bloco de incorporação. #}
-{% block meta %}{% if pagina.resumo %}<meta name="description" content="{{ pagina.resumo }}">{% endif %}{% endblock %}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
   <article data-cms="pagina" data-cms-tipo="video">
     <header>
@@ -19,4 +19,5 @@
       {% if noticia.proxima %}{% include "v8/partials/cms/vizinha.html" with vizinha=noticia.proxima rotulo="Próximo" rel="next" %}{% endif %}
     </nav>
   {% endif %}
+  {% include "v8/partials/cms/endereco_curto.html" %}
 {% endblock %}
