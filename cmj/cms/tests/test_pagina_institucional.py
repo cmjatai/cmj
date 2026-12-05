@@ -728,6 +728,7 @@ def test_tipo_aprovado_esta_ligado_e_o_de_conferencia_so_vale_em_desenvolvimento
         "redirecionamento",
         "midia",
         "pacote",
+        "capa",
     )
     # a mídia (D23) e o pacote (D24), ligados depois da conferência pelo nginx
     assert DespachoDoCms().tipos().tela_de("midia") is not None

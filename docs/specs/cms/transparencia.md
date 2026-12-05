@@ -119,7 +119,7 @@ Transparência e de 86 a 91 KB nas demais.
   (`listagem.md`, CMS-LIS-007), e quem não lê a seção recebe a resposta de endereço inexistente
   do v8. Evidência: `cmj/cms/views/v_listagem.py:46`, `cmj/cms/views/v_listagem.py:48`.
 - CMS-TRA-003 [implementado] O tipo é um só para as quatro raízes e para as categorias delas: ligá-lo
-  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py:95`.
+  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py:96`.
 
 ### Árvore da tela
 

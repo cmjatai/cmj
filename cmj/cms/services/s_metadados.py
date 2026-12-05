@@ -30,6 +30,12 @@ class ValoresDoPortal:
     CONTA = "@cmjatai"
     # a imagem de rede social do portal atual, nos assets do v8 (D6)
     IMAGEM_PADRAO = "v8/imgs/redesocial/logo_cmj_redesocial.jpg"
+    # o título e a descrição que a capa atual publica (capa-destaques.md, CMS-CAP-037)
+    TITULO_DA_CAPA = "Portal CMJ - Câmara Municipal de Jataí"
+    DESCRICAO_DA_CAPA = (
+        "Portal CMJ - Fonte de informações a respeito dos atos do poder legislativo do "
+        "município de Jataí, na microrregião Sudoeste do Estado de Goiás."
+    )
 
     def imagem_padrao(self):
         return static(self.IMAGEM_PADRAO)
@@ -122,6 +128,16 @@ class MontadorDeMetadados:
                 self.base.absoluto(self.valores.imagem_padrao()) if publico else ""
             ),
             publico=publico,
+        )
+
+    def da_capa(self):
+        """Os valores da capa de hoje, no canônico do endereço base
+        (docs/specs/cms/capa-destaques.md, CMS-CAP-037)."""
+        return MetadadosDaTela(
+            titulo=self.valores.TITULO_DA_CAPA,
+            canonico=self.base.absoluto("/"),
+            descricao=self.valores.DESCRICAO_DA_CAPA,
+            imagem=self.base.absoluto(self.valores.imagem_padrao()),
         )
 
     def do_album_do_acervo(self, album, endereco):

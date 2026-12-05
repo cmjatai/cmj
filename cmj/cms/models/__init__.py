@@ -1,6 +1,7 @@
 from cmj.cms.models.m_acesso import RegraDeAcesso
 from cmj.cms.models.m_base import RegistroDoCms, Visibilidade
 from cmj.cms.models.m_caminho import Caminho
+from cmj.cms.models.m_destaque import Destaque, ItemDeDestaque
 from cmj.cms.models.m_midia import Album, Midia, VersaoDeMidia
 from cmj.cms.models.m_migrador import Divergencia, ExecucaoDoMigrador
 from cmj.cms.models.m_navegacao import Atalho, ItemDeNavegacao, Navegacao
@@ -14,8 +15,10 @@ __all__ = [
     "Atalho",
     "Bloco",
     "Caminho",
+    "Destaque",
     "Divergencia",
     "ExecucaoDoMigrador",
+    "ItemDeDestaque",
     "ItemDeGaleria",
     "ItemDeNavegacao",
     "Midia",

@@ -72,7 +72,7 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
 - CMS-LIS-005 [implementado] O endereço de uma seção sem página de capa tem tipo próprio por
   apresentação. Só o da apresentação de lista é atendido pelo `cms`; os demais continuam com o
   portal atual até a parte deles.
-  Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:34`.
+  Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:36`.
 - CMS-LIS-006 [implementado] O endereço de uma seção com página de capa continua abrindo a capa
   (`pagina-institucional.md`, CMS-PIN-031).
   Evidência: `cmj/cms/services/s_caminhos.py:104`.

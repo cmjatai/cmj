@@ -12,6 +12,7 @@ import cmj.sigad.urls
 import cmj.urls
 from autocrud.autocrud import AutoCrudConstructor
 from cmj.cms.services.s_despacho import RotasComDespachante
+from cmj.cms.views.v_capa import CapaDoCmsView
 from cmj.cms.views.v_despachante import DespachanteDoPortal
 from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
 from cmj.sigad.views import PathParlamentarView, PathView
@@ -54,7 +55,13 @@ conteudo = RotasComDespachante(
 ).rotas()
 
 urlpatterns = [
-    re_path(r"^$", views.InicioView.as_view(), name="portal_inicio"),
+    # a capa do cms, com a página "Início" de reserva (docs/specs/cms/capa-destaques.md,
+    # CMS-CAP-030)
+    re_path(
+        r"^$",
+        CapaDoCmsView.as_view(reserva=views.InicioView.as_view()),
+        name="portal_inicio",
+    ),
     # Administração do menu do usuário (docs/specs/v8/portal.md, V8-PORTAL-013)
     re_path(r"^admin$", views.AdminV8View.as_view(), name="portal_admin"),
     # Conferência das trilhas de rota (docs/specs/cms/trilhas.md, CMS-TRI-041)

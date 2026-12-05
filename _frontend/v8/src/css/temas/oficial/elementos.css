@@ -352,6 +352,70 @@
       margin: 0 0 0.5rem;
     }
 
+    [data-cms="cartao"]:not([class]) h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    /* Capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 a 035). Os destaques principais
+       numa faixa que rola de lado, sem script, com encaixe por destaque e o seguinte à
+       vista na borda (D3). */
+    [data-cms="capa"]:not([class]) > h1[data-so-leitor],
+    [data-cms="capa"]:not([class]) h2[data-so-leitor] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    [data-cms="capa"]:not([class]) > section {
+      margin: 1.5rem 0;
+    }
+
+    [data-cms="faixa-de-destaques"]:not([class]) {
+      display: grid;
+      grid-auto-columns: min(90%, 52rem);
+      grid-auto-flow: column;
+      gap: 1rem;
+      margin: 0;
+      padding: 0 0 0.75rem;
+      list-style: none;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+    }
+
+    [data-cms="faixa-de-destaques"]:not([class]) > li {
+      scroll-snap-align: start;
+    }
+
+    [data-cms="destaque"]:not([class]) {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    [data-cms="destaque"]:not([class]) img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--raio);
+      object-fit: cover;
+    }
+
+    [data-cms="destaque"]:not([class]) h3 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    [data-cms="destaque"]:not([class]) p {
+      margin: 0.25rem 0 0;
+    }
+
+    [data-cms="credito"]:not([class]) {
+      color: var(--cor-texto-suave);
+    }
+
     [data-cms="restrita"]:not([class]) {
       padding: 0 0.4rem;
       border: 1px solid var(--cor-borda);

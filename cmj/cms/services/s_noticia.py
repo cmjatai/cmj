@@ -145,45 +145,61 @@ class LigacoesDaPagina:
 class PrimeiraImagem:
     """Repository: por página, o endereço da imagem que a representa numa lista. É a
     do primeiro bloco de imagem; sem ele, a primeira da primeira galeria, no endereço
-    da citação. Uma consulta, e mais duas só quando alguma página fica sem imagem."""
+    da citação. Uma consulta, e mais duas só quando alguma página fica sem imagem. O
+    crédito vem nas mesmas consultas: o do bloco ou do item, ou o da mídia."""
 
     PAPEL_DA_CITACAO = MontadorDaPagina.PAPEL_DA_CITACAO
 
     def de(self, paginas, largura):
+        return {
+            pk: endereco
+            for pk, (endereco, _credito) in self.com_credito(paginas, largura).items()
+        }
+
+    def com_credito(self, paginas, largura):
+        """Por página, o endereço na largura pedida e o crédito da imagem
+        (docs/specs/cms/capa-destaques.md, CMS-CAP-031)."""
         paginas = list(paginas)
         if not paginas:
             return {}
         imagens = {}
-        for pagina_id, endereco in (
+        for pagina_id, endereco, autor, credito in (
             Bloco.objects.filter(
                 pagina_id__in=paginas,
                 tipo=Bloco.Tipo.IMAGEM,
                 midia__caminhos__canonico=True,
             )
             .order_by("pagina_id", "-ordem")
-            .values_list("pagina_id", "midia__caminhos__endereco")
+            .values_list(
+                "pagina_id", "midia__caminhos__endereco", "autor", "midia__credito"
+            )
         ):
             # ordem decrescente: fica a do primeiro bloco de imagem
-            imagens[pagina_id] = endereco
+            imagens[pagina_id] = (endereco, autor or credito)
         sem_imagem = [pk for pk in paginas if pk not in imagens]
         if sem_imagem:
             imagens.update(self._de_galeria(sem_imagem))
-        return {pk: f"/{endereco}.{largura}" for pk, endereco in imagens.items()}
+        return {
+            pk: (f"/{endereco}.{largura}", credito)
+            for pk, (endereco, credito) in imagens.items()
+        }
 
     def _de_galeria(self, paginas):
         itens = {}
-        for pagina_id, origem_id, midia_id in (
+        for pagina_id, origem_id, midia_id, autor, credito in (
             ItemDeGaleria.objects.filter(bloco__pagina_id__in=paginas)
             .order_by("bloco__pagina_id", "-bloco__ordem", "-ordem")
-            .values_list("bloco__pagina_id", "origem_id", "midia_id")
+            .values_list(
+                "bloco__pagina_id", "origem_id", "midia_id", "autor", "midia__credito"
+            )
         ):
             # ordem decrescente: fica o primeiro item da primeira galeria
-            itens[pagina_id] = (origem_id, midia_id)
+            itens[pagina_id] = (origem_id, midia_id, autor or credito)
         if not itens:
             return {}
         da_citacao, da_midia = {}, {}
         for origem_papel, origem_id, midia_id, canonico, endereco in (
-            Caminho.objects.filter(midia_id__in={m for _, m in itens.values()})
+            Caminho.objects.filter(midia_id__in={m for _, m, _ in itens.values()})
             .order_by("id")
             .values_list(
                 "origem_papel", "origem_id", "midia_id", "canonico", "endereco"
@@ -194,10 +210,10 @@ class PrimeiraImagem:
             elif canonico:
                 da_midia[midia_id] = endereco
         achadas = {}
-        for pagina_id, (origem_id, midia_id) in itens.items():
+        for pagina_id, (origem_id, midia_id, credito) in itens.items():
             endereco = da_citacao.get(origem_id) or da_midia.get(midia_id)
             if endereco:
-                achadas[pagina_id] = endereco
+                achadas[pagina_id] = (endereco, credito)
         return achadas
 
 

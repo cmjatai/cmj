@@ -11,6 +11,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import connection
 
 from cmj.sigad.models import (
+    CaixaPublicacao,
+    CaixaPublicacaoRelationship,
     Classe,
     Documento,
     Midia,
@@ -401,6 +403,23 @@ class LeitorDaOrigem:
                 "owner_id",
                 "created",
             )
+        )
+
+    def caixas(self, chaves):
+        """As caixas de publicação das chaves pedidas (docs/specs/cms/capa-destaques.md,
+        CMS-CAP-010)."""
+        return list(
+            CaixaPublicacao.objects.filter(key__in=chaves)
+            .order_by("id")
+            .values("id", "key", "nome")
+        )
+
+    def documentos_das_caixas(self, caixas):
+        """Os documentos das caixas, na ordem em que a capa atual os mostra."""
+        return list(
+            CaixaPublicacaoRelationship.objects.filter(caixapublicacao_id__in=caixas)
+            .order_by("caixapublicacao_id", "ordem", "-documento_id")
+            .values("id", "caixapublicacao_id", "documento_id")
         )
 
     def regras_de_classe(self):

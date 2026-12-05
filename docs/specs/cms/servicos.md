@@ -3,7 +3,7 @@
 Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `4183a37d9`)
 Código principal: a criar, no app novo cmj/cms
-Testes: a criar
+Testes: `cmj/cms/tests/test_capa.py`
 
 Esta spec diz quem lê e quem grava cada registro do `cms` e onde essa regra mora. Os registros
 estão em `modelo.md`. Cada model tem um serviço no contrato do serviço do model
@@ -113,7 +113,7 @@ desenvolvimento, com a sessão em somente leitura.
 - CMS-SRV-038 [acordado] O item de navegação é entregue quando está ativo, os itens acima dele
   estão ativos e, se o atalho aponta uma seção ou uma página, o usuário a lê. A regra é a mesma
   em todos os níveis e em todas as navegações. Evidência: a criar.
-- CMS-SRV-039 [acordado] O destaque entrega só as páginas que o usuário lê. Evidência: a criar.
+- CMS-SRV-039 [implementado] O destaque entrega só as páginas que o usuário lê. Evidência: `cmj/cms/services/s_leitura.py:230`.
 - CMS-SRV-040 [acordado] Um endereço só é resolvido quando o usuário lê o alvo dele, e o apelido
   só redireciona nessa mesma condição. Evidência: a criar.
 - CMS-SRV-041 [acordado] Quem não lê um registro recebe a resposta de registro inexistente, em

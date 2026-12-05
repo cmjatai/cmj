@@ -33,8 +33,10 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   (`cmj.urls`) e nada muda. O `PortalV8Middleware` vem logo depois do `AuthenticationMiddleware`.
   Evidência: `cmj/v8/middleware.py:14`, `cmj/settings/middleware.py:12`.
 - V8-PORTAL-002 [implementado] Com cookie válido, a requisição usa `cmj.v8.urls_raiz`: `/` responde
-  com a página inicial do v8, no layout `landing`, e qualquer outro caminho resolve para o mesmo
-  nome de rota, com os mesmos argumentos, que teria sem o cookie, porque o resto são as rotas do
+  com a capa do `cms`, com o tipo dela ligado, ou com a página inicial do v8, que é a reserva da
+  capa (`docs/specs/cms/capa-destaques.md`, CMS-CAP-030), as duas no layout `landing`; e
+  qualquer outro caminho resolve para o mesmo nome de rota, com os mesmos argumentos, que teria
+  sem o cookie, porque o resto são as rotas do
   `cmj.urls`. Fora do endereço de conteúdo, a view também é a mesma. As ressalvas são três: as
   telas do CRUD gerado, montadas antes nos prefixos escolhidos ali, no namespace `autocrud`
   (`docs/specs/crud/telas-v8.md`, CRUD-TEL-001 e 007); a página de administração, em `/admin`

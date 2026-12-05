@@ -407,6 +407,9 @@ rules_cms_estrutura = {
         (cms_models.Navegacao, [RP_LIST, RP_DETAIL], set()),
         (cms_models.ItemDeNavegacao, [RP_LIST, RP_DETAIL], set()),
         (cms_models.Atalho, [RP_LIST, RP_DETAIL], set()),
+        # docs/specs/cms/capa-destaques.md, CMS-CAP-041
+        (cms_models.Destaque, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ItemDeDestaque, [RP_LIST, RP_DETAIL], set()),
         (cms_models.RegraDeAcesso, [RP_LIST, RP_DETAIL], set()),
         (cms_models.ExecucaoDoMigrador, [RP_LIST, RP_DETAIL], set()),
         (cms_models.Divergencia, [RP_LIST, RP_DETAIL], set()),

@@ -3,7 +3,7 @@
 Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `d712477f7`)
 Código principal: a criar, no app novo cmj/cms
-Testes: a criar
+Testes: `cmj/cms/tests/test_capa.py`
 
 O migrador copia o conteúdo do CMS atual (`cmj/sigad`) para os registros do `cms` descritos em
 `modelo.md`. Ele roda muitas vezes: até a virada de escrita o sigad é a fonte, a redação continua
@@ -230,9 +230,9 @@ que precisa ser feito: sanear o HTML, validar e preencher datas e dono.
 
 ### Destaques e regras de acesso
 
-- CMS-MIG-100 [acordado] A caixa de publicação cuja chave alguma tela lê vira destaque, com a
+- CMS-MIG-100 [implementado] A caixa de publicação cuja chave alguma tela lê vira destaque, com a
   mesma chave e os documentos na ordem. A caixa sem leitor e a caixa vazia de chave repetida não
-  migram (SIGAD-DAD-058 e 059). Evidência: a criar.
+  migram (SIGAD-DAD-058 e 059). Evidência: `cmj/cms/migrador/destaques.py:24`, `cmj/cms/migrador/destaques.py:37`.
 - CMS-MIG-101 [acordado] A regra de classe ou de documento que tem usuário vira regra de acesso
   de leitor. A regra só de permissão e a regra posta num álbum não migram. Evidência: a criar.
 

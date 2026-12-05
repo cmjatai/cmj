@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from django.utils.html import urlize
 
+from cmj.cms.migrador.destaques import TransformadorDeDestaques
 from cmj.cms.migrador.navegacao import TransformadorDeNavegacoes
 from cmj.cms.migrador.origem import LeitorDaOrigem
 from cmj.cms.migrador.projecao import (
@@ -840,3 +841,4 @@ class Transformadores:
         self.album = TransformadorDeAlbum(self.pagina, relator)
         self.regras = TransformadorDeRegras(relator)
         self.navegacoes = TransformadorDeNavegacoes(politica, alvos, enderecos, relator)
+        self.destaques = TransformadorDeDestaques(relator)

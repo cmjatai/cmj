@@ -11,6 +11,7 @@ from django.db import transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from cmj.cms.migrador.destaques import GravadorDeDestaques
 from cmj.cms.migrador.projecao import SeloDaVersao
 from cmj.cms.models import (
     Album,
@@ -1159,6 +1160,11 @@ class GravadorDoDestino:
             self._apagar(Caminho.objects.filter(pk__in=ausentes))
 
     # --- regras de acesso ----------------------------------------------------------
+
+    def destaques(self, plano):
+        """Segunda passada: os destaques das caixas de publicação
+        (docs/specs/cms/capa-destaques.md, CMS-CAP-010 a 014)."""
+        GravadorDeDestaques(self.relator, self.simular, self.relogio).gravar(plano)
 
     def regras(self, projecoes):
         """Segunda passada: as regras de acesso de leitor, achadas pela origem. A regra

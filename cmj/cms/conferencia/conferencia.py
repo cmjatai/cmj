@@ -24,6 +24,7 @@ from cmj.cms.conferencia.acervo import ConferidorDeAcervo
 from cmj.cms.conferencia.acesso_rapido import ConferidorDeAcessoRapido
 from cmj.cms.conferencia.albuns import ConferidorDeAlbuns
 from cmj.cms.conferencia.apelidos import ConferidorDeApelidos
+from cmj.cms.conferencia.capa import ConferidorDaCapa
 from cmj.cms.conferencia.listagem import ConferidorDeListagem
 from cmj.cms.conferencia.mapa import ConferidorDeMapa
 from cmj.cms.conferencia.midia import ConferidorDeMidia
@@ -429,6 +430,7 @@ class Conferencia:
         "acesso-rapido",
         "apelidos",
         "pacote",
+        "capa",
     )
 
     def __init__(
@@ -449,6 +451,7 @@ class Conferencia:
         self.acessos_rapidos = ConferidorDeAcessoRapido(coletor)
         self.apelidos = ConferidorDeApelidos(coletor)
         self.pacotes = ConferidorDePacotes(coletor)
+        self.capa = ConferidorDaCapa(coletor)
         self.atual = ExtratorDeConteudo.do_portal_atual()
         self.v8 = ExtratorDeConteudo.do_v8()
 
@@ -501,6 +504,8 @@ class Conferencia:
             self.apelidos.comparar(resultado)
         if "pacote" in camadas:
             self.pacotes.comparar(resultado)
+        if "capa" in camadas:
+            self.capa.comparar(resultado)
         return resultado
 
     REDIRECIONAMENTO_PERMANENTE = DiferencaEsperada(

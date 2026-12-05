@@ -59,6 +59,8 @@ class Resultado:
         "itens_gravados",
         "redirecionamentos_gravados",
         "albuns_copiados",
+        "destaques_gravados",
+        "itens_de_destaque_gravados",
     )
     CHAVES_DE_EXCLUIDOS = (
         "secoes_excluidas",
@@ -68,6 +70,7 @@ class Resultado:
         "atalhos_excluidos",
         "redirecionamentos_excluidos",
         "albuns_excluidos",
+        "itens_de_destaque_excluidos",
     )
     CHAVES_DE_LIDOS = ("secoes_lidas", "paginas_lidas", "albuns_lidos")
 
@@ -276,6 +279,7 @@ class MigradorDoSigad:
         self._regras(secao_de)
         secoes_ausentes = self._secoes_a_excluir(classes_presentes)
         self._navegacoes(classes, secao_de)
+        self._destaques()
         self.gravador.excluir_secoes(secoes_ausentes)
         for origem_id in self.gravador.publicas_sob_secao_restrita():
             self.relator.divergir_geral(
@@ -306,6 +310,22 @@ class MigradorDoSigad:
         self.gravador.navegacoes(
             plano, apagar=not self.relator.contagens.get("exclusoes_retidas")
         )
+
+    def _destaques(self):
+        """Segunda passada, depois das páginas: os destaques, todos examinados a cada
+        execução sem recorte. Com a exclusão retida pelo limite, a passada não grava
+        nada, e nada deles é apagado (docs/specs/cms/capa-destaques.md, CMS-CAP-013)."""
+        transformador = self.transformadores.destaques
+        for papel in transformador.PAPEIS:
+            self.relator.examinar_papel(papel)
+        if self.relator.contagens.get("exclusoes_retidas"):
+            return
+        caixas = self.leitor.caixas(transformador.chaves.chaves)
+        plano = transformador.projetar(
+            caixas, self.leitor.documentos_das_caixas([c["id"] for c in caixas])
+        )
+        self.relator.contar("itens_de_destaque_lidos", len(plano.itens))
+        self.gravador.destaques(plano)
 
     def _regras(self, secao_de):
         """Segunda passada: as regras de acesso, todas examinadas a cada execução."""

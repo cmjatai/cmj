@@ -8,7 +8,8 @@ models: chegam a eles por ``self.model`` e pelas relações.
   como filtro de consulta, numa definição só.
 - ``LeituraDePaginas`` (Specification): as páginas que um usuário lê.
 - ``ServicoDaSecao``, ``ServicoDaPagina``, ``ServicoDoBloco``, ``ServicoDaMidia``,
-  ``ServicoDaVersaoDeMidia`` e ``ServicoDoCaminho``: o contrato do serviço de cada model.
+  ``ServicoDaVersaoDeMidia``, ``ServicoDoCaminho``, ``ServicoDoDestaque`` e
+  ``ServicoDoItemDeDestaque``: o contrato do serviço de cada model.
 """
 
 from django.db.models import Exists, OuterRef, Q
@@ -216,3 +217,19 @@ class ServicoDoCaminho(ServicoDeLeitura):
             | Q(album__in=album.service.visiveis(usuario, album._base_manager.all()))
             | ~Q(destino="")
         )
+
+
+class ServicoDoDestaque(ServicoDeLeitura):
+    """O destaque é lido por qualquer pessoa: o que restringe são os itens
+    (docs/specs/cms/servicos.md, tabela de leitura; capa-destaques.md, CMS-CAP-041)."""
+
+    def visiveis(self, usuario, queryset):
+        return queryset
+
+
+class ServicoDoItemDeDestaque(ServicoDeLeitura):
+    """O item de destaque segue a página dele (CMS-SRV-039; capa-destaques.md,
+    CMS-CAP-020 e 040)."""
+
+    def visiveis(self, usuario, queryset):
+        return queryset.filter(self.leitura.filtro(usuario, "pagina__"))

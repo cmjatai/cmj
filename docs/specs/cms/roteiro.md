@@ -199,7 +199,7 @@ D18 a D22, e a fase de abertura e viradas, que era a E, passou a ser a F.
 
 | Parte | Entrega | Estado |
 | --- | --- | --- |
-| E1 Capa: destaques | Moldura da capa e destaques de notícias (`capa-destaques.md`); especificada, com as dúvidas sem decisão | não iniciada |
+| E1 Capa: destaques | Moldura da capa e destaques de notícias e o bloco de Acesso Rápido da D17 (`capa-destaques.md`); dúvidas decididas em 2026-12-05 | pronta (aprovada em 2026-12-05) |
 | E2 Capa: parlamentares | Notícias de parlamentares | não iniciada |
 | E3 Capa: vídeos | Vídeos e transmissão ao vivo | não iniciada |
 | E4 Capa: sessões | Sessões da quinzena | não iniciada |

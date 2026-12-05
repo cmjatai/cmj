@@ -259,3 +259,34 @@ class PlanoDeNavegacao:
     atalhos: tuple = ()
     itens: tuple = ()
     redirecionamentos: tuple = ()
+
+
+@dataclass(frozen=True)
+class ProjecaoDeDestaque(Projecao):
+    """Destaque de uma caixa de publicação, achado pela chave dela."""
+
+    chave: str
+    titulo: str
+    origem_id: int
+
+
+@dataclass(frozen=True)
+class ProjecaoDeItemDeDestaque(Projecao):
+    """Documento de uma caixa, com a página ainda pelo id de origem. ``posicao`` é a
+    ordem na caixa; a ordem gravada é renumerada de um em um pelas páginas achadas."""
+
+    origem_id: int
+    chave: str
+    documento_id: int
+    posicao: int
+
+
+@dataclass(frozen=True)
+class PlanoDeDestaques:
+    """O que a cópia dos destaques gravaria: os itens de cada destaque, na ordem."""
+
+    destaques: tuple = ()
+    itens: tuple = ()
+
+    def itens_de(self, chave):
+        return tuple(item for item in self.itens if item.chave == chave)

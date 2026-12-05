@@ -11,6 +11,7 @@ from cmj.cms.services.s_despacho import (
 )
 from cmj.cms.views.v_acervo import AcervoDoCmsView, AlbumDoAcervoView
 from cmj.cms.views.v_albuns import AlbunsDoCmsView
+from cmj.cms.views.v_capa import CapaDoCmsView, DisponibilidadeDaCapa
 from cmj.cms.views.v_listagem import AudiosDoCmsView, ListagemDoCmsView
 from cmj.cms.views.v_mapa import MapaDoSiteView
 from cmj.cms.views.v_midia import MidiaDoCmsView
@@ -52,6 +53,9 @@ class DespachoDoCms:
     # fica só em conferência até essa entrega ser conferida
     # (docs/specs/cms/pacote-galeria.md; midia.md, CMS-MID-005)
     TIPO_PACOTE = Alvo.TIPO_PACOTE
+    # a capa não vem do despachante: a rota da raiz pergunta se o tipo está ligado
+    # (docs/specs/cms/capa-destaques.md, CMS-CAP-030)
+    TIPO_CAPA = DisponibilidadeDaCapa.TIPO
     TIPO_ANTERIOR = ResolvedorDeCaminhos.TIPO_ANTERIOR
     TELAS = {
         ResolvedorDeCaminhos.TIPO_PAGINA: PaginaDoCmsView,
@@ -73,18 +77,22 @@ class DespachoDoCms:
         TIPO_TRANSPARENCIA: TransparenciaDoCmsView,
         TIPO_REDIRECIONAMENTO: RedirecionamentoDoCmsView,
         TIPO_PACOTE: PacoteDoCmsView,
+        TIPO_CAPA: CapaDoCmsView,
     }
     # o prefixo portal/ só vale para os tipos cujas telas levam o pedido ao endereço
     # canônico; a mídia e o álbum do acervo ficam de fora
     # (docs/specs/cms/apelidos-erros.md, CMS-APE-003)
-    SEM_PREFIXO_ANTERIOR = frozenset({TIPO_MIDIA, TIPO_ALBUM_DO_ACERVO, TIPO_PACOTE})
+    SEM_PREFIXO_ANTERIOR = frozenset(
+        {TIPO_MIDIA, TIPO_ALBUM_DO_ACERVO, TIPO_PACOTE, TIPO_CAPA}
+    )
     # página institucional (C3), notícia (D1), listagem de seção (D5), subsite (D6),
     # mapa do site (D8), álbuns (D9), vídeos (D10), áudios (D11), acervo (D12) e página
     # do parlamentar, com o endereço da notícia sob ela (D13), e as seções de
     # Transparência, Serviços, Acesso Rápido e Institucional (D15), o caminho de
     # redirecionamento (D25), e a mídia (D23) e o pacote de fotos (D24), ligados depois
     # da conferência da entrega pelo nginx na produção simulada (midia.md, CMS-MID-005;
-    # pacote-galeria.md). Tirar um tipo daqui é a volta atrás dele.
+    # pacote-galeria.md), e a capa (E1, capa-destaques.md, CMS-CAP-030). Tirar um tipo
+    # daqui é a volta atrás dele.
     APROVADOS = (
         ResolvedorDeCaminhos.TIPO_PAGINA,
         TIPO_NOTICIA,
@@ -105,6 +113,7 @@ class DespachoDoCms:
         TIPO_REDIRECIONAMENTO,
         TIPO_MIDIA,
         TIPO_PACOTE,
+        TIPO_CAPA,
     )
 
     def __init__(self, em_conferencia=()):

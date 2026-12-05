@@ -113,13 +113,18 @@ def test_com_cookie_valido_a_raiz_abre_a_pagina_inicial_do_v8(superusuario):
     )
     assert request.urlconf == s_portal.URLCONF_RAIZ
     assert request.v8_portal is True
-    assert resolver_no_modo("/", urls_raiz).func.view_class is views.InicioView
+    # a raiz passa pela capa do cms, com a página inicial do v8 de reserva
+    # (docs/specs/cms/capa-destaques.md, CMS-CAP-030)
+    vista = resolver_no_modo("/", urls_raiz).func
+    assert vista.view_class.__name__ == "CapaDoCmsView"
+    assert vista.view_initkwargs["reserva"].view_class is views.InicioView
 
     cliente = cliente_http()
     cliente.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
     resposta = cliente.get("/")
     assert resposta.status_code == 200
-    assert "v8/paginas/inicio.html" in [t.name for t in resposta.templates]
+    # com a capa do cms aprovada, a raiz é ela, no layout landing
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
     assert 'data-v8-layout="landing"' in html_de(resposta)
 
 
@@ -198,7 +203,7 @@ def test_cookie_continua_valendo_depois_do_logout(superusuario):
     assert s_portal.ativo(cliente.cookies[s_portal.COOKIE_PORTAL].value)
 
     resposta = cliente.get("/")
-    assert "v8/paginas/inicio.html" in [t.name for t in resposta.templates]
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
 
 
 # --- Ativar e desativar ------------------------------------------------------
@@ -494,7 +499,7 @@ def test_cookie_do_testador_nao_da_outras_permissoes(testador):
     assert cliente.get("/admin").status_code == 403
     resposta = cliente.get("/")
     assert resposta.status_code == 200
-    assert "v8/paginas/inicio.html" in [t.name for t in resposta.templates]
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
 
 
 @pytest.mark.spec("V8-PORTAL-014", "V8-PORTAL-003")
@@ -511,7 +516,7 @@ def test_quem_sai_do_grupo_nao_emite_mas_o_cookie_emitido_vale_ate_vencer(testad
     assert s_portal.ativo(emitido)
     cliente = cliente_http(ex_testador)
     cliente.cookies[s_portal.COOKIE_PORTAL] = emitido
-    assert "v8/paginas/inicio.html" in [t.name for t in cliente.get("/").templates]
+    assert "v8/cms/capa.html" in [t.name for t in cliente.get("/").templates]
 
     vencido = signing.time.time() + s_portal.VALIDADE + 1
     with mock.patch("time.time", return_value=vencido):
