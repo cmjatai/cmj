@@ -48,8 +48,8 @@ build da imagem (passo do usuário).
 - INFRA-VER-008 [implementado] O service worker de cada frontend carrega a versão do `package.json` em
   `self.PORTALCMJ_VERSAO`: cada build muda o arquivo e o navegador instala o service worker novo.
   Evidência: `_frontend/v6/vite.config.js:16`, `_frontend/v6/vite.config.js:38`,
-  `_frontend/v6/src/service-worker.js:7`, `_frontend/v8/vite.config.js:16`,
-  `_frontend/v8/vite.config.js:38`, `_frontend/v8/src/service-worker.js:7`,
+  `_frontend/v6/src/service-worker.js:7`, `_frontend/v8/vite.config.js:18`,
+  `_frontend/v8/vite.config.js:40`, `_frontend/v8/src/service-worker.js:7`,
   `_frontend/v2018/vue.config.js:204`, `_frontend/v2018/src/service-worker.js:10`.
 - INFRA-VER-009 [implementado] O service worker do v2018 ativa assim que é instalado e assume as
   páginas abertas (`skipWaiting` e `clients.claim`), como o do v6 e o do v8. Evidência: `_frontend/v2018/src/service-worker.js:13-19`.

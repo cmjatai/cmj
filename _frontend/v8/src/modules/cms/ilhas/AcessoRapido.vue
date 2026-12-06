@@ -19,7 +19,7 @@
             :href="cartao.url"
             :target="cartao.externo ? '_blank' : undefined"
             :rel="cartao.externo ? 'noopener noreferrer' : undefined"
-          >{{ cartao.rotulo }}</a>
+          ><IconeFa :icone="cartao.icone" />{{ cartao.rotulo }}</a>
         </li>
       </ul>
     </template>
@@ -35,6 +35,7 @@
 // 1. Imports
 import { computed, ref } from 'vue'
 import Abas from '~@/componentes/Abas.vue'
+import IconeFa from '~@/core/IconeFa.vue'
 
 // 2. Composables
 

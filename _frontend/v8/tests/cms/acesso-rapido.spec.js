@@ -98,6 +98,26 @@ describe('ilha do Acesso Rápido', () => {
     expect([externo.attributes('target'), externo.attributes('rel')]).toEqual(['_blank', 'noopener noreferrer'])
   })
 
+  it('V8-FA-010: o cartão mostra o ícone do atalho antes do rótulo, do desenho recebido', () => {
+    const comIcone = [
+      {
+        id: 11,
+        rotulo: 'Cidadãos',
+        cartoes: [
+          { id: 21, rotulo: 'Ouvidoria', url: '/ouvidoria', externo: false, icone: { largura: 512, altura: 512, desenho: 'M4 4z' } },
+          { id: 22, rotulo: 'Webmail', url: 'https://mail.exemplo.invalid/', externo: true, icone: null }
+        ]
+      }
+    ]
+    const links = montar({ titulo: 'Acesso Rápido', grupos: comIcone }).findAll('[role="tabpanel"] a')
+    const svg = links[0].find('svg.v8-icone')
+    expect(svg.attributes('viewBox')).toBe('0 0 512 512')
+    expect(svg.find('path').attributes('d')).toBe('M4 4z')
+    expect(links[0].element.firstElementChild.tagName.toLowerCase()).toBe('svg')
+    expect(links[0].text()).toBe('Ouvidoria')
+    expect(links[1].find('svg').exists()).toBe(false)
+  })
+
   it('CMS-ARS-003: sem grupos, não há aba', () => {
     const ilha = montar({ titulo: 'Acesso Rápido', grupos: [] })
     expect(ilha.findAll('[role="tab"]')).toHaveLength(0)

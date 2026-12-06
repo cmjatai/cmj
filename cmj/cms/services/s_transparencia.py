@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from cmj.cms.services.s_html import PoliticaDeHtml
 from cmj.cms.services.s_navegacao import ATALHO, MontadorDeNavegacao
 from cmj.mixins import BuscaTextual
+from cmj.v8.services.s_fontawesome import IconesFontAwesome
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,8 @@ class CartaoDaTransparencia:
     descricao: str = ""
     # a categoria do item, só no resultado da busca
     categoria: str = ""
+    # o ícone do atalho, já resolvido (docs/specs/v8/fontawesome.md, V8-FA-010)
+    icone: object = None
 
 
 @dataclass(frozen=True)
@@ -236,11 +239,14 @@ class MontadorDaTransparencia:
 
     AVISO = "Não há itens nesta seção."
 
-    def __init__(self, navegacao=None, raiz=None, palavras=None, conteudos=None):
+    def __init__(
+        self, navegacao=None, raiz=None, palavras=None, conteudos=None, icones=None
+    ):
         self.navegacao = navegacao or MontadorDeNavegacao()
         self.raiz = raiz or RaizDaTransparencia()
         self.palavras = palavras or ItemComAsPalavras()
         self.conteudos = conteudos or ConteudosDaTransparencia()
+        self.icones = icones or IconesFontAwesome()
 
     def montar(self, secao, usuario, busca=None, endereco=""):
         busca = busca or TextoDaBusca()
@@ -313,7 +319,8 @@ class MontadorDaTransparencia:
                 yield item, categoria
 
     def cartao(self, item, categoria=""):
-        """O ícone do atalho não é usado (CMS-TRA-020, D7)."""
+        """O ícone do atalho, do Font Awesome, vem resolvido (CMS-TRA-020; D7, revista
+        com docs/specs/v8/fontawesome.md)."""
         return CartaoDaTransparencia(
             rotulo=item.rotulo,
             url=item.url,
@@ -322,4 +329,5 @@ class MontadorDaTransparencia:
             subtitulo=item.subtitulo,
             descricao=item.descricao,
             categoria=categoria,
+            icone=self.icones.icone(item.icone),
         )

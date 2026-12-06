@@ -123,6 +123,8 @@ WEBPACK_LOADER = {
 
 V6_DJANGO_VITE_ASSETS_PATH = PROJECT_DIR_FRONTEND_2026.child("dist")
 V8_DJANGO_VITE_ASSETS_PATH = PROJECT_DIR_FRONTEND_V8.child("dist")
+# Arquivos dos ícones do Font Awesome gerados no build do v8 (docs/specs/v8/fontawesome.md).
+V8_FONTAWESOME_DIR = V8_DJANGO_VITE_ASSETS_PATH.child("v8", "fontawesome")
 
 V6_DJANGO_VITE_DEV_MODE = config("DJANGO_VITE_DEV_MODE", default=False, cast=bool)
 V6_DJANGO_VITE_DEV_MODE = V6_DJANGO_VITE_DEV_MODE and DEBUG

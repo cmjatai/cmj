@@ -99,7 +99,7 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-020 [implementado] Toda página do v8 sai com `<html data-tema="<nome>">`, sempre com um
   nome do registro: o tema que a página de prévia fixa, senão o do cookie `v8_tema` se estiver no
   registro, senão `oficial`. Evidência: `cmj/v8/services/s_global.py:155`,
-  `cmj/v8/templatetags/v8_tags.py:51`, `_templates/v8/base_v8.html:3`.
+  `cmj/v8/templatetags/v8_tags.py:52`, `_templates/v8/base_v8.html:3`.
 - V8-TEMA-021 [implementado] `#v8-global` informa `tema`, sempre um nome do registro, e `modo`, que
   é `claro`, `escuro` ou `null`. Evidência: `cmj/v8/services/s_global.py:324`,
   `_frontend/v8/src/stores/GlobalStore.js:25`.

@@ -80,11 +80,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para quem pode ligar o v8 (V8-PORTAL-004). O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:273`.
+  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:274`.
 - V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece no cabeçalho das páginas do
   v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
   caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:23`,
-  `cmj/v8/templatetags/v8_tags.py:279`.
+  `cmj/v8/templatetags/v8_tags.py:280`.
 
 ### Rotas da raiz
 

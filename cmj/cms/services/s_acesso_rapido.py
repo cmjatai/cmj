@@ -17,6 +17,7 @@ Nada aqui recebe a requisição.
 from dataclasses import dataclass
 
 from cmj.cms.services.s_navegacao import ATALHO, MontadorDeNavegacao
+from cmj.v8.services.s_fontawesome import IconesFontAwesome
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,8 @@ class CartaoDeAcesso:
     rotulo: str
     url: str
     externo: bool = False
+    # o ícone do atalho, já resolvido (docs/specs/v8/fontawesome.md, V8-FA-010)
+    icone: object = None
 
     def props(self):
         return {
@@ -35,6 +38,7 @@ class CartaoDeAcesso:
             "rotulo": self.rotulo,
             "url": self.url,
             "externo": self.externo,
+            "icone": self.icone.dados() if self.icone else None,
         }
 
 
@@ -78,8 +82,9 @@ class MontadorDoAcessoRapido:
 
     CHAVE = "acesso-rapido"
 
-    def __init__(self, navegacao=None):
+    def __init__(self, navegacao=None, icones=None):
         self.navegacao = navegacao or MontadorDeNavegacao()
+        self.icones = icones or IconesFontAwesome()
 
     def montar(self, usuario):
         pronta = self.navegacao.montar(self.CHAVE, usuario)
@@ -99,6 +104,7 @@ class MontadorDoAcessoRapido:
                     rotulo=filho.rotulo,
                     url=filho.url,
                     externo=filho.externo,
+                    icone=self.icones.icone(filho.icone),
                 )
                 for filho in item.filhos
                 if filho.tipo == ATALHO and filho.url

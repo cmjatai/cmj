@@ -188,6 +188,20 @@ def _rede_social_nao_envia_nos_testes(monkeypatch):
         monkeypatch.setattr(tasks, nome, lambda pk: None)
 
 
+@pytest.fixture(autouse=True)
+def _icones_do_build_fora_dos_testes(settings, tmp_path):
+    """Nenhum teste lê os arquivos de ícones gerados no build do v8
+    (docs/specs/v8/fontawesome.md): sem eles, nenhum ícone é desenhado, com ou sem
+    build feito. O teste que desenha ícones pede a fixture ``icones_fa``, que aponta
+    para uma amostra."""
+    from cmj.v8.services.s_fontawesome import ArquivosDeIcones
+
+    settings.V8_FONTAWESOME_DIR = str(tmp_path / "sem-icones-do-build")
+    ArquivosDeIcones._compartilhados.clear()
+    yield
+    ArquivosDeIcones._compartilhados.clear()
+
+
 class ConexaoExternaBarrada(OSError):
     """Um teste tentou comunicar com um destino que não é local."""
 

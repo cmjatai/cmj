@@ -175,7 +175,7 @@ Regras de outras specs que mudaram com esta (D9):
   na web, a sigla, o nome e o código do cadastro não entram (D11). Sem casa cadastrada, a
   localização não sai. O texto do cadastro sai escapado. Evidência:
   `cmj/v8/services/s_casa.py:99`, `cmj/v8/services/s_casa.py:115`,
-  `cmj/v8/templatetags/v8_tags.py:78`, `_templates/v8/v8/layouts/_shell.html:101`,
+  `cmj/v8/templatetags/v8_tags.py:79`, `_templates/v8/v8/layouts/_shell.html:101`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1149`.
 - V8-TPL-028 [implementado] Depois da localização, o `footer_info` traz o funcionamento da casa,
   com o texto do rodapé do v2018 (`_templates/v2018/base_footer.html`), sem as quebras de linha

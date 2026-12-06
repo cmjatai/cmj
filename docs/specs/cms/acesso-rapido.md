@@ -116,20 +116,20 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-001 [implementado] O bloco é montado a partir da navegação `acesso-rapido`, pela peça que
   entrega a navegação pronta a um usuário (CMS-NAV-050). Ele não lê classe do sigad e não tem
   registro próprio. A chave da navegação é fixa no código.
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:79`, `cmj/cms/services/s_acesso_rapido.py:84`.
+  Evidência: `cmj/cms/services/s_acesso_rapido.py:83`, `cmj/cms/services/s_acesso_rapido.py:89`.
 - CMS-ARS-002 [implementado] Cada item de primeiro nível da navegação é um grupo do bloco, na ordem
   da navegação. Os itens de atalho logo abaixo dele são os cartões do grupo, na ordem. Não
   aparecem no bloco os itens de nível mais fundo nem os itens de grupo, de cabeçalho ou de
   separador no segundo nível.
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:90`, `cmj/cms/services/s_acesso_rapido.py:104`.
+  Evidência: `cmj/cms/services/s_acesso_rapido.py:95`, `cmj/cms/services/s_acesso_rapido.py:110`.
 - CMS-ARS-003 [implementado] O grupo que fica sem cartão para o usuário não aparece. O bloco também
   não aparece, sem erro e sem deixar espaço vazio, quando a navegação não existe ou não tem
   nenhum grupo para o usuário.
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:62`, `_templates/v8/v8/partials/cms/acesso_rapido.html:3`.
+  Evidência: `cmj/cms/services/s_acesso_rapido.py:66`, `_templates/v8/v8/partials/cms/acesso_rapido.html:3`.
 - CMS-ARS-004 [implementado] O atalho que está em mais de um grupo aparece como cartão em cada um
   deles, como hoje (`modelo.md`, CMS-MOD-063). Cada cartão é identificado pelo item da navegação,
   e não pelo atalho, de modo que a repetição não gera identificador repetido na página.
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:23`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:66`.
+  Evidência: `cmj/cms/services/s_acesso_rapido.py:24`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:67`.
 - CMS-ARS-005 [implementado] O rótulo do grupo é o rótulo do item e não é link, como a aba de hoje.
   Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:9`.
 - CMS-ARS-006 [implementado] O cartão mostra o rótulo do atalho, que é o link. Não mostra subtítulo
@@ -158,7 +158,7 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-012 [implementado] A ilha recebe os dados em propriedades escritas na própria página: o
   rótulo de cada grupo e de cada cartão, o link, a marca de externo e, se houver, o ícone. São os
   mesmos dados do HTML, nada a mais. A ilha não chama a API (CMS-ROT-016) e não monta HTML de
-  conteúdo (CMS-ROT-017). Evidência: `cmj/cms/services/s_acesso_rapido.py:65`, `_templates/v8/v8/partials/cms/acesso_rapido.html:6`.
+  conteúdo (CMS-ROT-017). Evidência: `cmj/cms/services/s_acesso_rapido.py:69`, `_templates/v8/v8/partials/cms/acesso_rapido.html:6`.
 - CMS-ARS-013 [implementado] Escolher uma aba não muda o endereço nem o histórico do navegador.
   Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:3`.
 
@@ -167,18 +167,20 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-020 [implementado] Na página da seção raiz da navegação `acesso-rapido`, hoje
   `/acesso-rapido`, o bloco é o conteúdo principal (D1). Essa página é a tela das seções de
   Transparência, da D15. A tela recebe esse conteúdo por um ponto de troca de conteúdo
-  (Strategy), sem conhecer o Acesso Rápido. Evidência: `cmj/cms/views/v_transparencia.py:29`, `cmj/cms/services/s_acesso_rapido.py:129`.
+  (Strategy), sem conhecer o Acesso Rápido. Evidência: `cmj/cms/views/v_transparencia.py:29`, `cmj/cms/services/s_acesso_rapido.py:135`.
 - CMS-ARS-021 [implementado] A peça do bloco tem a interface de bloco da capa prevista na E1
   (`BlocoDaCapa`: nome, ordem e os dados do bloco para o usuário). Quando a capa existir, ela
-  registra o bloco na ordem de CMS-CAP-034, sem refazê-lo. Evidência: `cmj/cms/services/s_acesso_rapido.py:113`.
+  registra o bloco na ordem de CMS-CAP-034, sem refazê-lo. Evidência: `cmj/cms/services/s_acesso_rapido.py:119`.
 - CMS-ARS-022 [implementado] O parcial do bloco é o mesmo em todo lugar em que ele entra. Nenhuma
   página estende outra (`docs/specs/v8/templates.md`, V8-TPL-050). Evidência: `_templates/v8/v8/partials/cms/transparencia_acesso_rapido.html:2`.
 
 ### Ícone e ações de operador
 
-- CMS-ARS-025 [implementado] O cartão não mostra ícone (D4). O nome guardado no atalho é uma classe
-  do Font Awesome, que o v8 não tem, e o menu do site já decidiu do mesmo modo (CMS-MEN-015).
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:23`.
+- CMS-ARS-025 [implementado] O cartão mostra, antes do rótulo, o ícone guardado no atalho, do Font
+  Awesome, escrito como SVG no HTML e, na ilha, desenhado a partir dos mesmos dados
+  (`docs/specs/v8/fontawesome.md`, V8-FA-006 e 010; D4, revista em 2026-12-05). O atalho sem
+  ícone, ou com nome que o pacote não tem, fica só com o rótulo. O menu do site continua sem
+  ícone (CMS-MEN-015). Evidência: `cmj/cms/services/s_acesso_rapido.py:24`.
 - CMS-ARS-028 [implementado] O bloco não tem link de operador (D6). A edição da navegação e dos
   atalhos é da F3, que acrescenta o atalho para a tela de navegações para quem lê a estrutura.
   Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:11`.
@@ -205,11 +207,11 @@ da varredura de `docs/specs/README.md`.
 - CMS-ARS-040 [implementado] O item cujo alvo o usuário não lê não aparece no bloco. Não saem nem o
   rótulo nem o link, nem no HTML nem nas propriedades da ilha. O item inativo também não aparece
   (CMS-NAV-070 e 071). Os testes de acesso por perfil cobrem anônimo, conta sem vínculo, leitor
-  de restritos e superusuário (CMS-ROT-030). Item da varredura: 1. Evidência: `cmj/cms/services/s_acesso_rapido.py:84`, `cmj/cms/services/s_navegacao.py:183`.
+  de restritos e superusuário (CMS-ROT-030). Item da varredura: 1. Evidência: `cmj/cms/services/s_acesso_rapido.py:89`, `cmj/cms/services/s_navegacao.py:183`.
 - CMS-ARS-041 [implementado] O bloco não cria rota e a ilha não chama a API. Navegação, item e atalho
   seguem sem acesso público pela API (CMS-NAV-072). Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 - CMS-ARS-042 [implementado] Da requisição, o bloco só usa o usuário. Nenhum parâmetro escolhe a
-  navegação, o grupo ou a aba. Itens da varredura: 1 e 3. Evidência: `cmj/cms/services/s_acesso_rapido.py:79`.
+  navegação, o grupo ou a aba. Itens da varredura: 1 e 3. Evidência: `cmj/cms/services/s_acesso_rapido.py:83`.
 - CMS-ARS-043 [implementado] Os rótulos saem com escape. O link é o alvo conferido na cópia: caminho
   relativo do portal ou endereço `http` ou `https` (CMS-NAV-073). Nenhum valor do banco vira
   classe CSS, atributo de estilo, nome de arquivo ou código: o nome de ícone guardado no atalho
@@ -224,7 +226,7 @@ da varredura de `docs/specs/README.md`.
   Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:11`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:21`.
 - CMS-ARS-046 [implementado] Montar o bloco faz um número fixo de consultas, qualquer que seja o
   número de grupos e cartões (CMS-NAV-075). Um teste fixa esse teto (CMS-CNF-006).
-  Item da varredura: 7. Evidência: `cmj/cms/services/s_acesso_rapido.py:84`.
+  Item da varredura: 7. Evidência: `cmj/cms/services/s_acesso_rapido.py:89`.
 
 ## Desenho
 
@@ -250,7 +252,8 @@ responsável.
 - O link do cartão é o destino do atalho, e não o endereço antigo da classe, que hoje
   redireciona (CMS-ARS-007).
 - O link para fora do portal abre em outra aba (CMS-ARS-007).
-- O cartão sai sem ícone (CMS-ARS-025, D4).
+- O ícone do cartão é o do portal atual, desenhado como SVG, e não pela fonte de ícones
+  (CMS-ARS-025, D4, revista em 2026-12-05).
 - O título do bloco é o da navegação, e não "Acesso Rápido aos Serviços CMJ" (CMS-ARS-008, D5).
 - Não há links de administração da classe (CMS-ARS-028, D6).
 - A página `/acesso-rapido`, vazia hoje, mostra o bloco (CMS-ARS-020, D1).
@@ -306,7 +309,9 @@ Nenhum: a parte só lê o legado (2026-12-04).
     tabela, e a redação escolhe o símbolo na F3. Isso muda `navegacao.md`, CMS-NAV-010 e 074.
 
   Recomendação: (a) agora. A escolha entre (b) e (c) fica para um trabalho só dos ícones do v8,
-  que só troca a CMS-ARS-025. Decisão (2026-12-04): (a).
+  que só troca a CMS-ARS-025. Decisão (2026-12-04): (a). Revista em 2026-12-05 pelo
+  responsável, com o Font Awesome no v8 (`docs/specs/v8/fontawesome.md`): o cartão mostra o ícone
+  do atalho, pelo nome que ele já guarda, sem tabela de equivalência.
 - D5. Título do bloco (CMS-ARS-008). Opções:
   - (a) o título da navegação, hoje "Acesso Rápido", que a F3 deixa editar;
   - (b) o texto fixo de hoje, "Acesso Rápido aos Serviços CMJ", escrito no template.

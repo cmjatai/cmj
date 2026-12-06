@@ -35,6 +35,7 @@ from cmj.cms.views.v_ligados import DespachoDoCms
 from cmj.globalrules import GROUP_SIGAD_VIEW_STATUS_RESTRITOS
 from cmj.sigad.models import Classe, RelacionamentoEntreClasses
 from cmj.v8.services import s_portal
+from cmj.v8.tests.test_fontawesome import icones_fa  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 
@@ -265,7 +266,7 @@ def test_so_atalhos_do_segundo_nivel_e_grupo_vazio_nao_aparece():
 @pytest.mark.spec("CMS-ARS-028")
 @pytest.mark.spec("CMS-ARS-045")
 def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
-    portal, abrir, superusuario
+    portal, abrir, superusuario, icones_fa
 ):
     html = abrir("acesso-rapido", superusuario).content.decode()
     bloco = trecho(html, '<section data-cms="acesso-rapido"', "</main>")
@@ -280,9 +281,16 @@ def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
         '<a href="https://mail.exemplo.invalid/" target="_blank" '
         'rel="noopener noreferrer">Webmail</a>'
     ) in bloco
-    # sem subtítulo, sem ícone e sem link de operador, nem para o superusuário
+    # sem subtítulo e sem link de operador, nem para o superusuário; o ícone do atalho
+    # sai como SVG antes do rótulo, sem a classe gravada (docs/specs/v8/fontawesome.md)
     assert "Fale com a Câmara" not in bloco
     assert "fa-bullhorn" not in html and "subclasse" not in bloco
+    assert re.search(
+        r'<a href="/ouvidoria"><svg class="v8-icone" viewBox="0 0 512 512" '
+        r'aria-hidden="true" focusable="false"><!--[^>]*-->'
+        r'<path fill="currentColor" d="M4 4h10v10H4z"/></svg>Ouvidoria</a>',
+        bloco,
+    )
     # a ilha recebe os mesmos dados do HTML, nada a mais
     props = props_da_ilha(html)
     assert props["titulo"] == "Acesso Rápido"
@@ -290,7 +298,14 @@ def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
         (grupo["rotulo"], [cartao["url"] for cartao in grupo["cartoes"]])
         for grupo in props["grupos"]
     ] == bloco_no_html(bloco)
-    assert set(props["grupos"][0]["cartoes"][0]) == {"id", "rotulo", "url", "externo"}
+    primeiro = props["grupos"][0]["cartoes"][0]
+    assert set(primeiro) == {"id", "rotulo", "url", "externo", "icone"}
+    assert primeiro["icone"] == {
+        "largura": 512,
+        "altura": 512,
+        "desenho": "M4 4h10v10H4z",
+    }
+    assert props["grupos"][0]["cartoes"][1]["icone"] is None
     # as categorias seguem a tela de Transparência, com a árvore
     html = abrir("acesso-rapido/cidadaos").content.decode()
     assert 'data-cms="acesso-rapido"' not in html

@@ -769,6 +769,15 @@
       font-weight: 600;
     }
 
+    /* O ícone do atalho antes do rótulo, na mesma linha (docs/specs/v8/fontawesome.md,
+       V8-FA-010): a base do Tailwind põe todo svg em bloco. */
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] > .v8-icone,
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] > a > .v8-icone {
+      display: inline-block;
+      margin-right: 0.4rem;
+      vertical-align: -0.2em;
+    }
+
     [data-cms="codigo-de-transparencia"]:not([class]) {
       display: inline-block;
       margin: 0 0 0.25rem;
@@ -787,7 +796,7 @@
 
     /* Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 011): os
        grupos em sequência sem JavaScript, ou um por aba na ilha; os cartões em colunas que
-       se ajustam à largura, sem ícone. */
+       se ajustam à largura, com o ícone do atalho antes do rótulo (V8-FA-010). */
     [data-cms="grupo-de-acesso"]:not([class]) + [data-cms="grupo-de-acesso"]:not([class]) {
       margin-top: 1.5rem;
     }
@@ -813,6 +822,7 @@
     [data-cms="cartao-de-acesso"]:not([class]) > a {
       display: flex;
       align-items: center;
+      gap: 0.5rem;
       height: 100%;
       min-height: 3.5rem;
       padding: 0.75rem;

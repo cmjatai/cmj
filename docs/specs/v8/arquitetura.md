@@ -95,7 +95,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-021 [retirada] Substituída por V8-TPL-002.
 - V8-ARQ-022 [implementado] Um template que estende um layout do v8 renderiza sem erro tendo no
   contexto apenas o que os context processors fornecem. O que faltar, as tags do v8 calculam.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:42`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:43`.
 - V8-ARQ-023 [implementado] `{% v8_dados_globais %}` emite `<script id="v8-global"
   type="application/json">` com exatamente estas chaves: `versao`, `debug`, `autenticado`, `usuario`
   (`null` ou `id`, `username`, `nome`, `avatar`), `permissoes` (lista ordenada), `urls` (`api`,
@@ -103,10 +103,10 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   página ou `null`), `flags`, `tema`, `modo` e `sidebar`. O conteúdo vem de `s_global.dados_globais`. Como o
   login do portal é o e-mail, `username` é só a parte antes do `@`, e `nome` usa esse valor quando o
   usuário não tem nome completo. Evidência: `cmj/v8/services/s_global.py:299`,
-  `cmj/v8/templatetags/v8_tags.py:91`.
+  `cmj/v8/templatetags/v8_tags.py:92`.
 - V8-ARQ-024 [implementado] `{% v8_mensagens %}` emite `<script id="v8-messages"
   type="application/json">` com a lista das mensagens do `django.contrib.messages`, cada uma com
-  `nivel` e `texto`. Sem mensagens, a lista é vazia. Evidência: `cmj/v8/templatetags/v8_tags.py:102`.
+  `nivel` e `texto`. Sem mensagens, a lista é vazia. Evidência: `cmj/v8/templatetags/v8_tags.py:103`.
 - V8-ARQ-025 [implementado] Dados de uma página vão no bloco `page_data`, sempre por `json_script`.
   Evidência: `_templates/v8/base_v8.html:18`.
 - V8-ARQ-026 [implementado] O conteúdo do bloco `content` é HTML do servidor e é legível e navegável
@@ -139,7 +139,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `_frontend/v8/src/core/IslandHost.vue:14`.
 - V8-ARQ-036 [implementado] `{% v8_island "nome" props %}...{% endv8_island %}` emite o elemento da
   ilha, o `json_script` das props com id único na página e o conteúdo do bloco como HTML de espera.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:223`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:224`.
 - V8-ARQ-037 [implementado] Há um único Vue Router. Numa página de zona, o boot importa só o módulo
   de rotas daquela zona e o registra sob o prefixo lido de `#v8-global`. O `<RouterView>` aparece em
   `[data-vue-zone]`. Evidência: `_frontend/v8/src/core/ZoneOutlet.vue:30`,
@@ -158,7 +158,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 
 - V8-ARQ-050 [implementado] O CSS é gerado pelo Tailwind v4 (`@tailwindcss/vite`), que lê as classes
   de `_frontend/v8/src` e de `_templates/v8`. Evidência: `_frontend/v8/src/css/app.css:8`,
-  `_frontend/v8/vite.config.js:37`.
+  `_frontend/v8/vite.config.js:39`.
 - V8-ARQ-051 [retirada] Cores, espaçamentos de layout, durações de animação e camadas de z-index
   eram tokens declarados em um único arquivo, `src/css/tokens.css`. Substituída por V8-TEMA-011.
 - V8-ARQ-052 [implementado] Os primitivos de overlay, popover e tooltip vêm do Reka UI. Evidência:
@@ -169,7 +169,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-055 [implementado] Saem do v8: a inicialização de `bootstrap.Popover` em `main.js`, os
   globais `bootstrap` e `EventBus` do ESLint, `data-bs-theme`, a regra `fortawesome` de
   `manualChunks`, `src/sw.js` e `registerComponents.js`. Evidência:
-  `_frontend/v8/eslint.config.js:13`, `_frontend/v8/vite.config.js:168`.
+  `_frontend/v8/eslint.config.js:13`, `_frontend/v8/vite.config.js:172`.
 
 ## Requisitos de segurança
 
@@ -182,7 +182,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-062 [implementado] Dado do servidor só chega ao JavaScript por `json_script`. Não há
   `<script>` com valor interpolado nem `|safe` sobre dado de usuário. Um valor com `</script>`,
   aspas e `&` chega ao store idêntico ao original. Item da varredura: 4. Evidência:
-  `cmj/v8/templatetags/v8_tags.py:98`.
+  `cmj/v8/templatetags/v8_tags.py:99`.
 - V8-ARQ-063 [implementado] Texto com `{{ }}` ou `[[ ]]` vindo do servidor aparece literal e nunca é
   avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:49`.
 - V8-ARQ-064 [implementado] O nome em `data-vue-island` e o nome da zona só são resolvidos pelos

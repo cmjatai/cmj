@@ -14,6 +14,7 @@ from django.utils.html import format_html, json_script
 
 from cmj.v8.services import s_casa, s_global, s_menu, s_portal
 from cmj.v8.services.s_avatar import AvatarNaTela
+from cmj.v8.services.s_fontawesome import IconePronto, IconesFontAwesome
 
 register = template.Library()
 
@@ -298,3 +299,13 @@ def v8_avatar(
             adiado=bool(adiado),
         )
     }
+
+
+@register.inclusion_tag("v8/partials/icone_fa.html")
+def v8_fa(icone, rotulo=""):
+    """Ícone do Font Awesome como SVG no HTML (docs/specs/v8/fontawesome.md). Recebe o
+    texto gravado (``fa-solid fa-gear``, ``fas fa-at``, ``fa-info``) ou o ícone já
+    resolvido pelo serviço; nome desconhecido não desenha nada."""
+    if not isinstance(icone, IconePronto):
+        icone = IconesFontAwesome().icone(icone) if icone else None
+    return {"icone": icone, "rotulo": rotulo}

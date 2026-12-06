@@ -45,7 +45,7 @@ extensão pedida.
   páginas do Django, ou o componente `Avatar`, nas ilhas e zonas do Vue. As duas produzem a mesma
   marcação, com as classes `.v8-avatar-base`, `.v8-avatar-base-imagem` e
   `.v8-avatar-base-iniciais`, e o CSS do avatar fica só nessas classes. Nenhuma tela desenha
-  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py:285`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
+  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py:286`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
 - V8-AVT-002 [implementado] O tamanho é de uma lista fechada: `sm`, `md`, `lg` e `xl`. Valor fora da
   lista vale `md`. O lugar de uso escolhe o tamanho: `sm` no menu do topo, `md` nos parlamentares
   da notícia e dos cartões, inclusive na capa, e `xl` na faixa da página do parlamentar.

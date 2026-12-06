@@ -75,7 +75,7 @@ quando a faixa sai da tela.
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-28`,
-  `cmj/v8/templatetags/v8_tags.py:163-173`, `cmj/v8/services/s_menu.py:245-249`,
+  `cmj/v8/templatetags/v8_tags.py:164-174`, `cmj/v8/services/s_menu.py:245-249`,
   `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
   negrito, e uma seta (D1). Detalhes:
@@ -163,7 +163,7 @@ quando a faixa sai da tela.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:34-50`,
   `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:84`,
-  `cmj/v8/templatetags/v8_tags.py:177-181`, `_frontend/v8/src/css/temas/oficial/shell.css:477`,
+  `cmj/v8/templatetags/v8_tags.py:178-182`, `_frontend/v8/src/css/temas/oficial/shell.css:477`,
   `_frontend/v8/src/css/temas/oficial/shell.css:564`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu ou o painel
@@ -286,7 +286,7 @@ quando a faixa sai da tela.
 
   Evidência: `cmj/v8/services/s_casa.py:17`, `cmj/v8/services/s_casa.py:33`,
   `cmj/v8/services/s_casa.py:41`, `cmj/v8/services/s_casa.py:53`,
-  `cmj/v8/templatetags/v8_tags.py:65`, `_templates/v8/v8/layouts/_shell.html:95`.
+  `cmj/v8/templatetags/v8_tags.py:66`, `_templates/v8/v8/layouts/_shell.html:95`.
 
 - V8-SHELL-063 [implementado] O cadastro da casa, lido pelo `casa_cache()` em toda página (a
   faixa, a marca compacta, a marca e a localização do rodapé e o context processor do SAPL), fica

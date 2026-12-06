@@ -40,6 +40,7 @@ from cmj.cms.views.v_ligados import DespachoDoCms
 from cmj.globalrules import GROUP_SIGAD_VIEW_STATUS_RESTRITOS
 from cmj.sigad.models import Classe, Documento, RelacionamentoEntreClasses
 from cmj.v8.services import s_portal
+from cmj.v8.tests.test_fontawesome import icones_fa  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 
@@ -343,7 +344,7 @@ def test_parametro_categoria_e_ignorado(portal, abrir):
 @pytest.mark.spec("CMS-TRA-024")
 @pytest.mark.spec("CMS-TRA-063")
 def test_cartao_mostra_codigo_subtitulo_e_descricao_e_leva_ao_alvo(
-    portal, abrir, superusuario
+    portal, abrir, superusuario, icones_fa
 ):
     html = abrir("transparencia/receitas", superusuario).content.decode()
     duodecimo = trecho(html, '<li data-cms="cartao-da-transparencia">', "</li>")
@@ -359,9 +360,13 @@ def test_cartao_mostra_codigo_subtitulo_e_descricao_e_leva_ao_alvo(
     ) in duodecimo
     assert ("/receitas/arrecadacao?ano=2026", "Arrecadação") in cartoes(html)
     assert f"/{portal.arrecadacao.slug}" not in html
-    # sem ícone do atalho e sem link de operador, nem para o superusuário
+    # o ícone do atalho sai como SVG antes do rótulo, sem a classe gravada
+    # (docs/specs/v8/fontawesome.md); sem link de operador, nem para o superusuário
     html = abrir("transparencia", superusuario).content.decode()
     assert "fa-gavel" not in html
+    licitacoes = trecho(html, 'href="https://licita.exemplo.invalid/"', "</a>")
+    assert '<svg class="v8-icone" viewBox="0 0 576 512"' in licitacoes
+    assert licitacoes.endswith("</svg>Licitações")
     assert reverse("cmj.sigad:subclasse_list", args=[portal.raiz.id]) not in html
     assert "Adicionar item" not in html
 

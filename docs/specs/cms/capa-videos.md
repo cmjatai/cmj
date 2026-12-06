@@ -187,7 +187,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   lista de vídeos (`videos.md`, CMS-VID-021 e 022), com título de terceiro nível: miniatura,
   duração, título, que é o link para a página, data de publicação e contagens; o agendado sai
   marcado como "Estreia programada", com a data. O título do cartão tem o mesmo tamanho e as
-  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:305`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:898`.
+  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:305`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:908`.
 - CMS-CVI-022 [implementado] Abaixo dos cartões, o link "Veja mais vídeos" leva à seção do espelho do
   canal, que é a seção das páginas de vídeo que apontam um registro (`videos.md`, CMS-VID-002;
   hoje `galerias/videos`), pelo endereço gravado dela, quando o usuário a lê. A seção é a da
@@ -199,7 +199,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   ficam em colunas que se ajustam à largura, como na lista de vídeos: quatro em tela larga, um
   sob o outro em tela estreita. O cartão da transmissão fica centrado e é mais largo que um
   cartão da lista, sem passar de dois terços da largura em tela larga, como hoje.
-  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:907`, `_frontend/v8/src/css/temas/oficial/elementos.css:869`, `_frontend/v8/src/css/temas/oficial/elementos.css:380`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:917`, `_frontend/v8/src/css/temas/oficial/elementos.css:879`, `_frontend/v8/src/css/temas/oficial/elementos.css:380`.
 
 ### Conferência
 

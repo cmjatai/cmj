@@ -10,6 +10,8 @@ import inject from "@rollup/plugin-inject"
 import Components from 'unplugin-vue-components/vite'
 import eslintPlugin from '@nabla/vite-plugin-eslint'
 
+import { iconesFontAwesome } from './build/fontawesome.mjs'
+
 // Versão do package.json, gravada pelo prebuild (docs/specs/infra/versionamento.md). Entra no
 // service worker pelo `define`, que o VitePWA repassa ao build do SW: cada build muda o arquivo do
 // SW e o navegador instala o novo.
@@ -108,6 +110,8 @@ export default defineConfig(({command, mode}) => {
         resolvers: [
         ]
       }),
+      // Ícones do Font Awesome para o Django (docs/specs/v8/fontawesome.md, V8-FA-002).
+      iconesFontAwesome(),
       {
         name: 'postbuild-commands',
         closeBundle: () => {
