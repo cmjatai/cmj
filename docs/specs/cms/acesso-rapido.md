@@ -220,7 +220,7 @@ da varredura de `docs/specs/README.md`.
 - CMS-ARS-044 [implementado] Esta parte não guarda o bloco em cache no servidor (D7). Um cache futuro
   terá na chave a geração do conteúdo e o grupo de leitura, como o menu (CMS-MEN-020 e 021),
   porque o bloco muda conforme o leitor. A resposta segue a política de cache da tela em que o
-  bloco entra (CMS-ROT-033). Item da varredura: 5. Evidência: `cmj/v8/views.py:123`.
+  bloco entra (CMS-ROT-033). Item da varredura: 5. Evidência: `cmj/v8/views.py:127`.
 - CMS-ARS-045 [implementado] O link externo abre em outra aba com `rel="noopener noreferrer"`. O bloco
   não carrega script, folha de estilo nem imagem de outro site. Item da varredura: 6.
   Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:11`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:21`.
