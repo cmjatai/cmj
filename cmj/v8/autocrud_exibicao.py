@@ -3,25 +3,30 @@
 No layout, a célula ``campo|funcao`` mostra o valor pelo método ``exibir_<funcao>(obj, nome)``
 do contêiner (CRUD-TEL-022). Os layouts do legado citam ``fk_urlize_for_detail`` e
 ``m2m_urlize_for_detail``, métodos da view em ``sapl/crispy_layout_mixin.py`` que montam o
-HTML sem escapar o texto do registro. Aqui as duas valem para o contêiner do v8, com toda a
-marcação por ``format_html`` (CRUD-TEL-042):
+HTML sem escapar o texto do registro, e ``markdown``, que devolve o HTML gerado do texto do
+registro. Aqui as três valem para o contêiner do v8 (CRUD-TEL-042): as duas primeiras com
+toda a marcação por ``format_html``, e a ``markdown`` com a marcação passada pela política
+``rich`` do ``sapl/sanitize.py``.
 
 - ``LinkDoRegistro`` (Strategy): o endereço da tela de detalhe de um registro.
+- ``TextoEmMarkdown`` (Strategy): a marcação de um texto em markdown, já sanitizada.
 - ``ExibicaoDoLegadoMixin`` (Adapter): dá ao contêiner as funções de exibição com os nomes
   que os layouts do legado usam, no contrato do CRUD gerado.
-
-A terceira função do legado, ``markdown``, não está aqui: devolve HTML que o ``format_html``
-não escapa, e depende de decisão sobre a CRUD-TEL-042.
 
 Nada aqui é específico de model.
 """
 
+import re
+
+import markdown
 from django.db import models
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 
 from autocrud.autocrud import ACTION_DETAIL, AutoCrudConstructor
 from autocrud.values import ValuePresenter
+from sapl.sanitize import sanitize_html
 
 
 class LinkDoRegistro:
@@ -77,18 +82,68 @@ class LinkDoRegistro:
         return f"{meta.app_config.name}:{meta.model_name}_detail"
 
 
+class TextoEmMarkdown:
+    """Strategy: a marcação de um texto em markdown, pronta para a tela (CRUD-TEL-042).
+
+    É a única marcação do CRUD gerado que não nasce do ``format_html``: o HTML vem do texto
+    do registro. Por isso nada sai daqui sem passar pela política ``rich`` do
+    ``sapl/sanitize.py``, a lista de tags, atributos e esquemas de endereço permitidos:
+    ``<script>``, ``<style>``, manipulador de evento e ``javascript:`` não passam.
+
+    Como no legado, o texto pode trazer o markdown entre ``[[[[`` e ``]]]]``: só esse trecho
+    é convertido, e o que fica fora é HTML do próprio registro, que passa pela mesma
+    política. Sem as marcas, o texto inteiro é markdown.
+
+    ``conversor`` é a função que converte markdown em HTML; ``sanitizador``, a que aplica a
+    política; e ``extensoes``, as extensões do markdown, as mesmas do legado.
+    """
+
+    EXTENSOES = (
+        "markdown.extensions.fenced_code",
+        "markdown.extensions.codehilite",
+    )
+    TRECHO = re.compile(r"(.*)\[\[\[\[(.*)\]\]\]\](.*)", re.DOTALL)
+
+    def __init__(
+        self, conversor=markdown.markdown, sanitizador=sanitize_html, extensoes=None
+    ):
+        self.conversor = conversor
+        self.sanitizador = sanitizador
+        self.extensoes = self.EXTENSOES if extensoes is None else tuple(extensoes)
+
+    def marcacao(self, texto):
+        """A marcação sanitizada do texto, ou vazio quando não sobra nada a mostrar."""
+        if not texto:
+            return ""
+        antes, trecho, depois = self.partes(str(texto))
+        convertido = self.conversor(trecho, extensions=list(self.extensoes))
+        limpo = self.sanitizador(f"{antes}{convertido}{depois}", rich=True)
+        if not limpo or not limpo.strip():
+            return ""
+        return mark_safe(limpo)
+
+    def partes(self, texto):
+        """O HTML de antes das marcas, o markdown e o HTML de depois."""
+        achado = self.TRECHO.match(texto)
+        if achado is None:
+            return "", texto, ""
+        return achado.groups()
+
+
 class ExibicaoDoLegadoMixin:
     """Adapter: as funções de exibição dos layouts do legado, para o contêiner do CRUD
     (``class _Model(ExibicaoDoLegadoMixin)`` no ``customize_crud``).
 
     O rótulo da célula vem do layout, e não da função, como no legado. O texto do registro
-    passa sempre pelo escape do ``format_html`` ou sai sem marcação, para o template escapar
-    (CRUD-TEL-042). Sem valor, a função devolve texto vazio, e a célula conta como vazia.
+    passa sempre pelo escape do ``format_html`` ou sai sem marcação, para o template escapar;
+    só a ``markdown`` mostra marcação vinda do registro, e sanitizada (CRUD-TEL-042). Sem
+    valor, a função devolve texto vazio, e a célula conta como vazia.
     Relação múltipla e método do registro não são valor a mostrar por si: a célula fica
     vazia, como no ``ValuePresenter``, em vez de mostrar o nome interno deles.
     """
 
     link_do_registro = LinkDoRegistro()
+    texto_em_markdown = TextoEmMarkdown()
 
     def exibir_fk_urlize_for_detail(self, obj, nome):
         """O registro relacionado como link para o detalhe dele; sem endereço, só o
@@ -106,6 +161,13 @@ class ExibicaoDoLegadoMixin:
         if not itens:
             return ""
         return format_html("<ul>{}</ul>", format_html_join("", "<li>{}</li>", itens))
+
+    def exibir_markdown(self, obj, nome):
+        """O texto do campo, escrito em markdown, como marcação sanitizada."""
+        valor = ValuePresenter.attribute(obj, nome)
+        if not valor or not self.mostravel(valor):
+            return ""
+        return self.texto_em_markdown.marcacao(valor)
 
     def relacionados(self, obj, nome):
         relacao, *resto = nome.split("__")

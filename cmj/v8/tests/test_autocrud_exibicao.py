@@ -13,11 +13,16 @@ from autocrud.autocrud import AutoCrudConstructor, customize_crud
 from autocrud.layouts import Cell
 from autocrud.values import ValuePresenter
 from cmj.core.models import Bairro, Cep, Logradouro, Municipio, Trecho
-from cmj.v8.autocrud_exibicao import ExibicaoDoLegadoMixin, LinkDoRegistro
+from cmj.v8.autocrud_exibicao import (
+    ExibicaoDoLegadoMixin,
+    LinkDoRegistro,
+    TextoEmMarkdown,
+)
 from cmj.v8.services import s_portal
 from cmj.v8.tests.conftest import cliente_http, html_de
 from cmj.v8.tests.test_autocrud import RotasDeTeste, TemplatesComLayouts
 from sapl.materia.models import Anexada, MateriaLegislativa
+from sapl.sanitize import sanitize_html
 
 pytestmark = pytest.mark.django_db
 
@@ -39,6 +44,37 @@ LAYOUT_DO_TRECHO = dedent("""
             - logradouro|fk_urlize_for_detail
             - cep|m2m_urlize_for_detail
     """).lstrip("\n")
+
+
+LAYOUT_DO_BAIRRO = dedent("""
+    Bairro:
+      version: 3
+      ListView:
+        tabela:
+        - nome
+      DetailView:
+        12:
+          Bairro:
+            12:
+            - nome
+            - outros_nomes|markdown
+    """).lstrip("\n")
+
+# o que a política do sanitizador tem de tirar: script, estilo, evento e endereço javascript
+MARKDOWN_HOSTIL = dedent("""
+    # Equipe
+
+    * **Fulano** <script>alert(1)</script>
+    * [fora](javascript:alert(1)) e [dentro](https://exemplo.leg.br)
+
+    <p onclick="alert(1)">parágrafo</p>
+    """).strip()
+MARKDOWN_HOSTIL_LIMPO = (
+    "<h1>Equipe</h1>\n<ul>\n<li><strong>Fulano</strong> </li>\n"
+    '<li><a rel="noopener noreferrer">fora</a> e '
+    '<a href="https://exemplo.leg.br" rel="noopener noreferrer">dentro</a></li>\n'
+    "</ul>\n<p>parágrafo</p>"
+)
 
 
 class Conteiner(ExibicaoDoLegadoMixin):
@@ -348,7 +384,138 @@ def test_m2m_pula_o_proprio_registro():
     assert valor.label == "Matéria Principal"
 
 
+# Markdown
+
+
+@pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
+def test_markdown_vira_marcacao_sem_o_que_a_politica_nao_permite():
+    # sem gravar: o sinal que limpa o texto na gravação não pegou o que já estava no banco
+    bairro = Bairro(nome="Centro", outros_nomes=MARKDOWN_HOSTIL)
+
+    saida = Conteiner().exibir_markdown(bairro, "outros_nomes")
+    assert isinstance(saida, SafeData)
+    assert saida == MARKDOWN_HOSTIL_LIMPO
+
+    valor = Cenario.valor(bairro, "outros_nomes|markdown")
+    assert valor.kind == "html"
+    assert valor.label == "Outros Nomes"
+    desenhado = Cenario.desenhado(valor)
+    assert desenhado == MARKDOWN_HOSTIL_LIMPO
+    for proibido in ("<script", "alert(1)", "onclick", "javascript:"):
+        assert proibido not in desenhado, proibido
+
+
+@pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
+def test_markdown_entre_marcas_converte_o_trecho_e_sanitiza_o_html_de_fora():
+    texto = (
+        "<style>.equipe h2 { margin: 0 }</style>"
+        '<div class="equipe" onmouseover="alert(1)">[[[[\n## Gabinete\n\n* Fulano\n]]]]'
+        "<script>alert(1)</script></div>"
+    )
+    bairro = Bairro(nome="Centro", outros_nomes=texto)
+
+    saida = Conteiner().exibir_markdown(bairro, "outros_nomes")
+    assert isinstance(saida, SafeData)
+    # o html de fora das marcas fica, sem o estilo, o evento e o script
+    assert saida == (
+        '<div class="equipe"><h2>Gabinete</h2>\n<ul>\n<li>Fulano</li>\n</ul></div>'
+    )
+    # o que está fora das marcas não é lido como markdown
+    fora = Bairro(outros_nomes="# fora [[[[**dentro**]]]]")
+    assert Conteiner().exibir_markdown(fora, "outros_nomes") == (
+        "# fora <p><strong>dentro</strong></p>"
+    )
+
+
+@pytest.mark.spec("CRUD-TEL-042")
+def test_markdown_tira_o_script_que_a_gravacao_decodifica():
+    # o sinal de gravação tira as tags do texto e decodifica as entidades: o que foi
+    # digitado como entidade fica guardado como tag
+    bairro = Bairro.objects.create(
+        nome="Centro", outros_nomes="&lt;script&gt;alert(1)&lt;/script&gt; **a**"
+    )
+    bairro.refresh_from_db()
+    assert bairro.outros_nomes == "<script>alert(1)</script> **a**"
+
+    saida = Conteiner().exibir_markdown(bairro, "outros_nomes")
+    assert saida.strip() == "<p><strong>a</strong></p>"
+    assert "script" not in saida and "alert" not in saida
+
+
+@pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
+def test_markdown_sem_valor_ou_sem_nada_que_passe_e_celula_vazia():
+    for texto in ("", "   ", "<script>alert(1)</script>", "[[[[]]]]"):
+        bairro = Bairro(nome="Centro", outros_nomes=texto)
+        saida = Conteiner().exibir_markdown(bairro, "outros_nomes")
+        assert saida == "" and not isinstance(saida, SafeData), texto
+        assert Cenario.valor(bairro, "outros_nomes|markdown").is_empty, texto
+
+    centro = Cenario.bairro()
+    # nome que o registro não tem, relação múltipla e método
+    for nome in ("inexistente", "trechos_set", "__str__"):
+        assert Conteiner().exibir_markdown(centro, nome) == "", nome
+        assert Cenario.valor(centro, f"{nome}|markdown").is_empty, nome
+
+
+@pytest.mark.spec("CRUD-TEL-042")
+def test_markdown_so_sai_pelo_sanitizador_com_a_politica_rich():
+    chamadas = []
+
+    def conversor(trecho, extensions):
+        chamadas.append(("conversor", trecho, tuple(extensions)))
+        return f"<convertido>{trecho}</convertido>"
+
+    def sanitizador(html, rich=False):
+        chamadas.append(("sanitizador", html, rich))
+        return "<b>limpo</b>"
+
+    texto = TextoEmMarkdown(conversor=conversor, sanitizador=sanitizador)
+
+    # a saída é só o que o sanitizador devolve, e ele recebe tudo: o html de fora e o trecho
+    saida = texto.marcacao("<i>antes</i>[[[[*meio*]]]]<i>depois</i>")
+    assert saida == "<b>limpo</b>" and isinstance(saida, SafeData)
+    assert chamadas == [
+        ("conversor", "*meio*", TextoEmMarkdown.EXTENSOES),
+        (
+            "sanitizador",
+            "<i>antes</i><convertido>*meio*</convertido><i>depois</i>",
+            True,
+        ),
+    ]
+    # o padrão é o sanitizador do projeto, e não um conversor solto
+    assert TextoEmMarkdown().sanitizador is sanitize_html
+    assert Conteiner.texto_em_markdown.sanitizador is sanitize_html
+
+
 # Pelo caminho real: contêiner do CRUD gerado, layout e tela
+
+
+@pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
+def test_celula_markdown_na_tela_do_crud_gerado(
+    registro, rotas, settings, superusuario
+):
+    bairro = Bairro.objects.create(nome="Centro")
+    # direto no banco, como o texto gravado antes de o sinal de gravação existir
+    Bairro.objects.filter(pk=bairro.pk).update(outros_nomes=MARKDOWN_HOSTIL)
+    TemplatesComLayouts(settings, {"yamls/core/bairro_layout.yaml": LAYOUT_DO_BAIRRO})
+    registro.build_class([Bairro])
+
+    @customize_crud(Bairro)
+    class _Bairro(ExibicaoDoLegadoMixin):
+        pass
+
+    rotas.montar("core")
+    detalhe = cliente_http(superusuario).get(f"/t/core/bairro/{bairro.pk}")
+    assert detalhe.status_code == 200
+    valores = {
+        celula.name: celula.bound for celula in detalhe.context["detail_values"].cells()
+    }
+    assert valores["outros_nomes"].kind == "html"
+    assert valores["outros_nomes"].text == MARKDOWN_HOSTIL_LIMPO
+    html = html_de(detalhe)
+    assert f"<dd>{MARKDOWN_HOSTIL_LIMPO}</dd>" in html
+    for proibido in ("<script>alert(1)", "onclick", "javascript:"):
+        assert proibido not in html, proibido
 
 
 @pytest.mark.spec("CRUD-TEL-022", "CRUD-TEL-042")
