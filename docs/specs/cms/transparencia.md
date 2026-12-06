@@ -236,7 +236,7 @@ camada de conferência, pelos sete itens da varredura de `docs/specs/README.md`.
   Nenhum valor da requisição entra num link. Itens da varredura: 3 e 4. Evidência: `cmj/cms/services/s_transparencia.py:321`.
 - CMS-TRA-064 [implementado] A resposta da seção restrita, ou pedida por usuário autenticado, não é
   guardada em cache compartilhado, como a da listagem (`listagem.md`, CMS-LIS-036).
-  Item da varredura: 5. Evidência: `cmj/v8/views.py:123`.
+  Item da varredura: 5. Evidência: `cmj/v8/views.py:127`.
 - CMS-TRA-065 [implementado] A tela faz um número fixo de consultas, com ou sem busca, qualquer que
   seja o número de itens e de navegações. Item da varredura: 7. Evidência: `cmj/cms/services/s_transparencia.py:251`.
 - CMS-TRA-066 [implementado] A parte não cria rota na API. Navegação, item e atalho continuam fora do

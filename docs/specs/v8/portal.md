@@ -60,10 +60,10 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   usuário): o superusuário, que tem todas, e quem a recebe, como o grupo de V8-PORTAL-014 (D2).
   Conta inativa não emite. Anônimo vai para o login e quem não tem a permissão recebe o 403 do v8,
   os dois sem cookie. Depois volta para o destino de V8-PORTAL-006. Evidência:
-  `cmj/v8/views.py:618-625`, `cmj/v8/services/s_portal.py:20`, `cmj/v8/services/s_portal.py:28-37`,
+  `cmj/v8/views.py:693-700`, `cmj/v8/services/s_portal.py:20`, `cmj/v8/services/s_portal.py:28-37`,
   `cmj/globalrules/__init__.py:126`.
 - V8-PORTAL-005 [implementado] `POST /v8/portal/desativar/` apaga o cookie para qualquer pessoa,
-  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:636`,
+  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:711`,
   `cmj/v8/services/s_portal.py:59`.
 - V8-PORTAL-006 [implementado] O destino é o campo `next` só quando ele é caminho do mesmo host:
   começa por `/`, não por `//`, não tem `\` e passa em `url_has_allowed_host_and_scheme`. Senão, o
@@ -113,10 +113,10 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   `Cache-Control: private`, e o serviço não recebe a requisição. Por isso, quem liga o v8 pelo grupo
   de V8-PORTAL-014 vê só o que as próprias permissões, ou a falta de login, já alcançam. Itens da
   varredura: 1 e 5.
-  Evidência: `cmj/v8/middleware.py:15`, `cmj/v8/views.py:625`.
+  Evidência: `cmj/v8/middleware.py:15`, `cmj/v8/views.py:700`.
 - V8-PORTAL-011 [implementado] Ligar e desligar aceitam só `POST` com CSRF. Um cookie forjado não
   vale, porque a assinatura depende da `SECRET_KEY`. Item da varredura: 6. Evidência:
-  `cmj/v8/views.py:626`, `cmj/v8/views.py:639`, `cmj/v8/services/s_portal.py:24`.
+  `cmj/v8/views.py:701`, `cmj/v8/views.py:714`, `cmj/v8/services/s_portal.py:24`.
 - V8-PORTAL-012 [implementado] As preferências do shell do v8 (tema, modo e sidebar) valem também
   nas páginas do v8 que respondem nos caminhos do portal, como as telas do CRUD gerado: os cookies
   delas têm `Path=/` (V8-ARQ-004). Antes, com `Path=/v8/`, o modo escolhido numa dessas páginas
