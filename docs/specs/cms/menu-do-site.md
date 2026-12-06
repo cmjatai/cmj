@@ -90,7 +90,7 @@ navegação aceita endereço externo.
 - CMS-MEN-016 [implementado] O item marcado como o da página atual é aquele em que a trilha da tela
   se pendura, quando ele está no menu; o grupo dele sai aberto para a barra lateral e para a
   tela estreita. A view que informa um item ativo pelo `id` continua valendo.
-  Evidência: `cmj/v8/views.py:113`, `cmj/cms/services/s_menu_do_site.py:106`.
+  Evidência: `cmj/v8/views.py:114`, `cmj/cms/services/s_menu_do_site.py:106`.
 - CMS-MEN-017 [implementado] A página e a seção do `cms` se penduram no item do menu geral que
   aponta o nível da trilha mais próximo da tela, ou a própria tela: uma notícia de `noticias`
   marca "Notícias". Só item ativo ancora, e a busca é uma consulta.

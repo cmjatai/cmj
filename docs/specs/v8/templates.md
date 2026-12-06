@@ -64,7 +64,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/app_sidebar.html:1`, `_templates/v8/v8/layouts/minimal.html:1`.
 - V8-TPL-003 [implementado] Layout cujo nome de arquivo começa com `_` é abstrato: nenhuma página o
   estende. Nenhuma view renderiza direto um arquivo de `v8/layouts/` nem `base_v8.html`. Evidência:
-  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py:289`.
+  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py:323`.
 
 ### Nível 1: base
 
@@ -251,7 +251,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-052 [implementado] A zona SPA é uma página, `v8/paginas/zona.html`, que põe o elemento
   `[data-vue-zone]` no block `content`. O layout dela vem do registro de zonas, e o padrão é
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
-  `cmj/v8/services/s_global.py:123`, `cmj/v8/views.py:297`.
+  `cmj/v8/services/s_global.py:123`, `cmj/v8/views.py:331`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
   403 e o 404 do v8 usam `app_topbar`, para que a pessoa siga navegando
   (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
@@ -265,7 +265,7 @@ Regras de outras specs que mudaram com esta (D9):
   do caminho, nem de cabeçalho, nem de cookie. As páginas têm o nome do layout escrito no `extends`.
   O layout de uma zona vem só do registro de zonas, e um nome fora da lista dos quatro impede o
   projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:126`,
-  `cmj/v8/views.py:297`, `cmj/v8/urls.py:75`.
+  `cmj/v8/views.py:331`, `cmj/v8/urls.py:75`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.
   Evidência: `_templates/v8/base_v8.html:16`, `_templates/v8/v8/shell/menu.html:6`.
@@ -279,7 +279,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/base_v8.html:9`.
 - V8-TPL-064 [implementado] As páginas de demonstração dos layouts exigem superusuário, aceitam só
   `GET` e `HEAD`, mostram só texto fixo e não disparam PDF, IA, OCR nem task. Itens da varredura: 1
-  e 7. Evidência: `cmj/v8/views.py:387`.
+  e 7. Evidência: `cmj/v8/views.py:421`.
 
 ## Riscos de segurança
 

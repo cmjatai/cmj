@@ -86,13 +86,13 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   título, os níveis da trilha que a tela conhece (a lista, o registro e a ação; onde a lista se
   pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto da Administração, que dá a
   sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
-  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-63`,
-  `cmj/v8/services/s_autocrud.py:12-47`.
+  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:26-34`,
+  `cmj/v8/views.py:291-301`, `cmj/v8/services/s_autocrud.py:12-47`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
   com ele (CRUD-GER-010). No v8, `template_dir` é `v8/autocrud`. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:64-68`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:37-41`.
 - CRUD-TEL-006 [implementado] O `BreadCrumbMiddleware` não atua nas páginas do v8, que são as
   respostas com a variável `v8` no contexto, em qualquer caminho: não reescreve o contexto nem
   consulta o banco. As páginas do legado continuam com ele, com e sem o cookie. Evidência:
@@ -181,7 +181,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - CRUD-TEL-040 [implementado] Anônimo sem ação pública é levado ao login com o retorno para a
   página pedida; autenticado sem permissão recebe a página 403 do v8; registro que o serviço
   esconde responde a página 404 do v8, que não repete o caminho pedido. Item da varredura: 1.
-  Evidência: `cmj/v8/autocrud.py:24-44`.
+  Evidência: `cmj/v8/views.py:279-285`.
 - CRUD-TEL-041 [implementado] Criação, alteração e exclusão gravam só por `POST` com CSRF. `GET` só
   mostra a tela; a exclusão por `GET` não exclui. Item da varredura: 1. Evidência:
   `autocrud/autocrud.py:467-495`, `_templates/v8/v8/partials/autocrud/form.html:1-2`.
@@ -194,7 +194,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - CRUD-TEL-044 [implementado] A listagem nunca devolve mais que uma página de registros, nem com
   parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py:401-402`.
 - CRUD-TEL-045 [implementado] As telas respondem com `Cache-Control: private`, e nenhum cache guarda
-  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:58-63`.
+  a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/views.py:296-301`.
 - CRUD-TEL-046 [implementado] Nome do layout nunca chama método do registro: um `delete` ou outro
   método citado no detalhe ou na tabela sai vazio, sem ser executado. O que precisa de código vai
   numa função de exibição. Achado no desenho do código; item da varredura: 4. Evidência:
@@ -222,7 +222,8 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 | `ValueBinder`, `FieldBinder` | `autocrud/values.py` | Strategy | Ligam cada célula do diagrama ao valor ou ao campo, pelo `with_cells` do Composite |
 | `TablePresenter` | `autocrud/values.py` | Strategy | Cabeçalhos e linhas da tabela |
 | `NativeInputs` | `autocrud/widgets.py` | Strategy | Widgets nativos de data e hora (CRUD-TEL-017) |
-| `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Variável `v8`, cache privado, 403 e 404 do v8, `template_dir` |
+| `RespostaV8Mixin` | `cmj/v8/views.py` | Adapter | 403 e 404 do v8, variável `v8` no contexto, cookie do CSRF, trilha e cache privado, para qualquer view genérica |
+| `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Sobre o `RespostaV8Mixin`: monta a variável `v8` do CRUD gerado; `template_dir` |
 | `TelasDoCrud` | `cmj/v8/services/s_autocrud.py` | Service | Título e trilha de cada tela, sem a requisição |
 | `.v8-grade` | `componentes.css` do oficial | | Grade de 12 colunas do diagrama |
 | `.v8-pagina-cabecalho` | `componentes.css` do oficial | | Título e ações na mesma linha (CRUD-TEL-010) |

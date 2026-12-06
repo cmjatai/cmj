@@ -74,18 +74,18 @@ na página inicial do v2018.
 ### Rotas Django
 
 - V8-ARQ-010 [implementado] `/v8/` responde 200 com a página inicial no layout `landing`. Evidência:
-  `cmj/v8/views.py:244`.
+  `cmj/v8/views.py:245`.
 - V8-ARQ-011 [implementado] Cada zona SPA é declarada uma única vez, em `s_global.py`, com nome,
   prefixo e layout. A rota da zona responde 200 com a página da zona, no layout que ela declara,
   para o prefixo e para qualquer subcaminho dele, com ou sem barra final. Evidência:
   `cmj/v8/services/s_global.py:133`, `_frontend/v8/src/core/router.js:35`.
 - V8-ARQ-012 [implementado] Caminho `/v8/...` que não é página, zona nem fragmento responde 404, com
-  a página de erro do v8, no layout `app_topbar` (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `cmj/v8/views.py:301`.
+  a página de erro do v8, no layout `app_topbar` (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `cmj/v8/views.py:335`.
 - V8-ARQ-013 [implementado] Páginas e fragmentos renderizados pelo Django têm URL terminada em `/`.
   Evidência: `cmj/v8/urls.py:19`.
 - V8-ARQ-014 [implementado] As views do v8 só autenticam, validam a entrada, chamam o serviço e
   respondem. Decisões e dados vêm de `cmj/v8/services/`, que recebe o usuário por parâmetro e nunca
-  o `request`. Evidência: `cmj/v8/services/s_global.py:299`, `cmj/v8/views.py:133`.
+  o `request`. Evidência: `cmj/v8/services/s_global.py:299`, `cmj/v8/views.py:134`.
 
 ### Templates
 
@@ -178,7 +178,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `permissoes` é vazia. Item da varredura: 2. Evidência: `cmj/v8/services/s_global.py:277`.
 - V8-ARQ-061 [implementado] `#v8-global` e `#v8-messages` nunca ficam dentro de `{% cache %}`. Toda
   resposta HTML de página do v8 sai com `Cache-Control: private`. Item da varredura: 5. Evidência:
-  `cmj/v8/views.py:122`, `_templates/v8/base_v8.html:16`.
+  `cmj/v8/views.py:123`, `_templates/v8/base_v8.html:16`.
 - V8-ARQ-062 [implementado] Dado do servidor só chega ao JavaScript por `json_script`. Não há
   `<script>` com valor interpolado nem `|safe` sobre dado de usuário. Um valor com `</script>`,
   aspas e `&` chega ao store idêntico ao original. Item da varredura: 4. Evidência:
@@ -191,17 +191,17 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `_frontend/v8/src/core/ilhas.js:2`.
 - V8-ARQ-065 [implementado] As permissões no navegador servem só para esconder o que o servidor
   recusaria. Toda view e todo endpoint do v8 conferem autenticação e permissão no servidor. Item da
-  varredura: 1. Evidência: `cmj/v8/views.py:133`.
+  varredura: 1. Evidência: `cmj/v8/views.py:134`.
 - V8-ARQ-066 [implementado] Views de página, de zona e de fragmento aceitam só `GET` e `HEAD`. Outro
-  método recebe 405. Item da varredura: 1. Evidência: `cmj/v8/views.py:198`.
+  método recebe 405. Item da varredura: 1. Evidência: `cmj/v8/views.py:199`.
 - V8-ARQ-067 [implementado] Valor de cookie do v8 só é aceito se estiver na lista de valores válidos
   daquele cookie. Fora dela, vale o padrão. Os cookies não guardam dado sensível, têm `SameSite=Lax`
   e, fora de DEBUG, `Secure`. Item da varredura: 6. Evidência: `_frontend/v8/src/core/cookies.js:1`.
 - V8-ARQ-068 [implementado] O subcaminho capturado pela rota de zona não escolhe template nem
   arquivo e não é renderizado. A página 404 do v8 não reproduz o caminho pedido. Itens da varredura:
-  3 e 4. Evidência: `cmj/v8/views.py:273`, `cmj/v8/views.py:183`.
+  3 e 4. Evidência: `cmj/v8/views.py:307`, `cmj/v8/views.py:184`.
 - V8-ARQ-069 [implementado] Página do v8 acessível a anônimo não dispara PDF, IA, OCR nem task. Item
-  da varredura: 7. Evidência: `cmj/v8/views.py:244`.
+  da varredura: 7. Evidência: `cmj/v8/views.py:245`.
 
 ## Riscos de segurança
 

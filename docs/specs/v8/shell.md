@@ -76,7 +76,7 @@ quando a faixa sai da tela.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-28`,
   `cmj/v8/templatetags/v8_tags.py:164-174`, `cmj/v8/services/s_menu.py:245-249`,
-  `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
+  `cmj/v8/views.py:44-78`, `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
   negrito, e uma seta (D1). Detalhes:
   - o título é o mesmo texto que a trilha da página do contexto mostra ("Administração",
@@ -104,8 +104,8 @@ quando a faixa sai da tela.
   - cada grupo tem um ícone próprio do sprite, para aparecer na sidebar recolhida (D2);
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
 
-  Evidência: `cmj/v8/services/s_menu_administracao.py:1-18`, `cmj/v8/views.py:268`,
-  `cmj/v8/autocrud.py:49-55`, `cmj/v8/services/s_autocrud.py:26-30`.
+  Evidência: `cmj/v8/services/s_menu_administracao.py:1-18`, `cmj/v8/views.py:377`,
+  `cmj/v8/autocrud.py:26-34`, `cmj/v8/views.py:291-294`, `cmj/v8/services/s_autocrud.py:26-30`.
 
 ### Cache do menu
 
@@ -136,7 +136,7 @@ quando a faixa sai da tela.
   não é link e tem `aria-current="page"`. A página que não declara níveis não mostra
   breadcrumbs, e o layout `landing` também não.
   Evidência: `_templates/v8/v8/layouts/_shell.html:64`, `cmj/v8/services/s_global.py:34`,
-  `cmj/v8/views.py:80`, `cmj/v8/services/s_trilha.py:47`.
+  `cmj/v8/views.py:81`, `cmj/v8/services/s_trilha.py:47`.
 - V8-SHELL-022 [implementado] Dentro de uma zona SPA, a rota atual acrescenta seus níveis às
   breadcrumbs do servidor, a partir de `meta.breadcrumb`. Evidência:
   `_frontend/v8/src/core/ZoneOutlet.vue:31`.
@@ -312,7 +312,7 @@ quando a faixa sai da tela.
 ## Requisitos de segurança
 
 - V8-SHELL-050 [implementado] O menu não protege nada: a URL de um item escondido responde 403 ou
-  redireciona ao login conforme a view dela. Item da varredura: 1. Evidência: `cmj/v8/views.py:173`.
+  redireciona ao login conforme a view dela. Item da varredura: 1. Evidência: `cmj/v8/views.py:174`.
 - V8-SHELL-051 [implementado] Com cache real, dois usuários de permissões diferentes recebem menus
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
   `cmj/v8/services/s_global.py:252`.

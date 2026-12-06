@@ -174,10 +174,10 @@ caminho do `cms` começa por `j`.
   - a resolução de rotas.
 
   Para o mesmo usuário, a página e os cabeçalhos são iguais quando o registro existe e ele não o
-  lê, e quando o endereço não existe (D4). Evidência: `cmj/v8/views.py:171`, `cmj/v8/urls_raiz.py:26`, `cmj/v8/views.py:267`.
+  lê, e quando o endereço não existe (D4). Evidência: `cmj/v8/views.py:172`, `cmj/v8/urls_raiz.py:26`, `cmj/v8/views.py:268`.
 - CMS-APE-011 [implementado] Com o cookie, toda resposta 403 a uma navegação é a página "Acesso
   negado" do v8. Exceção: o limite de tentativas continua respondendo 429, com o mesmo texto e o
-  mesmo `Retry-After` de hoje (muda V8-PORTAL-009). Evidência: `cmj/v8/views.py:180`, `cmj/v8/views.py:189`, `cmj/v8/urls_raiz.py:27`.
+  mesmo `Retry-After` de hoje (muda V8-PORTAL-009). Evidência: `cmj/v8/views.py:181`, `cmj/v8/views.py:190`, `cmj/v8/urls_raiz.py:27`.
 - CMS-APE-012 [implementado] As duas páginas usam o layout `app_topbar`, com o cabeçalho, o menu, o
   painel de Acesso à Informação e o rodapé, para que a pessoa siga navegando. A trilha tem só o
   Início. O conteúdo traz:
@@ -185,17 +185,17 @@ caminho do `cms` começa por `j`.
   - uma frase;
   - os links para o Início, para o mapa do site e para a pesquisa.
 
-  Muda V8-TPL-053 (D5). Evidência: `_templates/v8/v8/erros/404.html:1`, `_templates/v8/v8/partials/erros/caminhos.html:2`, `cmj/v8/views.py:148`.
+  Muda V8-TPL-053 (D5). Evidência: `_templates/v8/v8/erros/404.html:1`, `_templates/v8/v8/partials/erros/caminhos.html:2`, `cmj/v8/views.py:149`.
 - CMS-APE-013 [implementado] O conteúdo das páginas de erro não reproduz nada do pedido: nem o
   caminho, nem a consulta, nem a mensagem da exceção. Só os links de entrar e de voltar ao portal
   antigo, do cabeçalho comum a todas as páginas, levam de volta ao endereço pedido, escapado, como
   em qualquer página: quem entra cai no endereço que pediu, e o link não muda entre o registro
   que existe e o que não existe. Decisão de 2026-12-04, na implementação. Evidência: `_templates/v8/v8/erros/404.html:5`.
 - CMS-APE-014 [implementado] O pedido do cliente HTTP do frontend recebe o corpo JSON de erro do v8
-  (`docs/specs/v8/http.md`), como o `AcessoV8Mixin` já responde. Evidência: `cmj/v8/views.py:137`.
+  (`docs/specs/v8/http.md`), como o `AcessoV8Mixin` já responde. Evidência: `cmj/v8/views.py:138`.
 - CMS-APE-015 [implementado] Se montar a página de erro falhar, a resposta é um texto simples com o
   mesmo código de status, e o erro fica só com o nome da classe no registro. A página de erro
-  nunca vira um 500. Evidência: `cmj/v8/views.py:158`.
+  nunca vira um 500. Evidência: `cmj/v8/views.py:159`.
 - CMS-APE-016 [implementado] Sem o cookie, nada muda: o portal atual responde os erros dele.
   Evidência: `cmj/v8/urls_raiz.py:26`.
 
@@ -271,7 +271,7 @@ de conferência.
   destino. Itens da varredura: 3 e 4. Evidência: `cmj/cms/services/s_apelidos.py:110`, `cmj/cms/services/s_apelidos.py:36`.
 - CMS-APE-051 [implementado] O registro que o usuário não lê não se distingue do que não existe: nem
   pelo código, nem pelo corpo, nem pelos cabeçalhos, nem pela existência de um redirecionamento.
-  Item da varredura: 1. Evidência: `cmj/v8/views.py:171`, `cmj/v8/views.py:148`.
+  Item da varredura: 1. Evidência: `cmj/v8/views.py:172`, `cmj/v8/views.py:149`.
 - CMS-APE-052 [implementado] O redirecionamento para um alvo que não é público, e as páginas de erro,
   levam cache privado. O 301 de um apelido de alvo público pode ser guardado por cache
   compartilhado, porque não revela nada que a página canônica não revele.
@@ -285,7 +285,7 @@ de conferência.
   Evidência: `cmj/cms/services/s_endereco_curto.py:35`.
 - CMS-APE-055 [implementado] As páginas de erro custam um número fixo de consultas, as do shell, e
   não fazem nenhuma consulta que dependa do caminho pedido. A tela com metadados e endereço curto
-  continua com um número fixo de consultas. Item da varredura: 7. Evidência: `cmj/v8/views.py:137`, `cmj/cms/services/s_metadados.py:97`.
+  continua com um número fixo de consultas. Item da varredura: 7. Evidência: `cmj/v8/views.py:138`, `cmj/cms/services/s_metadados.py:97`.
 - CMS-APE-056 [implementado] A parte não cria rota na API. Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 
 ## Desenho
