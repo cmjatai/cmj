@@ -12,15 +12,22 @@ Cada peça tem um papel, nomeado pelo padrão de projeto que ela segue:
 - ``ConversorDeLayout`` (Adapter): o corpo de uma chave das versões 1 e 2 vira o diagrama da
   version 3, conferido pelo ``LayoutParser`` do ``autocrud``.
 - ``EscritorDeLayout`` (Builder): o texto do arquivo da version 3 de um model, view a view.
-- ``RelatorioDeConversao`` (Value Object): os avisos da conversão, para a revisão.
+- ``RelatorioDeConversao`` (Value Object): os avisos da conversão e o que pede revisão
+  humana, por ``Categoria``.
 - ``LugarNoYaml``, ``ChaveDeMapa`` e ``ItemDeLista`` (Template Method): a conferência de que
   o YAML lê de volta, no lugar em que foi escrito, o texto que o escritor escreveu.
 - ``RenderizacaoDeTemplate`` (Adapter): o texto de um template do Django renderizado, com que
   o escritor confere a legenda no ``{% trans %}``.
+
+A leitura do CRUD do legado de um model fica em ``s_layout_conversao_crud.py``; a conversão
+do model inteiro (as telas, a tabela, a busca e o que sai do rascunho), em
+``s_layout_conversao_model.py``; e a gravação dos rascunhos de um app, em
+``s_layout_conversao_lote.py``.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import Enum
 
 import yaml
 from django.template import TemplateSyntaxError, engines
@@ -29,12 +36,73 @@ from autocrud.layouts import GRID, Cell, LayoutParser, LayoutPath, Row
 from sapl.crispy_layout_mixin import read_yaml_from_file
 
 
+class Categoria(Enum):
+    """Enumeração: as categorias do relatório, na ordem em que ele as mostra. O valor é o
+    título da categoria na saída em texto."""
+
+    CONVERSAO = "conversão do diagrama"
+    CRUD = "CRUD do legado"
+    CHAVE_AUSENTE = "chave que o layouts.yaml não tem"
+    SEM_LAYOUT = "view com layout_key vazio (form com layout crispy no __init__)"
+    DINAMICO = "atributo calculado na requisição"
+    RECUSADO = "campo tirado do rascunho"
+    EXIBICAO = "função de exibição"
+    TABELA = "coluna da tabela"
+    BUSCA = "busca"
+    HOOK = "métodos hook_* das views do legado"
+    TEMPLATE = "template próprio"
+    FILTERSET = "filterset_class"
+    FORM = "form próprio com campos fora do layout"
+    CHAVE_SEM_USO = (
+        "chave do layouts.yaml que nenhuma view das rotas declara (pode ser lida em "
+        "tempo de execução ou por outro código)"
+    )
+
+
 @dataclass(frozen=True)
 class RelatorioDeConversao:
-    """Value Object: os avisos da conversão de uma chave. Cada aviso diz onde, no layout do
-    legado, a conversão decidiu algo que a revisão humana precisa conferir."""
+    """Value Object: o que a conversão deixa para a revisão humana.
+
+    ``avisos`` são os da conversão do diagrama: cada um diz onde, no layout do legado, o
+    ``ConversorDeLayout`` decidiu algo que a revisão precisa conferir. ``revisoes`` são os
+    pares ``(categoria, texto)`` do que a conversão do model inteiro achou fora do diagrama:
+    cada ``Categoria`` é um tipo de pendência.
+    """
 
     avisos: tuple = ()
+    revisoes: tuple = ()
+
+    RECUO = "  "
+    SEM_PENDENCIA = "nada a revisar"
+
+    def com(self, categoria, texto):
+        """O relatório com mais uma pendência da categoria."""
+        return replace(self, revisoes=(*self.revisoes, (categoria, texto)))
+
+    def da_categoria(self, categoria):
+        """Os textos de uma categoria, na ordem em que foram anotados."""
+        if categoria is Categoria.CONVERSAO:
+            return self.avisos
+        return tuple(texto for anotada, texto in self.revisoes if anotada is categoria)
+
+    def por_categoria(self):
+        """``{categoria: textos}`` das categorias que têm algo, na ordem do relatório."""
+        todas = ((categoria, self.da_categoria(categoria)) for categoria in Categoria)
+        return {categoria: textos for categoria, textos in todas if textos}
+
+    def contagem(self):
+        """``{categoria: quantidade}`` das categorias que têm algo."""
+        return {
+            categoria: len(textos) for categoria, textos in self.por_categoria().items()
+        }
+
+    def texto(self, recuo=""):
+        """A saída legível: cada categoria com a quantidade e os seus textos."""
+        linhas = []
+        for categoria, textos in self.por_categoria().items():
+            linhas.append(f"{recuo}{categoria.value} ({len(textos)}):")
+            linhas.extend(f"{recuo}{self.RECUO}- {texto}" for texto in textos)
+        return "\n".join(linhas) if linhas else f"{recuo}{self.SEM_PENDENCIA}"
 
 
 class LeitorDeLayoutLegado:
@@ -382,7 +450,9 @@ class EscritorDeLayout:
     O texto, renderizado como template do Django e lido como YAML, volta ao mesmo diagrama
     pelo ``LayoutParser``. As legendas saem no ``{% trans %}``; as chaves de grupo e de coluna
     e as linhas saem como escalares do YAML, com aspas só quando o YAML leria outra coisa.
-    Por ora só as views de diagrama; a listagem tem formato próprio.
+    A listagem (``ListView``) tem formato próprio: a ``busca``, que é um diagrama, e a
+    ``tabela``, a lista das colunas, cada uma com os nomes das suas células; ela só é
+    escrita com a parte que o escritor recebeu.
 
     O que não voltaria igual é recusado com ``ValueError``, e nada é escrito: delimitador de
     template em qualquer texto; legenda que o ``{% trans %}`` devolve diferente (a que tem
@@ -396,6 +466,8 @@ class EscritorDeLayout:
     """
 
     VIEWS_DE_DIAGRAMA = ("DetailView", "CreateView", "UpdateView")
+    VIEW_DA_LISTAGEM = "ListView"
+    BUSCA, TABELA = LayoutParser.LIST_PARTS
     RECUO = "  "
     DELIMITADORES_DE_TEMPLATE = ("{%", "%}", "{{", "}}", "{#", "#}")
     CARGA_DO_TRANS = "{% load i18n %}"
@@ -409,6 +481,8 @@ class EscritorDeLayout:
         self.chave = chave or ChaveDeMapa()
         self.item = item or ItemDeLista()
         self.views = {}
+        self.busca = None
+        self.tabela = None
 
     def com_diagrama(self, view, diagrama):
         """Acrescenta o diagrama de uma view; devolve o próprio escritor."""
@@ -418,6 +492,18 @@ class EscritorDeLayout:
                 f"{', '.join(self.VIEWS_DE_DIAGRAMA)}"
             )
         self.views[view] = diagrama
+        return self
+
+    def com_busca(self, diagrama):
+        """Acrescenta a busca da listagem, o diagrama do form de filtros; devolve o próprio
+        escritor."""
+        self.busca = diagrama
+        return self
+
+    def com_tabela(self, tabela):
+        """Acrescenta a tabela da listagem (``Table`` do ``autocrud``); devolve o próprio
+        escritor."""
+        self.tabela = tabela
         return self
 
     def escrever(self):
@@ -434,35 +520,60 @@ class EscritorDeLayout:
             f"{self.RECUO}version: {LayoutParser.VERSION}",
         ]
         for view in LayoutParser.VIEWS:
-            if view in self.views:
+            if view == self.VIEW_DA_LISTAGEM:
+                linhas.extend(self.linhas_da_listagem())
+            elif view in self.views:
                 linhas.extend(self.linhas_do_diagrama(view, self.views[view]))
         return "\n".join(linhas) + "\n"
 
-    def linhas_do_diagrama(self, view, diagrama):
+    def linhas_da_listagem(self):
+        """A ``ListView``, só com as partes recebidas: a ``busca`` e a ``tabela``."""
+        if self.busca is None and self.tabela is None:
+            return
+        view = self.VIEW_DA_LISTAGEM
+        yield f"{self.RECUO}{view}:"
+        if self.busca is not None:
+            yield from self.linhas_do_diagrama(
+                self.BUSCA, self.busca, nivel=2, onde=f"{view} > {self.BUSCA}"
+            )
+        if self.tabela is not None:
+            yield self.abertura(2, self.TABELA, self.tabela.children, vazio="[]")
+            for coluna in self.tabela.children:
+                yield self.linha_de_celulas(coluna, 2)
+
+    def linhas_do_diagrama(self, nome, diagrama, nivel=1, onde=None):
+        """As linhas de um diagrama sob a chave ``nome``, escrita no ``nivel`` de recuo;
+        ``onde`` situa o erro de chave repetida."""
+        onde = onde or nome
         self.sem_repeticao(
-            (grupo.key for grupo in diagrama.children), f"chave de grupo em {view}"
+            (grupo.key for grupo in diagrama.children), f"chave de grupo em {onde}"
         )
-        yield self.abertura(1, view, diagrama.children)
+        yield self.abertura(nivel, nome, diagrama.children)
         for grupo in diagrama.children:
             self.sem_repeticao(
                 (fieldset.legend for fieldset in grupo.children),
-                f"legenda no grupo {grupo.key!r} de {view}",
+                f"legenda no grupo {grupo.key!r} de {onde}",
             )
             chave = self.escalar(grupo.key, self.chave)
-            yield self.abertura(2, chave, grupo.children)
+            yield self.abertura(nivel + 1, chave, grupo.children)
             for fieldset in grupo.children:
                 self.sem_repeticao(
                     (coluna.key for coluna in fieldset.children),
-                    f"chave de coluna no fieldset {fieldset.legend!r} de {view}",
+                    f"chave de coluna no fieldset {fieldset.legend!r} de {onde}",
                 )
                 legenda = self.legenda(fieldset.legend)
-                yield self.abertura(3, legenda, fieldset.children)
+                yield self.abertura(nivel + 2, legenda, fieldset.children)
                 for coluna in fieldset.children:
                     chave = self.escalar(coluna.key, self.chave)
-                    yield self.abertura(4, chave, coluna.children, vazio="[]")
+                    yield self.abertura(nivel + 3, chave, coluna.children, vazio="[]")
                     for linha in coluna.children:
-                        texto = " ".join(self.celula(c) for c in linha.children)
-                        yield f"{self.RECUO * 4}- {self.escalar(texto, self.item)}"
+                        yield self.linha_de_celulas(linha, nivel + 3)
+
+    def linha_de_celulas(self, no, nivel):
+        """O item da lista com as células de uma linha do diagrama ou de uma coluna da
+        tabela, no recuo da chave da lista."""
+        texto = " ".join(self.celula(celula) for celula in no.children)
+        return f"{self.RECUO * nivel}- {self.escalar(texto, self.item)}"
 
     def abertura(self, nivel, chave, filhos, vazio="{}"):
         """A linha da chave; sem filhos, o valor vazio explícito, para que a leitura dê o
