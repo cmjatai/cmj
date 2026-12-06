@@ -72,7 +72,7 @@ em somente leitura.
   nome da rota que a atendeu, os argumentos da requisição, o título da tela e os níveis da tela.
   Nenhuma view escreve âncora nem trilha pronta. A página que não declara níveis, como a
   inicial e as de erro, fica sem trilha, como antes.
-  Evidência: `cmj/v8/views.py:80`, `cmj/v8/views.py:43`.
+  Evidência: `cmj/v8/views.py:81`, `cmj/v8/views.py:44`.
 - CMS-TRI-011 [implementado] O registro que vale é o primeiro ativo desta ordem: o da rota com os
   parâmetros que a requisição traz; o da rota sem parâmetros; o do namespace mais específico da
   rota.
@@ -99,16 +99,16 @@ em somente leitura.
 - CMS-TRI-018 [implementado] A âncora diz também qual item do menu fica marcado como ativo, quando o
   menu o mostra: a página recebe o id do item de navegação da âncora, para o menu do site, que
   é de outra parte.
-  Evidência: `cmj/cms/services/s_trilhas.py:211`, `cmj/v8/views.py:80`.
+  Evidência: `cmj/cms/services/s_trilhas.py:211`, `cmj/v8/views.py:81`.
 
 ### Níveis da tela
 
 - CMS-TRI-020 [implementado] O CRUD gerado informa os níveis dele (a lista, o registro e a ação),
   como hoje, e deixa de começar a trilha: onde a lista se pendura vem do registro de trilha.
-  Evidência: `cmj/v8/services/s_autocrud.py:32`, `cmj/v8/autocrud.py:60`.
+  Evidência: `cmj/v8/services/s_autocrud.py:32`, `cmj/v8/views.py:298`.
 - CMS-TRI-021 [implementado] Dentro de uma zona do v8, os níveis da rota do cliente continuam sendo
   acrescentados depois da trilha do servidor.
-  Evidência: `cmj/v8/views.py:80`, `_frontend/v8/src/core/ZoneOutlet.vue:31`.
+  Evidência: `cmj/v8/views.py:81`, `_frontend/v8/src/core/ZoneOutlet.vue:31`.
 
 ### Serviço do registro
 
@@ -179,7 +179,7 @@ em somente leitura.
 - CMS-TRI-061 [implementado] A função que monta os dados do layout deixa de receber a trilha pronta
   e passa a receber os níveis da tela. A falha do orquestrador não derruba a página: a trilha
   sai pela fonte padrão, e a falha é registrada.
-  Evidência: `cmj/v8/views.py:43`, `cmj/v8/services/s_trilha.py:67`.
+  Evidência: `cmj/v8/views.py:44`, `cmj/v8/services/s_trilha.py:67`.
 
 ## Requisitos de segurança
 
@@ -206,7 +206,7 @@ sete itens da varredura de `docs/specs/README.md`.
   Evidência: `cmj/cms/services/s_trilha_registro.py:19`, `cmj/cms/services/s_trilhas.py:33`.
 - CMS-TRI-075 [implementado] A trilha que depende do usuário não entra em cache compartilhado.
   Item da varredura: 5.
-  Evidência: `cmj/v8/views.py:117`.
+  Evidência: `cmj/v8/views.py:118`.
 - CMS-TRI-076 [implementado] Resolver a trilha de uma tela não faz consulta ao banco por nível, e a
   tela de conferência é paginada. Item da varredura: 7.
   Evidência: `cmj/cms/services/s_trilhas.py:233`, `cmj/cms/views/v_trilhas.py:132`.

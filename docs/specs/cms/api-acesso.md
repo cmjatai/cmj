@@ -115,7 +115,7 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
 - CMS-API-020 [implementado] A tela da página no v8 abre a página restrita, e a página sob seção
   restrita, para quem as lê, com cache privado. Para os demais, a resposta continua a de
   endereço inexistente.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:137`, `cmj/v8/views.py:122`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py:137`, `cmj/v8/views.py:123`.
 
 ### API
 

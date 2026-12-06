@@ -3,8 +3,8 @@
 As views só autenticam, autorizam, validam a entrada, chamam o serviço e
 respondem. Dados e decisões vêm de ``cmj/v8/services``.
 
-As respostas HTML saem por ``django.shortcuts.render``. O ``BreadCrumbMiddleware``
-do legado ignora a ``TemplateResponse`` com a variável ``v8`` (CRUD-TEL-006).
+As respostas HTML saem por ``django.shortcuts.render``; a do ``RespostaV8Mixin`` é uma
+``TemplateResponse``. O ``BreadCrumbMiddleware`` ignora a que leva ``v8`` (CRUD-TEL-006).
 """
 
 import hashlib
@@ -13,6 +13,7 @@ import logging
 from urllib.parse import quote, urlencode
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
@@ -265,6 +266,39 @@ class AcessoV8Mixin:
         # A página não reproduz o caminho pedido, e é a mesma do handler 404
         # (docs/specs/cms/apelidos-erros.md, CMS-APE-010).
         return PaginaNaoEncontrada().responder(self.request)
+
+
+class RespostaV8Mixin:
+    """Adapter: dá a uma view genérica do Django (``TemplateView``, ``FormView``, ...) a
+    resposta de página do v8. Troca o 403 e o 404 pelas páginas do v8, põe a variável
+    ``v8`` no contexto, a partir de ``dados_do_layout``, que quem herda implementa, e,
+    ao responder, garante o cookie do CSRF, resolve a trilha e marca o cache como
+    privado, como ``responder_pagina``. O ``dispatch`` é o mais externo: embrulha o das
+    demais bases (docs/specs/crud/telas-v8.md, CRUD-TEL-040)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        try:
+            return super().dispatch(request, *args, **kwargs)
+        except PermissionDenied:
+            return AcessoNegado().responder(request)
+        except Http404:
+            return PaginaNaoEncontrada().responder(request)
+
+    def dados_do_layout(self, context):
+        """A variável ``v8``: quem herda devolve o resultado de ``dados_layout(...)``."""
+        raise NotImplementedError
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["v8"] = self.dados_do_layout(context)
+        return context
+
+    def render_to_response(self, context, **response_kwargs):
+        get_token(self.request)
+        TrilhaDaPagina().resolver(self.request, context["v8"])
+        resposta = super().render_to_response(context, **response_kwargs)
+        patch_cache_control(resposta, private=True)
+        return resposta
 
 
 class PaginaV8View(AcessoV8Mixin, View):

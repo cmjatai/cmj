@@ -151,7 +151,7 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
   Evidência: `cmj/cms/services/s_listagem.py:223`, `cmj/cms/services/s_listagem.py:243`.
 - CMS-LIS-036 [implementado] A resposta da lista de seção restrita, ou pedida por usuário
   autenticado, não é guardada em cache compartilhado. Item da varredura: 2.
-  Evidência: `cmj/v8/views.py:122`, `cmj/cms/views/v_listagem.py:71`.
+  Evidência: `cmj/v8/views.py:123`, `cmj/cms/views/v_listagem.py:71`.
 - CMS-LIS-037 [implementado] O destino do redirecionamento vem só do registro da seção, conferido na
   cópia, e nunca de valor da requisição. Quem não lê a seção recebe a resposta de endereço
   inexistente, sem o destino. Item da varredura: 3.
