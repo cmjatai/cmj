@@ -178,11 +178,22 @@ class EmendaLoaCrud(MasterDetailCrud):
                 .exists()
             )
 
+        def get_emendas_liberadas_para_zip(self):
+            # LOA-LST-015 e LOA-LST-096: a regra fica no serviço
+            return EmendaLoa.service.liberadas_para_zip(
+                self.request.user, self.loa, self.get_queryset()
+            )
+
+        @cached_property
+        def tem_emendas_para_zip(self):
+            """LOA-LST-015 e LOA-LST-096: há emenda liberada para o ZIP do usuário."""
+            return self.get_emendas_liberadas_para_zip().exists()
+
         @property
         def extras_url(self):
             # LOA-LST-015: o registro é um formulário POST no template
             # (LOA-LST-016), não um link
-            if not self.tem_emendas_liberadas:
+            if not self.tem_emendas_para_zip:
                 return []
 
             return [
@@ -373,19 +384,15 @@ class EmendaLoaCrud(MasterDetailCrud):
 
         def makezip(self, context, **response_kwargs):
             user = self.request.user
-            if user.is_anonymous:
-                raise PermissionDenied()
-
-            if not user.is_superuser and not user.operadorautor_set.exists():
+            # LOA-LST-018 e LOA-LST-096: quem pode pedir o ZIP
+            if not EmendaLoa.service.baixa_zip(user, self.loa):
                 raise PermissionDenied()
 
             # LOA-LST-019: o PDF é gerado no processo; a base dos endereços
             # relativos vem da configuração, não do Host da requisição
             base_url = settings.BASE_URL
 
-            emendas = self.get_emendas_criadas_por_operador_mesmo_autor().filter(
-                fase__gte=EmendaLoa.LIBERACAO_CONTABIL
-            )
+            emendas = self.get_emendas_liberadas_para_zip()
 
             if not emendas.exists():
                 messages.info(
@@ -393,10 +400,6 @@ class EmendaLoaCrud(MasterDetailCrud):
                     "Nenhuma Emenda Impositiva/Modificativa disponível para download.",
                 )
                 return super().render_to_response(context, **response_kwargs)
-
-            autoroperado_id = user.operadorautor_set.values_list(
-                "autor", flat=True
-            ).first()
 
             with tempfile.SpooledTemporaryFile(max_size=512000000) as tmp:
                 with zipfile.ZipFile(tmp, "w") as file:
@@ -437,8 +440,9 @@ class EmendaLoaCrud(MasterDetailCrud):
                         )
                 tmp.seek(0)
                 response = HttpResponse(tmp.read(), content_type="application/zip")
+                nome_do_zip = EmendaLoa.service.nome_do_zip(user, self.loa)
                 response["Content-Disposition"] = (
-                    f'attachment; filename="emendaloa_{self.loa.ano}_autor_{autoroperado_id}.zip"'
+                    f'attachment; filename="{nome_do_zip}"'
                 )
                 response["Cache-Control"] = "no-cache"
                 response["Pragma"] = "no-cache"

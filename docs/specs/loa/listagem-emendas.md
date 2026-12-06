@@ -1,7 +1,7 @@
 # LOA: listagem, filtragem e exportação das emendas (PDF e XLSX)
 
 Status: observado
-Última verificação: 2026-12-03 (sobre o commit `f860710a7`, com as mudanças descritas aqui)
+Última verificação: 2026-12-06 (sobre o commit `7ec2e2f75`, com as mudanças descritas aqui)
 Código principal: `cmj/loa/views/v_emendaloa.py` (`EmendaLoaCrud.ListView`),
 `cmj/loa/services/s_listagem_emendas.py` (totalização e planilhas do XLSX),
 `cmj/loa/forms/f_emendaloa.py` (`EmendaLoaFilterSet`), `cmj/loa/forms/f_mixins.py`,
@@ -51,7 +51,7 @@ mesma view, entram só no que afeta esta tela.
   (`EmendaLoa.service.loas_visiveis`, mesma regra da LOA-LST-006). Id inexistente ou LOA que o
   usuário não pode ver respondem 404 na lista, na exportação, no ZIP e no registro, antes até da
   página de escolha e da verificação reCAPTCHA (LOA-LST-085 e 092). Assim, o formulário não mostra parlamentares, entidades e unidades
-  de LOA que o usuário não pode ver. Evidência: `cmj/loa/views/v_emendaloa.py:223-232`,
+  de LOA que o usuário não pode ver. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
   `cmj/loa/services/s_emendaloa.py:385-419`. Testes: `test_loa_inexistente_responde_404`,
   `test_anonimo_recebe_404_em_loa_nao_publicada`; na base de desenvolvimento,
   `/loa/999999/emendaloa` respondeu 404 na lista e com `?pdf` (executado).
@@ -59,15 +59,15 @@ mesma view, entram só no que afeta esta tela.
   esconde as transformadas em coletiva (fase -10). Evidência: `sapl/crud/base.py:1429-1438`,
   `cmj/loa/models/m_emendaloa.py:35-39`; SQL com `"fase" > 0 AND "loa_id" = 1` (executado).
 - LOA-LST-005 [implementado] Para usuário anônimo, LOA não publicada responde 404 (LOA-LST-003), e a
-  lista só traz emendas de LOA com `publicado=True`. Evidência: `cmj/loa/views/v_emendaloa.py:223-232`,
-  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:385-419`. Teste:
+  lista só traz emendas de LOA com `publicado=True`. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
+  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:385-419`. Teste:
   `test_anonimo_recebe_404_em_loa_nao_publicada`, para a lista, `?pdf`, `?zip` e `?registrar`.
 - LOA-LST-006 [implementado] Em LOA publicada, qualquer usuário vê as emendas de todas as fases e de
   todos os autores. Em LOA não publicada, a conta comum recebe 404; o operador de autor vê todas se
   a matéria da LOA ainda não virou norma, e recebe 404 se já virou; quem tem
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
-  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:385-419`,
+  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:385-419`,
   `cmj/loa/views/v_loa.py:126-143`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
@@ -93,7 +93,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-007 [observado] A ordem da tela é `tipo` decrescente (Áreas Diversas 99, Saúde 10,
   Modificativa 0), depois `fase` crescente, número da matéria crescente e `id` decrescente. Não há
   ordenação pelo usuário (`ordered_list` é `False`). Evidência:
-  `cmj/loa/views/v_emendaloa.py:738`, `cmj/loa/views/v_emendaloa.py:83-85`,
+  `cmj/loa/views/v_emendaloa.py:742`, `cmj/loa/views/v_emendaloa.py:83-85`,
   `cmj/loa/models/m_emendaloa.py:62-69`.
 - LOA-LST-008 [observado] A lista é paginada de 10 em 10 e os links de página repetem os parâmetros
   de filtro da URL. Evidência: `sapl/crud/base.py:441`, `sapl/crud/base.py:595-598`,
@@ -108,7 +108,7 @@ mesma view, entram só no que afeta esta tela.
   `_templates/v2018/loa/emendaloa_filter.html:43-54`.
 - LOA-LST-010 [observado] O título da tela é "Emendas Impositivas/Modificativas à LOA <ano>" seguido
   da epígrafe curta da matéria da LOA, quando existe. O título padrão do CRUD é removido do contexto.
-  Evidência: `cmj/loa/views/v_emendaloa.py:218-221`, `cmj/loa/views/v_emendaloa.py:745`,
+  Evidência: `cmj/loa/views/v_emendaloa.py:229-232`, `cmj/loa/views/v_emendaloa.py:749`,
   `_templates/v2018/base.html:75-77`.
 - LOA-LST-011 [observado] O template usado é `loa/emendaloa_filter.html`, pelo sufixo `_filter` do
   `FilterView`, que vem antes do CRUD na herança. Evidência: `cmj/loa/views/v_emendaloa.py:148`;
@@ -136,8 +136,10 @@ mesma view, entram só no que afeta esta tela.
   Liberadas" (formulário POST, LOA-LST-016) só aparecem para operador de autor quando existe, na LOA, emenda em fase
   `LIBERACAO_CONTABIL` (17) ou posterior cujo dono seja operador do mesmo autor que ele. Cada usuário
   opera um único autor (o cadastro de usuário não permite mais de um), e botões, ZIP e registro usam
-  esse autor. Essa checagem ignora os filtros da tela. Evidência:
-  `cmj/loa/views/v_emendaloa.py:166-199`, `cmj/loa/views/v_emendaloa.py:201-216`,
+  esse autor. O botão do ZIP aparece também para o responsável pelas Emendas Coletivas da LOA
+  (LOA-LST-096); o de registro, não. Essa checagem ignora os filtros da tela. Evidência:
+  `cmj/loa/views/v_emendaloa.py:166-210`, `cmj/loa/views/v_emendaloa.py:212-227`,
+  `cmj/loa/services/s_emendaloa.py:441-468`,
   `_templates/v2018/loa/emendaloa_filter.html:14-36`. Teste:
   `test_botoes_de_registro_consideram_as_emendas_dos_operadores_do_autor`; presentes para um
   operador e ausentes para anônimo e usuário comum (executado).
@@ -145,7 +147,7 @@ mesma view, entram só no que afeta esta tela.
   listagem, com token CSRF e o campo `registrar`, e pede confirmação em JavaScript antes do envio. O
   registro só é aceito por POST com CSRF válido: POST sem token responde 403, GET com `?registrar`
   responde 405 sem registrar nada, e POST sem o campo `registrar` responde 405. Evidência:
-  `cmj/loa/views/v_emendaloa.py:234-253`, `_templates/v2018/loa/emendaloa_filter.html:23-32`,
+  `cmj/loa/views/v_emendaloa.py:245-264`, `_templates/v2018/loa/emendaloa_filter.html:23-32`,
   `_templates/v2018/loa/emendaloa_filter.html:79-84`. Testes:
   `test_botao_de_registro_e_formulario_post_com_csrf`,
   `test_registro_por_get_responde_405_sem_registrar`, `test_registro_por_post_sem_csrf_e_recusado`,
@@ -156,8 +158,8 @@ mesma view, entram só no que afeta esta tela.
   o aviso: ao anônimo, "Ação não permitida para usuários anônimos.", e a quem não opera nenhum autor,
   "Ação não permitida. Usuário não é operador de nenhum autor parlamentar.". Com registro já em
   andamento, ou depois de iniciado o registro, o usuário vai para a lista de proposições, onde
-  acompanha o progresso. Evidência: `cmj/loa/views/v_emendaloa.py:240-253`,
-  `cmj/loa/views/v_emendaloa.py:255-315`. Testes:
+  acompanha o progresso. Evidência: `cmj/loa/views/v_emendaloa.py:251-264`,
+  `cmj/loa/views/v_emendaloa.py:266-326`. Testes:
   `test_registro_recusado_volta_para_a_listagem_com_aviso`,
   `test_registro_do_operador_vai_para_a_lista_de_proposicoes`; na LOA 2026, anônimo e conta comum
   voltaram para `/loa/2026/emendaloa` com o aviso, sem disparar o registro (executado). O registro
@@ -166,11 +168,28 @@ mesma view, entram só no que afeta esta tela.
   `test_registro_pela_listagem_gera_pdf_sem_http_em_loa_nao_publicada`).
 - LOA-LST-084 [retirada] Substituída por LOA-EMD-086 de `docs/specs/loa/edicao-emenda.md`: o registro de
   proposição pelo detalhe da emenda foi removido em 2026-11-20.
-- LOA-LST-018 [observado] Com `?zip`, usuário anônimo ou que não seja superusuário nem operador de
-  autor recebe `PermissionDenied`. Sem emenda disponível, a tela é exibida com a mensagem "Nenhuma
+- LOA-LST-018 [observado] Com `?zip`, usuário anônimo ou que não seja superusuário, operador de
+  autor nem o responsável pelas Emendas Coletivas da LOA (LOA-LST-096) recebe `PermissionDenied`.
+  Sem emenda disponível, a tela é exibida com a mensagem "Nenhuma
   Emenda Impositiva/Modificativa disponível para download.". Evidência:
-  `cmj/loa/views/v_emendaloa.py:374-395`.
-- LOA-LST-019 [implementado] O ZIP reúne as emendas da LOA-LST-015 e ignora os filtros da tela. Cada
+  `cmj/loa/views/v_emendaloa.py:385-402`, `cmj/loa/services/s_emendaloa.py:430-439`.
+- LOA-LST-096 [implementado] O responsável pelas Emendas Coletivas da LOA
+  (`Loa.responsavel_coletivas`, LOA-FASE-071) vê o botão "Baixar Emendas Liberadas" e baixa o ZIP
+  das emendas da LOA de que é dono (`owner`) em fase `LIBERACAO_CONTABIL` (17) ou posterior, o
+  mesmo corte do operador de autor (LOA-LST-015). A emenda que já passou à fase 20 por outro caminho
+  entra do mesmo jeito, e o nome do PDF segue a regra comum do ZIP: `ja_procolocada_<sigla>_<número>_<ano>`
+  com matéria vinculada, `com_proposicao_gerada_...` com proposição e `sem_vinculo_com_proposicao_<ano>`
+  sem nenhuma das duas. O arquivo se chama `emendaloa_<ano>_coletivas.zip`. O botão "Registrar
+  Emendas Liberadas" não aparece para ele, porque a emenda de dono sem autor não vira proposição
+  (LOA-FASE-070). Quem tem as permissões do Operador da LOA mas não é o responsável da LOA continua
+  sem o botão e recebe `PermissionDenied`. A regra fica em `EmendaLoaService` (`baixa_zip`,
+  `liberadas_para_zip` e `nome_do_zip`). Evidência: `cmj/loa/services/s_emendaloa.py:423-477`,
+  `cmj/loa/views/v_emendaloa.py:181-210`, `cmj/loa/views/v_emendaloa.py:385-447`. Testes:
+  `test_responsavel_pelas_coletivas_ve_o_botao_do_zip_sem_o_de_registro`,
+  `test_responsavel_sem_emenda_liberada_nao_ve_o_botao_do_zip`,
+  `test_zip_do_responsavel_traz_as_emendas_dele_da_fase_17_em_diante`,
+  `test_zip_recusa_operador_da_loa_que_nao_e_o_responsavel`.
+- LOA-LST-019 [implementado] O ZIP reúne as emendas da LOA-LST-015 ou da LOA-LST-096 e ignora os filtros da tela. Cada
   PDF é gerado no próprio processo por `EmendaLoa.service.documento_pdf`, o mesmo usado pela action
   `view` da API, com o estilo gravado na emenda e `settings.BASE_URL` como base dos endereços
   relativos. A geração é feita dentro da requisição: na LOA 2026, o maior ZIP (77 emendas) levaria perto
@@ -178,8 +197,8 @@ mesma view, entram só no que afeta esta tela.
   registrado no log e deixa a emenda fora do arquivo; o ZIP leva então o arquivo
   `LEIA-ME_emendas_nao_incluidas.txt`, que lista as emendas omitidas (id e epígrafe da matéria) e
   orienta a baixar de novo ou procurar o suporte. Sem falha, esse arquivo não existe. Evidência:
-  `cmj/loa/views/v_emendaloa.py:58-71`, `cmj/loa/views/v_emendaloa.py:382-446`,
-  `cmj/loa/services/s_emendaloa.py:443-483`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
+  `cmj/loa/views/v_emendaloa.py:58-71`, `cmj/loa/views/v_emendaloa.py:391-450`,
+  `cmj/loa/services/s_emendaloa.py:501-541`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
   `test_zip_gera_os_pdfs_no_processo_sem_usar_o_host`,
   `test_zip_omite_emenda_cujo_pdf_falha_e_lista_no_leia_me`, `test_zip_sem_falha_nao_tem_leia_me`,
   `test_documento_pdf_numera_artigos_a_partir_de_1_em_cada_documento`; na LOA 2026, o ZIP do autor
@@ -213,13 +232,13 @@ mesma view, entram só no que afeta esta tela.
   ignorado: os demais filtros valem e o campo mostra o erro. Na exportação, em PDF ou XLSX, nenhum
   arquivo é gerado e a tela aparece com os filtros, o erro no campo e o aviso "Há filtros inválidos,
   indicados no formulário. Corrija-os para exportar.". Evidência: `cmj/loa/views/v_emendaloa.py:150-151`,
-  `cmj/loa/views/v_emendaloa.py:317-327`. Testes: `test_filtro_invalido_e_ignorado_com_aviso_no_campo`,
+  `cmj/loa/views/v_emendaloa.py:328-338`. Testes: `test_filtro_invalido_e_ignorado_com_aviso_no_campo`,
   `test_pdf_com_filtro_invalido_mostra_a_tela_com_aviso`,
   `test_exportacao_com_filtro_invalido_mostra_a_tela_com_aviso`; na LOA 2026, `?fase=10&tipo=10` trouxe as
   45 emendas de saúde com erro no campo fase, e o mesmo com `?pdf` devolveu a tela HTML (executado).
 - LOA-LST-087 [implementado] LOA sem matéria legislativa não abre a tela: a lista, o PDF, o ZIP e o
   registro respondem 404, porque sem matéria não há emenda a listar. Evidência:
-  `cmj/loa/views/v_emendaloa.py:223-232`. Teste: `test_loa_sem_materia_nao_abre_a_listagem`; na base
+  `cmj/loa/views/v_emendaloa.py:234-243`. Teste: `test_loa_sem_materia_nao_abre_a_listagem`; na base
   de desenvolvimento não há LOA sem matéria.
 - LOA-LST-026 [observado] `tipo` oferece Em.Imp. Saúde, Em.Imp. Áreas Diversas e Emenda Modificativa.
   Evidência: `cmj/loa/forms/f_emendaloa.py:727-732`, `cmj/loa/forms/f_emendaloa.py:1111`.
@@ -331,13 +350,13 @@ mesma view, entram só no que afeta esta tela.
   antigos, por `pdf` na query, que o mixin aceita como apelido do formato (CORE-MFO-031); a view
   responde com `application/pdf`, `Content-Disposition: inline`, nome `emendaloa_<ano>.pdf` e
   cabeçalhos contra cabeçalhos contra cache. Evidência: `cmj/loa/views/v_emendaloa.py:155-157`,
-  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:354-355`, `cmj/loa/views/v_emendaloa.py:481-488`. Testes:
+  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:365-366`, `cmj/loa/views/v_emendaloa.py:485-492`. Testes:
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`; resposta
   `application/pdf`, `inline; filename="emendaloa_2026.pdf"` (executado).
 - LOA-LST-044 [observado] O PDF está disponível a qualquer visitante, com as mesmas regras de
   visibilidade da lista (LOA-LST-002, 005 e 006), e traz todas as emendas filtradas, sem paginação.
   O anônimo passa antes pela verificação da LOA-LST-085. Evidência:
-  `cmj/loa/views/v_emendaloa.py:317-331`, `cmj/loa/views/v_emendaloa.py:343-352`, `cmj/loa/services/s_listagem_emendas.py:326-331`.
+  `cmj/loa/views/v_emendaloa.py:328-342`, `cmj/loa/views/v_emendaloa.py:354-363`, `cmj/loa/services/s_listagem_emendas.py:326-331`.
 - LOA-LST-085 [implementado] Só quem não está logado passa pela verificação reCAPTCHA antes de
   exportar, em PDF ou XLSX; é a regra da tela, que troca a do mixin (quem não tem `list_` do model,
   CORE-MFO-025). Na página de escolha (LOA-LST-092), o anônimo vê o reCAPTCHA; com `?pdf`, recebe a
@@ -358,7 +377,7 @@ mesma view, entram só no que afeta esta tela.
   do projeto resolvem os endereços relativos do HTML com o caminho da página no domínio de
   `settings.BASE_URL`, nunca com o `Host` da requisição. A exceção são os três relatórios de
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
-  `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:450`,
+  `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:227`; fora da LOA,
   `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:793`, `cmj/mixins.py:1113`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
@@ -373,15 +392,15 @@ mesma view, entram só no que afeta esta tela.
   `views_old` não têm teste.
 - LOA-LST-045 [observado] O PDF é feito com WeasyPrint a partir de `loa/pdf/emendaloa_list.html`. A
   imagem de cabeçalho vem de `webpack_static '/img/pdf_cabec.jpg'` e o estilo de três arquivos de
-  `_templates/v2018/css/` incluídos no HTML. Evidência: `cmj/loa/views/v_emendaloa.py:459-469`,
+  `_templates/v2018/css/` incluídos no HTML. Evidência: `cmj/loa/views/v_emendaloa.py:463-473`,
   `cmj/utils/utils_report.py:64-90`, `_templates/v2018/loa/pdf/emendaloa_list.html:9-30`; PDF gerado
   com a imagem de cabeçalho e com o CSS aninhado de `emendaloa-list.css` aplicado (executado).
 - LOA-LST-046 [implementado] Qualquer erro ao gerar o PDF ou o XLSX, da montagem dos dados ao
   arquivo, vai para o log com a causa, a LOA e a query string, e o usuário volta para a tela da
   listagem com os filtros e a mensagem "Não foi possível gerar o PDF com esses filtros e
   totalizações." (ou "o XLSX"), na página em que estava. Evidência:
-  `cmj/loa/views/v_emendaloa.py:448-479`, `cmj/loa/views/v_emendaloa.py:357-372`,
-  `cmj/loa/views/v_emendaloa.py:333-341`. Testes:
+  `cmj/loa/views/v_emendaloa.py:452-483`, `cmj/loa/views/v_emendaloa.py:368-383`,
+  `cmj/loa/views/v_emendaloa.py:344-352`. Testes:
   `test_erro_no_pdf_volta_para_a_tela_com_aviso_e_registra_a_causa`,
   `test_erro_no_xlsx_volta_para_a_tela_com_aviso_e_registra_a_causa`,
   `test_tela_apos_erro_na_exportacao_continua_paginada`; na LOA 2026, um `FieldError`
@@ -391,21 +410,21 @@ mesma view, entram só no que afeta esta tela.
   APLICADOS" lista todo filtro que muda o conteúdo: parlamentares, busca por termos, tipos, fases,
   entidade (pelo nome fantasia), unidade orçamentária ("código - especificação"), autoria (só quando
   é "Individual" ou "Coletiva") e `indicacao` (quando vem pela URL). Os textos entram escapados
-  (LOA-LST-049). Evidência: `cmj/loa/views/v_emendaloa.py:494-540`. Testes:
+  (LOA-LST-049). Evidência: `cmj/loa/views/v_emendaloa.py:498-544`. Testes:
   `test_pdf_informa_entidade_unidade_autoria_e_indicacao`, `test_pdf_nao_informa_autoria_ambas`; com
   `fase=40&autoria=individual`, entidade e unidade na LOA 2026, o PDF informou os quatro filtros
   (executado).
 - LOA-LST-048 [observado] Cada linha de emenda mostra: epígrafe curta da matéria ou "Emenda em
   Elaboração", com link para o detalhe; tipo; autoria; indicação; e a finalidade formatada. O valor é
   o valor original da emenda (`str_valor`). O rodapé informa que o relatório não contempla os
-  Registros de Ajuste Técnico. Evidência: `cmj/loa/views/v_emendaloa.py:552-597`,
-  `cmj/loa/views/v_emendaloa.py:617`, `cmj/loa/views/v_emendaloa.py:673`,
+  Registros de Ajuste Técnico. Evidência: `cmj/loa/views/v_emendaloa.py:556-601`,
+  `cmj/loa/views/v_emendaloa.py:621`, `cmj/loa/views/v_emendaloa.py:677`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:122-131`.
 - LOA-LST-089 [implementado] O PDF mostra o valor original mesmo da emenda cujo valor final é zero
   (LOA-FASE-061 e LOA-FASE-044), mas sinaliza a linha dela, logo abaixo da autoria: "Possui ajuste
   técnico, não contemplado neste relatório." quando há ajuste técnico, ou "Em impedimento técnico."
   na fase 40 sem ajuste. Os totais não mudam. Vale com e sem totalização. Evidência:
-  `cmj/loa/views/v_emendaloa.py:580-582`, `cmj/loa/services/s_listagem_emendas.py:392-404`, `cmj/loa/services/s_listagem_emendas.py:326-331`,
+  `cmj/loa/views/v_emendaloa.py:584-586`, `cmj/loa/services/s_listagem_emendas.py:392-404`, `cmj/loa/services/s_listagem_emendas.py:326-331`,
   `_templates/v2018/css/emendaloa-list.css:65-69`. Teste:
   `test_pdf_sinaliza_ajuste_e_impedimento_tecnico_e_mantem_valor_original`; na LOA 2026, as 9
   emendas com ajuste de um parlamentar nas fases 40 e 50 saíram com o aviso de ajuste e total de
@@ -413,8 +432,8 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-049 [implementado] Todo texto que vem da URL ou do banco entra escapado no HTML do PDF:
   filtros aplicados, epígrafe, tipo, autoria, indicação, finalidade, títulos dos grupos e registros
   contábeis. Marcação HTML nesses textos sai como texto no PDF. Evidência:
-  `cmj/loa/views/v_emendaloa.py:496-537`, `cmj/loa/views/v_emendaloa.py:552-597`,
-  `cmj/loa/views/v_emendaloa.py:646-658`, `cmj/loa/views/v_emendaloa.py:680`. Testes:
+  `cmj/loa/views/v_emendaloa.py:500-541`, `cmj/loa/views/v_emendaloa.py:556-601`,
+  `cmj/loa/views/v_emendaloa.py:650-662`, `cmj/loa/views/v_emendaloa.py:684`. Testes:
   `test_pdf_anonimo_escapa_a_busca_por_termos`, `test_pdf_escapa_indicacao_e_finalidade_da_emenda`,
   `test_pdf_agrupado_escapa_titulo_do_grupo`.
 - LOA-LST-082 [implementado] O HTML de todo PDF gerado pelo projeto com WeasyPrint só busca
@@ -438,7 +457,7 @@ mesma view, entram só no que afeta esta tela.
   filtros. Para quem não está logado, a página tem o reCAPTCHA (LOA-LST-085); para quem está, não.
   O botão envia o formato no corpo do POST, e o arquivo sai com os filtros e a totalização da query
   string, sem a página mudar. Evidência: `cmj/loa/views/v_emendaloa.py:153-157`,
-  `cmj/loa/views/v_emendaloa.py:240-247`, `cmj/mixins.py:877-886`,
+  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:877-886`,
   `_templates/v2018/crud/gate.html:55-64`. Testes:
   `test_exportar_abre_a_escolha_entre_xlsx_e_pdf_com_recaptcha_para_anonimo`,
   `test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros`,
@@ -490,7 +509,7 @@ mesma view, entram só no que afeta esta tela.
   para o PDF e o XLSX; a view só monta o HTML do PDF. O XLSX se chama `emendaloa_<ano>.xlsx`, sai
   como anexo e lê as relações das emendas e o texto das despesas em lote: na LOA 2026, sem
   totalização, 32 consultas e 0,3 s. Evidência: `cmj/loa/services/s_listagem_emendas.py:313-389`,
-  `cmj/loa/views/v_emendaloa.py:343-372`, `cmj/loa/views/v_emendaloa.py:600-727`,
+  `cmj/loa/views/v_emendaloa.py:354-383`, `cmj/loa/views/v_emendaloa.py:604-731`,
   `cmj/loa/services/s_listagem_emendas.py:407-419`,
   `cmj/loa/services/s_listagem_emendas.py:627-657`. Testes:
   `test_logado_escolhe_o_formato_sem_recaptcha`,
@@ -499,12 +518,12 @@ mesma view, entram só no que afeta esta tela.
   HTML do PDF de 13 combinações de filtros e totalização, como anônimo e como superusuário, saiu
   idêntico ao de antes da mudança, byte a byte (executado).
 - LOA-LST-050 [observado] Sem emenda no resultado e sem totalização, o PDF mostra "Nenhuma Emenda
-  encontrada a partir dos filtros aplicados.". Evidência: `cmj/loa/views/v_emendaloa.py:606-607`,
+  encontrada a partir dos filtros aplicados.". Evidência: `cmj/loa/views/v_emendaloa.py:610-611`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:139-143`; PDF de
   `?fase=25&finalidade=termoinexistentexyz` na LOA 2026 (executado).
 - LOA-LST-080 [implementado] Nesse caso o título sai "Listagem Geral das Emendas", sem marcador: o
   `{}` do título é limpo antes do retorno do resultado vazio. Evidência:
-  `cmj/loa/views/v_emendaloa.py:494`, `cmj/loa/views/v_emendaloa.py:602-607`. Teste:
+  `cmj/loa/views/v_emendaloa.py:498`, `cmj/loa/views/v_emendaloa.py:606-611`. Teste:
   `test_pdf_sem_resultado_tem_titulo_sem_marcador`; texto extraído do PDF de
   `?fase=25&finalidade=termoinexistentexyz` na LOA 2026 (executado).
 - LOA-LST-081 [implementado] Na finalidade exibida no cartão, no PDF e na API, os marcadores
@@ -520,8 +539,8 @@ mesma view, entram só no que afeta esta tela.
 
 - LOA-LST-051 [observado] Sem `agrupamento`, o PDF tem uma tabela única com as colunas "Emendas" e
   "Valores", ordenada pelo número da matéria, com "Soma das Emendas" e "Total" iguais à soma de
-  `valor` das emendas filtradas. Evidência: `cmj/loa/views/v_emendaloa.py:600-631`,
-  `cmj/loa/services/s_listagem_emendas.py:381-389`, `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
+  `valor` das emendas filtradas. Evidência: `cmj/loa/views/v_emendaloa.py:604-635`,
+  `cmj/loa/services/s_listagem_emendas.py:381-389`, `cmj/loa/views/v_emendaloa.py:729-731`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:104-108`; 7 emendas da fase 40, total 108.369,25,
   igual à soma no banco (executado).
 
@@ -539,14 +558,14 @@ mesma view, entram só no que afeta esta tela.
   totalização. Como na LOA-LST-025, o erro aparece no campo, a lista segue com os demais filtros e,
   na exportação, nenhum arquivo é gerado e a tela mostra o aviso de filtros inválidos. Via sem
   totalização não é erro. Evidência: `cmj/loa/forms/f_emendaloa.py:851-888`,
-  `cmj/loa/views/v_emendaloa.py:317-327`. Testes:
+  `cmj/loa/views/v_emendaloa.py:328-338`. Testes:
   `test_pdf_com_totalizacao_invalida_mostra_a_tela_com_erro_no_campo`,
   `test_totalizacao_valida_nao_tem_erro`; na LOA 2026, com `?pdf&fase=40`, as três combinações
   voltaram para a tela com o erro no campo e as 7 emendas, e unidade na via de inserção gerou o PDF
   (executado).
 - LOA-LST-053 [observado] O subtítulo do PDF diz "Via dotações de inserção", "Via dotações de
   dedução" ou, na via do valor da emenda, "Via Entidades / Unidade Orçamentária". Evidência:
-  `cmj/loa/views/v_emendaloa.py:634-642`.
+  `cmj/loa/views/v_emendaloa.py:638-646`.
 - LOA-LST-054 [observado] Nas vias de inserção e de dedução, os grupos vêm dos registros contábeis
   das emendas filtradas com valor positivo (inserção) ou negativo (dedução), agrupados por código e
   especificação de cada dimensão escolhida. A emenda aparece em todos os grupos em que tem registro.
@@ -580,14 +599,14 @@ mesma view, entram só no que afeta esta tela.
   unidades saíram na ordem 15, 03, 16 (executado). Teste: `test_grupo_com_dimensao_vazia_vai_para_o_fim`.
 - LOA-LST-059 [observado] O título do grupo tem uma linha por dimensão, "código - especificação", com
   os códigos alinhados à direita. Dentro do grupo as emendas são ordenadas pelo número da matéria, e
-  as sem matéria vêm primeiro. Evidência: `cmj/loa/views/v_emendaloa.py:644-660`,
+  as sem matéria vêm primeiro. Evidência: `cmj/loa/views/v_emendaloa.py:648-664`,
   `cmj/loa/services/s_listagem_emendas.py:127-136`.
 - LOA-LST-060 [implementado] Em toda listagem totalizada, cada emenda traz abaixo da descrição todos
   os seus registros contábeis ("DOTAÇÕES ORÇAMENTÁRIAS DE ORIGEM(-) E DESTINO(+)"), ordenados por
   valor e com sinal `+` nos positivos, e não só os do grupo: quem lê vê de onde sai e para onde vai o
   recurso. Os valores são alinhados à direita pela largura do maior valor da emenda, com espaços
   depois de `R$`; texto sem espaço é alinhado inteiro, sem depender do formato do `__str__` do
-  registro. Evidência: `cmj/loa/views/v_emendaloa.py:49-56`, `cmj/loa/views/v_emendaloa.py:675-698`.
+  registro. Evidência: `cmj/loa/views/v_emendaloa.py:49-56`, `cmj/loa/views/v_emendaloa.py:679-702`.
   Testes: `test_emenda_lista_todos_os_seus_registros_nao_so_os_do_grupo`,
   `test_alinhar_valor_da_o_mesmo_texto_do_alinhamento_antigo`,
   `test_alinhar_valor_sem_espaco_alinha_o_texto_inteiro`; na LOA 2026, o HTML de três PDFs
@@ -612,12 +631,12 @@ mesma view, entram só no que afeta esta tela.
   que apareça em mais de um agrupamento". Emendas sem registro contábil não aparecem nas vias de
   inserção e de dedução, e por isso também não entram no total delas. Evidência:
   `cmj/loa/services/s_listagem_emendas.py:362-371`,
-  `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:107-120`. Teste:
+  `cmj/loa/views/v_emendaloa.py:729-731`, `_templates/v2018/loa/pdf/emendaloa_list.html:107-120`. Teste:
   `test_total_soma_cada_emenda_uma_vez_e_e_positivo`; fase 40 da LOA 2026 por unidade: total de
   108.369,25 nas três vias, igual à soma das emendas (executado). Na base de dev, em todas as emendas
   com registro, as inserções somam o valor da emenda e as deduções somam o valor negativo.
 - LOA-LST-063 [observado] Com "Quebrar página a cada mudança de agrupamento", cada grupo começa em
-  página nova. Evidência: `cmj/loa/views/v_emendaloa.py:549`,
+  página nova. Evidência: `cmj/loa/views/v_emendaloa.py:553`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:133-137`, `_templates/v2018/css/emendaloa-list.css:33-35`;
   três grupos em três páginas (executado).
 
@@ -629,7 +648,7 @@ mesma view, entram só no que afeta esta tela.
   `_frontend/v2018/vue.config.js:67-68`.
 - LOA-LST-065 [observado] O JavaScript da listagem só é ativado se o contêiner da página tiver as
   classes `container-loa` e `emendaloa-list`, que vêm da variável de contexto `path`. Evidência:
-  `cmj/loa/views/v_mixins.py:8-9`, `cmj/loa/views/v_emendaloa.py:742-743`,
+  `cmj/loa/views/v_mixins.py:8-9`, `cmj/loa/views/v_emendaloa.py:746-747`,
   `_templates/v2018/base.html:67`, `_frontend/v2018/src/__apps/loa/main.js:13-17`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaCRUD.js:7-14`; a página veio com
   `class="container emendaloa-list container container-loa container-box"` (executado).
@@ -761,6 +780,8 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
 - D36. Resolvida em 2026-12-03: LOA-LST-094 (o XLSX traz as emendas sem registro da via, no fim
   da aba "Emendas" e numa linha própria de "Agrupamentos", e o Total do XLSX soma todas as
   filtradas; o PDF não muda).
+- D37. Resolvida em 2026-12-06: LOA-LST-096 (o responsável pelas Emendas Coletivas da LOA baixa o
+  ZIP das emendas de que é dono, da fase 17 em diante, sem o botão de registro).
 
 ## Fora do escopo
 

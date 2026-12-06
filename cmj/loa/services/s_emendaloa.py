@@ -418,6 +418,64 @@ class EmendaLoaService:
         loas = EmendaLoaService.loas_visiveis(user)
         return queryset.filter(loa__in=loas.values("id"))
 
+    # ------------------------------------------------ ZIP das emendas liberadas
+
+    @staticmethod
+    def e_responsavel_coletivas(user, loa):
+        """O usuário é o responsável pelas Emendas Coletivas da LOA (LOA-FASE-071)."""
+        return bool(
+            user and not user.is_anonymous and loa.responsavel_coletivas_id == user.id
+        )
+
+    def baixa_zip(self, user, loa):
+        """Pode pedir o ZIP da LOA (LOA-LST-018): superusuário, operador de
+        autor ou o responsável pelas Emendas Coletivas da LOA (LOA-LST-096)."""
+        if not user or user.is_anonymous:
+            return False
+        return (
+            user.is_superuser
+            or user.operadorautor_set.exists()
+            or self.e_responsavel_coletivas(user, loa)
+        )
+
+    def liberadas_para_zip(self, user, loa, queryset):
+        """Emendas da LOA que o usuário baixa no ZIP, da fase 17 em diante.
+
+        O operador de autor leva as dos operadores do seu autor (LOA-LST-015);
+        o responsável pelas Emendas Coletivas da LOA, as que têm ele como dono
+        (LOA-LST-096).
+        """
+        from django.db.models import Q
+
+        from cmj.loa.models import EmendaLoa
+
+        if not user or user.is_anonymous:
+            return queryset.none()
+
+        donos = Q()
+        operador = user.operadorautor_set.first()
+        if operador:
+            donos |= Q(
+                owner__in=type(operador)
+                .objects.filter(autor=operador.autor_id)
+                .values("user")
+            )
+        if self.e_responsavel_coletivas(user, loa):
+            donos |= Q(owner=user)
+        if not donos:
+            return queryset.none()
+
+        return queryset.filter(donos, loa=loa, fase__gte=EmendaLoa.LIBERACAO_CONTABIL)
+
+    def nome_do_zip(self, user, loa):
+        """Nome do arquivo ZIP: pelo autor operado ou, sem ele, das coletivas."""
+        autor_id = user.operadorautor_set.values_list("autor", flat=True).first()
+        if autor_id:
+            return f"emendaloa_{loa.ano}_autor_{autor_id}.zip"
+        if self.e_responsavel_coletivas(user, loa):
+            return f"emendaloa_{loa.ano}_coletivas.zip"
+        return f"emendaloa_{loa.ano}.zip"
+
     # ---------------------------------------------------------------- documento
 
     @staticmethod

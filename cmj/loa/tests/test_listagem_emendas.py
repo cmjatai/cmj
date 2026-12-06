@@ -288,6 +288,76 @@ def test_zip_sem_falha_nao_tem_leia_me(client, loa, autor, parlamentar, make_eme
     assert len(nomes) == 1 and nomes[0].endswith(".pdf")
 
 
+@pytest.mark.spec("LOA-LST-096")
+def test_responsavel_pelas_coletivas_ve_o_botao_do_zip_sem_o_de_registro(
+    client, loa, responsavel_coletivas, make_emenda
+):
+    make_emenda(fase=EmendaLoa.LIBERACAO_CONTABIL, owner=responsavel_coletivas)
+    client.force_login(responsavel_coletivas)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    html = client.get(url).content.decode()
+
+    assert f"{url}?zip" in html
+    assert 'name="registrar"' not in html
+
+
+@pytest.mark.spec("LOA-LST-096")
+def test_responsavel_sem_emenda_liberada_nao_ve_o_botao_do_zip(
+    client, loa, autor, responsavel_coletivas, make_emenda
+):
+    make_emenda(fase=EmendaLoa.EDICAO_CONTABIL, owner=responsavel_coletivas)
+    make_emenda(fase=EmendaLoa.LIBERACAO_CONTABIL, owner=autor)
+    client.force_login(responsavel_coletivas)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    assert "?zip" not in client.get(url).content.decode()
+
+
+@pytest.mark.spec("LOA-LST-096")
+def test_zip_do_responsavel_traz_as_emendas_dele_da_fase_17_em_diante(
+    client, loa, autor, parlamentar, responsavel_coletivas, make_emenda
+):
+    materia = materia_da_loa(77, 2026)
+    liberada = make_emenda(
+        fase=EmendaLoa.LIBERACAO_CONTABIL, owner=responsavel_coletivas
+    )
+    protocolada = make_emenda(
+        fase=EmendaLoa.EM_TRAMITACAO, owner=responsavel_coletivas, materia=materia
+    )
+    make_emenda(fase=EmendaLoa.EDICAO_CONTABIL, owner=responsavel_coletivas)
+    make_emenda(fase=EmendaLoa.LIBERACAO_CONTABIL, owner=autor, parlamentar=parlamentar)
+    client.force_login(responsavel_coletivas)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    with mock.patch("cmj.utils.utils_report.make_pdf", pdf_de_uma_pagina):
+        response = client.get(f"{url}?zip")
+
+    assert response.status_code == 200
+    assert f"emendaloa_{loa.ano}_coletivas.zip" in response["Content-Disposition"]
+    with zipfile.ZipFile(io.BytesIO(response.content)) as z:
+        nomes = sorted(z.namelist(), key=lambda n: int(n.split("_")[1]))
+    assert len(nomes) == 2
+    assert f"_{liberada.id}_sem_vinculo_com_proposicao_" in nomes[0]
+    assert f"_{protocolada.id}_ja_procolocada_" in nomes[1]
+    assert nomes[1].endswith(f"_{materia.numero}_{materia.ano}.pdf")
+
+
+@pytest.mark.spec("LOA-LST-096")
+def test_zip_recusa_operador_da_loa_que_nao_e_o_responsavel(
+    client, loa, operador_loa, make_emenda
+):
+    outro = _make_user("outro_responsavel")
+    loa.responsavel_coletivas = outro
+    loa.save()
+    make_emenda(fase=EmendaLoa.LIBERACAO_CONTABIL, owner=outro)
+    client.force_login(operador_loa)
+    url = reverse("cmj.loa:emendaloa_list", kwargs={"pk": loa.pk})
+
+    assert "?zip" not in client.get(url).content.decode()
+    assert client.get(f"{url}?zip").status_code == 403
+
+
 def test_documento_pdf_numera_artigos_a_partir_de_1_em_cada_documento(make_emenda):
     emenda = make_emenda(fase=EmendaLoa.LIBERACAO_CONTABIL)
     htmls = []
