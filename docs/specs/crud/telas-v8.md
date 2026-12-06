@@ -84,15 +84,23 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:59-67`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título, os níveis da trilha que a tela conhece (a lista, o registro e a ação; onde a lista se
-  pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto da Administração, que dá a
-  sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
-  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:26-34`,
+  pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto do contêiner, que dá a
+  sidebar (CRUD-TEL-048), e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
+  respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:34-42`,
   `cmj/v8/views.py:291-301`, `cmj/v8/services/s_autocrud.py:12-47`.
+- CRUD-TEL-048 [implementado] O contexto da variável `v8`, que escolhe a árvore do menu da sidebar,
+  é o atributo `contexto` do contêiner do CRUD, lido pela view na hora da requisição, como os
+  demais atributos dele (CRUD-GER-004). O padrão, do `V8CrudType`, é o da Administração; o CRUD de
+  outro contexto declara o dele no `customize_crud`, e a declaração vale só para as telas desse
+  contêiner. O `contexto` tem de ser uma chave do registro `MENUS` do `cmj/v8/services/s_menu.py`:
+  o que não é interrompe a montagem das rotas com `ImproperlyConfigured`, que diz o model, o
+  contexto declarado e os registrados. O item ativo não muda com o contexto. Evidência:
+  `cmj/v8/autocrud.py:34-42`, `cmj/v8/autocrud.py:55-74`, `cmj/v8/services/s_menu.py:125-130`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
   com ele (CRUD-GER-010). No v8, `template_dir` é `v8/autocrud`. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:37-41`.
+  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:45-54`.
 - CRUD-TEL-006 [implementado] O `BreadCrumbMiddleware` não atua nas páginas do v8, que são as
   respostas com a variável `v8` no contexto, em qualquer caminho: não reescreve o contexto nem
   consulta o banco. As páginas do legado continuam com ele, com e sem o cookie. Evidência:
@@ -223,7 +231,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 | `TablePresenter` | `autocrud/values.py` | Strategy | Cabeçalhos e linhas da tabela |
 | `NativeInputs` | `autocrud/widgets.py` | Strategy | Widgets nativos de data e hora (CRUD-TEL-017) |
 | `RespostaV8Mixin` | `cmj/v8/views.py` | Adapter | 403 e 404 do v8, variável `v8` no contexto, cookie do CSRF, trilha e cache privado, para qualquer view genérica |
-| `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Sobre o `RespostaV8Mixin`: monta a variável `v8` do CRUD gerado; `template_dir` |
+| `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Sobre o `RespostaV8Mixin`: monta a variável `v8` do CRUD gerado; `template_dir`; `contexto` do menu, conferido na montagem das rotas (CRUD-TEL-048) |
 | `TelasDoCrud` | `cmj/v8/services/s_autocrud.py` | Service | Título e trilha de cada tela, sem a requisição |
 | `.v8-grade` | `componentes.css` do oficial | | Grade de 12 colunas do diagrama |
 | `.v8-pagina-cabecalho` | `componentes.css` do oficial | | Título e ações na mesma linha (CRUD-TEL-010) |

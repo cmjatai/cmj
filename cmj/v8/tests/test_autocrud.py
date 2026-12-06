@@ -28,7 +28,7 @@ from cmj.core.models import Bairro, Cep, Municipio, RegiaoMunicipal, Trecho
 from cmj.middleware.breadcrumb import BreadCrumbMiddleware
 from cmj.v8 import urls_raiz
 from cmj.v8.autocrud import V8CrudMixin, V8CrudType
-from cmj.v8.services import s_portal
+from cmj.v8.services import s_global, s_menu, s_portal
 from cmj.v8.tests.conftest import (
     cliente_http,
     criar_usuario,
@@ -312,6 +312,67 @@ def test_telas_no_layout_do_v8_com_titulo_trilha_e_cache_privado(montado, superu
     assert cliente.get("/t/core/bairro/novo").context["v8"]["titulo"] == (
         f"Adicionar {Bairro._meta.verbose_name}"
     )
+
+
+@pytest.mark.spec("CRUD-TEL-048")
+def test_contexto_do_menu_e_por_padrao_o_da_administracao(montado, superusuario):
+    registro_ = bairro()
+    cliente = cliente_http(superusuario)
+
+    assert V8CrudType.contexto == s_global.CONTEXTO_ADMINISTRACAO
+    for caminho in (
+        "/t/core/bairro",
+        "/t/core/bairro/novo",
+        f"/t/core/bairro/{registro_.pk}",
+        f"/t/core/bairro/{registro_.pk}/editar",
+        f"/t/core/bairro/{registro_.pk}/apagar",
+    ):
+        resposta = cliente.get(caminho)
+        assert resposta.context["v8"]["contexto"] == s_global.CONTEXTO_ADMINISTRACAO
+
+
+@pytest.mark.spec("CRUD-TEL-048")
+def test_contexto_do_menu_e_o_que_o_conteiner_declara(registro, rotas, superusuario):
+    registro.build_class([Bairro, Trecho])
+
+    @customize_crud(Bairro)
+    class _Bairro:
+        contexto = s_global.CONTEXTO_DEMONSTRACAO
+
+    rotas.montar("core")
+    registro_ = bairro()
+    cliente = cliente_http(superusuario)
+
+    for caminho in ("/t/core/bairro", f"/t/core/bairro/{registro_.pk}/editar"):
+        resposta = cliente.get(caminho)
+        assert resposta.context["v8"]["contexto"] == s_global.CONTEXTO_DEMONSTRACAO
+        # o item ativo não depende do contexto
+        assert resposta.context["v8"]["menu_ativo"] == "core-bairro"
+
+    # a sidebar é a do contexto declarado: a primeira linha dela traz o título dele
+    titulo = trecho(
+        html_de(cliente.get("/t/core/bairro")),
+        '<button type="button" class="v8-sidebar-titulo"',
+        "</button>",
+    )
+    assert s_menu.TITULOS[s_global.CONTEXTO_DEMONSTRACAO] in titulo
+
+    # a declaração vale só para o contêiner dela
+    outro = cliente.get("/t/core/trecho")
+    assert outro.context["v8"]["contexto"] == s_global.CONTEXTO_ADMINISTRACAO
+
+
+@pytest.mark.spec("CRUD-TEL-048")
+def test_contexto_sem_arvore_de_menu_interrompe_a_montagem(registro, rotas):
+    registro.build_class([Bairro])
+    assert "nao-existe" not in s_menu.MENUS
+
+    @customize_crud(Bairro)
+    class _Bairro:
+        contexto = "nao-existe"
+
+    with pytest.raises(ImproperlyConfigured, match="core.Bairro.*'nao-existe'"):
+        rotas.montar("core")
 
 
 @pytest.mark.spec("CRUD-TEL-005")
