@@ -3,7 +3,8 @@
 Status: implementado
 Última verificação: 2026-11-28 (commit `d3615d240`, mais as mudanças desta spec)
 Código principal: `autocrud/autocrud.py`, `autocrud/values.py`, `autocrud/widgets.py`,
-`autocrud/layouts.py`, `cmj/v8/autocrud.py`, `cmj/v8/services/s_autocrud.py`,
+`autocrud/layouts.py`, `cmj/v8/autocrud.py`, `cmj/v8/autocrud_exibicao.py`,
+`cmj/v8/services/s_autocrud.py`,
 `cmj/v8/urls_raiz.py`, `cmj/urls.py`, `cmj/middleware/breadcrumb.py`, `_templates/v8/v8/autocrud/`,
 `_templates/v8/v8/partials/autocrud/`
 Testes: `cmj/v8/tests/test_autocrud.py`, `cmj/v8/tests/test_autocrud_exibicao.py`
@@ -194,8 +195,15 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   mostra a tela; a exclusão por `GET` não exclui. Item da varredura: 1. Evidência:
   `autocrud/autocrud.py:467-495`, `_templates/v8/v8/partials/autocrud/form.html:1-2`.
 - CRUD-TEL-042 [implementado] Todo valor de registro e da busca sai escapado. Só uma função de
-  exibição pode devolver marcação, e só por `format_html`, escapando o que vem do registro. Item da
-  varredura: 4. Evidência: `autocrud/values.py:101-112`, `autocrud/values.py:192-195`.
+  exibição pode devolver marcação, e só por `format_html`, escapando o que vem do registro. A
+  única exceção é a função `markdown` do `ExibicaoDoLegadoMixin`, que mostra a marcação gerada do
+  texto do registro (D11): tudo o que ela devolve passa antes pela política `rich` do
+  `sapl/sanitize.py`, a lista de tags, atributos e esquemas de endereço permitidos, que tira
+  `<script>`, `<style>`, manipulador de evento e endereço `javascript:`; o HTML que o texto traz
+  fora do trecho em markdown passa pela mesma política. Item da varredura: 4. Evidência:
+  `autocrud/values.py:101-112`, `autocrud/values.py:192-195`,
+  `cmj/v8/autocrud_exibicao.py:114-123`, `cmj/v8/autocrud_exibicao.py:165-170`,
+  `sapl/sanitize.py:253-277`.
 - CRUD-TEL-043 [implementado] O template, o layout da página e os textos da trilha vêm da
   declaração do CRUD, nunca da requisição. Item da varredura: 4. Evidência:
   `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:32-47`.
@@ -233,6 +241,9 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 | `RespostaV8Mixin` | `cmj/v8/views.py` | Adapter | 403 e 404 do v8, variável `v8` no contexto, cookie do CSRF, trilha e cache privado, para qualquer view genérica |
 | `V8CrudType`, `V8CrudMixin` | `cmj/v8/autocrud.py` | Adapter | Sobre o `RespostaV8Mixin`: monta a variável `v8` do CRUD gerado; `template_dir`; `contexto` do menu, conferido na montagem das rotas (CRUD-TEL-048) |
 | `TelasDoCrud` | `cmj/v8/services/s_autocrud.py` | Service | Título e trilha de cada tela, sem a requisição |
+| `ExibicaoDoLegadoMixin` | `cmj/v8/autocrud_exibicao.py` | Adapter | As funções de exibição dos layouts do legado (`fk_urlize_for_detail`, `m2m_urlize_for_detail` e `markdown`) no contrato da CRUD-TEL-022 |
+| `LinkDoRegistro` | `cmj/v8/autocrud_exibicao.py` | Strategy | Endereço da tela de detalhe de um registro: a do CRUD gerado, a do legado ou nenhuma |
+| `TextoEmMarkdown` | `cmj/v8/autocrud_exibicao.py` | Strategy | Marcação de um texto em markdown, sempre pela política `rich` do sanitizador (CRUD-TEL-042) |
 | `.v8-grade` | `componentes.css` do oficial | | Grade de 12 colunas do diagrama |
 | `.v8-pagina-cabecalho` | `componentes.css` do oficial | | Título e ações na mesma linha (CRUD-TEL-010) |
 | `.v8-barra-acoes-fim`, `.v8-barra-acoes-direita`, `.v8-barra-acoes-centro` | `componentes.css` do oficial | | Ações à direita, dos dois lados e ao centro (CRUD-TEL-010, 012, 013 e 014) |
@@ -292,6 +303,14 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
   "Excluir" centralizados, logo depois do aviso e antes do registro; no detalhe, a barra antes dos
   cartões, com "Voltar para a lista" à esquerda e "Editar" e "Excluir" à direita, como no detalhe
   do legado, a que o usuário está acostumado; e espaço entre os cartões do detalhe.
+- D11. A função `markdown` do legado. Decisão do responsável (2026-12-06): ela entra no
+  `ExibicaoDoLegadoMixin`, com a saída passando pelo `sanitize_html(rich=True)`, e a CRUD-TEL-042
+  abre essa única exceção ao `format_html`. No legado a função é a `markdown` de
+  `sapl/crispy_layout_mixin.py:445-470`, e duas células a usam, as duas no campo `equipe` do
+  parlamentar (`_templates/v2018/parlamentares/layouts.yaml:41`). Os textos de hoje trazem o
+  markdown entre `[[[[` e `]]]]`, e parte deles dentro de um `<div>` com classe, precedido de um
+  `<style>`: no v8 o `<style>` não sai, e a aparência vem do tema. Os atributos `class` e `style`
+  continuam permitidos, como em todo campo de texto rico do projeto.
 
 ## Fora do escopo
 
