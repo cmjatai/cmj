@@ -665,29 +665,32 @@ class MateriaLegislativa(CommonMixin):
 
         protocolo = self.protocolo_gr.first()
 
-        autores = self.autores.all()
+        # tem assinaturas eletrônicas?
+        metadata = self.metadata or {}
+        assinaturas = (
+            metadata.get("signs", {}).get("texto_original", {}).get("signs", [])
+        )
+        assinantes = map(lambda x: x[0], assinaturas)
 
-        autor = autores.first()
-        if autor and autor.content_type:
-            self.autores.clear()
-
-            metadata = self.metadata or {}
-            assinaturas = (
-                metadata.get("signs", {}).get("texto_original", {}).get("signs", [])
+        # obtendo autores via assinantes das assinaturas eletrônicas
+        # e criando as autorias correspondentes caso não existam ainda
+        autores_via_assinantes = []
+        if assinantes:
+            autores_via_assinantes = Autor.objects.filter(
+                content_type=ContentType.objects.get_for_model(Parlamentar),
+                parlamentar_set__nome_completo__in=assinantes,
             )
-            assinantes = map(lambda x: x[0], assinaturas)
 
-            autores_via_assinantes = []
-            if assinantes:
-                autores_via_assinantes = Autor.objects.filter(
-                    content_type=ContentType.objects.get_for_model(Parlamentar),
-                    parlamentar_set__nome_completo__in=assinantes,
-                )
+            # limpando autorias existentes para evitar duplicidade
+            Autoria.objects.filter(
+                materia=self, autor__in=autores_via_assinantes
+            ).delete()
 
-            for a in autores_via_assinantes:
-                Autoria.objects.get_or_create(
-                    materia=self, autor=a, primeiro_autor=True
-                )
+        for a in autores_via_assinantes:
+            Autoria.objects.get_or_create(materia=self, autor=a, primeiro_autor=True)
+
+        autores = self.autores.all()
+        autor = autores.first()
 
         if compression is None:
             compression = all(autores.values_list("sign_compression", flat=True))
@@ -701,9 +704,9 @@ class MateriaLegislativa(CommonMixin):
             p.timestamp = timezone.now()
             p.tipo_protocolo = 1
             p.tipo_processo = 1
-            p.interessado = str(autores[0]) if autores else ""
+            p.interessado = str(autor) if autor else ""
             p.email = ""
-            p.autor = autores[0] if autores else ""
+            p.autor = autor if autor else None
             p.assunto_ementa = self.ementa
             p.tipo_content_type = ContentType.objects.get_for_model(
                 TipoMateriaLegislativa
@@ -886,10 +889,9 @@ class MateriaLegislativa(CommonMixin):
         m_paths_temp.sort(key=lambda x: x[-1])
         materia_root = m_paths_temp[0][0]
 
+        use_cache = True
+
         if materia_root.checkcheck or materia_root.normajuridicas:
-
-            use_cache = True
-
             now = timezone.localtime()
             if not materia_root.normajuridicas:
                 if materia_root.data_apresentacao > (now - timedelta(days=30)).date():
@@ -1147,8 +1149,8 @@ class MateriaLegislativa(CommonMixin):
                                 delete=False, suffix=".pdf"
                             ) as tmp_ta:
                                 html = response.content
-                                # LOA-LST-082: todo PDF só busca recursos por
-                                # http, https e data:
+                                # LOA-LST-082: todo PDF só busca data: e
+                                # recursos do próprio portal
                                 pdf = HTML(
                                     string=html,
                                     base_url=settings.BASE_URL,

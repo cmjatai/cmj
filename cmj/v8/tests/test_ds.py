@@ -134,7 +134,9 @@ def test_lista_de_temas_marca_o_tema_em_vigor(superusuario):
 
     cliente.cookies["v8_tema"] = "terracota"
     html = html_de(cliente.get(URL_TEMAS))
-    assert re.findall(r'data-ds-tema="([^"]+)" aria-current="true"', html) == ["terracota"]
+    assert re.findall(r'data-ds-tema="([^"]+)" aria-current="true"', html) == [
+        "terracota"
+    ]
 
 
 @pytest.mark.spec("V8-TEMA-022")
@@ -469,6 +471,8 @@ def test_sem_javascript_as_secoes_em_html_ficam_completas(superusuario):
         "estrutura",
         "datas",
         "seletores-cor",
+        "dados",
+        "graficos",
     }
     for item in s_ds.SECOES:
         parte = secao(html, item.ancora)

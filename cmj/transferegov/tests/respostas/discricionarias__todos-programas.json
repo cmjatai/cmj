@@ -1,0 +1,97 @@
+{
+ "data": [
+  {
+   "id_programa": 56045,
+   "cod_orgao_sup_programa": "22000",
+   "desc_orgao_sup_programa": "MINISTÉRIO DA AGRICULTURA E PECUÁRIA",
+   "orgao_executor": "MINISTÉRIO DA AGRICULTURA E PECUÁRIA",
+   "cod_programa": "2200020260004",
+   "ano_programa": "2026",
+   "nome_programa": "Fomento ao Setor Agropecuário - Propostas Voluntárias",
+   "acao_orcamentaria": "114420ZV",
+   "sit_programa": "DISPONIBILIZADO",
+   "data_disponibilizacao": "2026-02-09",
+   "ano_disponibilizacao": "2026",
+   "dt_prog_ini_receb_prop": "2026-02-09",
+   "dt_prog_fim_receb_prop": "2026-12-31",
+   "expiracao_prog_prop_voluntaria": "EXPIRACAO_PROG_PROX",
+   "dt_prog_ini_emenda_par": null,
+   "dt_prog_fim_emenda_par": null,
+   "expiracao_prog_emenda_par": null,
+   "dt_prog_ini_benef_esp": null,
+   "dt_prog_fim_benef_esp": null,
+   "expiracao_prog_benef_esp": null,
+   "descricao": "O programa tem como objetivo principal o apoio e incentivo ao desenvolvimento do setor agropecuário, por meio de ações de custeio e investimentos em infraestrutura, capacitação, insumos, máquinas e eq",
+   "observacao": "A análise das propostas e do Plano de trabalho se dará mediante a disponibilidade orçamentária da pasta, concomitante com o atendimento ao instrumento de convênio a favor do ente contemplado, bem como",
+   "criterios_de_selecao": "A seleção da proposta de trabalho será feita mediante a verificação da concordância do objeto pretendido com o enquadramento do programa, juntamente com a existência de dotação e disponibilidade orçam",
+   "data_publicacao": null,
+   "chamamento_projeto": "NÃO",
+   "emenda": "0",
+   "modalidade_programa": "CONVENIO",
+   "natureza_juridica_programa": "Administração Pública Municipal",
+   "uf_programa": "GO",
+   "qualificacao_proposta": "Proposta Voluntária",
+   "id_subtipo_programa": null,
+   "modalidade_subtipo_programa": null,
+   "nome_subtipo_programa": null,
+   "descricao_subtipo_programa": null,
+   "ind_projeto_estruturante_calamidade_temp": "NÃO",
+   "modalidade_programa_agrupada": "CONTRATO DE REPASSE,CONVENIO",
+   "programas_propostas": [
+    {
+     "id_proposta": 2137123
+    },
+    {
+     "id_proposta": 2170887
+    }
+   ]
+  },
+  {
+   "id_programa": 56893,
+   "cod_orgao_sup_programa": "36000",
+   "desc_orgao_sup_programa": "MINISTERIO DA SAUDE",
+   "orgao_executor": "MINISTERIO DA SAUDE",
+   "cod_programa": "3600020260103",
+   "ano_programa": "2026",
+   "nome_programa": "Atenção Primária à Saúde - REDE ALYNE - EMENDA",
+   "acao_orcamentaria": "511921CE",
+   "sit_programa": "DISPONIBILIZADO",
+   "data_disponibilizacao": "2026-11-12",
+   "ano_disponibilizacao": "2026",
+   "dt_prog_ini_receb_prop": null,
+   "dt_prog_fim_receb_prop": null,
+   "expiracao_prog_prop_voluntaria": null,
+   "dt_prog_ini_emenda_par": "2026-11-12",
+   "dt_prog_fim_emenda_par": "2026-12-31",
+   "expiracao_prog_emenda_par": "EXPIRACAO_PROG_PROX",
+   "dt_prog_ini_benef_esp": null,
+   "dt_prog_fim_benef_esp": null,
+   "expiracao_prog_benef_esp": null,
+   "descricao": "Apoio na implementação de Políticas de Atenção Primária à Saúde por meio do: monitoramento do cadastro no Sistema de Cadastro Nacional de Estabelecimentos de Saúde (SCNES) - das unidades, serviços e e",
+   "observacao": "SOMENTE SERÃO ACEITAS PROPOSTAS CADASTRADAS NO PORTAL DO FUNDO NACIONAL DE SAÚDE, no endereço: WWW.PORTALFNS.SAUDE.GOV.BR.",
+   "criterios_de_selecao": "SÃO APTAS AS PROPOSTAS QUE ATENDAM AS DIRETRIZES DE INVESTIMENTO DO MINISTÉRIO DA SAÚDE E DO PROGRAMA, CONFORME O DISPOSTO NO PLANO PLURIANUAL 2024-2027, NA LEI ORÇAMENTÁRIA Nº 15.346/2026, NA LEI DE ",
+   "data_publicacao": null,
+   "chamamento_projeto": "NÃO",
+   "emenda": "1",
+   "modalidade_programa": "CONVENIO",
+   "natureza_juridica_programa": "Administração Pública Municipal",
+   "uf_programa": "GO",
+   "qualificacao_proposta": "Proposta de Proponente de Emenda Parlamentar",
+   "id_subtipo_programa": null,
+   "modalidade_subtipo_programa": null,
+   "nome_subtipo_programa": null,
+   "descricao_subtipo_programa": null,
+   "ind_projeto_estruturante_calamidade_temp": "NÃO",
+   "modalidade_programa_agrupada": "CONVENIO",
+   "programas_propostas": [
+    {
+     "id_proposta": 2265534
+    }
+   ]
+  }
+ ],
+ "total_pages": 1,
+ "total_items": 2,
+ "page_number": 1,
+ "page_size": 200
+}

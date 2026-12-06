@@ -11,10 +11,19 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from cmj.loa.models import Agrupamento, EmendaLoa
-from cmj.utils import DecimalField
+from cmj.utils import DecimalField, DecimalInput
 from sapl.crispy_layout_mixin import SaplFormLayout, form_actions, to_row
 
 logger = logging.getLogger(__name__)
+
+
+class PercentualInput(DecimalInput):
+    """Campo do percentual dos registros contábeis, com 7 casas (LOA-AGR-101).
+
+    O crispy põe no campo o nome da classe do widget como classe CSS. Com este nome, o
+    campo fica fora da máscara global de 2 casas do v2018 (``.decimalinput``), e a tela
+    de edição aplica a máscara de 7 casas dela.
+    """
 
 
 class AgrupamentoForm(ModelForm):
@@ -34,8 +43,9 @@ class AgrupamentoForm(ModelForm):
     perc_despesa = DecimalField(
         label="Percentual da Despesa",
         required=False,
-        max_digits=5,
-        decimal_places=2,
+        max_digits=10,
+        decimal_places=7,
+        widget=PercentualInput,
     )
 
     despesa_codigo = forms.CharField(label="Código", required=False)
@@ -114,6 +124,14 @@ class AgrupamentoForm(ModelForm):
                                     <a href="{reverse('sapl.api:loa_agrupamento-view', args=[agrupamento.id])}?model=1" target="_blank" id="preview_m1" class="btn btn-secondary" title="Pre-visualização Modelo 1">
                                         <i class="fas fa-eye"></i>
                                     </a>
+                                """),
+                            css_class="btn-group btn-group mr-4",
+                        ),
+                        Div(
+                            HTML("""
+                                    <button type="button" id="forcar_finalidade_nas_emendas" class="btn btn-warning" title="Forçar finalidade global em todas as emendas">
+                                        <i class="fas fa-arrows-down-to-line"></i>
+                                    </button>
                                 """),
                             css_class="btn-group btn-group mr-4",
                         ),
@@ -254,7 +272,7 @@ class AgrupamentoForm(ModelForm):
         )
 
         self.initial["ano_loa"] = self.loa.ano
-        self.initial["perc_despesa"] = Decimal("100.00")
+        self.initial["perc_despesa"] = Decimal("100.0000000")
 
     def clean(self):
         cleaned_data = super().clean()

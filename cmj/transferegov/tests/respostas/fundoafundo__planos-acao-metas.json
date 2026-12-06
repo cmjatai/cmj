@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id_meta_plano_acao": 132,
+      "numero_meta_plano_acao": "M1",
+      "nome_meta_plano_acao": "Apoiar emergencialmente o setor cultural em Mineiros Goiás devido à pandemia do covid-19",
+      "descricao_meta_plano_acao": "Ações emergenciais destinadas ao setor cultural a serem adotadas durante o estado de calamidade pública que tiveram as suas atividades afetadas por força de medidas de isolamento social em razão do co",
+      "valor_meta_plano_acao": 475834.67,
+      "versao_meta_plano_acao": 3,
+      "sequencial_meta_plano_acao": 1,
+      "id_plano_acao": 179
+    },
+    {
+      "id_meta_plano_acao": 2717,
+      "numero_meta_plano_acao": "M1",
+      "nome_meta_plano_acao": "Apoiar Emergencialmente o Setor Cultural devido a Pandemia da Covid-19",
+      "descricao_meta_plano_acao": "A ação prevê a distribuição de renda emergencial mensal aos trabalhadores da Cultura e subsídios mensais para a manutenção de espaços artísticos e culturais, micro e pequenas empresas culturais, coope",
+      "valor_meta_plano_acao": 694017.0,
+      "versao_meta_plano_acao": 2,
+      "sequencial_meta_plano_acao": 1,
+      "id_plano_acao": 2084
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

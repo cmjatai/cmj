@@ -1050,7 +1050,7 @@ class EmendaLoaFilterSet(FilterSet):
                     Div(
                         to_row(
                             [
-                                (Fieldset(_("Listagem em PDF")), 12),
+                                (Fieldset(_("Totalização e Agrupamento")), 12),
                                 ("agrupamento", 12),
                                 ("tipo_agrupamento", 12),
                                 (
@@ -1062,16 +1062,18 @@ class EmendaLoaFilterSet(FilterSet):
                                             Primeiro filtre como preferir
                                             nos controles à esquerda,
                                             depois selecione como totalizar e,
-                                            aí sim, clique em "Gerar PDF".
+                                            aí sim, clique em "Exportar" e
+                                            escolha XLSX ou PDF.
                                         </small>
                                     """),
                                     8,
                                 ),
                                 (
-                                    # LOA-LST-071: o PDF abre em nova aba
+                                    # LOA-LST-071: a escolha do formato abre em
+                                    # nova aba (LOA-LST-092)
                                     Submit(
-                                        "pdf",
-                                        "Gerar PDF",
+                                        "exportar",
+                                        "Exportar",
                                         css_class="btn btn-primary",
                                         formtarget="_blank",
                                     ),

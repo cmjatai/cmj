@@ -52,7 +52,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   `sapl/crud/base.py:1113-1123`.
 - LOA-CRUD-002 [observado] O grupo de operador da LOA recebe as cinco permissões de `Loa`, e o
   terceiro elemento da regra torna lista e detalhe públicos também na API e no WebSocket.
-  Evidência: `cmj/globalrules/map_rules.py:241-244`, `cmj/globalrules/map_rules.py:53-56`.
+  Evidência: `cmj/globalrules/map_rules.py:245-248`, `cmj/globalrules/map_rules.py:57-60`.
 - LOA-CRUD-003 [observado] As rotas `/loa/atual`, `/loa/<pk>/despesas` e `/loa/<pk>/prestacaoconta`
   são registradas antes das rotas do CRUD. Evidência: `cmj/loa/views/v_loa.py:72-80`.
 - LOA-CRUD-004 [observado] `/loa/atual` redireciona para a prestação de contas da LOA publicada de
@@ -81,7 +81,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-010 [observado] Anônimo e conta comum veem só LOA publicada; quem tem
   `loa.emendaloa_full_editor` vê todas; operador de autor vê as publicadas e as cuja matéria ainda
   não virou norma, inclusive as sem matéria. É a mesma regra de `EmendaLoaService.loas_visiveis`.
-  Evidência: `cmj/loa/views/v_loa.py:136-154`, `cmj/loa/services/s_emendaloa.py:287-308`.
+  Evidência: `cmj/loa/views/v_loa.py:136-154`, `cmj/loa/services/s_emendaloa.py:385-406`.
 - LOA-CRUD-011 [observado] Ordem decrescente de id, quatro LOAs por página, paginação estática.
   Evidência: `cmj/loa/models/m_loa.py:167`, `cmj/loa/views/v_loa.py:116-117`,
   `cmj/loa/views/v_loa.py:129-134`.
@@ -118,7 +118,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   legislatura do projeto ou na do ano da LOA, mais os já vinculados. Em LOA nova ainda sem ano, ou
   quando não há mandato registrado para o ano, são os ativos do cadastro. Evidência:
   `cmj/loa/forms/f_loa.py:71`, `cmj/loa/forms/f_loa.py:107-123`,
-  `cmj/loa/services/s_loa.py:71-77`.
+  `cmj/loa/services/s_loa.py:85-91`.
 - LOA-CRUD-021 [observado] As despesas padrão de dedução são as da própria LOA com função 99 e fonte
   iniciada por 100 (diversos), 101 (educação) ou 102 (saúde); em LOA nova ou sem matéria, a lista
   fica vazia. Evidência: `cmj/loa/forms/f_loa.py:73-105`.
@@ -141,7 +141,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   - Excluir o usuário esvazia o campo.
   - A API pública da LOA não mostra o campo: relação com usuário só sai para quem tem `list_loa`.
   - Evidência: `cmj/loa/models/m_loa.py:148-162`, `cmj/loa/forms/f_loa.py:102-105`,
-    `LoaService.responsaveis_coletivas_elegiveis` (`cmj/loa/services/s_loa.py:164-197`),
+    `LoaService.responsaveis_coletivas_elegiveis` (`cmj/loa/services/s_loa.py:178-211`),
     `_templates/v2018/loa/layouts.yaml:7`.
 
   Decidido em 2026-11-26.
@@ -150,14 +150,14 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 
 - LOA-CRUD-025 [observado] O recálculo roda ao salvar a LOA pelo formulário e a cada `save` de
   qualquer `EmendaLoa` da LOA. Evidência: `cmj/loa/forms/f_loa.py:169`,
-  `cmj/loa/models/m_emendaloa.py:826-834`.
+  `cmj/loa/models/m_emendaloa.py:790-799`.
 - LOA-CRUD-026 [retirada] O recálculo dependia de a LOA e a matéria estarem na legislatura atual.
   Substituída por LOA-CRUD-070.
 - LOA-CRUD-027 [implementado] Cada parlamentar vinculado à LOA recebe a disponibilidade de saúde e a
   de diversos da LOA divididas pelo número de vinculados, truncadas em centavos, e o total é a soma
   das duas partes. Sem parlamentar vinculado, nada muda. A exceção é a LOA do primeiro ano de uma
-  legislatura (LOA-CRUD-070). Evidência: `cmj/loa/services/s_loa.py:92-117`,
-  `cmj/loa/services/s_loa.py:468-481`.
+  legislatura (LOA-CRUD-070). Evidência: `cmj/loa/services/s_loa.py:106-131`,
+  `cmj/loa/services/s_loa.py:482-495`.
 - LOA-CRUD-028 [retirada] O recálculo separava parlamentares ativos com e sem emenda e inativos com
   emenda. Substituída por LOA-CRUD-070.
 - LOA-CRUD-029 [retirada] A prévia era reduzida ao maior múltiplo do número de ativos. Substituída
@@ -179,7 +179,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   vinculados à LOA; quem não tem mandato em nenhuma das duas legislaturas mantém o que tem. Sem
   mandato registrado numa das duas, vale LOA-CRUD-027. Os valores gravados nas LOAs de 2023 a 2027
   do banco de desenvolvimento são os mesmos que esta regra calcula (executado). Evidência:
-  `cmj/loa/services/s_loa.py:79-153`.
+  `cmj/loa/services/s_loa.py:93-167`.
 
 ### Detalhe: estrutura e acesso
 
@@ -191,7 +191,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-033 [implementado] O detalhe segue a visibilidade da lista (LOA-CRUD-010), pela mesma
   conferência da prestação de contas (`VisibilidadeLoaService.loa_visivel`): a LOA que o usuário não
   vê na lista responde 404, antes de qualquer cálculo. Evidência: `cmj/loa/views/v_loa.py:332-343`,
-  `cmj/loa/services/s_visibilidade.py:64-67`, `cmj/loa/services/s_emendaloa.py:287-308`.
+  `cmj/loa/services/s_visibilidade.py:64-67`, `cmj/loa/services/s_emendaloa.py:385-406`.
 - LOA-CRUD-034 [observado] Cada campo do layout passa pelo `hook_<campo>` da view. Se o hook levanta
   exceção, é chamado de novo com os mesmos argumentos e, se falhar outra vez, uma terceira vez só
   com o objeto, já sem tratamento: um resumo com erro roda três vezes e termina em erro 500.
@@ -203,7 +203,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-036 [implementado] O botão "Adicionar Emendas Impositivas" aparece quando a LOA não tem
   matéria ou a matéria não virou norma, para quem pode criar emenda: quem tem a permissão
   `loa.add_emendaloa` ou é operador de autor (`EmendaLoaService.pode_criar`, a mesma regra da
-  criação). Evidência: `cmj/loa/views/v_loa.py:303-322`, `cmj/loa/services/s_emendaloa.py:276-283`.
+  criação). Evidência: `cmj/loa/views/v_loa.py:303-322`, `cmj/loa/services/s_emendaloa.py:374-381`.
 - LOA-CRUD-037 [observado] Com norma, o campo matéria ou norma mostra "Norma Jurídica" com link para
   a norma; com matéria sem norma, o link da matéria, com a epígrafe curta no lugar do nome
   (`hook_materia`, que o `get_column` chama ao montar `materia|fk_urlize_for_detail`), e "Processo
@@ -225,47 +225,47 @@ remanescente e `Aimp` os ajustes impedidos.
 
 - LOA-CRUD-040 [observado] Há uma linha por parlamentar vinculado à LOA, primeiro os que têm mandato
   e depois os que não têm (LOA-CRUD-067), cada grupo em ordem de nome. Evidência:
-  `cmj/loa/services/s_loa.py:312-314`, `cmj/loa/services/s_loa.py:358-359`.
+  `cmj/loa/services/s_loa.py:326-328`, `cmj/loa/services/s_loa.py:372-373`.
 - LOA-CRUD-041 [observado] Cada linha tem as colunas de Saúde (10) e de Diversos (99), os dois
   primeiros itens de `TIPOEMENDALOA_CHOICE`. Evidência:
-  `cmj/loa/services/s_loa.py:243-244`,
+  `cmj/loa/services/s_loa.py:257-258`,
   `cmj/loa/models/m_emendaloa.py:62-69`.
 - LOA-CRUD-042 [observado] `D` é a soma das participações do parlamentar nas emendas da LOA do tipo
   em qualquer fase maior que zero (LOA-CRUD-065): inclui proposta e impedimento. Evidência:
-  `cmj/loa/services/s_loa.py:259-272`.
+  `cmj/loa/services/s_loa.py:273-286`.
 - LOA-CRUD-043 [implementado] `I` é a soma das participações nas emendas impedidas: as que estão na
   fase 40 (impedimento técnico) ou têm registro de ajuste vinculado, a mesma regra da prestação de
   contas (LOA-PCC-010). A emenda que passou pelo impedimento e seguiu sem ajuste conta como
   destinada. Evidência:
-  `cmj/loa/services/s_loa.py:250-272`,
+  `cmj/loa/services/s_loa.py:264-286`,
   `cmj/loa/services/s_prestacaoconta.py:309-313`.
 - LOA-CRUD-044 [observado] `Ac` é a soma dos ajustes do parlamentar em registros da LOA do mesmo
   tipo, vinculados a emenda desse tipo; `As`, a dos registros sem emenda. Os dois não filtram a fase
   do registro, e o valor do ajuste não é negativo (LOA-CRUD-066). O registro pode estar vinculado a
   várias emendas, e o valor do ajuste entra uma vez só. Evidência:
-  `cmj/loa/services/s_loa.py:274-304`.
+  `cmj/loa/services/s_loa.py:288-318`.
 - LOA-CRUD-045 [observado] `R = disp − D`, e o resultado é: já destinado `= D − I + Ac + As`; sem
   destinação `= disp − D + I − Ac − As`; impedimento técnico `= I − Ac`. Evidência:
-  `cmj/loa/services/s_loa.py:329-333`.
+  `cmj/loa/services/s_loa.py:343-347`.
 - LOA-CRUD-046 [implementado] Se o parlamentar tem mandato (LOA-CRUD-067) e a LOA tem norma, o
   impedimento técnico recebe mais `R − As`: o impedimento a sanar é o das emendas impedidas mais o
   remanescente, menos os ajustes (`I + R − Ac − As`). Para quem não tem mandato, fica `I − Ac`. Evidência:
-  `cmj/loa/services/s_loa.py:335-339`.
+  `cmj/loa/services/s_loa.py:349-353`.
 - LOA-CRUD-047 [retirada] O impedimento técnico virava zero quando seu módulo era igual ao de `R` e
   havia algum ajuste. Removida: compensava o uso do campo `ativo` do cadastro, e o caso passou a ser
   coberto por LOA-CRUD-046 com LOA-CRUD-067.
 - LOA-CRUD-048 [observado] Os totais de cada tipo são a soma das linhas. Evidência:
-  `cmj/loa/services/s_loa.py:353-355`.
+  `cmj/loa/services/s_loa.py:367-369`.
 - LOA-CRUD-049 [implementado] `Aimp`, a soma dos ajustes do parlamentar no tipo com registro na fase
   40 (impedido), sai do já destinado e entra no impedimento técnico e no sem destinação, haja ou não
   registro de prestação de contas: o ajuste impedido fica na coluna de impedimento enquanto estiver
   nessa fase, como a emenda que volta ao impedimento depois de aprovada ou em execução
   (LOA-CRUD-043). Evidência:
-  `cmj/loa/services/s_loa.py:341-345`.
+  `cmj/loa/services/s_loa.py:355-359`.
 - LOA-CRUD-050 [observado] Cada coluna de valor aparece quando o total dela é diferente de zero ou o
   usuário é superusuário. Quando a LOA tem registro de prestação de contas, as colunas de sem
   destinação não aparecem. O cabeçalho de cada tipo mostra o total já destinado. Evidência:
-  `cmj/loa/views/v_loa.py:452-467`, `cmj/loa/services/s_loa.py:365-367`,
+  `cmj/loa/views/v_loa.py:452-467`, `cmj/loa/services/s_loa.py:379-381`,
   `_templates/v2018/loa/widget_loaparlamentar_set_list.html:9-14`.
 - LOA-CRUD-051 [retirada] O resumo somava empenhado, liquidado, pago bruto e anulado por
   parlamentar. Removida: a execução dos empenhos fica na prestação de contas (LOA-PCC).
@@ -277,7 +277,7 @@ remanescente e `Aimp` os ajustes impedidos.
   `_templates/v2018/loa/widget_loaparlamentar_set_list.html:30-45`.
 - LOA-CRUD-054 [implementado] LOA sem parlamentar vinculado abre o detalhe com o resumo por
   parlamentar vazio e os totais zerados. Evidência:
-  `cmj/loa/services/s_loa.py:306-310`.
+  `cmj/loa/services/s_loa.py:320-324`.
 - LOA-CRUD-055 [observado] Cada acesso ao detalhe faz 322 ou 323 consultas nas LOAs de 2023 a 2027
   do banco de desenvolvimento, como anônimo (executado em 2026-11-25): 13 são dos três resumos
   (LOA-CRUD-071) e cerca de 280 vêm do menu e do breadcrumb do portal, comuns a todas as páginas e
@@ -289,7 +289,7 @@ remanescente e `Aimp` os ajustes impedidos.
   parlamentares, unidades ou entidades: as somas do resumo por parlamentar são agrupadas por
   parlamentar e tipo, em duas consultas para a LOA inteira, e a norma da matéria é consultada uma
   vez por acesso, não a cada linha dos templates. Os resumos não ficam em cache: cada acesso
-  reflete o banco. Evidência: `cmj/loa/services/s_loa.py:219-466`,
+  reflete o banco. Evidência: `cmj/loa/services/s_loa.py:233-480`,
   `cmj/loa/views/v_loa.py:441-529`.
 
 ### Detalhe: resumo por unidade orçamentária (`hook_resumo_unidades`)
@@ -300,15 +300,15 @@ remanescente e `Aimp` os ajustes impedidos.
   ("Totalização na aprovação, sem ajustes por impedimento técnico"); antes dela, totaliza as
   propostas, para acompanhar o processo legislativo. Vale também para o resumo por entidade
   (LOA-CRUD-060). Evidência:
-  `cmj/loa/services/s_loa.py:370-389`,
+  `cmj/loa/services/s_loa.py:384-403`,
   `cmj/loa/models/m_emendaloa.py:35-39`.
 - LOA-CRUD-057 [implementado] Agrupa por unidade em ordem de especificação, com os parlamentares em
   ordem de nome, a soma da unidade e o total geral. As emendas sem unidade formam o grupo "Sem
-  unidade orçamentária". Evidência: `cmj/loa/services/s_loa.py:391-415`,
+  unidade orçamentária". Evidência: `cmj/loa/services/s_loa.py:405-429`,
   `_templates/v2018/loa/emendaloa_totalize_unidade.html:17-18`.
 - LOA-CRUD-058 [implementado] A emenda impositiva sem participação de parlamentar entra nos resumos
   por unidade e por entidade com valor zero e uma linha de parlamentar sem nome. Evidência:
-  `cmj/loa/services/s_loa.py:383-386`.
+  `cmj/loa/services/s_loa.py:397-400`.
 - LOA-CRUD-059 [observado] A unidade e cada parlamentar levam à lista de prestação de contas, quando
   a LOA tem norma, ou à de emendas, filtradas pela unidade e pelo parlamentar. O grupo sem unidade
   (LOA-CRUD-057) e os parlamentares dele ficam sem link. Sem emendas, a tabela fica vazia, sem
@@ -319,11 +319,11 @@ remanescente e `Aimp` os ajustes impedidos.
 - LOA-CRUD-060 [observado] Mesma base do resumo por unidade, agrupada por entidade, com o nome
   fantasia em maiúsculas. Emendas sem entidade ou com nome fantasia vazio são ignoradas, então o
   total geral pode ser menor que o do resumo por unidade. Evidência:
-  `cmj/loa/services/s_loa.py:417-440`.
+  `cmj/loa/services/s_loa.py:431-454`.
 - LOA-CRUD-061 [implementado] Cada parlamentar aparece uma vez em cada entidade, com a soma das
   suas participações nas emendas dela, mesmo quando elas estão em unidades ou tipos diferentes, e os
   parlamentares da entidade saem em ordem de nome. Evidência:
-  `cmj/loa/services/s_loa.py:442-465`.
+  `cmj/loa/services/s_loa.py:456-479`.
 - LOA-CRUD-062 [retirada] Emenda impositiva com entidade e sem participação de parlamentar
   terminava em erro. Substituída por LOA-CRUD-058.
 - LOA-CRUD-063 [observado] A entidade e cada parlamentar levam à lista de prestação de contas, quando
@@ -350,7 +350,7 @@ remanescente e `Aimp` os ajustes impedidos.
   (LOA-LST-061), nas entidades e unidades do filtro da listagem (LOA-LST-030), nas entidades por LOA
   da API (LOA-PCL-083) e na lista de empenhos da LOA, que ainda não tem spec. Evidência:
   `cmj/loa/models/m_emendaloa.py:35-42`, `cmj/loa/views/v_loa.py:49-52`,
-  `cmj/loa/services/s_loa.py:259-265`, `cmj/loa/services/s_loa.py:128-139`,
+  `cmj/loa/services/s_loa.py:273-279`, `cmj/loa/services/s_loa.py:142-153`,
   `cmj/loa/views/v_financeiro_execucao.py:112-124`.
 
 ### Ativo e inativo pelo mandato
@@ -363,15 +363,15 @@ remanescente e `Aimp` os ajustes impedidos.
   que fazem os ajustes na execução. O campo `ativo` do cadastro não é consultado: quem ficou sem
   mandato numa legislatura pode voltar a ter em outra. A regra fica em
   `LoaService.parlamentares_com_mandato` e vale para a ordem das linhas, para a etiqueta e para
-  LOA-CRUD-046. Evidência: `cmj/loa/services/s_loa.py:43-63`, `cmj/loa/services/s_loa.py:246-247`,
-  `cmj/loa/services/s_loa.py:315-318`,
+  LOA-CRUD-046. Evidência: `cmj/loa/services/s_loa.py:57-77`, `cmj/loa/services/s_loa.py:260-261`,
+  `cmj/loa/services/s_loa.py:329-332`,
   `_templates/v2018/loa/widget_loaparlamentar_set_list.html:35`.
 - LOA-CRUD-069 [implementado] Os parlamentares originais da LOA são os que têm mandato na
   legislatura do projeto, a do ano anterior ao da LOA. Só diferem dos da legislatura do ano da LOA
   na LOA do primeiro ano de uma legislatura. São eles que dividem a disponibilidade no "Valor por
   Parlamentar" (LOA-CRUD-039), antes e depois da RCL definitiva, mesmo quando a legislatura
-  seguinte tem outro número de parlamentares. Evidência: `cmj/loa/services/s_loa.py:35-41`,
-  `cmj/loa/services/s_loa.py:65-69`.
+  seguinte tem outro número de parlamentares. Evidência: `cmj/loa/services/s_loa.py:49-55`,
+  `cmj/loa/services/s_loa.py:79-83`.
 
 ### Valor do ajuste
 

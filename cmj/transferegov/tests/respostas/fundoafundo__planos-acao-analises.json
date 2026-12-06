@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id_analise_plano_acao": 731,
+      "tipo_analise_plano_acao": "MERITO",
+      "tipo_resultado_analise_plano_acao": "APROVADO",
+      "data_analise_plano_acao": "2020-09-01",
+      "parecer_analise_plano_acao": "Esclarecer em qual inciso do decreto será utilizado o recurso, respeitando as competências conforme artigo 2º do Decreto 10.464/2020 e o mínimo de 20% para o inciso III, conforme art. 2º da Lei 14.017/2020, detalhando o público alvo dos editais.",
+      "tipo_origem_analise_plano_acao": "REPASSADOR",
+      "id_plano_acao": 179,
+      "id_historico_plano_acao": 3952
+    },
+    {
+      "id_analise_plano_acao": 3332,
+      "tipo_analise_plano_acao": "MERITO",
+      "tipo_resultado_analise_plano_acao": "APROVADO",
+      "data_analise_plano_acao": "2020-09-25",
+      "parecer_analise_plano_acao": "Aprovado o Plano de Ação, pois está em conformidade com os requisitos apresentados no Despacho de número 0605061/2020/SECDC/SECULT do Secretário Nacional de Economia Criativa e Diversidade Cultural, constante no Processo SEI nº 72031.007803/2020-91.",
+      "tipo_origem_analise_plano_acao": "REPASSADOR",
+      "id_plano_acao": 380,
+      "id_historico_plano_acao": 12255
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

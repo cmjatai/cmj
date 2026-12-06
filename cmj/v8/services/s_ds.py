@@ -57,6 +57,8 @@ SECOES = (
     Secao("estrutura", "Navegação e estrutura"),
     Secao("datas", "Datas e horas"),
     Secao("seletores-cor", "Seletores de cor"),
+    Secao("dados", "Dados"),
+    Secao("graficos", "Gráficos"),
 )
 
 # Símbolos do sprite ``v8/shell/icones.html``, na ordem dele.

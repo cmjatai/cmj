@@ -1,0 +1,1 @@
+import{eo as s,fo as o}from"./vendor-A3HMaf_1.js";import{t as r}from"./DossieDaTransferencia-hQOK9-Ag.js";var n={__name:"PaginaDoDossie",props:{dossie:{type:Object,required:!0}},setup(e){return(a,t)=>(o(),s(r,{dossie:e.dossie},null,8,["dossie"]))}};export{n as default};

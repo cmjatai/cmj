@@ -2,7 +2,9 @@
 {% load i18n %}
 
 {% block head_content %}{{ block.super }}
+{% if not exportacao_sem_verificacao %}
 <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+{% endif %}
 {% endblock %}
 
 {% block appvue_content %}
@@ -15,11 +17,17 @@
       <div class="card-body p-3">
 
         <h4 class="card-title mb-3">
+          {% if not exportacao_sem_verificacao %}
           <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" alt="reCAPTCHA Logo" class="mr-1" style="width: 36px; height: 36px;">
+          {% endif %}
           {{ recaptcha_gate_title|default:"Confirmação de Segurança"|safe }}
         </h4>
         <p class="text-muted mb-4">
+          {% if not exportacao_sem_verificacao %}
           {% trans "Confirme que você não é um robô." %}
+          {% else %}
+          {% trans "Escolha o formato do arquivo." %}
+          {% endif %}
         </p>
 
         {% if error %}
@@ -31,22 +39,42 @@
         <form method="post" action="{{ form_action }}">
           {% csrf_token %}
 
+          {% if not exportacao_sem_verificacao %}
           <div class="d-flex justify-content-center mb-3">
             <div class="g-recaptcha"
                  data-sitekey="{{ recaptcha_site_key }}">
             </div>
           </div>
+          {% endif %}
 
           <div class="d-flex justify-content-between">
             <a href="{{ recaptcha_return_url }}" class="btn btn-secondary">
               <i class="fa-solid fa-arrow-left me-1"></i>
               {% trans "Retornar" %}
             </a>
+            {% if exportacao_botoes %}
+            {% comment %}CORE-MFO-032: um botão por formato; o formato vai no corpo do POST{% endcomment %}
+            <div class="btn-group">
+              {% for formato, rotulo in exportacao_botoes %}
+              <button type="submit" class="btn btn-primary" name="format" value="{{ formato }}">
+                <i class="fa-solid fa-file-arrow-down me-1"></i>
+                {{ rotulo }}
+              </button>
+              {% endfor %}
+            </div>
+            {% else %}
             <button type="submit" class="btn btn-primary">
               <i class="fa-solid fa-file-lines me-1"></i>
               {{ recaptcha_gate_button }}
             </button>
+            {% endif %}
           </div>
+          {% if recaptcha_gate_download %}
+          <div class="alert alert-info mt-3 mb-0 d-message" role="alert" style="display: none;">
+            {% trans "O arquivo está sendo gerado e em breve estará na sua lista de downloads." %}
+            {% if not exportacao_sem_verificacao %}{% trans "Para baixar de novo, confirme o reCAPTCHA outra vez." %}{% endif %}
+          </div>
+          {% endif %}
         </form>
 
       </div>
@@ -54,3 +82,20 @@
   </div>
 </div>
 {% endblock base_content %}
+
+{% block extra_js %}
+{{ block.super }}
+{% if recaptcha_gate_download %}
+<script type="text/javascript">
+  // CORE-MFO-026: o download não troca a página; o reCAPTCHA vale uma vez só
+  $(document).ready(function() {
+    $('form').on('submit', function() {
+      $('.d-message').show();
+      if (window.grecaptcha) {
+        setTimeout(function() { grecaptcha.reset(); }, 1000);
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock extra_js %}

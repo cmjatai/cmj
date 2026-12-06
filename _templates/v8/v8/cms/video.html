@@ -1,0 +1,23 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Página de vídeo do cms (docs/specs/cms/videos.md): HTML do Django, sem Vue. O player é o bloco de incorporação. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block content %}
+  <article data-cms="pagina" data-cms-tipo="video">
+    <header>
+      {% include "v8/partials/cms/parlamentares.html" %}
+      <h1>{{ pagina.titulo }}</h1>
+      <p data-cms="dados-do-video"><small>{% if pagina.publicada_em %}<span>Publicado em <time datetime="{{ pagina.publicada_em|date:'c' }}">{{ pagina.publicada_em|date:"d/m/Y H:i" }}</time></span>{% endif %}{% include "v8/partials/cms/dados_do_video.html" with dados=noticia.video.dados %}</small></p>
+    </header>
+    {% include "v8/partials/cms/blocos.html" %}
+    {# A descrição sai como texto, com escape (CMS-VID-033). #}
+    {% if noticia.video.descricao %}<div data-cms="descricao-do-video">{{ noticia.video.descricao|linebreaks }}</div>{% endif %}
+  </article>
+  {% if noticia.anterior or noticia.proxima %}
+    <nav data-cms="vizinhas" aria-label="Vídeo anterior e próximo">
+      {% if noticia.anterior %}{% include "v8/partials/cms/vizinha.html" with vizinha=noticia.anterior rotulo="Anterior" rel="prev" %}{% endif %}
+      {% if noticia.proxima %}{% include "v8/partials/cms/vizinha.html" with vizinha=noticia.proxima rotulo="Próximo" rel="next" %}{% endif %}
+    </nav>
+  {% endif %}
+  {% include "v8/partials/cms/endereco_curto.html" %}
+{% endblock %}

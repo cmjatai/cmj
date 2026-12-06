@@ -1,0 +1,38 @@
+{
+ "data": [
+  {
+   "id_beneficiario_programa": 5398,
+   "cnpj_beneficiario_programa": "01165729000180",
+   "nome_beneficiario_programa": "JATAI",
+   "valor_beneficiario_programa": 694025.75,
+   "numero_emenda_beneficiario_programa": null,
+   "nome_parlamentar_beneficiario_programa": null,
+   "tipo_beneficiario_programa": "ESPECIFICO",
+   "nome_ente_beneficiario_programa": "MUNICIPIO DE JATAI",
+   "uf_ente_beneficiario_programa": "GO",
+   "nome_municipio_ente_beneficiario_programa": "JATAÍ",
+   "codigo_ibge_municipio_ente_beneficiario_programa": 5211909,
+   "id_ente_beneficiario_programa": 2395,
+   "id_programa": 8
+  },
+  {
+   "id_beneficiario_programa": 8691,
+   "cnpj_beneficiario_programa": "01165729000180",
+   "nome_beneficiario_programa": "MUNICIPIO DE JATAI",
+   "valor_beneficiario_programa": 1.0,
+   "numero_emenda_beneficiario_programa": null,
+   "nome_parlamentar_beneficiario_programa": null,
+   "tipo_beneficiario_programa": "ESPECIFICO",
+   "nome_ente_beneficiario_programa": "MUNICIPIO DE JATAI",
+   "uf_ente_beneficiario_programa": "GO",
+   "nome_municipio_ente_beneficiario_programa": "JATAÍ",
+   "codigo_ibge_municipio_ente_beneficiario_programa": 5211909,
+   "id_ente_beneficiario_programa": 2395,
+   "id_programa": 38
+  }
+ ],
+ "total_pages": 1,
+ "total_items": 2,
+ "page_number": 1,
+ "page_size": 200
+}

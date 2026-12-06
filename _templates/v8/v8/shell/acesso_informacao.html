@@ -1,0 +1,30 @@
+{% load cache v8_tags %}
+{# Painel de Acesso à Informação, na faixa da marca (docs/specs/cms/acesso-informacao.md, CMS-AIN-030 a 043): HTML do Django, sem Vue. O <details> abre sem JavaScript; o shell.js o fecha como os grupos do menu. Em cache pela versão do menu e pela parte da fonte, que não identifica o usuário: o painel não depende de permissão. #}
+{% v8_menu_versao as v8_versao %}{% v8_menu_fonte as v8_fonte %}
+{% cache 600 v8_painel_acesso v8_versao v8_fonte %}
+  {% v8_painel_acesso as v8_painel %}
+  {% if v8_painel %}
+    <div class="v8-acesso">
+      <details class="v8-acesso-painel">
+        <summary class="v8-acesso-gatilho"><span class="v8-acesso-sic" aria-hidden="true"></span><span>{{ v8_painel.titulo }}</span></summary>
+        <nav class="v8-acesso-conteudo" aria-label="{{ v8_painel.titulo }}">
+          <div class="v8-acesso-colunas">
+            {% for coluna in v8_painel.colunas %}
+              <div class="v8-acesso-coluna">
+                {% for categoria in coluna %}
+                  <div class="v8-acesso-categoria">
+                    <p class="v8-acesso-categoria-titulo" id="v8-{{ categoria.id }}">{{ categoria.rotulo }}</p>
+                    <ul class="v8-acesso-lista" aria-labelledby="v8-{{ categoria.id }}">{% include "v8/shell/acesso_informacao_itens.html" with itens=categoria.filhos %}</ul>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          {# Em tela estreita, o Radar e o selo ficam dentro do painel (CMS-AIN-042). #}
+          <div class="v8-acesso-marcas v8-acesso-marcas-no-painel">{% include "v8/shell/acesso_informacao_marcas.html" %}</div>
+        </nav>
+      </details>
+      <div class="v8-acesso-marcas v8-acesso-marcas-na-faixa">{% include "v8/shell/acesso_informacao_marcas.html" %}</div>
+    </div>
+  {% endif %}
+{% endcache %}

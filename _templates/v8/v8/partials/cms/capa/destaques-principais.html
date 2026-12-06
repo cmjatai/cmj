@@ -1,0 +1,18 @@
+{# Destaques principais da capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 e 033): uma faixa que rola de lado, sem script, com encaixe por destaque (D3), ao alcance do dedo, do teclado e da barra de rolagem; o crédito da imagem, discreto, junto do título (D10). Recebe dados. #}
+<section data-cms="capa-destaques" aria-labelledby="cms-capa-destaques">
+  <h2 id="cms-capa-destaques" data-so-leitor>{{ dados.titulo }}</h2>
+  <ol data-cms="faixa-de-destaques" tabindex="0" aria-labelledby="cms-capa-destaques">
+    {% for cartao in dados.cartoes %}
+      <li>
+        <article data-cms="destaque">
+          {% if cartao.imagem %}<a href="{{ cartao.url }}" tabindex="-1" aria-hidden="true"><img src="{{ cartao.imagem }}" alt=""{% if not forloop.first %} loading="lazy"{% endif %}></a>{% endif %}
+          <div>
+            <h3><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h3>
+            {% if cartao.credito %}<p data-cms="credito"><small>{{ cartao.credito }}</small></p>{% endif %}
+            {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

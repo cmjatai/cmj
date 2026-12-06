@@ -1,0 +1,15 @@
+{# Matérias legislativas ligadas à página (docs/specs/cms/noticia.md, CMS-NOT-013). #}
+{% if noticia.materias %}
+  <section data-cms="materias" aria-label="Matérias legislativas">
+    <h2>Matéria{{ noticia.materias|pluralize }} legislativa{{ noticia.materias|pluralize }}</h2>
+    <ul>
+      {% for materia in noticia.materias %}
+        <li>
+          <strong>{% if materia.url %}<a href="{{ materia.url }}">{{ materia.rotulo }}</a>{% else %}{{ materia.rotulo }}{% endif %}</strong>
+          <p><small>Apresentada em {{ materia.apresentada_em|date:"d/m/Y" }}{% if materia.autoria %} · Autoria: {{ materia.autoria }}{% endif %}{% if materia.texto_original %} · <a href="{{ materia.texto_original }}">Texto original</a>{% endif %}</small></p>
+          <p>{{ materia.ementa }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

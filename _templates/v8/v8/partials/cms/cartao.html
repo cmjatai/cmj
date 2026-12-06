@@ -1,0 +1,10 @@
+{# Cartão de notícia na listagem (docs/specs/cms/listagem.md, CMS-LIS-021, 022, 032 e 034). #}
+<article data-cms="cartao"{% if cartao.restrita %} data-restrita{% endif %}>
+  {% if cartao.imagem %}<a href="{{ cartao.url }}" tabindex="-1" aria-hidden="true"><img src="{{ cartao.imagem }}" alt="" loading="lazy"></a>{% endif %}
+  <div>
+    <p><small>{% if cartao.publicada_em %}<time datetime="{{ cartao.publicada_em|date:'c' }}">{{ cartao.publicada_em|date:"d \d\e F \d\e Y" }}</time>{% endif %}{% if cartao.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>
+    <h2><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h2>
+    {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
+    {% include "v8/partials/cms/parlamentares.html" with noticia=cartao %}
+  </div>
+</article>

@@ -3,6 +3,7 @@ import App from '~@/App.vue'
 import pinia from '~@/core/pinia'
 import { iniciarRolagens } from '~@/core/rolagem'
 import { criarRouter } from '~@/core/router'
+import { iniciarAcessibilidade } from '~@/core/acessibilidade'
 import { iniciarShell } from '~@/core/shell'
 import { abrirElemento, iniciarGatilhos } from '~@/core/triggers'
 import { toastsDasMensagens } from '~@/overlays/mensagens'
@@ -49,6 +50,7 @@ async function montar() {
   await router.isReady()
 
   iniciarShell({ abrirMenuEstreito })
+  iniciarAcessibilidade()
   iniciarRolagens()
   iniciarGatilhos()
   toastsDasMensagens()

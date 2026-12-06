@@ -1,0 +1,15 @@
+{
+ "data": [
+  {
+   "id_beneficiario": 7754,
+   "uf_beneficiario": "GO",
+   "nome_beneficiario": "MUNICIPIO DE JATAI",
+   "cnpj_beneficiario": "01165729000180",
+   "id_ente": 2395
+  }
+ ],
+ "total_pages": 1,
+ "total_items": 1,
+ "page_number": 1,
+ "page_size": 1
+}

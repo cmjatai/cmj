@@ -42,7 +42,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
 - API-GER-003 [observado] Só entra no registro o model cujo módulo é importado por
   `import_modules`: dez módulos `sapl.api.views_*` e dez de `cmj.api`. Cada módulo chama
   `build_class` ao ser importado. (executado) O resultado são 21 apps e 215 models. Evidência:
-  `sapl/api/views.py:147-160`, `cmj/api/views.py:35-48`.
+  `sapl/api/views.py:147-160`, `cmj/api/views.py:35-49`.
 - API-GER-004 [observado] `contenttypes` entra junto com `base`, `cerimonial` entra só com
   `Visitante` e `Visita`, e `core` entra sem o model de usuário e sem o registro de auditoria
   (API-ACS-039, 041); os demais apps entram com todos os models. (executado) Apps instalados

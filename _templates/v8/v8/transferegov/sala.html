@@ -1,0 +1,20 @@
+{% extends "v8/layouts/minimal.html" %}
+{% load v8_tags %}
+{# A sala de situação em tela cheia (docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-001): a ilha Vue monta as abas; sem JavaScript, ficam os totais, os alertas e o caminho ao explorador. #}
+{% block content %}
+  <section class="w-full" data-tgv="sala">
+    {% v8_island "transferegov-sala" props_sala %}
+      <header class="v8-pagina-cabecalho flex flex-wrap items-center justify-between gap-3">
+        <h1 class="v8-pagina-titulo">{{ v8.titulo }}{% if dados.sala.cabecalho.municipio %} · {{ dados.sala.cabecalho.municipio }}{% endif %}</h1>
+        <a class="v8-btn" href="{{ props_sala.enderecos.explorador }}">Voltar às transferências</a>
+      </header>
+      <p class="v8-alerta v8-alerta-aviso">A sala de situação usa JavaScript para as abas e os gráficos. Sem ele, ficam os totais e os alertas; o explorador funciona por inteiro.</p>
+      {% include "v8/partials/transferegov/totais.html" %}
+      <h2>Alertas</h2>
+      <ul data-tgv="alertas-da-sala">
+        {% for tipo in dados.sala.alertas.tipos %}<li data-tgv-alerta="{{ tipo.chave }}">{{ tipo.rotulo }}: {{ tipo.quantidade }}</li>{% endfor %}
+      </ul>
+      {% include "v8/partials/transferegov/fonte.html" with fonte=dados.fonte %}
+    {% endv8_island %}
+  </section>
+{% endblock %}

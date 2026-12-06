@@ -1,0 +1,9 @@
+{# Conteúdo padrão da tela de Transparência: os itens finais agrupados pela categoria (docs/specs/cms/transparencia.md, CMS-TRA-012). #}
+{% for grupo in conteudo %}
+  <section data-cms="grupo-da-transparencia">
+    {% if grupo.titulo %}<h2>{% if grupo.url %}<a href="{{ grupo.url }}"{% if grupo.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ grupo.titulo }}</a>{% else %}{{ grupo.titulo }}{% endif %}</h2>{% endif %}
+    <ul data-cms="cartoes-da-transparencia">
+      {% for cartao in grupo.cartoes %}{% include "v8/partials/cms/cartao_da_transparencia.html" %}{% endfor %}
+    </ul>
+  </section>
+{% endfor %}

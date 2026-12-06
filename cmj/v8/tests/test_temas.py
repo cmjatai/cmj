@@ -86,7 +86,9 @@ def test_html_sempre_traz_um_tema_do_registro():
         assert 'data-tema="terracota"' in atributos_html(html), layout
         # A página de prévia fixa o tema e vence o cookie.
         html = pagina_no_layout(
-            layout, cookies={"v8_tema": "terracota"}, contexto={"v8": {"tema": "contraste"}}
+            layout,
+            cookies={"v8_tema": "terracota"},
+            contexto={"v8": {"tema": "contraste"}},
         )
         assert 'data-tema="contraste"' in atributos_html(html), layout
         # Prévia com nome fora do registro não vale: fica o do cookie.

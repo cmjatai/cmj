@@ -1,6 +1,9 @@
-{% extends "v8/layouts/minimal.html" %}
+{% extends "v8/layouts/app_topbar.html" %}
+{# Página não encontrada do v8 (docs/specs/cms/apelidos-erros.md, CMS-APE-010 a 013): a mesma para o registro que não é lido e para o endereço que não existe; não reproduz nada do pedido. #}
 {% block content %}
-  <h1 class="v8-pagina-titulo">Página não encontrada</h1>
-  <p class="v8-alerta v8-alerta-aviso">O endereço pedido não existe nesta área do PortalCMJ.</p>
-  <p><a class="v8-btn" href="{% url 'cmj.v8:inicio' %}">Ir para o início</a></p>
+  <section data-v8-erro="404">
+    <h1 class="v8-pagina-titulo">Página não encontrada</h1>
+    <p>O endereço pedido não existe ou não está disponível para você.</p>
+    {% include "v8/partials/erros/caminhos.html" %}
+  </section>
 {% endblock %}

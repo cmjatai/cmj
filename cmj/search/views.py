@@ -334,17 +334,22 @@ class MateriaSearchView(
         return acesso_rapido_list
 
     def hook_epigrafe_ementa(self, obj):
-        html = f"""
-                <a href="{self.hook_texto_original(obj)}">{obj.epigrafe}</a><br>
-                {obj.ementa}"""
-        return html
+        # CORE-MFO-024: a marcação é só a do gancho; os textos saem escapados
+        return format_html(
+            '<a href="{}">{}</a><br>{}',
+            self.hook_texto_original(obj),
+            obj.epigrafe,
+            obj.ementa,
+        )
 
     def hook_header_autores_for_pdf(self):
         return force_str(_("Autores"))
 
     def hook_autores_for_pdf(self, obj):
         autores = list(obj.autores.values_list("nome", flat=True))
-        autores = list(map(lambda x: f'<span class="whitespace">{x}</span>', autores))
+        autores = [
+            format_html('<span class="whitespace">{}</span>', x) for x in autores
+        ]
         return autores
 
     def hook_header_epigrafe_ementa(self):
@@ -358,72 +363,9 @@ class MateriaSearchView(
         return f"{settings.BASE_URL}/materia/{id}"
 
     def render_to_pdf(self, context):
-
-        format_result = getattr(self.request, self.request.method).get("format", None)
-        if format_result == "pdf":
-            cd = self.form.cleaned_data if self.form.is_valid() else {}
-
-            filters = []
-
-            for k, v in cd.items():
-
-                if not v:
-                    continue
-
-                if k in ("ordenacao", "tipo_listagem"):
-                    continue
-
-                label = self.form.fields[k].label if k in self.form.fields else k
-
-                if k == "autoria_is":
-                    filtro = f"<strong>{label}:</strong> {Autor.objects.get(id=v).nome}"
-                elif k == "assuntos_is":
-                    items = (
-                        self.form.fields[k]
-                        .queryset.filter(id__in=v)
-                        .values_list("assunto", flat=True)
-                    )
-                    filtro = f'<strong>{label}:</strong> {", ".join([str(x) for x in items])}'
-                elif k == "uta_i":
-                    items = (
-                        self.form.fields[k]
-                        .queryset.filter(id__in=v)
-                        .values(
-                            "comissao__nome",
-                            "parlamentar__nome_parlamentar",
-                            "orgao__nome",
-                        )
-                    )
-                    join = ", ".join(
-                        [
-                            x["comissao__nome"]
-                            or x["parlamentar__nome_parlamentar"]
-                            or x["orgao__nome"]
-                            for x in items
-                        ]
-                    )
-                    filtro = f"<strong>{label}:</strong> {join}"
-                elif isinstance(v, (list, tuple)):
-                    filtro = (
-                        f'<strong>{label}:</strong> {", ".join([str(x) for x in v])}'
-                    )
-                elif not isinstance(v, QuerySet):
-                    filtro = f"<strong>{label}:</strong> {v}"
-                else:
-                    items = (
-                        self.form.fields[k]
-                        .queryset.filter(id__in=v)
-                        .values_list("descricao", flat=True)
-                    )
-                    filtro = f'<strong>{label}:</strong> {", ".join([str(x) for x in items])}'
-                filters.append(filtro)
-
-            if filters:
-                filters.insert(0, "<strong>FILTROS APLICADOS</strong>")
-                filters.append("")
-
-            context["filters"] = "<br>".join(filters)
-
+        # CORE-MFO-030: os filtros do PDF são os da página, montados pelo
+        # InfoFilterMixin, que escapa rótulos e valores
+        context["filters"] = self.infofilter(self.request.GET)
         return super().render_to_pdf(context)
 
     def to_json(self, context, for_format="json"):
@@ -496,10 +438,13 @@ class NormaSearchView(
         return force_str(_("Epígrafe / Ementa"))
 
     def hook_epigrafe_ementa(self, obj):
-        html = f"""
-                <a href="{self.hook_texto_integral(obj)}">{obj.epigrafe}</a><br>
-                {obj.ementa}"""
-        return html
+        # CORE-MFO-024: a marcação é só a do gancho; os textos saem escapados
+        return format_html(
+            '<a href="{}">{}</a><br>{}',
+            self.hook_texto_integral(obj),
+            obj.epigrafe,
+            obj.ementa,
+        )
 
     def __call__(self, request):
         call = SearchView.__call__(self, request)

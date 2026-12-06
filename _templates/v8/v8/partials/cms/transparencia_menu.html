@@ -1,0 +1,7 @@
+{# Menu de categorias da Transparência, aninhado (docs/specs/cms/transparencia.md, CMS-TRA-014). #}
+{% for categoria in categorias %}
+  <li>
+    {% if categoria.url %}<a href="{{ categoria.url }}"{% if categoria.atual %} aria-current="page"{% endif %}{% if categoria.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ categoria.rotulo }}</a>{% else %}<span{% if categoria.atual %} aria-current="page"{% endif %}>{{ categoria.rotulo }}</span>{% endif %}
+    {% if categoria.filhas %}<ul>{% include "v8/partials/cms/transparencia_menu.html" with categorias=categoria.filhas %}</ul>{% endif %}
+  </li>
+{% endfor %}

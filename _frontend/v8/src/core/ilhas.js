@@ -7,5 +7,15 @@ export const ilhas = {
   'ds-campos': () => import('~@/modules/ds/ilhas/DsCampos.vue'),
   'ds-estrutura': () => import('~@/modules/ds/ilhas/DsEstrutura.vue'),
   'ds-datas': () => import('~@/modules/ds/ilhas/DsDatas.vue'),
-  'ds-cor': () => import('~@/modules/ds/ilhas/DsCor.vue')
+  'ds-cor': () => import('~@/modules/ds/ilhas/DsCor.vue'),
+  'ds-dados': () => import('~@/modules/ds/ilhas/DsDados.vue'),
+  'ds-graficos': () => import('~@/modules/ds/ilhas/DsGraficos.vue'),
+  'transferegov-explorador': () => import('~@/modules/transferegov/ilhas/ExploradorDeTransferencias.vue'),
+  'transferegov-dossie': () => import('~@/modules/transferegov/ilhas/PaginaDoDossie.vue'),
+  // docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-001
+  'transferegov-sala': () => import('~@/modules/transferegov/ilhas/SalaDeSituacao.vue'),
+  // docs/specs/cms/acesso-rapido.md, CMS-ARS-011
+  'cms-acesso-rapido': () => import('~@/modules/cms/ilhas/AcessoRapido.vue'),
+  // docs/specs/cms/pacote-galeria.md, CMS-PAC-044
+  'cms-pacote-espera': () => import('~@/modules/cms/ilhas/EsperaDoPacote.vue')
 }

@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id_executor": 53502,
+      "id_meta": 129335,
+      "sequencial_meta": 1,
+      "nome_meta": "Meta 1",
+      "desc_meta": "Reforma Ginásio de Esportes JK",
+      "un_medida_meta": "UN",
+      "qt_unidade_meta": 1,
+      "vl_custeio_emenda_especial_meta": 0.0,
+      "vl_investimento_emenda_especial_meta": 696500.0,
+      "vl_custeio_recursos_proprios_meta": 2303500.0,
+      "vl_investimento_recursos_proprios_meta": 0.0,
+      "vl_custeio_rendimento_meta": 0.0,
+      "vl_investimento_rendimento_meta": 0.0,
+      "vl_custeio_doacao_meta": 0.0,
+      "vl_investimento_doacao_meta": 0.0,
+      "qt_meses_meta": 36
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 1,
+  "page_number": 1,
+  "page_size": 1
+}

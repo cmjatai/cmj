@@ -1,19 +1,22 @@
 # V8: componentes base
 
 Status: implementado
-Última verificação: 2026-11-22 (branch `refact_v8`, sobre o commit `2ba9aef96`)
+Última verificação: 2026-12-04 (branch `transferegov`, sobre o commit `018ab47c2`)
 Código principal: `_frontend/v8/src/componentes/`, `_frontend/v8/src/css/temas/oficial/primitivos.css`,
 `_frontend/v8/src/css/temas/oficial/campos.css`, `_frontend/v8/src/css/temas/oficial/estrutura.css`,
-`_frontend/v8/src/css/temas/oficial/datas.css`, `_frontend/v8/src/css/temas/oficial/cor.css`
+`_frontend/v8/src/css/temas/oficial/datas.css`, `_frontend/v8/src/css/temas/oficial/cor.css`,
+`_frontend/v8/src/css/temas/oficial/dados.css`, `_frontend/v8/src/componentes/graficos/`
 Testes: `_frontend/v8/tests/componentes/componentes.spec.js`,
 `_frontend/v8/tests/componentes/campos.spec.js`,
 `_frontend/v8/tests/componentes/estrutura.spec.js`, `_frontend/v8/tests/componentes/datas.spec.js`,
-`_frontend/v8/tests/componentes/cor.spec.js`, `_frontend/v8/tests/componentes/textos.spec.js`
+`_frontend/v8/tests/componentes/cor.spec.js`, `_frontend/v8/tests/componentes/textos.spec.js`,
+`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
 
 Componentes Vue de uso geral, construídos sobre as primitivas do Reka UI e vestidos pelo tema em
 vigor. São a base das telas do v8 e aparecem na vitrine do design system (`ds.md`). Cobrem todas
 as primitivas do Reka UI que têm visual próprio; as que duplicam o que o v8 já tem e as que não têm
-visual ficam fora (Fora do escopo).
+visual ficam fora (Fora do escopo). O grupo "Dados" reúne os que nenhuma primitiva cobre e que as
+telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md`, TGV-TEL-079).
 
 ### Base
 
@@ -63,7 +66,7 @@ visual ficam fora (Fora do escopo).
 | `Divisor` | Splitter | Painéis com divisória arrastável |
 | `AreaRolagem` | ScrollArea | Rolagem com barra própria |
 | `Separador` | Separator | Linha entre conteúdos |
-| `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela |
+| `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela; tamanhos `sm` a `xl`, contorno e modo decorativo; o par do Django é a tag `v8_avatar` (`avatar.md`) |
 | `Progresso` | Progress | Barra de progresso |
 | `Proporcao` | AspectRatio | Caixa com proporção fixa |
 
@@ -94,6 +97,22 @@ visual ficam fora (Fora do escopo).
 | `AmostraCor` | ColorSwatch | Amostra de uma cor |
 | `PaletaCores` | ColorSwatchPicker | Escolha entre cores prontas |
 
+### Dados
+
+| Componente | Primitivas do Reka UI | Uso |
+| --- | --- | --- |
+| `Tabela` | Nenhuma: a classe `v8-tabela` | Linhas de dados, com ordenação pelo cabeçalho e seleção de linha |
+| `Etiqueta` | Nenhuma: a classe `v8-etiqueta` | Texto curto com o tom de uma cor semântica |
+| `BarraDeFiltros` | Nenhuma | Controles de filtro e os filtros aplicados como fichas removíveis |
+| `LinhaDoTempo` | Nenhuma: compõe `Recolhivel`, `IntervaloDeAnos` e `Etiqueta` | Gantt sem biblioteca, com grupos, marcos, hoje e zoom por anos |
+| `IntervaloDeAnos` | Nenhuma: compõe `GrupoAlternadores` e `Deslizante` | Período de anos por atalhos ("Tudo", "10 anos", "5 anos", "2 anos", "Ano corrente") e deslizante |
+
+### Gráficos
+
+| Componente | Biblioteca | Uso |
+| --- | --- | --- |
+| `Grafico` | Apache ECharts (`echarts/core`, renderizador SVG) | Barra, linha e rosca por atalho; o `option` do ECharts para os casos ricos, como o Pareto |
+
 ## Escopo
 
 - Frontend: a pasta `componentes` de `_frontend/v8/src/` e o CSS dos componentes no tema oficial.
@@ -107,7 +126,7 @@ visual ficam fora (Fora do escopo).
 
 - V8-CMP-001 [implementado] Os componentes base ficam em `src/componentes/`, um por arquivo, com os
   nomes das tabelas acima, e cada um usa as primitivas do Reka UI correspondentes. Evidência:
-  `_frontend/v8/src/componentes/Abas.vue:43`, `_frontend/v8/src/componentes/Selecao.vue:85`.
+  `_frontend/v8/src/componentes/Abas.vue:43`, `_frontend/v8/src/componentes/Selecao.vue:91`.
 - V8-CMP-002 [implementado] Cada componente é um invólucro fino: recebe os dados por props e devolve
   o valor por `v-model`, sem regra de negócio e sem requisição ao servidor. Evidência:
   `_frontend/v8/src/componentes/Abas.vue:56`, `_frontend/v8/src/componentes/Chave.vue:44`.
@@ -115,7 +134,7 @@ visual ficam fora (Fora do escopo).
   dos atributos que o Reka UI põe nos elementos (`data-state`, `data-disabled`, `data-highlighted`,
   `data-placeholder`), sem estado visual próprio em JavaScript. Evidência:
   `_frontend/v8/src/css/temas/oficial/primitivos.css:7`,
-  `_frontend/v8/src/css/temas/oficial/primitivos.css:285`.
+  `_frontend/v8/src/css/temas/oficial/primitivos.css:294`.
 - V8-CMP-004 [implementado] O conteúdo flutuante de `Dica`, `Popover`, `MenuSuspenso` e `Selecao`
   vai para o `body` e usa a camada `--z-popover`, que fica acima de drawers, modals e toasts. Aberto
   dentro de um modal, ESC fecha só o flutuante. `SelecaoBusca` e `Autocompletar` usam a lista de
@@ -133,6 +152,12 @@ visual ficam fora (Fora do escopo).
 - V8-CMP-007 [implementado] Os componentes não usam cor, raio, sombra, duração nem camada literais:
   tudo vem dos tokens, e por isso seguem o tema e o modo em vigor. Evidência:
   `_frontend/v8/src/css/temas/oficial/primitivos.css:105`.
+- V8-CMP-009 [implementado] O valor escolhido na `Selecao` fica numa linha só, com reticências
+  quando não cabe, e o texto inteiro vai no `title` do gatilho: um rótulo longo não aumenta a
+  altura do campo nem desalinha a linha de uma barra de filtros. O `GrupoAlternadores` não quebra
+  o texto de um botão; na tela estreita, os botões passam para a linha de baixo. Evidência:
+  `_frontend/v8/src/componentes/Selecao.vue:13`, `_frontend/v8/src/css/temas/oficial/primitivos.css:224`,
+  `_frontend/v8/src/css/temas/oficial/campos.css:15`.
 
 ### Grupos
 
@@ -168,6 +193,155 @@ visual ficam fora (Fora do escopo).
   de páginas, de remover, de mostrar opções, de passos e de calendário) saem em português nos
   componentes. Evidência: `_frontend/v8/src/componentes/datas.js:13`, `_frontend/v8/src/componentes/Etapas.vue:39`, `_frontend/v8/src/componentes/Paginacao.vue:17`.
 
+### Dados
+
+- V8-CMP-045 [implementado] Os componentes da tabela "Dados" ficam em `src/componentes/`, um por
+  arquivo, em `<script setup>` com as seções na ordem do projeto. Não têm primitiva própria do Reka
+  UI: são Vue sobre classes do tema, e a `LinhaDoTempo` compõe outros componentes base. São
+  invólucros finos, como os demais (V8-CMP-002): recebem os dados por props, devolvem por
+  `v-model` e eventos, não fazem requisição nem calculam regra, e não renderizam HTML recebido. O
+  CSS do grupo fica em `dados.css` do oficial, importado como os outros grupos, só com tokens, sem
+  `z-index` e com o movimento em `--duracao`. Evidência:
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:181`, `_frontend/v8/src/css/temas/oficial/index.css:15`,
+  `_frontend/v8/src/css/temas/oficial/dados.css:343`.
+- V8-CMP-046 [implementado] `Tabela` recebe `colunas` (`{ chave, rotulo, ordenavel, ordenarPor,
+  alinhar }`) e `linhas` (com `id`), mostra `linha[chave]` ou o slot `celula-<chave>` (com `linha`
+  e `valor`) e, sem linhas, o `rotuloVazio`. Os cabeçalhos são `th scope="col"`; a coluna ordenável
+  tem um botão dentro do `th` e `aria-sort`. O `v-model:ordem` é a chave da coluna (ou o
+  `ordenarPor` dela, quando a chave da ordem difere da do campo), com `-` na frente no sentido
+  decrescente: o primeiro clique numa coluna pede o crescente, e o seguinte alterna. A tabela não
+  ordena: quem a usa pede os dados na ordem. Com `selecionavel` (o padrão), cada linha recebe foco e
+  emite `selecionar(linha)` no clique e no Enter. Evidência: `_frontend/v8/src/componentes/Tabela.vue:15`,
+  `_frontend/v8/src/componentes/Tabela.vue:53`, `_frontend/v8/src/componentes/Tabela.vue:127`.
+- V8-CMP-047 [implementado] `Etiqueta` recebe `tom` (`neutra`, `sucesso`, `aviso`, `perigo` ou
+  `info`) e o texto no slot, na classe `v8-etiqueta` com o modificador do tom; tom desconhecido vale
+  como `neutra`. Os modificadores ficam em `componentes.css`, para servir também às páginas Django,
+  e usam só as cores semânticas que o tema já tem; `-ok` continua como sinônimo de `-sucesso`. O
+  texto diz o significado: a cor nunca é o único sinal. Evidência:
+  `_frontend/v8/src/componentes/Etiqueta.vue:31`, `_frontend/v8/src/css/temas/oficial/componentes.css:220`.
+- V8-CMP-048 [implementado] `BarraDeFiltros` põe os controles do slot numa área própria e, abaixo,
+  os filtros de `ativos` (`{ chave, rotulo, valor }`) como fichas, cada uma com um botão de remover
+  com nome acessível ("Remover o filtro UF: GO"), mais o botão "Limpar filtros". Emite
+  `remover(chave)` e `limpar`, sem guardar filtro nenhum. Evidência:
+  `_frontend/v8/src/componentes/BarraDeFiltros.vue:30`, `_frontend/v8/src/componentes/BarraDeFiltros.vue:51`.
+- V8-CMP-049 [implementado] `LinhaDoTempo` recebe `linhas` (`{ id, grupo, rotulo, subrotulo,
+  inicio, fim, fim_estimado, analise_ate, marcos, tom, rotulo_do_tom }`, datas em ISO) e `hoje`.
+  Agrupa por `grupo`, do mais recente ao mais antigo, com os três primeiros abertos e os outros
+  recolhíveis (`gruposAbertos`; `agrupar` desliga os grupos). Cada linha tem a barra do `inicio` ao
+  `fim`, a cor do `tom`, o trecho de análise listrado até `analise_ate`, o fim estimado tracejado e
+  rotulado "estimado" (`fim_estimado` é a data projetada, ou `true` quando o próprio `fim` é
+  projetado; o rótulo fica sob o trecho, com o fundo da linha, e a linha de hoje passa por trás
+  dele, sem cortar o texto) e os marcos com uma forma por tipo (envio, resultado, celebração, fim). Um tipo sem
+  forma própria pode escolher, em `tiposDeMarco`, a estrela ou o triângulo (`forma`); sem
+  escolha, fica com o círculo vazado. O `nivel` da linha (0, 1 ou 2) recua o rótulo, para a linha
+  que fica sob outra (`docs/specs/transferegov/metas.md`, TGV-MET-043). A linha de
+  hoje cruza as linhas e aparece no eixo, e a legenda mostra os tons presentes, a análise, o
+  estimado, os tipos de marco e hoje. Clicar numa linha emite `selecionar(id)`. Evidência:
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:62`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:108`,
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:433`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:115`, `_frontend/v8/src/css/temas/oficial/dados.css:365`.
+- V8-CMP-050 [implementado] O zoom da `LinhaDoTempo` é o `IntervaloDeAnos` (V8-CMP-053) sobre o
+  domínio do primeiro ao último ano das datas e de hoje: as predefinições "Tudo", "10 anos",
+  "5 anos" e "2 anos" (os anos que terminam no de hoje, dentro do que os dados alcançam) e "Ano
+  corrente", e um intervalo de anos no `Deslizante`. Mexer no intervalo tira a marca da
+  predefinição; dados novos reaplicam a que está marcada. A barra fora da janela é recortada. O
+  zoom tem o rótulo visível "Janela do gráfico", que o separa de um filtro de período (decisão do
+  responsável, 2026-12-04). Evidência: `_frontend/v8/src/componentes/LinhaDoTempo.vue:10`,
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:16`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:322`,
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:393`.
+- V8-CMP-054 [implementado] A `LinhaDoTempo` é um contêiner: quando ela própria tem 64rem ou
+  mais, a coluna dos rótulos passa de 14rem para 20rem. Rótulo e subrótulo de cada linha vão até
+  duas linhas, com reticências, e o texto inteiro fica no `title` e no nome acessível da linha
+  (V8-CMP-051) (decisão do responsável, 2026-12-04). Evidência: `_frontend/v8/src/componentes/LinhaDoTempo.vue:79`,
+  `_frontend/v8/src/css/temas/oficial/dados.css:156`, `_frontend/v8/src/css/temas/oficial/dados.css:306`,
+  `_frontend/v8/src/css/temas/oficial/dados.css:512`.
+- V8-CMP-051 [implementado] Cada linha da `LinhaDoTempo` é um botão, que recebe foco e responde ao
+  teclado, com o nome acessível em texto: rótulo, período, análise, fim estimado, marcos com data
+  e o rótulo do tom. O rótulo do tom também aparece na linha, numa `Etiqueta` do mesmo tom, e por
+  isso a cor nunca é o único sinal. O movimento usa `--duracao`, que o tema zera com
+  `prefers-reduced-motion`. Evidência: `_frontend/v8/src/componentes/LinhaDoTempo.vue:73`,
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:86`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:455`.
+- V8-CMP-052 [implementado] Os componentes do grupo "Dados" aparecem na vitrine pela ilha
+  `ds-dados`, com dados fixos e fictícios e sem requisição, na seção própria "Dados" (D9,
+  `ds.md`, V8-DS-019). Evidência: `_frontend/v8/src/core/ilhas.js:11`,
+  `_templates/v8/v8/partials/ds/dados.html:2`.
+- V8-CMP-053 [implementado] `IntervaloDeAnos` escolhe um período de anos num domínio (`min`, `max`
+  e o ano de `hoje`): atalhos "Tudo", "10 anos", "5 anos", "2 anos" e "Ano corrente", contados do
+  ano de hoje e limitados ao domínio, e um `Deslizante` de anos com o texto do intervalo. O
+  v-model é `[primeiro, ultimo]`, e `null` vale como o domínio inteiro; o atalho marcado vem do
+  `v-model:atalho` ou, sem ele, do próprio intervalo. `update:modelValue` acompanha o arraste, e
+  `confirmar` sai ao escolher um atalho e ao soltar o deslizante, que avisa o fim do arraste pelo
+  evento `confirmar` (o `valueCommit` do Reka). A regra dos atalhos fica num módulo de funções
+  puras, que a `LinhaDoTempo` também usa (D14). Evidência: `_frontend/v8/src/componentes/anos.js:6`,
+  `_frontend/v8/src/componentes/anos.js:23`, `_frontend/v8/src/componentes/anos.js:49`,
+  `_frontend/v8/src/componentes/IntervaloDeAnos.vue:104`, `_frontend/v8/src/componentes/IntervaloDeAnos.vue:114`,
+  `_frontend/v8/src/componentes/Deslizante.vue:10`, `_frontend/v8/src/modules/ds/ilhas/DsDados.vue:61`.
+
+### Gráficos
+
+O grupo nasceu nos painéis do transferegov (`docs/specs/transferegov/paineis.md`), a primeira
+tela do v8 com gráfico. O ECharts é a biblioteca única de gráficos do v8 (decisão do responsável
+de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram decididas em
+2026-12-04 pela recomendação, por delegação do responsável.
+
+- V8-CMP-060 [implementado] `Grafico` fica em `src/componentes/Grafico.vue` e importa o ECharts por
+  partes (`echarts/core`, os gráficos de barra, linha, pizza, funil e radar, os componentes de grade, dica,
+  legenda e acessibilidade, e o renderizador SVG), numa peça própria que os testes podem trocar
+  (D10). Evidência: `_frontend/v8/src/componentes/graficos/motor.js:8`,
+  `_frontend/v8/src/componentes/graficos/motor.js:11`.
+- V8-CMP-061 [implementado] Atalhos por tipo: `tipo` (`barras`, `linhas`, `rosca`, `funil` ou `radar`), `categorias`,
+  `series` (`{ nome, valores, tipo?, eixo?, cor? }`), `empilhado`, `horizontal`, `formato` (`moeda`,
+  `quantidade` ou `percentual`) e `formatoSecundario` montam o `option`. Uma série pode trocar de
+  tipo (barra com linha) e usar o segundo eixo (`eixo: 1`), com o formato secundário. O `opcao`
+  recebido é mesclado por cima, para os casos ricos. A montagem é uma função pura, testada sem
+  navegador. Evidência: `_frontend/v8/src/componentes/graficos/opcao.js:342`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:288`.
+- V8-CMP-062 [implementado] As cores saem dos tokens do tema em vigor (`--cor-texto`, `--cor-borda`,
+  `--cor-superficie` e a paleta), sem cor literal nem token novo (D11). A paleta começa pelas cores
+  de matiz distinto, com um só azul (`--cor-primaria`, `--cor-sucesso`, `--cor-aviso`,
+  `--cor-perigo` e `--cor-texto-suave`), e só depois traz os outros azuis do tema (`--cor-info`,
+  `--cor-realce` e `--cor-primaria-forte`) (D13). A série pode pedir um desses tokens pelo nome
+  (`cor`). O gráfico é refeito quando o tema ou o modo da página mudam. Evidência:
+  `_frontend/v8/src/componentes/graficos/opcao.js:9`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:22`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:69`, `_frontend/v8/src/componentes/Grafico.vue:139`.
+- V8-CMP-063 [implementado] O gráfico acompanha o tamanho do contêiner, é descartado ao desmontar e
+  tem um rótulo acessível (`rotulo`) e a descrição gerada pelo módulo de acessibilidade do
+  ECharts (`aria`). A legenda e os rótulos dos eixos cabem na área, medidos na fonte em vigor: a
+  grade desce conforme as linhas da legenda, e o rótulo de categoria longo é truncado (e girado,
+  no eixo deitado), com o nome inteiro na dica. Quem usa o componente deve dar os números também
+  em texto ou tabela: a cor não é o único sinal (D12). Evidência: `_frontend/v8/src/componentes/Grafico.vue:5`,
+  `_frontend/v8/src/componentes/Grafico.vue:131`, `_frontend/v8/src/componentes/Grafico.vue:150`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:359`, `_frontend/v8/src/componentes/graficos/opcao.js:361`, `_frontend/v8/src/componentes/graficos/opcao.js:94`, `_frontend/v8/src/componentes/graficos/opcao.js:113`, `_frontend/v8/src/componentes/graficos/opcao.js:312`.
+- V8-CMP-064 [implementado] O componente não faz requisição e não renderiza HTML recebido: rótulos e
+  valores entram como texto, e a dica é montada pelo ECharts, que escapa os nomes, com os valores
+  formatados pelo componente. Evidência: `_frontend/v8/src/componentes/graficos/opcao.js:132`.
+- V8-CMP-065 [implementado] `Grafico` aparece na vitrine pela ilha `ds-graficos`, na seção própria
+  "Gráficos" (`ds.md`, V8-DS-020), com dados fixos e fictícios: barras empilhadas, linha, rosca,
+  um Pareto com o acumulado no segundo eixo, funil, radar e uma carta de controle com faixas e
+  pontos em destaque. Evidência: `_frontend/v8/src/core/ilhas.js:12`,
+  `_templates/v8/v8/partials/ds/graficos.html:2`, `_frontend/v8/src/modules/ds/ilhas/DsGraficos.vue:49`.
+- V8-CMP-066 [implementado] `tipo="funil"` desenha a primeira série como funil, com as etapas na
+  ordem das categorias (sem reordenar), a largura proporcional ao valor (de 0 ao maior), uma só
+  cor (a da série ou a primeira da paleta) e, ao lado de cada etapa, o rótulo com o valor e a
+  parte da primeira etapa. Sem legenda; a dica traz o valor formatado. Nasceu na sala de situação
+  do transferegov (`docs/specs/transferegov/sala-de-situacao.md`, D9). Evidência:
+  `_frontend/v8/src/componentes/graficos/opcao.js:154`.
+- V8-CMP-067 [implementado] `tipo="radar"` desenha um eixo por categoria e uma área por série, nas
+  cores da paleta, com a legenda quando há mais de uma série. Cada eixo vai de `minimo` (ou 0) a
+  `maximo` ou, sem ele, ao maior valor das séries naquele eixo. Com o tamanho da área, o radar
+  fica abaixo da legenda, com espaço para os nomes dos eixos. Quem usa o radar com unidades
+  diferentes nos eixos manda os valores já em escala comum (D9 da sala de situação). Evidência:
+  `_frontend/v8/src/componentes/graficos/opcao.js:196`.
+- V8-CMP-068 [implementado] Nos tipos com eixos, `faixas` (`[{ nome, inferior, superior, cor?,
+  degraus? }]`) desenha faixas preenchidas atrás das séries, de `inferior` a `superior` em cada
+  categoria, em degraus quando pedido, fora da dica e com uma entrada só na legenda; uma série
+  aceita `destaques` (`[{ indice, cor? }]`, pontos maiores na cor do token, perigo sem ela) e
+  `tracejado`; `minimo` e `maximo` fixam o eixo de valor. Juntos, montam a carta de controle.
+  Evidência: `_frontend/v8/src/componentes/graficos/opcao.js:242`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:274`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:292`,
+  `_frontend/v8/src/componentes/graficos/opcao.js:330`, `_frontend/v8/src/componentes/Grafico.vue:74`.
+
 ## Requisitos de segurança
 
 - V8-CMP-040 [implementado] Os componentes não renderizam HTML recebido por prop: rótulos e textos
@@ -176,7 +350,10 @@ visual ficam fora (Fora do escopo).
 
 ## Riscos de segurança
 
-Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código escrito.
+Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código escrito, nem em
+2026-12-03, na do grupo "Dados" (sem requisição, sem HTML recebido, só dados por props), nem em
+2026-12-04, na do grupo "Gráficos" (sem requisição, sem HTML recebido nem formatador de dica com
+HTML).
 
 ## Dúvidas
 
@@ -206,6 +383,31 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código e
   sempre vê e digita `DD/MM/AAAA`. Recomendação: texto ISO (V8-CMP-030), o mesmo dos formulários do
   Django e da API, e `{ inicio, fim }` para períodos. Alternativas: o texto como o usuário vê, ou os
   objetos de data do Reka. Decisão (2026-11-22): texto ISO.
+- D9. Seção própria do grupo "Dados" na vitrine. Uma seção nova exige uma entrada em
+  `s_ds.SECOES` e o nome dela no teste de V8-DS-010 (`cmj/v8/tests/test_ds.py`). Até isso, a ilha
+  `ds-dados` fica na parcial da seção "Componentes base", com um título "Dados". Recomendação:
+  seção própria, "Dados", depois de "Seletores de cor", com a parcial `dados.html` e uma regra
+  V8-DS em `ds.md`. Decisão (2026-12-03): a recomendação (V8-DS-019).
+
+- D10. Como carregar o ECharts. Recomendação: por partes, com o renderizador SVG, numa peça
+  (`graficos/motor.js`) que o componente usa e os testes trocam; o `vue-echarts` não entra.
+  Decisão (2026-12-04, pela recomendação, por delegação do responsável): a recomendação.
+- D11. Paleta das séries. Opções: (a) os tokens que o tema já tem; (b) tokens novos de gráfico.
+  Recomendação: (a), sem cor nova; um tema que precise de outra paleta cria os tokens depois.
+  Decisão (2026-12-04, pela recomendação, por delegação do responsável): (a).
+- D12. Acessibilidade. Recomendação: rótulo e descrição do ECharts no componente, e os números em
+  texto ou tabela por quem usa, porque a descrição gerada não substitui os dados. Decisão
+  (2026-12-04, pela recomendação, por delegação do responsável): a recomendação.
+- D14. Intervalo de anos como componente. O responsável pediu, no teste dos painéis do
+  transferegov, o limitador de período da linha do tempo também no painel
+  (`docs/specs/transferegov/paineis.md`, D11). Opções: (a) extrair os atalhos e o deslizante da
+  `LinhaDoTempo` para um componente do grupo "Dados", usado pelos dois; (b) copiar os controles.
+  Recomendação: (a). Decisão (2026-12-04, do responsável): (a) (V8-CMP-053).
+- D13. Ordem da paleta. No teste dos painéis no navegador, o tema oficial mostrou quatro azuis
+  (primária, primária forte, informação e realce), e no modo escuro o realce e a primária forte
+  coincidem: séries vizinhas nesses tokens não se distinguem. Opções: (a) um só azul por gráfico,
+  com a paleta começando pelas cores de matiz distinto; (b) manter a ordem; (c) tokens novos de
+  gráfico, reabrindo a D11. Recomendação: (a). Decisão (2026-12-04, do responsável): (a).
 
 ## Fora do escopo
 
@@ -214,5 +416,5 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código e
 - Utilitários sem visual: ConfigProvider, FocusScope, VisuallyHidden, Primitive, Presence,
   Teleport, Viewport, Collection, DismissableLayer, RovingFocus e Popper.
 - Conferir no jsdom a navegação por setas das primitivas: fica para a conferência no navegador.
-- Componentes de regra de negócio do projeto.
+- Componentes de regra de negócio do projeto: o grupo "Dados" é genérico, e cada módulo o compõe.
 - Substituir as classes `v8-*` usadas nas páginas Django por componentes Vue.

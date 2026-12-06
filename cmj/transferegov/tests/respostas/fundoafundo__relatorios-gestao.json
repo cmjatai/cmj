@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "id_relatorio_gestao": 22001,
+      "data_relatorio_gestao": "2025-11-25",
+      "data_e_hora_relatorio_gestao": "2025-11-25T08:09:33",
+      "tipo_relatorio_gestao": "PARCIAL",
+      "situacao_relatorio_gestao": "EM_COMPLEMENTACAO",
+      "valor_executado_relatorio_gestao": 0.0,
+      "valor_pendente_relatorio_gestao": 2434034.56,
+      "resultados_alcancados_metas_relatorio_gestao": "Em atenção ao Ofício Circular nº 3/2025 – SEMOB/MCID, que trata daprestação de contas do Plano de Ação referente ao Auxílio Emergencial destinado àgratuidade das pessoas idosas no transporte público, o Município de Rio Verde – GOvem, por meio deste, prestar os devidos esclarecimentos. CONFORME OFICI",
+      "descritivo_relatorio_gestao": "O recurso federal, no valor de R$ 2.434.034,56 (dois milhões, quatrocentos etrinta e quatro mil, trinta e quatro reais e cinquenta e seis centavos), foi regularmentetransferido ao Município de Rio Verde com base na Emenda Constitucional nº 123/2022 ena Portaria Interministerial MDR/MMFDH nº 09/2022,",
+      "contrapartida_relatorio_gestao": "Não Utilizado",
+      "endereco_eletronico_publicidade_acoes_relatorio_gestao": "https://www.rioverde.go.gov.br/",
+      "declaracao_conformidade_relatorio_gestao": true,
+      "id_plano_acao": 7841
+    },
+    {
+      "id_relatorio_gestao": 26086,
+      "data_relatorio_gestao": "2026-08-28",
+      "data_e_hora_relatorio_gestao": "2026-08-28T09:27:51",
+      "tipo_relatorio_gestao": "FINAL",
+      "situacao_relatorio_gestao": "ENVIADO_ANALISE",
+      "valor_executado_relatorio_gestao": 538561.98,
+      "valor_pendente_relatorio_gestao": 99561.34,
+      "resultados_alcancados_metas_relatorio_gestao": "As metas do art. 6º nos incisos II e III foram integralmente cumpridos em sua totalidade, em exceção do inciso II.",
+      "descritivo_relatorio_gestao": "Foram cumprida todas as etapas programadas nos edital.",
+      "contrapartida_relatorio_gestao": "Excetuando os proponentes listados que não realizaram a contrapartida e prestação de contas, embora tenham sido contemplados e recebido os valos, os demais estão 100% cumpridos.:ALESSANDRO SEVERINO NUNES CPF: 843.201.331.53, VALOR R$8.543,28ELIZANGELA DA SILVA AMARAL CPF: 950.255.771.49, VALOR R$8.5",
+      "endereco_eletronico_publicidade_acoes_relatorio_gestao": "contato@exemplo.invalid",
+      "declaracao_conformidade_relatorio_gestao": true,
+      "id_plano_acao": 12664
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

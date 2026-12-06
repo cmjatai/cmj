@@ -2,6 +2,11 @@ import $ from 'jquery'
 import axios from 'axios'
 import _ from 'lodash'
 import { mensagemDoErro } from '../mensagens'
+import MascaraPercentual from './MascaraPercentual'
+
+// Percentual dos registros contábeis com 7 casas (LOA-AGR-101). O campo fica fora da máscara
+// global de 2 casas do v2018 (.decimalinput) e recebe a MascaraPercentual, que aceita a vírgula.
+const PERCENTUAL_INICIAL = '100,0000000'
 
 // Campos do model Agrupamento que o autosave envia, com o rótulo usado nas mensagens
 // (LOA-AGR-063 e LOA-AGR-064)
@@ -103,6 +108,7 @@ export default class AgrupamentoUpdate {
     this.mostrarErrosDoFormulario()
     this.setupRegistroRender()
     this.loadRegistrosContabeis()
+    this.setupMascaraPercentual()
     this.setupBuscaDespesa()
     this.setupEmendasAgrupamento()
     this.setupFormEvents()
@@ -149,6 +155,7 @@ export default class AgrupamentoUpdate {
           this.mostrarMensagem(error.response?.data?.error || 'Ocorreu um erro ao gerar a emenda coletiva.')
         })
     })
+    this.form.find('#forcar_finalidade_nas_emendas').click(() => this.forcarFinalidadeNasEmendas())
     const cancelar_emendas_coletivas = this.form.find('#cancelar_emendas_coletivas')
     cancelar_emendas_coletivas.click(() => {
       // LOA-AGR-072: exclui as coletivas e devolve à edição contábil as emendas em -10 e 17
@@ -181,6 +188,11 @@ export default class AgrupamentoUpdate {
           )
         })
     })
+  }
+
+  // LOA-AGR-101: até 7 casas no percentual, digitado com a vírgula
+  setupMascaraPercentual () {
+    new MascaraPercentual().aplicar(this.form.find('input[name="perc_despesa"]'))
   }
 
   setupRegistroRender () {
@@ -278,7 +290,7 @@ export default class AgrupamentoUpdate {
           .val('')
           .attr('readonly', false)
           .removeClass('is-invalid')
-        this.form.find('input[name="perc_despesa"]').val('100,00')
+        this.form.find('input[name="perc_despesa"]').val(PERCENTUAL_INICIAL)
 
         $('<div class="alert alert-info>Registro de Despesa Adicionado com sucesso.</div>').appendTo(inner)
 
@@ -530,6 +542,26 @@ export default class AgrupamentoUpdate {
       })
       .catch((error) => {
         this.mostrarMensagem(mensagemDoErro(error), 'danger', 'Não foi possível devolver a Emenda.')
+      })
+  }
+
+  // Copia a finalidade global para as emendas em edição contábil, depois de confirmar,
+  // e recarrega a lista das selecionadas (LOA-AGR-098 e 099)
+  forcarFinalidadeNasEmendas () {
+    const pergunta =
+      'A finalidade global do agrupamento substituirá a finalidade de cada Emenda selecionada ' +
+      'que está em edição contábil. As Emendas em outras fases não mudam. Continuar?'
+    if (!window.confirm(pergunta)) return Promise.resolve()
+
+    return axios.post(`${this.urlBase}/forcar_finalidade_nas_emendas/`)
+      .then((response) => {
+        this.mostrarMensagem(response.data.detail, 'success')
+        this.loadEmendasAgrupamento()
+      })
+      .catch((error) => {
+        this.mostrarMensagem(
+          mensagemDoErro(error), 'danger', 'Não foi possível forçar a finalidade global nas Emendas.'
+        )
       })
   }
 

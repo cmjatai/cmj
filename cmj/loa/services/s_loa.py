@@ -17,6 +17,20 @@ class LoaService:
         return cls._instance
 
     @staticmethod
+    def despesas_de_deducao_padrao(loa):
+        """Despesas de dedução padrão da LOA, por id, com a área de cada uma.
+
+        São as despesas de ``despesa_default_deducao_saude``, ``_educacao`` e
+        ``_diversos`` (LOA-AGR-034).
+        """
+        areas = (
+            (loa.despesa_default_deducao_saude_id, "Saúde"),
+            (loa.despesa_default_deducao_educacao_id, "Educação"),
+            (loa.despesa_default_deducao_diversos_id, "Diversos"),
+        )
+        return {despesa_id: area for despesa_id, area in areas if despesa_id}
+
+    @staticmethod
     def _legislatura_do_ano(ano):
         return Legislatura.objects.filter(
             data_inicio__year__lte=ano, data_fim__year__gte=ano

@@ -1,0 +1,92 @@
+{
+  "data": [
+    {
+      "id_programa": 8,
+      "ano_programa": 2020,
+      "modalidade_programa": "FUNDO_A_FUNDO",
+      "codigo_programa": 30882120200002,
+      "nome_programa": "MTUR/SECULT - ALDIR BLANC - MUNICÍPIOS",
+      "id_unidade_gestora_programa": 540035,
+      "nome_institucional_programa": "MTUR/SECULT - ALDIR BLANC - MUNICÍPIOS",
+      "permite_transferencia_sem_fundo_programa": true,
+      "objetivo_programa": "Execução da Lei 14.017, de 29 de junho de 2020 (Lei Aldir Blanc).",
+      "descricao_programa": "Art. 2º A União entregará aos Estados, ao Distrito Federal e aos Municípios, em parcela única, no exercício de 2020, o valor de R$ 3.000.000.000,00 (três bilhões de reais) para aplicação, pelos Poderes Executivos locais, em ações emergenciais de apoio ao setor cultural por meio de:I - renda emergenc",
+      "situacao_programa": "DISPONIBILIZADO",
+      "valor_global_programa": 1500000000.0,
+      "quantidade_parcelas_programa": 1,
+      "id_orgao_superior_programa": 308821,
+      "sigla_orgao_superior_programa": "MinC",
+      "cnpj_orgao_superior_programa": null,
+      "nome_orgao_superior_programa": "Ministério da Cultura",
+      "id_fundo_programa": 928,
+      "cnpj_fundo_programa": "37930861000189",
+      "nome_fundo_programa": "FUNDO NACIONAL DA CULTURA",
+      "uf_fundo_programa": "DF",
+      "municipio_fundo_programa": "BRASÍLIA",
+      "codigo_ibge_fundo_programa": 5300108,
+      "programa_natureza_despesa": [
+        {
+          "grupo_natureza_despesa_programa": "CUSTEIO"
+        }
+      ],
+      "programa_acao_orcamentaria": [
+        {
+          "codigo_acao_orcamentaria_programa": "00S8",
+          "descricao_acao_orcamentaria_programa": "Auxílio financeiro aos Estados, Distrito Federal e Municípios relacionado ao apoio emergencial do setor cultural devido à pandemia da Covid-19"
+        }
+      ],
+      "data_inicio_recebimento_planos_acao_beneficiarios_especificos": "2020-08-04",
+      "data_fim_recebimento_planos_acao_beneficiarios_especificos": "2020-10-17",
+      "data_inicio_recebimento_planos_acao_beneficiarios_emendas": null,
+      "data_fim_recebimento_planos_acao_beneficiarios_emendas": null,
+      "data_inicio_recebimento_planos_acao_beneficiarios_voluntarios": null,
+      "data_fim_recebimento_planos_acao_beneficiarios_voluntarios": null
+    },
+    {
+      "id_programa": 38,
+      "ano_programa": 2022,
+      "modalidade_programa": "FUNDO_A_FUNDO",
+      "codigo_programa": 30879820220001,
+      "nome_programa": "Gratuidade EC 123/22",
+      "id_unidade_gestora_programa": 235880,
+      "nome_institucional_programa": "Assistência Financeira ao Custeio da Gratuidade de Idosos nos Sistemas de Transporte Público Coletivo - Emenda Constitucional nº 123, de 14 de julho de 2022",
+      "permite_transferencia_sem_fundo_programa": true,
+      "objetivo_programa": "Aporte da assistência financeira destinada a auxiliar o custeio da gratuidade das pessoas idosas no transporte público coletivo urbano instituído pela Emenda Constitucional n. 123, de 14 de julho de 2022",
+      "descricao_programa": "O Auxílio Emergencial à Gratuidade das Pessoas Idosas no Transporte Público Coletivo Urbano, no valor de R$ 2.500.000.000,00 (dois bilhões e quinhentos milhões de reais), será aportado onde ocorra serviços regulares em operação de transporte público coletivo urbano, semiurbano ou metropolitano.",
+      "situacao_programa": "DISPONIBILIZADO",
+      "valor_global_programa": 2500000000.0,
+      "quantidade_parcelas_programa": 1,
+      "id_orgao_superior_programa": 308798,
+      "sigla_orgao_superior_programa": "MCID",
+      "cnpj_orgao_superior_programa": "05465986000199",
+      "nome_orgao_superior_programa": "Ministério das Cidades",
+      "id_fundo_programa": 77756,
+      "cnpj_fundo_programa": null,
+      "nome_fundo_programa": "Fundo Repassador Ministério da Cidades.",
+      "uf_fundo_programa": "DF",
+      "municipio_fundo_programa": "BRASÍLIA",
+      "codigo_ibge_fundo_programa": 5300108,
+      "programa_natureza_despesa": [
+        {
+          "grupo_natureza_despesa_programa": "CUSTEIO"
+        }
+      ],
+      "programa_acao_orcamentaria": [
+        {
+          "codigo_acao_orcamentaria_programa": "00UQ",
+          "descricao_acao_orcamentaria_programa": "Assistência Financeira à União, aos Estados, ao Distrito Federal e aos Municípios, relacionada ao Auxílio Emergencial - Emenda Constitucional nº 123, de 2022"
+        }
+      ],
+      "data_inicio_recebimento_planos_acao_beneficiarios_especificos": "2022-08-30",
+      "data_fim_recebimento_planos_acao_beneficiarios_especificos": "2022-09-09",
+      "data_inicio_recebimento_planos_acao_beneficiarios_emendas": null,
+      "data_fim_recebimento_planos_acao_beneficiarios_emendas": null,
+      "data_inicio_recebimento_planos_acao_beneficiarios_voluntarios": null,
+      "data_fim_recebimento_planos_acao_beneficiarios_voluntarios": null
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

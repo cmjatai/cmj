@@ -1,0 +1,22 @@
+{# A visão de painéis sem JavaScript: indicadores e uma tabela por gráfico, com os mesmos números (docs/specs/transferegov/paineis.md, TGV-PAI-008). #}
+<div data-tgv="painel">
+  <dl data-tgv="indicadores">
+    {% for indicador in dados.painel.indicadores %}
+      <dt>{{ indicador.rotulo }}{% if indicador.calculado %} <small>(calculado)</small>{% endif %}</dt>
+      <dd data-tgv-indicador="{{ indicador.chave }}">{% include "v8/partials/transferegov/numero.html" with valor=indicador.valor formato=indicador.formato %}</dd>
+    {% endfor %}
+  </dl>
+  {% for grafico in dados.painel.graficos %}
+    <table class="v8-tabela" data-tgv="grafico" data-tgv-grafico="{{ grafico.chave }}">
+      <caption>{{ grafico.titulo }}</caption>
+      <thead><tr><th scope="col"></th>{% for coluna in grafico.tabela.colunas %}<th scope="col">{{ coluna }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for linha in grafico.tabela.linhas %}
+          <tr><th scope="row">{{ linha.categoria }}</th>{% for celula in linha.valores %}<td>{% include "v8/partials/transferegov/numero.html" with valor=celula.valor formato=celula.formato %}</td>{% endfor %}</tr>
+        {% empty %}
+          <tr><td colspan="{{ grafico.tabela.colunas|length|add:1 }}">Sem dados para estes filtros.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+</div>

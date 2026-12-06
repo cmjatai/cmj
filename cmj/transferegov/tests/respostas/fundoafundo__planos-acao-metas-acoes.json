@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id_acao_meta_plano_acao": 220,
+      "numero_acao_meta_plano_acao": "A1.1",
+      "nome_acao_meta_plano_acao": "II - subsídio mensal para manutenção de espaços artísticos e culturais, microempresas e pequenas empresas culturais, cooperativas, instituições e organizações culturais comunitárias.",
+      "descricao_acao_meta_plano_acao": "Farão jus ao benefício  os espaços culturais e artísticos, microempresas e pequenas empresas culturais, organizações culturais comunitárias, cooperativas e instituições culturais com atividades interr",
+      "valor_acao_meta_plano_acao": 380677.74,
+      "versao_acao_meta_plano_acao": 3,
+      "sequencial_acao_meta_plano_acao": 1,
+      "id_meta_plano_acao": 132
+    },
+    {
+      "id_acao_meta_plano_acao": 269,
+      "numero_acao_meta_plano_acao": "A1.2",
+      "nome_acao_meta_plano_acao": "III - editais, chamadas públicas, prêmios, aquisição de bens e serviços vinculados ao setor cultural e outros instrumentos destinados à manutenção de agentes, de espaços, de iniciativas, de cursos, de produções, etc.",
+      "descricao_acao_meta_plano_acao": "Subsídios para editais, chamadas públicas, prêmios, aquisição de bens e serviços vinculados ao setor cultural e outros instrumentos destinados à manutenção de agentes, de espaços, de iniciativas, de c",
+      "valor_acao_meta_plano_acao": 95156.93,
+      "versao_acao_meta_plano_acao": 1,
+      "sequencial_acao_meta_plano_acao": 2,
+      "id_meta_plano_acao": 132
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

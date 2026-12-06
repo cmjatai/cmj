@@ -140,7 +140,10 @@ código existente que ela vai alcançar, o menu do shell, tem a varredura dele e
 ## Dúvidas
 
 - D1. O conteúdo do menu principal do site: grupos, seções, links, descrições e destaques. É a
-  decisão que destrava a implementação. Decisão: pendente.
+  decisão que destrava a implementação. Decisão (2026-11-29): o menu principal é a navegação
+  `menu` do `cms`, com "Início" na frente (`docs/specs/cms/menu-do-site.md`, D1). Os grupos são
+  os dela, e os cabeçalhos de dentro dos grupos são as seções dos painéis. Descrição por link e
+  coluna de destaques continuam em aberto, na D2.
 - D2. A forma dos dados. O painel precisa de seções (colunas com título), de descrição por link e,
   talvez, de uma coluna de destaques. Recomendação: ampliar o `ItemMenu` com `descricao` e com um
   nível de seção dentro do grupo (grupo, seção, link), e o destaque como uma seção marcada, para

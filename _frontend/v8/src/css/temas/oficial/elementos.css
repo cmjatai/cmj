@@ -152,6 +152,802 @@
       font-size: 0.85rem;
     }
 
+    /* Figura de conteúdo com alinhamento (docs/specs/cms/pagina-institucional.md, CMS-PIN-042). */
+    figure[data-alinhamento]:not([class]) {
+      margin: 0 0 1rem;
+    }
+
+    figure[data-alinhamento]:not([class]) > img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--raio);
+    }
+
+    figure[data-alinhamento="centro"]:not([class]) {
+      max-width: 40rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    /* Sem consulta de mídia: em tela estreita a largura mínima ocupa quase a linha toda. */
+    figure[data-alinhamento="esquerda"]:not([class]) {
+      float: left;
+      max-width: min(100%, max(45%, 20rem));
+      margin: 0.25rem 1.25rem 0.75rem 0;
+    }
+
+    figure[data-alinhamento="direita"]:not([class]) {
+      float: right;
+      max-width: min(100%, max(45%, 20rem));
+      margin: 0.25rem 0 0.75rem 1.25rem;
+    }
+
+    [data-cms-bloco]:not([class]) {
+      display: flow-root;
+    }
+
+    /* Bloco de incorporação (docs/specs/cms/incorporacao.md, CMS-INC-011). */
+    [data-cms="incorporacao"]:not([class]) {
+      margin: 0 0 1rem;
+    }
+
+    [data-cms="incorporacao"]:not([class]) > iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: var(--raio);
+    }
+
+    [data-cms="incorporacao"][data-formato="audio"]:not([class]) > iframe {
+      height: 10.5rem;
+      aspect-ratio: auto;
+    }
+
+    [data-cms="incorporacao"][data-formato="documento"]:not([class]) > iframe {
+      height: min(80vh, 60rem);
+      aspect-ratio: auto;
+    }
+
+    /* Bloco de arquivo (docs/specs/cms/arquivo.md, CMS-ARQ-010). */
+    [data-cms="arquivo"]:not([class]) {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="arquivo"]:not([class]) > small {
+      margin-inline-start: 0.5rem;
+      color: var(--cor-texto-suave);
+    }
+
+    /* Bloco de galeria (docs/specs/cms/galeria.md, CMS-GAL-030). Sem consulta de mídia: as
+       colunas se ajustam à largura disponível. */
+    [data-cms="galeria"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="galeria"]:not([class]) img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--raio);
+      object-fit: cover;
+    }
+
+    [data-cms="galeria"]:not([class]) small {
+      display: block;
+      color: var(--cor-texto-suave);
+      font-size: 0.8rem;
+    }
+
+    /* Página de notícia (docs/specs/cms/noticia.md, CMS-NOT-011 a 023). */
+    [data-cms="parlamentares"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin: 0 0 1rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="parlamentares"]:not([class]) a,
+    [data-cms="parlamentares"]:not([class]) li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    [data-cms="materias"]:not([class]) ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="materias"]:not([class]) li {
+      margin: 0 0 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    /* Sem consulta de mídia: as colunas se ajustam à largura disponível. */
+    [data-cms="vizinhas"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    [data-cms="vizinhas"]:not([class]) > a {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    [data-cms="vizinhas"]:not([class]) img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--raio);
+      object-fit: cover;
+    }
+
+    /* Listagem de seção (docs/specs/cms/listagem.md, CMS-LIS-020 a 024). */
+    [data-cms="cartoes"]:not([class]) {
+      display: grid;
+      gap: 1rem;
+      margin: 1rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao"]:not([class]) > a {
+      flex: 0 1 16rem;
+    }
+
+    [data-cms="cartao"]:not([class]) > a > img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--raio);
+      object-fit: cover;
+    }
+
+    [data-cms="cartao"]:not([class]) > div {
+      flex: 1 1 18rem;
+      min-width: 0;
+    }
+
+    [data-cms="cartao"]:not([class]) h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    [data-cms="cartao"]:not([class]) p {
+      margin: 0 0 0.5rem;
+    }
+
+    [data-cms="cartao"]:not([class]) h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    /* Capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 a 035). Os destaques principais
+       numa faixa que rola de lado, sem script, com encaixe por destaque e o seguinte à
+       vista na borda (D3). */
+    [data-cms="capa"]:not([class]) > h1[data-so-leitor],
+    [data-cms="capa"]:not([class]) h2[data-so-leitor] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Os blocos uns sob os outros, na largura toda; as Notícias Institucionais e as dos
+       parlamentares lado a lado quando as duas cabem, sem consulta de mídia
+       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013 e D5). No máximo duas colunas. */
+    [data-cms="capa"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, max(26rem, calc((100% - 2rem) / 2))), 1fr)
+      );
+      gap: 1.5rem 2rem;
+      align-items: start;
+      margin: 1.5rem 0;
+    }
+
+    [data-cms="capa"]:not([class]) > * {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    [data-cms="capa"]:not([class]) > section {
+      margin: 0;
+    }
+
+    [data-cms="capa"]:not([class])
+      > [data-cms="capa-institucionais"]:has(+ [data-cms="capa-parlamentares"]) {
+      grid-column: auto;
+    }
+
+    [data-cms="capa"]:not([class])
+      > [data-cms="capa-institucionais"]
+      + [data-cms="capa-parlamentares"] {
+      grid-column: auto;
+    }
+
+    [data-cms="faixa-de-destaques"]:not([class]) {
+      display: grid;
+      grid-auto-columns: min(90%, 52rem);
+      grid-auto-flow: column;
+      gap: 1rem;
+      margin: 0;
+      padding: 0 0 0.75rem;
+      list-style: none;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+    }
+
+    [data-cms="faixa-de-destaques"]:not([class]) > li {
+      scroll-snap-align: start;
+    }
+
+    [data-cms="destaque"]:not([class]) {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    [data-cms="destaque"]:not([class]) img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--raio);
+      object-fit: cover;
+    }
+
+    [data-cms="destaque"]:not([class]) h3 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    [data-cms="destaque"]:not([class]) p {
+      margin: 0.25rem 0 0;
+    }
+
+    /* Capa: as sessões da quinzena em cartões lado a lado, quantos couberem na largura,
+       um sob o outro em tela estreita, sem consulta de mídia nem rolagem interna; a
+       situação em etiquetas de texto, que a cor não distingue
+       (docs/specs/cms/capa-sessoes.md, CMS-CSE-012 e 013, D3). */
+    [data-cms="cartoes-de-sessao"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      gap: 1rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) {
+      height: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dl {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dl > div > * {
+      display: inline;
+      margin: 0;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dt::after {
+      content: ": ";
+    }
+
+    [data-cms="situacao-da-sessao"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    [data-cms="situacao-da-sessao"]:not([class]) > span {
+      padding: 0 0.4rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      color: var(--cor-texto-suave);
+    }
+
+    [data-cms="credito"]:not([class]) {
+      color: var(--cor-texto-suave);
+    }
+
+    [data-cms="restrita"]:not([class]) {
+      padding: 0 0.4rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="subsecoes"]:not([class]) ul,
+    [data-cms="paginacao"]:not([class]) ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="paginacao"]:not([class]) ul {
+      justify-content: center;
+    }
+
+    [data-cms="subsecoes"]:not([class]) a,
+    [data-cms="paginacao"]:not([class]) a {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      text-decoration: none;
+    }
+
+    [data-cms="paginacao"]:not([class]) a[aria-current="page"] {
+      font-weight: 700;
+      border-color: currentColor;
+    }
+
+    /* Subsite (docs/specs/cms/subsite.md, CMS-SUB-010 a 015): a cor da faixa é do
+       tema, escolhido numa lista fechada, e vem dos tokens. */
+    [data-cms="faixa"]:not([class]) {
+      margin: 0 0 1.5rem;
+      padding: 1.5rem 1rem;
+      border-radius: var(--raio);
+      background: var(--cor-superficie);
+      text-align: center;
+    }
+
+    [data-cms="subsite"][data-tema="procuradoria-da-mulher"]:not([class])
+      > [data-cms="faixa"] {
+      background: linear-gradient(
+        to bottom,
+        var(--cor-subsite-rosa-inicio),
+        var(--cor-subsite-rosa-fim)
+      );
+    }
+
+    [data-cms="faixa"]:not([class]) > img {
+      width: min(100%, 44rem);
+      height: auto;
+    }
+
+    [data-cms="faixa"]:not([class]) > h1[data-so-leitor] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    [data-cms="subsite"][data-tema="egel"]:not([class]) > [data-cms="faixa"] {
+      padding: 0;
+      background: none;
+      text-align: left;
+    }
+
+    /* Página do parlamentar (docs/specs/cms/parlamentar.md, CMS-PAR-010 a 012): a faixa
+       tem a imagem de capa do cadastro, quando há, e embaixo, na cor do topo do portal,
+       a fotografia, o nome e o menu. */
+    [data-cms="subsite"][data-tema="parlamentar"]:not([class]) > [data-cms="faixa"] {
+      overflow: hidden;
+      padding: 0;
+      background: var(--cor-topo);
+      color: var(--cor-sobre-topo);
+      text-align: left;
+    }
+
+    [data-tema="parlamentar"] > [data-cms="faixa"] > img[data-cms="capa"]:not([class]) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8 / 3;
+      object-fit: cover;
+    }
+
+    [data-tema="parlamentar"] > [data-cms="faixa"] > [data-cms="identidade"]:not([class]) {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1rem 0.5rem;
+    }
+
+    [data-cms="identidade"]:not([class]) > h1:not([class]) {
+      margin: 0;
+      color: inherit;
+    }
+
+    [data-cms="menu-do-parlamentar"]:not([class]) > ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      margin: 0;
+      padding: 0 1rem 1rem;
+      list-style: none;
+    }
+
+    [data-cms="menu-do-parlamentar"]:not([class]) a {
+      color: inherit;
+      font-weight: 600;
+    }
+
+    [data-cms="ficha"]:not([class]) > div {
+      margin: 0 0 0.5rem;
+    }
+
+    [data-cms="ficha"]:not([class]) dd {
+      margin: 0;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) li {
+      margin: 0 0 0.5rem;
+    }
+
+    :where([data-cms="mesas"], [data-cms="comissoes"]):not([class]) small {
+      display: block;
+      color: var(--cor-texto-suave);
+    }
+
+    /* Sem consulta de mídia: as colunas se empilham quando não cabem. */
+    [data-cms="colunas"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+
+    [data-cms="colunas"]:not([class]) > * {
+      min-width: 0;
+    }
+
+    /* Mapa do site (docs/specs/cms/mapa-do-site.md, CMS-MAP-010): os blocos em colunas
+       que se ajustam à largura, sem consulta de mídia. */
+    [data-cms="mapa-blocos"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: 1.5rem 2rem;
+      align-items: start;
+    }
+
+    [data-cms="mapa-bloco"]:not([class]) > h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.125rem;
+    }
+
+    [data-cms="mapa-bloco"]:not([class]) ul {
+      margin: 0;
+      padding-left: 1.125rem;
+    }
+
+    [data-cms="mapa-bloco"]:not([class]) > ul {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    [data-cms="mapa-bloco"]:not([class]) li {
+      margin: 0.25rem 0;
+    }
+
+    [data-cms="mapa-subtitulo"]:not([class]) {
+      margin-top: 0.75rem;
+      color: var(--cor-texto-suave);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    /* Tela de Transparência (docs/specs/cms/transparencia.md, CMS-TRA-012 a 014 e 020):
+       o menu de categorias ao lado dos cartões e, quando não cabe, antes deles, sem
+       consulta de mídia. */
+    [data-cms="busca-da-transparencia"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 1.5rem;
+    }
+
+    [data-cms="busca-da-transparencia"]:not([class]) > input {
+      flex: 1 1 16rem;
+      max-width: 32rem;
+    }
+
+    [data-cms="transparencia-colunas"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 2rem;
+    }
+
+    [data-cms="categorias"]:not([class]) {
+      flex: 1 1 15rem;
+    }
+
+    [data-cms="transparencia-conteudo"]:not([class]) {
+      flex: 999 1 30rem;
+      min-width: 0;
+    }
+
+    /* mais específico que a lista aninhada da base, que põe marcador */
+    [data-cms="categorias"]:not([class]) ul:not([class]) {
+      margin: 0;
+      padding-left: 1rem;
+      list-style: none;
+    }
+
+    [data-cms="categorias"]:not([class]) > ul:not([class]) {
+      padding-left: 0;
+    }
+
+    [data-cms="categorias"]:not([class]) li {
+      margin: 0.25rem 0;
+    }
+
+    [data-cms="categorias"]:not([class]) [aria-current="page"] {
+      font-weight: 700;
+    }
+
+    [data-cms="grupo-da-transparencia"]:not([class]) + [data-cms="grupo-da-transparencia"]:not([class]) {
+      margin-top: 1.5rem;
+    }
+
+    [data-cms="grupo-da-transparencia"]:not([class]) > h2,
+    [data-cms="resultado-da-busca"]:not([class]) > h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.125rem;
+    }
+
+    /* cada cartão com a altura do próprio texto: o subtítulo de um não estica o
+       vizinho */
+    [data-cms="cartoes-da-transparencia"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      align-items: start;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) {
+      min-width: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > p {
+      margin: 0 0 0.25rem;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] {
+      font-weight: 600;
+    }
+
+    /* O ícone do atalho antes do rótulo, na mesma linha (docs/specs/v8/fontawesome.md,
+       V8-FA-010): a base do Tailwind põe todo svg em bloco. */
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] > .v8-icone,
+    [data-cms="cartao-da-transparencia"]:not([class]) > [data-cms="rotulo"] > a > .v8-icone {
+      display: inline-block;
+      margin-right: 0.4rem;
+      vertical-align: -0.2em;
+    }
+
+    [data-cms="codigo-de-transparencia"]:not([class]) {
+      display: inline-block;
+      margin: 0 0 0.25rem;
+      padding: 0 0.4rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-sm);
+      color: var(--cor-texto-suave);
+      font-family: var(--fonte-mono);
+      font-size: 0.8125rem;
+    }
+
+    [data-cms="cartao-da-transparencia"]:not([class]) > :where([data-cms="categoria-do-cartao"], [data-cms="subtitulo"], [data-cms="descricao"]) {
+      color: var(--cor-texto-suave);
+      font-size: 0.875rem;
+    }
+
+    /* Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 011): os
+       grupos em sequência sem JavaScript, ou um por aba na ilha; os cartões em colunas que
+       se ajustam à largura, com o ícone do atalho antes do rótulo (V8-FA-010). */
+    [data-cms="grupo-de-acesso"]:not([class]) + [data-cms="grupo-de-acesso"]:not([class]) {
+      margin-top: 1.5rem;
+    }
+
+    [data-cms="grupo-de-acesso"]:not([class]) > :is(h2, h3, h4) {
+      margin: 0 0 0.75rem;
+      font-size: 1.125rem;
+    }
+
+    [data-cms="cartoes-de-acesso"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .v8-abas-painel > [data-cms="cartoes-de-acesso"]:not([class]) {
+      margin-top: 1rem;
+    }
+
+    [data-cms="cartao-de-acesso"]:not([class]) > a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 100%;
+      min-height: 3.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    [data-cms="cartao-de-acesso"]:not([class]) > a:hover {
+      background: var(--cor-superficie-2);
+    }
+
+    /* Lista de álbuns (docs/specs/cms/albuns.md, CMS-ALB-022): os cartões em colunas que
+       se ajustam à largura, sem consulta de mídia. */
+    [data-cms="cartoes-de-album"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-de-album"]:not([class]) {
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-de-album"]:not([class]) > a > img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    [data-cms="cartao-de-album"]:not([class]) > div {
+      padding: 0.75rem;
+    }
+
+    [data-cms="cartao-de-album"]:not([class]) h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+    }
+
+    [data-cms="cartao-de-album"]:not([class]) p {
+      margin: 0 0 0.25rem;
+    }
+
+    /* Lista de vídeos e página de vídeo (docs/specs/cms/videos.md, CMS-VID-011 e 021):
+       os cartões em colunas que se ajustam à largura, sem consulta de mídia. */
+    [data-cms="cartoes-de-video"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-de-video"]:not([class]) {
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-de-video"]:not([class]) > a > img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    [data-cms="cartao-de-video"]:not([class]) > div {
+      padding: 0.75rem;
+    }
+
+    /* O título tem o mesmo tamanho e as mesmas margens em qualquer nível: segundo na
+       lista de vídeos, terceiro na capa (docs/specs/cms/capa-videos.md, CMS-CVI-021). */
+    [data-cms="cartao-de-video"]:not([class]) :is(h2, h3) {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+    }
+
+    /* Capa: o cartão da transmissão ao vivo centrado, mais largo que um cartão da lista
+       e sem passar de dois terços da largura em tela larga, sem consulta de mídia; o
+       link "Veja mais vídeos" abaixo dos cartões (docs/specs/cms/capa-videos.md,
+       CMS-CVI-022 e 024). */
+    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) {
+      width: min(100%, max(26rem, calc(200% / 3)));
+      margin-inline: auto;
+    }
+
+    [data-cms="veja-mais"]:not([class]) {
+      margin: 0;
+      text-align: end;
+    }
+
+    [data-cms="dados-do-video"]:not([class]) {
+      margin: 0 0 0.25rem;
+      color: var(--cor-texto-suave);
+    }
+
+    /* Cada dado fica inteiro numa linha, com o separador dele à frente. */
+    [data-cms="dados-do-video"]:not([class]) > small > * {
+      display: inline-block;
+    }
+
+    [data-cms="dados-do-video"]:not([class]) > small > * + *::before {
+      content: " · ";
+    }
+
+    [data-cms="ao-vivo"]:not([class]),
+    [data-cms="estreia"]:not([class]) {
+      font-weight: 600;
+    }
+
+    [data-cms="descricao-do-video"]:not([class]) {
+      margin: 1rem 0;
+      overflow-wrap: anywhere;
+    }
+
     details:not([class]) {
       margin: 0 0 0.75rem;
       padding: 0.5rem 0.75rem;

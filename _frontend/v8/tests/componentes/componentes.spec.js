@@ -16,7 +16,7 @@ import Selecao from '~@/componentes/Selecao.vue'
 import { ilhas } from '~@/core/ilhas'
 import DsComponentes from '~@/modules/ds/ilhas/DsComponentes.vue'
 import { assentar } from '../demo/apoio'
-import { CSS_DOS_COMPONENTES, OFICIAL, PASTA, PRIMITIVAS, SO_EXIBICAO, desmontarTodos, fonte, ler, montar } from './apoio'
+import { CSS_DOS_COMPONENTES, DADOS, GRAFICOS, OFICIAL, PASTA, PRIMITIVAS, SO_EXIBICAO, desmontarTodos, fonte, ler, montar } from './apoio'
 
 const OPCOES = [
   { valor: 'centro', rotulo: 'Centro' },
@@ -29,7 +29,7 @@ describe('componentes base', () => {
 
   it('V8-CMP-001: os componentes base ficam em src/componentes, cada um sobre a sua primitiva do Reka UI', () => {
     const arquivos = fs.readdirSync(PASTA).filter(f => f.endsWith('.vue')).map(f => f.replace('.vue', '')).sort()
-    expect(arquivos).toEqual(Object.keys(PRIMITIVAS).sort())
+    expect(arquivos).toEqual([...Object.keys(PRIMITIVAS), ...DADOS, ...GRAFICOS].sort())
     const prefixos = Object.values(PRIMITIVAS).flat()
     Object.entries(PRIMITIVAS).forEach(([nome, primitivas]) => {
       const importados = /import\s*\{([^}]+)\}\s*from\s*'reka-ui'/.exec(fonte(nome))[1]
@@ -204,6 +204,24 @@ describe('componentes base', () => {
     expect(dados.get('avisar')).toBe('on')
     expect(dados.get('bairro')).toBe('norte')
     expect(dados.get('regiao')).toBe('sul')
+  })
+
+  it('V8-CMP-009: o valor da Selecao fica numa linha, com o texto inteiro no title, e os alternadores não quebram o texto', async () => {
+    const opcoes = [{ valor: 'd', rotulo: 'Discricionárias e legais (269)' }]
+    const selecao = montar(Selecao, { props: { id: 'modulo', opcoes, modelValue: 'd' } })
+    await assentar()
+    const gatilho = selecao.find('#modulo')
+    expect(gatilho.attributes('title')).toBe('Discricionárias e legais (269)')
+    expect(gatilho.find('.v8-selecao-valor').exists()).toBe(true)
+    const vazia = montar(Selecao, { props: { opcoes, placeholder: 'Todos' } })
+    await assentar()
+    expect(vazia.find('.v8-selecao-gatilho').attributes('title')).toBeUndefined()
+
+    const primitivos = ler(path.join(OFICIAL, 'primitivos.css'))
+    expect(primitivos).toMatch(/\.v8-selecao-valor \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/)
+    const campos = ler(path.join(OFICIAL, 'campos.css'))
+    expect(campos).toMatch(/\.v8-grupo-alternadores \{[^}]*flex-wrap: wrap;/)
+    expect(campos).toMatch(/\.v8-grupo-alternadores > \.v8-alternador \{[^}]*white-space: nowrap;/)
   })
 
   it('V8-CMP-007: cor, raio, sombra, duração e camada vêm dos tokens', () => {

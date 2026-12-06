@@ -1,0 +1,77 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Os programas federais abertos a que o município poderia concorrer: página de operador, sem Vue, com filtros por GET (docs/specs/transferegov/programas-abertos.md, TGV-PAB-006 a 008). Os textos da fonte saem escapados (TGV-PAB-061). #}
+{% block content %}
+  <section class="flex flex-col gap-4" data-tgv="programas-abertos">
+    <header class="v8-pagina-cabecalho flex flex-wrap items-center justify-between gap-3">
+      <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+      <a class="v8-btn" href="{{ explorador }}">Voltar às transferências</a>
+    </header>
+    <p class="m-0 text-texto-suave">Programas com prazo de proposta em curso, ou que abrem nos próximos 30 dias, em que o município se enquadra: proposta voluntária e emenda parlamentar dos programas das discricionárias habilitados para a administração pública municipal da UF, e as janelas do fundo a fundo, a de beneficiário específico só quando o município está nomeado.</p>
+
+    <form class="flex flex-wrap items-end gap-3" method="get" action="{{ programas_abertos }}" role="search" aria-label="Filtrar programas" data-tgv="filtros-dos-programas">
+      <p class="v8-campo mb-0">
+        <label class="v8-rotulo" for="pab-municipio">Município</label>
+        <select class="v8-entrada" id="pab-municipio" name="municipio">
+          {% for municipio in dados.municipios %}<option value="{{ municipio.valor }}"{% if municipio.valor == dados.filtros.municipio %} selected{% endif %}>{{ municipio.rotulo }}</option>{% endfor %}
+        </select>
+      </p>
+      <p class="v8-campo mb-0">
+        <label class="v8-rotulo" for="pab-janela">Janela</label>
+        <select class="v8-entrada" id="pab-janela" name="janela">
+          <option value="">Todas</option>
+          {% for janela in dados.janelas %}<option value="{{ janela.valor }}"{% if janela.valor == dados.filtros.janela %} selected{% endif %}>{{ janela.rotulo }}</option>{% endfor %}
+        </select>
+      </p>
+      <p class="mb-0"><button class="v8-btn v8-btn-primario" type="submit">Filtrar</button></p>
+    </form>
+
+    <dl class="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3" data-tgv="contagens">
+      {% for janela in dados.janelas %}
+        <div class="v8-cartao flex flex-col gap-1">
+          <dt class="-mt-2 -ml-2 mb-2 text-sm text-texto-suave">{{ janela.rotulo }}</dt>
+          <dd class="m-0 text-center font-titulo text-lg font-semibold" data-tgv-contagem="{{ janela.valor }}">{{ janela.quantidade|default:0 }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+
+    <div class="v8-tabela-rolagem">
+      <table class="v8-tabela" data-tgv="programas">
+        <caption class="sr-only">Programas abertos, do prazo mais próximo ao mais distante</caption>
+        <thead>
+          <tr><th scope="col">Prazo</th><th scope="col">Janela</th><th scope="col">Programa</th><th scope="col">Modalidade</th></tr>
+        </thead>
+        <tbody>
+          {% for linha in dados.linhas %}
+            <tr data-tgv-programa="{{ linha.programa.modulo }}-{{ linha.programa.id_programa }}" data-tgv-janela="{{ linha.janela }}">
+              <td class="whitespace-nowrap">
+                {% include "v8/partials/transferegov/etiqueta.html" with tom=linha.prazo.tom rotulo=linha.prazo.rotulo %} <small class="text-texto-suave">(calculado)</small><br>
+                <small>{{ linha.inicio|date:"d/m/Y" }} a {{ linha.fim|date:"d/m/Y" }}</small>
+              </td>
+              <td>{% include "v8/partials/transferegov/etiqueta.html" with tom="neutra" rotulo=linha.rotulo_da_janela %}</td>
+              <td>
+                <strong>{{ linha.programa.nome }}</strong><br>
+                <small class="text-texto-suave">{{ linha.programa.orgao }}{% if linha.programa.codigo %} · código {{ linha.programa.codigo }}{% endif %}{% if linha.programa.ano %} · {{ linha.programa.ano }}{% endif %}</small>
+                {% if linha.programa.chamamento == "SIM" %}{% include "v8/partials/transferegov/etiqueta.html" with tom="info" rotulo="chamamento público" %}{% endif %}
+                {% if linha.transferencias %}<br><a href="{{ linha.explorador }}" data-tgv-ja-tem>já tem {{ linha.transferencias }} transferência{{ linha.transferencias|pluralize:"s" }} neste programa</a>{% endif %}
+                {% if linha.programa.descricao or linha.programa.criterios or linha.programa.observacao %}
+                  <details>
+                    <summary>Detalhes</summary>
+                    {% if linha.programa.descricao %}<p><strong>Descrição.</strong> {{ linha.programa.descricao|linebreaksbr }}</p>{% endif %}
+                    {% if linha.programa.criterios %}<p><strong>Critérios de seleção.</strong> {{ linha.programa.criterios|linebreaksbr }}</p>{% endif %}
+                    {% if linha.programa.observacao %}<p><strong>Observação.</strong> {{ linha.programa.observacao|linebreaksbr }}</p>{% endif %}
+                  </details>
+                {% endif %}
+              </td>
+              <td>{{ linha.programa.modalidade|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">Nenhum programa aberto para estes filtros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if dados.ultima_leitura %}<p class="m-0 text-sm text-texto-suave">Programas lidos pela última vez em {{ dados.ultima_leitura|date:"d/m/Y H:i" }}; a leitura acompanha a carga diária da fonte.</p>{% endif %}
+    {% include "v8/partials/transferegov/fonte.html" with fonte=dados.fonte %}
+  </section>
+{% endblock %}

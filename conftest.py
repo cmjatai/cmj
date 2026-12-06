@@ -2,6 +2,7 @@ import ipaddress
 import logging
 import re
 import socket
+from contextlib import contextmanager
 from urllib.parse import urlparse
 
 import pytest
@@ -187,6 +188,20 @@ def _rede_social_nao_envia_nos_testes(monkeypatch):
         monkeypatch.setattr(tasks, nome, lambda pk: None)
 
 
+@pytest.fixture(autouse=True)
+def _icones_do_build_fora_dos_testes(settings, tmp_path):
+    """Nenhum teste lê os arquivos de ícones gerados no build do v8
+    (docs/specs/v8/fontawesome.md): sem eles, nenhum ícone é desenhado, com ou sem
+    build feito. O teste que desenha ícones pede a fixture ``icones_fa``, que aponta
+    para uma amostra."""
+    from cmj.v8.services.s_fontawesome import ArquivosDeIcones
+
+    settings.V8_FONTAWESOME_DIR = str(tmp_path / "sem-icones-do-build")
+    ArquivosDeIcones._compartilhados.clear()
+    yield
+    ArquivosDeIcones._compartilhados.clear()
+
+
 class ConexaoExternaBarrada(OSError):
     """Um teste tentou comunicar com um destino que não é local."""
 
@@ -202,12 +217,36 @@ class VigiaDeRede:
 
     Só enxerga sockets Python: bibliotecas que abrem a conexão em código
     nativo, como a libpq do PostgreSQL, não passam por aqui.
+
+    A única exceção é a do teste de contrato com a API do Transferegov: dentro de
+    ``excecao``, só o host dela e os endereços que esse nome resolve passam.
     """
 
     def __init__(self):
         self.tentativas = []
         self._nomes_liberados = None
         self._originais = {}
+        self.hosts_da_excecao = set()
+        self.ips_da_excecao = set()
+
+    @contextmanager
+    def excecao(self, hosts):
+        """Libera, só dentro do bloco, os nomes ``hosts`` e os endereços que eles
+        resolvem (docs/specs/transferegov/coleta.md, TGV-COL-108)."""
+        self.hosts_da_excecao = {host.lower() for host in hosts if host}
+        self.ips_da_excecao = set()
+        try:
+            yield self
+        finally:
+            self.hosts_da_excecao = set()
+            self.ips_da_excecao = set()
+
+    def registrar_resolvidos(self, host, resolvidos):
+        """Guarda os endereços que um nome da exceção resolveu."""
+        if str(host).lower() not in self.hosts_da_excecao:
+            return
+        for info in resolvidos or ():
+            self.ips_da_excecao.add(str(info[4][0]))
 
     @property
     def nomes_liberados(self):
@@ -261,9 +300,12 @@ class VigiaDeRede:
             return True
         local = self.ip_local(host)
         if local is not None:
-            return local
+            return local or host in self.ips_da_excecao
         # nome só vale para resolver; a conexão é conferida pelo IP resolvido
-        return por_nome and host.lower() in self.nomes_liberados
+        return por_nome and (
+            host.lower() in self.nomes_liberados
+            or host.lower() in self.hosts_da_excecao
+        )
 
     def confere(self, operacao, endereco, por_nome=False):
         if not self.liberado(endereco, por_nome):
@@ -310,7 +352,9 @@ class VigiaDeRede:
 
         def getaddrinfo(host, *args, **kwargs):
             vigia.confere("getaddrinfo", (host,), por_nome=True)
-            return originais[socket, "getaddrinfo"](host, *args, **kwargs)
+            resolvidos = originais[socket, "getaddrinfo"](host, *args, **kwargs)
+            vigia.registrar_resolvidos(host, resolvidos)
+            return resolvidos
 
         def gethostbyname(host):
             vigia.confere("gethostbyname", (host,), por_nome=True)
@@ -340,8 +384,39 @@ class VigiaDeRede:
 _vigia_de_rede = VigiaDeRede()
 
 
+class ExcecaoDoVigia:
+    """O teste de contrato com a API real do Transferegov: só roda quando o ``-m``
+    pede o marcador, e só ele alcança o host da API (docs/specs/transferegov/coleta.md,
+    TGV-COL-091 e 108)."""
+
+    MARCADOR = "transferegov_api_real"
+
+    @classmethod
+    def pedida(cls, config):
+        return cls.MARCADOR in (config.getoption("markexpr") or "")
+
+    @classmethod
+    def hosts(cls, item):
+        if item.get_closest_marker(cls.MARCADOR) is None:
+            return set()
+        from cmj.transferegov.coleta.configuracao import ConfiguracaoDaColeta
+
+        return {ConfiguracaoDaColeta.from_settings().host}
+
+
 def pytest_configure(config):
     _vigia_de_rede.instalar()
+
+
+def pytest_collection_modifyitems(config, items):
+    if ExcecaoDoVigia.pedida(config):
+        return
+    pular = pytest.mark.skip(
+        reason=f"teste de contrato com a API real: rode com -m {ExcecaoDoVigia.MARCADOR}"
+    )
+    for item in items:
+        if item.get_closest_marker(ExcecaoDoVigia.MARCADOR) is not None:
+            item.add_marker(pular)
 
 
 def pytest_unconfigure(config):
@@ -349,12 +424,14 @@ def pytest_unconfigure(config):
 
 
 @pytest.fixture(autouse=True)
-def vigia_de_rede():
+def vigia_de_rede(request):
     """Nenhum teste comunica com destino externo: a tentativa é barrada na
-    hora e o teste é reprovado no fim, mesmo que o erro tenha sido engolido."""
+    hora e o teste é reprovado no fim, mesmo que o erro tenha sido engolido. A
+    exceção é o teste de contrato marcado (``ExcecaoDoVigia``)."""
     _vigia_de_rede.tentativas.clear()
 
-    yield _vigia_de_rede
+    with _vigia_de_rede.excecao(ExcecaoDoVigia.hosts(request.node)):
+        yield _vigia_de_rede
 
     reprovacao = _vigia_de_rede.reprovacao()
     _vigia_de_rede.tentativas.clear()

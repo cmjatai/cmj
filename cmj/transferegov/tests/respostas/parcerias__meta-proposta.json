@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id_meta_proposta": 16712,
+      "id_proposta": 7124,
+      "cd_meta": 1,
+      "nm_meta": "INCREMENTO AO PISO DA ATENÇÃO PRIMÁRIA",
+      "ds_meta": null,
+      "etapas_proposta": [
+        {
+          "id_etapa_proposta": 21848,
+          "cd_etapa": "01.01",
+          "nm_etapa": "INCREMENTO AO PISO DA ATENÇÃO PRIMÁRIA",
+          "ds_etapa": null,
+          "dt_inicio": "2025-07-22",
+          "dt_fim": "2026-07-22",
+          "nr_inicio": null,
+          "nr_fim": null
+        }
+      ]
+    },
+    {
+      "id_meta_proposta": 5663,
+      "id_proposta": 1213,
+      "cd_meta": 1,
+      "nm_meta": "Captação de Recursos",
+      "ds_meta": null,
+      "etapas_proposta": [
+        {
+          "id_etapa_proposta": 9989,
+          "cd_etapa": "01.01",
+          "nm_etapa": "Captação de Recursos",
+          "ds_etapa": "Captação de Recursos",
+          "dt_inicio": null,
+          "dt_fim": null,
+          "nr_inicio": 1,
+          "nr_fim": 1
+        }
+      ]
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

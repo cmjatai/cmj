@@ -2,15 +2,30 @@
 
 Escolhidas pelo ``PortalV8Middleware`` quando o cookie ``v8_portal`` é válido.
 As rotas migradas para o v8 vêm primeiro; todo o resto é o ``cmj.urls``
-inteiro, com os mesmos caminhos e nomes.
+inteiro, com os mesmos caminhos e nomes. As duas rotas de conteúdo do CMS passam pelo
+despachante do cms (docs/specs/cms/despachante.md), que decide quem atende.
 """
 
 from django.urls.conf import include, re_path
 
+import cmj.sigad.urls
 import cmj.urls
 from autocrud.autocrud import AutoCrudConstructor
-from cmj.urls import handler403  # noqa: F401  (o Django lê do urlconf da requisição)
+from cmj.cms.services.s_despacho import RotasComDespachante
+from cmj.cms.views.v_capa import CapaDoCmsView
+from cmj.cms.views.v_despachante import DespachanteDoPortal
+from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
+from cmj.sigad.views import PathParlamentarView, PathView
+from cmj.transferegov.views import v_telas as transferegov
 from cmj.v8 import views
+
+# Com o cookie, todo 404 e todo 403 de uma navegação é a página de erro do v8, venha da
+# resolução de rotas, de uma view do portal atual ou de uma tela do cms; o 429 do limite de
+# tentativas continua o do portal atual (docs/specs/cms/apelidos-erros.md, CMS-APE-010 e
+# 011). O Django lê os dois do urlconf da requisição.
+_erros = views.ErrosDoPortal()
+handler404 = _erros.nao_encontrado
+handler403 = _erros.acesso_negado
 
 # Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
 # model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à
@@ -24,12 +39,92 @@ autocrud = [
         r"^admin/core/",
         include((AutoCrudConstructor.get_urls("core"), "core")),
     ),
+    # cms: TrilhaDeRota (docs/specs/cms/trilhas.md)
+    re_path(
+        r"^admin/cms/",
+        include((AutoCrudConstructor.get_urls("cms"), "cms")),
+    ),
 ]
 
+# Rotas do CMS com o despachante no lugar das duas views de conteúdo: mesmo padrão e mesmo
+# nome, no mesmo namespace. Quem decide se atende o cms ou o portal atual é o serviço.
+conteudo = RotasComDespachante(
+    cmj.sigad.urls.urlpatterns,
+    (PathView, PathParlamentarView),
+    DespachanteDoPortal,
+).rotas()
+
 urlpatterns = [
-    re_path(r"^$", views.InicioView.as_view(), name="portal_inicio"),
+    # a capa do cms, com a página "Início" de reserva (docs/specs/cms/capa-destaques.md,
+    # CMS-CAP-030)
+    re_path(
+        r"^$",
+        CapaDoCmsView.as_view(reserva=views.InicioView.as_view()),
+        name="portal_inicio",
+    ),
     # Administração do menu do usuário (docs/specs/v8/portal.md, V8-PORTAL-013)
     re_path(r"^admin$", views.AdminV8View.as_view(), name="portal_admin"),
+    # Conferência das trilhas de rota (docs/specs/cms/trilhas.md, CMS-TRI-041)
+    re_path(
+        r"^admin/cms/trilhas/conferencia$",
+        ConferenciaDeTrilhasView.as_view(),
+        name="cms_trilhas_conferencia",
+    ),
+    # Transferegov (docs/specs/transferegov/telas.md, TGV-TEL-001): páginas e o JSON do
+    # v8 que alimenta o explorador
+    re_path(
+        r"^transferencias-federais$",
+        transferegov.ExploradorView.as_view(),
+        name="transferegov_explorador",
+    ),
+    re_path(
+        r"^transferencias-federais/(?P<pk>\d+)$",
+        transferegov.DossieView.as_view(),
+        name="transferegov_dossie",
+    ),
+    # docs/specs/transferegov/programas-abertos.md, TGV-PAB-060
+    re_path(
+        r"^transferencias-federais/programas-abertos$",
+        transferegov.ProgramasAbertosView.as_view(),
+        name="transferegov_programas_abertos",
+    ),
+    # docs/specs/transferegov/sala-de-situacao.md, TGV-SAL-060
+    re_path(
+        r"^transferencias-federais/sala-de-situacao$",
+        transferegov.SalaView.as_view(),
+        name="transferegov_sala",
+    ),
+    re_path(
+        r"^v8/transferegov/sala/$",
+        transferegov.SalaJsonView.as_view(),
+        name="transferegov_json_sala",
+    ),
+    re_path(
+        r"^v8/transferegov/transferencias/$",
+        transferegov.ListaJsonView.as_view(),
+        name="transferegov_json_lista",
+    ),
+    re_path(
+        r"^v8/transferegov/linha-do-tempo/$",
+        transferegov.LinhaDoTempoJsonView.as_view(),
+        name="transferegov_json_linha_do_tempo",
+    ),
+    re_path(
+        r"^v8/transferegov/painel/$",
+        transferegov.PainelJsonView.as_view(),
+        name="transferegov_json_painel",
+    ),
+    re_path(
+        r"^v8/transferegov/transferencias/(?P<pk>\d+)/$",
+        transferegov.DossieJsonView.as_view(),
+        name="transferegov_json_dossie",
+    ),
+    re_path(
+        r"^admin/transferegov/coletas$",
+        transferegov.ColetasView.as_view(),
+        name="transferegov_coletas",
+    ),
     re_path(r"", include((autocrud, "autocrud"))),
-    re_path(r"", include(cmj.urls)),
+    re_path(r"", include(cmj.urls.urlpatterns_sem_cms)),
+    re_path(r"", include((conteudo, cmj.sigad.urls.app_name))),
 ]

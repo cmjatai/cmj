@@ -1,4 +1,4 @@
-"""PDFs fora da LOA: base dos endereços relativos (LOA-LST-086) e protocolos
+"""PDFs fora da LOA: base dos endereços relativos (LOA-LST-086) e recursos
 que o HTML pode buscar (LOA-LST-082).
 
 Cada gerador de PDF deve usar ``pdf_base_url``: o caminho da página no domínio
@@ -6,6 +6,8 @@ de ``settings.BASE_URL``, nunca o ``Host`` da requisição. E só busca recursos
 por http, https e data:.
 """
 
+import http.server
+import threading
 from unittest import mock
 
 import pymupdf
@@ -138,3 +140,106 @@ def test_certidao_de_publicacao_nao_busca_arquivo_local(requisicao):
         )
 
     assert anexos(response.content) == 0
+
+
+# ----------------------- recursos buscados só no próprio portal (LOA-LST-082)
+
+
+class RespostaDeTeste(http.server.BaseHTTPRequestHandler):
+    """Servidor local de teste: ``/arquivo`` responde um texto e
+    ``/redireciona`` manda para ``/arquivo``."""
+
+    pedidos = []
+
+    def do_GET(self):
+        self.pedidos.append(self.path)
+        if self.path == "/redireciona":
+            self.send_response(302)
+            self.send_header("Location", "/arquivo")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.end_headers()
+        self.wfile.write(b"conteudo")
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture
+def servidor_local():
+    RespostaDeTeste.pedidos = []
+    servidor = http.server.HTTPServer(("127.0.0.1", 0), RespostaDeTeste)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{servidor.server_address[1]}"
+    servidor.shutdown()
+    servidor.server_close()
+
+
+def html_com_anexo(endereco):
+    return (
+        f'<html><head><link rel="attachment" href="{endereco}" title="a.txt">'
+        "</head><body>Teste</body></html>"
+    )
+
+
+@pytest.mark.spec("LOA-LST-082")
+def test_pdf_busca_recurso_do_proprio_portal(settings, servidor_local):
+    settings.BASE_URL = servidor_local
+
+    pdf = utils_report.make_pdf(
+        base_url=servidor_local, main_template=html_com_anexo("/arquivo")
+    )
+
+    assert anexos(pdf) == 1
+
+
+@pytest.mark.spec("LOA-LST-082")
+def test_pdf_ignora_recurso_de_outro_endereco(settings, servidor_local):
+    settings.BASE_URL = "https://portal.exemplo.invalid"
+
+    pdf = utils_report.make_pdf(
+        base_url=settings.BASE_URL,
+        main_template=html_com_anexo(f"{servidor_local}/arquivo"),
+    )
+
+    assert anexos(pdf) == 0
+    assert RespostaDeTeste.pedidos == []
+
+
+@pytest.mark.spec("LOA-LST-082")
+def test_pdf_ignora_outra_porta_do_mesmo_endereco(settings, servidor_local):
+    settings.BASE_URL = servidor_local.rsplit(":", 1)[0] + ":1"
+
+    pdf = utils_report.make_pdf(
+        base_url=settings.BASE_URL,
+        main_template=html_com_anexo(f"{servidor_local}/arquivo"),
+    )
+
+    assert anexos(pdf) == 0
+    assert RespostaDeTeste.pedidos == []
+
+
+@pytest.mark.spec("LOA-LST-082")
+def test_pdf_nao_segue_redirecionamento(settings, servidor_local):
+    settings.BASE_URL = servidor_local
+
+    pdf = utils_report.make_pdf(
+        base_url=servidor_local, main_template=html_com_anexo("/redireciona")
+    )
+
+    assert anexos(pdf) == 0
+    assert RespostaDeTeste.pedidos == ["/redireciona"]
+
+
+@pytest.mark.spec("LOA-LST-082")
+def test_pdf_continua_aceitando_data_uri_com_qualquer_portal(settings):
+    settings.BASE_URL = "https://portal.exemplo.invalid"
+
+    pdf = utils_report.make_pdf(
+        base_url=settings.BASE_URL,
+        main_template=html_com_anexo("data:text/plain;base64,b2k="),
+    )
+
+    assert anexos(pdf) == 1

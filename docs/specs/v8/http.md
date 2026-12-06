@@ -14,7 +14,7 @@ entregar os erros sempre no mesmo formato.
 - Frontend: `src/http/client.js` (o cliente), `src/http/errors.js` (`HttpError` e a normalização) e
   `src/http/sessao.js` (fluxo de sessão expirada).
 - Django: a resposta de erro de validação e a resposta 401 das views do v8.
-- Legado alcançado: `/api/version` e `/api/auth/session` (`cmj/api/views.py:51-178`), e a tela
+- Legado alcançado: `/api/version` e `/api/auth/session` (`cmj/api/views.py:52-179`), e a tela
   `/login/` (`cmj/core/views_auth.py`).
 
 ## Regras
@@ -31,7 +31,7 @@ entregar os erros sempre no mesmo formato.
   o valor do cookie `csrftoken` lido no momento da requisição. Evidência:
   `_frontend/v8/src/http/client.js:75`.
 - V8-HTTP-004 [implementado] Toda página do v8 garante que o cookie `csrftoken` exista. Evidência:
-  `cmj/v8/views.py:57`.
+  `cmj/v8/views.py:119`.
 - V8-HTTP-005 [implementado] Toda requisição leva `X-Requested-With: XMLHttpRequest` e um `Accept`
   conforme o pedido: `application/json` ou, para fragmentos, `text/html`. Evidência:
   `_frontend/v8/src/http/client.js:72`.
@@ -84,7 +84,7 @@ entregar os erros sempre no mesmo formato.
   modal: a requisição rejeita com `nao_autenticado`. Evidência: `_frontend/v8/src/http/sessao.js:1`.
 - V8-HTTP-026 [implementado] Endpoint ou fragmento do v8 que exige autenticação responde 401 em JSON
   a uma requisição do cliente, e redireciona ao login uma navegação comum. Evidência:
-  `cmj/v8/views.py:103`.
+  `cmj/v8/views.py:166`.
 
 ### Código existente do v8
 

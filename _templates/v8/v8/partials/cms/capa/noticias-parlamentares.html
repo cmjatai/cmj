@@ -1,0 +1,18 @@
+{# Notícias Parlamentares da capa (docs/specs/cms/capa-parlamentares.md, CMS-CPL-010 a 012): o cartão da listagem com o parlamentar (fotografia e nome), a data, o título e a descrição sem marcação, sem a imagem da notícia (D2). Recebe dados. #}
+<section data-cms="capa-parlamentares" aria-labelledby="cms-capa-parlamentares">
+  <h2 id="cms-capa-parlamentares">{{ dados.titulo }}</h2>
+  <ol data-cms="cartoes">
+    {% for cartao in dados.cartoes %}
+      <li>
+        <article data-cms="cartao"{% if cartao.restrita %} data-restrita{% endif %}>
+          <div>
+            {% include "v8/partials/cms/parlamentares.html" with noticia=cartao %}
+            <p><small>{% if cartao.publicada_em %}<time datetime="{{ cartao.publicada_em|date:'c' }}">{{ cartao.publicada_em|date:"d \d\e F \d\e Y" }}</time>{% endif %}{% if cartao.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>
+            <h3><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h3>
+            {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

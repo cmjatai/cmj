@@ -1,0 +1,27 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Álbum do acervo (docs/specs/cms/acervo.md, CMS-ACV-030 a 032, 045 e 047): tela interna; cada miniatura abre a imagem grande em outra aba. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block content %}
+  <article data-cms="album">
+    <header>
+      <h1>{{ album.titulo }}</h1>
+      {% if album.descricao %}<div data-cms="descricao">{% cms_html album.descricao %}</div>{% endif %}
+      {% include "v8/partials/cms/botao_do_pacote.html" %}
+      <p data-cms="datas"><small>{% if album.data %}<time datetime="{{ album.data|date:'c' }}">{{ album.data|date:"d/m/Y" }}</time> · {% endif %}<span data-cms="fotos">{{ album.fotos }} foto{{ album.fotos|pluralize }}</span></small></p>
+    </header>
+    {% if album.imagens %}
+      <ul data-cms="galeria">
+        {% for imagem in album.imagens %}
+          <li>
+            <a href="{{ imagem.grande }}" target="_blank" rel="noopener noreferrer"><img src="{{ imagem.miniatura }}" alt="{{ imagem.titulo }}" loading="lazy" width="256"></a>
+            {% if imagem.titulo or imagem.descricao or imagem.credito %}<small>{{ imagem.titulo }}{% if imagem.descricao %} {% cms_html imagem.descricao %}{% endif %}{% if imagem.credito %} <span>{{ imagem.credito }}</span>{% endif %}</small>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p data-cms="vazia">Este álbum não tem imagens.</p>
+    {% endif %}
+    {% include "v8/partials/cms/paginacao.html" with paginacao=album.paginacao endereco=album.endereco %}
+  </article>
+{% endblock %}

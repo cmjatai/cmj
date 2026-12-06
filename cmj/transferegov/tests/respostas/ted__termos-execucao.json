@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id_termo": 160,
+      "id_plano_acao": 124,
+      "tx_situacao_termo": "CUMPRIMENTO_OBJETO_INICIADO",
+      "tx_num_processo_sei": "23070.027305/2022-54",
+      "dt_assinatura_termo": "2022-06-07",
+      "dt_divulgacao_termo": null,
+      "in_minuta_padrao": true,
+      "formalizacao_termo_execucao": {
+        "tx_numero_ns_termo": "2022NS007338",
+        "dt_recebimento_termo": "2022-06-20T17:01:30.040999",
+        "dt_efetivacao_termo": null
+      },
+      "link_termo_execucao": {
+        "tx_link": "https://www.proad.ufg.br/p/34687-termos-de-execucao-descentralizada"
+      }
+    },
+    {
+      "id_termo": 977,
+      "id_plano_acao": 1289,
+      "tx_situacao_termo": "CUMPRIMENTO_OBJETO_INICIADO",
+      "tx_num_processo_sei": null,
+      "dt_assinatura_termo": "2023-09-15",
+      "dt_divulgacao_termo": null,
+      "in_minuta_padrao": false,
+      "formalizacao_termo_execucao": {
+        "tx_numero_ns_termo": "2023NS001436",
+        "dt_recebimento_termo": "2023-10-02T15:48:02.142000",
+        "dt_efetivacao_termo": null
+      },
+      "link_termo_execucao": null
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

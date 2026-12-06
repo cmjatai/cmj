@@ -13,6 +13,8 @@ from django.contrib.auth.models import AnonymousUser
 from django.utils.html import format_html, json_script
 
 from cmj.v8.services import s_casa, s_global, s_menu, s_portal
+from cmj.v8.services.s_avatar import AvatarNaTela
+from cmj.v8.services.s_fontawesome import IconePronto, IconesFontAwesome
 
 register = template.Library()
 
@@ -117,6 +119,34 @@ def v8_menu_versao():
 def v8_menu_chave(context):
     """Resumo das permissões do usuário, para a chave de cache do menu."""
     return s_global.hash_permissoes(_usuario(context))
+
+
+# Atributo da requisição que guarda a parte da chave da fonte: calculada uma vez, serve ao
+# menu principal e ao painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md,
+# CMS-AIN-051).
+_CHAVE_DA_FONTE = "_v8_chave_da_fonte"
+
+
+@register.simple_tag(takes_context=True)
+def v8_menu_fonte(context, contexto=s_global.CONTEXTO_PRINCIPAL):
+    """A parte da chave de cache que a fonte do menu principal informa; vazia nos
+    outros contextos (docs/specs/cms/menu-do-site.md, CMS-MEN-020)."""
+    if (contexto or s_global.CONTEXTO_PRINCIPAL) != s_global.CONTEXTO_PRINCIPAL:
+        return ""
+    request = context.get("request")
+    guardada = getattr(request, _CHAVE_DA_FONTE, None)
+    if guardada is None:
+        guardada = s_menu.PortaDeMenu.chave(_usuario(context))
+        if request is not None:
+            setattr(request, _CHAVE_DA_FONTE, guardada)
+    return guardada
+
+
+@register.simple_tag(takes_context=True)
+def v8_painel_acesso(context):
+    """O painel de Acesso à Informação da faixa da marca, da porta de menu; vazio sem
+    fonte ou na falha dela (docs/specs/cms/acesso-informacao.md, CMS-AIN-030 e 031)."""
+    return s_menu.PortaDeMenu.painel(_usuario(context))
 
 
 @register.simple_tag(takes_context=True)
@@ -250,3 +280,32 @@ def v8_portal_pode_ativar(context):
 def v8_portal_ativo(context):
     """Diz se a requisição está com o v8 ligado na raiz do portal."""
     return bool(getattr(context.get("request"), "v8_portal", False))
+
+
+@register.inclusion_tag("v8/partials/avatar.html")
+def v8_avatar(
+    nome="", imagem="", tamanho="md", decorativo=False, contorno=False, adiado=True
+):
+    """Avatar de pessoa (docs/specs/v8/avatar.md): a mesma marcação do componente
+    ``Avatar`` do Vue. ``imagem`` vem de uma fonte de ``s_avatar``, nunca do template.
+    """
+    return {
+        "avatar": AvatarNaTela.de(
+            nome,
+            imagem,
+            tamanho,
+            decorativo=bool(decorativo),
+            contorno=bool(contorno),
+            adiado=bool(adiado),
+        )
+    }
+
+
+@register.inclusion_tag("v8/partials/icone_fa.html")
+def v8_fa(icone, rotulo=""):
+    """Ícone do Font Awesome como SVG no HTML (docs/specs/v8/fontawesome.md). Recebe o
+    texto gravado (``fa-solid fa-gear``, ``fas fa-at``, ``fa-info``) ou o ícone já
+    resolvido pelo serviço; nome desconhecido não desenha nada."""
+    if not isinstance(icone, IconePronto):
+        icone = IconesFontAwesome().icone(icone) if icone else None
+    return {"icone": icone, "rotulo": rotulo}

@@ -1,0 +1,20 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Listagem de seção do cms (docs/specs/cms/listagem.md): HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block content %}
+  <section data-cms="listagem">
+    <header>
+      <h1>{{ listagem.titulo }}</h1>
+      {% if listagem.descricao %}<div data-cms="descricao">{% cms_html listagem.descricao %}</div>{% endif %}
+    </header>
+    {% if listagem.subsecoes %}
+      <nav data-cms="subsecoes" aria-label="Seções">
+        <ul>
+          {% for secao in listagem.subsecoes %}<li><a href="{{ secao.url }}">{{ secao.rotulo }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% include "v8/partials/cms/lista_de_noticias.html" %}
+  </section>
+{% endblock %}

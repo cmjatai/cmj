@@ -454,4 +454,23 @@ MENU_ADMINISTRACAO = (
             ),
         ),
     ),
+    ItemMenu(
+        "cms-estrutura",
+        "CMS",
+        icone="grade",
+        # só quem lista os registros de trilha: o grupo de estrutura do cms
+        permissao="cms.list_trilhaderota",
+        filhos=(
+            ItemMenu(
+                "cms-trilhaderota",
+                "Trilhas de rota",
+                rota="autocrud:cms:trilhaderota_list",
+            ),
+            ItemMenu(
+                "cms-trilhas-conferencia",
+                "Conferência de trilhas",
+                rota="cms_trilhas_conferencia",
+            ),
+        ),
+    ),
 )

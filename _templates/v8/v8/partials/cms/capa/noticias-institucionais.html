@@ -1,0 +1,17 @@
+{# Notícias Institucionais da capa (docs/specs/cms/capa-destaques.md, CMS-CAP-032 e 033): o cartão da listagem, sem data nem parlamentares, como hoje. Recebe dados. #}
+<section data-cms="capa-institucionais" aria-labelledby="cms-capa-institucionais">
+  <h2 id="cms-capa-institucionais">{{ dados.titulo }}</h2>
+  <ol data-cms="cartoes">
+    {% for cartao in dados.cartoes %}
+      <li>
+        <article data-cms="cartao">
+          {% if cartao.imagem %}<a href="{{ cartao.url }}" tabindex="-1" aria-hidden="true"><img src="{{ cartao.imagem }}" alt="" loading="lazy"></a>{% endif %}
+          <div>
+            <h3><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h3>
+            {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

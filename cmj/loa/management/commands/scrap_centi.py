@@ -19,6 +19,7 @@ from cmj.utils import Manutencao, str2decimal
 
 DEFAULT_HEADERS = {"User-Agent": "CamaraMunicipalJatai-Bot/1.0 (dde@jatai.go.leg.br)"}
 
+
 urls = [
     {
         "name": "centi_getempenhos",
@@ -30,7 +31,7 @@ urls = [
         "params": ("ano", "covid", "dataInicio", "dataFim"),
         "page": ("size", "number"),
         "active": True,
-        "tenant": "camarajatai",
+        "tenant": "jatai",
         "uf": "GO",
     },
     {
@@ -43,7 +44,7 @@ urls = [
         "params": ("ano", "covid", "dataInicio", "dataFim"),
         "page": ("size", "number"),
         "active": True,
-        "tenant": "jatai",
+        "tenant": "camarajatai",
         "uf": "GO",
     },
 ]
@@ -150,6 +151,21 @@ class Command(BaseCommand):
             f"(duração: {time_end - self.time_start})"
         )
         print("=" * 70)
+
+    def centi_emendasimpositivas(self, url_config):
+        # POST request to fetch emendas impositivas
+        # Endpoint format: /portal/emendasimpositivas/{UF}/{Tenant}
+        uf = url_config["uf"]
+        tenant = url_config["tenant"]
+
+        print(
+            f"[scrap_centi] Fetching emendas impositivas for UF={uf}, Tenant={tenant}"
+        )
+
+        endpoint = url_config["endpoint"].format(
+            base_url=url_config["base_url"], uf=uf, tenant=tenant
+        )
+        print(f"[scrap_centi] Endpoint: {endpoint}")
 
     def centi_getempenhos(self, url_config):
         uf = url_config["uf"]
@@ -387,6 +403,10 @@ class Command(BaseCommand):
         Id = item_centi.get("Id", None)
         Numero = item_centi.get("Numero", None)
         Sequencial = item_centi.get("Sequencial", None)
+
+        # if "501" in item_centi.get("DestinacaoRecurso", ""):
+        #    print(f"[scrap_centi] [{Numero}] DestinacaoRecurso contém '501'")
+        #    self.logger.info(f"DestinacaoRecurso contém '501' para o item: {Numero}")
 
         empenhos = LoaModels.Empenho.objects.filter(codigo=Numero or Id or Sequencial)
         if empenhos.count() > 1:

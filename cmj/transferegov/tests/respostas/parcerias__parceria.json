@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "id_parceria": 35291,
+      "cd_parceria": 202500034513,
+      "nu_externo": null,
+      "id_proposta": 35363,
+      "in_situacao_parceria": "Em Captação",
+      "tp_origem": "Atos Preparatórios",
+      "cd_processo_sei": "25000190675202529",
+      "sn_assinatura_manual": null,
+      "dh_assinatura": null,
+      "tx_justificativa": null,
+      "in_situacao_autorizacao_execucao": null,
+      "dh_solicitacao_execucao": null,
+      "ds_justificativa_solicitacao": null,
+      "dh_autorizacao_execucao": null,
+      "ds_justificativa_autorizacao": null,
+      "prazo_limite_captacao_recursos": "22/12/2025 à 30/11/2026",
+      "prazo_captacao_em_dias": null,
+      "publicacoes_parceria": [
+        {
+          "dt_publicacao": "2025-12-24",
+          "ds_numero_dou": "245",
+          "nr_pagina_dou": 965,
+          "ds_documento_publicado": "Portaria SE/MS nº 910, de 19 de dezembro de 2025",
+          "ds_url_documento_publicado": "https://www.in.gov.br/web/dou/-/portaria-se/ms-n-910-de-19-de-dezembro-de-2025-*-677959155",
+          "dt_inicio_captacao": "2025-12-22",
+          "dt_fim_captacao": "2026-11-30",
+          "tp_prazo_captacao": 0
+        },
+        {
+          "dt_publicacao": "2025-12-20",
+          "ds_numero_dou": "242-C",
+          "nr_pagina_dou": 13,
+          "ds_documento_publicado": "Portaria SE/MS  nº  910,  de 19  de dezembro de  2025",
+          "ds_url_documento_publicado": "https://www.in.gov.br/web/dou/-/portaria-se/ms-n-910-de-19-de-dezembro-de-2025-676810829",
+          "dt_inicio_captacao": "2025-12-22",
+          "dt_fim_captacao": "2026-11-30",
+          "tp_prazo_captacao": 0
+        }
+      ]
+    },
+    {
+      "id_parceria": 1203,
+      "cd_parceria": 202500000432,
+      "nu_externo": null,
+      "id_proposta": 1213,
+      "in_situacao_parceria": "Rejeitada",
+      "tp_origem": "Atos Preparatórios",
+      "cd_processo_sei": "25000099706202516",
+      "sn_assinatura_manual": null,
+      "dh_assinatura": null,
+      "tx_justificativa": null,
+      "in_situacao_autorizacao_execucao": null,
+      "dh_solicitacao_execucao": null,
+      "ds_justificativa_solicitacao": null,
+      "dh_autorizacao_execucao": null,
+      "ds_justificativa_autorizacao": null,
+      "prazo_limite_captacao_recursos": null,
+      "prazo_captacao_em_dias": 90,
+      "publicacoes_parceria": []
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

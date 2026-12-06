@@ -157,7 +157,17 @@ def test_menu_para_devolve_so_o_que_o_usuario_pode_ver(menu_de_teste, superusuar
     ]
 
     item = s_menu.menu_para(AnonymousUser())[0]
-    assert set(item) == {"id", "rotulo", "url", "icone", "ativo", "aberto", "filhos"}
+    assert set(item) == {
+        "id",
+        "rotulo",
+        "url",
+        "icone",
+        "tipo",
+        "externo",
+        "ativo",
+        "aberto",
+        "filhos",
+    }
 
 
 @pytest.mark.spec("V8-SHELL-003")
@@ -282,8 +292,15 @@ def test_cache_do_menu_tem_versao_permissoes_e_ativo_na_chave(
             if ativo == "inicio"
             else s_global.CONTEXTO_DEMONSTRACAO
         )
+        # a parte da fonte do menu principal entra na chave (CMS-MEN-020)
+        fonte = (
+            s_menu.PortaDeMenu.chave(usuario)
+            if contexto == s_global.CONTEXTO_PRINCIPAL
+            else ""
+        )
         return make_template_fragment_key(
-            "v8_menu", [versao, s_global.hash_permissoes(usuario), contexto, ativo]
+            "v8_menu",
+            [versao, s_global.hash_permissoes(usuario), fonte, contexto, ativo],
         )
 
     assert cache_real.get(chave(comum, "inicio")) is None
@@ -348,6 +365,7 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
         [
             s_menu.VERSAO_MENU,
             s_global.hash_permissoes(superusuario),
+            s_menu.PortaDeMenu.chave(superusuario),
             s_global.CONTEXTO_PRINCIPAL,
             "demo-clientes",
         ],
@@ -404,7 +422,11 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     pagina = html_de(cliente.get("/v8/demo/clientes/"))
     autenticado = topbar_de(pagina)
     assert "Sofia Super" in autenticado
-    assert 'href="#v8-i-usuario"' in autenticado
+    # sem avatar, as iniciais do nome (docs/specs/v8/avatar.md, V8-AVT-004)
+    assert (
+        '<span class="v8-avatar-base-iniciais" aria-hidden="true">SS</span>'
+        in autenticado
+    )
     assert re.search(
         r'<form method="post" action="/logout/">'
         r'<input type="hidden" name="csrfmiddlewaretoken" value="[^"]+">'
@@ -454,7 +476,7 @@ def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuar
     gatilho = trecho(topbar, '<summary class="v8-usuario-gatilho">', "</summary>")
     assert '<span class="v8-usuario-nome">Sofia</span>' in gatilho
     assert "Super" not in gatilho
-    assert 'href="#v8-i-usuario"' in gatilho
+    assert 'class="v8-avatar-base" data-tamanho="sm"' in gatilho
     # a primeira linha do menu é o nome inteiro
     assert re.search(
         r'<details class="v8-usuario-menu">.*?<div class="v8-usuario-painel">\s*'
@@ -564,8 +586,11 @@ def test_primeiro_nome_e_a_primeira_palavra_do_nome_de_exibicao():
 def test_topbar_mostra_o_avatar_quando_ha(superusuario, monkeypatch):
     monkeypatch.setattr(s_global, "_avatar", lambda usuario: "/media/avatar&1.jpg")
     topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
-    assert '<img class="v8-avatar" src="/media/avatar&amp;1.jpg" alt="">' in topbar
-    assert 'href="#v8-i-usuario"' not in topbar
+    assert (
+        '<img class="v8-avatar-base-imagem" src="/media/avatar&amp;1.jpg" alt=""'
+        ' width="256" height="256">' in topbar
+    )
+    assert "v8-avatar-base-iniciais" not in topbar
 
 
 @pytest.mark.spec("V8-SHELL-021")
@@ -605,8 +630,9 @@ def test_trilha_vem_da_view_e_o_ultimo_item_nao_e_link(superusuario):
         '<li aria-current="page">Demonstração SPA</li>',
     ]
 
-    # Sem trilha informada, nada é renderizado.
-    assert "v8-trilha" not in html_de(cliente.get("/v8/nao-existe/"))
+    # A página de erro tem a trilha fixa, só com o Início, que não depende do endereço
+    # (docs/specs/cms/apelidos-erros.md, CMS-APE-012).
+    assert itens(trilha("/v8/nao-existe/")) == ['<li aria-current="page">Início</li>']
 
 
 @pytest.mark.spec("V8-SHELL-023")
@@ -1010,7 +1036,18 @@ class FontesDoV2018:
 
 @pytest.mark.spec("V8-SHELL-006")
 def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
-    arvore = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    completa = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
+    # Depois das tabelas auxiliares vêm os grupos próprios do v8, cada um com a
+    # permissão dele: hoje, o do CMS, com as trilhas de rota.
+    arvore = [grupo for grupo in completa if not grupo.id.startswith("cms-")]
+    proprios = completa[len(arvore) :]
+    assert [(g.id, g.permissao) for g in proprios] == [
+        ("cms-estrutura", "cms.list_trilhaderota")
+    ]
+    assert [(f.id, f.rota) for f in proprios[0].filhos] == [
+        ("cms-trilhaderota", "autocrud:cms:trilhaderota_list"),
+        ("cms-trilhas-conferencia", "cms_trilhas_conferencia"),
+    ]
     # A tela migrada troca a rota do legado pela nova; LexML não tem rota no projeto.
     migradas = {"cmj.core:trecho_list": "autocrud:core:trecho_list"}
     esperado = [

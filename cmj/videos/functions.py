@@ -279,7 +279,7 @@ def vincular_sistema_aos_videos(force=False, only=None):
 
     for v in videos:
 
-        print(v.vid)
+        #print(v.vid)
 
         for app in apps.get_app_configs():
             if not app.name.startswith("cmj") and not app.name.startswith("sapl"):

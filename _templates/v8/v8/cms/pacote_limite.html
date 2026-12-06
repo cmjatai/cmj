@@ -1,0 +1,9 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Pacote acima do limite (docs/specs/cms/pacote-galeria.md, CMS-PAC-043): as fotos são muitas para um arquivo só; sem cache. #}
+{% block content %}
+  <section data-cms="pacote-limite">
+    <h1 class="v8-pagina-titulo">Fotos demais para um arquivo só</h1>
+    <p>Esta galeria tem fotos demais para baixar num arquivo só. As fotos continuam na página, uma a uma.</p>
+    <nav class="v8-barra-acoes" aria-label="Para onde seguir"><a class="v8-btn" href="{{ endereco }}">Voltar à página</a></nav>
+  </section>
+{% endblock %}

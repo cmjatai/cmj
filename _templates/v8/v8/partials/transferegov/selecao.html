@@ -1,0 +1,8 @@
+{# Um filtro do explorador sem JavaScript: as opções são as facetas, com a quantidade. #}
+<p class="v8-campo">
+  <label for="tgv-filtro-{{ nome }}">{{ rotulo }}</label>
+  <select id="tgv-filtro-{{ nome }}" name="{{ nome }}">
+    <option value="">Todos</option>
+    {% for opcao in opcoes %}<option value="{{ opcao.valor }}"{% if opcao.valor == atual %} selected{% endif %}>{{ opcao.rotulo }} ({{ opcao.quantidade }})</option>{% endfor %}
+  </select>
+</p>

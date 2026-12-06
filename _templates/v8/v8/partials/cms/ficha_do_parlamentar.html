@@ -1,0 +1,39 @@
+{% load cms_tags %}
+{# Ficha do parlamentar (docs/specs/cms/parlamentar.md, CMS-PAR-020 a 023): dados do cadastro com escape; equipe e biografia pela política de HTML do cms. #}
+<dl data-cms="ficha">
+  <div><dt>Nome parlamentar</dt><dd>{{ ficha.nome_parlamentar }}</dd></div>
+  <div><dt>Ativo na Casa?</dt><dd>{{ ficha.ativo|yesno:"Sim,Não" }}</dd></div>
+  {% if ficha.nome_completo %}<div><dt>Nome completo</dt><dd>{{ ficha.nome_completo }}</dd></div>{% endif %}
+  {% if ficha.email %}<div><dt>E-mail</dt><dd>{{ ficha.email }}</dd></div>{% endif %}
+  {% if ficha.telefone %}<div><dt>Telefone</dt><dd>{{ ficha.telefone }}</dd></div>{% endif %}
+</dl>
+{% if ficha.equipe %}<div data-cms="equipe">{% cms_html ficha.equipe %}</div>{% endif %}
+{% if ficha.biografia %}
+  <section data-cms="biografia">
+    <h2>Biografia</h2>
+    {% cms_html ficha.biografia %}
+  </section>
+{% endif %}
+{% if ficha.mesas %}
+  <section data-cms="mesas">
+    <h2>Participações em Mesas Diretoras</h2>
+    <ul>
+      {% for participacao in ficha.mesas %}
+        <li><strong>{{ participacao.cargo }}</strong> <small>{{ participacao.inicio|date:"m/Y" }}{% if participacao.fim %} a {{ participacao.fim|date:"m/Y" }}{% endif %}</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% if ficha.comissoes %}
+  <section data-cms="comissoes">
+    <h2>Participações em comissões</h2>
+    <ul>
+      {% for participacao in ficha.comissoes %}
+        <li>
+          {% if participacao.url %}<a href="{{ participacao.url }}">{% endif %}<strong>{{ participacao.sigla }}</strong> - {{ participacao.nome }}{% if participacao.url %}</a>{% endif %}
+          <small>{{ participacao.cargo }}: {{ participacao.inicio|date:"m/Y" }}{% if participacao.fim %} a {{ participacao.fim|date:"m/Y" }}{% endif %}</small>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

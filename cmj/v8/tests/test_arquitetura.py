@@ -173,13 +173,13 @@ def test_zona_responde_no_prefixo_e_em_qualquer_subcaminho(superusuario):
 
 
 @pytest.mark.spec("V8-ARQ-012")
-def test_caminho_desconhecido_responde_404_no_layout_minimal():
+def test_caminho_desconhecido_responde_404_com_a_pagina_de_erro_do_v8():
     for caminho in ["/v8/nao-existe/", "/v8/nao/existe.png", "/v8/_frag/nada/"]:
         resposta = cliente_http().get(caminho)
         html = html_de(resposta)
         assert resposta.status_code == 404, caminho
-        assert '<main id="conteudo" class="v8-nua" data-v8-layout="minimal">' in html
-        assert 'class="v8-shell"' not in html
+        assert 'data-v8-layout="app_topbar"' in html
+        assert 'data-v8-erro="404"' in html
         assert "Página não encontrada" in html
 
 
@@ -546,22 +546,27 @@ def test_paginas_zonas_e_fragmentos_aceitam_so_get_e_head(superusuario):
 @pytest.mark.spec("V8-ARQ-067")
 def test_cookie_de_preferencia_so_vale_com_valor_da_lista():
     padrao = {"tema": "oficial", "modo": None, "sidebar": "expandida"}
-    assert s_global.preferencias({}) == padrao
-    assert s_global.preferencias(None) == padrao
-    assert s_global.preferencias(
+    # as preferências de acessibilidade têm a regra delas
+    # (docs/specs/v8/barra-acessibilidade.md, V8-ACE-050)
+    da_barra = {"tema_base", "contraste", "fonte", "vlibras"}
+
+    def preferencias(cookies):
+        lidas = s_global.preferencias(cookies)
+        return {chave: valor for chave, valor in lidas.items() if chave not in da_barra}
+
+    assert preferencias({}) == padrao
+    assert preferencias(None) == padrao
+    assert preferencias(
         {"v8_tema": "terracota", "v8_modo": "escuro", "v8_sidebar": "recolhida"}
     ) == {"tema": "terracota", "modo": "escuro", "sidebar": "recolhida"}
-    assert s_global.preferencias({"v8_modo": "claro"})["modo"] == "claro"
+    assert preferencias({"v8_modo": "claro"})["modo"] == "claro"
     for invalido in ["", "Escuro", "escuro ", "dark", "auto", '"><b>', "claro;x"]:
-        lido = s_global.preferencias(
+        lido = preferencias(
             {"v8_tema": invalido, "v8_modo": invalido, "v8_sidebar": invalido}
         )
         assert lido == padrao, invalido
     # Só os três cookies de preferência são lidos.
-    assert (
-        s_global.preferencias({"tema": "verde", "modo": "escuro", "v8_outro": "x"})
-        == padrao
-    )
+    assert preferencias({"tema": "verde", "modo": "escuro", "v8_outro": "x"}) == padrao
 
 
 @pytest.mark.spec("V8-ARQ-068")

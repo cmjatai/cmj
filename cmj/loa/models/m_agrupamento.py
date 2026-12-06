@@ -12,6 +12,9 @@ from django.utils.translation import gettext_lazy as _
 from cmj.loa.models.m_emendaloa import EmendaLoa, EmendaLoaParlamentar
 from cmj.loa.models.m_registrocontabil import EmendaLoaRegistroContabil
 from cmj.loa.services.s_agrupamento import AgrupamentoService
+from cmj.loa.services.s_agrupamentoregistrocontabil import (
+    AgrupamentoRegistroContabilService,
+)
 from cmj.utils import PERCENTAGE_VALIDATOR, quantize
 from cmj.utils.genia.loa_agrupamento import (
     IAEmentaEmendaColetiva,
@@ -500,6 +503,8 @@ class AgrupamentoRegistroContabil(models.Model):
 
     objects = AgrupamentoRegistroContabilManager()
 
+    service = AgrupamentoRegistroContabilService()
+
     agrupamento = models.ForeignKey(
         "loa.Agrupamento",
         verbose_name=_("Agrupamento de Emenda Impositiva"),
@@ -521,9 +526,10 @@ class AgrupamentoRegistroContabil(models.Model):
         choices=OPERACAO_CHOICE, default=10, verbose_name=_("Operação")
     )
 
+    # 7 casas decimais (LOA-AGR-101); 4 dígitos inteiros, como antes
     percentual = models.DecimalField(
-        max_digits=6,
-        decimal_places=2,
+        max_digits=11,
+        decimal_places=7,
         default=Decimal("100.00"),
         validators=PERCENTAGE_VALIDATOR,
         verbose_name=_("Percentual do Valor da Emenda"),
@@ -542,9 +548,15 @@ class AgrupamentoRegistroContabil(models.Model):
         )
 
     def __str__(self):
-        percentual_str = formats.number_format(self.percentual, force_grouping=True)
-        return f"{percentual_str}% - {self.despesa}"
+        return f"{self.str_percentual}% - {self.despesa}"
 
     @property
     def str_percentual(self):
-        return formats.number_format(self.percentual, force_grouping=True)
+        """Percentual com 2 a 7 casas: saem os zeros à direita da segunda casa
+        (LOA-AGR-101)."""
+        maximo = self._meta.get_field("percentual").decimal_places
+        casas = -self.percentual.normalize().as_tuple().exponent
+        casas = min(maximo, max(2, casas))
+        return formats.number_format(
+            self.percentual, decimal_pos=casas, force_grouping=True
+        )

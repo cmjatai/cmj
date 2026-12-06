@@ -1,7 +1,8 @@
 # LOA: edição da emenda
 
-Status: observado; D1 a D8 implementadas (LOA-EMD-070 a 085); LOA-EMD-086 decidida em 2026-11-20
-Última verificação: 2026-11-20 (commit `7c7c5f1c2`)
+Status: observado; D1 a D8 implementadas (LOA-EMD-070 a 085); LOA-EMD-086 decidida em 2026-11-20;
+LOA-EMD-087 implementada (registros contábeis na fase 10)
+Última verificação: 2026-12-02 (commit `c0a388107`)
 Código principal: `cmj/loa/views/v_emendaloa.py`, `cmj/loa/forms/f_emendaloa.py`,
 `cmj/loa/services/s_emendaloa.py`, `cmj/api/loa/views/emendaloa.py`, `cmj/loa/models/m_emendaloa.py`,
 `_frontend/v2018/src/__apps/loa/emenda/`
@@ -55,7 +56,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   - **Editor contábil** (`emendaloa_full_editor`): base mais `tipo`, `fase`, `unidade` e `entidade`.
   - **Operador da LOA e superusuário** (`add_emendaloa`): base mais `tipo`, `fase`, `unidade`,
     `entidade`, `valor` e `materia`.
-  - Evidência: `cmj/loa/services/s_emendaloa.py:9-56`.
+  - Evidência: `cmj/loa/services/s_emendaloa.py:12-59`.
 
   Quem tem mais de um perfil soma as listas. A fase continua sujeita às transições de LOA-FASE-052,
   LOA-FASE-053 e LOA-FASE-065.
@@ -63,10 +64,10 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   do model fora de LOA-EMD-070, como `owner`, `loa`, `metadata`, `indicacao`, `proposicao`,
   `emenda_coletiva` e `agrupamento_de_origem`. Esses campos continuam sendo mantidos pelos fluxos
   próprios: criação, coletiva, proposição, pré-visualização e `save()`. Evidência:
-  `cmj/loa/services/s_emendaloa.py:82-104`.
+  `cmj/loa/services/s_emendaloa.py:85-107`.
 - LOA-EMD-072 [implementado] Só conta como alteração o campo cujo valor enviado difere do valor gravado.
   Enviar um campo com o mesmo valor não é recusado. Evidência: `EmendaLoaService.campos_alterados`
-  (`cmj/loa/services/s_emendaloa.py:54-80`).
+  (`cmj/loa/services/s_emendaloa.py:57-83`).
 - LOA-EMD-073 [implementado] O PATCH com um campo que o usuário não pode alterar é recusado com 400, sem
   gravar nada, e a mensagem cita o campo. Chaves que não são campos do model, como `busca_despesa`,
   continuam sendo ignoradas. O `owner`, que o serializer trata como somente leitura
@@ -90,21 +91,21 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   de LOA-FASE-033 e resolve D7: o trecho morto foi removido. Corrige também a comparação anterior em
   que o dono sem autor (`None`) era igual a qualquer usuário sem autor, o que abria a edição para
   qualquer usuário logado. Evidência: `EmendaLoaService.e_autor_da_emenda`
-  (`cmj/loa/services/s_emendaloa.py:108-127`), `cmj/api/loa/views/emendaloa.py:54-75`,
-  `cmj/loa/views/v_emendaloa.py:133-135`, `cmj/loa/views/v_emendaloa.py:1107-1114`,
-  `cmj/loa/views/v_emendaloa.py:1139-1143`.
+  (`cmj/loa/services/s_emendaloa.py:111-130`), `cmj/api/loa/views/emendaloa.py:54-75`,
+  `cmj/loa/views/v_emendaloa.py:119-121`, `cmj/loa/views/v_emendaloa.py:900-907`,
+  `cmj/loa/views/v_emendaloa.py:932-936`.
 - LOA-EMD-077 [implementado] Alteram valores por parlamentar e assinantes só o autor do dono, o
   Operador da LOA e o superusuário. O editor contábil não altera, como já acontecia no formulário. O
   autor do dono pode definir o valor dos coautores. Evidência:
-  `EmendaLoaService.pode_alterar_parlamentares` (`cmj/loa/services/s_emendaloa.py:143-147`).
+  `EmendaLoaService.pode_alterar_parlamentares` (`cmj/loa/services/s_emendaloa.py:146-150`).
 - LOA-EMD-078 [implementado] O parlamentar informado em `updatevalorparlamentar`,
   `update_parlassinantes` e no formulário precisa ser da LOA. Antes, a primeira action aceitava
-  qualquer parlamentar, e a segunda dava erro 500. Evidência: `cmj/loa/services/s_emendaloa.py:149-207`.
+  qualquer parlamentar, e a segunda dava erro 500. Evidência: `cmj/loa/services/s_emendaloa.py:152-210`.
 - LOA-EMD-079 [implementado] O parlamentar do autor do dono não pode ter o valor zerado nem ser
   desmarcado como assinante, por nenhum perfil. Na criação, vale o parlamentar do autor de quem cria.
   Substitui a regra anterior, que só impedia o próprio operador de zerar o seu parlamentar
   (LOA-EMD-021, LOA-EMD-022, LOA-EMD-026 e LOA-EMD-027). Evidência:
-  `EmendaLoaService.parlamentar_protegido` (`cmj/loa/services/s_emendaloa.py:129-141`),
+  `EmendaLoaService.parlamentar_protegido` (`cmj/loa/services/s_emendaloa.py:132-144`),
   `cmj/api/loa/views/emendaloa.py:157-166`, `cmj/api/loa/views/emendaloa.py:240-249`,
   `cmj/loa/forms/f_emendaloa.py:599-626`.
 
@@ -114,7 +115,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   LOA-FASE-033), o autor só altera a finalidade, os valores por parlamentar e os assinantes. Na
   modificativa, altera também o Valor Global, que é o valor da emenda. Prefixos, bairro e junção em
   coletiva ficam presos no formulário e são recusados pelo servidor. Evidência:
-  `cmj/loa/services/s_emendaloa.py:20-23`, `cmj/loa/services/s_emendaloa.py:47-51`,
+  `cmj/loa/services/s_emendaloa.py:23-26`, `cmj/loa/services/s_emendaloa.py:50-54`,
   `cmj/loa/forms/f_emendaloa.py:510-533`.
 - LOA-EMD-081 [implementado] Quando muda o valor de um parlamentar, inclusive com a inclusão ou a
   retirada de um coautor, o Valor Global passa a ser a soma dos parlamentares. Os registros contábeis
@@ -124,8 +125,30 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   formulário. Antes, o POST gravava os novos valores dos parlamentares depois do `sync()` e deixava o
   valor e os registros desatualizados. O reajuste depende do `sync()` (LOA-EMD-031), que roda com a
   LOA em tramitação. Esse é sempre o caso na fase 17: quando a LOA sai de tramitação, todas as
-  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:726-816`,
+  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:692-776`,
   `cmj/loa/forms/f_emendaloa.py:708-711`.
+
+### Registros contábeis na fase 10 (D13 de edicao-agrupamento.md, decidida em 2026-12-02)
+
+A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha por ele
+(LOA-AGR-100 de `docs/specs/loa/edicao-agrupamento.md`) e fica livre para a edição normal do autor.
+
+- LOA-EMD-087 [implementado] Na emenda impositiva que estava na fase 10 quando foi gravada, mudar
+  tipo, entidade, unidade ou finalidade apaga os registros contábeis e recria a dedução padrão da
+  LOA, pela área da unidade (LOA-EMD-031). Mudar só o valor reajusta os registros na mesma
+  proporção (LOA-EMD-081). Vale para o formulário, o autosave e qualquer gravação pelo `save()`.
+  - A fase que conta é a gravada antes da alteração. A alteração feita junto com a devolução
+    (15 ou 17 → 10) não apaga os registros; a feita na fase 10 junto com o envio para a fase 12
+    apaga.
+  - Na finalidade, a diferença só de espaços nas pontas ou de quebra de linha (`\r\n` do
+    formulário) não conta como mudança.
+  - Nas demais fases continua LOA-EMD-031: só tipo e unidade apagam os registros. A finalidade e a
+    entidade alteradas pelo editor contábil nas fases 15 e 17, ou pelo autor na 17, não mexem neles.
+  - Sem despesa padrão na LOA, os registros ficam vazios. A modificativa segue LOA-EMD-031: o
+    `sync()` apaga os registros dela em toda gravação.
+  - Depende do `sync()`, que roda com a LOA em tramitação (LOA-EMD-031).
+  - Evidência: `EmendaLoaService.refaz_registros` (`cmj/loa/services/s_emendaloa.py:300-339`),
+    `cmj/loa/models/m_emendaloa.py:711-712`.
 
 ### Criação (D1, decidida em 2026-11-20)
 
@@ -133,8 +156,8 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   operador de autor. A publicação da LOA não importa. Antes, para o operador de autor, a tela exigia
   LOA publicada e a API exigia LOA não publicada. A fase inicial continua seguindo LOA-FASE-051.
   Substitui LOA-EMD-001 e LOA-EMD-002 quanto à publicação. Evidência:
-  `EmendaLoaService.pode_criar` (`cmj/loa/services/s_emendaloa.py:215-223`),
-  `cmj/api/loa/views/emendaloa.py:45-46`, `cmj/loa/views/v_emendaloa.py:987-988`.
+  `EmendaLoaService.pode_criar` (`cmj/loa/services/s_emendaloa.py:218-226`),
+  `cmj/api/loa/views/emendaloa.py:45-46`, `cmj/loa/views/v_emendaloa.py:780-781`.
 
 ### Autosave só de campos do model (D5, decidida em 2026-11-20)
 
@@ -182,7 +205,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   `EmendaLoa.service.documento_pdf` (LOA-LST-019). Na tela de edição,
   depois de cada pré-visualização, os controles voltam ao estilo gravado, e um aviso (LOA-EMD-084)
   informa quando o estilo pedido não foi gravado. Substitui LOA-EMD-052 quanto à permissão.
-  Evidência: `EmendaLoaService.pode_editar` (`cmj/loa/services/s_emendaloa.py:133-154`),
+  Evidência: `EmendaLoaService.pode_editar` (`cmj/loa/services/s_emendaloa.py:136-157`),
   `cmj/api/loa/views/emendaloa.py:257-301`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:156-210`.
 
@@ -194,7 +217,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   POST com CSRF (LOA-LST-016), que processa todas as emendas liberadas do autor
   (LOA-FASE-041). O registro individual que existia no detalhe não tinha botão em nenhuma tela e foi
   removido, junto com o `extras_url` sem uso do detalhe. Evidência:
-  `cmj/loa/views/v_emendaloa.py:1159-1163`. Teste:
+  `cmj/loa/views/v_emendaloa.py:952-956`. Teste:
   `test_detalhe_com_registrar_nao_registra_proposicao`; na LOA 2026, o detalhe da emenda 365, aberto
   pelo operador do autor com e sem `?registrar`, respondeu 200 sem criar proposição (executado).
 
@@ -204,7 +227,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
 
 - LOA-EMD-001 [observado] A tela de criação aceita quem tem as permissões padrão de criação do CRUD e,
   sem elas, o operador de autor quando a LOA está publicada. Evidência:
-  `cmj/loa/views/v_emendaloa.py:999-1012`.
+  `cmj/loa/views/v_emendaloa.py:792-805`.
 - LOA-EMD-002 [observado] O POST da API (`/api/loa/emendaloa/`) aceita quem tem `add_emendaloa`. Sem
   ela, aceita o operador de autor só quando a LOA **não** está publicada, a condição oposta à da tela
   (ver D1). Evidência: `cmj/api/loa/views/emendaloa.py:44-52`.
@@ -212,23 +235,23 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   superusuário e o Operador da LOA. Os demais só entram se forem operadores do mesmo autor do `owner`
   da emenda. Não é preciso participar da emenda: basta ser do mesmo autor. O trecho seguinte, que
   liberaria participantes de coletiva, nunca executa, porque fica depois do `return` (ver D7).
-  Evidência: `cmj/loa/views/v_emendaloa.py:1126-1141`.
+  Evidência: `cmj/loa/views/v_emendaloa.py:919-934`.
 - LOA-EMD-004 [observado] Os bloqueios por fase ao abrir e ao enviar a edição seguem LOA-FASE-030,
   LOA-FASE-031, LOA-FASE-055 e LOA-FASE-065. A captura de 12 para 15 ao abrir segue LOA-FASE-011 e
-  LOA-FASE-066. Evidência: `cmj/loa/views/v_emendaloa.py:1053-1158`.
+  LOA-FASE-066. Evidência: `cmj/loa/views/v_emendaloa.py:846-951`.
 - LOA-EMD-005 [observado] O PATCH da API, inclusive as actions `update_parlassinantes`,
   `updatevaloremenda` e `updatevalorparlamentar`, segue LOA-FASE-033:
   - com `change_emendaloa`, passa direto;
   - sem ela, exige emenda sem matéria e, além disso, `emendaloa_full_editor`, ou operador de autor
     participante com fase até 12 ou igual a 17.
   - Evidência: `cmj/api/loa/views/emendaloa.py:48-54`,
-    `cmj/loa/services/s_emendaloa.py:133-154`.
+    `cmj/loa/services/s_emendaloa.py:136-157`.
 
   O "operador de autor participante" foi substituído pelo autor do dono (LOA-EMD-076).
 - LOA-EMD-006 [observado] Os GET da API usados pela tela (`/view/` e `/totais/`) só exigem as
   permissões de listagem e detalhe, que são públicas para `EmendaLoa`. A emenda precisa estar entre
   as que o usuário pode consultar (LOA-LST-083 em `docs/specs/loa/listagem-emendas.md`). Evidência:
-  `sapl/api/permissions.py:12-24`, `sapl/api/permissions.py:50-56`, `cmj/globalrules/map_rules.py:246-250`,
+  `sapl/api/permissions.py:12-24`, `sapl/api/permissions.py:50-56`, `cmj/globalrules/map_rules.py:250-254`,
   `cmj/api/loa/views/emendaloa.py:61-67`.
 
 ### Layout por perfil
@@ -243,7 +266,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   "DEVOLVER PARA CORREÇÃO". O efeito dos botões segue LOA-FASE-063 e LOA-FASE-069. Evidência:
   `cmj/loa/forms/f_emendaloa.py:314-316`, `cmj/loa/forms/f_emendaloa.py:325-376`,
   `cmj/loa/forms/f_emendaloa.py:413-449`, `cmj/loa/forms/f_emendaloa.py:524-527`,
-  `cmj/loa/views/v_emendaloa.py:1077-1101`.
+  `cmj/loa/views/v_emendaloa.py:870-894`.
 - LOA-EMD-012 [observado] O superusuário vê, ao mesmo tempo, o bloco de registros contábeis e os
   campos de parlamentares, com o botão Salvar padrão. Evidência:
   `cmj/loa/forms/f_emendaloa.py:325`, `cmj/loa/forms/f_emendaloa.py:432-433`.
@@ -286,7 +309,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
 - LOA-EMD-025 [observado] O envio do formulário vincula a matéria informada por tipo, número e ano. Se
   qualquer um dos três estiver vazio, a matéria é desvinculada. Sem `add_emendaloa`, os três campos
   vão ocultos com os valores atuais, o que preserva o vínculo. Evidência:
-  `cmj/loa/forms/f_mixins.py:23-62`, `cmj/loa/views/v_emendaloa.py:1143-1153`.
+  `cmj/loa/forms/f_mixins.py:23-62`, `cmj/loa/views/v_emendaloa.py:936-946`.
 - LOA-EMD-026 [observado] `update_parlassinantes` marca e desmarca o parlamentar na emenda. O operador
   de autor que não é superusuário não pode desmarcar o próprio parlamentar. Evidência:
   `cmj/api/loa/views/emendaloa.py:152-179`.
@@ -302,7 +325,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
 ### Efeito do save() no model
 
 - LOA-EMD-030 [observado] Todo `save()` copia a especificação da unidade para `indicacao` e, no fim,
-  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:818-845`.
+  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:778-809`.
 - LOA-EMD-031 [observado] Enquanto a LOA tem matéria e ainda não tem norma jurídica, o `save()` de uma
   emenda existente chama `sync()`, que tem estes efeitos:
   - **Emenda impositiva:**
@@ -310,12 +333,13 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
     - se a emenda está em agrupamento, os registros contábeis dela são apagados e o agrupamento é
       sincronizado;
     - fora de agrupamento:
-      - mudança de tipo ou unidade apaga os registros;
+      - mudança de tipo ou unidade apaga os registros; na emenda que estava na fase 10, também
+        a de entidade ou finalidade (LOA-EMD-087);
       - registros existentes são reescalados proporcionalmente ao novo valor;
       - sem registros, é criada uma dedução na despesa padrão da LOA, conforme a área da unidade.
   - **Emenda modificativa:** os registros são apagados e o Valor Global é dividido igualmente entre
     os parlamentares.
-  - Evidência: `cmj/loa/models/m_emendaloa.py:726-816`, `cmj/loa/models/m_emendaloa.py:830-835`.
+  - Evidência: `cmj/loa/models/m_emendaloa.py:692-776`, `cmj/loa/models/m_emendaloa.py:790-796`.
 
 ### Frontend: criação
 
@@ -324,7 +348,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
     libera o Valor Global.
   - **Demais tipos:** mostra os valores por parlamentar e deixa o Valor Global somente leitura.
   - Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaForm.js:7-48`,
-    `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaCreate.js:9-11`, `cmj/loa/views/v_emendaloa.py:967-968`.
+    `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaCreate.js:9-11`, `cmj/loa/views/v_emendaloa.py:760-761`.
 
   Não há autosave: tudo é gravado no envio. Depois de criar, a tela redireciona para a edição.
 - LOA-EMD-041 [observado] Nas duas telas, preencher tipo, número e ano da matéria busca a ementa e a
@@ -393,7 +417,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   resultado quando há só um. Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:305-317`.
 - LOA-EMD-059 [observado] O botão Salvar e os botões contábeis enviam o formulário inteiro por POST
   para a view de edição, que valida e grava pelas regras de LOA-EMD-021 a LOA-EMD-025, em adição ao que
-  o autosave já gravou. Evidência: `cmj/loa/views/v_emendaloa.py:1053-1101`,
+  o autosave já gravou. Evidência: `cmj/loa/views/v_emendaloa.py:846-894`,
   `cmj/loa/forms/f_emendaloa.py:557-683`.
 
 ### Frontend: registros contábeis na edição
@@ -426,13 +450,13 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   - inserções + deduções;
   - Valor Global − inserções.
   - Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:223-249`,
-    `cmj/loa/models/m_emendaloa.py:847-869`.
+    `cmj/loa/models/m_emendaloa.py:815-837`.
 
 ## Dúvidas
 
 Nenhuma em aberto. Em 2026-11-20, D4 virou LOA-EMD-070 a 075, D3 e D7 viraram LOA-EMD-076 a 079, D8
 virou LOA-EMD-080 e 081, D1 virou LOA-EMD-082, D5 virou LOA-EMD-083, D6 virou LOA-EMD-084 e D2 virou
-LOA-EMD-085.
+LOA-EMD-085. Em 2026-12-02, a D13 de `docs/specs/loa/edicao-agrupamento.md` virou LOA-EMD-087.
 
 ## Pendências encontradas
 

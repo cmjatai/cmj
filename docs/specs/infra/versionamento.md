@@ -31,12 +31,12 @@ build da imagem (passo do usuário).
 - INFRA-VER-003 [implementado] Em clone raso a versão não é calculada: o serviço termina com erro em vez
   de devolver um `N` menor. Evidência: `cmj/core/services/s_versao.py:37-40`.
 - INFRA-VER-004 [implementado] `PORTALCMJ_VERSION` vem da variável de ambiente de mesmo nome; sem ela,
-  é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:86-93`.
+  é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:91-98`.
 - INFRA-VER-005 [implementado] A imagem de produção recebe a versão pelo argumento de build
   `PORTALCMJ_VERSION`, repassado pelo compose de produção e pelo da produção simulada; sem ele, vale
   `master`. Evidência: `docker/Dockerfile:65-66`, `docker/docker-compose.yaml:58`,
   `docker/docker-compose.yaml:88`, `docker/docker-compose-dev-mode-prod.yaml:59`,
-  `docker/prodsim/up.sh:28-33`.
+  `docker/prodsim/up.sh:36-41`.
 - INFRA-VER-006 [implementado] A cada push no master o CI cria e envia a tag com a versão do último
   commit do push. Tag que já existe no mesmo commit não é recriada nem é erro; tag que existe em
   outro commit é erro (histórico reescrito). Evidência: `cmj/core/services/s_versao.py:60-81`, `.github/workflows/ci.yml:32`.
@@ -48,8 +48,8 @@ build da imagem (passo do usuário).
 - INFRA-VER-008 [implementado] O service worker de cada frontend carrega a versão do `package.json` em
   `self.PORTALCMJ_VERSAO`: cada build muda o arquivo e o navegador instala o service worker novo.
   Evidência: `_frontend/v6/vite.config.js:16`, `_frontend/v6/vite.config.js:38`,
-  `_frontend/v6/src/service-worker.js:7`, `_frontend/v8/vite.config.js:16`,
-  `_frontend/v8/vite.config.js:38`, `_frontend/v8/src/service-worker.js:7`,
+  `_frontend/v6/src/service-worker.js:7`, `_frontend/v8/vite.config.js:18`,
+  `_frontend/v8/vite.config.js:40`, `_frontend/v8/src/service-worker.js:7`,
   `_frontend/v2018/vue.config.js:204`, `_frontend/v2018/src/service-worker.js:10`.
 - INFRA-VER-009 [implementado] O service worker do v2018 ativa assim que é instalado e assume as
   páginas abertas (`skipWaiting` e `clients.claim`), como o do v6 e o do v8. Evidência: `_frontend/v2018/src/service-worker.js:13-19`.

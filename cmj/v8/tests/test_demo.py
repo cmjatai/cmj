@@ -485,7 +485,8 @@ def test_todas_as_rotas_da_demonstracao_exigem_superusuario(
             assert anonimo["Location"] == f"/login/?next={url}"
             negado = cliente_http(comum).get(url)
             assert negado.status_code == 403, url
-            assert 'class="v8-nua"' in html_de(negado)
+            # a página de erro do v8 (docs/specs/cms/apelidos-erros.md, CMS-APE-012)
+            assert 'data-v8-erro="403"' in html_de(negado)
             assert "Acesso negado" in html_de(negado)
             assert cliente_http(superusuario).get(url).status_code == 200, url
 
@@ -600,7 +601,7 @@ def test_id_inexistente_da_404_e_filtros_e_tamanho_tem_limite(superusuario):
 
     pagina = cliente.get("/v8/demo/clientes/999/")
     assert pagina.status_code == 404
-    assert 'class="v8-nua"' in html_de(pagina)
+    assert 'data-v8-erro="404"' in html_de(pagina)
     assert pagina["Content-Type"].startswith("text/html")
 
     for url in ["/v8/demo/api/clientes/999/", "/v8/demo/api/clientes/0/"]:

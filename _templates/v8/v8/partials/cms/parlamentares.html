@@ -1,0 +1,14 @@
+{% load v8_tags %}
+{# Parlamentares ligados à página (docs/specs/cms/noticia.md, CMS-NOT-012): o avatar (docs/specs/v8/avatar.md), decorativo porque o nome vem ao lado, e o nome, com escape. Recebe noticia (ou o cartão), com parlamentares. #}
+{% if noticia.parlamentares %}
+  <ul data-cms="parlamentares" aria-label="Parlamentares">
+    {% for parlamentar in noticia.parlamentares %}
+      <li>
+        {% if parlamentar.url %}<a href="{{ parlamentar.url }}">{% endif %}
+          {% v8_avatar parlamentar.nome parlamentar.foto "md" decorativo=True %}
+          <span>{{ parlamentar.nome }}</span>
+        {% if parlamentar.url %}</a>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

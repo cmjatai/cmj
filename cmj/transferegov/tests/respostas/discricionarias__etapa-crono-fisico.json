@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "id_etapa": 42640,
+      "id_meta": 22593,
+      "nr_etapa": 1,
+      "desc_etapa": "IMPLANTAÇÃO DE INFRA-ESTRUTURA TURÍSTICA - CONSTRUÇÃO DE PRAÇAS",
+      "data_inicio_etapa": "2008-11-19",
+      "data_fim_etapa": "2009-11-19",
+      "uf_etapa": "GO",
+      "municipio_etapa": "JATAÍ",
+      "endereco_etapa": "Rua Fictícia, 1",
+      "cep_etapa": "00000-000",
+      "qtd_etapa": null,
+      "und_fornecimento_etapa": null,
+      "vl_etapa": 513157.89
+    },
+    {
+      "id_etapa": 704211,
+      "id_meta": 277234,
+      "nr_etapa": 1,
+      "desc_etapa": "Construção de 03 pórticos",
+      "data_inicio_etapa": "2009-10-14",
+      "data_fim_etapa": "2010-10-14",
+      "uf_etapa": "GO",
+      "municipio_etapa": "JATAÍ",
+      "endereco_etapa": "Rua Fictícia, 1",
+      "cep_etapa": "00000-000",
+      "qtd_etapa": 3.0,
+      "und_fornecimento_etapa": "un",
+      "vl_etapa": 522367.0
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

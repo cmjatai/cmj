@@ -1,0 +1,1 @@
+{# Um número do painel no formato dele: moeda, percentual ou quantidade (docs/specs/transferegov/paineis.md, TGV-PAI-008). #}{% if valor is None or valor == "" %}—{% elif formato == "moeda" %}{% include "v8/partials/transferegov/dinheiro.html" with valor=valor %}{% elif formato == "percentual" %}{{ valor|floatformat:1 }}%{% else %}{{ valor|floatformat:"0g" }}{% endif %}

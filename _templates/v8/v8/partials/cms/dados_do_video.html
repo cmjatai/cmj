@@ -1,0 +1,10 @@
+{# Dados do registro do vídeo (docs/specs/cms/videos.md, CMS-VID-011, 022, 031 e 033): só valores já conferidos, com escape. #}
+{% if dados.estado == "ao_vivo" %}
+  <span data-cms="ao-vivo">Ao vivo agora</span>
+{% elif dados.estado == "agendado" %}
+  <span data-cms="estreia">Estreia programada{% if dados.estreia %} para <time datetime="{{ dados.estreia|date:'c' }}">{{ dados.estreia|date:"d/m/Y H:i" }}</time>{% endif %}</span>
+{% else %}
+  {% if dados.duracao %}<span data-cms="duracao">{{ dados.duracao }}</span>{% endif %}
+  {% if dados.visualizacoes is not None %}<span data-cms="visualizacoes">{% if dados.visualizacoes %}{{ dados.visualizacoes }} visualizaç{{ dados.visualizacoes|pluralize:"ão,ões" }}{% else %}Nenhuma visualização{% endif %}</span>{% endif %}
+  {% if dados.curtidas %}<span data-cms="curtidas">{{ dados.curtidas }} curtida{{ dados.curtidas|pluralize }}</span>{% endif %}
+{% endif %}

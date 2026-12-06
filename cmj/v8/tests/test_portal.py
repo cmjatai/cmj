@@ -7,7 +7,7 @@ from unittest import mock
 
 import pytest
 from django.conf import settings
-from django.contrib.auth.models import AnonymousUser, Permission
+from django.contrib.auth.models import AnonymousUser, Group, Permission
 from django.core import signing
 from django.http import HttpResponse
 from django.test import RequestFactory
@@ -15,6 +15,7 @@ from django.urls import resolve, reverse
 from django.urls.base import set_urlconf
 
 import cmj.urls
+from cmj.globalrules import GROUP_V8_TESTADORES
 from cmj.sigad.views import PaginaInicialView
 from cmj.v8 import urls_raiz, views
 from cmj.v8.middleware import PortalV8Middleware
@@ -22,6 +23,7 @@ from cmj.v8.services import s_portal
 from cmj.v8.tests.conftest import (
     DIR_TEMPLATES_V8,
     cliente_http,
+    criar_usuario,
     html_de,
     renderizar,
 )
@@ -37,6 +39,23 @@ PAGINA_INICIAL_V2018 = (
 
 def cookie_valido(usuario):
     return s_portal.cookie_ativar(usuario)["value"]
+
+
+def grupo_de_testadores():
+    return Group.objects.get(name=GROUP_V8_TESTADORES)
+
+
+def recarregar(usuario):
+    """O mesmo usuário, sem o cache de permissões do objeto."""
+    return type(usuario).objects.get(pk=usuario.pk)
+
+
+@pytest.fixture
+def testador(db):
+    """Usuário comum, só com o grupo "Testadores do V8"."""
+    usuario = criar_usuario("testador", first_name="Tereza", last_name="Testadora")
+    usuario.groups.add(grupo_de_testadores())
+    return recarregar(usuario)
 
 
 def passar_pelo_middleware(cookies=None):
@@ -94,13 +113,18 @@ def test_com_cookie_valido_a_raiz_abre_a_pagina_inicial_do_v8(superusuario):
     )
     assert request.urlconf == s_portal.URLCONF_RAIZ
     assert request.v8_portal is True
-    assert resolver_no_modo("/", urls_raiz).func.view_class is views.InicioView
+    # a raiz passa pela capa do cms, com a página inicial do v8 de reserva
+    # (docs/specs/cms/capa-destaques.md, CMS-CAP-030)
+    vista = resolver_no_modo("/", urls_raiz).func
+    assert vista.view_class.__name__ == "CapaDoCmsView"
+    assert vista.view_initkwargs["reserva"].view_class is views.InicioView
 
     cliente = cliente_http()
     cliente.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(superusuario)
     resposta = cliente.get("/")
     assert resposta.status_code == 200
-    assert "v8/paginas/inicio.html" in [t.name for t in resposta.templates]
+    # com a capa do cms aprovada, a raiz é ela, no layout landing
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
     assert 'data-v8-layout="landing"' in html_de(resposta)
 
 
@@ -113,12 +137,20 @@ def test_com_cookie_valido_os_outros_caminhos_resolvem_para_as_mesmas_views():
         "/v8/",
         "/v8/ds/",
         "/api/materia/materialegislativa/",
-        "/qualquer/pagina/do/portal",
     ):
         padrao = resolver_no_modo(caminho, cmj.urls)
         raiz = resolver_no_modo(caminho, urls_raiz)
         assert raiz.func == padrao.func, caminho
         assert raiz.view_name == padrao.view_name, caminho
+
+    # O endereço de conteúdo mantém o nome da rota e os argumentos; quem o recebe é o
+    # despachante do cms, que o entrega à view do portal (docs/specs/cms/despachante.md).
+    for caminho in ("/qualquer/pagina/do/portal", "/parlamentar/fulano/noticias"):
+        padrao = resolver_no_modo(caminho, cmj.urls)
+        raiz = resolver_no_modo(caminho, urls_raiz)
+        assert raiz.view_name == padrao.view_name, caminho
+        assert raiz.kwargs == padrao.kwargs, caminho
+        assert raiz.func.view_initkwargs["legado"].view_class is padrao.func.view_class
 
     for nome in ("cmj.sigad:pagina_inicial_view", "cmj.v8:inicio", "cmj.v8:ds"):
         assert reverse(nome, urlconf=urls_raiz) == reverse(nome, urlconf=cmj.urls)
@@ -171,17 +203,19 @@ def test_cookie_continua_valendo_depois_do_logout(superusuario):
     assert s_portal.ativo(cliente.cookies[s_portal.COOKIE_PORTAL].value)
 
     resposta = cliente.get("/")
-    assert "v8/paginas/inicio.html" in [t.name for t in resposta.templates]
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
 
 
 # --- Ativar e desativar ------------------------------------------------------
 
 
 @pytest.mark.spec("V8-PORTAL-004")
-def test_so_superusuario_liga_o_v8(comum, superusuario):
+def test_so_quem_tem_a_permissao_liga_o_v8(comum, testador, superusuario):
+    assert s_portal.PERMISSAO_ATIVAR == "core.ativar_portal_v8"
     assert not s_portal.pode_ativar(None)
     assert not s_portal.pode_ativar(AnonymousUser())
     assert not s_portal.pode_ativar(comum)
+    assert s_portal.pode_ativar(testador)
     assert s_portal.pode_ativar(superusuario)
     assert s_portal.cookie_ativar(AnonymousUser()) is None
     assert s_portal.cookie_ativar(comum) is None
@@ -194,6 +228,40 @@ def test_so_superusuario_liga_o_v8(comum, superusuario):
     resposta = cliente_http(comum).post(URL_ATIVAR, {"next": "/"})
     assert resposta.status_code == 403
     assert s_portal.COOKIE_PORTAL not in resposta.cookies
+
+
+@pytest.mark.spec("V8-PORTAL-004")
+def test_permissao_avulsa_tambem_liga_o_v8(comum):
+    comum.user_permissions.add(
+        Permission.objects.get(
+            content_type__app_label="core", codename="ativar_portal_v8"
+        )
+    )
+    assert s_portal.pode_ativar(recarregar(comum))
+
+
+@pytest.mark.spec("V8-PORTAL-004")
+def test_conta_inativa_nao_liga_o_v8(testador, superusuario):
+    for usuario in (testador, superusuario):
+        usuario.is_active = False
+        usuario.save()
+        usuario = recarregar(usuario)
+        assert not s_portal.pode_ativar(usuario), usuario
+        assert s_portal.cookie_ativar(usuario) is None, usuario
+
+
+@pytest.mark.spec("V8-PORTAL-004", "V8-PORTAL-014")
+def test_testador_recebe_o_cookie_e_volta_ao_destino(testador):
+    resposta = cliente_http(testador).post(URL_ATIVAR, {"next": "/materia/1"})
+    assert resposta.status_code == 302
+    assert resposta["Location"] == "/materia/1"
+    morsel = resposta.cookies[s_portal.COOKIE_PORTAL]
+    assert morsel["path"] == "/"
+    assert morsel["httponly"]
+    assert s_portal.ativo(morsel.value)
+    assert signing.TimestampSigner(salt=s_portal.SALT).unsign(morsel.value) == str(
+        testador.pk
+    )
 
 
 @pytest.mark.spec("V8-PORTAL-004")
@@ -283,10 +351,11 @@ def test_destino_so_aceita_caminho_do_mesmo_host(superusuario):
 
 
 @pytest.mark.spec("V8-PORTAL-007")
-def test_botao_de_ligar_so_aparece_para_superusuario(comum, superusuario):
+def test_botao_de_ligar_so_aparece_para_quem_pode_ligar(comum, testador, superusuario):
     fonte = '{% include "v8/partials/portal/ativar_v2018.html" %}'
     assert 'data-v8-portal="ativar"' not in renderizar(fonte, caminho="/")
     assert 'data-v8-portal="ativar"' not in renderizar(fonte, comum, caminho="/")
+    assert 'data-v8-portal="ativar"' in renderizar(fonte, testador, caminho="/")
     html = renderizar(fonte, superusuario, caminho="/")
     assert 'data-v8-portal="ativar"' in html
     assert f'action="{URL_ATIVAR}"' in html
@@ -321,8 +390,23 @@ def test_botao_de_voltar_so_aparece_com_o_v8_ligado(superusuario):
 
 
 @pytest.mark.spec("V8-PORTAL-009")
-def test_rotas_da_raiz_usam_o_mesmo_handler403():
-    assert urls_raiz.handler403 is cmj.urls.handler403
+def test_rotas_da_raiz_tem_os_handlers_do_v8_e_o_429_do_portal():
+    from django.test import RequestFactory
+    from django_ratelimit.exceptions import Ratelimited
+
+    from cmj.v8.views import ErrosDoPortal
+
+    assert urls_raiz.handler403.__func__ is ErrosDoPortal.acesso_negado
+    assert urls_raiz.handler404.__func__ is ErrosDoPortal.nao_encontrado
+    # o limite de tentativas continua o do portal atual: 429, com o Retry-After
+    pedido = RequestFactory().get("/login/")
+    resposta = urls_raiz.handler403(pedido, Ratelimited())
+    assert resposta.status_code == 429
+    esperada = cmj.urls.handler403(pedido, Ratelimited())
+    assert (resposta.content, resposta["Retry-After"]) == (
+        esperada.content,
+        esperada["Retry-After"],
+    )
 
 
 # --- Segurança ---------------------------------------------------------------
@@ -387,3 +471,53 @@ def test_administracao_em_admin_so_com_a_troca_de_portal_e_com_a_permissao(
     assert '<li aria-current="page">Administração</li>' in html
     assert "private" in resposta["Cache-Control"]
     assert cliente.post("/admin").status_code == 405
+
+
+# --- Grupo de testadores -----------------------------------------------------
+
+
+@pytest.mark.spec("V8-PORTAL-014")
+def test_grupo_de_testadores_liga_o_v8_le_as_transferencias_e_nasce_vazio():
+    grupo = grupo_de_testadores()
+    # a de ligar o v8 e a leitura das telas do transferegov (docs/specs/transferegov/
+    # telas.md, TGV-TEL-002)
+    assert {
+        f"{p.content_type.app_label}.{p.codename}" for p in grupo.permissions.all()
+    } == {
+        s_portal.PERMISSAO_ATIVAR,
+        "transferegov.list_transferencia",
+        "transferegov.detail_transferencia",
+    }
+    assert grupo.user_set.count() == 0
+
+
+@pytest.mark.spec("V8-PORTAL-014", "V8-PORTAL-010")
+def test_cookie_do_testador_nao_da_outras_permissoes(testador):
+    cliente = cliente_http(testador)
+    cliente.cookies[s_portal.COOKIE_PORTAL] = cookie_valido(testador)
+    assert cliente.get("/v8/demo/spa/").status_code == 403
+    assert cliente.get("/admin").status_code == 403
+    resposta = cliente.get("/")
+    assert resposta.status_code == 200
+    assert "v8/cms/capa.html" in [t.name for t in resposta.templates]
+
+
+@pytest.mark.spec("V8-PORTAL-014", "V8-PORTAL-003")
+def test_quem_sai_do_grupo_nao_emite_mas_o_cookie_emitido_vale_ate_vencer(testador):
+    emitido = cookie_valido(testador)
+    testador.groups.remove(grupo_de_testadores())
+    ex_testador = recarregar(testador)
+
+    assert not s_portal.pode_ativar(ex_testador)
+    resposta = cliente_http(ex_testador).post(URL_ATIVAR, {"next": "/"})
+    assert resposta.status_code == 403
+    assert s_portal.COOKIE_PORTAL not in resposta.cookies
+
+    assert s_portal.ativo(emitido)
+    cliente = cliente_http(ex_testador)
+    cliente.cookies[s_portal.COOKIE_PORTAL] = emitido
+    assert "v8/cms/capa.html" in [t.name for t in cliente.get("/").templates]
+
+    vencido = signing.time.time() + s_portal.VALIDADE + 1
+    with mock.patch("time.time", return_value=vencido):
+        assert not s_portal.ativo(emitido)

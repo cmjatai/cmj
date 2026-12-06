@@ -4,6 +4,7 @@ from cmj import loa
 from cmj.agenda import models as agenda_models
 from cmj.arq import models as arq_models
 from cmj.cerimonial import models as cerimonial_models
+from cmj.cms import models as cms_models
 from cmj.core import models as core_models
 from cmj.diarios import models as diarios_models
 from cmj.globalrules import (
@@ -11,6 +12,8 @@ from cmj.globalrules import (
     GROUP_AGENDA_WORKSPACE,
     GROUP_ANONYMOUS,
     GROUP_ARQ_OPERADOR,
+    GROUP_CMS_ACERVO,
+    GROUP_CMS_ESTRUTURA,
     GROUP_DIARIOS_OPERADOR,
     GROUP_DRAFT_OPERADOR,
     GROUP_IA_OPERADOR,
@@ -25,11 +28,13 @@ from cmj.globalrules import (
     GROUP_SAAP_WORKSPACE_OPER_RECEPCAO,
     GROUP_SIGAD_VIEW_STATUS_RESTRITOS,
     GROUP_SOCIAL_USERS,
+    GROUP_V8_TESTADORES,
     RP_ADD,
     RP_CHANGE,
     RP_DELETE,
     RP_DETAIL,
     RP_LIST,
+    ativar_portal_v8,
     menu_administracao,
     menu_agenda,
     menu_contatos,
@@ -46,6 +51,7 @@ from cmj.ouvidoria import models as ouvidoria_models
 from cmj.painelset import models as painelset_models
 from cmj.search import models as search_models
 from cmj.sigad import models as sigad_models
+from cmj.transferegov import models as transferegov_models
 from sapl.parlamentares import models as parlamentares_models
 from sapl.rules import SAPL_GROUP_GERAL
 from sapl.rules.map_rules import __base__
@@ -384,6 +390,50 @@ rules_sigad_view_status_restritos = {
             set(),
         ),
         (sigad_models.Documento, ["view_docume" "nto_show"], set()),
+        # cms: a leitura de conteúdo restrito vale nas telas; nenhuma permissão de
+        # model vai para grupo, e nenhum model do cms é público na API
+        # (docs/specs/cms/api-acesso.md)
+        (cms_models.Pagina, ["ler_conteudo_restrito"], set()),
+    ],
+}
+
+# cms: quem mantém as trilhas de rota e lê os registros de estrutura. O grupo nasce
+# vazio, e nenhum model do cms é público na API (docs/specs/cms/trilhas.md, CMS-TRI-042)
+rules_cms_estrutura = {
+    "group": GROUP_CMS_ESTRUTURA,
+    "rules": [
+        (get_user_model(), ["menu_administracao"], set()),
+        (cms_models.TrilhaDeRota, __base__, set()),
+        (cms_models.Navegacao, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ItemDeNavegacao, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Atalho, [RP_LIST, RP_DETAIL], set()),
+        # docs/specs/cms/capa-destaques.md, CMS-CAP-041
+        (cms_models.Destaque, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ItemDeDestaque, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.RegraDeAcesso, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.ExecucaoDoMigrador, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Divergencia, [RP_LIST, RP_DETAIL], set()),
+    ],
+}
+
+# cms: quem consulta o acervo de imagens. O grupo nasce vazio e só tem leitura; a
+# leitura de conteúdo restrito fica no grupo dela (docs/specs/cms/acervo.md, CMS-ACV-010)
+rules_cms_acervo = {
+    "group": GROUP_CMS_ACERVO,
+    "rules": [
+        (cms_models.Album, [RP_LIST, RP_DETAIL], set()),
+        (cms_models.Midia, [RP_LIST, RP_DETAIL], set()),
+    ],
+}
+
+# v8: quem liga o novo portal no próprio navegador, como o superusuário. O grupo nasce
+# vazio (docs/specs/v8/portal.md, V8-PORTAL-014) e também lê as telas das transferências
+# federais, menos a página das coletas (docs/specs/transferegov/telas.md, TGV-TEL-002)
+rules_v8_testadores = {
+    "group": GROUP_V8_TESTADORES,
+    "rules": [
+        (get_user_model(), [ativar_portal_v8], set()),
+        (transferegov_models.Transferencia, [RP_LIST, RP_DETAIL], set()),
     ],
 }
 
@@ -413,6 +463,9 @@ rules_patterns = [
     rules_arq_group_operador,
     rules_loa_group_operador,
     rules_sigad_view_status_restritos,
+    rules_cms_estrutura,
+    rules_cms_acervo,
+    rules_v8_testadores,
     rules_ouvidoria_visualizacao_respostas,
     rules_painelset_group_operador,
     rules_ia_group_operador,

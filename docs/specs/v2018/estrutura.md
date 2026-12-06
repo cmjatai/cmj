@@ -72,7 +72,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
 - V2018-EST-020 [observado] O Django lê os chunks pelo `webpack_loader`. Com `DEBUG`, usa
   `dev-webpack-stats.json` se o arquivo existir, e `webpack-stats.json` se não existir. Sem
   `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:111-121`,
-  `cmj/settings/frontend.py:162-166`.
+  `cmj/settings/frontend.py:164-168`.
 - V2018-EST-021 [observado] `base.html` carrega a entrada `app` em toda página que o estende, e a
   entrada `libsuserauth` só quando o usuário está autenticado. Evidência:
   `_templates/v2018/base.html:20-23`, `_templates/v2018/base.html:145-148`.
@@ -100,7 +100,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Sem `DEBUG`, nenhum dev server é consultado. Vale para v2018, v6 e v8. Evidência:
   `cmj/globalrules/views.py:46-55`.
 - V2018-EST-028 [observado] Sem `DEBUG`, `dist/` do v2018 entra em `STATICFILES_DIRS`, e os arquivos
-  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:154-159`.
+  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:156-161`.
 
 - V2018-EST-029 [observado] Todo bundle pedido por nome literal num template é uma entrada do
   build. Um nome que não é entrada faz o `webpack_loader` falhar com `WebpackBundleLookupError`

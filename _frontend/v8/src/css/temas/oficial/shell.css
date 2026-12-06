@@ -40,6 +40,114 @@
     top: 0.5rem;
   }
 
+  /*
+   * Tamanho da letra da barra de acessibilidade (V8-ACE-020 a 022): um passo de lista fechada,
+   * em porcento do tamanho que o navegador informa, para somar com o zoom dele.
+   */
+  :root[data-fonte="87"] {
+    font-size: 87.5%;
+  }
+
+  :root[data-fonte="112"] {
+    font-size: 112.5%;
+  }
+
+  :root[data-fonte="125"] {
+    font-size: 125%;
+  }
+
+  :root[data-fonte="150"] {
+    font-size: 150%;
+  }
+
+  /* Barra de acessibilidade, acima da faixa da marca (docs/specs/v8/barra-acessibilidade.md). */
+  .v8-acess {
+    border-bottom: 1px solid var(--cor-borda);
+    background: var(--cor-superficie-2);
+    color: var(--cor-texto);
+    font-size: 0.75rem;
+  }
+
+  .v8-acess-titulo {
+    display: none;
+    padding: 0.375rem 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .v8-acess-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 0.25rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    list-style: none;
+  }
+
+  .v8-body .v8-acess-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .v8-acess-item:hover,
+  .v8-acess-item[aria-pressed="true"] {
+    background: var(--cor-superficie);
+  }
+
+  .v8-acess-item[aria-pressed="true"] {
+    font-weight: 600;
+  }
+
+  .v8-acess-item:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .v8-acess-item kbd {
+    padding: 0 0.3rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    font: inherit;
+    font-size: 0.6875rem;
+  }
+
+  .v8-acess-fonte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding-left: 0.5rem;
+  }
+
+  /* Sem JavaScript os botões não agem: ficam só os links (V8-ACE-007). */
+  @media (scripting: none) {
+    .v8-acess-com-js {
+      display: none;
+    }
+  }
+
+  /* Tela estreita: a barra recolhe no botão "Acessibilidade" (V8-ACE-006). */
+  @media (width < 64rem) {
+    .v8-acess-titulo {
+      display: block;
+    }
+
+    .v8-acess-itens {
+      justify-content: flex-start;
+    }
+  }
+
   .v8-shell {
     display: flex;
     flex-direction: column;
@@ -142,6 +250,165 @@
 
     .v8-faixa-nome {
       font-size: 1.05rem;
+    }
+  }
+
+  /*
+   * Painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-032 a 043): à
+   * direita da faixa, com o Radar e o selo. Aberto, cobre a página logo abaixo da faixa, na largura
+   * do conteúdo, acima da topbar. Em tela estreita, as colunas se empilham, e o Radar e o selo
+   * passam para dentro dele. As imagens são do v8 e entram pelo CSS.
+   */
+  .v8-faixa {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .v8-acesso {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 0.75rem;
+  }
+
+  .v8-acesso-gatilho {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 35%, transparent);
+    border-radius: var(--raio);
+    color: var(--cor-sobre-topo);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .v8-acesso-gatilho::-webkit-details-marker {
+    display: none;
+  }
+
+  .v8-acesso-gatilho:hover,
+  .v8-acesso-painel[open] > .v8-acesso-gatilho {
+    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+  }
+
+  .v8-acesso-sic {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: url("/imgs/acesso/marca_sic.png") center / contain no-repeat;
+  }
+
+  .v8-acesso-conteudo {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    max-width: var(--largura-conteudo);
+    max-height: 75vh;
+    margin: 0 auto;
+    padding: 1.25rem;
+    overflow-y: auto;
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-top: 0;
+    border-radius: var(--raio);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: var(--sombra-3);
+  }
+
+  .v8-acesso-colunas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem 2rem;
+  }
+
+  .v8-acesso-categoria + .v8-acesso-categoria {
+    margin-top: 1rem;
+  }
+
+  .v8-acesso-categoria-titulo {
+    margin: 0 0 0.375rem;
+    color: var(--cor-primaria);
+    font-weight: 700;
+  }
+
+  .v8-acesso-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v8-acesso-lista .v8-acesso-lista {
+    padding-left: 1rem;
+  }
+
+  .v8-acesso-item {
+    margin: 0.25rem 0;
+  }
+
+  .v8-body .v8-acesso-link {
+    color: var(--cor-texto);
+    text-decoration: none;
+  }
+
+  .v8-body .v8-acesso-link:hover {
+    text-decoration: underline;
+  }
+
+  .v8-acesso-descricao {
+    display: block;
+    color: var(--cor-texto-suave);
+    font-size: 0.8125rem;
+  }
+
+  .v8-acesso-marcas {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .v8-acesso-radar {
+    display: block;
+    width: 7.5rem;
+    height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--raio);
+    background: var(--cor-superficie) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
+    background-origin: content-box;
+  }
+
+  .v8-acesso-selo {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: url("/imgs/acesso/selo_pntp_2026.png") center / contain no-repeat;
+  }
+
+  .v8-acesso-marcas-no-painel {
+    display: none;
+  }
+
+  @media (width < 64rem) {
+    .v8-acesso-marcas-na-faixa {
+      display: none;
+    }
+
+    .v8-acesso-marcas-no-painel {
+      display: flex;
+      margin-top: 1.25rem;
+    }
+
+    .v8-acesso-gatilho {
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
     }
   }
 
@@ -321,13 +588,6 @@
     list-style: none;
   }
 
-  .v8-avatar {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
   .v8-icone {
     width: 1.25rem;
     height: 1.25rem;
@@ -351,9 +611,16 @@
     white-space: nowrap;
   }
 
+  /* Em tela estreita o gatilho mostra só o avatar, que é decorativo: o primeiro nome
+     fica para o leitor de tela (docs/specs/v8/avatar.md, V8-AVT-005). */
   @media (width < 40rem) {
-    .v8-usuario-nome {
-      display: none;
+    .v8-usuario-gatilho > .v8-usuario-nome {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
@@ -480,6 +747,22 @@
 
   .v8-menu-grupo > summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* Título e linha dentro de um grupo (docs/specs/cms/menu-do-site.md, CMS-MEN-013). */
+  .v8-menu-cabecalho {
+    padding: 0.5rem 0.625rem 0.25rem;
+    color: var(--cor-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .v8-menu-separador {
+    height: 1px;
+    margin: 0.375rem 0.625rem;
+    background: var(--cor-borda);
   }
 
   /* Sidebar recolhida: só os ícones (V8-SHELL-030). */

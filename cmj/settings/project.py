@@ -6,6 +6,7 @@ from unipath import Path
 
 from .apps import *
 from .auth import *
+from .cms import *
 from .drf import *
 from .email import *
 from .frontend import *
@@ -13,6 +14,7 @@ from .languages import *
 from .logs import *
 from .medias import *
 from .middleware import *
+from .transferegov import *
 from .zenv import DEBUG, config
 
 host = socket.gethostbyname_ex(socket.gethostname())[0]
@@ -32,6 +34,10 @@ ALLOWED_HOSTS = ["localhost:5173", "localhost:5174", "*"]
 # BASE_URL = 'http://localhost'
 BASE_URL = config("BASE_URL", default="https://www.jatai.go.leg.br", cast=str)
 CSRF_TRUSTED_ORIGINS = [BASE_URL, "https://cmjatai.1doc.com.br"]
+
+# Teto de linhas do PDF exportado por quem não tem a permissão list_ do model
+# (docs/specs/core/saida-multiformato.md, CORE-MFO-029)
+EXPORTACAO_PDF_MAX_ITEMS = config("EXPORTACAO_PDF_MAX_ITEMS", cast=int, default=1000)
 
 SESSION_COOKIE_SECURE = not DEBUG
 

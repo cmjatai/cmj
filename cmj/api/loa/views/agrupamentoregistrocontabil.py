@@ -79,7 +79,7 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
         required=False,
         error_messages={
             "blank": _(
-                'O campo "Perc da Despesa" deve ser prenchido e seguir o formado 999,99. Valores negativos serão direcionados ao Art. 1º, valores positivos ao Art. 2º.'
+                'O campo "Perc da Despesa" deve ser prenchido e seguir o formado 999,9999999. Valores negativos serão direcionados ao Art. 1º, valores positivos ao Art. 2º.'
             ),
         },
     )
@@ -162,7 +162,7 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
             raise DRFValidationError(
                 _(
                     'O campo "Perc da Despesa" deve ser prenchido e '
-                    "seguir o formado 999,99. "
+                    "seguir o formado 999,9999999. "
                     "Valores negativos serão direcionados ao Art. 1º, "
                     "valores positivos ao Art. 2º."
                 )
@@ -279,7 +279,9 @@ class AgrupamentoRegistroContabilSerializer(CmjSerializerMixin):
         elrc.agrupamento = validated_data["agrupamento"]
         elrc.despesa = validated_data["despesa"]
         elrc.percentual = validated_data["percentual"]
-        elrc.save()
+        # pelo serviço do model: o validar roda de novo com a despesa resolvida dos
+        # dados digitados (LOA-AGR-034)
+        self.gravar_pelo_servico(elrc, {}, True)
 
         vkeys_clear = set(v.keys()) - set(validated_data.keys())
         for k in vkeys_clear:

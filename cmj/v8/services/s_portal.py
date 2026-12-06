@@ -16,6 +16,8 @@ SALT = "cmj.v8.portal"
 # Validade do cookie, em segundos: conferida na leitura e repetida no max_age.
 VALIDADE = 12 * 60 * 60
 URLCONF_RAIZ = "cmj.v8.urls_raiz"
+# Quem a tem liga o v8: o superusuário, que tem todas, e o grupo "Testadores do V8".
+PERMISSAO_ATIVAR = "core.ativar_portal_v8"
 DESTINO_PADRAO = "/"
 
 
@@ -24,9 +26,14 @@ def _assinador():
 
 
 def pode_ativar(usuario):
-    """Só superusuário liga o v8 na raiz do portal."""
+    """Só quem tem ``PERMISSAO_ATIVAR`` liga o v8 na raiz do portal.
+
+    Conta inativa não tem permissão nenhuma no ``has_perm``, nem a do superusuário.
+    """
     return bool(
-        usuario is not None and usuario.is_authenticated and usuario.is_superuser
+        usuario is not None
+        and usuario.is_authenticated
+        and usuario.has_perm(PERMISSAO_ATIVAR)
     )
 
 

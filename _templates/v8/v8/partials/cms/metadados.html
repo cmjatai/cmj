@@ -1,0 +1,21 @@
+{# Metadados das telas do cms (docs/specs/cms/apelidos-erros.md, CMS-APE-020 a 024 e 053): montados no serviço; aqui só saem, com o escape do template. #}
+{% if metadados %}
+  {% if metadados.descricao %}<meta name="description" content="{{ metadados.descricao }}">{% endif %}
+  <link rel="canonical" href="{{ metadados.canonico }}">
+  {% if metadados.publico %}
+    <meta property="og:site_name" content="{{ metadados.site }}">
+    <meta property="og:locale" content="{{ metadados.idioma }}">
+    <meta property="og:type" content="{{ metadados.tipo }}">
+    <meta property="og:title" content="{{ metadados.titulo }}">
+    {% if metadados.descricao %}<meta property="og:description" content="{{ metadados.descricao }}">{% endif %}
+    <meta property="og:url" content="{{ metadados.canonico }}">
+    {% if metadados.imagem %}<meta property="og:image" content="{{ metadados.imagem }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="{{ metadados.conta }}">
+    <meta name="twitter:title" content="{{ metadados.titulo }}">
+    {% if metadados.descricao %}<meta name="twitter:description" content="{{ metadados.descricao }}">{% endif %}
+    {% if metadados.imagem %}<meta name="twitter:image" content="{{ metadados.imagem }}">{% endif %}
+  {% else %}
+    <meta name="robots" content="{{ metadados.robots }}">
+  {% endif %}
+{% endif %}

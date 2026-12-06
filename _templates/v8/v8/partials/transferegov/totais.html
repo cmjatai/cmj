@@ -1,0 +1,1 @@
+<p data-tgv="totais">{{ dados.totais.quantidade }} transferência{{ dados.totais.quantidade|pluralize:"s" }}; repasse {% include "v8/partials/transferegov/dinheiro.html" with valor=dados.totais.repasse %}; contrapartida {% include "v8/partials/transferegov/dinheiro.html" with valor=dados.totais.contrapartida %}.</p>

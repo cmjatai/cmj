@@ -35,7 +35,7 @@
     <img src="{% webpack_static '/img/pdf_cabec.jpg' %}">
   </header>
     <section class="red">
-      PROTOTIPAÇÃO EM ANDAMENTO
+      EMENDA EM ELABORAÇÃO
     </section>
   {% if agrupamento.aviso_finalidade %}
     <section class="red">
@@ -84,10 +84,10 @@
   </h5>
   <p class="ementa recuo4">
     Altera destinação de recursos orçamentários indicando {{ agrupamento.emendas.0.prefixo_indicacao}} {{ agrupamento.unidade.especificacao }}, para a recepção de recursos no valor de
-    <strong> R$ {{ agrupamento.total_via_parlamentares|valor_str }} ({{agrupamento.total_via_parlamentares|valor_por_extenso}})</strong>{% if agrupamento.entidade %},
+    <strong> R$ {{ agrupamento.total_via_parlamentares|valor_str }} ({{agrupamento.total_via_parlamentares|valor_por_extenso}})</strong>{% if agrupamento.entidade and not agrupamento.finalidade_cita_entidade %},
       em benefício de <strong>{{agrupamento.entidade}}</strong>{% endif %}{% if agrupamento.finalidade_customizada%},
       que será <strong>{{ agrupamento.finalidade_customizada}}</strong>{% elif agrupamento.finalidade_automatica %},
-      que será <strong>{{ agrupamento.finalidade_automatica }}</strong>{% endif %}{% if 'localidade' not in agrupamento.finalidade_customizada.lower and 'localidade' not in agrupamento.finalidade_automatica.lower and agrupamento.bairro %},
+      que será <strong>{{ agrupamento.finalidade_automatica }}</strong>{% endif %}{% if 'localidade' not in agrupamento.finalidade_customizada.lower and 'localidade' not in agrupamento.finalidade_automatica.lower and agrupamento.bairro and not agrupamento.finalidade_cita_bairro %},
       (Localidade beneficiada: {{agrupamento.bairro}}){% endif %}.
   </p>
 
@@ -100,10 +100,10 @@
   <p class="art">
     <span class="rotulo">Art {{ view.art }}º - </span>
     O valor de <strong> R$ {{ agrupamento.total_via_parlamentares|valor_str }} ({{agrupamento.total_via_parlamentares|valor_por_extenso}})</strong>
-    será inserido na Unidade Orçamentária <strong>{{ agrupamento.unidade.especificacao }}</strong>{% if agrupamento.entidade %},
-    em benefício de <strong>{{agrupamento.entidade}}</strong>{% endif %}{% if agrupamento.finalidade_customizada and not model == '3' %},
+    será inserido na Unidade Orçamentária <strong>{{ agrupamento.unidade.especificacao }}</strong>{% if agrupamento.entidade %}{% if model == '3' or not agrupamento.finalidade_cita_entidade %},
+    em benefício de <strong>{{agrupamento.entidade}}</strong>{% endif %}{% endif %}{% if agrupamento.finalidade_customizada and not model == '3' %},
     sendo <strong>{{ agrupamento.finalidade_customizada}}</strong>{% elif agrupamento.finalidade_automatica and not model == '3' %},
-    sendo <strong>{{ agrupamento.finalidade_automatica }}</strong>{% endif %}{% if not model == '3' and 'localidade' not in agrupamento.finalidade_customizada.lower and 'localidade' not in agrupamento.finalidade_automatica.lower and agrupamento.bairro %}.
+    sendo <strong>{{ agrupamento.finalidade_automatica }}</strong>{% endif %}{% if not model == '3' and 'localidade' not in agrupamento.finalidade_customizada.lower and 'localidade' not in agrupamento.finalidade_automatica.lower and agrupamento.bairro and not agrupamento.finalidade_cita_bairro %}.
     (Localidade beneficiada: {{agrupamento.bairro}}){% endif %}.
   </p>
 

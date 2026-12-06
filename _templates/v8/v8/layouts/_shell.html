@@ -5,11 +5,13 @@
   {% block sprite %}{% include "v8/shell/icones.html" %}{% endblock %}
   {% block skiplink %}<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>{% endblock %}
   <div class="v8-shell" data-v8-layout="{% block layout_name %}{% endblock %}">
+    {% block acessibilidade %}{% include "v8/shell/acessibilidade.html" %}{% endblock %}
     {% block faixa %}
       {# Faixa da marca (V8-SHELL-060): sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
       {% v8_identidade as v8_casa %}
       <div class="v8-faixa" data-v8-faixa>
         <a class="v8-faixa-marca" href="/">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
+        {% include "v8/shell/acesso_informacao.html" %}
       </div>
     {% endblock %}
     {% block header %}
@@ -32,11 +34,8 @@
               {# Menu do usuário (V8-SHELL-024): <details> abre sem JavaScript; o shell.js o fecha. #}
               <details class="v8-usuario-menu">
                 <summary class="v8-usuario-gatilho">
-                  {% if v8_usuario.avatar %}
-                    <img class="v8-avatar" src="{{ v8_usuario.avatar }}" alt="">
-                  {% else %}
-                    <svg class="v8-icone" aria-hidden="true"><use href="#v8-i-usuario"></use></svg>
-                  {% endif %}
+                  {# Avatar decorativo (docs/specs/v8/avatar.md): o primeiro nome vem ao lado, e em tela estreita fica só para o leitor de tela. #}
+                  {% v8_avatar v8_usuario.nome v8_usuario.avatar "sm" decorativo=True adiado=False %}
                   <span class="v8-usuario-nome">{{ v8_usuario.nome|v8_primeiro_nome }}</span>
                 </summary>
                 <div class="v8-usuario-painel">

@@ -57,7 +57,7 @@ mora no app do model) já estava decidida.
   Evidência: `autobase/services.py:42-78`.
 - SRV-CTR-005 [implementado] O serviço conhece o model a que pertence (`service.model`). A
   ligação é feita quando o atributo é declarado na classe do model (`__set_name__`), sem a
-  instância única por `__new__` dos serviços da LOA (`cmj/loa/services/s_emendaloa.py:25-28`).
+  instância única por `__new__` dos serviços da LOA (`cmj/loa/services/s_emendaloa.py:28-31`).
   Evidência: `autobase/services.py:34-35`.
 
 ### Métodos
@@ -197,7 +197,7 @@ Regras da etapa 2:
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
   `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:83-89`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
-  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:371-372`), responde 400 com o campo, e
+  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:382-383`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
   (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
   Evidência: `autoapi/autoapi.py:772-778`.

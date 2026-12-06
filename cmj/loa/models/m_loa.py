@@ -43,7 +43,7 @@ class Loa(models.Model):
 
     perc_disp_total = models.DecimalField(
         max_digits=5,
-        decimal_places=2,
+        decimal_places=3,
         default=Decimal("0.00"),
         validators=PERCENTAGE_VALIDATOR,
         verbose_name=_("Disp. Global da RCL (%)"),
@@ -51,7 +51,7 @@ class Loa(models.Model):
 
     perc_disp_saude = models.DecimalField(
         max_digits=5,
-        decimal_places=2,
+        decimal_places=3,
         default=Decimal("0.00"),
         validators=PERCENTAGE_VALIDATOR,
         verbose_name=_("Disp. Saúde da RCL (%)"),
@@ -59,7 +59,7 @@ class Loa(models.Model):
 
     perc_disp_diversos = models.DecimalField(
         max_digits=5,
-        decimal_places=2,
+        decimal_places=3,
         default=Decimal("0.00"),
         validators=PERCENTAGE_VALIDATOR,
         verbose_name=_("Disp. Diversos da RCL (%)"),

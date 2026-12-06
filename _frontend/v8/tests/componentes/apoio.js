@@ -70,11 +70,16 @@ export const PRIMITIVAS = {
   PaletaCores: 'ColorSwatchPicker'
 }
 
+// Componentes do grupo "Dados": sem primitiva própria do Reka UI, compõem os de cima (V8-CMP-045).
+export const DADOS = ['Tabela', 'Etiqueta', 'BarraDeFiltros', 'LinhaDoTempo', 'IntervaloDeAnos']
+// Grupo "Gráficos" (V8-CMP-060 a 065): sem primitiva do Reka UI, sobre o ECharts.
+export const GRAFICOS = ['Grafico']
+
 // Componentes que só exibem: não têm valor a devolver por v-model nem evento.
 export const SO_EXIBICAO = ['Dica', 'Rotulo', 'Divisor', 'AreaRolagem', 'Separador', 'Avatar', 'Proporcao', 'AmostraCor']
 
 // Os arquivos CSS do oficial onde ficam as classes dos componentes.
-export const CSS_DOS_COMPONENTES = ['primitivos.css', 'campos.css', 'estrutura.css', 'datas.css', 'cor.css']
+export const CSS_DOS_COMPONENTES = ['primitivos.css', 'campos.css', 'estrutura.css', 'datas.css', 'cor.css', 'dados.css']
 
 export const ler = arquivo => fs.readFileSync(arquivo, 'utf8')
 export const fonte = nome => ler(path.join(PASTA, `${nome}.vue`))

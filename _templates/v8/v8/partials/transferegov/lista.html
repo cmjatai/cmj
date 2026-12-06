@@ -1,0 +1,36 @@
+{# A primeira página da lista, legível sem JavaScript (docs/specs/transferegov/telas.md, TGV-TEL-010 e 016). #}
+<table class="v8-tabela" data-tgv="lista">
+  <thead>
+    <tr>
+      <th scope="col">Ano</th><th scope="col">Número</th><th scope="col">Módulo</th><th scope="col">Recebedor</th>
+      <th scope="col">Órgão ou parlamentar</th><th scope="col">Objeto</th><th scope="col">Repasse</th>
+      <th scope="col">Situação</th><th scope="col">Prazo</th><th scope="col">Envio</th><th scope="col">Fim da vigência</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for linha in dados.linhas %}
+      <tr>
+        <td>{{ linha.ano|default:"—" }}</td>
+        <td><a href="{{ linha.endereco }}">{{ linha.numero|default:"sem número" }}</a></td>
+        <td>{{ linha.modulo_rotulo }}</td>
+        <td>{{ linha.recebedor }}</td>
+        <td>{{ linha.orgao_ou_parlamentar|default:"—" }}</td>
+        <td>{{ linha.objeto }}</td>
+        <td>{% include "v8/partials/transferegov/dinheiro.html" with valor=linha.repasse %}</td>
+        <td>{% include "v8/partials/transferegov/etiqueta.html" with tom=linha.situacao.tom rotulo=linha.situacao.rotulo %}{% if linha.ausente_desde %} <span class="v8-etiqueta v8-etiqueta-neutra">ausente da fonte desde {% include "v8/partials/transferegov/data.html" with data=linha.ausente_desde %}</span>{% endif %}</td>
+        <td>{% include "v8/partials/transferegov/etiqueta.html" with tom=linha.prazo.tom rotulo=linha.prazo.rotulo %}</td>
+        <td>{% include "v8/partials/transferegov/data.html" with data=linha.envio %}</td>
+        <td>{% include "v8/partials/transferegov/data.html" with data=linha.fim_vigencia %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="11">Nenhuma transferência com estes filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if dados.pagina.paginas > 1 %}
+  <nav class="v8-paginacao" aria-label="Paginação">
+    {% if dados.pagina.numero > 1 %}<a class="v8-btn" href="{% querystring pagina=dados.pagina.numero|add:-1 %}" rel="prev">Anterior</a>{% endif %}
+    <span>Página {{ dados.pagina.numero }} de {{ dados.pagina.paginas }}</span>
+    {% if dados.pagina.numero < dados.pagina.paginas %}<a class="v8-btn" href="{% querystring pagina=dados.pagina.numero|add:1 %}" rel="next">Próxima</a>{% endif %}
+  </nav>
+{% endif %}

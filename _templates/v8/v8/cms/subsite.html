@@ -1,0 +1,18 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{# Subsite do cms (docs/specs/cms/subsite.md): a moldura, o miolo e as notícias. HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block content %}
+  <section data-cms="subsite" data-tema="{{ subsite.moldura.tema }}">
+    <header data-cms="faixa">
+      {% if subsite.moldura.imagem_de_capa %}<img src="{{ subsite.moldura.imagem_de_capa }}" alt="{{ subsite.moldura.titulo }}">{% endif %}
+      <h1{% if subsite.moldura.imagem_de_capa %} data-so-leitor{% endif %}>{{ subsite.moldura.titulo }}</h1>
+    </header>
+    <div data-cms="colunas">
+      <div data-cms="miolo">
+        {% include "v8/partials/cms/blocos.html" with pagina=subsite.miolo %}
+      </div>
+      {% include "v8/partials/cms/lateral_do_subsite.html" %}
+    </div>
+  </section>
+  {% include "v8/partials/cms/endereco_curto.html" %}
+{% endblock %}

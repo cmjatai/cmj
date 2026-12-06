@@ -72,7 +72,7 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   `X-Accel-Redirect` para `/mediaredirect/<caminho do arquivo>`, e o nginx entrega o arquivo por
   uma localização interna. Com `DEBUG`, o Django lê e devolve o arquivo. Nos dois casos vai
   `Cache-Control: no-cache`. Evidência: `sapl/api/mixins.py:388-414`,
-  `docker/nginx/cmj_docker.conf:73-80`.
+  `docker/nginx/cmj_docker.conf:73-88`.
 - API-ARQ-010 [observado] O nome do arquivo na resposta vem de `custom_filename` do viewset,
   quando existe, ou do nome gravado. Evidência: `sapl/api/mixins.py:372-374`,
   `sapl/api/views_materia.py:139-147`.

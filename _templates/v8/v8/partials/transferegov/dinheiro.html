@@ -1,0 +1,1 @@
+{# Valor decimal em texto ("1234.50") como R$, no idioma da página. #}{% if valor %}R$ {{ valor|floatformat:"2g" }}{% else %}—{% endif %}

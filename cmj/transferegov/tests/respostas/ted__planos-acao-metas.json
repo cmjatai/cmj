@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id_meta": 483,
+      "id_plano_acao": 124,
+      "nr_numero_meta": 1,
+      "tx_nome_meta": "Custear parcialmente as atividades do Hospital Veterinário da Universidade Federal de Jataí, durante o exercício 2022.",
+      "tx_descricao_meta": "Manutenção das atividades do Hospital Veterinário da Universidade Federal de Jataí.",
+      "tp_unidade_meta": null,
+      "nr_quantidade_meta": null,
+      "vl_valor_unitario_meta": 142367.0,
+      "dt_inicio_vigencia_meta": "2022-06-07",
+      "dt_fim_vigencia_meta": "2022-12-31"
+    },
+    {
+      "id_meta": 6199,
+      "id_plano_acao": 1190,
+      "nr_numero_meta": 1,
+      "tx_nome_meta": "Implantação do Núcleo do Programa Segundo Tempo /Universitário",
+      "tx_descricao_meta": "Implantação de 01 núcleo de esporte educacional, para desenvolvimento do Programa Segundo Tempo Universitário na Universidade Federal de Jataí (UFJ) localizada no município de Jataí, no Estado de Goiás, em atendimento à comunidade acadêmica, prioritariamente o seu corpo discente. E implantação de 02 núcleos de esporte educacional para desenvolvimento do Programa Segundo Tempo Padrão, no município de Jataí, estado de Goiás, sendo um núcleo na Escola Municipal Auta de Souza e 01 núcleo na Escola Municipal Antônio Tosta de Carvalho",
+      "tp_unidade_meta": null,
+      "nr_quantidade_meta": null,
+      "vl_valor_unitario_meta": 75000.0,
+      "dt_inicio_vigencia_meta": "2023-08-01",
+      "dt_fim_vigencia_meta": "2025-07-31"
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

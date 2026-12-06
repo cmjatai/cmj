@@ -63,7 +63,14 @@ services:
     user: "root:root"
     labels:
        NAME: "cmj-blue"
-    restart: always
+    # unless-stopped: depois de religar o servidor, volta só a cor que estava no ar
+    # (o deploy para a outra com stop). Com always, as duas subiam juntas.
+    restart: unless-stopped
+    # Teto de memória da cor: se passar, o kernel mata processos dela, sem travar o
+    # servidor. No deploy as duas cores ficam no ar ao mesmo tempo. memswap_limit
+    # igual ao mem_limit: a cor não usa swap (o padrão seria outro tanto em swap).
+    mem_limit: 10g
+    memswap_limit: 10g
     environment:
       DEBUG: 'False'
       USE_SOLR: 'True'
@@ -93,7 +100,14 @@ services:
     user: "root:root"
     labels:
        NAME: "cmj-green"
-    restart: always
+    # unless-stopped: depois de religar o servidor, volta só a cor que estava no ar
+    # (o deploy para a outra com stop). Com always, as duas subiam juntas.
+    restart: unless-stopped
+    # Teto de memória da cor: se passar, o kernel mata processos dela, sem travar o
+    # servidor. No deploy as duas cores ficam no ar ao mesmo tempo. memswap_limit
+    # igual ao mem_limit: a cor não usa swap (o padrão seria outro tanto em swap).
+    mem_limit: 10g
+    memswap_limit: 10g
     environment:
       DEBUG: 'False'
       USE_SOLR: 'True'

@@ -70,7 +70,7 @@ class EmendaLoa(CmjSearchMixin):
 
     # Marcadores aceitos na finalidade (ver help_text em f_emendaloa.py).
     # Qualquer outro é trocado por vazio para não expor atributos da emenda.
-    MARCADORES_FINALIDADE = ("bairro", "entidade", "entidade__nome_fantasia")
+    MARCADORES_FINALIDADE = EmendaLoaService.MARCADORES_FINALIDADE  # LOA-LST-081
 
     TRANSFORMADA_EM_COLETIVA = -10
     PROPOSTA = 10
@@ -326,7 +326,14 @@ class EmendaLoa(CmjSearchMixin):
                 manager="all_objects"
             ).filter(emendaloaparlamentar_set__parlamentar__id=p.parlamentar.id)
             result[p.parlamentar.id] = list(
-                map(lambda e: e.finalidade_format, emendas_substituidas)
+                map(
+                    lambda e: {
+                        "object": e,
+                        "finalidade_format": e.finalidade_format,
+                        "finalidade": e.finalidade,
+                    },
+                    emendas_substituidas,
+                )
             )
         return result
 
@@ -566,40 +573,11 @@ class EmendaLoa(CmjSearchMixin):
     @property
     def finalidade_format(self):
         try:
-            finalidade = self.finalidade
-            chaves = re.findall(r"\{(.*?)\}", finalidade)
-
-            chave_bairro_presente = False
-            chave_entidade_presente = False
-
-            for chave in chaves:
-                chave_strip = chave.strip().lower()
-
-                if chave_strip.startswith("bairro"):
-                    chave_bairro_presente = True
-                if chave_strip.startswith("entidade"):
-                    chave_entidade_presente = True
-
-                if chave_strip not in self.MARCADORES_FINALIDADE:
-                    valor = ""
-                elif "__" in chave_strip:
-                    partes = chave_strip.split("__")
-                    obj = self
-                    for parte in partes:
-                        if hasattr(obj, parte):
-                            obj = getattr(obj, parte)
-                        else:
-                            obj = None
-                            break
-                    valor = str(obj) if obj else ""
-                elif hasattr(self, chave_strip):
-                    valor = getattr(self, chave_strip) or ""
-                    if isinstance(valor, models.Model):
-                        valor = str(valor)
-                else:
-                    valor = ""
-                valor = valor.upper() if valor and isinstance(valor, str) else valor
-                finalidade = finalidade.replace(f"{{{chave}}}", str(valor))
+            finalidade, chaves = self.service.substituir_marcadores(
+                self, self.finalidade
+            )
+            chave_bairro_presente = any(c.startswith("bairro") for c in chaves)
+            chave_entidade_presente = any(c.startswith("entidade") for c in chaves)
 
             finalidade = finalidade if finalidade[-1] != "." else finalidade[:-1]
 
@@ -728,16 +706,9 @@ class EmendaLoa(CmjSearchMixin):
                 # portanto, o agrupamento não deve criar novos registros contábeis para ela.
                 self.agrupamentoemendaloa.agrupamento.sync()
             else:
-                if old_self:
-                    valor_old = old_self.valor
-                    tipo_old = old_self.tipo
-                    unidade_old = old_self.unidade
-                else:
-                    valor_old = self.valor
-                    tipo_old = self.tipo
-                    unidade_old = self.unidade
+                valor_old = old_self.valor if old_self else self.valor
 
-                if tipo_old != self.tipo or unidade_old != self.unidade:
+                if self.service.refaz_registros(old_self, self):  # LOA-EMD-031 e 087
                     registros.delete()
 
                 if registros.exists():
@@ -821,6 +792,7 @@ class EmendaLoa(CmjSearchMixin):
                 self._syncing = True
                 r = self.sync()
                 self._syncing = False
+                self.service.sair_do_agrupamento_na_proposta(self)  # LOA-AGR-100
                 return r
 
         r = super().save(
@@ -831,6 +803,9 @@ class EmendaLoa(CmjSearchMixin):
         )
 
         self.loa.update_disponibilidades()
+        if not self._syncing:
+            # dentro do sync() quem chama é o save() de fora, depois dele
+            self.service.sair_do_agrupamento_na_proposta(self)  # LOA-AGR-100
         return r
 
     @property

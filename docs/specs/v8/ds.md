@@ -10,7 +10,8 @@ Testes: `cmj/v8/tests/test_ds.py`, `cmj/v8/tests/test_shell.py`,
 `_frontend/v8/tests/componentes/componentes.spec.js`, `_frontend/v8/tests/componentes/campos.spec.js`,
 `_frontend/v8/tests/componentes/estrutura.spec.js`,
 `_frontend/v8/tests/componentes/datas.spec.js`,
-`_frontend/v8/tests/componentes/cor.spec.js`
+`_frontend/v8/tests/componentes/cor.spec.js`,
+`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
 
 O design system do v8 é o lugar onde se vê como está o padrão visual: cada elemento HTML, cada
 classe `v8-*`, os overlays, os ícones, os tokens e, depois, os componentes base do projeto, todos no
@@ -37,7 +38,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
 
 - V8-DS-001 [implementado] `/v8/ds/` é uma página Django no layout `app_sidebar`, no tema e no modo
   em vigor. Sem contexto de menu, não tem barra lateral; o menu principal fica no cabeçalho
-  (`shell.md`, V8-SHELL-005). Evidência: `cmj/v8/views.py:453`, `_templates/v8/v8/ds/vitrine.html:1`.
+  (`shell.md`, V8-SHELL-005). Evidência: `cmj/v8/views.py:512`, `_templates/v8/v8/ds/vitrine.html:1`.
 - V8-DS-002 [implementado] As seções vêm de um registro em `s_ds.py`, com identificador, rótulo e
   parcial. Cada seção é uma parcial de `v8/partials/ds/`, com âncora `ds-<identificador>`, e o topo
   da página tem o índice das seções. Evidência: `cmj/v8/services/s_ds.py:42`,
@@ -46,7 +47,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   elemento ou do token), sem texto explicativo. Evidência:
   `_templates/v8/v8/partials/ds/cores.html:4`, `_templates/v8/v8/partials/ds/avisos.html:3`.
 - V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py`.
-  Evidência: `cmj/v8/services/s_ds.py:95`, `cmj/v8/services/s_ds.py:103`.
+  Evidência: `cmj/v8/services/s_ds.py:96`, `cmj/v8/services/s_ds.py:105`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
   tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:3`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.
@@ -59,7 +60,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   Evidência: `_templates/v8/v8/partials/ds/botoes.html:3`,
   `_templates/v8/v8/partials/ds/blocos.html:5`.
 - V8-DS-008 [implementado] Todo símbolo do sprite de ícones aparece, com o nome. Evidência:
-  `cmj/v8/services/s_ds.py:63`, `_templates/v8/v8/partials/ds/icones.html:3`.
+  `cmj/v8/services/s_ds.py:64`, `_templates/v8/v8/partials/ds/icones.html:3`.
 - V8-DS-009 [implementado] Os drawers aparecem pelos gatilhos em HTML, nos dois lados, nos três
   tamanhos e nos três modos, com uma confirmação por `data-confirm`. Modals e toasts aparecem pela
   ilha `ds-overlays`. Evidência: `_templates/v8/v8/partials/ds/drawers.html:3`,
@@ -72,10 +73,10 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:7`.
 - V8-DS-012 [implementado] O menu do usuário tem o grupo "Design system", com "Vitrine" e "Temas",
   visível para quem entrou (D3 de `shell.md`). As páginas continuam públicas (D1): anônimo chega a
-  elas pelo endereço. Evidência: `cmj/v8/services/s_menu.py:94`.
+  elas pelo endereço. Evidência: `cmj/v8/services/s_menu.py:103`.
 - V8-DS-013 [implementado] A prévia `/v8/ds/temas/<nome>/` é a mesma vitrine, no tema `<nome>`, com
   uma faixa no topo que traz o nome do tema, o botão "Usar este tema" e o link para a lista.
-  Evidência: `cmj/v8/views.py:486`, `_templates/v8/v8/ds/vitrine.html:4`.
+  Evidência: `cmj/v8/views.py:540`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-DS-014 [implementado] Os componentes base de `componentes.md` aparecem na seção "Componentes
   base", pela ilha `ds-componentes`. Evidência: `_templates/v8/v8/partials/ds/componentes.html:2`,
   `_frontend/v8/src/core/ilhas.js:6`.
@@ -89,16 +90,23 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   `ds-datas`. Evidência: `_templates/v8/v8/partials/ds/datas.html:2`, `_frontend/v8/src/core/ilhas.js:9`.
 - V8-DS-018 [implementado] Os do grupo "Cor" aparecem na seção "Seletores de cor", pela ilha `ds-cor`.
   Evidência: `_templates/v8/v8/partials/ds/seletores-cor.html:2`, `_frontend/v8/src/core/ilhas.js:10`.
+- V8-DS-019 [implementado] Os do grupo "Dados" aparecem na seção de mesmo nome, depois de "Seletores
+  de cor", pela ilha `ds-dados` (`componentes.md`, D9). Evidência: `cmj/v8/services/s_ds.py:60`,
+  `_templates/v8/v8/partials/ds/dados.html:2`, `_frontend/v8/src/core/ilhas.js:11`.
+- V8-DS-020 [implementado] Os do grupo "Gráficos" aparecem na seção de mesmo nome, depois de
+  "Dados", pela ilha `ds-graficos` (`componentes.md`, V8-CMP-065). Evidência:
+  `cmj/v8/services/s_ds.py:61`, `_templates/v8/v8/partials/ds/graficos.html:2`,
+  `_frontend/v8/src/core/ilhas.js:12`.
 
 ## Requisitos de segurança
 
 - V8-DS-040 [implementado] A vitrine, a lista de temas e as prévias são públicas, inclusive para
   anônimo (D1), e respondem com `Cache-Control: private`. Só mostram dados fixos e fictícios e não
   disparam tarefa cara. O botão "Usar este tema" aparece para todos na lista e nas prévias
-  (`temas.md`, V8-TEMA-041). Itens da varredura: 1 e 7. Evidência: `cmj/v8/views.py:453`,
-  `cmj/v8/views.py:466`, `cmj/v8/services/s_ds.py:20`.
+  (`temas.md`, V8-TEMA-041). Itens da varredura: 1 e 7. Evidência: `cmj/v8/views.py:512`,
+  `cmj/v8/views.py:525`, `cmj/v8/services/s_ds.py:20`.
 - V8-DS-041 [implementado] A vitrine e a lista de temas aceitam só `GET` e `HEAD`. Item da
-  varredura: 1. Evidência: `cmj/v8/views.py:522`.
+  varredura: 1. Evidência: `cmj/v8/views.py:572`.
 - V8-DS-042 [implementado] Nada da requisição é renderizado na vitrine, e a parcial de cada seção
   sai só do registro. Item da varredura: 4. Evidência: `_templates/v8/v8/ds/vitrine.html:18`.
 - V8-DS-043 [implementado] Nenhuma rota do design system lê ou grava model, arquivo, cache

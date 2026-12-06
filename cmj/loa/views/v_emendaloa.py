@@ -1,17 +1,13 @@
 import logging
-import re
 import tempfile
 import zipfile
-from _collections import OrderedDict
-from decimal import Decimal
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Exists, OuterRef, Q
-from django.db.models.aggregates import Sum
+from django.db.models import Q
 from django.http import Http404
 from django.http.response import HttpResponse, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect
@@ -22,22 +18,26 @@ from django.utils import formats
 from django.utils.functional import cached_property
 from django.utils.html import escape
 from django.utils.text import slugify
-from django.utils.translation import gettext_lazy as _
 from django_filters.views import FilterView
 
 from cmj.core.models import AuditLog
+from cmj.core.services.s_exportacao import GeradorXlsx
 from cmj.loa import tasks
 from cmj.loa.forms.f_emendaloa import EmendaLoaFilterSet, EmendaLoaForm
 from cmj.loa.models import (
-    Despesa,
     EmendaLoa,
     EmendaLoaParlamentar,
     EmendaLoaRegistroContabil,
     Loa,
-    RegistroAjusteLoa,
+)
+from cmj.loa.services.s_listagem_emendas import (
+    AvisoDaEmenda,
+    CalculoDaListagem,
+    PlanilhasDaListagem,
+    PoliticaDeExportacaoDaListagem,
 )
 from cmj.loa.views.v_mixins import LoaContextDataMixin
-from cmj.mixins import GoogleRecapthaViewMixin
+from cmj.mixins import MultiFormatOutputMixin
 from cmj.utils import TimeExecution
 from cmj.utils.utils_report import make_pdf, pdf_base_url
 from sapl.crud.base import RP_DETAIL, RP_LIST, MasterDetailCrud
@@ -69,20 +69,6 @@ def texto_emendas_nao_incluidas(emendas):
         materia = emenda.materia.epigrafe_short if emenda.materia else "sem matéria"
         linhas.append(f"- Emenda {emenda.id} ({materia})")
     return "\n".join(linhas) + "\n"
-
-
-# Rótulo da dimensão vazia no título do grupo do PDF ("Sem ...", LOA-LST-057)
-ROTULO_SEM_DIMENSAO = {
-    "despesa__orgao": "órgão",
-    "despesa__unidade": "unidade orçamentária",
-    "despesa__funcao": "função",
-    "despesa__subfuncao": "subfunção",
-    "despesa__programa": "programa",
-    "despesa__acao": "ação",
-    "despesa__natureza": "natureza da despesa",
-    "despesa__fonte": "fonte de recursos",
-    "entidade": "entidade",
-}
 
 
 class EmendaLoaCrud(MasterDetailCrud):
@@ -159,29 +145,23 @@ class EmendaLoaCrud(MasterDetailCrud):
 
             return l
 
-    class ListView(GoogleRecapthaViewMixin, FilterView, MasterDetailCrud.ListView):
+    class ListView(MultiFormatOutputMixin, FilterView, MasterDetailCrud.ListView):
         filterset_class = EmendaLoaFilterSet
         # LOA-LST-025: filtro inválido é ignorado e o campo mostra o erro
         strict = False
 
-        # LOA-LST-085: anônimo passa pelo reCAPTCHA antes de gerar o PDF
-        recaptcha_trigger_param = "pdf"
-        recaptcha_gate_title = _("Gerar Listagem das Emendas em PDF")
-        recaptcha_gate_button = _("Gerar PDF")
-        recaptcha_success_method = "pdf_apos_recaptcha"
+        # LOA-LST-092: "Exportar" abre a página de escolha entre XLSX e PDF;
+        # o ?pdf dos endereços antigos continua pedindo o PDF (LOA-LST-043)
+        formats_export = ("xlsx", "pdf")
+        exportacao_com_escolha = True
+        exportacao_apelidos = {"pdf": "pdf"}
 
-        def _is_recaptcha_triggered(self, request):
-            return request.user.is_anonymous and super()._is_recaptcha_triggered(
-                request
-            )
+        def get_exportacao_politica(self):
+            # LOA-LST-085: só quem não está logado passa pelo reCAPTCHA
+            return PoliticaDeExportacaoDaListagem.from_settings()
 
-        @property
-        def recaptcha_return_url(self):
-            return self.request.path
-
-        def pdf_apos_recaptcha(self, request, *args, **kwargs):
-            # Os filtros seguem na query string do POST do gate
-            return self.get(request, *args, **kwargs)
+        def get_exportacao_nome(self):
+            return f"emendaloa_{self.loa.ano}"
 
         @cached_property
         def tem_emendas_liberadas(self):
@@ -242,7 +222,7 @@ class EmendaLoaCrud(MasterDetailCrud):
 
         def dispatch(self, request, *args, **kwargs):
             # LOA-LST-003: LOA inexistente ou que o usuário não pode ver responde
-            # 404, antes até da verificação reCAPTCHA do PDF
+            # 404, antes até da página de exportação e do reCAPTCHA
             self.loa = get_object_or_404(
                 EmendaLoa.service.loas_visiveis(request.user), pk=kwargs["pk"]
             )
@@ -258,10 +238,12 @@ class EmendaLoaCrud(MasterDetailCrud):
             return FilterView.get(self, request, *args, **kwargs)
 
         def post(self, request, *args, **kwargs):
-            # LOA-LST-016: único uso do POST nesta tela (o do reCAPTCHA do PDF é
-            # tratado antes, no dispatch do mixin); o CSRF é exigido pelo
+            # LOA-LST-016: além da exportação (LOA-LST-092, verificada no
+            # dispatch do mixin), o POST só registra; o CSRF é exigido pelo
             # middleware
             if "registrar" not in request.POST:
+                if self.formato_da_exportacao():
+                    return super().post(request, *args, **kwargs)
                 return HttpResponseNotAllowed(["GET"])
             # LOA-LST-017: a recusa volta para a listagem com o aviso; o
             # registro iniciado vai para a lista de proposições
@@ -333,20 +315,61 @@ class EmendaLoaCrud(MasterDetailCrud):
                 tasks.task_register_emendaloa_proposicao_function(*params_task)
 
         def render_to_response(self, context, **response_kwargs):
-            if "pdf" in self.request.GET:
-                # LOA-LST-025: com filtro inválido o PDF não é gerado; a tela
-                # mostra os filtros com o aviso no campo
+            if self.formato_da_exportacao():
+                # LOA-LST-025: com filtro inválido nenhum arquivo é gerado; a
+                # tela mostra os filtros com o aviso no campo
                 if self.filterset.is_bound and not self.filterset.is_valid():
                     messages.warning(
                         self.request,
                         "Há filtros inválidos, indicados no formulário. "
-                        "Corrija-os para gerar o PDF.",
+                        "Corrija-os para exportar.",
                     )
-                    return super().render_to_response(context, **response_kwargs)
-                return self.makepdf(context, **response_kwargs)
+                    return self.render_da_tela(context, **response_kwargs)
+                return super().render_to_response(context, **response_kwargs)
             elif "zip" in self.request.GET:
                 return self.makezip(context, **response_kwargs)
             return super().render_to_response(context, **response_kwargs)
+
+        def render_da_tela(self, context, **response_kwargs):
+            """A tela da listagem, sem passar pela exportação do mixin, com a
+            página do paginador: o contexto da exportação traz a lista inteira
+            (CORE-MFO-006)."""
+            if context.get("page_obj") is not None:
+                context = {**context, "object_list": context["page_obj"].object_list}
+            return super(MultiFormatOutputMixin, self).render_to_response(
+                context, **response_kwargs
+            )
+
+        @cached_property
+        def totalizacao(self):
+            """LOA-LST-055 a 062: o cálculo do PDF e do XLSX."""
+            cd = self.filterset.form.cleaned_data
+            return CalculoDaListagem().calcular(
+                self.loa,
+                self.object_list,
+                cd.get("agrupamento", []),
+                cd.get("tipo_agrupamento", ""),
+            )
+
+        def render_to_pdf(self, context):
+            return self.makepdf(context)
+
+        def render_to_xlsx(self, context):
+            # LOA-LST-046: erro na geração vai para o log com a causa, e o
+            # usuário volta para a tela com os filtros e um aviso
+            try:
+                planilhas = PlanilhasDaListagem.from_settings().montar(self.totalizacao)
+                return GeradorXlsx().gerar(planilhas, self.get_exportacao_nome())
+            except Exception:
+                logger.exception(
+                    f"Erro ao gerar o XLSX da listagem de emendas da LOA {self.loa.id} "
+                    f"com os parâmetros: {self.request.GET.urlencode()}"
+                )
+                messages.error(
+                    self.request,
+                    "Não foi possível gerar o XLSX com esses filtros e totalizações.",
+                )
+                return self.render_da_tela(context)
 
         def makezip(self, context, **response_kwargs):
             user = self.request.user
@@ -453,7 +476,7 @@ class EmendaLoaCrud(MasterDetailCrud):
                     self.request,
                     "Não foi possível gerar o PDF com esses filtros e totalizações.",
                 )
-                return super().render_to_response(context, **response_kwargs)
+                return self.render_da_tela(context, **response_kwargs)
 
             response = HttpResponse(pdf_file, content_type="application/pdf")
             response["Content-Disposition"] = (
@@ -554,11 +577,7 @@ class EmendaLoaCrud(MasterDetailCrud):
 
                 # LOA-LST-089: a emenda cujo valor final é zero (LOA-FASE-061 e
                 # LOA-FASE-044) é sinalizada; o PDF mostra o valor original
-                aviso = ""
-                if item.pdf_tem_ajuste:
-                    aviso = "Possui ajuste técnico, não contemplado neste relatório."
-                elif item.fase == EmendaLoa.IMPEDIMENTO_TECNICO:
-                    aviso = "Em impedimento técnico."
+                aviso = AvisoDaEmenda().texto(item)
                 if aviso:
                     aviso = f'<small class="aviso-ajuste">{aviso}</small>'
 
@@ -577,41 +596,25 @@ class EmendaLoaCrud(MasterDetailCrud):
                 """
                 return col_emenda
 
-            total = Decimal("0.00")
-            self.object_list = self.object_list.order_by("materia__numero").annotate(
-                pdf_tem_ajuste=Exists(
-                    RegistroAjusteLoa.objects.filter(emendaloa=OuterRef("pk"))
-                )
-            )
-            if not cd.get("agrupamento", []):
+            # LOA-LST-055 a 062: o cálculo fica no serviço; aqui só o HTML
+            totalizacao = self.totalizacao
+            if not totalizacao.agrupada:
                 # LOA-LST-080: o marcador do título é limpo antes do retorno do
                 # resultado vazio
                 context["title"] = context["title"].replace("{}", "")
 
-                if not self.object_list.exists():
+                if totalizacao.vazia:
                     return context
-
-                sub_total = self.object_list.aggregate(Sum("valor"))
-
-                total += sub_total["valor__sum"]
 
                 columns = ["Emendas", "Valores"]
 
-                # if not cd['tipo'] or len(cd['tipo']) > 1:
-                #    columns.insert(1, 'Tipos')
-
                 rows = []
 
-                for item in self.object_list:
+                for item in totalizacao.emendas:
                     cols = []
                     col_emenda = render_col_emenda(item)
                     cols.append((col_emenda, ""))
-
-                    # if not cd['tipo'] or len(cd['tipo']) > 1:
-                    #    cols.append((item.get_tipo_display(), 'text-center'))
-
                     cols.append((item.str_valor, "text-right"))
-
                     rows.append(cols)
 
                 group = {
@@ -621,45 +624,13 @@ class EmendaLoaCrud(MasterDetailCrud):
                     "ncols_menos1": len(columns) - 1,
                     "rows": rows,
                     "sub_total_emendas": formats.number_format(
-                        sub_total["valor__sum"], force_grouping=True
+                        totalizacao.soma, force_grouping=True
                     ),
                     "agrupamento": False,
                 }
                 context["groups"].append(group)
 
             else:
-                agrupamento1 = list(
-                    map(
-                        lambda x: f"{x}__codigo" if x != "entidade" else x,
-                        cd["agrupamento"],
-                    )
-                )
-                agrupamento2 = list(
-                    map(
-                        lambda x: f"{x}__especificacao" if x != "entidade" else x,
-                        cd["agrupamento"],
-                    )
-                )
-                agrupamento = []
-                for i in range(len(agrupamento1)):
-                    agrupamento.append(agrupamento1[i])
-                    agrupamento.append(agrupamento2[i])
-
-                # agrupamento terá itens strings como:
-                # ['despesa__programa__codigo', 'despesa__unidade__codigo']
-                # desmembre todos de modo que resulte: 'despesa', 'despesa__programa', 'despesa__programa__codigo'
-                agrup = set()
-                for ag in agrupamento:
-                    parts = ag.split("__")
-                    for i in range(1, len(parts) + 1):
-                        sub_ag = "__".join(parts[:i])
-                        if sub_ag not in agrup:
-                            agrup.add(sub_ag)
-                agrup = list(agrup)
-
-                emendas_filtradas_ids = self.object_list.values_list("id", flat=True)
-                emendas_dict = {e.id: e for e in self.object_list}
-
                 via = ""
                 if cd["tipo_agrupamento"] == "insercao":
                     via = "<br>* Agrupado  - Via dotações de inserção."
@@ -670,112 +641,8 @@ class EmendaLoaCrud(MasterDetailCrud):
 
                 context["title"] = context["title"].format(f"{via}")
 
-                groups = OrderedDict()
-
-                if cd["tipo_agrupamento"] != "sem_registro":
-                    dimensoes = list(cd["agrupamento"])
-                    lookup_totalizador = (
-                        "gt" if cd["tipo_agrupamento"] == "insercao" else "lt"
-                    )
-
-                    agrup.extend(["emendaloa", "valor"])
-                    registros_contabeis = (
-                        EmendaLoaRegistroContabil.objects.filter(
-                            emendaloa__in=emendas_filtradas_ids,
-                            **{f"valor__{lookup_totalizador}": Decimal("0.00")},
-                        )
-                        .order_by(*agrupamento, "emendaloa")
-                        .values(*agrup)
-                        .distinct()
-                    )
-
-                    for rc in registros_contabeis:
-
-                        key = tuple()
-                        for ag in agrupamento:
-                            key += (rc[ag] or "",)
-                        if key not in groups:
-                            groups[key] = {
-                                "emendas": OrderedDict(),
-                                "soma_valor": Decimal("0.00"),
-                                "soma_agrupado": Decimal("0.00"),
-                            }
-
-                        emenda = emendas_dict.get(rc["emendaloa"])
-                        if not emenda:
-                            continue
-
-                        # LOA-LST-055: a emenda entra uma vez na soma das emendas
-                        # do grupo, mesmo com mais de um registro nele
-                        if rc["emendaloa"] not in groups[key]["emendas"]:
-                            groups[key]["emendas"][rc["emendaloa"]] = emenda
-                            groups[key]["soma_valor"] += emenda.valor
-                        groups[key]["soma_agrupado"] += rc["valor"]
-
-                else:
-                    # LOA-LST-057: emenda sem unidade ou sem entidade fica num
-                    # grupo com a dimensão vazia, mostrada como "Sem ..."
-                    dimensoes = [
-                        d
-                        for d in ("despesa__unidade", "entidade")
-                        if d in cd["agrupamento"]
-                    ]
-                    for emenda in self.object_list:
-                        key = []
-                        if "despesa__unidade" in cd["agrupamento"]:
-                            if emenda.unidade:
-                                key = [
-                                    emenda.unidade.codigo,
-                                    emenda.unidade.especificacao,
-                                ]
-                            else:
-                                key = ["", ""]
-                        if "entidade" in cd["agrupamento"]:
-                            if emenda.entidade:
-                                cpfcnpj = re.sub(
-                                    r"[0\s]", "", emenda.entidade.cpfcnpj or ""
-                                )
-                                if cpfcnpj:
-                                    cpfcnpj = emenda.entidade.cpfcnpj
-                                key += [
-                                    f"{cpfcnpj or emenda.entidade.cnes}",
-                                    emenda.entidade.nome_fantasia,
-                                ]
-                            else:
-                                key += ["", ""]
-
-                        key = tuple(key)
-                        if not key:
-                            continue
-                        if key not in groups:
-                            groups[key] = {
-                                "emendas": OrderedDict(),
-                                "soma_valor": Decimal("0.00"),
-                                "soma_agrupado": Decimal("0.00"),
-                            }
-                        groups[key]["emendas"][emenda.id] = emenda
-                        groups[key]["soma_valor"] += emenda.valor
-
-                def dimensao_vazia(key):
-                    return any(
-                        not key[i] and not key[i + 1] for i in range(0, len(key), 2)
-                    )
-
-                # LOA-LST-058: grupos com alguma dimensão vazia vão para o fim
-                keys = sorted(groups.keys(), key=lambda x: (dimensao_vazia(x), x[::-1]))
-                groups_completo = {key: groups[key] for key in keys}
-
-                emendas_no_total = set()
-                for key, cd_group in groups_completo.items():
-                    title_parts = []
-                    for i in range(0, len(key), 2):
-                        if key[i] or key[i + 1]:
-                            title_parts.append((key[i], key[i + 1]))
-                        else:
-                            rotulo = ROTULO_SEM_DIMENSAO.get(dimensoes[i // 2], "")
-                            title_parts.append(("", f"Sem {rotulo}".strip()))
-
-                    codigo, titulo = zip(*title_parts)
+                for grupo in totalizacao.grupos:
+                    codigo, titulo = zip(*grupo.partes())
                     max_lenght_codigo = max(map(len, codigo))
                     codigo = list(
                         map(
@@ -794,33 +661,8 @@ class EmendaLoaCrud(MasterDetailCrud):
 
                     columns = ["Emendas", "Valores das Emendas"]
 
-                    # if not cd['tipo'] or len(cd['tipo']) > 1:
-                    #    columns.insert(1, 'Tipos')
-
-                    sub_total_emendas = cd_group["soma_valor"].quantize(Decimal("0.01"))
-                    sub_total_agrupado = cd_group["soma_agrupado"].quantize(
-                        Decimal("0.01")
-                    )
-
-                    movimentacao_valores = Decimal("0.00")
                     rows = []
-                    cd_group["emendas"] = dict(
-                        sorted(
-                            cd_group["emendas"].items(),
-                            key=lambda x: (
-                                x[1].materia.numero
-                                if x[1].materia and x[1].materia.numero
-                                else 0
-                            ),
-                        )
-                    )
-                    for item in cd_group["emendas"].values():
-                        # LOA-LST-062: o Total soma cada emenda listada uma única
-                        # vez, mesmo que ela apareça em mais de um grupo
-                        if item.id not in emendas_no_total:
-                            emendas_no_total.add(item.id)
-                            total += item.valor
-
+                    for item in grupo.emendas.values():
                         cols = []
                         rows.append(cols)
 
@@ -828,11 +670,6 @@ class EmendaLoaCrud(MasterDetailCrud):
                             item,
                         )
                         cols.append([col_emenda, ""])
-
-                        # if not cd['tipo'] or len(cd['tipo']) > 1:
-                        #    cols.append(
-                        #        (item.get_tipo_display(), 'text-center'))
-
                         cols.append([item.str_valor, "text-right"])
 
                         qs_rc = item.registrocontabil_set.order_by("valor")
@@ -860,52 +697,6 @@ class EmendaLoaCrud(MasterDetailCrud):
                                 f'<small class="courier"><small>DOTAÇÕES ORÇAMENTÁRIAS DE ORIGEM(-) E DESTINO(+):</small></small><ul>{"".join(registros)}</ul>',
                             )
 
-                    # LOA-LST-061: orçamento, movimentação e saldo só são
-                    # exibidos (e calculados) nas vias de inserção e de dedução
-                    soma_valor_orcamento = Decimal("0.00")
-                    if cd["tipo_agrupamento"] != "sem_registro":
-                        agrupamento_soma = list(
-                            filter(
-                                lambda x: x,
-                                map(
-                                    lambda x: "__".join(x.split("__")[1:]),
-                                    agrupamento,
-                                ),
-                            )
-                        )
-
-                        soma_valor_orcamento = (
-                            Despesa.objects.filter(
-                                loa=self.loa, **dict(zip(agrupamento_soma, key))
-                            )
-                            .order_by(*agrupamento_soma)
-                            .distinct()
-                            .aggregate(Sum("valor_materia"))
-                        )
-                        soma_valor_orcamento = soma_valor_orcamento.get(
-                            "valor_materia__sum"
-                        ) or Decimal("0.00")
-
-                        params = dict(zip(agrupamento, key))
-                        params.pop("entidade", None)
-                        agrupset = list(
-                            set(agrupamento)
-                            - set(
-                                [
-                                    "entidade",
-                                ]
-                            )
-                        )
-                        # LOA-LST-061: a emenda transformada em coletiva (fase
-                        # -10) mantém os registros, que a coletiva repete
-                        movimentacao_valores = EmendaLoaRegistroContabil.objects.filter(
-                            emendaloa__loa=self.loa, emendaloa__fase__gt=0, **params
-                        ).order_by(*agrupset).aggregate(Sum("valor")).get(
-                            "valor__sum"
-                        ) or Decimal(
-                            "0.00"
-                        )
-
                     group = {
                         "title": title,
                         "columns": columns,
@@ -913,25 +704,27 @@ class EmendaLoaCrud(MasterDetailCrud):
                         "ncols_menos1": len(columns) - 1,
                         "rows": rows,
                         "soma_valor_orcamento": formats.number_format(
-                            soma_valor_orcamento, force_grouping=True
+                            grupo.orcamento, force_grouping=True
                         ),
                         "saldo_orcamento": formats.number_format(
-                            soma_valor_orcamento + movimentacao_valores,
+                            grupo.saldo,
                             force_grouping=True,
                         ),
                         "movimentacao_valores": formats.number_format(
-                            movimentacao_valores, force_grouping=True
+                            grupo.movimentacao, force_grouping=True
                         ),
                         "sub_total_emendas": formats.number_format(
-                            sub_total_emendas, force_grouping=True
+                            grupo.soma_das_emendas, force_grouping=True
                         ),
                         "sub_total_agrupado": formats.number_format(
-                            sub_total_agrupado, force_grouping=True
+                            grupo.soma_agrupada, force_grouping=True
                         ),
                         "agrupamento": True,
                     }
                     context["groups"].append(group)
-            context["total"] = formats.number_format(total, force_grouping=True)
+            context["total"] = formats.number_format(
+                totalizacao.total, force_grouping=True
+            )
 
             return context
 

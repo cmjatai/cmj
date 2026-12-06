@@ -9,19 +9,31 @@ do legado ignora a ``TemplateResponse`` com a variável ``v8`` (CRUD-TEL-006).
 
 import hashlib
 import json
+import logging
 from urllib.parse import quote, urlencode
 
 from django.contrib import messages
-from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.cache import patch_cache_control
 from django.views import View
 
-from cmj.v8.services import s_demo, s_ds, s_global, s_portal, s_respostas
+from cmj.v8.services import (
+    s_demo,
+    s_ds,
+    s_global,
+    s_menu,
+    s_portal,
+    s_respostas,
+    s_trilha,
+)
 
 PASTA_FRAGMENTOS = "v8/partials/"
+
+
+logger = logging.getLogger(__name__)
 
 
 def requisicao_do_cliente(request):
@@ -33,9 +45,23 @@ def requisicao_do_cliente(request):
 
 
 def dados_layout(
-    titulo, menu_ativo=None, trilha=(), zona=None, tema=None, contexto=None
+    titulo,
+    menu_ativo=None,
+    niveis=None,
+    zona=None,
+    tema=None,
+    contexto=None,
+    rotulo_na_trilha=None,
+    objeto=None,
 ):
     """Monta a variável de contexto ``v8``, a única que os layouts leem.
+
+    ``niveis`` são os níveis que só a tela conhece, pares de rótulo e endereço, entre
+    onde ela se pendura e ela mesma; uma tupla vazia pede a trilha sem níveis, e
+    ``None``, página sem trilha. A view não escreve âncora nem trilha pronta: quem monta
+    a trilha é a porta de trilha, na resposta (docs/specs/cms/trilhas.md, CMS-TRI-010).
+    ``rotulo_na_trilha`` troca o título no último nível, e ``objeto`` é o registro que a
+    tela exibe, para a fonte que precisar dele.
 
     ``tema`` fixa o tema da página, só na prévia de um tema; sem ele vale o do
     cookie. ``contexto`` escolhe a árvore do menu da sidebar no ``app_sidebar``;
@@ -45,16 +71,57 @@ def dados_layout(
     return {
         "titulo": titulo,
         "menu_ativo": menu_ativo,
-        "trilha": list(trilha),
+        "trilha": [],
+        "niveis": None if niveis is None else list(niveis),
+        "rotulo_na_trilha": rotulo_na_trilha,
+        "objeto_da_trilha": objeto,
         "zona": zona,
         "tema": tema,
         "contexto": contexto,
     }
 
 
+class TrilhaDaPagina:
+    """Pede a trilha da página à porta de trilha, com o que a requisição e a view
+    sabem: a rota que atendeu, os argumentos, o título e os níveis da tela. Grava o
+    resultado na variável ``v8``. A página que não declara níveis fica sem trilha."""
+
+    def __init__(self, porta=s_trilha.PortaDeTrilha):
+        self.porta = porta
+
+    def resolver(self, request, v8):
+        if v8.get("niveis") is None:
+            return v8
+        rota = getattr(request, "resolver_match", None)
+        argumentos = dict(request.GET.items())
+        if rota is not None:
+            argumentos.update(
+                {chave: str(valor) for chave, valor in rota.kwargs.items()}
+            )
+        pronta = self.porta.trilha(
+            s_trilha.PedidoDeTrilha(
+                rota=rota.view_name if rota is not None else "",
+                argumentos=argumentos,
+                caminho=request.path,
+                titulo=v8.get("rotulo_na_trilha") or v8.get("titulo") or "",
+                niveis=tuple(v8["niveis"]),
+                usuario=request.user,
+                objeto=v8.get("objeto_da_trilha"),
+            )
+        )
+        v8["trilha"] = list(pronta.niveis)
+        v8["ancora"] = pronta.ancora
+        if not v8.get("menu_ativo") and pronta.ancora is not None:
+            # o item do menu principal em que a tela se pendura
+            # (docs/specs/cms/menu-do-site.md, CMS-MEN-016)
+            v8["menu_ativo"] = s_menu.PortaDeMenu.ativo(pronta.ancora)
+        return v8
+
+
 def responder_pagina(request, template, v8, contexto=None, status=200):
     """Resposta HTML de página: privada e com o cookie ``csrftoken`` garantido."""
     get_token(request)
+    TrilhaDaPagina().resolver(request, v8)
     resposta = render(request, template, {**(contexto or {}), "v8": v8}, status=status)
     patch_cache_control(resposta, private=True)
     return resposta
@@ -65,6 +132,86 @@ def _inteiro(valor, padrao):
         return int(valor)
     except (TypeError, ValueError):
         return padrao
+
+
+class RespostaDeErro:
+    """Template Method: a resposta de erro do v8 a uma navegação, a mesma em todo lugar
+    (docs/specs/cms/apelidos-erros.md, CMS-APE-010 a 015). O cliente HTTP do frontend
+    recebe o JSON de erro; a navegação, a página do v8, sem nada do pedido: nem caminho,
+    nem consulta, nem trilha ou menu que dependam dele. Se a página falhar, sai um texto
+    simples com o mesmo código, e do erro fica só o nome da classe."""
+
+    TEMPLATE = ""
+    TITULO = ""
+    STATUS = 500
+    # a trilha fixa da página de erro: só o Início, que não depende do endereço
+    TRILHA = (("Início", "/"),)
+
+    def responder(self, request):
+        try:
+            if requisicao_do_cliente(request):
+                return JsonResponse(self.corpo(), status=self.STATUS)
+            v8 = dados_layout(self.TITULO)
+            v8["trilha"] = list(self.TRILHA)
+            return responder_pagina(request, self.TEMPLATE, v8, status=self.STATUS)
+        except Exception as erro:
+            logger.error("v8: a página de erro falhou (%s)", type(erro).__name__)
+            resposta = HttpResponse(
+                self.TITULO,
+                status=self.STATUS,
+                content_type="text/plain; charset=utf-8",
+            )
+            patch_cache_control(resposta, private=True)
+            return resposta
+
+    def corpo(self):
+        raise NotImplementedError
+
+
+class PaginaNaoEncontrada(RespostaDeErro):
+    TEMPLATE = "v8/erros/404.html"
+    TITULO = "Página não encontrada"
+    STATUS = 404
+
+    def corpo(self):
+        return s_respostas.nao_encontrado()
+
+
+class AcessoNegado(RespostaDeErro):
+    TEMPLATE = "v8/erros/403.html"
+    TITULO = "Acesso negado"
+    STATUS = 403
+
+    def corpo(self):
+        return s_respostas.sem_permissao()
+
+
+class ErrosDoPortal:
+    """Os handlers 404 e 403 das rotas da troca de portal: o mesmo erro do v8 para toda
+    navegação com o cookie, venha de onde vier (CMS-APE-010 e 011). O limite de
+    tentativas continua respondendo 429, pela regra do portal atual."""
+
+    def __init__(self, nao_encontrada=None, negado=None, limite=None):
+        self.nao_encontrada = nao_encontrada or PaginaNaoEncontrada()
+        self.negado = negado or AcessoNegado()
+        self._limite = limite
+
+    def nao_encontrado(self, request, exception=None):
+        return self.nao_encontrada.responder(request)
+
+    def acesso_negado(self, request, exception=None):
+        from django_ratelimit.exceptions import Ratelimited
+
+        if isinstance(exception, Ratelimited):
+            return self.limite(request, exception)
+        return self.negado.responder(request)
+
+    def limite(self, request, exception):
+        if self._limite is None:
+            from cmj.urls import handler403 as limite_do_portal
+
+            self._limite = limite_do_portal
+        return self._limite(request, exception)
 
 
 class AcessoV8Mixin:
@@ -110,23 +257,14 @@ class AcessoV8Mixin:
     def responder_sem_permissao(self):
         if self.quer_json():
             return JsonResponse(s_respostas.sem_permissao(), status=403)
-        return responder_pagina(
-            self.request,
-            "v8/erros/403.html",
-            dados_layout("Acesso negado"),
-            status=403,
-        )
+        return AcessoNegado().responder(self.request)
 
     def responder_nao_encontrado(self):
         if self.quer_json():
             return JsonResponse(s_respostas.nao_encontrado(), status=404)
-        # A página não reproduz o caminho pedido.
-        return responder_pagina(
-            self.request,
-            "v8/erros/404.html",
-            dados_layout("Página não encontrada"),
-            status=404,
-        )
+        # A página não reproduz o caminho pedido, e é a mesma do handler 404
+        # (docs/specs/cms/apelidos-erros.md, CMS-APE-010).
+        return PaginaNaoEncontrada().responder(self.request)
 
 
 class PaginaV8View(AcessoV8Mixin, View):
@@ -201,7 +339,7 @@ class AdminV8View(PaginaV8View):
             "v8/paginas/admin.html",
             dados_layout(
                 "Administração",
-                trilha=[s_global.TRILHA_INICIO, ("Administração", None)],
+                niveis=(),
                 contexto=s_global.CONTEXTO_ADMINISTRACAO,
             ),
         )
@@ -227,7 +365,7 @@ class ZonaV8View(PaginaV8View):
             dados_layout(
                 zona.titulo,
                 zona.menu_ativo,
-                [s_global.TRILHA_INICIO, (zona.titulo, None)],
+                (),
                 zona.nome,
                 contexto=zona.contexto,
             ),
@@ -298,7 +436,7 @@ class DemoClientesView(PaginaV8View):
             dados_layout(
                 "Clientes",
                 "demo-clientes",
-                [s_global.TRILHA_INICIO, ("Clientes", None)],
+                (),
                 contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {
@@ -333,7 +471,7 @@ class DemoLayoutView(PaginaV8View):
             dados_layout(
                 titulo,
                 f"demo-layout-{layout['nome']}",
-                [s_global.TRILHA_INICIO, (titulo, None)],
+                (),
                 contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {"layout": layout, "layouts": s_demo.layouts_demo()},
@@ -369,11 +507,7 @@ class DemoClienteView(PaginaV8View):
             dados_layout(
                 cliente["nome"],
                 "demo-clientes",
-                [
-                    s_global.TRILHA_INICIO,
-                    ("Clientes", reverse("cmj.v8:demo_clientes")),
-                    (cliente["nome"], None),
-                ],
+                [("Clientes", reverse("cmj.v8:demo_clientes"))],
                 contexto=s_global.CONTEXTO_DEMONSTRACAO,
             ),
             {"cliente": cliente},
@@ -469,7 +603,7 @@ class DsVitrineView(PaginaV8View):
             v8 = dados_layout(
                 "Design system",
                 "ds-vitrine",
-                [s_global.TRILHA_INICIO, ("Design system", None)],
+                (),
             )
         else:
             em_vigor = s_global.tema_em_vigor(request.COOKIES)
@@ -477,12 +611,7 @@ class DsVitrineView(PaginaV8View):
             v8 = dados_layout(
                 previa["rotulo"],
                 "ds-temas",
-                [
-                    s_global.TRILHA_INICIO,
-                    ("Design system", _URL_DS),
-                    ("Temas", reverse("cmj.v8:ds_temas")),
-                    (previa["rotulo"], None),
-                ],
+                [("Design system", _URL_DS), ("Temas", reverse("cmj.v8:ds_temas"))],
                 tema=self.tema,
             )
             contexto["previa"] = previa
@@ -499,11 +628,7 @@ class DsTemasView(PaginaV8View):
             dados_layout(
                 "Temas",
                 "ds-temas",
-                [
-                    s_global.TRILHA_INICIO,
-                    ("Design system", _URL_DS),
-                    ("Temas", None),
-                ],
+                [("Design system", _URL_DS)],
             ),
             {
                 "temas": s_ds.temas(s_global.tema_em_vigor(request.COOKIES)),
@@ -534,11 +659,11 @@ class DsTemaUsarView(AcessoV8Mixin, View):
 class PortalAtivarView(AcessoV8Mixin, View):
     """Liga o v8 na raiz do portal neste navegador (docs/specs/v8/portal.md).
 
-    Só superusuário, só ``POST`` com CSRF. Volta para ``next`` se for caminho do
-    mesmo host, senão para ``/``.
+    Só quem tem ``s_portal.PERMISSAO_ATIVAR``, só ``POST`` com CSRF. Volta para
+    ``next`` se for caminho do mesmo host, senão para ``/``.
     """
 
-    exige = s_global.SUPERUSUARIO
+    exige = s_portal.PERMISSAO_ATIVAR
     http_method_names = ["post"]
 
     def post(self, request):

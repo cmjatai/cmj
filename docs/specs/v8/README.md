@@ -15,8 +15,11 @@ v2018. Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [temas.md](./temas.md) | `V8-TEMA` | Temas nomeados (design) e modos claro e escuro, registro, CSS de cada tema, escolha por cookie |
 | [ds.md](./ds.md) | `V8-DS` | Design system: vitrine dos elementos, classes, overlays, ícones e tokens, e prévia de cada tema |
 | [componentes.md](./componentes.md) | `V8-CMP` | Componentes base sobre o Reka UI: abas, sanfona, dica, popover, menu suspenso, seleção, caixa de marcação, opções e chave |
-| [portal.md](./portal.md) | `V8-PORTAL` | Troca de portal: o v8 nas mesmas rotas do portal, ligado por cookie assinado que só o superusuário emite |
+| [avatar.md](./avatar.md) | `V8-AVT` | Avatar de pessoa: uma peça só (tag do Django e componente do Vue), tamanhos por lugar de uso, iniciais na falta de imagem e fonte da imagem por tipo de pessoa (variação recortada de 256 px) |
+| [fontawesome.md](./fontawesome.md) | `V8-FA` | Ícones do Font Awesome Free no v8, escritos como SVG no HTML a partir do pacote oficial, para os ícones que vêm do conteúdo (atalhos da Transparência, dos Serviços e do Acesso Rápido) |
+| [portal.md](./portal.md) | `V8-PORTAL` | Troca de portal: o v8 nas mesmas rotas do portal, ligado por cookie assinado que só o superusuário e o grupo "Testadores do V8" emitem |
 | [menu-paineis.md](./menu-paineis.md) | `V8-MNP` | Menu principal em painéis, no estilo do stripe.com/br, sobre a base de links do Django para busca; desejado, espera o menu do site |
+| [barra-acessibilidade.md](./barra-acessibilidade.md) | `V8-ACE` | Barra de acessibilidade acima da faixa da marca: atalhos com tecla de acesso, alto contraste pelo tema `contraste`, tamanho da letra e VLibras sob pedido |
 
 ## Os dois modos de tela
 

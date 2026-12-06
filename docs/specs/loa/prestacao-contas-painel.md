@@ -442,8 +442,8 @@ Não foi executado:
   `loa/prestacaocontaregistro` e `loa/empenhoemendaajuste` (conteúdo das abas),
   `materia/documentoacessorio` e `materia/tramitacao`. Todos respondem 200 a anônimo (executado). O
   painel não chama mais a lista de `loa/emendaloa`, os `totalize_empenhos`, `loa/entidade` nem
-  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:244-259`,
-  `cmj/globalrules/map_rules.py:285-288`, `sapl/rules/map_rules.py:151-160`,
+  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:248-263`,
+  `cmj/globalrules/map_rules.py:289-292`, `sapl/rules/map_rules.py:151-160`,
   `sapl/api/permissions.py:51-57`.
 - LOA-PCL-076 [observado] A lista de emendas segue a visibilidade da listagem (LOA-LST-083): anônimo
   recebe as emendas de LOA publicada, em qualquer fase. Na LOA 2027, publicada e ainda sem norma, a
@@ -502,7 +502,7 @@ Não foi executado:
   município. (executado) Na base de desenvolvimento, dos 117.327 empenhos, 76.829 têm CNPJ e 40.498
   têm CPF mascarado; nenhum tem CPF completo. Um CPF completo na base, como um que chegue à
   importação sem pontuação e escape da máscara, exige rever esta regra. Evidência:
-  `cmj/loa/management/commands/scrap_centi.py:560-564`, `cmj/globalrules/map_rules.py:256-257`,
+  `cmj/loa/management/commands/scrap_centi.py:580-584`, `cmj/globalrules/map_rules.py:260-261`,
   `_frontend/v2018/src/modules/loa/pcl/tabs/PclTabEmpenhos.vue:51`,
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:142`.
 - LOA-PCL-088 [acordado] `loa/entidade` entrega o `cpfcnpj` da entidade a qualquer usuário, como o

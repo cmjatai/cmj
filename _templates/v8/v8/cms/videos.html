@@ -1,0 +1,29 @@
+{% extends "v8/layouts/app_topbar.html" %}
+{% load cms_tags %}
+{# Lista de vídeos do cms (docs/specs/cms/videos.md): HTML do Django, sem Vue. #}
+{% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block content %}
+  <section data-cms="videos">
+    <header>
+      <h1>{{ videos.titulo }}</h1>
+      {% if videos.descricao %}<div data-cms="descricao">{% cms_html videos.descricao %}</div>{% endif %}
+    </header>
+    {% if videos.subsecoes %}
+      <nav data-cms="subsecoes" aria-label="Seções">
+        <ul>
+          {% for secao in videos.subsecoes %}<li><a href="{{ secao.url }}">{{ secao.rotulo }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% if videos.cartoes %}
+      <ol data-cms="cartoes-de-video">
+        {% for video in videos.cartoes %}
+          <li>{% include "v8/partials/cms/cartao_de_video.html" %}</li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p data-cms="vazia">Não há vídeos.</p>
+    {% endif %}
+    {% include "v8/partials/cms/paginacao.html" with paginacao=videos.paginacao endereco=videos.endereco %}
+  </section>
+{% endblock %}

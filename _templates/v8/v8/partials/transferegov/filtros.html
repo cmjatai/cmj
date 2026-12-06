@@ -1,0 +1,42 @@
+{# Filtros do explorador por GET: funcionam sem JavaScript (docs/specs/transferegov/telas.md, TGV-TEL-010 a 015). #}
+<form method="get" action="{{ enderecos.explorador }}" role="search" aria-label="Filtrar transferências" data-tgv="filtros">
+  <input type="hidden" name="visao" value="{{ filtros.visao }}">
+  {% if filtros.de is not None %}<input type="hidden" name="de" value="{{ filtros.de }}">{% endif %}
+  {% if filtros.ate is not None %}<input type="hidden" name="ate" value="{{ filtros.ate }}">{% endif %}
+  <p class="v8-campo">
+    <label for="tgv-busca">Buscar</label>
+    <input id="tgv-busca" type="search" name="busca" value="{{ filtros.busca }}" maxlength="200" placeholder="Número, objeto, recebedor, órgão, parlamentar">
+  </p>
+  {% include "v8/partials/transferegov/selecao.html" with nome="uf" rotulo="UF" opcoes=dados.facetas.uf atual=dados.filtros.uf %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="municipio" rotulo="Município" opcoes=dados.facetas.municipio atual=dados.filtros.municipio %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="modulo" rotulo="Módulo" opcoes=dados.facetas.modulo atual=dados.filtros.modulo %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="tipo" rotulo="Tipo de recebedor" opcoes=dados.facetas.tipo atual=dados.filtros.tipo %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="orgao" rotulo="Órgão" opcoes=dados.facetas.orgao atual=dados.filtros.orgao %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="situacao" rotulo="Situação" opcoes=dados.facetas.situacao atual=dados.filtros.situacao %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="ano" rotulo="Ano" opcoes=dados.facetas.ano atual=dados.filtros.ano %}
+  {% include "v8/partials/transferegov/selecao.html" with nome="parlamentar" rotulo="Parlamentar" opcoes=dados.facetas.parlamentar atual=dados.filtros.parlamentar %}
+  {% if filtros.visao == "lista" %}
+    <p class="v8-campo">
+      <label for="tgv-ordem">Ordem</label>
+      <select id="tgv-ordem" name="ordem">
+        {% for opcao in dados.ordens %}
+          <option value="-{{ opcao.valor }}"{% if dados.ordem == "-"|add:opcao.valor %} selected{% endif %}>{{ opcao.rotulo }}, decrescente</option>
+          <option value="{{ opcao.valor }}"{% if dados.ordem == opcao.valor %} selected{% endif %}>{{ opcao.rotulo }}, crescente</option>
+        {% endfor %}
+      </select>
+    </p>
+  {% endif %}
+  <p>
+    <button class="v8-btn v8-btn-primario" type="submit">Filtrar</button>
+    <a class="v8-btn" href="{{ enderecos.explorador }}?visao={{ filtros.visao }}">Limpar filtros</a>
+  </p>
+</form>
+{# O período por atalhos, em links (docs/specs/transferegov/paineis.md, TGV-PAI-014). #}
+{% if dados.periodo %}
+  <nav aria-label="Período" data-tgv="periodo">
+    <span>Período{% if dados.periodo.rotulo %}: {{ dados.periodo.rotulo }}{% endif %}</span>
+    {% for atalho in dados.periodo.atalhos %}
+      <a class="v8-btn{% if atalho.ativo %} v8-btn-primario{% endif %}"{% if atalho.ativo %} aria-current="true"{% endif %} href="{% querystring de=atalho.de ate=atalho.ate pagina=None %}" data-tgv-atalho="{{ atalho.chave }}">{{ atalho.rotulo }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

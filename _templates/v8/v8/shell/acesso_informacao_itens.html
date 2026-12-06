@@ -1,0 +1,4 @@
+{# Itens e subitens do painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-023 a 025). #}
+{% for item in itens %}
+  <li class="v8-acesso-item"><a class="v8-acesso-link" href="{{ item.url }}"{% if item.externo %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.rotulo }}</a>{% if item.descricao %}<span class="v8-acesso-descricao">{{ item.descricao }}</span>{% endif %}{% if item.filhos %}<ul class="v8-acesso-lista">{% include "v8/shell/acesso_informacao_itens.html" with itens=item.filhos %}</ul>{% endif %}</li>
+{% endfor %}

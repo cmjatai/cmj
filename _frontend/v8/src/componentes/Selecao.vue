@@ -10,8 +10,12 @@
       class="v8-entrada v8-selecao-gatilho"
       :aria-label="rotulo || undefined"
       :aria-invalid="invalido || undefined"
+      :title="rotuloEscolhido || undefined"
     >
-      <SelectValue :placeholder="placeholder" />
+      <SelectValue
+        class="v8-selecao-valor"
+        :placeholder="placeholder"
+      />
       <SelectIcon class="v8-selecao-icone">
         <svg
           class="v8-icone"
@@ -67,10 +71,12 @@
 // Seleção (docs/specs/v8/componentes.md): escolha de um valor numa lista, sobre o Select do Reka
 // UI. O gatilho tem o visual de `v8-entrada`. Com `name`, dentro de um <form>, o valor vai no
 // envio nativo. Cada opção é `{ valor, rotulo, desabilitado }`, e `valor` não pode ser vazio.
+// O valor escolhido fica numa linha só, com reticências quando não cabe, e inteiro no `title`.
 //
 //   <Selecao v-model="bairro" name="bairro" :opcoes="opcoes" placeholder="Escolha o bairro" />
 
 // 1. Imports
+import { computed } from 'vue'
 import {
   SelectContent,
   SelectIcon,
@@ -85,7 +91,7 @@ import {
 } from 'reka-ui'
 
 // 3. Props & Emits
-defineProps({
+const props = defineProps({
   opcoes: {
     type: Array,
     required: true
@@ -121,4 +127,7 @@ defineProps({
   }
 })
 const valor = defineModel({ type: String, default: undefined })
+
+// 5. Computed Properties
+const rotuloEscolhido = computed(() => props.opcoes.find(opcao => opcao.valor === valor.value)?.rotulo || '')
 </script>

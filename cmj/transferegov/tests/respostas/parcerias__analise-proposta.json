@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "id_analise_proposta": 31373,
+      "id_proposta": 1213,
+      "in_fase_analise": "Proposta e Plano de Trabalho",
+      "in_resultado_analise": "Rejeitada",
+      "ds_parecer": "Da análise realizada sobre o projeto \"Radioterapia Mais Perto: Expansão de Atendimentos Avançados e Mais Esperança para o Sudoeste de Goiás\" apresentado pela Fundação Cristã Angélica - Hospital do Câncer de Rio Verde , abstrai-se os seguintes apontamentos: (i) ausência de habilitação em alta complex",
+      "dh_analise_proposta": "2025-08-15T14:30:15.999999",
+      "tipos_analise": [
+        {
+          "id_tipo_analise_proposta": 62693,
+          "tp_analise": "Financeira"
+        },
+        {
+          "id_tipo_analise_proposta": 62692,
+          "tp_analise": "Técnica"
+        }
+      ]
+    },
+    {
+      "id_analise_proposta": 11223,
+      "id_proposta": 7124,
+      "in_fase_analise": "Proposta e Plano de Trabalho",
+      "in_resultado_analise": "Aprovada",
+      "ds_parecer": "Em conformidade com a Portaria GM/MS nº 6.904, de 28 de abril de 2025, que estabelece as regras para as transferências do Fundo Nacional de Saúde, relativas a emendas individuais que destinarem recursos ao Sistema Único de Saúde - SUS, em 2025, realiza-se a presente análise técnica de mérito, com vi",
+      "dh_analise_proposta": "2025-06-20T20:53:12.999999",
+      "tipos_analise": [
+        {
+          "id_tipo_analise_proposta": 22406,
+          "tp_analise": "Financeira"
+        },
+        {
+          "id_tipo_analise_proposta": 22405,
+          "tp_analise": "Técnica"
+        }
+      ]
+    }
+  ],
+  "total_pages": 1,
+  "total_items": 2,
+  "page_number": 1,
+  "page_size": 2
+}

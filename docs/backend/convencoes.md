@@ -204,7 +204,7 @@ def minha_task(self, pk):
 | `cq_arq` | `cmj/arq` |
 | `cq_core` | `cmj/core`, `sapl/sessao` e parte de `sapl/base` |
 | `cq_videos` | `cmj/videos` |
-| `cq_base` | `cmj/loa`, `cmj/search` e parte de `sapl/base` |
+| `cq_base` | `cmj/loa`, `cmj/search`, `cmj/transferegov` e parte de `sapl/base` |
 | `cq_painelset` | `cmj/painelset` |
 
 Os workers são definidos em `docker/start-dev.sh` e `docker/start.sh`. O beat usa
