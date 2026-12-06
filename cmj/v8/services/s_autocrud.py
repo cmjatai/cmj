@@ -24,8 +24,8 @@ class TelasDoCrud:
         return f"{self.ACOES[acao]} {obj}"
 
     def menu_ativo(self, model):
-        """Id do item do menu da Administração que leva à tela: ``<app_label>-<model_name>``
-        (V8-SHELL-006)."""
+        """Id do item do menu que leva à tela, na árvore do contexto do contêiner:
+        ``<app_label>-<model_name>`` (V8-SHELL-006)."""
         meta = model._meta
         return f"{meta.app_label}-{meta.model_name}"
 

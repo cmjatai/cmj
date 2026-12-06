@@ -105,7 +105,8 @@ quando a faixa sai da tela.
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
 
   Evidência: `cmj/v8/services/s_menu_administracao.py:1-18`, `cmj/v8/views.py:377`,
-  `cmj/v8/autocrud.py:26-34`, `cmj/v8/views.py:291-294`, `cmj/v8/services/s_autocrud.py:26-30`.
+  `cmj/v8/autocrud.py:55`, `cmj/v8/autocrud.py:34-42`, `cmj/v8/views.py:291-294`,
+  `cmj/v8/services/s_autocrud.py:26-30`.
 
 ### Cache do menu
 
