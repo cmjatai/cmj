@@ -45,7 +45,7 @@ desenvolvimento, com a sessão em somente leitura.
 | Navegação | `Navegacao`, `ItemDeNavegacao` | Árvore nomeada de itens: menu geral, Transparência, Acesso Rápido, Serviços |
 | Atalho | `Atalho` | Destino nomeado e reutilizável: rótulo, ícone, descrição e para onde leva |
 | Trilha de rota | `TrilhaDeRota` | Onde uma tela de fora do CMS, ou um app inteiro, se pendura na navegação (`trilhas.md`) |
-| Destaque | `Destaque`, `ItemDeDestaque` | Lista ordenada e nomeada de páginas: destaques da capa, popups |
+| Destaque | `Destaque`, `ItemDeDestaque` | Lista ordenada e nomeada de páginas: os destaques da capa |
 | Regra de acesso | `RegraDeAcesso` | Quem, além do grupo, lê ou edita uma seção ou página restrita |
 | Execução do migrador | `ExecucaoDoMigrador` | Cada rodada da cópia do sigad, com as contagens e o resultado |
 | Divergência | `Divergencia` | Caso da origem que não coube no modelo e espera decisão ou correção |

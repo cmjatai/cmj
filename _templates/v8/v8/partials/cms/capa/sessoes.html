@@ -1,0 +1,20 @@
+{# Sessões em Destaque, na capa (docs/specs/cms/capa-sessoes.md, CMS-CSE-010 a 014 e 040 a 043): as sessões da quinzena em cartões lado a lado, com o nome curto, que leva ao resumo da sessão, a abertura por extenso, com o dia da semana, e a hora como foi cadastrada, o tipo, a legislatura, a sessão legislativa e a situação em texto. Tudo sai com escape; nada de pauta, ata, vídeo ou arquivo. Recebe dados. #}
+<section data-cms="capa-sessoes" aria-labelledby="cms-capa-sessoes">
+  <h2 id="cms-capa-sessoes">{{ dados.titulo }}</h2>
+  <ol data-cms="cartoes-de-sessao">
+    {% for sessao in dados.sessoes %}
+      <li>
+        <article data-cms="cartao-de-sessao">
+          <h3><a href="{{ sessao.url }}">{{ sessao.nome }}</a></h3>
+          <dl>
+            <div><dt>Abertura</dt><dd><time datetime="{{ sessao.momento }}">{{ sessao.data|date:"l, j \d\e F \d\e Y" }}{% if sessao.hora %} às {{ sessao.hora }}{% endif %}</time></dd></div>
+            <div><dt>Tipo</dt><dd>{{ sessao.tipo }}</dd></div>
+            <div><dt>Legislatura</dt><dd>{{ sessao.legislatura }}</dd></div>
+            <div><dt>Sessão Legislativa</dt><dd>{{ sessao.sessao_legislativa }}</dd></div>
+          </dl>
+          <p data-cms="situacao-da-sessao">{% for texto in sessao.situacao %}<span>{{ texto }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>
+        </article>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

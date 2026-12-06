@@ -85,10 +85,13 @@ publicação.
   parlamentares ligados, o título, a descrição, o autor e a data de publicação, os blocos, as
   matérias ligadas, a anterior e a próxima, e as relacionadas.
   Evidência: `_templates/v8/v8/cms/noticia.html:6`.
-- CMS-NOT-012 [implementado] Cada parlamentar ligado aparece com a fotografia e o nome parlamentar,
-  e leva à página dele no portal, que é a seção do parlamentar, quando o usuário a lê. O
-  parlamentar sem fotografia aparece só com o nome.
-  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:1`, `cmj/cms/services/s_noticia.py:72`.
+- CMS-NOT-012 [implementado] Cada parlamentar ligado aparece com o avatar e o nome parlamentar, e
+  leva à página dele no portal, que é a seção do parlamentar, quando o usuário a lê. O avatar é
+  o do v8 (`docs/specs/v8/avatar.md`): a fotografia recortada pelo enquadramento do cadastro, em
+  256 px, decorativo porque o nome vem ao lado; sem fotografia, as iniciais do nome. (Até
+  2026-12-05 saía o arquivo original da fotografia, e o parlamentar sem fotografia aparecia só
+  com o nome.)
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:72`, `cmj/cms/services/s_noticia.py:114`.
 - CMS-NOT-013 [implementado] Cada matéria ligada aparece com a sigla do tipo, o número e o ano, a
   data de apresentação, a autoria e a ementa, e leva à tela da matéria. O texto original é
   oferecido quando existe.

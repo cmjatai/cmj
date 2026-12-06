@@ -98,7 +98,7 @@ endereço delas. Nenhuma tem endereço do portal anterior.
 - CMS-PIN-015 [implementado] Rodar o command de novo sem mudança no sigad não grava nada.
   Evidência: `cmj/cms/migrador/gravacao.py:335`.
 - CMS-PIN-016 [implementado] O command recusa rodar com o `cms` fora do estado de somente leitura.
-  Evidência: `cmj/cms/migrador/migrador.py:189`.
+  Evidência: `cmj/cms/migrador/migrador.py:190`.
 - CMS-PIN-017 [implementado] O texto é convertido como a tela do portal atual o exibe: o que traz a
   palavra `markdown` passa pela mesma conversão de markdown, e nos demais o endereço escrito por
   extenso vira link. Depois vale a política de HTML do `cms`.

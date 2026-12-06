@@ -31,6 +31,7 @@ from cmj.cms.models import Caminho, Pagina, Secao
 from cmj.cms.services.s_html import PoliticaDeHtml
 from cmj.cms.services.s_listagem import ListaDaSecao
 from cmj.cms.services.s_subsite import MioloPronto
+from cmj.v8.services.s_avatar import FonteDoParlamentar
 from sapl.base.models import Autor
 from sapl.base.templatetags.common_tags import markdown
 from sapl.comissoes.models import Participacao
@@ -100,8 +101,10 @@ class CadastroDoParlamentar:
     )
     ROTA_DA_COMPOSICAO = "sapl.comissoes:composicao_detail"
 
-    def __init__(self, politica=None, conversor=None):
+    def __init__(self, politica=None, conversor=None, avatar=None):
         self.politica = politica or PoliticaDeHtml.from_settings()
+        # a fotografia é a do avatar do v8 (docs/specs/v8/avatar.md, V8-AVT-011)
+        self.avatar = avatar or FonteDoParlamentar()
         # a equipe é gravada em markdown, como o portal atual a exibe
         self.conversor = conversor or markdown
 
@@ -121,7 +124,7 @@ class CadastroDoParlamentar:
                 self.conversor(parlamentar.equipe) if parlamentar.equipe.strip() else ""
             ),
             biografia=self._html(parlamentar.biografia),
-            fotografia=parlamentar.fotografia.url if parlamentar.fotografia else "",
+            fotografia=self.avatar.imagem(parlamentar),
             capa=parlamentar.capa.url if parlamentar.capa else "",
             mesas=self.mesas(parlamentar_id),
             comissoes=self.comissoes(parlamentar_id),

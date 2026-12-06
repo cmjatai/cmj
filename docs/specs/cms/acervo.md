@@ -90,16 +90,16 @@ serviço do álbum e o da mídia já consultam. Nenhum grupo a recebe ainda.
   Evidência: `cmj/cms/migrador/gravacao.py:553`.
 - CMS-ACV-004 [implementado] O álbum privado não é copiado e sai como divergência. Se uma galeria
   cita imagem dele, a imagem continua vindo pela citação, como hoje.
-  Evidência: `cmj/cms/migrador/migrador.py:394`, `cmj/cms/migrador/origem.py:270`.
+  Evidência: `cmj/cms/migrador/migrador.py:395`, `cmj/cms/migrador/origem.py:270`.
 - CMS-ACV-005 [implementado] O álbum é uma unidade de trabalho do migrador, com impressão digital
   própria: a task copia o álbum novo e o que mudou, dentro do teto dela, e a carga inicial é
   feita pelo command, sem teto. No teto, um álbum pesa como dez páginas. O álbum cuja projeção
   não mudou não é regravado.
-  Evidência: `cmj/cms/migrador/migrador.py:384`, `cmj/cms/migrador/migrador.py:141`, `cmj/cms/migrador/gravacao.py:563`.
+  Evidência: `cmj/cms/migrador/migrador.py:385`, `cmj/cms/migrador/migrador.py:142`, `cmj/cms/migrador/gravacao.py:563`.
 - CMS-ACV-006 [implementado] O álbum que some da origem é apagado do `cms` com as mídias dele que
   nenhuma página cita; a mídia citada fica, sem álbum. A imagem que some de um álbum segue a
   mesma regra. A exclusão respeita o limite de exclusão do migrador.
-  Evidência: `cmj/cms/migrador/gravacao.py:588`, `cmj/cms/migrador/gravacao.py:612`, `cmj/cms/migrador/migrador.py:440`.
+  Evidência: `cmj/cms/migrador/gravacao.py:588`, `cmj/cms/migrador/gravacao.py:612`, `cmj/cms/migrador/migrador.py:441`.
 - CMS-ACV-007 [implementado] O endereço que o álbum tem hoje é copiado como caminho canônico dele.
   Evidência: `cmj/cms/migrador/gravacao.py:583`, `cmj/cms/models/m_caminho.py:43`.
 
@@ -178,7 +178,7 @@ varredura de `docs/specs/README.md`.
   Evidência: `cmj/cms/services/s_leitura.py:140`, `cmj/cms/services/s_leitura.py:177`.
 - CMS-ACV-044 [implementado] O álbum privado e as imagens dele não entram no `cms` pelo acervo, e a
   divergência dele não leva título nem descrição. Item da varredura: 2.
-  Evidência: `cmj/cms/migrador/migrador.py:397`.
+  Evidência: `cmj/cms/migrador/migrador.py:398`.
 - CMS-ACV-045 [implementado] As telas não mostram quem enviou a imagem, a data de envio nem o
   caminho do arquivo no armazenamento. Do álbum e da imagem saem só o título, a descrição, o
   autor e a data. Item da varredura: 2.

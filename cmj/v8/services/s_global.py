@@ -14,7 +14,8 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.urls import reverse
-from image_cropping.utils import get_backend
+
+from cmj.v8.services.s_avatar import FonteDoUsuario
 
 # Exigências de acesso além das permissões do Django. O valor de SUPERUSUARIO
 # não tem ponto, portanto nunca coincide com uma permissão ``app.codename``.
@@ -104,8 +105,6 @@ CONTEXTO_PRINCIPAL = "principal"
 CONTEXTO_USUARIO = "usuario"
 CONTEXTO_DEMONSTRACAO = "demonstracao"
 CONTEXTO_ADMINISTRACAO = "administracao"
-
-_TAMANHO_AVATAR = (128, 128)
 
 
 @dataclass(frozen=True)
@@ -271,22 +270,9 @@ def _identificador(usuario):
 
 
 def _avatar(usuario):
-    """URL da miniatura do avatar, ou ``None`` se não houver ou se falhar."""
-    try:
-        avatar = getattr(usuario, "avatar", None)
-        if not avatar:
-            return None
-        return get_backend().get_thumbnail_url(
-            avatar,
-            {
-                "size": _TAMANHO_AVATAR,
-                "box": usuario.cropping,
-                "crop": True,
-                "detail": True,
-            },
-        )
-    except Exception:
-        return None
+    """URL da miniatura do avatar, ou ``None`` se não houver ou se falhar
+    (docs/specs/v8/avatar.md, V8-AVT-012)."""
+    return FonteDoUsuario().imagem(usuario) or None
 
 
 def dados_usuario(usuario):

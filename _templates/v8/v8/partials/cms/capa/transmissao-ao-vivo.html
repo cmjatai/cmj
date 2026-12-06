@@ -1,0 +1,13 @@
+{# TV Câmara - Ao Vivo, na capa (docs/specs/cms/capa-videos.md, CMS-CVI-020, 023, 024 e 044): um cartão com a miniatura, a marca e o título, que levam à página do vídeo, onde está o player. A capa não tem player (D1); a miniatura, de host da lista fechada, é pedida com carregamento adiado e sem o endereço da página (D8). Recebe dados. #}
+<section data-cms="capa-ao-vivo" aria-labelledby="cms-capa-ao-vivo">
+  <h2 id="cms-capa-ao-vivo">{{ dados.titulo }}</h2>
+  {% for video in dados.cartoes %}
+    <article data-cms="cartao-de-video"{% if video.restrita %} data-restrita{% endif %}>
+      {% if video.imagem %}<a href="{{ video.url }}" tabindex="-1" aria-hidden="true"><img src="{{ video.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>{% endif %}
+      <div>
+        <p data-cms="dados-do-video"><small><span data-cms="ao-vivo">Ao vivo agora</span>{% if video.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>
+        <h3><a href="{{ video.url }}">{{ video.titulo|default:"..." }}</a></h3>
+      </div>
+    </article>
+  {% endfor %}
+</section>

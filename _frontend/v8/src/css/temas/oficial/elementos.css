@@ -264,13 +264,6 @@
       gap: 0.5rem;
     }
 
-    [data-cms="parlamentares"]:not([class]) img {
-      width: 3rem;
-      height: 3rem;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
     [data-cms="materias"]:not([class]) ul {
       padding: 0;
       list-style: none;
@@ -370,8 +363,38 @@
       white-space: nowrap;
     }
 
-    [data-cms="capa"]:not([class]) > section {
+    /* Os blocos uns sob os outros, na largura toda; as Notícias Institucionais e as dos
+       parlamentares lado a lado quando as duas cabem, sem consulta de mídia
+       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013 e D5). No máximo duas colunas. */
+    [data-cms="capa"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, max(26rem, calc((100% - 2rem) / 2))), 1fr)
+      );
+      gap: 1.5rem 2rem;
+      align-items: start;
       margin: 1.5rem 0;
+    }
+
+    [data-cms="capa"]:not([class]) > * {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    [data-cms="capa"]:not([class]) > section {
+      margin: 0;
+    }
+
+    [data-cms="capa"]:not([class])
+      > [data-cms="capa-institucionais"]:has(+ [data-cms="capa-parlamentares"]) {
+      grid-column: auto;
+    }
+
+    [data-cms="capa"]:not([class])
+      > [data-cms="capa-institucionais"]
+      + [data-cms="capa-parlamentares"] {
+      grid-column: auto;
     }
 
     [data-cms="faixa-de-destaques"]:not([class]) {
@@ -410,6 +433,60 @@
 
     [data-cms="destaque"]:not([class]) p {
       margin: 0.25rem 0 0;
+    }
+
+    /* Capa: as sessões da quinzena em cartões lado a lado, quantos couberem na largura,
+       um sob o outro em tela estreita, sem consulta de mídia nem rolagem interna; a
+       situação em etiquetas de texto, que a cor não distingue
+       (docs/specs/cms/capa-sessoes.md, CMS-CSE-012 e 013, D3). */
+    [data-cms="cartoes-de-sessao"]:not([class]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      gap: 1rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) {
+      height: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dl {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dl > div > * {
+      display: inline;
+      margin: 0;
+    }
+
+    [data-cms="cartao-de-sessao"]:not([class]) dt::after {
+      content: ": ";
+    }
+
+    [data-cms="situacao-da-sessao"]:not([class]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    [data-cms="situacao-da-sessao"]:not([class]) > span {
+      padding: 0 0.4rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      color: var(--cor-texto-suave);
     }
 
     [data-cms="credito"]:not([class]) {
@@ -513,18 +590,6 @@
       align-items: center;
       gap: 1rem;
       padding: 1rem 1rem 0.5rem;
-    }
-
-    [data-cms="identidade"]:not([class]) > [data-cms="fotografia"]:not([class]) {
-      flex: none;
-      width: 6rem;
-      height: 6rem;
-      padding: 0;
-      border: 3px solid var(--cor-sobre-topo);
-      border-radius: 50%;
-      background: var(--cor-superficie);
-      color: var(--cor-texto-suave);
-      object-fit: cover;
     }
 
     [data-cms="identidade"]:not([class]) > h1:not([class]) {
@@ -828,9 +893,25 @@
       padding: 0.75rem;
     }
 
-    [data-cms="cartao-de-video"]:not([class]) h2 {
+    /* O título tem o mesmo tamanho e as mesmas margens em qualquer nível: segundo na
+       lista de vídeos, terceiro na capa (docs/specs/cms/capa-videos.md, CMS-CVI-021). */
+    [data-cms="cartao-de-video"]:not([class]) :is(h2, h3) {
       margin: 0 0 0.25rem;
       font-size: 1rem;
+    }
+
+    /* Capa: o cartão da transmissão ao vivo centrado, mais largo que um cartão da lista
+       e sem passar de dois terços da largura em tela larga, sem consulta de mídia; o
+       link "Veja mais vídeos" abaixo dos cartões (docs/specs/cms/capa-videos.md,
+       CMS-CVI-022 e 024). */
+    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) {
+      width: min(100%, max(26rem, calc(200% / 3)));
+      margin-inline: auto;
+    }
+
+    [data-cms="veja-mais"]:not([class]) {
+      margin: 0;
+      text-align: end;
     }
 
     [data-cms="dados-do-video"]:not([class]) {

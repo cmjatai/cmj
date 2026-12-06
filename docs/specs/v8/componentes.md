@@ -66,7 +66,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
 | `Divisor` | Splitter | Painéis com divisória arrastável |
 | `AreaRolagem` | ScrollArea | Rolagem com barra própria |
 | `Separador` | Separator | Linha entre conteúdos |
-| `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela |
+| `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela; tamanhos `sm` a `xl`, contorno e modo decorativo; o par do Django é a tag `v8_avatar` (`avatar.md`) |
 | `Progresso` | Progress | Barra de progresso |
 | `Proporcao` | AspectRatio | Caixa com proporção fixa |
 

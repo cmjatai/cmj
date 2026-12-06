@@ -5,7 +5,8 @@ mesmo dia, todas na recomendação
 Última verificação: 2026-12-05 (commit `7441622f6`)
 Código principal: `cmj/cms/models/m_destaque.py`, `cmj/cms/migrador/destaques.py`,
 `cmj/cms/services/s_capa.py`, `cmj/cms/views/v_capa.py`, `cmj/cms/conferencia/capa.py`
-Testes: `cmj/cms/tests/test_capa.py`
+Testes: `cmj/cms/tests/test_capa.py`, `cmj/cms/tests/test_capa_videos.py` (a exceção das
+miniaturas na CMS-CAP-046)
 
 Esta é a mini-spec da parte E1 do `roteiro.md`. No portal atual, a capa abre com um carrossel
 de notícias principais e, mais abaixo, tem o quadro "Notícias Institucionais". As duas listas
@@ -14,7 +15,8 @@ lista nomeada e ordenada de páginas (`modelo.md`, CMS-MOD-080 e 081). Esta part
 destaque, copia as caixas que alguma tela lê e mostra, na raiz do v8, a capa com os dois blocos
 de destaque. O bloco de Acesso Rápido, pronto desde a D17 para a capa registrá-lo
 (`acesso-rapido.md`, CMS-ARS-021), entra nesta parte. Os demais blocos entram nas partes
-deles: notícias dos parlamentares (E2), vídeos (E3), sessões (E4) e popups (E5).
+deles: notícias dos parlamentares (E2), vídeos (E3) e sessões (E4). O popup não será migrado
+(D7).
 
 As regras gerais estão em `modelo.md`, CMS-MOD-080 e 081, em `servicos.md`, CMS-SRV-039, 059 e
 060, e em `migrador.md`, CMS-MIG-100. As do cartão de notícia estão em `listagem.md`; as dos
@@ -63,7 +65,7 @@ O `cms` não tem model de destaque ainda.
 - Legado tocado: `cmj/v8/urls_raiz.py` (a rota da raiz passa pela tela da capa, com a página
   "Início" de hoje como reserva) e `_frontend/v8/src/css/temas/oficial/elementos.css` (carrossel
   e blocos da capa). O sigad é só lido.
-- Fica para depois: os demais blocos da capa (E2 a E5); a tela do popup (E5); a edição
+- Fica para depois: os demais blocos da capa (E2 a E4); a edição
   dos destaques pela redação (F3); o compartilhamento (F7); o cache da capa para a virada de
   leitura (F2); o destaque de vídeos por seção, que hoje está vazio.
 
@@ -83,27 +85,30 @@ O `cms` não tem model de destaque ainda.
 
 - CMS-CAP-010 [implementado] A caixa de publicação cuja chave está numa lista fechada, a das chaves
   que alguma tela do `cms` lê, vira destaque com a mesma chave e o nome da caixa como título.
-  A lista tem `noticias_destaque`, `noticias_secundarias` e `popup_destaque`. As demais caixas
-  não migram (`migrador.md`, CMS-MIG-100). Evidência: `cmj/cms/migrador/destaques.py:24`, `cmj/cms/migrador/origem.py:408`.
+  A lista tem `noticias_destaque` e `noticias_secundarias`. A `popup_destaque` saiu da lista em
+  2026-12-05, porque o popup não será migrado (D7). As demais caixas não migram (`migrador.md`, CMS-MIG-100). Evidência: `cmj/cms/migrador/destaques.py:25`, `cmj/cms/migrador/origem.py:408`.
 - CMS-CAP-011 [implementado] Cada documento da caixa vira item do destaque, apontando a página dele,
   na ordem da caixa, renumerada de um em um. O documento que não é página do `cms` não vira
-  item e sai como divergência. Evidência: `cmj/cms/migrador/destaques.py:135`.
+  item e sai como divergência. Evidência: `cmj/cms/migrador/destaques.py:155`.
 - CMS-CAP-012 [implementado] O documento da caixa que não é público vira item do mesmo jeito: quem
-  decide se ele aparece é a leitura da página (CMS-CAP-020). Evidência: `cmj/cms/migrador/destaques.py:135`, `cmj/cms/services/s_leitura.py:230`.
+  decide se ele aparece é a leitura da página (CMS-CAP-020). Evidência: `cmj/cms/migrador/destaques.py:155`, `cmj/cms/services/s_leitura.py:230`.
 - CMS-CAP-013 [implementado] Os destaques são copiados numa segunda passada, depois das páginas, e
   todos são examinados a cada execução sem recorte. O item que saiu da caixa é apagado; o
   destaque cuja caixa sumiu fica, vazio, e sai como divergência. Com a exclusão por ausência
-  retida, nada deles é apagado. Evidência: `cmj/cms/migrador/destaques.py:110`, `cmj/cms/migrador/migrador.py:314`.
+  retida, nada deles é apagado. Evidência: `cmj/cms/migrador/destaques.py:114`, `cmj/cms/migrador/migrador.py:315`.
 - CMS-CAP-014 [implementado] A segunda execução sem mudança na origem não grava nada dos destaques.
-  Evidência: `cmj/cms/migrador/destaques.py:170`.
+  Evidência: `cmj/cms/migrador/destaques.py:190`.
+- CMS-CAP-015 [implementado] O destaque copiado de uma chave que saiu da lista é apagado, com os
+  itens, na execução seguinte, sem divergência; simulando, só é contado. O destaque criado no
+  `cms`, sem origem no sigad, não é tocado. Evidência: `cmj/cms/migrador/destaques.py:129`, `cmj/cms/migrador/destaques.py:143`.
 
 ### Leitura
 
 - CMS-CAP-020 [implementado] O destaque entrega só os itens de página que o usuário lê e que tem
   endereço, na ordem dele (`servicos.md`, CMS-SRV-039). A página sem a marca de aparecer nas
-  listagens entra: o destaque é escolha da redação. Evidência: `cmj/cms/services/s_capa.py:26`, `cmj/cms/services/s_leitura.py:230`.
+  listagens entra: o destaque é escolha da redação. Evidência: `cmj/cms/services/s_capa.py:40`, `cmj/cms/services/s_leitura.py:230`.
 - CMS-CAP-021 [implementado] A tela pede no máximo 12 itens de cada destaque. O destaque que não
-  existe, ou sem item que o usuário leia, é tratado como vazio, sem erro. Evidência: `cmj/cms/services/s_capa.py:32`.
+  existe, ou sem item que o usuário leia, é tratado como vazio, sem erro. Evidência: `cmj/cms/services/s_capa.py:46`.
 
 ### Tela da capa
 
@@ -114,24 +119,24 @@ O `cms` não tem model de destaque ainda.
 - CMS-CAP-031 [implementado] O primeiro bloco da capa é o dos destaques principais, do destaque
   `noticias_destaque`: de cada um, a primeira imagem da página, o crédito dela, o título, que é
   o link para a página, e a descrição, sem marcação. O bloco sem item não aparece.
-  Evidência: `cmj/cms/services/s_capa.py:135`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:1`.
+  Evidência: `cmj/cms/services/s_capa.py:149`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:1`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como
-  hoje. O bloco sem item não aparece. Evidência: `cmj/cms/services/s_capa.py:146`, `_templates/v8/v8/partials/cms/capa/noticias-institucionais.html:1`.
+  hoje. O bloco sem item não aparece. Evidência: `cmj/cms/services/s_capa.py:160`, `_templates/v8/v8/partials/cms/capa/noticias-institucionais.html:1`.
 - CMS-CAP-033 [implementado] A página destacada que não tem imagem aparece só com o texto.
-  Evidência: `cmj/cms/services/s_capa.py:106`.
+  Evidência: `cmj/cms/services/s_capa.py:120`.
 - CMS-CAP-034 [implementado] A capa só tem os blocos que já existem no `cms`. O bloco de uma parte
   ainda não feita não aparece, nem como espaço vazio; cada parte seguinte acrescenta o dela à
   moldura, na ordem da capa de hoje: destaques principais e sessões, Acesso Rápido, transmissão
-  ao vivo, vídeos, notícias institucionais e notícias dos parlamentares. Evidência: `cmj/cms/services/s_capa.py:155`, `cmj/cms/services/s_capa.py:186`.
+  ao vivo, vídeos, notícias institucionais e notícias dos parlamentares. Evidência: `cmj/cms/services/s_capa.py:289`, `cmj/cms/services/s_capa.py:324`.
 - CMS-CAP-035 [implementado] A capa tem um título de primeiro nível, o nome da casa, e cada bloco,
   um título de segundo nível. A capa usa o layout de capa do v8 (`landing`), que não tem trilha.
   O título de primeiro nível e o dos destaques principais ficam só para o leitor de tela: o
   cabeçalho já mostra o nome da casa, e a capa de hoje não mostra título no carrossel. Evidência: `_templates/v8/v8/cms/capa.html:1`.
 - CMS-CAP-036 [implementado] A capa registra o bloco de Acesso Rápido da D17 (`acesso-rapido.md`,
   CMS-ARS-021), na ordem dele, depois dos destaques principais: o mesmo bloco, em abas, da
-  página do Acesso Rápido. Evidência: `cmj/cms/services/s_capa.py:164`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
+  página do Acesso Rápido. Evidência: `cmj/cms/services/s_capa.py:298`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
 - CMS-CAP-037 [implementado] A capa emite os metadados das telas do `cms` (`apelidos-erros.md`,
   CMS-APE-020 a 024) com os valores da capa de hoje: o título "Portal CMJ - Câmara Municipal de
   Jataí", a descrição fixa, o tipo `website`, o canônico no endereço base do portal e a imagem
@@ -146,25 +151,31 @@ Modelagem feita em 2026-11-30 sobre a raiz, a cópia e a API, pelos sete itens d
 - CMS-CAP-040 [implementado] As páginas dos destaques são buscadas pelo serviço da página, com o
   usuário da requisição. A página que deixou de ser pública, ou que saiu do prazo de
   publicação, some da capa de quem não a lê, sem depender de nova cópia nem de a redação tirá-la
-  do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:37`.
+  do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:51`.
 - CMS-CAP-041 [implementado] Na API, o destaque e o item não são públicos: seguem a regra dos
   demais registros do `cms`, e o item só sai para quem lê a página dele (`api-acesso.md`).
   Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:411`.
 - CMS-CAP-042 [implementado] A capa não mostra quem criou ou alterou a página nem o destaque, nem o
   caminho do arquivo da imagem. Do destaque não sai a chave. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_capa.py:56`.
+  Evidência: `cmj/cms/services/s_capa.py:70`.
 - CMS-CAP-043 [implementado] A tela da capa não lê parâmetro nenhum da requisição: qualquer query
   é ignorada. O endereço da imagem e o do link são montados dos caminhos gravados.
   Item da varredura: 3. Evidência: `cmj/cms/views/v_capa.py:29`.
 - CMS-CAP-044 [implementado] Título e crédito saem com escape, e a descrição, como texto sem
   marcação. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_capa.py:87`.
+  Evidência: `cmj/cms/services/s_capa.py:101`.
 - CMS-CAP-045 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada. Item da varredura: 5. Evidência: `cmj/cms/views/v_capa.py:29`.
 - CMS-CAP-046 [implementado] A capa faz um número fixo de consultas, qualquer que seja o número de
   itens dos destaques, nunca lê mais de 12 itens por destaque e não faz requisição a outra
-  origem. A imagem é entregue pelo `cms`, pelo endereço da mídia (`midia.md`, D23). Itens da
-  varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:26`, `cmj/cms/services/s_capa.py:106`.
+  origem. A imagem é entregue pelo `cms`, pelo endereço da mídia (`midia.md`, D23). A única
+  exceção são as miniaturas dos vídeos dos blocos da E3 (`capa-videos.md`, CMS-CVI-044, D8),
+  parecida com a do bloco de incorporação (`incorporacao.md`, CMS-INC-012): até cinco imagens,
+  sem script, de host da lista fechada (`videos.md`, CMS-VID-032), que o navegador pede sem o
+  endereço da página e com carregamento adiado; o servidor não pede nada a outra origem. Itens da
+  varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:40`, `cmj/cms/services/s_capa.py:120`,
+  `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6`,
+  `_templates/v8/v8/partials/cms/cartao_de_video.html:4`.
 
 ## Desenho
 
@@ -256,7 +267,9 @@ Nenhum: a parte só lê o legado (2026-11-30).
 - D7. A caixa `popup_destaque`, vazia hoje (CMS-CAP-010). Opções: (a) já é copiada como
   destaque nesta parte, e a E5 faz só a tela; (b) entra na lista de chaves na E5.
   Recomendação: (a): o model e a cópia são os mesmos.
-  Decisão (2026-12-05, todas na recomendação): (a).
+  Decisão (2026-12-05, todas na recomendação): (a). Revista no mesmo dia: o responsável decidiu
+  que o popup não será migrado e tirou a E5 do escopo. A chave saiu da lista, e o destaque já
+  copiado dela é apagado (CMS-CAP-015).
 - D8. O quadro "Soluções de Terceiros", com três links fixos para serviços de fora, que não tem
   parte no roteiro. Opções: (a) fica fora da capa do `cms` até virar conteúdo que a redação
   mantenha, como uma navegação de atalhos; (b) é copiado como HTML fixo no template da capa;
@@ -274,7 +287,9 @@ Nenhum: a parte só lê o legado (2026-11-30).
 
 ## Fora do escopo
 
-- Notícias dos parlamentares, vídeos, transmissão ao vivo, sessões e popups.
+- Notícias dos parlamentares, vídeos, transmissão ao vivo e sessões, que vêm nas partes
+  seguintes.
+- O popup, que não será migrado (D7).
 - Edição dos destaques e escolha de páginas pela redação.
 - Compartilhamento e endereço curto.
 - Cache da capa e teste de carga.

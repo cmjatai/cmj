@@ -118,7 +118,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
 - CMS-VID-021 [implementado] O cartão tem a miniatura, a duração, o título, que é o link para a
   página, a data de publicação e as contagens. A miniatura é a primeira imagem da página ou, sem
   ela, a do registro do vídeo. Sem nenhuma das duas, o cartão sai sem imagem.
-  Evidência: `_templates/v8/v8/partials/cms/cartao_de_video.html:2`, `cmj/cms/services/s_videos.py:212`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao_de_video.html:3`, `cmj/cms/services/s_videos.py:212`.
 - CMS-VID-022 [implementado] O vídeo que o registro diz estar em transmissão aparece marcado como "Ao
   vivo agora", e o que está agendado, como "Estreia programada", com a data. Esses dois não
   mostram duração nem contagens.
@@ -129,7 +129,7 @@ divergência (`incorporacao.md`, CMS-INC-005).
   Evidência: `_templates/v8/v8/cms/videos.html:25`, `cmj/cms/services/s_listagem.py:269`, `cmj/cms/services/s_pagina_tela.py:91`.
 - CMS-VID-024 [implementado] A página restrita aparece na lista, marcada como restrita, só para quem
   a lê.
-  Evidência: `cmj/cms/services/s_videos.py:343`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`.
+  Evidência: `cmj/cms/services/s_videos.py:343`, `_templates/v8/v8/partials/cms/cartao_de_video.html:7`.
 
 ## Requisitos de segurança
 

@@ -102,27 +102,30 @@ ligações. A seção `parlamentar`, da lista por legislatura, resolve como `sec
   subsite (`subsite.md`, CMS-SUB-005). Evidência: `cmj/cms/services/s_caminhos.py:79`, `cmj/cms/views/v_ligados.py:68`.
 - CMS-PAR-002 [implementado] A seção de página de parlamentar que não aponta parlamentar não tem
   ficha: a tela mostra o título da seção e a lista de notícias vazia, sem erro.
-  Evidência: `cmj/cms/services/s_parlamentar.py:246`, `cmj/cms/services/s_parlamentar.py:265`, `_templates/v8/v8/cms/parlamentar.html:17`.
+  Evidência: `cmj/cms/services/s_parlamentar.py:249`, `cmj/cms/services/s_parlamentar.py:268`, `_templates/v8/v8/cms/parlamentar.html:14`.
 - CMS-PAR-003 [implementado] O endereço formado pelo da página do parlamentar seguido de um
   endereço de uma notícia, o canônico ou um anterior, redireciona para o endereço canônico da
   notícia, quando o usuário lê a seção e a notícia. Fora disso, a resposta é a de endereço
   inexistente do v8. O endereço sob a página que não leva a uma notícia continua com o portal
   atual.
-  Evidência: `cmj/cms/services/s_caminhos.py:32`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/services/s_parlamentar.py:276`, `cmj/cms/views/v_parlamentar.py:42`.
+  Evidência: `cmj/cms/services/s_caminhos.py:32`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/services/s_parlamentar.py:279`, `cmj/cms/views/v_parlamentar.py:42`.
 
 ### Moldura
 
 - CMS-PAR-010 [implementado] A tela usa a moldura do subsite: faixa, tema e duas colunas, que em
   tela estreita ficam uma sob a outra (`subsite.md`, CMS-SUB-010 e 017). O tema é o da página de
-  parlamentar, da lista fechada. Evidência: `cmj/cms/views/v_parlamentar.py:26`, `cmj/cms/services/s_subsite.py:57`, `_templates/v8/v8/cms/parlamentar.html:6`.
+  parlamentar, da lista fechada. Evidência: `cmj/cms/views/v_parlamentar.py:26`, `cmj/cms/services/s_subsite.py:57`, `_templates/v8/v8/cms/parlamentar.html:7`.
 - CMS-PAR-011 [implementado] A faixa tem a imagem de capa do parlamentar, quando ele tem, a
   fotografia e o nome parlamentar, que é o título da tela. Sem imagem de capa, a faixa sai na
-  cor do tema; sem fotografia, sai a imagem padrão de perfil do v8. Evidência: `cmj/cms/services/s_parlamentar.py:246`, `_templates/v8/v8/cms/parlamentar.html:8`, `_templates/v8/v8/cms/parlamentar.html:14`.
+  cor do tema. A fotografia é o avatar do v8 no tamanho `xl`, com contorno
+  (`docs/specs/v8/avatar.md`): recortada pelo enquadramento do cadastro, em 256 px; sem
+  fotografia, as iniciais do nome. (Até 2026-12-05 saía o arquivo original, e sem fotografia o
+  ícone de perfil.) Evidência: `cmj/cms/services/s_parlamentar.py:249`, `_templates/v8/v8/cms/parlamentar.html:9`, `_templates/v8/v8/cms/parlamentar.html:12`.
 - CMS-PAR-012 [implementado] Abaixo do nome, a faixa tem o menu do parlamentar: links para a ficha
   dele, a atividade legislativa, as comissões, as filiações partidárias, os mandatos e os
   afastamentos, nas telas do sistema legislativo. Só entra o link cuja tela existe e que
   qualquer visitante alcança; a atividade legislativa só entra para o parlamentar que tem
-  registro de autor. Evidência: `cmj/cms/services/s_parlamentar.py:198`, `cmj/cms/services/s_parlamentar.py:221`, `_templates/v8/v8/cms/parlamentar.html:20`.
+  registro de autor. Evidência: `cmj/cms/services/s_parlamentar.py:201`, `cmj/cms/services/s_parlamentar.py:224`, `_templates/v8/v8/cms/parlamentar.html:17`.
 - CMS-PAR-013 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção do
   parlamentar, por último e sem link, pela porta de trilhas do v8 (`trilhas.md`). O título do
   documento é o da seção. Evidência: `cmj/cms/views/v_listagem.py:74`, `cmj/cms/views/v_parlamentar.py:17`.
@@ -131,24 +134,24 @@ ligações. A seção `parlamentar`, da lista por legislatura, resolve como `sec
 
 - CMS-PAR-020 [implementado] A primeira coluna é a ficha do parlamentar, lida do cadastro do
   sistema legislativo a cada requisição: nome parlamentar, nome completo e se está ativo na
-  Casa. O `cms` não guarda cópia de nenhum desses dados. Evidência: `cmj/cms/services/s_parlamentar.py:108`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:3`.
+  Casa. O `cms` não guarda cópia de nenhum desses dados. Evidência: `cmj/cms/services/s_parlamentar.py:111`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:3`.
 - CMS-PAR-021 [implementado] O e-mail e o telefone só aparecem para o parlamentar ativo, e só os
-  que estiverem preenchidos. Evidência: `cmj/cms/services/s_parlamentar.py:118`.
+  que estiverem preenchidos. Evidência: `cmj/cms/services/s_parlamentar.py:121`.
 - CMS-PAR-022 [implementado] O texto da equipe, que é markdown, e a biografia, que é HTML, saem pela
   política de HTML do `cms`, na hora de exibir (`fundacao.md`, CMS-FUN-014). O campo vazio não
-  deixa título nem espaço. Evidência: `cmj/cms/services/s_parlamentar.py:120`, `cmj/cms/services/s_parlamentar.py:178`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:10`.
+  deixa título nem espaço. Evidência: `cmj/cms/services/s_parlamentar.py:123`, `cmj/cms/services/s_parlamentar.py:181`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:10`.
 - CMS-PAR-023 [implementado] A ficha lista as participações do parlamentar em Mesas Diretoras, com
   o cargo e o período, da mais recente para a mais antiga, e as participações em comissões, com
   a sigla, o nome, o cargo e o período, cada uma com o link para a composição. Sem
-  participações, o quadro não aparece. Evidência: `cmj/cms/services/s_parlamentar.py:130`, `cmj/cms/services/s_parlamentar.py:145`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:27`.
+  participações, o quadro não aparece. Evidência: `cmj/cms/services/s_parlamentar.py:133`, `cmj/cms/services/s_parlamentar.py:148`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:27`.
 - CMS-PAR-024 [implementado] Nenhuma regra da tela depende do número do registro de um parlamentar.
-  Evidência: `cmj/cms/services/s_parlamentar.py:130`, `cmj/cms/services/s_parlamentar.py:145`.
+  Evidência: `cmj/cms/services/s_parlamentar.py:133`, `cmj/cms/services/s_parlamentar.py:148`.
 
 ### Notícias
 
 - CMS-PAR-030 [implementado] A segunda coluna lista as páginas do tipo notícia, de qualquer seção,
   ligadas ao parlamentar da seção, que o usuário lê e que têm a marca de aparecer nas
-  listagens, da publicação mais nova para a mais antiga. Evidência: `cmj/cms/services/s_parlamentar.py:261`.
+  listagens, da publicação mais nova para a mais antiga. Evidência: `cmj/cms/services/s_parlamentar.py:264`.
 - CMS-PAR-031 [implementado] A lista usa o mesmo cartão e a mesma paginação da listagem de seção,
   em páginas de 24, pelo parâmetro `page` (`listagem.md`, CMS-LIS-012, 013, 021 e 023). O link
   de cada cartão é o endereço canônico da notícia. Evidência: `cmj/cms/views/v_parlamentar.py:26`, `cmj/cms/services/s_listagem.py:202`.
@@ -164,29 +167,29 @@ pelos sete itens da varredura de `docs/specs/README.md`.
   endereço inexistente do v8, sem redirecionamento. As notícias saem pelo serviço da página, com
   o usuário da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta. O
   redirecionamento do endereço alternativo só acontece para notícia que o usuário lê.
-  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:46`, `cmj/cms/services/s_parlamentar.py:276`.
+  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:46`, `cmj/cms/services/s_parlamentar.py:279`.
 - CMS-PAR-041 [implementado] Do cadastro do parlamentar saem só os campos da ficha: nome
   parlamentar, nome completo, situação, e-mail e telefone do ativo, equipe, biografia,
   fotografia e imagem de capa. Documentos pessoais, data de nascimento, endereço e telefone de
   residência, dados de instrução e os demais campos nunca chegam ao contexto do template: a
-  ficha é montada com uma lista fechada de campos. Item da varredura: 2. Evidência: `cmj/cms/services/s_parlamentar.py:90`, `cmj/cms/services/s_parlamentar.py:110`.
+  ficha é montada com uma lista fechada de campos. Item da varredura: 2. Evidência: `cmj/cms/services/s_parlamentar.py:91`, `cmj/cms/services/s_parlamentar.py:113`.
 - CMS-PAR-042 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. O parlamentar vem da seção, nunca de parâmetro. O destino do
   redirecionamento do endereço alternativo é sempre um endereço canônico gravado no `cms`, e não
-  um trecho do endereço pedido. Itens da varredura: 3 e 6. Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/services/s_parlamentar.py:265`, `cmj/cms/services/s_parlamentar.py:287`.
+  um trecho do endereço pedido. Itens da varredura: 3 e 6. Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/services/s_parlamentar.py:268`, `cmj/cms/services/s_parlamentar.py:290`.
 - CMS-PAR-043 [implementado] A biografia e o texto da equipe passam pela política de HTML do `cms`
   antes de sair: script, manipulador de evento, `iframe`, classe e estilo que não seja
   alinhamento são retirados. Nomes, cargos, e-mail e telefone saem com escape. Nenhum CSS,
-  classe ou atributo de estilo vem do banco. Item da varredura: 4. Evidência: `cmj/cms/services/s_parlamentar.py:178`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:14`, `_templates/v8/v8/cms/parlamentar.html:17`.
+  classe ou atributo de estilo vem do banco. Item da varredura: 4. Evidência: `cmj/cms/services/s_parlamentar.py:181`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:14`, `_templates/v8/v8/cms/parlamentar.html:14`.
 - CMS-PAR-044 [implementado] Os links do menu do parlamentar são montados pelo nome da rota, com o
   identificador do parlamentar ou do autor dele; nenhum endereço vem do banco ou da requisição.
   O menu não tem item que dependa de permissão: as telas de operação ficam no sistema
-  legislativo. Itens da varredura: 1 e 3. Evidência: `cmj/cms/services/s_parlamentar.py:209`, `cmj/cms/services/s_parlamentar.py:230`.
+  legislativo. Itens da varredura: 1 e 3. Evidência: `cmj/cms/services/s_parlamentar.py:212`, `cmj/cms/services/s_parlamentar.py:233`.
 - CMS-PAR-045 [implementado] A tela não carrega script nem biblioteca de outro site e não chama
   serviço de fora. Item da varredura: 6. Evidência: `_templates/v8/v8/cms/parlamentar.html:1`, `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html:1`.
 - CMS-PAR-046 [implementado] A tela faz um número fixo de consultas, qualquer que seja o número de
   notícias, de participações em Mesas e em comissões, e nunca lê mais de 24 notícias.
-  Item da varredura: 7. Evidência: `cmj/cms/services/s_parlamentar.py:85`, `cmj/cms/services/s_listagem.py:202`.
+  Item da varredura: 7. Evidência: `cmj/cms/services/s_parlamentar.py:86`, `cmj/cms/services/s_listagem.py:202`.
 
 ## Desenho
 
@@ -215,11 +218,11 @@ O nome na faixa é o nome parlamentar do cadastro; o título do documento e o ú
 trilha são o título da seção. Os dois diferem em 5 das 164 seções do banco de desenvolvimento
 (por exemplo, "Patrick" e "Marcos Patrick").
 
-Sem componente Vue: a tela é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017). Sem fotografia,
-a faixa mostra o ícone de usuário do v8 (`#v8-i-usuario`, do conjunto de ícones do shell).
+Sem componente Vue: a tela é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017). A fotografia
+é o avatar do v8 (`docs/specs/v8/avatar.md`), com as iniciais na falta dela.
 
-A fotografia e a imagem de capa são arquivos do cadastro do parlamentar, entregues pelo
-endereço de mídia de hoje, como a fotografia na notícia (`noticia.md`, CMS-NOT-012).
+A imagem de capa é o arquivo do cadastro do parlamentar, entregue pelo endereço de mídia de
+hoje. A fotografia, desde 2026-12-05, é a variação recortada de 256 px da API (D9).
 
 ## Diferenças esperadas na conferência
 
@@ -296,7 +299,9 @@ Nenhum: a parte só lê o legado (2026-11-30).
   mídia, como a fotografia na notícia, com o enquadramento pelo CSS, sem o recorte escolhido;
   (b) a miniatura recortada, gerada como hoje, o que grava a miniatura no armazenamento na
   primeira exibição. Recomendação: (a) agora, e o recorte fica para a parte de mídia (D23).
-  Decisão (2026-11-30): (a).
+  Decisão (2026-11-30): (a). Revista em 2026-12-05, para a fotografia, com o avatar do v8
+  (`docs/specs/v8/avatar.md`): o recorte do cadastro, pela variação de 256 px da API, gerada uma
+  vez por parlamentar. A imagem de capa continua em (a).
 - D10. Parlamentar sem seção. São 8, todos inativos. Opções: (a) continuam sem página, como
   hoje; (b) o migrador ou um acerto cria a seção de cada um. Recomendação: (a).
   Decisão (2026-11-30): (a).

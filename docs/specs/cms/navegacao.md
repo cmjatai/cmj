@@ -152,7 +152,7 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
 - CMS-NAV-040 [implementado] As navegações são copiadas na segunda passada, depois das seções e das
   páginas, em toda execução sem recorte. Todas são examinadas a cada execução: a divergência
   de um item se mantém enquanto o caso existir.
-  Evidência: `cmj/cms/migrador/migrador.py:288`.
+  Evidência: `cmj/cms/migrador/migrador.py:289`.
 - CMS-NAV-041 [implementado] Navegação, item e atalho são achados pela origem. O item é achado
   pela navegação e pela classe ou pela relação de que veio. Rodar de novo sem mudança no sigad
   não grava nada.
@@ -160,7 +160,7 @@ Outras 11 classes viram seção e também têm destino de redirecionamento.
 - CMS-NAV-042 [implementado] O item e o atalho cuja origem não existe mais, ou deixou de estar na
   navegação, são apagados, o filho antes do pai. Com a exclusão de páginas ou de seções retida
   pelo limite, nenhum item, atalho ou caminho de redirecionamento é apagado.
-  Evidência: `cmj/cms/migrador/gravacao.py:1049`, `cmj/cms/migrador/migrador.py:288`, `cmj/cms/migrador/migrador.py:479`.
+  Evidência: `cmj/cms/migrador/gravacao.py:1049`, `cmj/cms/migrador/migrador.py:289`, `cmj/cms/migrador/migrador.py:480`.
 - CMS-NAV-043 [implementado] A seção ou a página que o migrador exclui leva junto os atalhos que a
   apontam e os itens deles.
   Evidência: `cmj/cms/migrador/gravacao.py:1067`, `cmj/cms/migrador/gravacao.py:283`.

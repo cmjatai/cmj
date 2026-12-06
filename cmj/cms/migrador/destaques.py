@@ -5,7 +5,8 @@ CMS-CAP-010 a 014; docs/specs/cms/migrador.md, CMS-MIG-100).
 - ``TransformadorDeDestaques`` (Strategy): das caixas e dos documentos delas para o
   plano de destaques.
 - ``GravadorDeDestaques`` (Repository): grava o plano, achando o destaque pela chave e o
-  item pela origem; só escreve o que mudou e, com ``simular``, não escreve nada.
+  item pela origem; só escreve o que mudou e, com ``simular``, não escreve nada. O destaque
+  de uma chave que saiu da lista é apagado.
 """
 
 from django.utils import timezone
@@ -23,9 +24,10 @@ PAPEL_ITEM = "sigad.caixapublicacaorelationship"
 
 class ChavesDeDestaque:
     """A lista fechada das chaves que migram: as que alguma tela do cms lê. As demais
-    caixas ficam para trás (D9)."""
+    caixas ficam para trás (D9). A ``popup_destaque`` saiu em 2026-12-05: o popup não
+    será migrado (docs/specs/cms/capa-destaques.md, D7)."""
 
-    CHAVES = ("noticias_destaque", "noticias_secundarias", "popup_destaque")
+    CHAVES = ("noticias_destaque", "noticias_secundarias")
 
     def __init__(self, chaves=CHAVES):
         self.chaves = tuple(chaves)
@@ -91,7 +93,8 @@ class GravadorDeDestaques:
     item e sai como divergência; os itens são renumerados de um em um. A lista de itens
     de um destaque é regravada inteira quando muda, e a segunda execução sem mudança na
     origem não grava nada. O destaque cuja caixa sumiu fica, vazio, e sai como
-    divergência (CMS-CAP-011 a 014)."""
+    divergência; o de uma chave que saiu da lista é apagado, com os itens
+    (CMS-CAP-011 a 015)."""
 
     PAPEL_PAGINA = "sigad.documento"
     CAMPOS_DO_DESTAQUE = (
@@ -102,10 +105,11 @@ class GravadorDeDestaques:
         "modified",
     )
 
-    def __init__(self, relator, simular=False, relogio=timezone.now):
+    def __init__(self, relator, simular=False, relogio=timezone.now, chaves=None):
         self.relator = relator
         self.simular = simular
         self.relogio = relogio
+        self.chaves = chaves or ChavesDeDestaque()
 
     def gravar(self, plano):
         documentos = {item.documento_id for item in plano.itens}
@@ -123,14 +127,30 @@ class GravadorDeDestaques:
                 destaque, self._desejados(plano.itens_de(projecao.chave), paginas)
             )
         for chave, destaque in gravados.items():
-            if chave not in projetados and destaque.origem_papel == PAPEL_DESTAQUE:
-                self.relator.divergir(
-                    "destaque_sem_caixa",
-                    PAPEL_DESTAQUE,
-                    destaque.origem_id,
-                    "A caixa do destaque não existe mais.",
-                )
-                self._itens(destaque, [])
+            if chave in projetados or destaque.origem_papel != PAPEL_DESTAQUE:
+                continue
+            if not self.chaves.aceita(chave):
+                self._excluir(destaque)
+                continue
+            self.relator.divergir(
+                "destaque_sem_caixa",
+                PAPEL_DESTAQUE,
+                destaque.origem_id,
+                "A caixa do destaque não existe mais.",
+            )
+            self._itens(destaque, [])
+
+    def _excluir(self, destaque):
+        """A chave saiu da lista: o destaque copiado dela e os itens são apagados
+        (CMS-CAP-015)."""
+        itens = ItemDeDestaque._base_manager.filter(destaque=destaque)
+        self.relator.contar("destaques_excluidos")
+        self.relator.contar("itens_de_destaque_excluidos", itens.count())
+        if self.simular:
+            return
+        itens._raw_delete(itens.db)
+        apagar = Destaque._base_manager.filter(pk=destaque.pk)
+        apagar._raw_delete(apagar.db)
 
     def _desejados(self, itens, paginas):
         desejados = []

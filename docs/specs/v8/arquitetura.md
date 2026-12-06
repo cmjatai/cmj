@@ -64,7 +64,7 @@ na página inicial do v2018.
   `v8_sidebar` e as da barra de acessibilidade: `v8_contraste`, `v8_fonte` e `v8_vlibras`) valem também nas páginas do v8 que respondem nesses caminhos (V8-PORTAL-012). A
   gravação pelo frontend apaga a versão antiga da preferência, de `Path=/v8/`, que sob `/v8/` a
   encobriria. Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
-  `cmj/v8/services/s_global.py:193-210`.
+  `cmj/v8/services/s_global.py:192-209`.
 - V8-ARQ-005 [implementado] Fora de `/v8/`, o frontend só chama o que já existe e sem alterá-lo:
   `/api/version`, `/api/auth/session`, `/api/<app>/<model>/` e `/ws/sync/`. Evidência:
   `_frontend/v8/src/stores/GlobalStore.js:13`.
@@ -78,14 +78,14 @@ na página inicial do v2018.
 - V8-ARQ-011 [implementado] Cada zona SPA é declarada uma única vez, em `s_global.py`, com nome,
   prefixo e layout. A rota da zona responde 200 com a página da zona, no layout que ela declara,
   para o prefixo e para qualquer subcaminho dele, com ou sem barra final. Evidência:
-  `cmj/v8/services/s_global.py:134`, `_frontend/v8/src/core/router.js:35`.
+  `cmj/v8/services/s_global.py:133`, `_frontend/v8/src/core/router.js:35`.
 - V8-ARQ-012 [implementado] Caminho `/v8/...` que não é página, zona nem fragmento responde 404, com
   a página de erro do v8, no layout `app_topbar` (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `cmj/v8/views.py:301`.
 - V8-ARQ-013 [implementado] Páginas e fragmentos renderizados pelo Django têm URL terminada em `/`.
   Evidência: `cmj/v8/urls.py:19`.
 - V8-ARQ-014 [implementado] As views do v8 só autenticam, validam a entrada, chamam o serviço e
   respondem. Decisões e dados vêm de `cmj/v8/services/`, que recebe o usuário por parâmetro e nunca
-  o `request`. Evidência: `cmj/v8/services/s_global.py:313`, `cmj/v8/views.py:133`.
+  o `request`. Evidência: `cmj/v8/services/s_global.py:299`, `cmj/v8/views.py:133`.
 
 ### Templates
 
@@ -95,18 +95,18 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-021 [retirada] Substituída por V8-TPL-002.
 - V8-ARQ-022 [implementado] Um template que estende um layout do v8 renderiza sem erro tendo no
   contexto apenas o que os context processors fornecem. O que faltar, as tags do v8 calculam.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:41`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:42`.
 - V8-ARQ-023 [implementado] `{% v8_dados_globais %}` emite `<script id="v8-global"
   type="application/json">` com exatamente estas chaves: `versao`, `debug`, `autenticado`, `usuario`
   (`null` ou `id`, `username`, `nome`, `avatar`), `permissoes` (lista ordenada), `urls` (`api`,
   `versao`, `sessao`, `login`, `logout`, `base`, `frag`), `zonas` (nome para prefixo), `zona` (a da
   página ou `null`), `flags`, `tema`, `modo` e `sidebar`. O conteúdo vem de `s_global.dados_globais`. Como o
   login do portal é o e-mail, `username` é só a parte antes do `@`, e `nome` usa esse valor quando o
-  usuário não tem nome completo. Evidência: `cmj/v8/services/s_global.py:313`,
-  `cmj/v8/templatetags/v8_tags.py:90`.
+  usuário não tem nome completo. Evidência: `cmj/v8/services/s_global.py:299`,
+  `cmj/v8/templatetags/v8_tags.py:91`.
 - V8-ARQ-024 [implementado] `{% v8_mensagens %}` emite `<script id="v8-messages"
   type="application/json">` com a lista das mensagens do `django.contrib.messages`, cada uma com
-  `nivel` e `texto`. Sem mensagens, a lista é vazia. Evidência: `cmj/v8/templatetags/v8_tags.py:101`.
+  `nivel` e `texto`. Sem mensagens, a lista é vazia. Evidência: `cmj/v8/templatetags/v8_tags.py:102`.
 - V8-ARQ-025 [implementado] Dados de uma página vão no bloco `page_data`, sempre por `json_script`.
   Evidência: `_templates/v8/base_v8.html:18`.
 - V8-ARQ-026 [implementado] O conteúdo do bloco `content` é HTML do servidor e é legível e navegável
@@ -139,7 +139,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   `_frontend/v8/src/core/IslandHost.vue:14`.
 - V8-ARQ-036 [implementado] `{% v8_island "nome" props %}...{% endv8_island %}` emite o elemento da
   ilha, o `json_script` das props com id único na página e o conteúdo do bloco como HTML de espera.
-  Evidência: `cmj/v8/templatetags/v8_tags.py:222`.
+  Evidência: `cmj/v8/templatetags/v8_tags.py:223`.
 - V8-ARQ-037 [implementado] Há um único Vue Router. Numa página de zona, o boot importa só o módulo
   de rotas daquela zona e o registra sob o prefixo lido de `#v8-global`. O `<RouterView>` aparece em
   `[data-vue-zone]`. Evidência: `_frontend/v8/src/core/ZoneOutlet.vue:30`,
@@ -175,14 +175,14 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 
 - V8-ARQ-060 [implementado] `#v8-global` contém só as chaves de V8-ARQ-023. Não contém e-mail, CPF,
   telefone, token, id de sessão nem dados de outro usuário. Para anônimo, `usuario` é `null` e
-  `permissoes` é vazia. Item da varredura: 2. Evidência: `cmj/v8/services/s_global.py:291`.
+  `permissoes` é vazia. Item da varredura: 2. Evidência: `cmj/v8/services/s_global.py:277`.
 - V8-ARQ-061 [implementado] `#v8-global` e `#v8-messages` nunca ficam dentro de `{% cache %}`. Toda
   resposta HTML de página do v8 sai com `Cache-Control: private`. Item da varredura: 5. Evidência:
   `cmj/v8/views.py:122`, `_templates/v8/base_v8.html:16`.
 - V8-ARQ-062 [implementado] Dado do servidor só chega ao JavaScript por `json_script`. Não há
   `<script>` com valor interpolado nem `|safe` sobre dado de usuário. Um valor com `</script>`,
   aspas e `&` chega ao store idêntico ao original. Item da varredura: 4. Evidência:
-  `cmj/v8/templatetags/v8_tags.py:97`.
+  `cmj/v8/templatetags/v8_tags.py:98`.
 - V8-ARQ-063 [implementado] Texto com `{{ }}` ou `[[ ]]` vindo do servidor aparece literal e nunca é
   avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:49`.
 - V8-ARQ-064 [implementado] O nome em `data-vue-island` e o nome da zona só são resolvidos pelos

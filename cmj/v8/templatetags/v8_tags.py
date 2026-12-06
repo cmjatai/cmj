@@ -13,6 +13,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.utils.html import format_html, json_script
 
 from cmj.v8.services import s_casa, s_global, s_menu, s_portal
+from cmj.v8.services.s_avatar import AvatarNaTela
 
 register = template.Library()
 
@@ -278,3 +279,22 @@ def v8_portal_pode_ativar(context):
 def v8_portal_ativo(context):
     """Diz se a requisição está com o v8 ligado na raiz do portal."""
     return bool(getattr(context.get("request"), "v8_portal", False))
+
+
+@register.inclusion_tag("v8/partials/avatar.html")
+def v8_avatar(
+    nome="", imagem="", tamanho="md", decorativo=False, contorno=False, adiado=True
+):
+    """Avatar de pessoa (docs/specs/v8/avatar.md): a mesma marcação do componente
+    ``Avatar`` do Vue. ``imagem`` vem de uma fonte de ``s_avatar``, nunca do template.
+    """
+    return {
+        "avatar": AvatarNaTela.de(
+            nome,
+            imagem,
+            tamanho,
+            decorativo=bool(decorativo),
+            contorno=bool(contorno),
+            adiado=bool(adiado),
+        )
+    }

@@ -134,6 +134,15 @@
           nome="Carla"
           tamanho="lg"
         />
+        <Separador
+          orientacao="vertical"
+          decorativo
+        />
+        <Avatar
+          nome="Davi Rocha"
+          tamanho="xl"
+          contorno
+        />
       </div>
       <Separador />
       <Progresso

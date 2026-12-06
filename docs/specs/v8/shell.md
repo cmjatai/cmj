@@ -75,7 +75,7 @@ quando a faixa sai da tela.
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-28`,
-  `cmj/v8/templatetags/v8_tags.py:162-172`, `cmj/v8/services/s_menu.py:245-249`,
+  `cmj/v8/templatetags/v8_tags.py:163-173`, `cmj/v8/services/s_menu.py:245-249`,
   `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
   negrito, e uma seta (D1). Detalhes:
@@ -115,7 +115,7 @@ quando a faixa sai da tela.
   item ativo. Usuários com as mesmas permissões, e a mesma parte da fonte, compartilham a entrada.
   Evidência: `_templates/v8/v8/shell/menu.html:6`.
 - V8-SHELL-011 [implementado] Mudança nas permissões de um usuário aparece no menu na requisição
-  seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:253`.
+  seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:252`.
 - V8-SHELL-012 [implementado] O trecho em cache não contém nome, avatar, token CSRF, mensagem nem
   outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:6`,
   `_templates/v8/v8/layouts/_shell.html:31`.
@@ -135,7 +135,7 @@ quando a faixa sai da tela.
   "Início", na raiz do portal, `/`, como o item do menu e o brasão da faixa (D5). O último item
   não é link e tem `aria-current="page"`. A página que não declara níveis não mostra
   breadcrumbs, e o layout `landing` também não.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:67`, `cmj/v8/services/s_global.py:33`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:64`, `cmj/v8/services/s_global.py:34`,
   `cmj/v8/views.py:80`, `cmj/v8/services/s_trilha.py:47`.
 - V8-SHELL-022 [implementado] Dentro de uma zona SPA, a rota atual acrescenta seus níveis às
   breadcrumbs do servidor, a partir de `meta.breadcrumb`. Evidência:
@@ -144,8 +144,9 @@ quando a faixa sai da tela.
   link "Ir para o conteúdo" como primeiro elemento focável. Evidência:
   `_templates/v8/v8/layouts/_shell.html:6`.
 - V8-SHELL-024 [implementado] O avatar e o primeiro nome do usuário, a primeira palavra do nome de
-  exibição, abrem o menu do usuário, um `<details>` que abre e fecha também sem JavaScript. Em
-  tela estreita o gatilho mostra só o avatar. As opções, menos "Sair", são a árvore do usuário,
+  exibição, abrem o menu do usuário, um `<details>` que abre e fecha também sem JavaScript. O
+  avatar é o do v8, decorativo, com as iniciais na falta da imagem (`avatar.md`). Em tela
+  estreita o gatilho mostra só o avatar, e o primeiro nome fica só para o leitor de tela. As opções, menos "Sair", são a árvore do usuário,
   `MENU_USUARIO` no registro `MENUS`, filtrada como as outras (V8-SHELL-002) e montada em toda
   página, fora do cache do menu, como o resto da topbar (D3). Dentro do menu:
   - a primeira linha é o nome inteiro;
@@ -160,9 +161,9 @@ quando a faixa sai da tela.
   - com os submenus abertos, o painel rola sem passar da altura da tela;
   - "Sair" é sempre a última opção.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:34-53`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:34-50`,
   `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:84`,
-  `cmj/v8/templatetags/v8_tags.py:176-180`, `_frontend/v8/src/css/temas/oficial/shell.css:477`,
+  `cmj/v8/templatetags/v8_tags.py:177-181`, `_frontend/v8/src/css/temas/oficial/shell.css:477`,
   `_frontend/v8/src/css/temas/oficial/shell.css:564`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu ou o painel
@@ -285,7 +286,7 @@ quando a faixa sai da tela.
 
   Evidência: `cmj/v8/services/s_casa.py:17`, `cmj/v8/services/s_casa.py:33`,
   `cmj/v8/services/s_casa.py:41`, `cmj/v8/services/s_casa.py:53`,
-  `cmj/v8/templatetags/v8_tags.py:64`, `_templates/v8/v8/layouts/_shell.html:98`.
+  `cmj/v8/templatetags/v8_tags.py:65`, `_templates/v8/v8/layouts/_shell.html:95`.
 
 - V8-SHELL-063 [implementado] O cadastro da casa, lido pelo `casa_cache()` em toda página (a
   faixa, a marca compacta, a marca e a localização do rodapé e o context processor do SAPL), fica
@@ -314,12 +315,12 @@ quando a faixa sai da tela.
   redireciona ao login conforme a view dela. Item da varredura: 1. Evidência: `cmj/v8/views.py:173`.
 - V8-SHELL-051 [implementado] Com cache real, dois usuários de permissões diferentes recebem menus
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
-  `cmj/v8/services/s_global.py:253`.
+  `cmj/v8/services/s_global.py:252`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
   nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:63`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página
   atual, codificados, sem host. "Sair" usa a rota de logout existente. Item da varredura: 6.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:55`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:52`.
 
 ## Riscos de segurança
 

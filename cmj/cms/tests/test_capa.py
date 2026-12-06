@@ -17,11 +17,14 @@ from cmj.cms.models import Destaque, Divergencia, ItemDeDestaque, Pagina
 from cmj.cms.services.s_acesso_rapido import BlocoDeAcessoRapido
 from cmj.cms.services.s_capa import (
     BlocoDeDestaquesPrincipais,
+    BlocoDeNoticiasDosParlamentares,
     BlocoDeNoticiasInstitucionais,
     BlocosDaCapa,
     ItensDoDestaque,
     MontadorDaCapa,
 )
+from cmj.cms.services.s_capa_sessoes import BlocoDeSessoes
+from cmj.cms.services.s_capa_videos import BlocoDaTransmissaoAoVivo, BlocoDaTvCamara
 from cmj.cms.tests.cenario import CenarioDoSigad
 from cmj.cms.tests.test_acesso_rapido import Acessos
 from cmj.cms.views.v_capa import CapaDoCmsView, DisponibilidadeDaCapa
@@ -184,7 +187,6 @@ def test_caixas_lidas_viram_destaques_com_os_itens_na_ordem(redacao):
     assert dict(Destaque.objects.values_list("chave", "titulo")) == {
         "noticias_destaque": "Caixa Principal de Notícias",
         "noticias_secundarias": "Caixa Secundária de Notícias",
-        "popup_destaque": "Popups de destaques",
     }
     # a parte que não é página fica de fora, com divergência, e a ordem é refeita;
     # a restrita entra: quem decide se aparece é a leitura da página
@@ -201,7 +203,8 @@ def test_caixas_lidas_viram_destaques_com_os_itens_na_ordem(redacao):
     assert [pk for pk, _ in itens("noticias_secundarias")] == [
         documento.pk for documento in redacao.institucionais
     ]
-    assert itens("popup_destaque") == []
+    # a caixa de popups não migra: o popup não será migrado (D7)
+    assert not Destaque.objects.filter(chave="popup_destaque").exists()
 
 
 PAPEL_ITEM = "sigad.caixapublicacaorelationship"
@@ -248,6 +251,40 @@ def test_caixa_repetida_vale_a_que_tem_documento(redacao):
     assert len(itens("noticias_destaque")) == 5
 
 
+@pytest.mark.spec("CMS-CAP-015")
+@pytest.mark.spec("CMS-MIG-100")
+def test_destaque_de_chave_que_saiu_da_lista_e_apagado(redacao):
+    # o destaque copiado quando a chave ainda migrava, com um item
+    antigo = Destaque._base_manager.create(
+        chave="popup_destaque",
+        titulo="Popups de destaques",
+        origem_papel="sigad.caixapublicacao",
+        origem_id=redacao.popup.pk,
+    )
+    ItemDeDestaque._base_manager.create(
+        destaque=antigo, pagina=redacao.pagina(redacao.primeira), ordem=1
+    )
+    # simulando, só conta
+    simulado = migrar(simular=True)
+    assert simulado.contagens["destaques_excluidos"] == 1
+    assert Destaque.objects.filter(pk=antigo.pk).exists()
+    resultado = migrar()
+    assert resultado.contagens["destaques_excluidos"] == 1
+    assert resultado.contagens["itens_de_destaque_excluidos"] == 1
+    assert not Destaque.objects.filter(pk=antigo.pk).exists()
+    assert not ItemDeDestaque.objects.filter(destaque_id=antigo.pk).exists()
+    # sem divergência de caixa sumida, e os outros destaques ficam
+    assert not any(d.tipo == "destaque_sem_caixa" for d in resultado.divergencias)
+    assert set(Destaque.objects.values_list("chave", flat=True)) == {
+        "noticias_destaque",
+        "noticias_secundarias",
+    }
+    # o destaque criado no cms, sem origem no sigad, não é tocado
+    proprio = Destaque.objects.create(chave="da-redacao", titulo="Da redação")
+    migrar()
+    assert Destaque.objects.filter(pk=proprio.pk).exists()
+
+
 # --- Leitura -------------------------------------------------------------------------
 
 
@@ -274,7 +311,7 @@ def test_destaque_entrega_so_o_que_o_usuario_le_na_ordem_com_teto(redacao, abrir
 
 @pytest.mark.spec("CMS-CAP-041")
 def test_destaque_e_item_seguem_a_leitura_e_nao_sao_publicos_na_api(redacao, abrir):
-    assert Destaque.service.visiveis(None, Destaque.objects.all()).count() == 3
+    assert Destaque.service.visiveis(None, Destaque.objects.all()).count() == 2
     do_anonimo = ItemDeDestaque.service.visiveis(None, ItemDeDestaque.objects.all())
     assert redacao.restrita.pk not in do_anonimo.values_list(
         "pagina__origem_id", flat=True
@@ -359,8 +396,12 @@ def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(redacao, abrir, l
     # a ordem do registro é a da capa de hoje
     assert [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos] == [
         BlocoDeDestaquesPrincipais.NOME,
+        BlocoDeSessoes.NOME,
         BlocoDeAcessoRapido.NOME,
+        BlocoDaTransmissaoAoVivo.NOME,
+        BlocoDaTvCamara.NOME,
         BlocoDeNoticiasInstitucionais.NOME,
+        BlocoDeNoticiasDosParlamentares.NOME,
     ]
 
 
@@ -457,7 +498,7 @@ def test_conferencia_compara_a_ordem_das_caixas_e_a_tela(redacao, abrir, ligada)
 
     resultado = ResultadoDaConferencia()
     ConferidorDaCapa(Coletor()).comparar(resultado)
-    assert resultado.contagens["capa_destaques_conferidos"] == 3
+    assert resultado.contagens["capa_destaques_conferidos"] == 2
     assert resultado.contagens["capa_telas_conferidas"] == 1
     assert resultado.diferencas == []
     # a ordem do cms que não é a da caixa é diferença

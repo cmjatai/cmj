@@ -133,7 +133,7 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
   Evidência: `cmj/cms/views/v_listagem.py:54`, `_templates/v8/v8/partials/cms/cartao.html:6`.
 - CMS-AUD-033 [implementado] A página e o cartão não mostram quem criou ou alterou o documento. Do
   parlamentar saem só o nome parlamentar e a fotografia. Item da varredura: 2.
-  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:75`.
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:9`, `cmj/cms/services/s_noticia.py:80`.
 - CMS-AUD-034 [implementado] A lista e a página fazem um número fixo de consultas, e o servidor não
   faz requisição a outra origem para montar nenhuma das duas. Item da varredura: 7.
   Evidência: `cmj/cms/services/s_listagem.py:242`, `cmj/cms/services/s_audios.py:41`.

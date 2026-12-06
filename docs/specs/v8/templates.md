@@ -104,7 +104,7 @@ Regras de outras specs que mudaram com esta (D9):
   O block
   `layout_name`, sem conteúdo padrão, recebe o nome do layout (V8-TPL-024). Evidência:
   `_templates/v8/v8/layouts/_shell.html:4`, `_templates/v8/v8/layouts/_shell.html:9`,
-  `_templates/v8/v8/layouts/_shell.html:90`.
+  `_templates/v8/v8/layouts/_shell.html:87`.
 - V8-TPL-021 [implementado] Têm conteúdo padrão em `_shell.html`, escrito uma única vez: o sprite de
   ícones, o link "Ir para o conteúdo", a faixa da marca (`shell.md`, V8-SHELL-060), com o painel de
   Acesso à Informação (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-032), a marca, o botão de modo e o de voltar ao portal antigo
@@ -112,14 +112,14 @@ Regras de outras specs que mudaram com esta (D9):
   usuário, a trilha, as mensagens e o rodapé (V8-TPL-025). Nascem vazios `header_start`,
   `header_nav`, `aside`, `hero` e `content`. Evidência: `_templates/v8/v8/layouts/_shell.html:20`,
   `_templates/v8/v8/layouts/_shell.html:25`, `_templates/v8/v8/layouts/_shell.html:31`,
-  `_templates/v8/v8/layouts/_shell.html:92`.
+  `_templates/v8/v8/layouts/_shell.html:89`.
 - V8-TPL-022 [implementado] Os layouts que estendem `_shell.html` não redefinem o block `layout`: só
   sobrescrevem blocks de região. A ordem das regiões é a mesma nos três. Evidência:
   `_templates/v8/v8/layouts/app_sidebar.html:22`, `_templates/v8/v8/layouts/app_topbar.html:9`,
   `_templates/v8/v8/layouts/landing.html:9`.
 - V8-TPL-023 [implementado] Toda página de layout com shell tem um único `<main id="conteudo">`, com
   as docas `[data-v8-doca="left"]` e `[data-v8-doca="right"]` ao lado dele. Evidência:
-  `_templates/v8/v8/layouts/_shell.html:64`.
+  `_templates/v8/v8/layouts/_shell.html:61`.
 - V8-TPL-024 [implementado] O elemento raiz de cada layout informa o nome dele em `data-v8-layout`,
   com um dos valores `landing`, `app_topbar`, `app_sidebar` ou `minimal`. O CSS e o JavaScript
   distinguem os layouts só por esse atributo. Evidência: `_templates/v8/v8/layouts/_shell.html:7`,
@@ -145,12 +145,12 @@ Regras de outras specs que mudaram com esta (D9):
   - o rodapé fica depois do `<main>` e da barra lateral, no fim do documento e sem posição fixa, e
     a página que ocupa a altura da tela pode esvaziar o block `footer` (V8-TPL-051).
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:90-148`,
-  `_templates/v8/v8/layouts/_shell.html:94`, `_templates/v8/v8/layouts/_shell.html:130`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:87-145`,
+  `_templates/v8/v8/layouts/_shell.html:91`, `_templates/v8/v8/layouts/_shell.html:127`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1027`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1048`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1053-1070`,
-  `_templates/v8/v8/layouts/_shell.html:141`,
+  `_templates/v8/v8/layouts/_shell.html:138`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1092`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1112`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1144`.
@@ -164,7 +164,7 @@ Regras de outras specs que mudaram com esta (D9):
     sociais";
   - a página que quer acrescentar algo ao `footer_base` mantém as redes com `{{ block.super }}`.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:133`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:130`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1177`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1204`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1213`.
@@ -175,7 +175,7 @@ Regras de outras specs que mudaram com esta (D9):
   na web, a sigla, o nome e o código do cadastro não entram (D11). Sem casa cadastrada, a
   localização não sai. O texto do cadastro sai escapado. Evidência:
   `cmj/v8/services/s_casa.py:99`, `cmj/v8/services/s_casa.py:115`,
-  `cmj/v8/templatetags/v8_tags.py:77`, `_templates/v8/v8/layouts/_shell.html:104`,
+  `cmj/v8/templatetags/v8_tags.py:78`, `_templates/v8/v8/layouts/_shell.html:101`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1149`.
 - V8-TPL-028 [implementado] Depois da localização, o `footer_info` traz o funcionamento da casa,
   com o texto do rodapé do v2018 (`_templates/v2018/base_footer.html`), sem as quebras de linha
@@ -183,7 +183,7 @@ Regras de outras specs que mudaram com esta (D9):
   título "FUNCIONAMENTO:" em negrito, os períodos do trabalho legislativo, o horário semanal e o
   recesso. É a última coluna da primeira parte, alinhada à direita; como a coluna do v2018, ocupa
   o que sobra da linha, com o texto quebrando dentro dela, e desce para a linha seguinte quando
-  sobra menos de 18rem. O texto fica escrito no template, como no v2018 (D11). Evidência: `_templates/v8/v8/layouts/_shell.html:117`,
+  sobra menos de 18rem. O texto fica escrito no template, como no v2018 (D11). Evidência: `_templates/v8/v8/layouts/_shell.html:114`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1158`.
 
 ### Layouts concretos
@@ -213,13 +213,13 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-034 [implementado] Os quatro layouts oferecem os blocks `content` e `messages`. Um template
   que estende qualquer um deles e preenche só `content` renderiza sem erro tendo no contexto apenas
   o que os context processors fornecem, e sai com `#v8-global`, `#v8-messages` e `#cmj-v8-app`.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:85`, `_templates/v8/v8/layouts/minimal.html:6`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:82`, `_templates/v8/v8/layouts/minimal.html:6`.
 
 ### Includes
 
 - V8-TPL-040 [implementado] Em layout e em página, todo `{% include %}` fica dentro de um block, de
   modo que o nível de baixo possa trocá-lo. Evidência: `_templates/v8/v8/layouts/_shell.html:5`,
-  `_templates/v8/v8/layouts/_shell.html:84`.
+  `_templates/v8/v8/layouts/_shell.html:81`.
 - V8-TPL-041 [implementado] As parciais do shell, em `v8/shell/`, são quatro: o sprite de ícones,
   o menu, os itens do menu do usuário e as mensagens em `<noscript>`. O menu ocupa dois arquivos:
   `menu.html`, com o `{% cache %}`, e `menu_itens.html`, com a recursão dos itens. O menu do
@@ -231,7 +231,7 @@ Regras de outras specs que mudaram com esta (D9):
   nos blocks de `_shell.html`. Evidência: `_templates/v8/v8/shell/icones.html:1`,
   `_templates/v8/v8/shell/menu.html:6`, `_templates/v8/v8/shell/menu_itens.html:11`,
   `_templates/v8/v8/shell/menu_usuario_itens.html:7`, `_templates/v8/v8/shell/mensagens.html:4`,
-  `_templates/v8/v8/layouts/_shell.html:48`.
+  `_templates/v8/v8/layouts/_shell.html:45`.
 - V8-TPL-042 [implementado] A barra lateral de `app_sidebar` e o menu horizontal dos três layouts
   incluem a mesma parcial de menu. O menu principal no cabeçalho dos três usa a mesma entrada de
   cache; a barra lateral, a do contexto dela. A diferença entre a lateral e o cabeçalho é só de
@@ -251,7 +251,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-052 [implementado] A zona SPA é uma página, `v8/paginas/zona.html`, que põe o elemento
   `[data-vue-zone]` no block `content`. O layout dela vem do registro de zonas, e o padrão é
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
-  `cmj/v8/services/s_global.py:124`, `cmj/v8/views.py:297`.
+  `cmj/v8/services/s_global.py:123`, `cmj/v8/views.py:297`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
   403 e o 404 do v8 usam `app_topbar`, para que a pessoa siga navegando
   (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
@@ -264,7 +264,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-060 [implementado] O layout de uma página nunca vem da requisição: nem da query string, nem
   do caminho, nem de cabeçalho, nem de cookie. As páginas têm o nome do layout escrito no `extends`.
   O layout de uma zona vem só do registro de zonas, e um nome fora da lista dos quatro impede o
-  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:127`,
+  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:126`,
   `cmj/v8/views.py:297`, `cmj/v8/urls.py:75`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.

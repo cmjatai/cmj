@@ -105,10 +105,10 @@ a página no estado certo.
   ele ligado, o Django entrega a página com o tema `contraste`; desligado, com o tema escolhido
   antes, que o botão traz consigo para a volta sem recarregar. A prévia de um tema continua
   mostrando o tema da prévia.
-  Evidência: `cmj/v8/services/s_global.py:156`, `_templates/v8/v8/shell/acessibilidade.html:14`.
+  Evidência: `cmj/v8/services/s_global.py:155`, `_templates/v8/v8/shell/acessibilidade.html:14`.
 - V8-ACE-012 [implementado] O alto contraste não muda o modo: claro e escuro continuam valendo, pelo
   botão de modo.
-  Evidência: `cmj/v8/services/s_global.py:156`.
+  Evidência: `cmj/v8/services/s_global.py:155`.
 
 ### Tamanho da letra
 
@@ -118,7 +118,7 @@ a página no estado certo.
   Evidência: `_frontend/v8/src/core/acessibilidade.js:82`, `_frontend/v8/src/core/acessibilidade.js:57`.
 - V8-ACE-021 [implementado] O passo fica no cookie `v8_fonte`, e o Django entrega a página já com
   ele, em `<html data-fonte>`. Sem cookie, vale o tamanho padrão, e o atributo não é emitido.
-  Evidência: `_templates/v8/base_v8.html:3`, `cmj/v8/services/s_global.py:188`.
+  Evidência: `_templates/v8/base_v8.html:3`, `cmj/v8/services/s_global.py:187`.
 - V8-ACE-022 [implementado] O tamanho escolhido soma com o zoom do navegador, sem substituí-lo: é
   aplicado sobre o tamanho de letra que o navegador informa.
   Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:51`.
@@ -142,7 +142,7 @@ Modelagem feita em 2026-11-29 sobre a barra e os cookies novos, pelos sete itens
 
 - V8-ACE-050 [implementado] Valor de `v8_contraste`, `v8_fonte` ou `v8_vlibras` fora da lista válida
   é ignorado, no Django e no navegador, e nunca chega ao HTML. Item da varredura: 6.
-  Evidência: `cmj/v8/services/s_global.py:188`, `_frontend/v8/src/core/acessibilidade.js:69`.
+  Evidência: `cmj/v8/services/s_global.py:187`, `_frontend/v8/src/core/acessibilidade.js:69`.
 - V8-ACE-051 [implementado] O endereço do script do VLibras é fixo no código do frontend, com
   `https`, e não vem de cookie, de atributo da página nem da requisição. O HTML do Django nunca
   traz esse endereço. Item da varredura: 3.

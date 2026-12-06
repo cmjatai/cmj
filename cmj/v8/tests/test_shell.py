@@ -422,7 +422,11 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     pagina = html_de(cliente.get("/v8/demo/clientes/"))
     autenticado = topbar_de(pagina)
     assert "Sofia Super" in autenticado
-    assert 'href="#v8-i-usuario"' in autenticado
+    # sem avatar, as iniciais do nome (docs/specs/v8/avatar.md, V8-AVT-004)
+    assert (
+        '<span class="v8-avatar-base-iniciais" aria-hidden="true">SS</span>'
+        in autenticado
+    )
     assert re.search(
         r'<form method="post" action="/logout/">'
         r'<input type="hidden" name="csrfmiddlewaretoken" value="[^"]+">'
@@ -472,7 +476,7 @@ def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuar
     gatilho = trecho(topbar, '<summary class="v8-usuario-gatilho">', "</summary>")
     assert '<span class="v8-usuario-nome">Sofia</span>' in gatilho
     assert "Super" not in gatilho
-    assert 'href="#v8-i-usuario"' in gatilho
+    assert 'class="v8-avatar-base" data-tamanho="sm"' in gatilho
     # a primeira linha do menu é o nome inteiro
     assert re.search(
         r'<details class="v8-usuario-menu">.*?<div class="v8-usuario-painel">\s*'
@@ -582,8 +586,11 @@ def test_primeiro_nome_e_a_primeira_palavra_do_nome_de_exibicao():
 def test_topbar_mostra_o_avatar_quando_ha(superusuario, monkeypatch):
     monkeypatch.setattr(s_global, "_avatar", lambda usuario: "/media/avatar&1.jpg")
     topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
-    assert '<img class="v8-avatar" src="/media/avatar&amp;1.jpg" alt="">' in topbar
-    assert 'href="#v8-i-usuario"' not in topbar
+    assert (
+        '<img class="v8-avatar-base-imagem" src="/media/avatar&amp;1.jpg" alt=""'
+        ' width="256" height="256">' in topbar
+    )
+    assert "v8-avatar-base-iniciais" not in topbar
 
 
 @pytest.mark.spec("V8-SHELL-021")

@@ -224,9 +224,9 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
 - CMS-AIN-050 [implementado] O HTML do painel fica em cache, numa entrada própria. A chave é formada
   pela versão do menu e pela parte que a fonte informa: a geração do conteúdo e o grupo de
   leitura do usuário (`menu-do-site.md`, CMS-MEN-020 e 021). Mudança copiada pelo migrador
-  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py:129`.
+  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py:130`.
 - CMS-AIN-051 [implementado] Com o cache preenchido, o painel não faz consulta: a parte da chave é
-  calculada uma vez por requisição e serve ao menu e ao painel. Evidência: `cmj/v8/templatetags/v8_tags.py:125`.
+  calculada uma vez por requisição e serve ao menu e ao painel. Evidência: `cmj/v8/templatetags/v8_tags.py:126`.
 - CMS-AIN-052 [implementado] Sem cache, montar o painel custa um número fixo de consultas, que não
   cresce com o número de itens. Evidência: `cmj/cms/services/s_acesso_informacao.py:55`.
 

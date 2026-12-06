@@ -50,11 +50,11 @@ Regras de outras specs que mudam com esta (D2):
 
 - V8-TEMA-001 [implementado] Tema é o design; modo é `claro` ou `escuro`. Todo tema define os dois
   modos. Trocar o tema não muda o modo, e trocar o modo não muda o tema. Evidência:
-  `cmj/v8/services/s_global.py:169`, `_frontend/v8/src/core/shell.js:242`.
+  `cmj/v8/services/s_global.py:168`, `_frontend/v8/src/core/shell.js:242`.
 - V8-TEMA-002 [implementado] Os temas são um registro fixo em `s_global.TEMAS`, de nome para rótulo,
   com `oficial` como padrão. O nome tem só minúsculas, dígitos e hífen, começa por letra e não é o
   nome de um modo. Registro fora dessas regras impede o projeto de subir. Evidência:
-  `cmj/v8/services/s_global.py:63`, `cmj/v8/services/s_global.py:81`.
+  `cmj/v8/services/s_global.py:64`, `cmj/v8/services/s_global.py:82`.
 - V8-TEMA-003 [implementado] Cada tema do registro tem a pasta `css/temas/<nome>/`, com `index.css`,
   e `app.css` importa os `index.css` na ordem do registro, com o `oficial` primeiro. Não há pasta
   nem import de tema fora do registro. Evidência: `_frontend/v8/src/css/app.css:11`.
@@ -98,10 +98,10 @@ Regras de outras specs que mudam com esta (D2):
 
 - V8-TEMA-020 [implementado] Toda página do v8 sai com `<html data-tema="<nome>">`, sempre com um
   nome do registro: o tema que a página de prévia fixa, senão o do cookie `v8_tema` se estiver no
-  registro, senão `oficial`. Evidência: `cmj/v8/services/s_global.py:156`,
-  `cmj/v8/templatetags/v8_tags.py:50`, `_templates/v8/base_v8.html:3`.
+  registro, senão `oficial`. Evidência: `cmj/v8/services/s_global.py:155`,
+  `cmj/v8/templatetags/v8_tags.py:51`, `_templates/v8/base_v8.html:3`.
 - V8-TEMA-021 [implementado] `#v8-global` informa `tema`, sempre um nome do registro, e `modo`, que
-  é `claro`, `escuro` ou `null`. Evidência: `cmj/v8/services/s_global.py:338`,
+  é `claro`, `escuro` ou `null`. Evidência: `cmj/v8/services/s_global.py:324`,
   `_frontend/v8/src/stores/GlobalStore.js:25`.
 - V8-TEMA-022 [implementado] A prévia de um tema não grava nada: abrir `/v8/ds/temas/<nome>/` não
   cria nem altera cookie. Evidência: `cmj/v8/views.py:512`.
@@ -120,7 +120,7 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-040 [implementado] Nome de tema só chega ao HTML, ao JSON e ao cookie depois de conferido
   no registro. Cookie com outro valor vale como `oficial`, e as rotas de prévia e de uso existem só
   para os nomes do registro: outro nome responde 404. Itens da varredura: 4 e 6. Evidência:
-  `cmj/v8/urls.py:86`, `cmj/v8/services/s_global.py:156`.
+  `cmj/v8/urls.py:86`, `cmj/v8/services/s_global.py:155`.
 - V8-TEMA-041 [implementado] Qualquer pessoa, inclusive anônima, pode usar um tema no próprio
   navegador (D9). A rota aceita só `POST` com CSRF e não grava nada além do cookie, que só muda a
   aparência daquele navegador. Item da varredura: 1. Evidência: `cmj/v8/views.py:571`,
@@ -129,7 +129,7 @@ Regras de outras specs que mudam com esta (D2):
   corpo da requisição são ignorados. Item da varredura: 6. Evidência: `cmj/v8/views.py:576`.
 - V8-TEMA-043 [implementado] O cookie `v8_tema` sai com `Path=/` (V8-ARQ-004), `SameSite=Lax`,
   `HttpOnly`, `Secure` fora de DEBUG e um valor do registro. Item da varredura: 6. Evidência:
-  `cmj/v8/services/s_global.py:193`.
+  `cmj/v8/services/s_global.py:192`.
 - V8-TEMA-044 [implementado] O trecho do menu em `{% cache %}` não depende do tema, e o CSS de todos
   os temas é o mesmo arquivo estático. Item da varredura: 5. Evidência:
   `_templates/v8/v8/shell/menu.html:6`.

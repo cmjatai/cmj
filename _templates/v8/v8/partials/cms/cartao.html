@@ -5,17 +5,6 @@
     <p><small>{% if cartao.publicada_em %}<time datetime="{{ cartao.publicada_em|date:'c' }}">{{ cartao.publicada_em|date:"d \d\e F \d\e Y" }}</time>{% endif %}{% if cartao.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>
     <h2><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h2>
     {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
-    {% if cartao.parlamentares %}
-      <ul data-cms="parlamentares" aria-label="Parlamentares">
-        {% for parlamentar in cartao.parlamentares %}
-          <li>
-            {% if parlamentar.url %}<a href="{{ parlamentar.url }}">{% endif %}
-              {% if parlamentar.foto %}<img src="{{ parlamentar.foto }}" alt="" width="48" height="48" loading="lazy">{% endif %}
-              <span>{{ parlamentar.nome }}</span>
-            {% if parlamentar.url %}</a>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
+    {% include "v8/partials/cms/parlamentares.html" with noticia=cartao %}
   </div>
 </article>

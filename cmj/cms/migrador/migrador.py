@@ -70,6 +70,7 @@ class Resultado:
         "atalhos_excluidos",
         "redirecionamentos_excluidos",
         "albuns_excluidos",
+        "destaques_excluidos",
         "itens_de_destaque_excluidos",
     )
     CHAVES_DE_LIDOS = ("secoes_lidas", "paginas_lidas", "albuns_lidos")

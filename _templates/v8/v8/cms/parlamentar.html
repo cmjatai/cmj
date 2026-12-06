@@ -1,4 +1,5 @@
 {% extends "v8/layouts/app_topbar.html" %}
+{% load v8_tags %}
 {# Página do parlamentar (docs/specs/cms/parlamentar.md): a moldura do subsite, com a faixa e a ficha do parlamentar e a lateral do subsite. HTML do Django, sem Vue. #}
 {% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
 {% block content %}
@@ -8,11 +9,7 @@
         {% if subsite.moldura.imagem_de_capa %}<img data-cms="capa" src="{{ subsite.moldura.imagem_de_capa }}" alt="">{% endif %}
         <div data-cms="identidade">
           {% if ficha %}
-            {% if ficha.fotografia %}
-              <img data-cms="fotografia" src="{{ ficha.fotografia }}" alt="" width="128" height="128">
-            {% else %}
-              <svg data-cms="fotografia" aria-hidden="true"><use href="#v8-i-usuario"></use></svg>
-            {% endif %}
+            {% v8_avatar ficha.nome_parlamentar ficha.fotografia "xl" decorativo=True contorno=True adiado=False %}
           {% endif %}
           <h1>{% if ficha %}{{ ficha.nome_parlamentar }}{% else %}{{ subsite.moldura.titulo }}{% endif %}</h1>
         </div>

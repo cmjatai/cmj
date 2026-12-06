@@ -20,6 +20,7 @@ from django.urls import NoReverseMatch, reverse
 
 from cmj.cms.models import Bloco, Caminho, ItemDeGaleria, Pagina, Secao
 from cmj.cms.services.s_pagina_tela import MontadorDaPagina, PaginaPronta
+from cmj.v8.services.s_avatar import FonteDoParlamentar
 
 
 @dataclass(frozen=True)
@@ -65,9 +66,13 @@ class NoticiaPronta:
 class LigacoesDaPagina:
     """Do parlamentar sai só o nome parlamentar e a fotografia; da matéria, o que a
     tela pública dela já mostra. A página do parlamentar é a seção dele, quando o
-    usuário a lê."""
+    usuário a lê. A fotografia é a do avatar do v8: a variação recortada de 256 px
+    (docs/specs/v8/avatar.md, V8-AVT-011)."""
 
     ROTA_DA_MATERIA = "sapl.materia:materialegislativa_detail"
+
+    def __init__(self, avatar=None):
+        self.avatar = avatar or FonteDoParlamentar()
 
     def parlamentares(self, pagina, usuario):
         return self.parlamentares_de([pagina.pk], usuario).get(pagina.pk, ())
@@ -106,7 +111,7 @@ class LigacoesDaPagina:
             prontos.setdefault(ligacao.pagina_id, []).append(
                 ParlamentarLigado(
                     nome=parlamentar.nome_parlamentar,
-                    foto=parlamentar.fotografia.url if parlamentar.fotografia else "",
+                    foto=self.avatar.imagem(parlamentar),
                     url=enderecos.get(parlamentar.pk, ""),
                 )
             )

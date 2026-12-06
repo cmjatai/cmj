@@ -426,6 +426,18 @@
     font-size: 1.25rem;
   }
 
+  /* O maior, o da faixa da página do parlamentar (docs/specs/v8/avatar.md, V8-AVT-002). */
+  .v8-avatar-base[data-tamanho="xl"] {
+    width: 6rem;
+    height: 6rem;
+    font-size: 2rem;
+  }
+
+  /* Contorno, para o avatar sobre fundo colorido (V8-AVT-003). */
+  .v8-avatar-base[data-contorno] {
+    border: 3px solid var(--cor-superficie);
+  }
+
   .v8-avatar-base-imagem {
     width: 100%;
     height: 100%;

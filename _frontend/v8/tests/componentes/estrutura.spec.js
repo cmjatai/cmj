@@ -174,6 +174,26 @@ describe('componentes de navegação e estrutura', () => {
     expect(proporcao.find('[data-reka-aspect-ratio-wrapper]').exists()).toBe(true)
   })
 
+  it('V8-AVT-001: avatar com tamanho da lista, contorno e modo decorativo', async () => {
+    const rotulado = montar(Avatar, { props: { nome: 'Ana Maria Lima' } })
+    await assentar()
+    const iniciais = rotulado.find('.v8-avatar-base-iniciais')
+    expect(iniciais.attributes('role')).toBe('img')
+    expect(iniciais.attributes('aria-label')).toBe('Ana Maria Lima')
+
+    const decorativo = montar(Avatar, { props: { nome: 'Ana Lima', tamanho: 'xl', decorativo: true, contorno: true } })
+    await assentar()
+    const raiz = decorativo.find('.v8-avatar-base')
+    expect(raiz.attributes('data-tamanho')).toBe('xl')
+    expect(raiz.attributes('data-contorno')).toBe('')
+    const oculto = decorativo.find('.v8-avatar-base-iniciais')
+    expect(oculto.attributes('aria-hidden')).toBe('true')
+    expect(oculto.attributes('aria-label')).toBeUndefined()
+
+    const foraDaLista = montar(Avatar, { props: { nome: 'Ana', tamanho: 'enorme' } })
+    expect(foraDaLista.find('.v8-avatar-base').attributes('data-tamanho')).toBe('md')
+  })
+
   it('V8-DS-016: a ilha ds-estrutura mostra os componentes de navegação e estrutura', async () => {
     expect(Object.hasOwn(ilhas, 'ds-estrutura')).toBe(true)
     const ilha = montar(DsEstrutura)

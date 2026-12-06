@@ -104,8 +104,9 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
   Evidência: `_templates/v8/v8/cms/listagem.html:8`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
 - CMS-LIS-021 [implementado] Cada notícia aparece como um cartão com a primeira imagem, a data de
   publicação, o título, que é o link para a notícia, a descrição sem marcação e os parlamentares
-  ligados, com fotografia e nome, cada um com o link da página dele quando o usuário a lê.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`, `cmj/cms/services/s_listagem.py:242`, `cmj/cms/services/s_noticia.py:145`.
+  ligados, com o avatar e o nome (`noticia.md`, CMS-NOT-012), cada um com o link da página dele
+  quando o usuário a lê.
+  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`, `cmj/cms/services/s_listagem.py:242`, `cmj/cms/services/s_noticia.py:150`.
 - CMS-LIS-022 [implementado] A notícia restrita aparece marcada como restrita para quem a lê.
   Evidência: `_templates/v8/v8/partials/cms/cartao.html:5`, `cmj/cms/services/s_listagem.py:262`.
 - CMS-LIS-023 [implementado] A paginação tem anterior, próxima, a primeira, a última e as páginas
@@ -136,7 +137,7 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
   Evidência: `cmj/cms/services/s_listagem.py:119`, `cmj/cms/services/s_listagem.py:271`.
 - CMS-LIS-032 [implementado] O cartão não mostra quem criou ou alterou a notícia nem a data de
   alteração. Do parlamentar saem só o nome parlamentar e a fotografia. Item da varredura: 2.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:14`, `cmj/cms/services/s_noticia.py:75`.
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:80`.
 - CMS-LIS-033 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Nenhum valor da requisição entra em filtro, ordenação ou link.
   Item da varredura: 3.

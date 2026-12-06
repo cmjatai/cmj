@@ -588,13 +588,6 @@
     list-style: none;
   }
 
-  .v8-avatar {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
   .v8-icone {
     width: 1.25rem;
     height: 1.25rem;
@@ -618,9 +611,16 @@
     white-space: nowrap;
   }
 
+  /* Em tela estreita o gatilho mostra só o avatar, que é decorativo: o primeiro nome
+     fica para o leitor de tela (docs/specs/v8/avatar.md, V8-AVT-005). */
   @media (width < 40rem) {
-    .v8-usuario-nome {
-      display: none;
+    .v8-usuario-gatilho > .v8-usuario-nome {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 

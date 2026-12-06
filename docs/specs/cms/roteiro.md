@@ -200,13 +200,12 @@ D18 a D22, e a fase de abertura e viradas, que era a E, passou a ser a F.
 | Parte | Entrega | Estado |
 | --- | --- | --- |
 | E1 Capa: destaques | Moldura da capa e destaques de notícias e o bloco de Acesso Rápido da D17 (`capa-destaques.md`); dúvidas decididas em 2026-12-05 | pronta (aprovada em 2026-12-05) |
-| E2 Capa: parlamentares | Notícias de parlamentares | não iniciada |
-| E3 Capa: vídeos | Vídeos e transmissão ao vivo | não iniciada |
-| E4 Capa: sessões | Sessões da quinzena | não iniciada |
-| E5 Popups | Destaque de popups | não iniciada |
+| E2 Capa: parlamentares | Notícias de parlamentares (`capa-parlamentares.md`); dúvidas decididas em 2026-12-05 | pronta (aprovada em 2026-12-05) |
+| E3 Capa: vídeos | Vídeos e transmissão ao vivo (`capa-videos.md`); dúvidas decididas em 2026-12-05 por delegação do responsável | pronta (aprovada em 2026-12-05) |
+| E4 Capa: sessões | Sessões da quinzena (`capa-sessoes.md`); dúvidas decididas em 2026-12-05 por delegação do responsável | pronta (aprovada em 2026-12-05) |
 
 O levantamento da capa vem antes de E1, e já foi feito. E1 vem antes das demais partes desta
-fase.
+fase. A E5, popups, saiu do escopo do `cms` em 2026-12-05 (ver Fora do escopo).
 
 ### Fase F: abertura, viradas e comportamentos gerais
 
@@ -295,3 +294,7 @@ Nenhum: esta spec não descreve código existente (2026-11-29).
   legislativo e fica para a reformulação de `sapl/parlamentares`, com roteiro próprio; até lá,
   `/parlamentar` continua com o portal atual. A mini-spec `parlamentares.md` fica como
   referência dessa reformulação.
+- O popup, que era a parte E5: o responsável decidiu em 2026-12-05 que ele não será migrado. O
+  portal atual continua com o dele; a caixa de popups deixou de ser copiada
+  (`capa-destaques.md`, CMS-CAP-015), e a mini-spec `popups.md` fica como referência do
+  levantamento.

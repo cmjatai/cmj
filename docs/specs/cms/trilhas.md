@@ -199,7 +199,7 @@ sete itens da varredura de `docs/specs/README.md`.
 - CMS-TRI-073 [implementado] O rótulo é texto puro, exibido com escape. O registro não guarda
   endereço: todo link da trilha vem do alvo de um atalho ou do nome de uma rota.
   Item da varredura: 4.
-  Evidência: `cmj/cms/models/m_trilha.py:12`, `_templates/v8/v8/layouts/_shell.html:67`.
+  Evidência: `cmj/cms/models/m_trilha.py:12`, `_templates/v8/v8/layouts/_shell.html:64`.
 - CMS-TRI-074 [implementado] O nome de rota é conferido contra a lista de rotas do portal, e os
   parâmetros são só comparados com os da requisição, por igualdade. Nenhum valor do registro é
   interpretado como expressão regular nem como template. Item da varredura: 4.

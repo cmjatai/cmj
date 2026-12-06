@@ -270,7 +270,14 @@ def test_tela_tem_a_faixa_o_menu_a_ficha_e_as_noticias(gabinetes, abrir):
     assert '<section data-cms="subsite" data-tema="parlamentar">' in html
     faixa = trecho(html, '<header data-cms="faixa">', "</header>")
     assert f'<img data-cms="capa" src="{ana.capa.url}" alt="">' in faixa
-    assert f'src="{ana.fotografia.url}"' in faixa
+    # a fotografia é o avatar do v8: a variação recortada de 256 px, sem atraso
+    assert (
+        '<span class="v8-avatar-base" data-tamanho="xl" data-contorno>'
+        '<img class="v8-avatar-base-imagem"'
+        f' src="/api/parlamentares/parlamentar/{ana.pk}/fotografia.c256.jpg"'
+        ' alt="" width="256" height="256">' in faixa
+    )
+    assert ana.fotografia.url not in faixa
     assert "<h1>Ana</h1>" in faixa
     menu = trecho(faixa, '<nav data-cms="menu-do-parlamentar"', "</nav>")
     assert [trecho(item, 'href="', '">')[6:] for item in menu.split("<li>")[1:]] == [
@@ -325,12 +332,9 @@ def test_o_que_o_cadastro_nao_tem_nao_aparece(gabinetes, abrir):
 
     html = abrir(gabinetes.da_bia.slug).content.decode()
     faixa = trecho(html, '<header data-cms="faixa">', "</header>")
-    # sem capa, a faixa fica sem imagem; sem fotografia, o ícone de perfil do v8
+    # sem capa, a faixa fica sem imagem; sem fotografia, as iniciais (V8-AVT-004)
     assert 'data-cms="capa"' not in faixa
-    assert (
-        '<svg data-cms="fotografia" aria-hidden="true"><use href="#v8-i-usuario">'
-        in faixa
-    )
+    assert '<span class="v8-avatar-base-iniciais" aria-hidden="true">B</span>' in faixa
     # sem registro de autor, sem a atividade legislativa
     assert "Atividade Legislativa" not in faixa and "Mandatos" in faixa
 
