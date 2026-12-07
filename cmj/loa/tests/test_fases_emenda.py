@@ -8,6 +8,7 @@ from decimal import Decimal
 from unittest import mock
 
 import pytest
+from django.contrib.messages import get_messages
 from django.urls import reverse
 from model_mommy import mommy
 
@@ -710,13 +711,29 @@ def registro_contabil(make_emenda, loa):
 
 
 @pytest.mark.spec("LOA-FASE-068")
-@pytest.mark.parametrize("fase", [P, PL, EC, LC, TR, AP])
-def test_editor_contabil_exclui_registro_contabil_em_qualquer_fase(
+@pytest.mark.parametrize("fase", [P, PL, EC, LC])
+def test_editor_contabil_exclui_registro_contabil_ate_a_fase_17(
     api, editor_contabil, registro_contabil, fase
 ):
     registro = registro_contabil(fase)
 
     r = api(editor_contabil).delete(
+        f"/api/loa/emendaloaregistrocontabil/{registro.pk}/"
+    )
+
+    assert r.status_code == 204
+    assert not EmendaLoaRegistroContabil.objects.filter(pk=registro.pk).exists()
+
+
+@pytest.mark.spec("LOA-FASE-068", "LOA-FASE-073")
+@pytest.mark.parametrize("perfil", ["operador_loa", "superuser"])
+@pytest.mark.parametrize("fase", [TR, AP])
+def test_operador_e_superusuario_excluem_registro_contabil_em_tramitacao(
+    request, api, registro_contabil, perfil, fase
+):
+    registro = registro_contabil(fase)
+
+    r = api(request.getfixturevalue(perfil)).delete(
         f"/api/loa/emendaloaregistrocontabil/{registro.pk}/"
     )
 
@@ -895,3 +912,124 @@ def test_historico_sem_usuario_quando_save_nao_informa(make_emenda, editor_conta
 
     assert usuario_do_historico(el, PL) == editor_contabil.pk
     assert usuario_do_historico(el, EC) is None
+
+
+# ------------------------------------------- emenda em tramitação (LOA-FASE-073)
+
+SO_O_OPERADOR = "Só o Operador da LOA a altera."
+
+
+def avisos(response):
+    return [str(m) for m in get_messages(response.wsgi_request)]
+
+
+@pytest.mark.spec("LOA-FASE-073")
+@pytest.mark.parametrize(
+    "perfil, fase, travada",
+    [
+        ("editor_contabil", TR, True),
+        ("editor_contabil", AP, True),
+        ("editor_contabil", EmendaLoa.EMENDA_FINALIZADA, True),
+        ("editor_contabil", LC, False),
+        ("operador_loa", TR, False),
+        ("superuser", TR, False),
+    ],
+)
+def test_so_o_editor_contabil_fica_travado_na_fase_20_ou_acima(
+    request, make_emenda, perfil, fase, travada
+):
+    el = make_emenda(fase=fase)
+
+    assert (
+        EmendaLoa.service.travada_na_tramitacao(request.getfixturevalue(perfil), el)
+        is travada
+    )
+
+
+@pytest.mark.spec("LOA-FASE-073")
+@pytest.mark.parametrize("fase", [TR, AP, EmendaLoa.EMENDA_FINALIZADA])
+def test_editor_contabil_nao_abre_a_edicao_da_emenda_em_tramitacao(
+    client, editor_contabil, make_emenda, fase
+):
+    el = make_emenda(fase=fase)
+
+    r = get_edicao(client, editor_contabil, el)
+
+    assert r.status_code == 302
+    assert r.url == reverse("cmj.loa:emendaloa_detail", kwargs={"pk": el.pk})
+    assert any(SO_O_OPERADOR in aviso for aviso in avisos(r))
+
+
+@pytest.mark.spec("LOA-FASE-073")
+def test_editor_contabil_nao_grava_a_emenda_em_tramitacao_pela_tela(
+    client, editor_contabil, make_emenda
+):
+    el = make_emenda(fase=TR)
+
+    r = post_edicao(client, editor_contabil, el, finalidade="Alterada")
+
+    assert r.status_code == 302
+    assert any(SO_O_OPERADOR in aviso for aviso in avisos(r))
+    assert recarregar(el).finalidade == "Finalidade de teste"
+
+
+@pytest.mark.spec("LOA-FASE-073")
+def test_editor_contabil_nao_altera_a_emenda_em_tramitacao_pela_api(
+    api, editor_contabil, make_emenda
+):
+    el = make_emenda(fase=TR)
+
+    r = api(editor_contabil).patch(
+        f"/api/loa/emendaloa/{el.pk}/", {"finalidade": "Alterada"}, format="json"
+    )
+
+    assert r.status_code == 403
+    assert recarregar(el).finalidade == "Finalidade de teste"
+
+
+@pytest.mark.spec("LOA-FASE-073")
+def test_operador_da_loa_altera_a_emenda_em_tramitacao_pela_api(
+    api, operador_loa, make_emenda
+):
+    el = make_emenda(fase=TR)
+
+    r = api(operador_loa).patch(
+        f"/api/loa/emendaloa/{el.pk}/", {"finalidade": "Alterada"}, format="json"
+    )
+
+    assert r.status_code == 200, r.content
+    assert recarregar(el).finalidade == "Alterada"
+
+
+@pytest.mark.spec("LOA-FASE-073")
+@pytest.mark.parametrize("fase", [TR, AP])
+def test_editor_contabil_nao_altera_registros_da_emenda_em_tramitacao(
+    api, editor_contabil, registro_contabil, loa, fase
+):
+    registro = registro_contabil(fase)
+    url = f"/api/loa/emendaloaregistrocontabil/{registro.pk}/"
+    client = api(editor_contabil)
+    despesa = mommy.make(Despesa, loa=loa, _fill_optional=False)
+
+    respostas = [
+        client.delete(url),
+        client.patch(url, {"valor": "1.00"}, format="json"),
+        client.post(
+            "/api/loa/emendaloaregistrocontabil/",
+            {
+                "emendaloa": registro.emendaloa_id,
+                "despesa": despesa.pk,
+                "valor": "10.00",
+            },
+            format="json",
+        ),
+    ]
+
+    for r in respostas:
+        assert r.status_code == 400, r.content
+        assert SO_O_OPERADOR in str(r.json())
+    assert list(
+        EmendaLoaRegistroContabil.objects.filter(
+            emendaloa=registro.emendaloa
+        ).values_list("pk", "valor")
+    ) == [(registro.pk, Decimal("100.00"))]

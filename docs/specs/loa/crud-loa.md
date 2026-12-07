@@ -81,7 +81,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-010 [observado] Anônimo e conta comum veem só LOA publicada; quem tem
   `loa.emendaloa_full_editor` vê todas; operador de autor vê as publicadas e as cuja matéria ainda
   não virou norma, inclusive as sem matéria. É a mesma regra de `EmendaLoaService.loas_visiveis`.
-  Evidência: `cmj/loa/views/v_loa.py:136-154`, `cmj/loa/services/s_emendaloa.py:385-406`.
+  Evidência: `cmj/loa/views/v_loa.py:136-154`, `cmj/loa/services/s_emendaloa.py:425-446`.
 - LOA-CRUD-011 [observado] Ordem decrescente de id, quatro LOAs por página, paginação estática.
   Evidência: `cmj/loa/models/m_loa.py:167`, `cmj/loa/views/v_loa.py:116-117`,
   `cmj/loa/views/v_loa.py:129-134`.
@@ -191,7 +191,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-033 [implementado] O detalhe segue a visibilidade da lista (LOA-CRUD-010), pela mesma
   conferência da prestação de contas (`VisibilidadeLoaService.loa_visivel`): a LOA que o usuário não
   vê na lista responde 404, antes de qualquer cálculo. Evidência: `cmj/loa/views/v_loa.py:332-343`,
-  `cmj/loa/services/s_visibilidade.py:64-67`, `cmj/loa/services/s_emendaloa.py:385-406`.
+  `cmj/loa/services/s_visibilidade.py:64-67`, `cmj/loa/services/s_emendaloa.py:425-446`.
 - LOA-CRUD-034 [observado] Cada campo do layout passa pelo `hook_<campo>` da view. Se o hook levanta
   exceção, é chamado de novo com os mesmos argumentos e, se falhar outra vez, uma terceira vez só
   com o objeto, já sem tratamento: um resumo com erro roda três vezes e termina em erro 500.
@@ -203,7 +203,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-036 [implementado] O botão "Adicionar Emendas Impositivas" aparece quando a LOA não tem
   matéria ou a matéria não virou norma, para quem pode criar emenda: quem tem a permissão
   `loa.add_emendaloa` ou é operador de autor (`EmendaLoaService.pode_criar`, a mesma regra da
-  criação). Evidência: `cmj/loa/views/v_loa.py:303-322`, `cmj/loa/services/s_emendaloa.py:374-381`.
+  criação). Evidência: `cmj/loa/views/v_loa.py:303-322`, `cmj/loa/services/s_emendaloa.py:414-421`.
 - LOA-CRUD-037 [observado] Com norma, o campo matéria ou norma mostra "Norma Jurídica" com link para
   a norma; com matéria sem norma, o link da matéria, com a epígrafe curta no lugar do nome
   (`hook_materia`, que o `get_column` chama ao montar `materia|fk_urlize_for_detail`), e "Processo

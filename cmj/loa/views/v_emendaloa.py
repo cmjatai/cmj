@@ -823,7 +823,21 @@ class EmendaLoaCrud(MasterDetailCrud):
             # superusuário e quem tem as permissões do grupo Operador da LOA
             return EmendaLoa.edita_em_qualquer_fase(self.request.user)
 
+        def recusa_na_tramitacao(self, request):
+            """O editor contábil não altera a emenda na fase 20 ou acima: volta ao
+            detalhe com aviso (LOA-FASE-073). Devolve o redirecionamento, ou None."""
+            try:
+                EmendaLoa.service.validar_fora_da_tramitacao(request.user, self.object)
+            except ValidationError as e:
+                messages.warning(request, " ".join(e.messages))
+                return redirect(self.detail_url)
+            return None
+
         def post(self, request, *args, **kwargs):
+            recusa = self.recusa_na_tramitacao(request)
+            if recusa:
+                return recusa
+
             u = request.user
             if not u.is_anonymous and not self.edita_em_qualquer_fase:
                 if u.operadorautor_set.exists():
@@ -874,6 +888,10 @@ class EmendaLoaCrud(MasterDetailCrud):
             return super().form_valid(form)
 
         def get(self, request, *args, **kwargs):
+            recusa = self.recusa_na_tramitacao(request)
+            if recusa:
+                return recusa
+
             u = request.user
 
             if (

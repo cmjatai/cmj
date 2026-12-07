@@ -6,6 +6,10 @@ from django.db.models.deletion import CASCADE, PROTECT
 from django.utils import formats
 from django.utils.translation import gettext_lazy as _
 
+from cmj.loa.services.s_emendaloaregistrocontabil import (
+    EmendaLoaRegistroContabilService,
+)
+
 
 class EmendaLoaRegistroContabilManager(manager.Manager):
 
@@ -23,6 +27,7 @@ class EmendaLoaRegistroContabilManager(manager.Manager):
 
 
 class EmendaLoaRegistroContabil(models.Model):
+    service = EmendaLoaRegistroContabilService()
 
     objects = EmendaLoaRegistroContabilManager()
 

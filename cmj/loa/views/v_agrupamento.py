@@ -1,9 +1,11 @@
 import re
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Case, Value, When
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
 from cmj.loa.forms.f_agrupamento import AgrupamentoForm
@@ -36,7 +38,7 @@ class AgrupamentoCrud(MasterDetailCrud):
             if self.request.user.has_perm("loa.emendaloa_full_editor"):
                 url = self.resolve_url("update", args=(self.object.id,))
 
-            return url
+            return url if url and self.pode_alterar else ""
 
         @property
         def delete_url(self):
@@ -45,15 +47,46 @@ class AgrupamentoCrud(MasterDetailCrud):
             if self.request.user.has_perm("loa.emendaloa_full_editor"):
                 url = self.resolve_url("delete", args=(self.object.id,))
 
-            return url
+            return url if url and self.pode_alterar else ""
+
+        @cached_property
+        def pode_alterar(self):
+            # LOA-AGR-103: sem os links no agrupamento em tramitação
+            return Agrupamento.service.pode_alterar(self.request.user, self.object)
 
         @property
         def cancel_url(self):
             url = self.resolve_url("detail", args=(self.kwargs["pk"],))
             return url
 
-    class DeleteView(MasterDetailCrud.DeleteView):
+    class RecusaEmTramitacaoMixin:
+        """O editor contábil não altera o agrupamento em tramitação: a edição e a
+        exclusão voltam ao detalhe com aviso (LOA-AGR-103)."""
+
+        def recusa_em_tramitacao(self):
+            self.object = self.get_object()
+            try:
+                Agrupamento.service.validar_pode_alterar(self.request.user, self.object)
+            except ValidationError as e:
+                messages.warning(self.request, " ".join(e.messages))
+                return redirect(
+                    reverse("cmj.loa:agrupamento_detail", kwargs={"pk": self.object.pk})
+                )
+            return None
+
+        def get(self, request, *args, **kwargs):
+            return self.recusa_em_tramitacao() or super().get(request, *args, **kwargs)
+
+        def post(self, request, *args, **kwargs):
+            return self.recusa_em_tramitacao() or super().post(request, *args, **kwargs)
+
+    class DeleteView(RecusaEmTramitacaoMixin, MasterDetailCrud.DeleteView):
         permission_required = ("loa.emendaloa_full_editor",)
+
+        def delete(self, request, *args, **kwargs):
+            return self.recusa_em_tramitacao() or super().delete(
+                request, *args, **kwargs
+            )
 
     class CreateView(LoaContextDataMixin, MasterDetailCrud.CreateView):
         permission_required = ("loa.emendaloa_full_editor",)
@@ -139,7 +172,9 @@ class AgrupamentoCrud(MasterDetailCrud):
 
             return f"""<div class="emendas-list"><ul>{src}</ul></div>""", ""
 
-    class UpdateView(LoaContextDataMixin, MasterDetailCrud.UpdateView):
+    class UpdateView(
+        RecusaEmTramitacaoMixin, LoaContextDataMixin, MasterDetailCrud.UpdateView
+    ):
         permission_required = ("loa.emendaloa_full_editor",)
         layout_key = None
         form_class = AgrupamentoForm

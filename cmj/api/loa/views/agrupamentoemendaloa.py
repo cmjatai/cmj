@@ -1,5 +1,6 @@
 import logging
 
+from django.core.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
@@ -45,6 +46,7 @@ class AgrupamentoEmendaLoaViewSet:
             )
 
         agrupamento = agrupamento_emenda.agrupamento
+        self.recusar_em_tramitacao(request.user, agrupamento)  # LOA-AGR-103
         try:
             # sync agrupamento
             agrupamento.sync()
@@ -68,6 +70,21 @@ class AgrupamentoEmendaLoaViewSet:
                 "aviso_finalidade": aviso_finalidade,
             }
         )
+
+    @staticmethod
+    def recusar_em_tramitacao(usuario, agrupamento):
+        """O editor contábil não altera o agrupamento em tramitação (LOA-AGR-103)."""
+        try:
+            Agrupamento.service.validar_pode_alterar(usuario, agrupamento)
+        except ValidationError as e:
+            raise DRFValidationError(e.messages)
+
+    def perform_destroy(self, instance):
+        # LOA-AGR-103: a exclusão pela rota gerada passa pelo serviço do model
+        try:
+            AgrupamentoEmendaLoa.service.excluir(self.request.user, instance)
+        except ValidationError as e:
+            raise DRFValidationError(e.messages)
 
     @staticmethod
     def atualizar_finalidade(agrupamento):
@@ -98,6 +115,8 @@ class AgrupamentoEmendaLoaViewSet:
             raise DRFValidationError("Agrupamento ou Emenda inválidos.")
         except EmendaLoa.DoesNotExist:
             raise DRFValidationError("Emenda Impositiva não encontrada.")
+
+        self.recusar_em_tramitacao(request.user, agrupamento)  # LOA-AGR-103
 
         if el.fase not in self.FASES_PERMITIDAS_NA_INCLUSAO:
             raise DRFValidationError(

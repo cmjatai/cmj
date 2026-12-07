@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from cmj.loa.models.m_emendaloa import EmendaLoa, EmendaLoaParlamentar
 from cmj.loa.models.m_registrocontabil import EmendaLoaRegistroContabil
 from cmj.loa.services.s_agrupamento import AgrupamentoService
+from cmj.loa.services.s_agrupamentoemendaloa import AgrupamentoEmendaLoaService
 from cmj.loa.services.s_agrupamentoregistrocontabil import (
     AgrupamentoRegistroContabilService,
 )
@@ -452,6 +453,8 @@ class Agrupamento(models.Model):
 
 
 class AgrupamentoEmendaLoa(models.Model):
+    service = AgrupamentoEmendaLoaService()
+
     agrupamento = models.ForeignKey(
         "loa.Agrupamento",
         verbose_name=_("Agrupamento de Emenda Impositiva"),

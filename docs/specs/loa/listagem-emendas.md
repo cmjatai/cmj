@@ -52,7 +52,7 @@ mesma view, entram só no que afeta esta tela.
   usuário não pode ver respondem 404 na lista, na exportação, no ZIP e no registro, antes até da
   página de escolha e da verificação reCAPTCHA (LOA-LST-085 e 092). Assim, o formulário não mostra parlamentares, entidades e unidades
   de LOA que o usuário não pode ver. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
-  `cmj/loa/services/s_emendaloa.py:385-419`. Testes: `test_loa_inexistente_responde_404`,
+  `cmj/loa/services/s_emendaloa.py:425-459`. Testes: `test_loa_inexistente_responde_404`,
   `test_anonimo_recebe_404_em_loa_nao_publicada`; na base de desenvolvimento,
   `/loa/999999/emendaloa` respondeu 404 na lista e com `?pdf` (executado).
 - LOA-LST-004 [observado] São listadas as emendas da LOA da URL com `fase > 0`: o manager padrão
@@ -60,14 +60,14 @@ mesma view, entram só no que afeta esta tela.
   `cmj/loa/models/m_emendaloa.py:35-39`; SQL com `"fase" > 0 AND "loa_id" = 1` (executado).
 - LOA-LST-005 [implementado] Para usuário anônimo, LOA não publicada responde 404 (LOA-LST-003), e a
   lista só traz emendas de LOA com `publicado=True`. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
-  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:385-419`. Teste:
+  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`. Teste:
   `test_anonimo_recebe_404_em_loa_nao_publicada`, para a lista, `?pdf`, `?zip` e `?registrar`.
 - LOA-LST-006 [implementado] Em LOA publicada, qualquer usuário vê as emendas de todas as fases e de
   todos os autores. Em LOA não publicada, a conta comum recebe 404; o operador de autor vê todas se
   a matéria da LOA ainda não virou norma, e recebe 404 se já virou; quem tem
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
-  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:385-419`,
+  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`,
   `cmj/loa/views/v_loa.py:126-143`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
@@ -85,7 +85,7 @@ mesma view, entram só no que afeta esta tela.
   permissão de listagem do model (`list_emendaloa`), pela regra geral da API para relação com
   usuário (API-SER-032): o operador do autor não o recebe. A tela de edição continua
   recebendo `metadata.style`. Evidência: `cmj/api/loa/serializers/__init__.py:101-125`,
-  `cmj/loa/services/s_emendaloa.py:159-172`. Testes:
+  `cmj/loa/services/s_emendaloa.py:199-212`. Testes:
   `test_api_oculta_campos_internos_de_quem_nao_edita`,
   `test_api_mostra_campos_internos_a_quem_edita`,
   `test_busca_da_api_oculta_campos_internos_do_anonimo`; na LOA 2026, o detalhe de uma emenda pela
@@ -139,7 +139,7 @@ mesma view, entram só no que afeta esta tela.
   esse autor. O botão do ZIP aparece também para o responsável pelas Emendas Coletivas da LOA
   (LOA-LST-096); o de registro, não. Essa checagem ignora os filtros da tela. Evidência:
   `cmj/loa/views/v_emendaloa.py:166-210`, `cmj/loa/views/v_emendaloa.py:212-227`,
-  `cmj/loa/services/s_emendaloa.py:441-468`,
+  `cmj/loa/services/s_emendaloa.py:481-508`,
   `_templates/v2018/loa/emendaloa_filter.html:14-36`. Teste:
   `test_botoes_de_registro_consideram_as_emendas_dos_operadores_do_autor`; presentes para um
   operador e ausentes para anônimo e usuário comum (executado).
@@ -172,7 +172,7 @@ mesma view, entram só no que afeta esta tela.
   autor nem o responsável pelas Emendas Coletivas da LOA (LOA-LST-096) recebe `PermissionDenied`.
   Sem emenda disponível, a tela é exibida com a mensagem "Nenhuma
   Emenda Impositiva/Modificativa disponível para download.". Evidência:
-  `cmj/loa/views/v_emendaloa.py:385-402`, `cmj/loa/services/s_emendaloa.py:430-439`.
+  `cmj/loa/views/v_emendaloa.py:385-402`, `cmj/loa/services/s_emendaloa.py:470-479`.
 - LOA-LST-096 [implementado] O responsável pelas Emendas Coletivas da LOA
   (`Loa.responsavel_coletivas`, LOA-FASE-071) vê o botão "Baixar Emendas Liberadas" e baixa o ZIP
   das emendas da LOA de que é dono (`owner`) em fase `LIBERACAO_CONTABIL` (17) ou posterior, o
@@ -183,7 +183,7 @@ mesma view, entram só no que afeta esta tela.
   Emendas Liberadas" não aparece para ele, porque a emenda de dono sem autor não vira proposição
   (LOA-FASE-070). Quem tem as permissões do Operador da LOA mas não é o responsável da LOA continua
   sem o botão e recebe `PermissionDenied`. A regra fica em `EmendaLoaService` (`baixa_zip`,
-  `liberadas_para_zip` e `nome_do_zip`). Evidência: `cmj/loa/services/s_emendaloa.py:423-477`,
+  `liberadas_para_zip` e `nome_do_zip`). Evidência: `cmj/loa/services/s_emendaloa.py:463-517`,
   `cmj/loa/views/v_emendaloa.py:181-210`, `cmj/loa/views/v_emendaloa.py:385-447`. Testes:
   `test_responsavel_pelas_coletivas_ve_o_botao_do_zip_sem_o_de_registro`,
   `test_responsavel_sem_emenda_liberada_nao_ve_o_botao_do_zip`,
@@ -198,7 +198,7 @@ mesma view, entram só no que afeta esta tela.
   `LEIA-ME_emendas_nao_incluidas.txt`, que lista as emendas omitidas (id e epígrafe da matéria) e
   orienta a baixar de novo ou procurar o suporte. Sem falha, esse arquivo não existe. Evidência:
   `cmj/loa/views/v_emendaloa.py:58-71`, `cmj/loa/views/v_emendaloa.py:391-450`,
-  `cmj/loa/services/s_emendaloa.py:501-541`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
+  `cmj/loa/services/s_emendaloa.py:541-581`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
   `test_zip_gera_os_pdfs_no_processo_sem_usar_o_host`,
   `test_zip_omite_emenda_cujo_pdf_falha_e_lista_no_leia_me`, `test_zip_sem_falha_nao_tem_leia_me`,
   `test_documento_pdf_numera_artigos_a_partir_de_1_em_cada_documento`; na LOA 2026, o ZIP do autor
@@ -378,7 +378,7 @@ mesma view, entram só no que afeta esta tela.
   `settings.BASE_URL`, nunca com o `Host` da requisição. A exceção são os três relatórios de
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
-  `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:227`; fora da LOA,
+  `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
   `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:793`, `cmj/mixins.py:1113`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
   `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:751`.
@@ -530,7 +530,7 @@ mesma view, entram só no que afeta esta tela.
   `{bairro}`, `{entidade}` e `{entidade__nome_fantasia}` são trocados pelo valor correspondente da
   emenda, em maiúsculas; qualquer outro marcador sai vazio. São os marcadores do texto de ajuda do
   campo. A troca é `EmendaLoaService.substituir_marcadores`, que a prévia do agrupamento também usa
-  (LOA-AGR-097). Evidência: `cmj/loa/services/s_emendaloa.py:240-272`,
+  (LOA-AGR-097). Evidência: `cmj/loa/services/s_emendaloa.py:280-312`,
   `cmj/loa/models/m_emendaloa.py:71-73`, `cmj/loa/models/m_emendaloa.py:567-596`,
   `cmj/loa/forms/f_emendaloa.py:131`. Testes: `test_finalidade_ignora_marcador_fora_da_lista`,
   `test_finalidade_substitui_marcadores_permitidos`.
@@ -573,7 +573,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-055 [implementado] Nessas vias, cada registro contábil soma o seu valor em "Soma do
   Agrupamento", e cada emenda listada no grupo soma o seu valor uma única vez em "Soma das Emendas do
   Agrupamento", mesmo que tenha mais de um registro nele. Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:234-239`, `cmj/loa/models/m_registrocontabil.py:70-75`. Teste:
+  `cmj/loa/services/s_listagem_emendas.py:234-239`, `cmj/loa/models/m_registrocontabil.py:75-80`. Teste:
   `test_emenda_com_dois_registros_no_grupo_entra_uma_vez_na_soma_das_emendas`; LOA 2026,
   `fase=50&parlamentares=177&tipo=10`, inserção por unidade: as três emendas, uma delas (368) com
   dois registros na unidade 23, saíram com "Soma das Emendas do Agrupamento" de 582.869,25, igual à

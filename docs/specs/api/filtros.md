@@ -116,14 +116,14 @@ Como o filterset é escolhido está em [gerador.md](./gerador.md) (`API-GER`).
   autor. Para esses usuários os três campos não valem como filtro nem como ordenação. Quem pode
   vê-los em alguma emenda continua filtrando por eles; `owner` exige ainda `list_emendaloa`
   (API-SER-032). Evidência:
-  `cmj/api/loa/serializers/__init__.py:107-116`, `cmj/loa/services/s_emendaloa.py:174-186`.
+  `cmj/api/loa/serializers/__init__.py:107-116`, `cmj/loa/services/s_emendaloa.py:214-226`.
 - API-FIL-024 [acordado] Em `loa/emendaloa`, quem vê `metadata` e `search` em alguma emenda filtra
   e ordena por eles em todas, inclusive nas emendas em que não os recebe: é o caso do operador de
   autor diante das emendas dos outros autores. Aceito em 2026-11-22 porque não há o que revelar:
   (executado) o `metadata` das 907 emendas da base local só guarda `style`, o layout de impressão,
   e o `search` é a epígrafe, o texto dos artigos e os parlamentares, que a busca da listagem
   pública já pesquisa para qualquer usuário. Guardar conteúdo reservado no `metadata` da emenda
-  exige rever esta regra. Evidência: `cmj/loa/services/s_emendaloa.py:174-186`,
+  exige rever esta regra. Evidência: `cmj/loa/services/s_emendaloa.py:214-226`,
   `cmj/api/forms.py:116-131`, `cmj/loa/models/m_emendaloa.py:376-398`,
   `cmj/loa/forms/f_emendaloa.py:672`.
 - API-FIL-025 [acordado] A conferência da ordenação por relação (API-FIL-021) é por rota, e não

@@ -337,7 +337,11 @@ class EmendaLoaRegistroContabilViewSet:
 
     def perform_destroy(self, instance):
         self.recusar_se_agrupada(instance.emendaloa)
-        super().perform_destroy(instance)
+        # LOA-FASE-073: a exclusão passa pelo serviço do model
+        try:
+            EmendaLoaRegistroContabil.service.excluir(self.request.user, instance)
+        except DjangoValidationError as e:
+            raise DRFValidationError(e.messages)
 
     def permission_denied(self, request, message=None, **kwargs):
         if request.user.is_authenticated:

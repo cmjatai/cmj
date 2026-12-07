@@ -33,23 +33,23 @@ finalidade de um agrupamento. As regras do agrupamento estão em `docs/specs/loa
   digitada pelo editor é tratada à parte (LOA-AGR-053 de `docs/specs/loa/edicao-agrupamento.md`): na
   inclusão e na remoção de emenda a I.A. não é chamada, e a falha da I.A. no Ctrl+clique a mantém.
   Evidência:
-  `cmj/loa/models/m_agrupamento.py:203-247`. Teste: `test_update_finalidade_limpa_e_repassa_erro`.
+  `cmj/loa/models/m_agrupamento.py:204-248`. Teste: `test_update_finalidade_limpa_e_repassa_erro`.
 - GENIA-LOA-005 [implementado] Na preparação da emenda coletiva, a finalidade automática só é gerada
   quando o agrupamento não tem finalidade própria, uma vez por grupo de unidade e entidade. Na
   prévia, a falha da I.A. deixa a finalidade automática vazia e grava o aviso em `aviso_finalidade`.
   Na geração das emendas coletivas, a falha interrompe a operação antes de criar qualquer emenda.
-  Evidência: `cmj/loa/models/m_agrupamento.py:308-320`. Testes: `test_previa_marca_aviso`,
+  Evidência: `cmj/loa/models/m_agrupamento.py:309-321`. Testes: `test_previa_marca_aviso`,
   `test_geracao_da_coletiva_interrompe_com_mensagem`.
 - GENIA-LOA-006 [implementado] O usuário é informado da falha da I.A. em cada fluxo:
   - geração manual da finalidade (Ctrl+clique no campo): resposta 400 com a mensagem, exibida como
-    mensagem suspensa da tela (LOA-AGR-090). O campo volta ao texto gravado. Evidência: `cmj/api/loa/views/agrupamento.py:163-165`. Teste:
+    mensagem suspensa da tela (LOA-AGR-090). O campo volta ao texto gravado. Evidência: `cmj/api/loa/views/agrupamento.py:182-184`. Teste:
     `test_geracao_manual_responde_400_com_mensagem`.
   - inclusão e remoção de emenda: a operação é concluída e a resposta traz `aviso_finalidade` e a
     finalidade atualizada (`agrupamento_finalidade`), e a tela exibe o aviso como mensagem suspensa
     (LOA-AGR-090). Unidades ou
     entidades diferentes só geram aviso quando apagam uma finalidade digitada (LOA-AGR-053). Na remoção, a finalidade é gerada depois de a emenda sair
-    do agrupamento. Evidência: `cmj/api/loa/views/agrupamentoemendaloa.py:59-86`,
-    `cmj/api/loa/views/agrupamentoemendaloa.py:129`,
+    do agrupamento. Evidência: `cmj/api/loa/views/agrupamentoemendaloa.py:61-103`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py:148`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:415`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:510`. Testes:
     `test_inclusao_conclui_e_avisa`, `test_inclusao_sem_erro_devolve_finalidade_gerada`,
@@ -58,7 +58,7 @@ finalidade de um agrupamento. As regras do agrupamento estão em `docs/specs/loa
     `_templates/v2018/loa/pdf/agrupamento_preview.html:40-44`.
   - geração das emendas coletivas: resposta 400 com a mensagem, exibida como mensagem suspensa
     (LOA-AGR-090). Evidência:
-    `cmj/api/loa/views/agrupamento.py:172-189`. Teste:
+    `cmj/api/loa/views/agrupamento.py:191-211`. Teste:
     `test_geracao_da_coletiva_interrompe_com_mensagem`.
 
 ## Decisões

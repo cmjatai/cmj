@@ -301,6 +301,13 @@ class AgrupamentoRegistroContabilViewSet:
 
     permission_classes = (AgrupamentoRegistroContabilPermission,)
 
+    def perform_destroy(self, instance):
+        # LOA-AGR-103: a exclusão passa pelo serviço do model
+        try:
+            AgrupamentoRegistroContabil.service.excluir(self.request.user, instance)
+        except DjangoValidationError as e:
+            raise DRFValidationError(e.messages)
+
     @action(
         methods=[
             "post",

@@ -137,8 +137,8 @@ class EmendaLoaService:
         """Permissão de edição da emenda pela API (LOA-EMD-005, LOA-EMD-076, LOA-EMD-085).
 
         Com ``change_emendaloa``, edita sempre. Sem ela, exige emenda sem matéria e,
-        além disso, ``emendaloa_full_editor`` ou ser o autor do dono com a emenda até
-        a fase 12 ou na fase 17.
+        além disso, ``emendaloa_full_editor`` com a emenda antes da fase 20
+        (LOA-FASE-073) ou ser o autor do dono com a emenda até a fase 12 ou na fase 17.
         """
         from cmj.loa.models import EmendaLoa
 
@@ -148,6 +148,8 @@ class EmendaLoaService:
             return True
         if emenda.materia_id:
             return False
+        if self.travada_na_tramitacao(user, emenda):  # LOA-FASE-073
+            return False
         if user.has_perm("loa.emendaloa_full_editor"):
             return True
         fase = (
@@ -155,6 +157,44 @@ class EmendaLoaService:
             or emenda.fase == EmendaLoa.LIBERACAO_CONTABIL
         )
         return fase and self.e_autor_da_emenda(user, emenda)
+
+    # ------------------------------------------------- emenda em tramitação
+
+    MENSAGEM_EM_TRAMITACAO = (
+        'A Emenda está na fase "{fase}". Só o Operador da LOA a altera.'
+    )
+
+    @staticmethod
+    def em_tramitacao(emenda):
+        """A emenda está na fase 20 ou acima (LOA-FASE-073, D16)."""
+        from cmj.loa.models import EmendaLoa
+
+        return emenda.fase >= EmendaLoa.EM_TRAMITACAO
+
+    def travada_na_tramitacao(self, user, emenda):
+        """O editor contábil não altera a emenda em tramitação (LOA-FASE-073, D17).
+
+        Editor contábil é quem tem ``emendaloa_full_editor`` sem as permissões do
+        Operador da LOA; o Operador da LOA e o superusuário seguem LOA-FASE-065. O autor
+        tem as próprias regras de fase.
+        """
+        from cmj.loa.models import EmendaLoa
+
+        if not user or user.is_anonymous:
+            return False
+        return (
+            self.em_tramitacao(emenda)
+            and user.has_perm("loa.emendaloa_full_editor")
+            and not EmendaLoa.edita_em_qualquer_fase(user)
+        )
+
+    def validar_fora_da_tramitacao(self, user, emenda):
+        """Recusa com ``ValidationError`` a alteração da emenda em tramitação pelo editor
+        contábil (LOA-FASE-073)."""
+        if self.travada_na_tramitacao(user, emenda):
+            raise ValidationError(
+                self.MENSAGEM_EM_TRAMITACAO.format(fase=emenda.get_fase_display())
+            )
 
     def ve_campos_internos(self, user, emenda):
         """Vê ``owner``, ``metadata`` e ``search`` da emenda na API (LOA-LST-091).
