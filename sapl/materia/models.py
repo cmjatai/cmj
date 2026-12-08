@@ -2370,3 +2370,8 @@ class AnaliseSimilaridade(models.Model):
             "materia_2": self.materia_2,
             "similaridade": self.similaridade,
         }
+
+    def ws_sync(self):
+        # GENIA-SIM-011: nenhuma tela consome a análise pelo canal de
+        # sincronização, e as tasks gravam milhares de pares de uma vez
+        return False

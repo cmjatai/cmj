@@ -1,4 +1,5 @@
 import importlib
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -24,7 +25,11 @@ from cmj.utils.genia.loa_agrupamento import (
 )
 from cmj.utils.genia.similaridade import IAAnaliseSimilaridadeService
 from sapl.base.models import Metadata
-from sapl.materia.models import MateriaLegislativa, TipoMateriaLegislativa
+from sapl.materia.models import (
+    AnaliseSimilaridade,
+    MateriaLegislativa,
+    TipoMateriaLegislativa,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -593,3 +598,66 @@ def test_migration_remove_ia_model_name_sem_reescrever_o_yaml():
     assert remove("PROMPTs:\n  - ia_model_name: x\n    status: True\n") is None
     assert remove("PROMPTs:\n  - mask: |\n      ia_model_name: x\n") is None
     assert remove("PROMPTs: []\n") is None
+
+
+# ----------------------------------------------------------------------
+# Similaridade: fila e canal de sincronização
+# ----------------------------------------------------------------------
+
+RAIZ = Path(__file__).resolve().parents[3]
+
+
+@pytest.mark.spec("GENIA-SIM-010")
+def test_tasks_de_similaridade_vao_para_a_fila_cq_ia():
+    from sapl.base import tasks
+
+    assert tasks.task_analise_similaridade_entre_materias.queue == "cq_ia"
+    assert (
+        tasks.task_analise_similaridade_entre_materia_via_classificacao.queue == "cq_ia"
+    )
+
+
+@pytest.mark.spec("GENIA-SIM-010")
+@pytest.mark.parametrize(
+    "script, linha",
+    [
+        ("docker/start.sh", "    -Q:ia cq_ia -c:ia 2 \\"),
+        ("docker/start-dev.sh", "    -Q:8 cq_ia \\"),
+    ],
+)
+def test_fila_cq_ia_tem_no_proprio_nos_scripts(script, linha):
+    linhas = (RAIZ / script).read_text(encoding="utf-8").splitlines()
+    # só essa linha, fora os comentários, atende a fila
+    comandos = [li for li in linhas if not li.lstrip().startswith("#")]
+    assert [li for li in comandos if "cq_ia" in li] == [linha]
+
+
+def _avisos_do_canal(gravar, model):
+    """Os avisos de ``model`` que o signal de sincronização manda ao canal
+    enquanto ``gravar`` roda, sem passar pelo Redis."""
+    enviados = []
+
+    async def group_send(grupo, evento):
+        enviados.append(evento)
+
+    camada = SimpleNamespace(group_send=group_send)
+    with mock.patch(
+        "cmj.painelset.signals_sync_refresh.get_channel_layer", return_value=camada
+    ):
+        gravar()
+    return [e for e in enviados if e["message"]["model"] == model]
+
+
+@pytest.mark.spec("GENIA-SIM-011")
+def test_analise_de_similaridade_nao_avisa_o_canal_de_sincronizacao(materia):
+    outra = baker.make(MateriaLegislativa, tipo=materia.tipo)
+
+    def gravar_e_apagar():
+        analise = AnaliseSimilaridade.objects.create(materia_1=outra, materia_2=materia)
+        analise.similaridade = 85
+        analise.save()
+        analise.delete()
+
+    assert _avisos_do_canal(gravar_e_apagar, "analisesimilaridade") == []
+    # a matéria, no mesmo app, continua avisando: a troca da camada funciona
+    assert _avisos_do_canal(materia.save, "materialegislativa")

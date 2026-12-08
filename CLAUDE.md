@@ -153,7 +153,9 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   `core/auditlog`): contas, senhas, grupos e permissões ficam nas telas de usuário, e a auditoria,
   na tela de pesquisa. A auditoria não guarda o campo `password` (`AuditoriaService`).
 - **Celery**: toda task declara `queue=`: `cq_arq`, `cq_core`, `cq_videos`, `cq_base`,
-  `cq_painelset` ou `cq_cms`. Fila nova exige alterar os `docker/start*.sh`.
+  `cq_painelset`, `cq_cms` ou `cq_ia`. Fila nova exige alterar os `docker/start*.sh`. Código que roda
+  ao carregar o Django (`ready()`) não faz `inspect` nem `ping` no processo principal de um worker:
+  isso deixa um só filho do pool recebendo tarefas (`docs/specs/infra/celery.md`).
 - **Solr**: índices só em `cmj/search/search_indexes.py` e `cmj/arq/search_indexes.py`. Model novo
   entra também em `MODELS_SOLR_*` de `cmj/haystack.py`.
 - **WebSocket**: `consumers.py` e `routing.py` em `core`, `painelset` e `search`, somados em `cmj/asgi.py`.
@@ -286,6 +288,9 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   lado Django, composables do lado Vue, CSS e testes. Leia antes de mexer em `_frontend/v8`, `_templates/v8` ou `cmj/v8`.
 - `docs/specs/infra/endpoints-operacao.md`: quem alcança `/metrics`, `/health/`, `/ready/`, `/version/`
   e `/nginx_status` (nginx do container e `EndpointRestrictionMiddleware`). Leia antes de alterá-los.
+- `docs/specs/infra/celery.md`: nós do Celery na produção e no desenvolvimento, filas e processos de
+  cada um, nomes para o celery-exporter, o que o processo principal do worker não faz ao carregar
+  o Django e o alerta de fila parada. Leia antes de mexer nos `docker/start*.sh` ou criar fila.
 - `docs/specs/infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, do git, em
   `PORTALCMJ_VERSION` e na tag que o CI cria a cada push no master) e dos frontends
   (`<frontend>.AAAA.MM.N`, incrementada pelo `prebuild` e gravada no service worker).

@@ -31,6 +31,14 @@ class AppConfig(apps.AppConfig):
         if "sqlite3" in settings.DATABASES["default"]["ENGINE"]:
             return
 
+        # INFRA-CEL-001: no processo principal de um worker do Celery, o inspect
+        # abaixo (broadcast) roda antes de o pool criar os filhos e deixa só um
+        # deles recebendo tarefas. O agendamento fica com o gunicorn e o daphne.
+        from cmj.core.services.s_processo import ProcessoAtual
+
+        if ProcessoAtual.do_sistema().e_worker_do_celery():
+            return
+
         try:
             i = celery_app.control.inspect()
 

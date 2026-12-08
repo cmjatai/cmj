@@ -339,6 +339,37 @@ groups:
           summary: 'O worker {{ .Labels.hostname }} parou de responder.'
           description: As tarefas da fila dele deixam de ser processadas.
 
+      # Fila com tarefas e nenhuma iniciada nela em 10 min: o nó que a atende está no ar,
+      # mas parou de consumir (em 2026-12-08 o nó geral ficou assim por 90 min).
+      - uid: portalcmj-celery-fila-parada
+        title: Fila do Celery parada
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: >-
+                (max by (queue_name) (celery_queue_length) > 0)
+                unless on (queue_name)
+                (sum by (queue_name) (increase(celery_task_started_total[10m])) > 0)
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+              refId: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severidade: alto }
+        annotations:
+          summary: 'A fila {{ .Labels.queue_name }} tem tarefas e nenhuma começou em 10 min.'
+          description: O nó que atende a fila está no ar, mas parou de consumir. Veja o log do nó (Timed out waiting for UP, missed heartbeat) e reinicie a cor se preciso.
+
       - uid: portalcmj-lentidao
         title: Lentidão
         condition: C

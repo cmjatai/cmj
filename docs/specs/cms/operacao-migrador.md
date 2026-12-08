@@ -192,10 +192,10 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
   erro, sem ler a origem e sem registro, com uma linha de aviso no log.
   Evidência: `cmj/cms/tasks/t_migrador.py:41`.
 - CMS-OPE-075 [implementado] Na produção, a fila `cq_cms` é atendida pelo nó `longas` do
-  `docker/start.sh`, junto de `cq_videos` e `cq_base`, sem nó próprio; no desenvolvimento, por
+  `docker/start.sh`, junto de `cq_videos`, sem nó próprio; no desenvolvimento, por
   um trabalhador com um processo. A execução simultânea do migrador não depende do número de
   processos: quem não consegue a trava não faz nada (CMS-OPE-020 e 021).
-  Evidência: `docker/start.sh:67`, `docker/start-dev.sh:62`.
+  Evidência: `docker/start.sh:73`, `docker/start-dev.sh:62`.
 
 ### Retenção
 

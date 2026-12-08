@@ -113,7 +113,8 @@ if [ "$login" != 200 ]; then
 fi
 regras="$(curl -s --max-time 10 "${GAUTH[@]}" "$GRAF/api/v1/provisioning/alert-rules" \
     | python3 -c 'import json,sys; print(len([r for r in json.load(sys.stdin) if r.get("uid","").startswith("portalcmj-")]))' 2>/dev/null)"
-if [ "${regras:-0}" = 9 ]; then passa "9 regras de alerta carregadas"; else falha "regras de alerta carregadas: ${regras:-0} (esperado 9)"; fi
+esperadas="$(grep -c '^      - uid: portalcmj-' "$(dirname "$0")/../grafana/provisioning/alerting/regras.yml")"
+if [ "${regras:-0}" = "$esperadas" ]; then passa "$esperadas regras de alerta carregadas"; else falha "regras de alerta carregadas: ${regras:-0} (esperado $esperadas)"; fi
 
 url_contato="$(curl -s --max-time 10 "${GAUTH[@]}" "$GRAF/api/v1/provisioning/contact-points?name=portalcmj" \
     | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["settings"].get("url",""))' 2>/dev/null)"
