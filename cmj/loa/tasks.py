@@ -6,70 +6,36 @@ logger = get_task_logger(__name__)
 
 
 def task_register_emendaloa_proposicao_function(*args, **kwargs):
-    from cmj.loa.models import EmendaLoa, Loa
-    from sapl.base.models import OperadorAutor
+    """Registro em lote no próprio processo (fora do container), LOA-LST-097."""
+    from cmj.loa.services.s_registro_proposicoes import RegistroDoLote
 
-    loa_id = args[0]
-    user_id = args[1]
-
-    loa = Loa.objects.get(id=loa_id)
-
-    autor_operado = OperadorAutor.objects.filter(user_id=user_id).first()
-    if not autor_operado:
-        logger.error(f"User ID: {user_id} não está associado a nenhum Autor.")
-        return
-    autor_operado = autor_operado.autor
-    operadores = OperadorAutor.objects.filter(autor=autor_operado).values_list(
-        "user_id", flat=True
-    )
-
-    emendas = (
-        loa.emendaloa_set.filter(
-            fase=EmendaLoa.LIBERACAO_CONTABIL, owner_id__in=operadores
-        )
-        .order_by("tipo", "id")
-        .distinct()
-    )
-
-    for emenda in emendas:
-        md = emenda.metadata or {}
-        md["register_emendaloa_proposicao_task"] = {
-            "user_id": user_id,
-        }
-        emenda.metadata = md
-        emenda.save(update_fields=["metadata"])
-
-    for emenda in emendas:
-        try:
-            if emenda.materia:
-                logger.warning(
-                    f"EmendaLoa ID: {emenda.id} já está vinculada à Matéria ID: {emenda.materia.id}, pulando registro."
-                )
-                continue
-
-            if emenda.proposicao and (
-                emenda.proposicao.data_envio or emenda.proposicao.data_recebimento
-            ):
-                logger.warning(
-                    f"EmendaLoa ID: {emenda.id} já está vinculada à Proposição ID: {emenda.proposicao.id} que já foi enviada ou aprovada, pulando registro."
-                )
-                continue
-
-            emenda.registrar_proposicao()
-        except Exception as e:
-            metadata = emenda.metadata or {}
-            metadata.pop("register_emendaloa_proposicao_task", None)
-            emenda.metadata = metadata
-            emenda.save(update_fields=["metadata"])
-            logger.error(
-                f"Erro ao registrar proposição para EmendaLoa ID: {emenda.id}: {e}"
-            )
-
-    logger.info(
-        f"Registering emendaloa proposicao for LOA ID: {loa_id} by User ID: {user_id}"
-    )
+    loa_id, user_id = args[0], args[1]
+    RegistroDoLote.no_processo().iniciar(loa_id, user_id)
 
 
 @app.task(queue="cq_base", bind=True)
 def task_register_emendaloa_proposicao(self, *args, **kwargs):
-    return task_register_emendaloa_proposicao_function(*args, **kwargs)
+    # LOA-LST-097: marca as emendas e despacha as duas etapas do registro
+    from cmj.loa.services.s_registro_proposicoes import RegistroDoLote
+
+    loa_id, user_id = args[0], args[1]
+    RegistroDoLote.from_settings().iniciar(loa_id, user_id)
+
+
+@app.task(queue="cq_base", bind=True)
+def task_ajustar_documento_emendaloa(self, emenda_id):
+    # LOA-LST-097: primeira etapa, uma emenda por task, em paralelo
+    from cmj.loa.services.s_registro_proposicoes import AjusteDoDocumento
+
+    AjusteDoDocumento().ajustar(emenda_id)
+
+
+@app.task(queue="cq_base", bind=True)
+def task_registrar_proposicoes_emendaloa(self, loa_id, user_id, ids):
+    # LOA-LST-097: segunda etapa, as proposições do lote em ordem
+    from cmj.loa.services.s_registro_proposicoes import (
+        RegistroEmOrdem,
+        SelecaoDoLote,
+    )
+
+    RegistroEmOrdem(SelecaoDoLote()).registrar(loa_id, user_id, ids)

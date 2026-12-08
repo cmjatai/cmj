@@ -174,7 +174,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   informa o usuário em `EmendaLoa._usuario_fase` antes do `save()`, e o signal consome o atributo para
   que ele não valha no `save()` seguinte. Na criação pela API, o histórico inicial recebe o usuário logo
   após o `save()`. O detalhe da emenda mostra o usuário ao superusuário. Evidência:
-  `cmj/loa/models/m_emendaloa.py:993-1002`, `cmj/loa/signals.py:23-38`,
+  `cmj/loa/models/m_emendaloa.py:1017-1026`, `cmj/loa/signals.py:23-38`,
   `cmj/api/loa/views/emendaloa.py:104-133`, `cmj/loa/forms/f_emendaloa.py:668`,
   `cmj/loa/views/v_emendaloa.py:906`, `cmj/loa/models/m_agrupamento.py:352-420`,
   `cmj/api/loa/views/agrupamentoemendaloa.py:144`, `cmj/loa/forms/f_agrupamento.py:338-344`,
@@ -201,7 +201,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   - ela segue para a matéria pelo Operador da LOA, que vincula a matéria na edição (LOA-EMD-025) e
     escolhe a fase 20 (LOA-FASE-054).
   - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:402-409`),
-    `cmj/loa/models/m_emendaloa.py:900-906`, `cmj/loa/tasks.py:22-32`.
+    `cmj/loa/models/m_emendaloa.py:924-934`, `cmj/loa/services/s_registro_proposicoes.py:47-70`.
 
   Decidido em 2026-11-26.
 
@@ -221,7 +221,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `cmj/loa/models/m_emendaloa.py:35-60`, confirmado pelo SQL de `Agrupamento.emendas`.
 - LOA-FASE-003 [observado] Cada `save()` cuja fase difere do último histórico cria um registro em
   `EmendaLoaHistoricoFase`, com fase, horário e, quando informado, o usuário (LOA-FASE-067).
-  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:978-1010`.
+  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:1002-1034`.
 
 ### Transições
 
@@ -273,7 +273,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 - LOA-FASE-041 [observado] A proposição só é gerada pelo registro em lote da listagem, que processa
   as emendas na fase 17 criadas por operadores do mesmo autor. O registro individual pelo detalhe foi
   removido em 2026-11-20 (LOA-EMD-086 de `docs/specs/loa/edicao-emenda.md`). Emenda de dono sem
-  autor não vira proposição (LOA-FASE-070). Evidência: `cmj/loa/tasks.py:26-32`.
+  autor não vira proposição (LOA-FASE-070). Evidência: `cmj/loa/services/s_registro_proposicoes.py:47-55`.
 - LOA-FASE-042 [observado] Emenda na fase -10 não pode ser removida do agrupamento. Evidência:
   `cmj/api/loa/views/agrupamentoemendaloa.py:43-46`.
 - LOA-FASE-043 [retirada] O total de impedimentos do parlamentar considerava emendas que já

@@ -452,7 +452,7 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
   - inserções + deduções;
   - Valor Global − inserções.
   - Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:223-249`,
-    `cmj/loa/models/m_emendaloa.py:815-837`.
+    `cmj/loa/models/m_emendaloa.py:812-833`.
 
 ## Dúvidas
 

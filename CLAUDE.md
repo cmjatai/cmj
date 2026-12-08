@@ -337,7 +337,7 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   resumos do detalhe (por parlamentar, unidade e entidade) e `LoaService.update_disponibilidades`.
   Leia antes de alterar essas telas ou esses cálculos.
 - `docs/specs/loa/listagem-emendas.md`: listagem das emendas da LOA, filtros, cache do cartão, PDF da
-  listagem e dependências do v2018. Leia antes de alterar essa tela.
+  listagem, registro em lote das proposições (em duas etapas, no Celery) e dependências do v2018. Leia antes de alterar essa tela.
 - `docs/specs/loa/prestacao-contas-tela.md`: lado Django de `/loa/<pk>/prestacaoconta`: rota, gate do
   reCAPTCHA, relatório para impressão (`?print=True`) e `InfoFilterMixin`. Leia antes de alterar a
   view, os templates do relatório ou o mixin do reCAPTCHA.

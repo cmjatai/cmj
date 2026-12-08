@@ -1,15 +1,17 @@
 # LOA: listagem, filtragem e exportação das emendas (PDF e XLSX)
 
 Status: observado
-Última verificação: 2026-12-06 (sobre o commit `7ec2e2f75`, com as mudanças descritas aqui)
+Última verificação: 2026-12-08 (branch `loa-registro-proposicoes`, sobre o commit `09d1b822c`)
 Código principal: `cmj/loa/views/v_emendaloa.py` (`EmendaLoaCrud.ListView`),
 `cmj/loa/services/s_listagem_emendas.py` (totalização e planilhas do XLSX),
 `cmj/loa/forms/f_emendaloa.py` (`EmendaLoaFilterSet`), `cmj/loa/forms/f_mixins.py`,
 `cmj/loa/signals.py`, `_templates/v2018/loa/emendaloa_filter.html`,
 `_templates/v2018/loa/emendaloa_filter_cache.html`, `_templates/v2018/loa/pdf/emendaloa_list.html`,
 `_templates/v2018/css/emendaloa-list.css`, `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js`,
-`_frontend/v2018/src/__apps/loa/scss/loa.scss`
-Testes: `cmj/loa/tests/test_listagem_emendas.py`, `cmj/utils/tests/test_utils_report.py` e
+`_frontend/v2018/src/__apps/loa/scss/loa.scss`, `cmj/loa/services/s_registro_proposicoes.py` e
+`cmj/loa/tasks.py` (registro em lote das proposições)
+Testes: `cmj/loa/tests/test_listagem_emendas.py`, `cmj/loa/tests/test_registro_proposicoes.py`,
+`cmj/utils/tests/test_utils_report.py` e
 `_frontend/v2018/tests/apps/loa/`, para as regras `[implementado]`. As demais regras não têm teste.
 
 As regras `[observado]` descrevem o que o código faz hoje e nenhuma foi confirmada como
@@ -164,8 +166,27 @@ mesma view, entram só no que afeta esta tela.
   `test_registro_do_operador_vai_para_a_lista_de_proposicoes`; na LOA 2026, anônimo e conta comum
   voltaram para `/loa/2026/emendaloa` com o aviso, sem disparar o registro (executado). O registro
   gera o PDF de cada emenda no processo, por `EmendaLoa.service.documento_pdf`, sem requisição HTTP, e
-  funciona também em LOA não publicada (`cmj/loa/models/m_emendaloa.py:839-861`, teste
+  funciona também em LOA não publicada (`cmj/loa/models/m_emendaloa.py:854-879`, teste
   `test_registro_pela_listagem_gera_pdf_sem_http_em_loa_nao_publicada`).
+- LOA-LST-097 [implementado] O registro em lote (LOA-LST-016) tem duas etapas. Na primeira, o
+  documento de cada emenda do lote é ajustado (LOA-LST-098) por uma task própria na fila `cq_base`,
+  e essas tasks rodam em paralelo; a emenda já ligada a matéria, com proposição enviada ou de dono
+  sem autor (LOA-FASE-070) não é ajustada. Quando todas terminam, uma task cria as proposições em
+  sequência, na ordem tipo e id, como antes, com o número seguinte ao maior do autor no ano e o PDF
+  renderizado uma vez no espaçamento guardado pelo ajuste, o mesmo PDF que o ajuste produziu. A
+  emenda cujo ajuste falhou é ajustada de novo na segunda etapa. No Celery, as etapas formam um
+  chord, que o backend `django-db` conta no banco; fora do container, rodam no processo, uma
+  emenda por vez. Evidência: `cmj/loa/services/s_registro_proposicoes.py:211-225`,
+  `cmj/loa/services/s_registro_proposicoes.py:176-190`,
+  `cmj/loa/services/s_registro_proposicoes.py:101-156`, `cmj/loa/tasks.py:16-41`,
+  `cmj/loa/models/m_emendaloa.py:936-939`.
+- LOA-LST-098 [implementado] O ajuste do documento sobe o espaçamento das linhas de 5 em 5 enquanto o
+  PDF cabe numa página e desce de 1 em 1 depois que passa, e grava a emenda uma vez, no fim, com o
+  estilo final; antes gravava a cada tentativa, com auditoria, índice e aviso de WebSocket em cada
+  gravação (na LOA 2027, até 32 gravações e 33 renderizações por emenda). O estilo gravado e o PDF
+  são os mesmos de antes: quando o texto de fechamento já está na última página, o estilo fica 1
+  abaixo do espaçamento do PDF. O ajuste que não muda o estilo não grava a emenda. Evidência:
+  `cmj/loa/models/m_emendaloa.py:835-922`.
 - LOA-LST-084 [retirada] Substituída por LOA-EMD-086 de `docs/specs/loa/edicao-emenda.md`: o registro de
   proposição pelo detalhe da emenda foi removido em 2026-11-20.
 - LOA-LST-018 [observado] Com `?zip`, usuário anônimo ou que não seja superusuário, operador de
@@ -782,6 +803,9 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
   filtradas; o PDF não muda).
 - D37. Resolvida em 2026-12-06: LOA-LST-096 (o responsável pelas Emendas Coletivas da LOA baixa o
   ZIP das emendas de que é dono, da fase 17 em diante, sem o botão de registro).
+- D38. Resolvida em 2026-12-08: LOA-LST-097 e LOA-LST-098 (o registro em lote demorava de 95 a
+  170 s por clique; o ajuste do documento roda em paralelo, e as proposições continuam numeradas
+  na ordem tipo e id, em vez de na ordem em que cada emenda termina).
 
 ## Fora do escopo
 
