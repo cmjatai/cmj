@@ -77,10 +77,15 @@ groups:
             datasourceUid: prometheus
             model:
               # Só discos locais: fora montagens de rede (fuse.*, como sshfs) e as
-              # do snap, que repetem o mesmo disco.
+              # do snap, que repetem o mesmo disco. O limite é 5% livre; no /storage,
+              # que só recebe o backup noturno das mídias (não tem log nem banco), 2%.
+              # A consulta devolve só os discos abaixo do limite deles.
               expr: >-
-                node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*"}
-                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*"}
+                ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*|/storage"}
+                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*|/storage"}) < 0.05)
+                or
+                ((node_filesystem_avail_bytes{mountpoint="/storage"}
+                / node_filesystem_size_bytes{mountpoint="/storage"}) < 0.02)
               instant: true
               refId: A
           - refId: C
@@ -95,7 +100,7 @@ groups:
         execErrState: Error
         labels: { severidade: critico }
         annotations:
-          summary: 'Menos de 5% livre em {{ .Labels.mountpoint }}.'
+          summary: 'Pouco espaço livre em {{ .Labels.mountpoint }} (limite de 5%; 2% no /storage).'
           description: Postgres, Solr, logs e backups param quando o disco enche.
 
       - uid: portalcmj-servico-fora

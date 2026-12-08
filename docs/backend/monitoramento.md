@@ -213,7 +213,7 @@ um alerta ativo é lembrado a cada 4 horas, e outra mensagem avisa quando normal
 | --- | --- | --- |
 | Site fora | nenhuma cor da aplicação responde há 2 min | crítico |
 | Erros 5xx | mais de 5% das respostas são 5xx há 5 min (com tráfego acima de 0,1 req/s) | crítico |
-| Disco quase cheio | menos de 5% livre num sistema de arquivos há 10 min | crítico |
+| Disco quase cheio | menos de 5% livre num sistema de arquivos há 10 min; no `/storage`, que só recebe o backup noturno das mídias, menos de 2% | crítico |
 | Serviço fora | exporter, Redis ou Postgres sem responder há 5 min | alto |
 | Conexões do Postgres | acima de 80% de `max_connections` há 5 min | alto |
 | Transação ociosa aberta no Postgres | conexão `idle in transaction` há mais de 5 min, por 5 min | alto |
