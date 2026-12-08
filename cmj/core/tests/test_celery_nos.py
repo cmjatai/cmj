@@ -1,6 +1,8 @@
 """Nós do Celery e o processo principal de cada worker (docs/specs/infra/celery.md)."""
 
+import os
 import re
+import subprocess
 from pathlib import Path
 from unittest import mock
 
@@ -21,6 +23,35 @@ def _comando_do_multi(script):
     texto = (RAIZ / script).read_text(encoding="utf-8").replace("\\\n", " ")
     linha = next(li for li in texto.splitlines() if li.startswith("celery multi start"))
     return linha.split()
+
+
+@pytest.fixture
+def start_celery(tmp_path):
+    """Roda o ``docker/start_celery.sh`` com um ``celery`` falso, que só grava os
+    argumentos recebidos, e devolve esses argumentos."""
+    pasta = tmp_path / "cor"
+    (pasta / "logs" / "celery").mkdir(parents=True)
+    falso = tmp_path / "bin" / "celery"
+    falso.parent.mkdir()
+    falso.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$ARGS_DO_CELERY"\n')
+    falso.chmod(0o755)
+
+    def rodar(*nos):
+        saida = tmp_path / "args.txt"
+        subprocess.run(
+            ["bash", str(RAIZ / "docker/start_celery.sh"), *nos],
+            check=True,
+            env={
+                **os.environ,
+                "PATH": f"{falso.parent}:{os.environ['PATH']}",
+                "PORTALCMJ_DIR": str(pasta),
+                "ARGS_DO_CELERY": str(saida),
+            },
+        )
+        return saida.read_text(encoding="utf-8").splitlines()
+
+    rodar.pasta = pasta
+    return rodar
 
 
 def _nos_e_filas(argv):
@@ -81,19 +112,31 @@ def test_ready_de_videos_so_faz_broadcast_fora_do_worker(settings, argv, faz_bro
 
 
 @pytest.mark.spec("INFRA-CEL-002")
-def test_nos_da_producao_com_filas_e_processos():
-    assert _nos_e_filas(_comando_do_multi("docker/start.sh")) == {
+def test_nos_da_producao_com_filas_e_processos(start_celery):
+    argv = start_celery()
+    assert argv[:2] == ["multi", "start"]
+    assert _nos_e_filas(argv) == {
         "tempo_real": (("cq_painelset",), 2),
-        "geral": (("celery", "cq_core"), 6),
-        "longas": (("cq_videos", "cq_cms"), 4),
-        "base": (("cq_base",), 4),
-        "ia": (("cq_ia",), 2),
+        "geral": (("celery", "cq_core"), 4),
+        "longas": (("cq_videos", "cq_cms"), 3),
+        "base": (("cq_base",), 3),
+        "ia": (("cq_ia",), 1),
         "ocr": (("cq_arq",), 2),
     }
 
 
 @pytest.mark.spec("INFRA-CEL-002")
-@pytest.mark.parametrize("script", ["docker/start.sh", "docker/start-dev.sh"])
+def test_start_sh_sobe_os_nos_pelo_start_celery():
+    linhas = (RAIZ / "docker/start.sh").read_text(encoding="utf-8").splitlines()
+    assert "/bin/bash start_celery.sh" in linhas
+    assert not any(li.startswith("celery multi") for li in linhas)
+    assert "COPY docker/start_celery.sh $HOME" in (
+        RAIZ / "docker/Dockerfile"
+    ).read_text(encoding="utf-8")
+
+
+@pytest.mark.spec("INFRA-CEL-002")
+@pytest.mark.parametrize("script", ["docker/start_celery.sh", "docker/start-dev.sh"])
 def test_toda_fila_declarada_nas_tasks_tem_no(script):
     declaradas = set()
     for pasta in ("cmj", "sapl"):
@@ -112,13 +155,28 @@ def test_toda_fila_declarada_nas_tasks_tem_no(script):
 
 
 @pytest.mark.spec("INFRA-CEL-003")
-def test_nome_de_cada_no_repete_o_no_depois_da_arroba():
-    argv = _comando_do_multi("docker/start.sh")
-    nomes = [a for a in argv[3:] if "@" in a and not a.startswith("-")]
+def test_nome_de_cada_no_repete_o_no_depois_da_arroba(start_celery):
+    argv = start_celery()
+    nomes = [a for a in argv if "@" in a and not a.startswith("-")]
     assert [n.split("@") for n in nomes] == [
         [no, f"{no}.cmjredis"] for no in _nos_e_filas(argv)
     ]
     assert not any(a.startswith("--hostname") for a in argv)
+
+
+@pytest.mark.spec("INFRA-CEL-006")
+def test_start_celery_com_nos_citados_sobe_so_eles_e_limpa_so_os_pidfiles_deles(
+    start_celery,
+):
+    pidfiles = start_celery.pasta / "logs" / "celery"
+    for no in ("geral", "base", "tempo_real"):
+        (pidfiles / f"{no}.pid").write_text("123")
+
+    argv = start_celery("geral", "base")
+
+    nomes = [a for a in argv if "@" in a and not a.startswith("-")]
+    assert nomes == ["geral@geral.cmjredis", "base@base.cmjredis"]
+    assert sorted(p.name for p in pidfiles.iterdir()) == ["tempo_real.pid"]
 
 
 # --- Alerta -------------------------------------------------------------------------

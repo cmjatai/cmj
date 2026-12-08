@@ -621,7 +621,7 @@ def test_tasks_de_similaridade_vao_para_a_fila_cq_ia():
 @pytest.mark.parametrize(
     "script, linha",
     [
-        ("docker/start.sh", "    -Q:ia cq_ia -c:ia 2 \\"),
+        ("docker/start_celery.sh", "    -Q:ia cq_ia -c:ia 1 \\"),
         ("docker/start-dev.sh", "    -Q:8 cq_ia \\"),
     ],
 )

@@ -780,9 +780,9 @@ def test_task_fora_do_estado_de_somente_leitura_termina_sem_erro(sigad):
     "script, linha, total",
     [
         (
-            "docker/start.sh",
-            "    -Q:longas cq_videos,cq_cms -c:longas 4 \\",
-            "    longas@longas.cmjredis base@base.cmjredis ia@ia.cmjredis ocr@ocr.cmjredis \\",
+            "docker/start_celery.sh",
+            "    -Q:longas cq_videos,cq_cms -c:longas 3 \\",
+            "NOS_DO_CELERY=(tempo_real geral longas base ia ocr)",
         ),
         ("docker/start-dev.sh", "    -Q:7 cq_cms -c 1 \\", "celery multi start 8 "),
     ],

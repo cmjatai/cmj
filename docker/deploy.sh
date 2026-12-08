@@ -3,18 +3,26 @@
 #   sudo docker/deploy.sh                  # troca de cor (rotina)
 #   sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e exporters
 #
-# Sobe a cor parada, espera o /ready/, troca o upstream do nginx do host e para a
-# outra. Documentação: docs/backend/monitoramento.md.
+# Para os nós pesados do Celery da cor ativa, sobe a cor parada, espera o /ready/, troca
+# o upstream do nginx do host e para a outra. Se a cor nova não sobe, religa os nós.
+# Documentação: docs/backend/monitoramento.md e docs/specs/infra/celery.md (INFRA-CEL-006).
 #
 # Lê do docker/.env do servidor (não versionado):
 #   DEPLOY_UPSTREAM_CONF        arquivo do upstream no nginx do host (obrigatório)
-#   DEPLOY_MEMORIA_MINIMA_GIB   memória disponível exigida antes de subir a cor nova (padrão 6)
+#   DEPLOY_MEMORIA_MINIMA_GIB   memória disponível exigida antes de subir a cor nova (padrão 10)
 set -euo pipefail
 
-ENV_FILE="docker/.env"
+ENV_FILE="${DEPLOY_ENV_FILE:-docker/.env}"
 COMPOSE="docker compose -f docker/docker-compose.yaml --env-file $ENV_FILE"
 ESPERA=300          # segundos para a cor nova responder (migrate + Solr + Celery)
 DRENAGEM=30         # segundos para as conexões da cor antiga terminarem
+PARADA_DOS_NOS=120  # segundos para os nós pesados da cor antiga terminarem as tarefas em curso
+MEMINFO="${DEPLOY_MEMINFO:-/proc/meminfo}"
+DIR_NA_COR=/var/cmjatai/cmj
+# Nós do Celery que o deploy para na cor antiga antes de subir a nova (INFRA-CEL-006): todos
+# os de docker/start_celery.sh menos o tempo_real, que segue com o beat até a cor parar,
+# para o painel da sessão não ficar sem atualização.
+NOS_PESADOS=(geral longas base ia ocr)
 MONITORAMENTO=(prometheus grafana node-exporter cadvisor postgres-exporter redis-exporter
                celery-exporter nginx-exporter-blue nginx-exporter-green solr-exporter)
 
@@ -30,6 +38,57 @@ le_env() {
     { grep -E "^$1=" "$ENV_FILE" || true; } | tail -n 1 | cut -d= -f2- | sed -E 's/^["'\'']//; s/["'\'']$//'
 }
 
+# Quantos processos dos nós pesados a cor ainda tem (pela linha de comando: -n <nó>@)
+nos_pesados_no_ar() {
+    local padrao
+    padrao="-n ($(IFS='|'; echo "${NOS_PESADOS[*]}"))@"
+    docker top "$1" -eo pid,args 2> /dev/null | grep -cE -- "$padrao" || true
+}
+
+# Parada limpa: cada nó termina as tarefas em curso e sai; o que está na fila espera no
+# Redis pela cor nova. Só a cor ativa tem esses nomes de nó neste momento.
+para_nos_pesados() {
+    local cor="cmj-$ACTIVE_COLOR" destinos="" no restam=0
+    for no in "${NOS_PESADOS[@]}"; do
+        destinos+="$no@$no.cmjredis,"
+    done
+    echo "⏸️  Parando os nós pesados do Celery de $cor: ${NOS_PESADOS[*]}"
+    NOS_PARADOS=1
+    docker exec -w "$DIR_NA_COR" "$cor" celery -A cmj control shutdown \
+        -d "${destinos%,}" --timeout 10 > /dev/null 2>&1 || true
+    for ((i = 0; i < PARADA_DOS_NOS; i += 5)); do
+        restam=$(nos_pesados_no_ar "$cor")
+        [ "$restam" = 0 ] && break
+        sleep 5
+    done
+    if [ "$restam" != 0 ]; then
+        echo "⚠️  $restam processo(s) ainda terminam tarefas longas em $cor; saem ao concluir."
+    fi
+}
+
+# Religa na cor antiga os nós que o deploy parou. A imagem anterior a este script não tem
+# o start_celery.sh: nesse caso ele é copiado do repositório.
+religa_nos_pesados() {
+    local cor="cmj-$ACTIVE_COLOR"
+    docker exec "$cor" test -f "$DIR_NA_COR/start_celery.sh" \
+        || docker cp docker/start_celery.sh "$cor:$DIR_NA_COR/start_celery.sh"
+    docker exec -w "$DIR_NA_COR" "$cor" /bin/bash start_celery.sh "${NOS_PESADOS[@]}"
+}
+
+# Qualquer saída antes da troca do tráfego devolve os nós à cor que segue em produção
+NOS_PARADOS=0
+TROCOU=0
+ao_sair() {
+    if [ "$NOS_PARADOS" = 1 ] && [ "$TROCOU" = 0 ]; then
+        echo "↩️  Religando os nós do Celery de cmj-$ACTIVE_COLOR..."
+        religa_nos_pesados || {
+            echo "❌ Não consegui religar os nós. Rode: docker restart cmj-$ACTIVE_COLOR"
+            echo "   (o portal fica fora do ar enquanto a cor sobe)."
+        }
+    fi
+}
+trap ao_sair EXIT
+
 # 0. Pré-requisitos
 [ -f docker/docker-compose.yaml ] || { echo "❌ Rode da raiz do projeto."; exit 1; }
 [ -f "$ENV_FILE" ] || { echo "❌ Falta $ENV_FILE (modelo em docker/.env.example)."; exit 1; }
@@ -39,7 +98,7 @@ UPSTREAM_CONF="$(le_env DEPLOY_UPSTREAM_CONF)"
 [ -n "$UPSTREAM_CONF" ] || { echo "❌ Defina DEPLOY_UPSTREAM_CONF no $ENV_FILE."; exit 1; }
 [ -f "$UPSTREAM_CONF" ] || { echo "❌ $UPSTREAM_CONF não existe."; exit 1; }
 MEMORIA_MINIMA_GIB="$(le_env DEPLOY_MEMORIA_MINIMA_GIB)"
-MEMORIA_MINIMA_GIB="${MEMORIA_MINIMA_GIB:-6}"
+MEMORIA_MINIMA_GIB="${MEMORIA_MINIMA_GIB:-10}"
 
 # Identifica quem está ativo
 if grep -q "127.0.0.1:8001" "$UPSTREAM_CONF"; then
@@ -59,11 +118,14 @@ $COMPOSE build "cmj-$TARGET_COLOR"
 
 # 2. As duas cores ficam no ar juntas até a troca: a nova precisa caber na memória.
 #    Sem folga, a RAM e a swap se esgotam e o servidor para de responder (SSH incluído).
-DISPONIVEL_KB=$(awk '$1 == "MemAvailable:" {print $2}' /proc/meminfo)
+#    Os nós pesados do Celery da cor antiga param antes: são mais da metade da memória
+#    dela, e a cor nova consome as filas assim que sobe.
+para_nos_pesados
+DISPONIVEL_KB=$(awk '$1 == "MemAvailable:" {print $2}' "$MEMINFO")
 DISPONIVEL_GIB=$((DISPONIVEL_KB / 1024 / 1024))
 if [ "$DISPONIVEL_GIB" -lt "$MEMORIA_MINIMA_GIB" ]; then
     echo "❌ Memória disponível: ${DISPONIVEL_GIB} GiB; o deploy exige ${MEMORIA_MINIMA_GIB} GiB."
-    echo "   Nada foi alterado. Veja quem ocupa a memória com: docker stats --no-stream"
+    echo "   A cor nova não subiu. Veja quem ocupa a memória com: docker stats --no-stream"
     echo "   Reiniciar a cor ativa (docker restart cmj-$ACTIVE_COLOR) libera memória, mas deixa"
     echo "   o portal fora do ar enquanto ela sobe: faça fora do horário de uso."
     exit 1
@@ -101,6 +163,7 @@ docker exec cmjredis sh -c "redis-cli --scan --pattern ':1:*' | xargs -r -n 500 
 # 6. Troca a porta no upstream do nginx do host e recarrega sem derrubar conexões
 sed -i "s/127.0.0.1:[0-9]*/127.0.0.1:$TARGET_PORT/" "$UPSTREAM_CONF"
 nginx -t && nginx -s reload
+TROCOU=1
 echo "🔀 Tráfego redirecionado para cmj-$TARGET_COLOR!"
 
 # 7. Dá tempo para as requisições em andamento na cor antiga terminarem e a para.

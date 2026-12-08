@@ -50,33 +50,9 @@ else
     echo "Solr support is not initialized."
 fi
 
-rm /var/cmjatai/cmj/logs/celery/*.pid
-# Seis nós, cada um com o Django carregado no pai e nos filhos:
-#   tempo_real  cq_painelset           tarefa do painel a cada segundo, isolada
-#   geral       celery, cq_core        tarefas curtas, com picos de fila (signed_files_extraction)
-#   longas      cq_videos, cq_cms      tarefas de dezenas de segundos a minutos
-#   base        cq_base                emendas da LOA e coletas, sem esperar vídeos nem o cms
-#   ia          cq_ia                  similaridade entre matérias, com chamadas de IA (GENIA-SIM-010)
-#   ocr         cq_arq                 cada OCR já usa de 4 a 8 núcleos (-j do ocrmypdf)
-# O longas atende o cq_cms (migrador e miniaturas do cms), sem nó próprio: a trava do
-# migrador é do PostgreSQL e não depende de processo único (CMS-OPE-075).
-# O nome de cada nó repete o nome depois do @: o celery-exporter guarda só essa parte no
-# rótulo hostname, e sem ela os nós apareceriam como um só no alerta de worker fora.
-# O -c de cada nó vai com :nome. Um -c sem :nome vale para todos, e o último ganha.
-# --max-memory-per-child (KiB): o filho que passar de 768 MiB ao fim de uma tarefa é
-# substituído, para que a memória não cresça até a próxima subida do container.
-celery multi start tempo_real@tempo_real.cmjredis geral@geral.cmjredis \
-    longas@longas.cmjredis base@base.cmjredis ia@ia.cmjredis ocr@ocr.cmjredis \
-    -A cmj -l INFO \
-    -Q:tempo_real cq_painelset -c:tempo_real 2 \
-    -Q:geral celery,cq_core -c:geral 6 \
-    -Q:longas cq_videos,cq_cms -c:longas 4 \
-    -Q:base cq_base -c:base 4 \
-    -Q:ia cq_ia -c:ia 2 \
-    -Q:ocr cq_arq -c:ocr 2 \
-    --max-memory-per-child=786432 \
-    --pidfile=./logs/celery/%n.pid \
-    --logfile=./logs/celery/%n%I.log
+# Nós do Celery: quais são, com que filas e quantos processos, em start_celery.sh
+# (docs/specs/infra/celery.md). O deploy.sh usa o mesmo script para religar nós.
+/bin/bash start_celery.sh
 
 celery -A cmj beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler &
 

@@ -44,6 +44,7 @@ RUN DEBUG=False DATABASE_URL_PRD=sqlite://:memory: \
 RUN rm -rf /var/cmjatai/cmj/db.sqlite3
 
 COPY docker/start.sh $HOME
+COPY docker/start_celery.sh $HOME
 COPY docker/solr_cli.py $HOME
 COPY docker/wait-for-pg.sh $HOME
 COPY docker/wait-for-solr.sh $HOME
@@ -54,6 +55,7 @@ COPY docker/nginx/cmj_docker.conf /etc/nginx/conf.d/.
 COPY docker/nginx/nginx_docker.conf /etc/nginx/nginx.conf
 
 RUN chmod +x /var/cmjatai/cmj/docker/start.sh && \
+    chmod +x /var/cmjatai/cmj/docker/start_celery.sh && \
     chmod +x /var/cmjatai/cmj/docker/start_gunicorn.sh && \
     chmod +x /var/cmjatai/cmj/docker/start_daphne.sh && \
     chmod +x /var/cmjatai/cmj/wait-for-solr.sh && \

@@ -3,7 +3,7 @@
 Status: observado, exceto as regras marcadas como acordado ou implementado
 Última verificação: 2026-12-08 (branch `celery-capacidade`, sobre o commit `09d1b822c`)
 Código principal: `cmj/utils/genia/similaridade.py`, `cmj/utils/genia/prompts_similaridade.py`,
-`sapl/base/tasks.py`, `sapl/materia/models.py` (`AnaliseSimilaridade.ws_sync`), `docker/start.sh`
+`sapl/base/tasks.py`, `sapl/materia/models.py` (`AnaliseSimilaridade.ws_sync`), `docker/start_celery.sh`
 Testes: `cmj/utils/tests/test_genia.py` (o fluxo de batch não tem teste)
 
 As regras `[observado]` vêm da leitura do código, sem executar o fluxo nem chamar a API. As
@@ -60,10 +60,10 @@ percentual em `AnaliseSimilaridade`, de forma síncrona ou em batch.
 ### Fila e canal de sincronização
 
 - GENIA-SIM-010 [implementado] As duas tasks de similaridade rodam na fila `cq_ia`, atendida por um
-  nó próprio do Celery (`ia`, com 2 processos na produção). Uma análise com uma matéria específica
+  nó próprio do Celery (`ia`, com 1 processo na produção). Uma análise com uma matéria específica
   leva minutos (até 100 chamadas de IA em sequência) e não ocupa os nós das tarefas curtas
   (`cq_core`) nem o das emendas da LOA (`cq_base`). Evidência: `sapl/base/tasks.py:269`,
-  `sapl/base/tasks.py:285`, `docker/start.sh:75`, `docker/start-dev.sh:63`.
+  `sapl/base/tasks.py:285`, `docker/start_celery.sh:45`, `docker/start-dev.sh:63`.
 - GENIA-SIM-011 [implementado] Gravar ou apagar uma `AnaliseSimilaridade` não manda aviso ao canal
   de sincronização por WebSocket (`group_sync_refresh_channel`): o model responde `ws_sync()` com
   `False`, e o signal o respeita. Nenhuma tela usa o canal para esse model (as listas do v2018 são

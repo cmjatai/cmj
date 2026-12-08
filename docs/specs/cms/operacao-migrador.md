@@ -24,7 +24,7 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
   em `models/m_migrador.py`; a task, em `cmj/cms/tasks.py`.
 - Pontos de entrada planejados: o command `cms_migrar` e a task periódica. Não há rota HTTP nem
   tela.
-- Legado tocado: `cmj/celery.py` (agendamento), `docker/start.sh` e `docker/start-dev.sh` (fila
+- Legado tocado: `cmj/celery.py` (agendamento), `docker/start_celery.sh` e `docker/start-dev.sh` (fila
   `cq_cms`, autorizada em `migrador.md`, D2) e a lista de filas do `CLAUDE.md`. O sigad é só
   lido.
 - Spec que muda: `modelo.md`, CMS-MOD-096, que ganha a raiz examinada (D5).
@@ -192,10 +192,10 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
   erro, sem ler a origem e sem registro, com uma linha de aviso no log.
   Evidência: `cmj/cms/tasks/t_migrador.py:41`.
 - CMS-OPE-075 [implementado] Na produção, a fila `cq_cms` é atendida pelo nó `longas` do
-  `docker/start.sh`, junto de `cq_videos`, sem nó próprio; no desenvolvimento, por
+  `docker/start_celery.sh`, junto de `cq_videos`, sem nó próprio; no desenvolvimento, por
   um trabalhador com um processo. A execução simultânea do migrador não depende do número de
   processos: quem não consegue a trava não faz nada (CMS-OPE-020 e 021).
-  Evidência: `docker/start.sh:73`, `docker/start-dev.sh:62`.
+  Evidência: `docker/start_celery.sh:43`, `docker/start-dev.sh:62`.
 
 ### Retenção
 

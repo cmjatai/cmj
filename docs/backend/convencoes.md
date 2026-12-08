@@ -206,8 +206,11 @@ def minha_task(self, pk):
 | `cq_videos` | `cmj/videos` |
 | `cq_base` | `cmj/loa`, `cmj/search`, `cmj/transferegov` e parte de `sapl/base` |
 | `cq_painelset` | `cmj/painelset` |
+| `cq_cms` | `cmj/cms` |
+| `cq_ia` | similaridade entre matérias, em `sapl/base` |
 
-Os workers são definidos em `docker/start-dev.sh` e `docker/start.sh`. O beat usa
+Os workers são definidos em `docker/start-dev.sh` e `docker/start_celery.sh`
+(`docs/specs/infra/celery.md`). O beat usa
 `DatabaseScheduler`, e a task periódica fixa está em `cmj/celery.py`.
 
 ## Solr
