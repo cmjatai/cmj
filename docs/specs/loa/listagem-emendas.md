@@ -174,19 +174,34 @@ mesma view, entram só no que afeta esta tela.
   sem autor (LOA-FASE-070) não é ajustada. Quando todas terminam, uma task cria as proposições em
   sequência, na ordem tipo e id, como antes, com o número seguinte ao maior do autor no ano e o PDF
   renderizado uma vez no espaçamento guardado pelo ajuste, o mesmo PDF que o ajuste produziu. A
-  emenda cujo ajuste falhou é ajustada de novo na segunda etapa. No Celery, as etapas formam um
-  chord, que o backend `django-db` conta no banco; fora do container, rodam no processo, uma
-  emenda por vez. Evidência: `cmj/loa/services/s_registro_proposicoes.py:211-225`,
-  `cmj/loa/services/s_registro_proposicoes.py:176-190`,
-  `cmj/loa/services/s_registro_proposicoes.py:101-156`, `cmj/loa/tasks.py:16-41`,
+  emenda cujo ajuste falhou com erro tratado, ou cujo PDF falha na segunda etapa, é ajustada pelo
+  próprio registro, como antes. A emenda pulada (com matéria ou com proposição enviada) e a que dá
+  erro saem da marca de registro, para não recusar o lote seguinte do autor (LOA-LST-017); antes a
+  pulada ficava marcada. No Celery, as etapas formam um chord, que o backend `django-db` conta no
+  banco; fora do container, rodam no processo, uma emenda por vez. Se uma task de ajuste se perde
+  (processo morto no meio), a segunda etapa não roda e as emendas do lote seguem marcadas até a
+  marca ser retirada à mão. Evidência: `cmj/loa/services/s_registro_proposicoes.py:266-281`,
+  `cmj/loa/services/s_registro_proposicoes.py:231-245`,
+  `cmj/loa/services/s_registro_proposicoes.py:137-211`, `cmj/loa/tasks.py:16-41`,
   `cmj/loa/models/m_emendaloa.py:936-939`.
 - LOA-LST-098 [implementado] O ajuste do documento sobe o espaçamento das linhas de 5 em 5 enquanto o
-  PDF cabe numa página e desce de 1 em 1 depois que passa, e grava a emenda uma vez, no fim, com o
-  estilo final; antes gravava a cada tentativa, com auditoria, índice e aviso de WebSocket em cada
-  gravação (na LOA 2027, até 32 gravações e 33 renderizações por emenda). O estilo gravado e o PDF
-  são os mesmos de antes: quando o texto de fechamento já está na última página, o estilo fica 1
-  abaixo do espaçamento do PDF. O ajuste que não muda o estilo não grava a emenda. Evidência:
+  PDF cabe numa página e desce de 1 em 1 depois que passa, sem gravar a emenda a cada tentativa;
+  antes gravava, com auditoria, índice e aviso de WebSocket em cada gravação (na LOA 2027, até 32
+  gravações e 33 renderizações por emenda). O estilo final e o PDF são os mesmos de antes: quando o
+  texto de fechamento já está na última página, o estilo fica 1 abaixo do espaçamento do PDF. Fora
+  do lote (`retrieve_file_bytes`), o estilo é gravado uma vez, no fim, e só se mudou. Evidência:
   `cmj/loa/models/m_emendaloa.py:835-922`.
+- LOA-LST-099 [implementado] No lote, a primeira etapa grava só o `metadata` da emenda (estilo e
+  espaçamento do PDF), direto no banco, sem o `save()` da emenda: com a LOA em tramitação, o
+  `save()` de uma emenda de agrupamento apaga e recria os registros contábeis de todas as emendas
+  do agrupamento, sem transação, e duas gravações ao mesmo tempo duplicariam ou perderiam
+  registros. A gravação completa da emenda, com auditoria e sincronização, é a do registro, na
+  segunda etapa. As gravações do lote que passam pelo `save()` (a marca, o registro e a retirada da
+  marca) correm uma por vez em cada LOA, sob uma trava consultiva do PostgreSQL, que vale também
+  entre lotes de autores diferentes. Evidência: `cmj/loa/services/s_registro_proposicoes.py:76-103`,
+  `cmj/loa/services/s_registro_proposicoes.py:115-128`,
+  `cmj/loa/services/s_registro_proposicoes.py:144-147`,
+  `cmj/loa/services/s_registro_proposicoes.py:273-279`, `cmj/loa/models/m_agrupamento.py:140-175`.
 - LOA-LST-084 [retirada] Substituída por LOA-EMD-086 de `docs/specs/loa/edicao-emenda.md`: o registro de
   proposição pelo detalhe da emenda foi removido em 2026-11-20.
 - LOA-LST-018 [observado] Com `?zip`, usuário anônimo ou que não seja superusuário, operador de
@@ -806,6 +821,9 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
 - D38. Resolvida em 2026-12-08: LOA-LST-097 e LOA-LST-098 (o registro em lote demorava de 95 a
   170 s por clique; o ajuste do documento roda em paralelo, e as proposições continuam numeradas
   na ordem tipo e id, em vez de na ordem em que cada emenda termina).
+- D39. Resolvida em 2026-12-08, na revisão do registro em duas etapas: LOA-LST-099 (a primeira
+  etapa em paralelo refazia registros contábeis do mesmo agrupamento ao mesmo tempo) e o trecho
+  da LOA-LST-097 sobre a emenda pulada, que ficava marcada e recusava os lotes seguintes do autor.
 
 ## Fora do escopo
 

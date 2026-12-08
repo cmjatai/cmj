@@ -402,9 +402,15 @@ def test_registro_em_lote_nao_pega_coletiva_de_dono_sem_autor(
     usuario = request.getfixturevalue(quem_registra)
     propria = make_emenda(fase=LC, owner=usuario)
 
-    with mock.patch.object(
-        EmendaLoa, "registrar_proposicao", autospec=True
-    ) as registrar:
+    with (
+        mock.patch.object(
+            EmendaLoa, "registrar_proposicao", autospec=True
+        ) as registrar,
+        # o ajuste do documento (primeira etapa, LOA-LST-097) não é o assunto aqui
+        mock.patch.object(
+            EmendaLoa, "ajustar_documento", return_value=(None, "", None, False)
+        ),
+    ):
         tasks.task_register_emendaloa_proposicao_function(loa.pk, usuario.pk)
 
     registradas = [chamada.args[0].pk for chamada in registrar.call_args_list]

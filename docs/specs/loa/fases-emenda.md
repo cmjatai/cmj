@@ -201,7 +201,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   - ela segue para a matéria pelo Operador da LOA, que vincula a matéria na edição (LOA-EMD-025) e
     escolhe a fase 20 (LOA-FASE-054).
   - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:402-409`),
-    `cmj/loa/models/m_emendaloa.py:924-934`, `cmj/loa/services/s_registro_proposicoes.py:47-70`.
+    `cmj/loa/models/m_emendaloa.py:924-934`, `cmj/loa/services/s_registro_proposicoes.py:50-73`.
 
   Decidido em 2026-11-26.
 
@@ -273,7 +273,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 - LOA-FASE-041 [observado] A proposição só é gerada pelo registro em lote da listagem, que processa
   as emendas na fase 17 criadas por operadores do mesmo autor. O registro individual pelo detalhe foi
   removido em 2026-11-20 (LOA-EMD-086 de `docs/specs/loa/edicao-emenda.md`). Emenda de dono sem
-  autor não vira proposição (LOA-FASE-070). Evidência: `cmj/loa/services/s_registro_proposicoes.py:47-55`.
+  autor não vira proposição (LOA-FASE-070). Evidência: `cmj/loa/services/s_registro_proposicoes.py:50-58`.
 - LOA-FASE-042 [observado] Emenda na fase -10 não pode ser removida do agrupamento. Evidência:
   `cmj/api/loa/views/agrupamentoemendaloa.py:43-46`.
 - LOA-FASE-043 [retirada] O total de impedimentos do parlamentar considerava emendas que já

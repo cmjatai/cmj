@@ -96,6 +96,7 @@ def test_ajuste_que_ja_cabe_nao_grava_a_emenda(make_emenda, autor):
 
 @pytest.mark.spec("LOA-LST-097")
 @pytest.mark.spec("LOA-LST-098")
+@pytest.mark.spec("LOA-LST-099")
 def test_documento_do_registro_e_o_mesmo_do_ajuste_com_fechamento_na_ultima_pagina(
     make_emenda, autor
 ):
@@ -109,7 +110,8 @@ def test_documento_do_registro_e_o_mesmo_do_ajuste_com_fechamento_na_ultima_pagi
         ajustada = recarregar(emenda)
         conteudo, nome = RegistroEmOrdem(SelecaoDoLote()).documento_ajustado(ajustada)
 
-    assert gravar.call_count == 1
+    # LOA-LST-099: a primeira etapa grava só o metadata, sem o save() da emenda
+    assert gravar.call_count == 0
     assert ajustada.metadata["style"]["lineHeight"] == 149
     assert ajustada.metadata[MARCA] == {"user_id": autor.pk, ALTURA: 150}
     assert pdf.alturas(emenda) == [150, 150]
@@ -174,6 +176,129 @@ def test_emenda_sem_ajuste_e_registrada_ajustando_o_documento_na_hora(
     assert [(c.args[0].pk, c.kwargs) for c in reg.call_args_list] == [
         (emenda.pk, {"arquivo": None})
     ]
+
+
+@pytest.mark.spec("LOA-LST-097")
+def test_emenda_com_materia_ou_proposicao_enviada_e_pulada_e_nao_fica_marcada(
+    make_emenda, loa, autor
+):
+    from django.utils import timezone
+    from model_mommy import mommy
+
+    from sapl.materia.models import MateriaLegislativa, Proposicao
+
+    com_materia = make_emenda(fase=LC, owner=autor)
+    EmendaLoa.objects.filter(pk=com_materia.pk).update(
+        materia=mommy.make(MateriaLegislativa)
+    )
+    enviada = make_emenda(fase=LC, owner=autor)
+    EmendaLoa.objects.filter(pk=enviada.pk).update(
+        proposicao=mommy.make(Proposicao, data_envio=timezone.now())
+    )
+    normal = make_emenda(fase=LC, owner=autor)
+    pdf = PdfPorAltura(limite=999)
+
+    with (
+        trocar_pdf(pdf),
+        mock.patch.object(EmendaLoa, "registrar_proposicao", autospec=True) as reg,
+    ):
+        RegistroDoLote.no_processo().iniciar(loa.pk, autor.pk)
+
+    # só a emenda normal é ajustada e registrada
+    assert {pk for (_, pk, _) in pdf.eventos} == {normal.pk}
+    assert [c.args[0].pk for c in reg.call_args_list] == [normal.pk]
+    # as puladas não ficam em registro, o que recusaria o próximo lote do autor
+    assert MARCA not in recarregar(com_materia).metadata
+    assert MARCA not in recarregar(enviada).metadata
+
+
+@pytest.mark.spec("LOA-LST-097")
+def test_erro_do_pdf_na_segunda_etapa_deixa_o_ajuste_com_o_registro(make_emenda, autor):
+    emenda = make_emenda(
+        fase=LC,
+        owner=autor,
+        metadata={
+            MARCA: {"user_id": autor.pk, ALTURA: 150},
+            "style": {"lineHeight": 149},
+        },
+    )
+
+    with mock.patch.object(
+        EmendaLoaService, "documento_pdf", side_effect=RuntimeError("sem PDF")
+    ):
+        arquivo = RegistroEmOrdem(SelecaoDoLote()).documento_ajustado(emenda)
+
+    assert arquivo is None
+    assert emenda.metadata["style"]["lineHeight"] == 149
+
+
+@pytest.mark.spec("LOA-LST-099")
+def test_gravacoes_do_lote_passam_pela_trava_da_loa(make_emenda, loa, autor):
+    from cmj.loa.services import s_registro_proposicoes
+
+    make_emenda(fase=LC, owner=autor)
+    eventos = []
+
+    class TravaQueRegistra(s_registro_proposicoes.TravaDaLoa):
+        def __enter__(self):
+            eventos.append(("trava", self._loa_id))
+            return super().__enter__()
+
+        def __exit__(self, *erro):
+            eventos.append(("solta", self._loa_id))
+            return super().__exit__(*erro)
+
+    salvar_de_verdade = EmendaLoa.save
+
+    def gravar(emenda, *args, **kwargs):
+        eventos.append(("save", emenda.pk))
+        return salvar_de_verdade(emenda, *args, **kwargs)
+
+    def registrar(emenda, arquivo=None):
+        eventos.append(("registro", emenda.pk))
+
+    with (
+        trocar_pdf(PdfPorAltura(limite=999)),
+        mock.patch.object(s_registro_proposicoes, "TravaDaLoa", TravaQueRegistra),
+        mock.patch.object(EmendaLoa, "save", autospec=True, side_effect=gravar),
+        mock.patch.object(
+            EmendaLoa, "registrar_proposicao", autospec=True, side_effect=registrar
+        ),
+    ):
+        RegistroDoLote.no_processo().iniciar(loa.pk, autor.pk)
+
+    # toda gravação e todo registro acontecem entre "trava" e "solta" da LOA
+    dentro = False
+    for tipo, _ in eventos:
+        if tipo == "trava":
+            assert not dentro
+            dentro = True
+        elif tipo == "solta":
+            dentro = False
+        else:
+            assert dentro, eventos
+    assert ("trava", loa.pk) in eventos
+    assert any(tipo == "save" for tipo, _ in eventos)
+    assert any(tipo == "registro" for tipo, _ in eventos)
+
+
+@pytest.mark.spec("LOA-LST-097")
+def test_lote_pelo_celery_roda_as_duas_etapas(make_emenda, loa, autor):
+    """O caminho da produção (task, chord e as duas tasks das etapas), com o Celery
+    dos testes em modo síncrono."""
+    emenda = make_emenda(fase=LC, owner=autor)
+    pdf = PdfPorAltura(limite=160)
+
+    with (
+        trocar_pdf(pdf),
+        mock.patch.object(EmendaLoa, "registrar_proposicao", autospec=True) as reg,
+    ):
+        tasks.task_register_emendaloa_proposicao.delay(loa.pk, autor.pk)
+
+    assert [
+        (c.args[0].pk, c.kwargs["arquivo"] is not None) for c in reg.call_args_list
+    ] == [(emenda.pk, True)]
+    assert recarregar(emenda).metadata[MARCA][ALTURA] == pdf.alturas(emenda)[-1]
 
 
 # --- Celery ------------------------------------------------------------------------

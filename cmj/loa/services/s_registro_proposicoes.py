@@ -8,6 +8,7 @@ espaçamento encontrado no ajuste.
 
 Peças:
 - ``SelecaoDoLote`` (Query Object): as emendas do lote, na ordem de numeração;
+- ``TravaDaLoa`` (guarda de recurso): uma gravação de emenda do lote por vez na LOA;
 - ``AjusteDoDocumento`` (Command): a primeira etapa, para uma emenda;
 - ``RegistroEmOrdem`` (Command): a segunda etapa, para o lote;
 - ``DespachoSincrono`` e ``DespachoPorChord`` (Strategy): como as etapas rodam,
@@ -16,13 +17,15 @@ Peças:
 """
 
 import io
-import logging
 
+from celery.utils.log import get_task_logger
 from django.conf import settings
+from django.db import connection
 
 from cmj.loa.models import EmendaLoa, Loa
 
-logger = logging.getLogger(__name__)
+# o mesmo destino das mensagens de antes: o log do nó do Celery que roda a task
+logger = get_task_logger(__name__)
 
 # Marca da emenda em registro (a listagem recusa outro registro enquanto ela existe,
 # LOA-LST-017) e, dentro dela, o espaçamento do documento ajustado
@@ -70,11 +73,44 @@ class SelecaoDoLote:
         )
 
 
+class TravaDaLoa:
+    """Guarda de recurso sobre a trava consultiva do PostgreSQL, de sessão, por LOA.
+
+    Com a LOA em tramitação, gravar uma emenda que está num agrupamento apaga e recria
+    os registros contábeis de todas as emendas do agrupamento, sem transação
+    (``Agrupamento.sync``). Duas gravações ao mesmo tempo duplicariam ou perderiam
+    registros: as do lote passam por esta trava, uma por vez (LOA-LST-099). O banco
+    solta a trava se o processo morrer. Só inteiros do sistema entram na consulta."""
+
+    CLASSE = 7017
+
+    def __init__(self, loa_id, conexao=None):
+        self._loa_id = int(loa_id)
+        self._conexao = conexao or connection
+
+    def __enter__(self):
+        with self._conexao.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_lock(%s, %s)", [self.CLASSE, self._loa_id]
+            )
+        return self
+
+    def __exit__(self, *erro):
+        with self._conexao.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_unlock(%s, %s)", [self.CLASSE, self._loa_id]
+            )
+        return False
+
+
 class AjusteDoDocumento:
     """Primeira etapa: ajusta o documento de uma emenda e guarda, na marca do
-    registro, o espaçamento do PDF encontrado. Grava a emenda uma vez (LOA-LST-098).
-    Não levanta exceção: a emenda que falha aqui é ajustada de novo na segunda
-    etapa, como antes do registro em duas etapas."""
+    registro, o espaçamento do PDF encontrado. Grava só o ``metadata``, direto no
+    banco: não passa pelo ``save()`` da emenda, que refaz registros contábeis, e por
+    isso pode rodar em paralelo (LOA-LST-098 e 099). A gravação completa, com
+    auditoria e sincronização, é a do registro, na segunda etapa. Não levanta
+    exceção: a emenda que falha aqui é ajustada de novo na segunda etapa, como antes
+    do registro em duas etapas."""
 
     def ajustar(self, emenda_id):
         emenda = EmendaLoa.objects.filter(pk=emenda_id).first()
@@ -85,7 +121,7 @@ class AjusteDoDocumento:
             marca = (emenda.metadata or {}).get(MARCA)
             if altura is not None and isinstance(marca, dict):
                 marca[ALTURA] = altura
-            emenda.save()
+            EmendaLoa.objects.filter(pk=emenda.pk).update(metadata=emenda.metadata)
         except Exception:
             logger.exception(
                 f"Erro ao ajustar o documento da EmendaLoa ID: {emenda_id}"
@@ -103,32 +139,47 @@ class RegistroEmOrdem:
             emenda = EmendaLoa.objects.filter(pk=emenda_id).first()
             if emenda is None:
                 continue
-            try:
-                if emenda.materia:
-                    logger.warning(
-                        f"EmendaLoa ID: {emenda.id} já está vinculada à Matéria ID: "
-                        f"{emenda.materia.id}, pulando registro."
-                    )
-                    continue
-                if self._selecao.ja_tem_proposicao_enviada(emenda):
-                    logger.warning(
-                        f"EmendaLoa ID: {emenda.id} já está vinculada à Proposição ID: "
-                        f"{emenda.proposicao.id} que já foi enviada ou aprovada, "
-                        "pulando registro."
-                    )
-                    continue
-                emenda.registrar_proposicao(arquivo=self.documento_ajustado(emenda))
-            except Exception as e:
-                metadata = emenda.metadata or {}
-                metadata.pop(MARCA, None)
-                emenda.metadata = metadata
-                emenda.save(update_fields=["metadata"])
-                logger.error(
-                    f"Erro ao registrar proposição para EmendaLoa ID: {emenda.id}: {e}"
-                )
+            # o PDF é renderizado fora da trava; as gravações, dentro dela
+            arquivo = self.documento_ajustado(emenda)
+            with TravaDaLoa(loa_id):
+                self._registrar_uma(emenda, arquivo)
         logger.info(
             f"Registering emendaloa proposicao for LOA ID: {loa_id} by User ID: {user_id}"
         )
+
+    def _registrar_uma(self, emenda, arquivo):
+        try:
+            if emenda.materia:
+                logger.warning(
+                    f"EmendaLoa ID: {emenda.id} já está vinculada à Matéria ID: "
+                    f"{emenda.materia.id}, pulando registro."
+                )
+                self._tira_a_marca(emenda)
+                return
+            if self._selecao.ja_tem_proposicao_enviada(emenda):
+                logger.warning(
+                    f"EmendaLoa ID: {emenda.id} já está vinculada à Proposição ID: "
+                    f"{emenda.proposicao.id} que já foi enviada ou aprovada, "
+                    "pulando registro."
+                )
+                self._tira_a_marca(emenda)
+                return
+            emenda.registrar_proposicao(arquivo=arquivo)
+        except Exception as e:
+            self._tira_a_marca(emenda)
+            logger.error(
+                f"Erro ao registrar proposição para EmendaLoa ID: {emenda.id}: {e}"
+            )
+
+    def _tira_a_marca(self, emenda):
+        """A emenda pulada ou com erro não fica em registro: a marca que sobrasse
+        recusaria todo registro seguinte do autor (LOA-LST-017)."""
+        metadata = emenda.metadata or {}
+        if MARCA not in metadata:
+            return
+        metadata.pop(MARCA, None)
+        emenda.metadata = metadata
+        emenda.save(update_fields=["metadata"])
 
     def documento_ajustado(self, emenda):
         """O PDF no espaçamento guardado pela primeira etapa, ou ``None`` sem ele
@@ -136,7 +187,7 @@ class RegistroEmOrdem:
         metadata = emenda.metadata or {}
         marca = metadata.get(MARCA)
         altura = marca.get(ALTURA) if isinstance(marca, dict) else None
-        if altura is None or not EmendaLoa.service.vira_proposicao(emenda):
+        if altura is None or not self._selecao.precisa_de_ajuste(emenda):
             return None
 
         estilo = metadata.setdefault("style", {})
@@ -147,6 +198,10 @@ class RegistroEmOrdem:
             conteudo = EmendaLoa.service.documento_pdf(
                 emenda, settings.BASE_URL.rstrip("/")
             )
+        except Exception:
+            # como antes: o erro do PDF é tratado dentro do ajuste que o registro faz
+            logger.exception(f"Erro ao gerar o PDF da EmendaLoa ID: {emenda.id}")
+            return None
         finally:
             if tinha_altura:
                 estilo["lineHeight"] = guardada
@@ -215,11 +270,12 @@ class RegistroDoLote:
             return
 
         emendas = self._selecao.emendas(loa_id, operadores)
-        for emenda in emendas:
-            md = emenda.metadata or {}
-            md[MARCA] = {"user_id": user_id}
-            emenda.metadata = md
-            emenda.save(update_fields=["metadata"])
+        with TravaDaLoa(loa_id):
+            for emenda in emendas:
+                md = emenda.metadata or {}
+                md[MARCA] = {"user_id": user_id}
+                emenda.metadata = md
+                emenda.save(update_fields=["metadata"])
 
         para_ajustar = [e.id for e in emendas if self._selecao.precisa_de_ajuste(e)]
         self._despacho.despachar(para_ajustar, loa_id, user_id, [e.id for e in emendas])
