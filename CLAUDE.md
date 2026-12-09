@@ -348,6 +348,10 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/loa/prestacao-contas-painel.md`: painel Vue da prestação de contas no v2018
   (`modules/loa/pcl`): filtros, busca, cache, cartões, abas, totalização, dashboard e a API
   consumida. Leia antes de alterar esses componentes.
+- `docs/specs/sessao/selo-votacao.md`: selo de votação no PDF da matéria: espera de 10 minutos em
+  que cada registro novo da matéria substitui o selo pendente, cancelamento, posição padrão, trava
+  por matéria e log do plugin java de assinatura. Leia antes de mexer no registro de votação ou no
+  selo.
 - `docs/specs/sigad/dados.md`: lógica do CMS (`cmj/sigad`) que só existe nos dados: separador e
   item sem link do menu, redirecionamentos, trilha das telas de fora do CMS, PNTP e Acesso Rápido,
   registros citados pelo código por id ou endereço, e o que documentos e mídias contêm. Leia antes

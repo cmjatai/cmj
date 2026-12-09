@@ -32,6 +32,7 @@ from cmj.core.services.s_exportacao import (
     VerificacaoDispensada,
     VerificacaoRecaptcha,
 )
+from cmj.core.services.s_linha_de_comando import LinhaDeComandoParaLog
 from cmj.utils import ProcessoExterno, get_settings_auth_user_model, normalize, run_sql
 from cmj.utils.utils_report import make_pdf, pdf_base_url
 from sapl import sanitize
@@ -121,8 +122,8 @@ class PluginSignMixin:
     def run(self, cmd=""):
         try:
             log = logger if not hasattr(self, "logger") else self.logger
-            print(cmd)
-            log.info(cmd)
+            # SESSAO-SELO-022: o log não traz a senha do certificado
+            log.info(LinhaDeComandoParaLog.do_plugin_de_assinatura(cmd).texto())
             p = ProcessoExterno(cmd, log)
             r = p.run(timeout=300)
             return r

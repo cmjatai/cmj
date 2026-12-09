@@ -8,6 +8,7 @@ from django.utils import formats, timezone
 from cmj.celery import app
 from cmj.mixins import PluginSignMixin
 from sapl.sessao.models import RegistroVotacao
+from sapl.sessao.services.s_selo_votacao import SeloDeVotacao
 
 logger = (
     get_task_logger(__name__) if not settings.DEBUG else logging.getLogger(__name__)
@@ -15,9 +16,15 @@ logger = (
 
 
 @app.task(queue="cq_core", bind=True)
-def task_add_selo_votacao(self, list_pk):
+def task_add_selo_votacao(self, list_pk, reagendada=False):
+    # SESSAO-SELO-001 a 004: o serviço decide pela espera e chama a função abaixo
     logger.info(f"task_add_selo_votacao RegistroVotacao {list_pk}")
-    task_add_selo_votacao_function(list_pk)
+    plano = SeloDeVotacao.from_settings().executar(list_pk, reagendada)
+    logger.info(
+        f"task_add_selo_votacao prontos={list(plano.prontos)} "
+        f"reagendados={list(plano.reagendados)} descartados={list(plano.descartados)} "
+        f"aguardando_trava={list(plano.aguardando_trava)}"
+    )
 
 
 def task_add_selo_votacao_function(list_pk):
@@ -79,9 +86,13 @@ def task_add_selo_votacao_function(list_pk):
             paths = materia_votada.texto_original.path
 
             autor = materia_votada.autores.all().first()
-            compression = materia_votada.metadata["selos"]["cert_protocolo"].get(
-                "compression", False
+            # SESSAO-SELO-007: matéria sem selo de protocolo usa a posição padrão abaixo
+            cert_protocolo = (
+                (materia_votada.metadata or {})
+                .get("selos", {})
+                .get("cert_protocolo", {})
             )
+            compression = cert_protocolo.get("compression", False)
 
             try:
                 x = materia_votada.metadata["selos"]["cert_protocolo"]["x"]
