@@ -164,6 +164,16 @@ def test_nome_de_cada_no_repete_o_no_depois_da_arroba(start_celery):
     assert not any(a.startswith("--hostname") for a in argv)
 
 
+@pytest.mark.spec("INFRA-CEL-007")
+def test_filho_acima_de_512_mib_e_substituido_em_todos_os_nos(start_celery):
+    argv = start_celery()
+
+    # Sem :<nó>, a opção vale para todos os nós do celery multi
+    assert [a for a in argv if a.startswith("--max-memory-per-child")] == [
+        "--max-memory-per-child=524288"
+    ]
+
+
 @pytest.mark.spec("INFRA-CEL-006")
 def test_start_celery_com_nos_citados_sobe_so_eles_e_limpa_so_os_pidfiles_deles(
     start_celery,

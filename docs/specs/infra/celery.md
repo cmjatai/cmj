@@ -1,7 +1,7 @@
 # Infra: nós do Celery
 
-Status: implementado, exceto as regras marcadas como observado
-Última verificação: 2026-12-08 (branch `celery-capacidade`, sobre o commit `09d1b822c`)
+Status: implementado
+Última verificação: 2026-12-09 (branch `memoria-processos`, sobre o commit `c1210f806`)
 Código principal: `docker/start_celery.sh`, `docker/start.sh`, `docker/start-dev.sh`, `docker/deploy.sh`,
 `docker/docker-compose.yaml`, `cmj/core/services/s_processo.py`, `cmj/videos/apps.py`,
 `docker/grafana/provisioning/alerting/regras.yml`
@@ -48,9 +48,7 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   Avaliada contra os dados de 2026-12-01 a 2026-12-08, a expressão só fica verdadeira no incidente
   de 2026-12-08 (fila `celery` a partir de 13h50). Evidência:
   `docker/grafana/provisioning/alerting/regras.yml:344`.
-- INFRA-CEL-005 [observado] O filho que passa de 768 MiB ao fim de uma tarefa é substituído
-  (`--max-memory-per-child`), para que a memória da cor não cresça até a próxima subida. Por
-  leitura do script. Evidência: `docker/start_celery.sh:47`.
+- INFRA-CEL-005 [retirada] Substituída por INFRA-CEL-007.
 - INFRA-CEL-006 [implementado] No deploy, depois do build e antes de subir a cor nova, os nós
   `geral`, `longas`, `base`, `ia` e `ocr` da cor ativa recebem a parada limpa do Celery: terminam as
   tarefas em curso e saem, e o que está na fila espera no Redis pela cor nova. O deploy espera até
@@ -65,6 +63,10 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   ao script o recebe por cópia. Evidência: `docker/deploy.sh:25`, `docker/deploy.sh:50-67`,
   `docker/deploy.sh:71-90`, `docker/deploy.sh:101`, `docker/deploy.sh:123`,
   `docker/start_celery.sh:20-33`, `docker/docker-compose.yaml:73`.
+- INFRA-CEL-007 [implementado] O filho que passa de 512 MiB ao fim de uma tarefa é substituído
+  (`--max-memory-per-child`), em todos os nós: a memória da cor não cresce até a próxima subida, e
+  o substituto nasce do processo principal, sem carregar o Django de novo. Evidência:
+  `docker/start_celery.sh:48`.
 
 ## Decisões
 
@@ -83,6 +85,11 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   da cor antiga no deploy (INFRA-CEL-006), em vez de parar o Solr, de que a cor nova depende para
   subir, e subir o teto da cor para 13 GiB. O `tempo_real` e o beat ficam de fora da parada: na
   troca de 2026-12-08 o painel teve o dobro de execuções num minuto e depois 41 em vez de 60.
+- 2026-12-09: com todos os filhos recebendo tarefas, nenhum filho tinha sido trocado em 12h33 de
+  cor no ar (o maior, do `base`, tinha 518 MiB de RSS): o limite de 768 MiB não agia, e os 15
+  filhos podiam somar 11,25 GiB num teto de 13 GiB. O responsável aprovou baixar o limite para
+  512 MiB (INFRA-CEL-007), junto com a memória dos workers do gunicorn
+  (`docs/specs/infra/gunicorn.md`).
 
 ## Riscos de segurança
 

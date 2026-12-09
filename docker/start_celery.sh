@@ -34,8 +34,9 @@ done
 
 # O -c de cada nó vai com :nome. Um -c sem :nome vale para todos, e o último ganha.
 # As opções dos nós que não foram pedidos são ignoradas pelo celery multi.
-# --max-memory-per-child (KiB): o filho que passar de 768 MiB ao fim de uma tarefa é
-# substituído, para que a memória não cresça até a próxima subida do container.
+# --max-memory-per-child (KiB): o filho que passar de 512 MiB ao fim de uma tarefa é
+# substituído, para que a memória não cresça até a próxima subida do container. O
+# substituto nasce do processo principal, sem carregar o Django de novo (INFRA-CEL-007).
 celery multi start "${NOMES[@]}" \
     -A cmj -l INFO \
     -Q:tempo_real cq_painelset -c:tempo_real 2 \
@@ -44,6 +45,6 @@ celery multi start "${NOMES[@]}" \
     -Q:base cq_base -c:base 3 \
     -Q:ia cq_ia -c:ia 1 \
     -Q:ocr cq_arq -c:ocr 2 \
-    --max-memory-per-child=786432 \
+    --max-memory-per-child=524288 \
     --pidfile=./logs/celery/%n.pid \
     --logfile=./logs/celery/%n%I.log

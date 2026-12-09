@@ -118,7 +118,8 @@ class AuditLogFilterSet(django_filters.FilterSet):
         ("P", "Pesquisa"),
     )
 
-    user = django_filters.ChoiceFilter(choices=get_username(), label=_("Usuário"))
+    # Escolhas calculadas ao montar o formulário, não ao importar (INFRA-GUN-004)
+    user = django_filters.ChoiceFilter(choices=get_username, label=_("Usuário"))
     busca = django_filters.CharFilter(label=_("Filtrar Campo"), method="filter_busca")
     operation = django_filters.ChoiceFilter(
         choices=OPERATION_CHOICES, label=_("Operação")

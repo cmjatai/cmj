@@ -212,7 +212,8 @@ class MateriaSearchForm(SearchForm):
     ano_i = forms.MultipleChoiceField(
         required=False,
         label=_("Anos das Matérias"),
-        choices=choice_anos_com_materias(),
+        # Calculadas ao montar o formulário, não ao importar (INFRA-GUN-004)
+        choices=choice_anos_com_materias,
         widget=forms.SelectMultiple(
             attrs={
                 "title": _("Filtrar por um ou mais anos de matéria?"),
@@ -682,13 +683,10 @@ class NormaSearchForm(SearchForm):
 
     _errors = []
 
+    # Escolhas definidas no __init__, não ao importar (INFRA-GUN-004)
     ano_i = forms.ChoiceField(
         required=False,
         label=_("Ano da Norma"),
-        choices=[
-            (None, _("---------")),
-        ]
-        + choice_anos_com_normas(),
     )
 
     numero_s = forms.CharField(
@@ -765,6 +763,9 @@ class NormaSearchForm(SearchForm):
 
         super().__init__(*args, **kwargs)
 
+        self.fields["ano_i"].choices = [
+            (None, _("---------"))
+        ] + choice_anos_com_normas()
         self.fields["q"].label = ""
         # self.fields['models'].widget = forms.MultipleHiddenInput()
 

@@ -136,9 +136,9 @@ O que limita a memória de cada cor:
 
 | Onde | O quê |
 | --- | --- |
-| `docker/start_celery.sh` | 6 nós do Celery (`tempo_real`, `geral`, `longas`, `base`, `ia`, `ocr`), 15 processos filhos ao todo, e `--max-memory-per-child` de 768 MiB. Cada nó se chama `<nó>@<nó>.cmjredis`: o celery-exporter guarda só a parte depois do `@` no rótulo `hostname` |
+| `docker/start_celery.sh` | 6 nós do Celery (`tempo_real`, `geral`, `longas`, `base`, `ia`, `ocr`), 15 processos filhos ao todo, e `--max-memory-per-child` de 512 MiB (INFRA-CEL-007). Cada nó se chama `<nó>@<nó>.cmjredis`: o celery-exporter guarda só a parte depois do `@` no rótulo `hostname` |
 | `docker/start_gunicorn.sh` | 12 workers, `--preload` e `--max-requests 500` |
-| `docker/gunicorn.conf.py` | `when_ready` fecha no mestre as conexões do Django e do Celery abertas na carga, antes do fork dos workers |
+| `docker/gunicorn.conf.py` | `when_ready` monta as rotas no mestre e fecha as conexões do Django e do Celery abertas na carga, antes do fork dos workers; `pre_fork` congela os objetos do mestre (`gc.freeze()`) antes de cada fork, para que os workers continuem compartilhando a memória da carga (`docs/specs/infra/gunicorn.md`) |
 | `docker/docker-compose.yaml` | `mem_limit` e `memswap_limit` de 13g por cor: se passar, o kernel mata processos da cor, sem usar swap nem travar o servidor |
 | `docker/docker-compose.yaml` | `restart: unless-stopped`: ao religar o servidor, volta só a cor que estava no ar |
 

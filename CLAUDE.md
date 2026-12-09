@@ -291,6 +291,10 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
 - `docs/specs/infra/celery.md`: nós do Celery na produção e no desenvolvimento, filas e processos de
   cada um, nomes para o celery-exporter, o que o processo principal do worker não faz ao carregar
   o Django e o alerta de fila parada. Leia antes de mexer nos `docker/start*.sh` ou criar fila.
+- `docs/specs/infra/gunicorn.md`: o que o mestre do gunicorn faz antes dos forks (rotas montadas e
+  `gc.freeze()`) para os workers compartilharem a memória da carga, e por que o código importado
+  pelas rotas não consulta o banco. Leia antes de mexer em `docker/gunicorn.conf.py` ou de criar
+  formulário com escolhas vindas do banco.
 - `docs/specs/infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, do git, em
   `PORTALCMJ_VERSION` e na tag que o CI cria a cada push no master) e dos frontends
   (`<frontend>.AAAA.MM.N`, incrementada pelo `prebuild` e gravada no service worker).
