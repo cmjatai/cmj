@@ -18,6 +18,7 @@ from sapl.base.models import Autor
 from sapl.materia.models import MateriaLegislativa
 from sapl.materia.views import tipos_autores_materias
 from sapl.norma.models import NormaJuridica
+from sapl.protocoloadm.models import DocumentoAdministrativo
 from sapl.utils import show_results_filter_set
 
 
@@ -54,14 +55,11 @@ class CmjSearchView(AudigLogFilterMixin, SearchView):
             "load_all": self.load_all,
         }
 
-        if not user.is_anonymous and user.areatrabalho_set.exists():
-
-            at = user.areatrabalho_set.all()
-            # .union(
-            #   AreaTrabalho.objects.areatrabalho_publica())
-            kwargs["workspaces"] = at
-        else:
-            kwargs["workspaces"] = AreaTrabalho.objects.areatrabalho_publica()
+        # PADM-ACS-041: as áreas são as que o usuário alcança pela regra única dos
+        # documentos administrativos
+        kwargs["workspaces"] = AreaTrabalho.objects.filter(
+            id__in=DocumentoAdministrativo.service.acesso(user).areas
+        )
 
         if form_kwargs:
             kwargs.update(form_kwargs)

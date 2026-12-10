@@ -38,8 +38,8 @@ workers e o `--max-requests` ficam em `docker/start_gunicorn.sh` e não mudam aq
   `sapl/materia/forms.py:2157`.
 - INFRA-GUN-004 [implementado] As escolhas de anos com matéria (busca e dashboard), de anos com norma
   (busca) e de usuários (filtro da auditoria) são calculadas ao montar o formulário: ano e usuário
-  novos aparecem na próxima tela, sem esperar a cor reiniciar. Evidência: `cmj/search/forms.py:216`,
-  `sapl/materia/dashboards.py:69`, `cmj/search/forms.py:768`, `cmj/core/forms.py:122`.
+  novos aparecem na próxima tela, sem esperar a cor reiniciar. Evidência: `cmj/search/forms.py:203`,
+  `sapl/materia/dashboards.py:69`, `cmj/search/forms.py:755`, `cmj/core/forms.py:122`.
 - INFRA-GUN-005 [implementado] Antes dos forks, o mestre fecha as conexões com o banco e também o
   pool de conexões do psycopg, que a produção usa e a montagem das rotas abre. Fechar só a
   conexão a devolveria ao pool, que ficaria aberto no mestre: cada worker o herdaria sem as threads

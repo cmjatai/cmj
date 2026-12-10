@@ -443,7 +443,7 @@ Não foi executado:
   `materia/documentoacessorio` e `materia/tramitacao`. Todos respondem 200 a anônimo (executado). O
   painel não chama mais a lista de `loa/emendaloa`, os `totalize_empenhos`, `loa/entidade` nem
   `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:248-263`,
-  `cmj/globalrules/map_rules.py:289-292`, `sapl/rules/map_rules.py:151-160`,
+  `cmj/globalrules/map_rules.py:289-292`, `sapl/rules/map_rules.py:152-161`,
   `sapl/api/permissions.py:51-57`.
 - LOA-PCL-076 [observado] A lista de emendas segue a visibilidade da listagem (LOA-LST-083): anônimo
   recebe as emendas de LOA publicada, em qualquer fase. Na LOA 2027, publicada e ainda sem norma, a

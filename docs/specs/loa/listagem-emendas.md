@@ -411,13 +411,13 @@ mesma view, entram só no que afeta esta tela.
   2026 deu a página de verificação ao anônimo e o PDF ao usuário logado (executado).
 - LOA-LST-086 [implementado] Os PDFs da LOA (listagem, emenda e agrupamento na API) e os demais PDFs
   do projeto resolvem os endereços relativos do HTML com o caminho da página no domínio de
-  `settings.BASE_URL`, nunca com o `Host` da requisição. A exceção são os três relatórios de
+  `settings.BASE_URL`, nunca com o `Host` da requisição. A exceção são os dois relatórios de
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
   `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:793`, `cmj/mixins.py:1113`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1410`, `sapl/relatorios/views_old.py:1498`, `cmj/core/views.py:751`.
+  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:751`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,

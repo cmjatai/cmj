@@ -1062,7 +1062,7 @@ def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
     assert [(g.rotulo, [(f.rotulo, f.rota) for f in g.filhos]) for g in arvore] == (
         esperado
     )
-    assert len(esperado) == 15 and sum(len(itens) for _, itens in esperado) == 70
+    assert len(esperado) == 15 and sum(len(itens) for _, itens in esperado) == 71
     assert not any("Módulo" in g.rotulo for g in arvore)
     assert all(g.permissao == "core.menu_tabelas_auxiliares" for g in arvore)
 

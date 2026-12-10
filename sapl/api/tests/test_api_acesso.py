@@ -39,6 +39,7 @@ from sapl.protocoloadm.models import (
 
 ROTAS_DE_DOCUMENTO_ADMINISTRATIVO = [
     "/api/protocoloadm/tipodocumentoadministrativo/",
+    "/api/protocoloadm/grupotipodocumentoadministrativo/",
     "/api/protocoloadm/documentoadministrativo/",
     "/api/protocoloadm/documentoacessorioadministrativo/",
     "/api/protocoloadm/tramitacaoadministrativo/",

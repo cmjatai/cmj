@@ -378,11 +378,16 @@ class DocumentoAdministrativoIndex(BaseIndex, CelerySearchIndex, Indexable):
         use_template=True,
         model_attr=(
             ("__str__", "string_extractor"),
+            # PADM-PSQ-077: sigla, tipo, protocolo e interessado entram sempre no texto
+            ("identificacao_para_busca", "string_extractor"),
             ("texto_integral", "file_extractor"),
             ("assunto", "string_extractor"),
             ("observacao", "string_extractor"),
         ),
     )
+
+    def index_queryset(self, using=None):
+        return self.get_model()._default_manager.select_related("tipo", "protocolo")
 
 
 class DocumentoIndex(BaseIndex, CelerySearchIndex, Indexable):

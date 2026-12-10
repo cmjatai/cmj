@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load docadm_tags %}
 {% block sections_nav %}{% endblock  %}
 {% block title %}
 <h1 class="page-header">
@@ -59,7 +60,7 @@
       </div>
 
       <strong>Data do documento:</strong> {{object.data}} | {{object.tipo}} | {{object.tipo.sigla}} {{object.numero}}/{{object.ano}}
-      {% if object.paginas %}<br><strong>Número de Página(s):</strong> {{object.paginas}}{% endif %}
+      {% if object.paginas_registradas %}<br><strong>Número de Página(s):</strong> {{object.paginas_registradas}}{% endif %}
       {% if object.protocolo_gr.exists %}
         {% if perms.detail_protocolo %}
           <strong>Protocolo:</strong>&nbsp;<a href="{% url 'sapl.protocoloadm:protocolo_mostrar' object.protocolo_gr.first.id %}">{{ object.protocolo_gr.first.epigrafe}}</a></br>
@@ -77,7 +78,7 @@
       {% endif %}
 
       {% if object.assunto %}
-        <div class="text-ementa">{{ object.assunto|safe }}</div>
+        <div class="text-ementa">{{ object.assunto|assunto_seguro }}</div>
       {% endif %}
 
       <hr>
@@ -148,7 +149,7 @@
 
 
                 {% if object.assunto %}
-                  <div class="text-ementa">{{ object.assunto|safe }}</div>
+                  <div class="text-ementa">{{ object.assunto|assunto_seguro }}</div>
                 {% endif %}
 
 

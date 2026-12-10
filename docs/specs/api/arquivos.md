@@ -153,7 +153,9 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   opera); o parâmetro `hash` confere com o código de compartilhamento do documento ou de um
   documento ao qual ele está anexado, e a visibilidade é "Público"; ou o documento está vinculado a
   uma matéria e sua área de trabalho é pública ou a da Procuradoria. Evidência:
-  `sapl/api/views_protocoloadm.py:45-87`.
+  `sapl/api/views_protocoloadm.py:55-101`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py:42-56`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py:222-225`.
 - API-ARQ-019 [retirada] Substituída por API-ARQ-024.
 - API-ARQ-024 [implementado] O arquivo de um documento administrativo da área de trabalho da
   Procuradoria é público quando o documento está vinculado a uma matéria, diretamente ou por
@@ -161,7 +163,7 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   Procuradoria sem vínculo com matéria, e documento de outra área de trabalho não pública mesmo
   que vinculado, não são entregues por essa regra. (executado) Na base local são 1.412
   documentos, todos do tipo "Parecer de Proposições Legislativas"; o detalhe em JSON deles
-  continua respondendo 404 a anônimo. Evidência: `sapl/api/views_protocoloadm.py:75-86`,
+  continua respondendo 404 a anônimo. Evidência: `sapl/api/views_protocoloadm.py:89-100`,
   `_templates/v2018/materia/materialegislativa_detail.html:185-195`.
 
 ## Riscos de segurança

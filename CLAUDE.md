@@ -356,6 +356,20 @@ real: só mexa nele quando a tarefa pedir, e leia `docs/frontend/v8.md` antes.
   que cada registro novo da matéria substitui o selo pendente, cancelamento, posição padrão, trava
   por matéria e log do plugin java de assinatura. Leia antes de mexer no registro de votação ou no
   selo.
+- `docs/specs/protocoloadm/pesquisa-documentos.md`: pesquisa de documentos administrativos em
+  `/doc`, por processo (`PesquisaDeDocumentos`): resultado em raízes (processos e publicações
+  isoladas) com os documentos de dentro no cartão, caixa única com numeração e Solr, filtros,
+  ordenação, número fixo de consultas, exportação e links fixos dos menus. Leia antes de alterar
+  essa tela ou o serviço dela.
+- `docs/specs/protocoloadm/acesso-documentos.md`: regra única de quem alcança um documento
+  administrativo (`DocumentoAdministrativo.service`), aplicada nas telas, na API e na Pesquisa
+  Textual: telas ligadas ao documento, link de compartilhamento e campo `visibilidade`, ZIP do
+  processo e área na gravação. Leia antes de mexer em qualquer tela, rota da API ou índice que
+  entregue documento administrativo.
+- `docs/specs/protocoloadm/grupos-de-tipos.md`: grupos de tipos de documento administrativo por
+  área de trabalho: cadastro, ligação com o tipo, "Tipo de processo", grupo "Outros", carga
+  inicial por migration e API só de leitura. Leia antes de mexer no cadastro de tipos ou nos
+  selects agrupados da pesquisa.
 - `docs/specs/sigad/dados.md`: lógica do CMS (`cmj/sigad`) que só existe nos dados: separador e
   item sem link do menu, redirecionamentos, trilha das telas de fora do CMS, PNTP e Acesso Rápido,
   registros citados pelo código por id ou endereço, e o que documentos e mídias contêm. Leia antes

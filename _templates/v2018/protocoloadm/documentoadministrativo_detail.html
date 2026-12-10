@@ -1,4 +1,5 @@
 {% extends "crud/detail.html" %}
+{% load docadm_tags %}
 {% load i18n %}
 {% load crispy_forms_tags %}
 {% load common_tags %}
@@ -18,6 +19,13 @@
 {% endblock title %}
 
 {% block detail_content %}
+
+  {% if pode_gerar_link %}
+    <form method="post" class="text-right mb-2">
+      {% csrf_token %}
+      <button type="submit" name="share_create" value="1" class="btn btn-primary btn-sm">{% trans 'Gerar Novo Link Público' %}</button>
+    </form>
+  {% endif %}
 
   <div class="item-listas">
 
@@ -66,7 +74,7 @@
 
 
                 {% if d.assunto %}
-                  <div class="text-ementa">{{ d.assunto|safe }}</div>
+                  <div class="text-ementa">{{ d.assunto|assunto_seguro }}</div>
                 {% endif %}
 
 

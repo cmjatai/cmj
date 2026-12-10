@@ -1,3 +1,4 @@
+{% load docadm_tags %}
 {% load i18n sigad_filters social_utils common_tags common_cmj_tags%}
 
 {% comment %}
@@ -19,7 +20,7 @@
   <br>
   <strong>Data:</strong> {{doc_adm.data}}
   <br>
-  <div class="text-ementa">{{ doc_adm.assunto|safe }}</div>
+  <div class="text-ementa">{{ doc_adm.assunto|assunto_seguro }}</div>
 
   <small>
     {% for anexado in doc_adm.documento_principal_set.all %}

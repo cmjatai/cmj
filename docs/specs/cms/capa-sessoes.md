@@ -80,7 +80,7 @@ e `14`). Sem sessão, a coluna some e o carrossel ocupa a largura toda. Em tela 
 quadro fica abaixo do carrossel.
 
 Quem lê: o cadastro de sessões é público. Na API gerada, a sessão sai para qualquer pessoa
-(`sapl/rules/map_rules.py:215`). O resumo da sessão não filtra nada (`sapl/sessao/views/resumos.py:535`)
+(`sapl/rules/map_rules.py:216`). O resumo da sessão não filtra nada (`sapl/sessao/views/resumos.py:535`)
 e, com a pauta em elaboração, mostra só a identificação e um aviso
 (`_templates/v2018/sessao/resumos/index.html:65`). A marca de pauta publicada esconde de quem
 não opera o cadastro a tela de detalhe da sessão (`sapl/sessao/views/__init__.py:1607`). Ela

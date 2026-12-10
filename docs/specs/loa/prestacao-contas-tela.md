@@ -200,7 +200,7 @@ Não foi executado:
   - qualquer outro, como `search` e `situacao`: o valor recebido.
 
   Havendo ao menos um filtro, a lista começa com "FILTROS APLICADOS". Os itens são unidos por
-  `<br>`. Evidência: `cmj/search/views.py:109-195`.
+  `<br>`. Evidência: `cmj/search/views.py:107-193`.
 - LOA-PCT-037 [retirada] Substituída por LOA-PCT-067.
 - LOA-PCT-067 [implementado] No texto dos filtros do relatório, as situações saem com o nome legível
   ("Registrado", "Impedimento", "Em Execução" e "Finalizado"), separadas por vírgula e espaço:
@@ -212,8 +212,8 @@ Não foi executado:
 - LOA-PCT-063 [implementado] No texto de `infofilter`, rótulos e valores saem como texto, com os
   caracteres de marcação convertidos em entidades. A marcação se limita ao negrito do título e dos
   rótulos e à quebra de linha entre os itens. Vale para as três telas que usam o método: este
-  relatório e as buscas de matérias e de normas. Evidência: `cmj/search/views.py:111-114`,
-  `cmj/search/views.py:195`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
+  relatório e as buscas de matérias e de normas. Evidência: `cmj/search/views.py:109-112`,
+  `cmj/search/views.py:193`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
 
 ### Relatório: página
 

@@ -448,6 +448,11 @@ MENU_ADMINISTRACAO = (
                 rota="sapl.protocoloadm:tipodocumentoadministrativo_list",
             ),
             ItemMenu(
+                "protocoloadm-grupotipodocumentoadministrativo",
+                "Grupo de Tipos de Documento",
+                rota="sapl.protocoloadm:grupotipodocumentoadministrativo_list",
+            ),
+            ItemMenu(
                 "protocoloadm-statustramitacaoadministrativo",
                 "Status de Tramitação",
                 rota="sapl.protocoloadm:statustramitacaoadministrativo_list",

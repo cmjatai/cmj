@@ -17,7 +17,8 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 
 - **Mixin:** `MultiFormatOutputMixin` (`cmj/mixins.py:815-1126`), porta de entrada das telas, com
   dois caminhos: `dispatch` e `render_to_response`, para views do Django (`ListView`,
-  `FilterView`), e `create_response`, para as `SearchView` do Haystack, que não têm `dispatch`.
+  `FilterView`, `TemplateView`), e `create_response`, para as `SearchView` do Haystack, que não têm
+  `dispatch`.
 - **Serviço:** `cmj/core/services/s_exportacao.py`, com as peças que o mixin monta:
   - `Celula`, `Cabecalho`, `Relatorio` e `PedidoDeExportacao` (Value Objects);
   - `MontadorDoRelatorio` (Builder);
@@ -37,8 +38,10 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   (`sapl/materia/views.py:3306`), `NormaDestaquesView` e `NormaPesquisaView`
   (`sapl/norma/views.py:104`, `sapl/norma/views.py:145`), `RegistroVotacaoFilterView` e
   `PesquisarSessaoPlenariaView` (`sapl/sessao/filterviews.py:67`, `sapl/sessao/filterviews.py:165`),
-  `DocumentoAdministrativoCrud.ListView` (`sapl/protocoloadm/views.py:497`) e, no Haystack,
-  `MateriaSearchView` e `NormaSearchView` (`cmj/search/views.py:198`, `cmj/search/views.py:390`).
+  `DocumentoAdministrativoCrud.ListView`, uma `TemplateView` com CSV, XLSX, JSON e PDF e o apelido
+  `relatorio` para o PDF (`sapl/protocoloadm/views.py:563`, `sapl/protocoloadm/views.py:576-577`)
+  e, no Haystack, `MateriaSearchView` e `NormaSearchView` (`cmj/search/views.py:196`,
+  `cmj/search/views.py:388`).
 
 ## Regras
 
@@ -46,7 +49,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 
 - CORE-MFO-001 [observado] Os formatos aceitos são os de `formats_export`, por padrão CSV, XLSX e
   JSON. O PDF só existe na view que o acrescenta. Evidência: `cmj/mixins.py:832`,
-  `cmj/search/views.py:207`, `sapl/sessao/filterviews.py:81`.
+  `cmj/search/views.py:205`, `sapl/sessao/filterviews.py:81`.
 - CORE-MFO-002 [implementado] O formato vem do parâmetro `format` do corpo do POST ou, sem ele, da
   query string, que é onde fica depois da página de verificação. A tela lê o formato pedido por
   `formato_da_exportacao()`. Sem formato, a view responde a página de sempre, com `formats_export`
@@ -245,12 +248,12 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 
 - CORE-MFO-024 [implementado] Na pesquisa de matérias e na de normas do Haystack, os ganchos do PDF
   montam a epígrafe com link, a ementa e os nomes dos autores com `format_html`: os textos saem
-  escapados, e só a marcação do gancho passa. Evidência: `cmj/search/views.py:336-353`,
-  `cmj/search/views.py:440-447`. Testes: `test_ganchos_do_pdf_da_busca_escapam_os_textos`,
+  escapados, e só a marcação do gancho passa. Evidência: `cmj/search/views.py:334-351`,
+  `cmj/search/views.py:438-445`. Testes: `test_ganchos_do_pdf_da_busca_escapam_os_textos`,
   `test_autores_do_pdf_da_busca_de_materias_saem_escapados`.
 - CORE-MFO-030 [implementado] No PDF da pesquisa de matérias do Haystack, os filtros aplicados são os
   da página, montados pelo `InfoFilterMixin`, que escapa rótulos e valores. Evidência:
-  `cmj/search/views.py:365-369`, `cmj/search/views.py:111-114`. Teste:
+  `cmj/search/views.py:363-367`, `cmj/search/views.py:109-112`. Teste:
   `test_filtros_do_pdf_da_busca_de_materias_saem_escapados`.
 - CORE-MFO-028 [implementado] A pesquisa de votações lê o formato por `formato_da_exportacao()`, e
   a exigência de filtrar por ano para gerar o PDF continua valendo depois da página de verificação.
@@ -285,7 +288,7 @@ Todas resolvidas em 2026-12-03, na recomendação.
 
 - O comportamento de cada tela que usa o mixin (filtros, permissões, campos e ganchos próprios),
   salvo as regras CORE-MFO-024, 028 e 030. O limite próprio de 5.000 registros da pesquisa de
-  matérias no JSON e no PDF (`cmj/search/views.py:371-379`) é da tela.
+  matérias no JSON e no PDF (`cmj/search/views.py:369-377`) é da tela.
 - `PdfOutputMixin` e `GoogleRecapthaViewMixin`, que ficam no mesmo arquivo.
 - `make_pdf`, `pdf_base_url` e o buscador do PDF (LOA-LST-082 e LOA-LST-086, em
   `docs/specs/loa/listagem-emendas.md`).

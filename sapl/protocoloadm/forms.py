@@ -10,14 +10,14 @@ from django.core.exceptions import (
     ValidationError,
 )
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Q
 from django.forms import ModelForm
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from cmj.core.models import AreaTrabalho
 from cmj.mixins import GoogleRecapthaFormMixin
-from cmj.utils import CHOICE_SIGNEDS, AlertSafe, DecimalField
+from cmj.utils import AlertSafe, DecimalField
 from sapl.base.models import AppConfig, Autor, TipoAutor
 from sapl.crispy_layout_mixin import (
     SaplFormHelper,
@@ -42,7 +42,6 @@ from sapl.utils import (
     RANGE_ANOS,
     YES_NO_CHOICES,
     AnoNumeroOrderingFilter,
-    DocumentoAdministrativoOrderingFilter,
     FileFieldCheckMixin,
     FilterOverridesMetaMixin,
     autor_label,
@@ -52,7 +51,6 @@ from sapl.utils import (
     choice_anos_com_protocolo,
     choice_force_optional,
     lista_anexados,
-    qs_override_django_filter,
 )
 
 from .models import (
@@ -177,249 +175,6 @@ class ProtocoloFilterSet(django_filters.FilterSet):
                 form_actions(label="Pesquisar"),
             )
         )
-
-
-class DocumentoAdministrativoFilterSet(django_filters.FilterSet):
-
-    ano = django_filters.ChoiceFilter(
-        required=False, label="Ano", choices=choice_anos_com_documentoadministrativo
-    )
-
-    # tramitacao = django_filters.ChoiceFilter(required=False,
-    #                                         label='Em Tramitação?',
-    #                                         choices=YES_NO_CHOICES)
-
-    signeds = django_filters.ChoiceFilter(
-        required=False,
-        choices=CHOICE_SIGNEDS,
-        label=_("Com Assinatura Digital?"),
-        method="filter_signeds",
-    )
-
-    assunto = django_filters.CharFilter(
-        label=_("Assunto"),
-        lookup_expr="icontains",
-        help_text="Digite termos a serem consultados no assunto do documento.<br>"
-        'Para uma busca ampla, dentro dos documentos, utilize a "Pesquisa Textual"',
-    )
-
-    interessado = django_filters.CharFilter(
-        label=_("Interessado"), lookup_expr="icontains"
-    )
-
-    o = DocumentoAdministrativoOrderingFilter(label="Ordenação", help_text="")
-
-    numero = django_filters.NumberFilter(label=_("Número"), method="filter_numero")
-
-    mostrar_anexos = forms.ChoiceField(
-        required=False,
-        choices=YES_NO_CHOICES,
-        label=_("Incluir anexos?"),
-        initial=False,
-    )
-
-    tas = django_filters.ModelChoiceFilter(
-        queryset=StatusTramitacaoAdministrativo.objects.all(),
-        field_name="tramitacaoadministrativo__status",
-        empty_label="Todos documentos publicados",
-    )
-
-    dv = django_filters.CharFilter(method="filter_dv")
-
-    class Meta(FilterOverridesMetaMixin):
-        model = DocumentoAdministrativo
-        fields = [
-            "tipo",
-            "numero",
-            "protocolo__numero",
-            "numero_externo",
-            "data",
-            "data_vencimento",
-            "tramitacaoadministrativo__unidade_tramitacao_destino",
-            "tas",
-            "dv",
-        ]
-
-    def __init__(self, *args, **kwargs):
-        workspace = kwargs.pop("workspace")
-
-        super(DocumentoAdministrativoFilterSet, self).__init__(*args, **kwargs)
-
-        self.filters["tipo"].queryset = TipoDocumentoAdministrativo.objects.filter(
-            workspace=workspace
-        ).order_by("-prioridade", "descricao")
-
-        self.filters["tas"].queryset = StatusTramitacaoAdministrativo.objects.filter(
-            workspace=workspace, filtro=True
-        ).order_by("descricao")
-
-        local_atual = "tramitacaoadministrativo__unidade_tramitacao_destino"
-        self.filters["tipo"].label = "Tipo de Documento"
-        self.filters["protocolo__numero"].label = "Núm. Protocolo"
-        self.filters["tas"].label = "Status de Processos Licitatórios"
-        self.filters[local_atual].label = "Localização Atual"
-        self.form.fields["data_vencimento"].help_text = (
-            "Ao informar um período de vencimento, o campo ordenação se torna irrelevante."
-        )
-
-        row1 = to_row(
-            [
-                ("tas", 4),
-                ("tipo", 4),
-                ("ano", 2),
-                ("numero", 2),
-            ]
-        )
-
-        row2 = to_row(
-            [
-                ("mostrar_anexos", 2),
-                # ('tramitacao', 2),
-                ("data", 5),
-                ("data_vencimento", 5),
-            ]
-        )
-
-        row3 = to_row(
-            [
-                ("assunto", 7),
-                # ('interessado', 3),
-                # ('signeds', 3),
-                ("o", 5),
-            ]
-        )
-
-        row4 = to_row(
-            [
-                ("numero_externo", 3),
-                ("protocolo__numero", 3),
-                ("tramitacaoadministrativo__unidade_tramitacao_destino", 6),
-            ]
-        )
-
-        """            *[
-                HTML('''
-                    <div class="form-check">
-                        <input name="relatorio" type="checkbox" class="form-check-input" id="relatorio">
-                        <label class="form-check-label" for="relatorio">Gerar relatório PDF</label>
-                    </div>
-                ''')
-            ],
-            """
-        buttons = FormActions(
-            Submit(
-                "pesquisar",
-                _("Pesquisar"),
-                css_class="float-right",
-                onclick="return true;",
-            ),
-            css_class="form-group row justify-content-between",
-        )
-
-        fields = [
-            row1,
-            row2,
-            row3,
-        ]
-
-        if not workspace or workspace.tipo != 99:
-            fields += [
-                row4,
-            ]
-        fields += buttons
-
-        self.form.helper = SaplFormHelper()
-        self.form.helper.form_method = "GET"
-        self.form.helper.layout = Layout(
-            Fieldset(
-                _("""Pesquisar Documentos<br>
-                <small>
-                <strong class="text-red">TODOS OS CAMPOS SÃO OPCIONAIS!</strong>"""),
-                *fields
-            )
-        )
-
-        self.form.fields["mostrar_anexos"] = self.mostrar_anexos
-
-    def filter_dv(self, qs, name, v):
-
-        if not v:
-            return qs
-
-        str_sql = str(qs.query).lower().split("from")[1]
-
-        if "data_vencimento" in str_sql:
-            return qs
-
-        if v == "1":  # documento a vencer
-            qs = qs.filter(data_vencimento__gte=timezone.now()).order_by(
-                "data_vencimento", "-data_ultima_atualizacao"
-            )
-        elif v == "-1":  # documento vencido
-            qs = qs.filter(data_vencimento__lte=timezone.now()).order_by(
-                "-data_vencimento", "-data_ultima_atualizacao"
-            )
-
-        return qs
-
-    def filter_signeds(self, queryset, name, value):
-        q = Q()
-
-        if not value:
-            return queryset
-
-        if value == "1":
-            q &= Q(metadata__signs__texto_integral__signs__0__isnull=False)
-
-        else:
-            q &= Q(metadata__signs__texto_integral__signs__isnull=True) | Q(
-                metadata__signs__texto_integral__signs__len=0
-            )
-
-        return queryset.filter(q)
-
-    def filter_numero(self, qs, name, value):
-        value = str(value)
-
-        value = value.replace(".", "")
-        value = value.replace(",", "")
-        if len(value) > 2:
-            qs = qs.filter(numero__icontains=value)
-        else:
-            qs = qs.filter(numero=value)
-
-        return qs
-
-    @property
-    def qs(self):
-        qs = qs_override_django_filter(self)
-
-        if not hasattr(self.form, "cleaned_data"):
-            return qs
-
-        cd = self.form.cleaned_data
-
-        first = qs.first()
-
-        if first and first.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-            raiz = True
-            for k, v in cd.items():
-                if v and k != "mostrar_anexos":
-                    raiz = False
-                    break
-
-            if raiz:
-                qs = qs.filter(documento_anexado_set__isnull=True)
-
-            if "data_vencimento" in cd and cd["data_vencimento"]:
-                if cd["data_vencimento"].start and cd["data_vencimento"].stop:
-                    qs = qs.order_by("data_vencimento", "-data_ultima_atualizacao")
-                elif cd["data_vencimento"].start and not cd["data_vencimento"].stop:
-                    qs = qs.order_by("data_vencimento", "-data_ultima_atualizacao")
-                elif not cd["data_vencimento"].start and cd["data_vencimento"].stop:
-                    qs = qs.order_by("-data_vencimento", "-data_ultima_atualizacao")
-
-        return qs
 
 
 class AnularProtocoloAdmForm(ModelForm):
@@ -1589,10 +1344,10 @@ class DocumentoAdministrativoForm(FileFieldCheckMixin, ModelForm):
             "ano_materia",
             "materia_numero_protocolo",
             "visibilidade",
-            "workspace",
         ]
 
-        widgets = {"protocolo": forms.HiddenInput(), "workspace": forms.HiddenInput()}
+        # PADM-ACS-047: a área de trabalho não é campo do formulário
+        widgets = {"protocolo": forms.HiddenInput()}
 
     def clean(self):
         super(DocumentoAdministrativoForm, self).clean()
@@ -2077,45 +1832,6 @@ class DesvincularMateriaForm(forms.Form):
                 form_actions(label="Desvincular"),
             )
         )
-
-
-def pega_ultima_tramitacao_adm():
-    return (
-        TramitacaoAdministrativo.objects.values("documento_id")
-        .annotate(data_encaminhamento=Max("data_encaminhamento"), id=Max("id"))
-        .values_list("id", flat=True)
-    )
-
-
-def filtra_tramitacao_adm_status(status):
-    lista = pega_ultima_tramitacao_adm()
-    return (
-        TramitacaoAdministrativo.objects.filter(id__in=lista, status=status)
-        .distinct()
-        .values_list("documento_id", flat=True)
-    )
-
-
-def filtra_tramitacao_adm_destino(destino):
-    lista = pega_ultima_tramitacao_adm()
-    return (
-        TramitacaoAdministrativo.objects.filter(
-            id__in=lista, unidade_tramitacao_destino=destino
-        )
-        .distinct()
-        .values_list("documento_id", flat=True)
-    )
-
-
-def filtra_tramitacao_adm_destino_and_status(status, destino):
-    lista = pega_ultima_tramitacao_adm()
-    return (
-        TramitacaoAdministrativo.objects.filter(
-            id__in=lista, status=status, unidade_tramitacao_destino=destino
-        )
-        .distinct()
-        .values_list("documento_id", flat=True)
-    )
 
 
 class FichaPesquisaAdmForm(forms.Form):

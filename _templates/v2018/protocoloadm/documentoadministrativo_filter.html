@@ -1,7 +1,13 @@
 {% extends "crud/detail.html" %}
 {% load i18n %}
 {% load crispy_forms_tags %}
-{% load common_tags common_cmj_tags %}
+{% load common_tags common_cmj_tags docadm_tags %}
+
+{% comment %}
+  Pesquisa de documentos administrativos (docs/specs/protocoloadm/pesquisa-documentos.md).
+  Tudo o que o cartão mostra chega pronto no contexto (PaginaDaPesquisa): este template não
+  consulta o banco nem conta páginas de arquivo (PADM-PSQ-071).
+{% endcomment %}
 
 {% block sections_nav %} {% endblock %}
 
@@ -12,266 +18,201 @@
     {% with 'sapl.protocoloadm:documentoadministrativo_list' as url_reverse %}
       {% include "crud/format_options.html" %}
     {% endwith %}
-    <div class="actions btn-group btn-group-sm" role="group">
-      <a href="{% url 'cmj.search:haystack_search' %}?q=&models=protocoloadm.documentoadministrativo" class="btn btn-outline-primary btn-sm">{% trans 'Mudar para Pesquisa Textual' %}</a>
-    </div>
   {% if perms.protocoloadm.add_documentoadministrativo %}
     <div class="actions btn-group btn-group-lg" role="group">
       <a href="{% url 'sapl.protocoloadm:documentoadministrativo_create' %}" class="btn btn-outline-primary">
-        {% blocktrans with verbose_name=view.verbose_name %}Adicionar Documento Administrativo {% endblocktrans %}
+        {% trans 'Adicionar Documento Administrativo' %}
       </a>
     </div>
   {% endif %}
 {% endblock actions %}
 
 {% block detail_content %}
-  {% if not show_results %}
-    {% comment %}
-      {% include 'search/search_widget.html' %}
-      <hr>
-    {% endcomment %}
+  <div class="docadm-pesquisa">
+    {% crispy form %}
+
+    {% if resultado.indice_indisponivel %}
+      <div class="alert alert-warning">
+        {% trans 'O conteúdo dos arquivos não foi consultado nesta pesquisa: a busca dentro dos arquivos está indisponível no momento. O resultado abaixo vem dos dados de cadastro dos documentos.' %}
+      </div>
     {% endif %}
-    {% crispy filter.form %}
+
+    {% if etiquetas %}
+      <div class="docadm-etiquetas mb-2">
+        <small class="text-muted mr-1">{% trans 'Filtros em uso:' %}</small>
+        {% for etiqueta in etiquetas %}
+          <a class="badge badge-pill badge-primary docadm-etiqueta" href="{{ etiqueta.url }}" title="{% trans 'Remover este filtro' %}">
+            {{ etiqueta.rotulo }}: {{ etiqueta.valor }} <span aria-hidden="true">&times;</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if atalhos_por_grupo %}
+      <div class="docadm-atalhos mb-1">
+        <small class="text-muted mr-1">{% trans 'Por grupo:' %}</small>
+        {% for atalho in atalhos_por_grupo %}
+          <a class="badge badge-pill badge-light border docadm-atalho" href="{{ atalho.url }}">{{ atalho.nome }} <strong>{{ atalho.quantidade }}</strong></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if atalhos_por_ano %}
+      <div class="docadm-atalhos mb-2">
+        <small class="text-muted mr-1">{% trans 'Por ano:' %}</small>
+        {% for atalho in atalhos_por_ano %}
+          <a class="badge badge-pill badge-light border docadm-atalho" href="{{ atalho.url }}">{{ atalho.nome }} <strong>{{ atalho.quantidade }}</strong></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
 {% endblock detail_content %}
 
 {% block table_content %}
-  {% if show_results %}
-    {% if page_obj|length %}
+  {% if cartoes %}
+    <div class="container-table docadm-resultado">
+      <div class="result-count">
+        {% blocktrans count total=paginator.count %}<strong>{{ total }}</strong> processo ou publicação{% plural %}<strong>{{ total }}</strong> processos e publicações{% endblocktrans %}{% if resultado.olha_documentos %},
+          {% blocktrans count docs=resultado.total_de_documentos_encontrados %}com <strong>{{ docs }}</strong> documento que atende à pesquisa{% plural %}com <strong>{{ docs }}</strong> documentos que atendem à pesquisa{% endblocktrans %}{% endif %}
+      </div>
 
-      <div class="container-table">
-        <div class="result-count">
-          Total de Processos e/ou Documentos individuais: <strong>{{paginator.count}}</strong>
-        </div>
-          {% for d in page_obj %}
-            <div class="item-listas">
-              <div  id="btn-view-{{d.id}}">
-                <div {% if not d.anexo_de.first %}class="item-raiz"{% else %}class="item-node"{% endif %}>
-                  {% if d.anexo_de.first %}
-                    <div class="parent">
-                      Vinculado a: {{d.anexo_de.first}}
-                    </div>
-                  {% else %}
-                    <div class="parent-right">
-                      {% if perms.protocoloadm.add_documentoadministrativo %}
-                        {% if d.visibilidade == d.STATUS_DOC_ADM_PUBLICO %}
-                          <span class="bg-green">Última Atualização: {{d.data_ultima_atualizacao}}</span>
-                        {% elif d.visibilidade == d.STATUS_DOC_ADM_RESTRITO %}
-                          <span class="bg-yellow">Última Atualização: {{d.data_ultima_atualizacao}}</span>
-                        {% elif d.visibilidade == d.STATUS_DOC_ADM_PRIVADO %}
-                          <span class="bg-red">Última Atualização: {{d.data_ultima_atualizacao}}</span>
-                        {% endif %}
-                      {% else %}
-                        Última Atualização: {{d.data_ultima_atualizacao}}
-                      {% endif %}
-                    </div>
-                  {% endif %}
+      {% for cartao in cartoes %}
+        {% with cartao.raiz as r %}
+        {% with r.documento as d %}
+          <div class="item-listas docadm-cartao">
+            <div class="item-raiz" id="btn-view-{{ d.id }}">
+              <div class="parent-right">
+                {% if operador and area_privada %}
+                  <span class="{% if d.visibilidade == d.STATUS_DOC_ADM_PUBLICO %}bg-green{% elif d.visibilidade == d.STATUS_DOC_ADM_RESTRITO %}bg-yellow{% else %}bg-red{% endif %}" title="{{ d.get_visibilidade_display }}">{% trans 'Andamento' %}: {{ cartao.andamento|date:"d/m/Y" }}</span>
+                {% else %}
+                  {% trans 'Andamento' %}: {{ cartao.andamento|date:"d/m/Y" }}
+                {% endif %}
+              </div>
 
-
-
-                  <div class="links-texto">
-                    {% if d.texto_integral %}
-                      <a class="link-texto" href="{{d.texto_integral.url}}" title="Documento Administrativo">
-                        <i class="far fa-2x fa-file-{% if '.pdf' in d.texto_integral.path %}pdf{% else %}archive{% endif %}"></i>
-                      </a>
-                    {% endif %}
-                  </div>
-
-                  {% if d.metadata.zipfile.keys|length == 1 %}
-                    <div class="d-inline-block float-left pr-2">
-                    {% include 'protocoloadm/documentoadministrativo_widget_zipfile.html' %}
-                    </div>
-                  {% endif %}
-
-                  <a class="item-titulo" href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.pk %}">{% if d.is_signed %} <i class="fas fa-1x fa-certificate"  title="Documento possui versão com Assinatura Digital, entre nos detalhes do documento para abrir o Arquivo Original"></i>{% endif %} {{ d }}</a>
-                  {% if d.certidao %}
-                    {% if d.diariooficial %}
-                    <br>
-                    <small>
-                      <a class="text-green" href="{% url 'cmj.diarios:diariooficial_detail' d.diariooficial.id %}">{{d.diariooficial}}</a> |
-                    </small>
-                    {% endif %}
-                    <br>
-                    <small>
-                      <span class="text-danger">Certidão de Publicação nº {{d.certidao.id|stringformat:"06d" }} de {{d.certidao.created}}</span>
-                    </small>
-                  {% endif %}
-
-                  <br><strong>Data do documento:</strong> {{d.data}} | {{d.tipo}} | {{d.tipo.sigla}} {{d.numero}}/{{d.ano}}
-                  {% if d.data_vencimento %}
-                    | <strong>Data de Vencimento:</strong> {{d.data_vencimento}}
-                  {% endif %}
-
-                  {% if d.valor_estimado %}
-                    | <strong>Valor Efetivo/Estimado:</strong> {{d.valor_estimado|decimal2str}}
-                  {% endif %}
-
-                  {% if d.protocolo_gr.exists %}
-                    |
-                    {% if perms.detail_protocolo %}
-                      <strong>Protocolo:</strong>&nbsp;<a href="{% url 'sapl.protocoloadm:protocolo_mostrar' d.protocolo_gr.first.id %}">{{ d.protocolo_gr.first.epigrafe}}</a></br>
-                    {% else %}
-                      <strong>Protocolo:</strong> {{ d.protocolo_gr.first.epigrafe}}
-                    {% endif %}
-                  {% endif %}
-
-
-                  {% if d.assunto %}
-                    <div class="text-ementa">{{ d.assunto|safe }}</div>
-                  {% endif %}
-
-
-                  <small>
-                    {% if d.interessado %}
-                      <strong>Interessado:</strong>&nbsp;{{ d.interessado|default_if_none:"Não informado"}}</br>
-                    {% endif %}
-
-                    {% define d.tramitacaoadministrativo_set.first as tram %}
-                    {% if tram.unidade_tramitacao_destino %}
-                      <strong>Localização Atual:</strong> &nbsp;{{tram.unidade_tramitacao_destino}}</br>
-                      <strong>Status:</strong> {{tram.status}}
-                    {% endif %}
-                    {% if not d.anexo_de.first %}
-                      {% if d.tramitacao and not perms.protocoloadm.detail_documentoadministrativo and d.workspace.tipo == d.workspace.TIPO_PUBLICO and mail_service_configured %}
-                        <br><a class="btn btn-sm btn-outline-primary" href="{% url 'sapl.protocoloadm:acompanhar_documento' d.id %}">Acompanhar Tramitação</a>
-                      {% endif %}
-                    {% endif %}
-                    {% define d.documentoacessorioadministrativo_set.all as acess %}
-                    {% if d.documentoacessorioadministrativo_set.all.exists %}
-                        <br><strong>Documentos Acessórios:</strong>
-                        <a href="{% url 'sapl.protocoloadm:documentoacessorioadministrativo_list' d.id %}">
-                            {{ d.documentoacessorioadministrativo_set.all.count }}
+              {% if cartao.total_de_documentos or r.total_de_acessorios %}
+                {% with d.metadata.zipfile.keys|length as zip_count %}
+                  {% if zip_count %}
+                    <div class="docadm-baixar float-right ml-2">
+                      {% for zn in d.metadata.zipfile.keys %}
+                        <a class="btn btn-sm btn-outline-secondary" rel="nofollow"
+                          title="{% if zip_count > 1 %}{% blocktrans with parte=forloop.counter %}Baixar a parte {{ parte }} de {{ zip_count }} dos arquivos do processo{% endblocktrans %}{% else %}{% trans 'Baixar arquivo compactado com todos os arquivos do processo' %}{% endif %}"
+                          href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.id %}?download={{ zn }}">
+                          <i class="fas fa-download"></i>{% if zip_count > 1 %} {{ forloop.counter }}{% endif %}
                         </a>
-                        </br>
-                    {% endif %}
-                  </small>
-                </div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% endif %}
 
-                {% if d.numero_externo %}
-                  <a class="d-inline-block ml-2 mb-2 mt-n2 btn btn-sm btn-warning" href="https://go.centi.com.br/camarajatai/portal/dispensation-bidding-transparency.jsf?dispensation-bidding-id={{d.numero_externo}}" target="_blank">
-                    Confira também este Processo no Portal da Transparência
+              <div class="links-texto">
+                {% if d.texto_integral %}
+                  <a class="link-texto" href="{{ d.texto_integral.url }}" title="{% trans 'Arquivo do documento' %}">
+                    <i class="far fa-2x fa-file-{% if '.pdf' in d.texto_integral.name %}pdf{% else %}archive{% endif %}"></i>
                   </a>
                 {% endif %}
+              </div>
 
-                {% if mostrar_anexos and d.documento_principal_set.exists %}
-                  <a class="btn btn-sm btn-success  ml-2 mb-2 mt-n2 "
-                    type="button"
-                    data-toggle="collapse"
-                    data-target="#collapse-{{d.id}}"
-                    aria-expanded="false"
-                    aria-controls="collapse-{{d.id}}">
-                    Ver Documentos Anexados
-                  </a>
-                {% elif d.documento_principal_set.exists %}
-                  <a class="d-inline-block ml-2 mb-2 mt-n2 btn btn-sm btn-success" href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.id%}">
-                    Processo possui {{d.documento_principal_set.count }} Ite{% if d.documento_principal_set.count > 1 %}ns{% else %}m{% endif %}
-                  </a>
-
-
-                  {% if d.metadata.zipfile.keys|length > 1 %}
-                    <div class="d-inline-block p-3">
-                    <h5>Baixar todo processo:</h5>
-                    {% include 'protocoloadm/documentoadministrativo_widget_zipfile.html' %}
-                    </div>
+              <a class="item-titulo" href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.pk %}">{% if d.is_signed %}<i class="fas fa-1x fa-certificate" title="{% trans 'Documento possui versão com Assinatura Digital, entre nos detalhes do documento para abrir o Arquivo Original' %}"></i> {% endif %}{{ d }}</a>
+              <div class="docadm-identificacao">
+                <strong>{{ d.tipo.sigla }} {{ d.numero }}/{{ d.ano }}</strong> &middot; {{ d.tipo.descricao }}
+                &middot; {% trans 'Data do documento' %}: {{ d.data|date:"d/m/Y" }}
+                {% if d.data_vencimento %}&middot; <strong>{% trans 'Vencimento' %}:</strong> {{ d.data_vencimento|date:"d/m/Y" }}{% endif %}
+                {% if d.valor_estimado %}&middot; <strong>{% trans 'Valor Efetivo/Estimado' %}:</strong> {{ d.valor_estimado|decimal2str }}{% endif %}
+                {% if r.protocolo %}
+                  &middot; <strong>{% trans 'Protocolo' %}:</strong>
+                  {% if perms.protocoloadm.detail_protocolo %}
+                    <a href="{% url 'sapl.protocoloadm:protocolo_mostrar' r.protocolo.id %}">{{ r.protocolo.numero }}/{{ r.protocolo.ano }}</a>
+                  {% else %}
+                    {{ r.protocolo.numero }}/{{ r.protocolo.ano }}
                   {% endif %}
                 {% endif %}
               </div>
 
-              {% if mostrar_anexos %}
-                <div class="collapse"
-                    id="collapse-{{d.id}}">
-                  {% for anexado in d.documento_principal_set.childs_anexados %}
-                    {% if forloop.first %}
-                      <div class="childs">
-                    {% endif %}
-                      {% with False as render_widget_file_list %}
-                        {% with anexado.documento_anexado as d %}
-                          {% include "protocoloadm/documentoadministrativo_item_filter.html" %}
-                        {% endwith %}
-                      {% endwith %}
-                    {% if forloop.last %}
-                      </div>
-                    {% endif %}
-                  {% endfor %}
-                </div>
+              {% if r.certidao %}
+                <small>
+                  {% if r.diario %}
+                    <a class="text-green" href="{% url 'cmj.diarios:diariooficial_detail' r.diario.id %}">{{ r.diario }}</a> |
+                  {% endif %}
+                  <span class="text-danger">{% trans 'Certidão de Publicação nº' %} {{ r.certidao.id|stringformat:"06d" }} {% trans 'de' %} {{ r.certidao.created }}</span>
+                </small>
               {% endif %}
 
-              {% for principal in d.documento_anexado_set.all %}
-                {% if forloop.first %}
-                  <div class="item-raiz anexador">
-                  <strong>Anexado a:</strong>
-                  <ul>
+              {% if d.assunto %}
+                <div class="text-ementa">{{ d.assunto|assunto_seguro|truncatewords_html:70 }}</div>
+              {% endif %}
+
+              {% if r.trecho %}
+                <div class="docadm-trecho"><small class="text-muted">{% trans 'No arquivo:' %}</small> &hellip;{{ r.trecho|trecho_encontrado }}&hellip;</div>
+              {% endif %}
+
+              <small>
+                {% if d.interessado %}
+                  <strong>{% trans 'Interessado' %}:</strong>&nbsp;{{ d.interessado }}<br>
                 {% endif %}
-                <li>
-                  {% with principal.documento_principal as d %}
-                    {% comment %}
-                    <div class="links-texto">
-                        {% if d.texto_integral %}
-                          <a class="link-texto" href="{{d.texto_integral.url}}" title="Documento Administrativo">
-                            <i class="far fa-2x fa-file-{% if '.pdf' in d.texto_integral.path %}pdf{% else %}archive{% endif %}"></i>
-                          </a>
-                        {% endif %}
-                    </div>
-                    {% endcomment %}
-
-                    <a class="item-titulo" href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.pk %}">{{ d }}</a>
-                    {% if d.certidao %}
-                      <br><small>
-                      <span class="text-danger">Certidão de Publicação nº {{d.certidao.id|stringformat:"06d" }} de {{d.certidao.created}}</span>
-                      {% if perms.protocoloadm.change_documentoadministrativo and d.diariooficial %}
-                        <br><small>
-                          <a class="text-green" href="{% url 'cmj.diarios:diariooficial_detail' d.diariooficial.id %}">{{d.diariooficial}}</a>
-                        </small>
-                      {% endif %}
-                      </small>
-                    {% endif %}
-                    <br><strong>Data do documento:</strong> {{d.data}} | {{d.tipo}} | {{d.tipo.sigla}} {{d.numero}}/{{d.ano}}
-
-                    {% if d.protocolo %}
-                      |
-                      {% if perms.detail_protocolo %}
-                        <strong>Protocolo:</strong>&nbsp;<a href="{% url 'sapl.protocoloadm:protocolo_mostrar' d.protocolo.id %}">{{ d.protocolo}}</a></br>
-                      {% else %}
-                        <strong>Protocolo:</strong> {{ d.protocolo}}
-                      {% endif %}
-                    {% endif %}
-
-                    {% if d.assunto %}
-                      <div class="text-ementa">{{ d.assunto|safe }}</div>
-                    {% endif %}
-
-                    <small>
-                      {% if d.interessado %}
-                        <strong>Interessado:</strong>&nbsp;{{ d.interessado|default_if_none:"Não informado"}}</br>
-                      {% endif %}
-
-                      {% define d.tramitacaoadministrativo_set.first as tram %}
-                      {% if tram.unidade_tramitacao_destino %}
-                        <strong>Localização Atual:</strong> &nbsp;{{tram.unidade_tramitacao_destino}}</br>
-                        <strong>Status:</strong> {{tram.status}}
-                      {% endif %}
-                      {% if not d.anexo_de.first %}
-                        {% if d.tramitacao and not perms.protocoloadm.detail_documentoadministrativo and d.workspace.tipo == d.workspace.TIPO_PUBLICO and mail_service_configured %}
-                          <br><a class="btn btn-sm btn-outline-primary" href="{% url 'sapl.protocoloadm:acompanhar_documento' d.id %}">Acompanhar Tramitação</a>
-                        {% endif %}
-                      {% endif %}
-                    </small>
-                  {% endwith %}
-                </li>
-                {% if forloop.last %}
-                    </ul>
-                  </div>
+                {% if r.tramitacao and r.tramitacao.unidade_tramitacao_destino %}
+                  <strong>{% trans 'Localização Atual' %}:</strong>&nbsp;{{ r.tramitacao.unidade_tramitacao_destino }}
+                  &middot; <strong>{% trans 'Situação' %}:</strong> {{ r.tramitacao.status }}<br>
                 {% endif %}
-              {% endfor %}
+                {% if r.total_de_acessorios %}
+                  <strong>{% trans 'Documentos Acessórios' %}:</strong>
+                  <a href="{% url 'sapl.protocoloadm:documentoacessorioadministrativo_list' d.id %}">{{ r.total_de_acessorios }}</a><br>
+                {% endif %}
+              </small>
+
+              <div class="docadm-acoes">
+                {% if d.tramitacao and not perms.protocoloadm.detail_documentoadministrativo and d.workspace.tipo == d.workspace.TIPO_PUBLICO and mail_service_configured %}
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'sapl.protocoloadm:acompanhar_documento' d.id %}">{% trans 'Acompanhar Tramitação' %}</a>
+                {% endif %}
+                {% if d.numero_externo %}
+                  <a class="btn btn-sm btn-warning" href="https://go.centi.com.br/camarajatai/portal/dispensation-bidding-transparency.jsf?dispensation-bidding-id={{ d.numero_externo }}" target="_blank" rel="noopener">
+                    {% trans 'Confira também este Processo no Portal da Transparência' %}
+                  </a>
+                {% endif %}
+              </div>
             </div>
-          {% endfor %}
 
-      </div>
-
-    {% else  %}
-      <h3>Nenhum documento encontrado com essas especificações</h3>
-    {% endif %}
-
-    {% include "paginacao.html" %}
-
+            {% if cartao.total_de_documentos %}
+              <div class="docadm-andamento">
+                <div class="docadm-andamento-titulo">
+                  <a href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.id %}">
+                    {% blocktrans count n=cartao.total_de_documentos %}Processo com {{ n }} documento{% plural %}Processo com {{ n }} documentos{% endblocktrans %}</a>{% if resultado.olha_documentos and cartao.total_de_encontrados %}:
+                    {% blocktrans count n=cartao.total_de_encontrados %}<strong>{{ n }}</strong> atende à pesquisa{% plural %}<strong>{{ n }}</strong> atendem à pesquisa{% endblocktrans %}{% elif cartao.itens %}:
+                    {% trans 'publicações mais recentes' %}{% endif %}
+                </div>
+                {% if cartao.itens %}
+                  <ul class="docadm-itens">
+                    {% for item in cartao.itens %}
+                      {% with item.documento as f %}
+                        <li class="docadm-item{% if item.encontrado %} docadm-item-encontrado{% endif %}">
+                          <span class="docadm-item-data">{{ item.publicacao|date:"d/m/Y" }}</span>
+                          {% if f.texto_integral %}
+                            <a class="docadm-item-arquivo" href="{{ f.texto_integral.url }}" title="{% trans 'Arquivo do documento' %}"><i class="far fa-file-{% if '.pdf' in f.texto_integral.name %}pdf{% else %}archive{% endif %}"></i></a>
+                          {% endif %}
+                          <a href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' f.pk %}">{{ f }}</a>
+                          <small class="text-muted">{{ f.tipo.sigla }} {{ f.numero }}/{{ f.ano }}{% if f.data_vencimento %} &middot; {% trans 'vence em' %} {{ f.data_vencimento|date:"d/m/Y" }}{% endif %}</small>
+                          {% if item.trecho %}
+                            <div class="docadm-trecho"><small class="text-muted">{% trans 'No arquivo:' %}</small> &hellip;{{ item.trecho|trecho_encontrado }}&hellip;</div>
+                          {% endif %}
+                        </li>
+                      {% endwith %}
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+                {% if cartao.restantes > 0 %}
+                  <a class="docadm-restantes" href="{% url 'sapl.protocoloadm:documentoadministrativo_detail' d.id %}">
+                    {% blocktrans count n=cartao.restantes %}Ver o outro documento no processo{% plural %}Ver os outros {{ n }} documentos no processo{% endblocktrans %}
+                  </a>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        {% endwith %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <h3>{% trans 'Nenhum documento encontrado com essas especificações' %}</h3>
   {% endif %}
+
+  {% include "paginacao.html" %}
 {% endblock table_content %}

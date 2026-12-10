@@ -10,7 +10,6 @@ from django.utils.translation import gettext_lazy as _
 from haystack.forms import ModelSearchForm, SearchForm
 from haystack.utils.app_loading import haystack_get_model
 
-from cmj.core.models import AreaTrabalho
 from sapl.crispy_layout_mixin import to_row
 from sapl.materia.forms import (
     CHOICE_TRAMITACAO,
@@ -113,18 +112,6 @@ class CmjSearchForm(ModelSearchForm):
                 if not self.workspaces:
                     choices[i] = (None, None)
                 else:
-                    if (
-                        not self.user.is_anonymous
-                        and self.user.areatrabalho_set.exists()
-                        and not self.user.has_perm(
-                            "protocoloadm.list_documentoadministrativo"
-                        )
-                    ):
-
-                        self.workspaces = AreaTrabalho.objects.areatrabalho_publica()
-                        # choices[i] = (None, None)
-                        # continue
-
                     choices[i] = (
                         v[0],
                         "%s (%s)" % (v[1], ", ".join(map(str, self.workspaces))),

@@ -19,6 +19,7 @@ from sapl.protocoloadm.models import (
     Anexado,
     DocumentoAcessorioAdministrativo,
     DocumentoAdministrativo,
+    GrupoTipoDocumentoAdministrativo,
     StatusTramitacaoAdministrativo,
     TipoDocumentoAdministrativo,
     TramitacaoAdministrativo,
@@ -35,6 +36,15 @@ class _TipoDocumentoAdministrativoViewSet(
     permission_classes = (ContainerPermission,)
 
 
+@customize(GrupoTipoDocumentoAdministrativo)
+class _GrupoTipoDocumentoAdministrativoViewSet(
+    BusinessRulesNotImplementedMixin, ControlAccessFileForContainerMixin
+):
+    # PADM-GRP-010: só leitura, com a regra das áreas do tipo de documento
+    container_field = "workspace__operadores"
+    permission_classes = (ContainerPermission,)
+
+
 @customize(DocumentoAdministrativo)
 class _DocumentoAdministrativoViewSet(
     BusinessRulesNotImplementedMixin, ControlAccessFileForContainerMixin
@@ -43,7 +53,9 @@ class _DocumentoAdministrativoViewSet(
     permission_classes = (ContainerPermission,)
 
     def get_queryset(self):
-        qs = ControlAccessFileForContainerMixin.get_queryset(self)
+        # PADM-ACS-042: o recorte é o ``visiveis`` do serviço do model, que o viewset
+        # gerado já aplica; a regra por contêiner do mixin de arquivos não entra
+        qs = super(ControlAccessFileForContainerMixin, self).get_queryset()
         if self.action == "texto_integral":
 
             pk = self.kwargs["pk"]
@@ -58,8 +70,10 @@ class _DocumentoAdministrativoViewSet(
                 if item and item.visibilidade != item.STATUS_DOC_ADM_PUBLICO:
                     raise PermissionDenied("Arquivo de Acesso restrito!")
 
+                codigo = DocumentoAdministrativo.service.codigo_do_link()
+
                 def check_hash_parent(d, hash):
-                    if d.link_share == hash:
+                    if codigo.confere(hash, d.link_share):
                         return True
                     while d.documento_anexado_set.exists():
                         parents = d.documento_anexado_set.all()
@@ -92,9 +106,24 @@ class _DocumentoAdministrativoViewSet(
         return self.response_file(request, *args, **kwargs)
 
 
+class RegistrosDoDocumentoAlcancadoMixin:
+    """Viewset de model ligado ao documento administrativo: os registros são os dos
+    documentos que o usuário alcança, pela regra única do serviço (PADM-ACS-042)."""
+
+    caminho_do_documento = "documento"
+
+    def get_queryset(self):
+        qs = super(ControlAccessFileForContainerMixin, self).get_queryset()
+        return DocumentoAdministrativo.service.visiveis_pelo_documento(
+            self.request.user, qs, self.caminho_do_documento
+        )
+
+
 @customize(DocumentoAcessorioAdministrativo)
 class _DocumentoAcessorioAdministrativoViewSet(
-    BusinessRulesNotImplementedMixin, ControlAccessFileForContainerMixin
+    BusinessRulesNotImplementedMixin,
+    RegistrosDoDocumentoAlcancadoMixin,
+    ControlAccessFileForContainerMixin,
 ):
     container_field = "documento__workspace__operadores"
     permission_classes = (ContainerPermission,)
@@ -106,7 +135,9 @@ class _DocumentoAcessorioAdministrativoViewSet(
 
 @customize(TramitacaoAdministrativo)
 class _TramitacaoAdministrativoViewSet(
-    BusinessRulesNotImplementedMixin, ControlAccessFileForContainerMixin
+    BusinessRulesNotImplementedMixin,
+    RegistrosDoDocumentoAlcancadoMixin,
+    ControlAccessFileForContainerMixin,
 ):
     container_field = "documento__workspace__operadores"
     permission_classes = (ContainerPermission,)
@@ -114,8 +145,11 @@ class _TramitacaoAdministrativoViewSet(
 
 @customize(Anexado)
 class _AnexadoViewSet(
-    BusinessRulesNotImplementedMixin, ControlAccessFileForContainerMixin
+    BusinessRulesNotImplementedMixin,
+    RegistrosDoDocumentoAlcancadoMixin,
+    ControlAccessFileForContainerMixin,
 ):
+    caminho_do_documento = "documento_principal"
     container_field = "documento_principal__workspace__operadores"
     permission_classes = (ContainerPermission,)
 

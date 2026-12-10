@@ -12,9 +12,15 @@ from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
+from django.core.paginator import InvalidPage, Paginator
 from django.db import transaction
 from django.db.models import Max, Q
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponseNotAllowed,
+    JsonResponse,
+)
 from django.http.response import Http404, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.urls.base import reverse
@@ -28,7 +34,12 @@ from django.views.generic.edit import FormView
 from django_filters.views import FilterView
 
 from cmj.core.models import AreaTrabalho
-from cmj.mixins import BtnCertMixin, MultiFormatOutputMixin, PluginSignMixin
+from cmj.mixins import (
+    BtnCertMixin,
+    GoogleRecapthaViewMixin,
+    MultiFormatOutputMixin,
+    PluginSignMixin,
+)
 from sapl.base.email_utils import do_envia_email_confirmacao
 from sapl.base.models import AppConfig, Autor, CasaLegislativa
 from sapl.comissoes.models import Comissao
@@ -58,7 +69,6 @@ from sapl.protocoloadm.models import (
     Protocolo,
     VinculoDocAdminMateria,
 )
-from sapl.relatorios.views_old import relatorio_doc_administrativos
 from sapl.utils import (
     create_barcode,
     get_base_url,
@@ -76,7 +86,6 @@ from .forms import (
     DesvincularDocumentoForm,
     DesvincularMateriaForm,
     DocumentoAcessorioAdministrativoForm,
-    DocumentoAdministrativoFilterSet,
     DocumentoAdministrativoForm,
     FichaPesquisaAdmForm,
     FichaSelecionaAdmForm,
@@ -89,18 +98,26 @@ from .forms import (
     TramitacaoEmLoteAdmFilterSet,
     TramitacaoEmLoteAdmForm,
     compara_tramitacoes_doc,
-    filtra_tramitacao_adm_destino,
-    filtra_tramitacao_adm_destino_and_status,
-    filtra_tramitacao_adm_status,
+)
+from .forms_pesquisa import (
+    AtalhosDaPesquisa,
+    EtiquetasDosFiltros,
+    PesquisaDocumentoForm,
 )
 from .models import (
     AcompanhamentoDocumento,
     Anexado,
     DocumentoAcessorioAdministrativo,
     DocumentoAdministrativo,
+    GrupoTipoDocumentoAdministrativo,
     StatusTramitacaoAdministrativo,
     TipoDocumentoAdministrativo,
     TramitacaoAdministrativo,
+)
+from .services.s_pesquisa import (
+    OpcoesDaPesquisa,
+    PaginaDaPesquisa,
+    PesquisaDeDocumentos,
 )
 
 
@@ -186,10 +203,57 @@ class CrudSemSubNavMixin(Crud):
         pass
 
 
+class AreaDoOperadorNoFormMixin:
+    """Formulário de cadastro ligado à área de trabalho: a área do registro novo é a do
+    operador, já na validação, e o campo de grupo só oferece os grupos da área dele
+    (PADM-GRP-008 e 009)."""
+
+    def area_do_operador(self):
+        return AreaTrabalho.objects.filter(operadores=self.request.user).first()
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        if not form.instance.workspace_id:
+            form.instance.workspace = self.area_do_operador()
+        if "grupo" in form.fields:
+            form.fields["grupo"].queryset = (
+                GrupoTipoDocumentoAdministrativo.objects.filter(
+                    workspace_id=form.instance.workspace_id
+                )
+            )
+        return form
+
+
+class GrupoTipoDocumentoAdministrativoCrud(CrudSemSubNavMixin):
+    """Cadastro dos grupos de tipos (docs/specs/protocoloadm/grupos-de-tipos.md)."""
+
+    model = GrupoTipoDocumentoAdministrativo
+    help_topic = "numeracao_docsacess"
+    container_field = "workspace__operadores"
+
+    class BaseMixin(Crud.BaseMixin):
+        list_field_names = ["nome", "ordem", "descricao"]
+
+    class CreateView(AreaDoOperadorNoFormMixin, Crud.CreateView):
+        pass
+
+    class UpdateView(AreaDoOperadorNoFormMixin, CrudSemSubNavMixin.UpdateView):
+        pass
+
+
 class TipoDocumentoAdministrativoCrud(CrudSemSubNavMixin):
     model = TipoDocumentoAdministrativo
     help_topic = "numeracao_docsacess"
     container_field = "workspace__operadores"
+
+    class BaseMixin(Crud.BaseMixin):
+        list_field_names = ["descricao", "sigla", "grupo", "prioridade"]
+
+    class CreateView(AreaDoOperadorNoFormMixin, Crud.CreateView):
+        pass
+
+    class UpdateView(AreaDoOperadorNoFormMixin, CrudSemSubNavMixin.UpdateView):
+        pass
 
 
 class StatusTramitacaoAdministrativoCrud(CrudSemSubNavMixin):
@@ -209,7 +273,19 @@ class DocumentoAdministrativoCrud(Crud):
     help_topic = "numeracao_docsacess"
     container_field = "workspace__operadores"
 
+    @staticmethod
+    def conferir_alcance(usuario, documento):
+        """Responde 404 a quem não alcança o documento (PADM-ACS-040) e diz se o usuário
+        é operador da área dele."""
+        servico = DocumentoAdministrativo.service
+        if not servico.alcanca(usuario, documento):
+            raise Http404
+        return servico.opera(usuario, documento)
+
     class QuerySetContainerPrivPubMixin(ContextMixin):
+        """Conjunto de uma tela de leitura: os registros dos documentos que o usuário
+        alcança, pela regra única do serviço (PADM-ACS-039)."""
+
         is_contained = False
 
         def has_permission(self):
@@ -219,30 +295,11 @@ class DocumentoAdministrativoCrud(Crud):
             return True
 
         def get_queryset(self):
-
-            u = self.request.user
             crud = self.crud
-            qs = crud.model.objects.all()
-
-            param_tip_pub = {
-                "%s__tipo"
-                % "__".join(
-                    crud.container_field.split("__")[:-1]
-                ): AreaTrabalho.TIPO_PUBLICO
-            }
-
-            param_user = {crud.container_field: self.request.user}
-
-            if u.is_anonymous or not u.areatrabalho_set.exists():
-                qs = qs.filter(**param_tip_pub)
-            else:
-                if u.has_perms(self.permission_required):
-                    qs = qs.filter(**param_user)
-                    self.is_contained = True
-                else:
-                    qs = qs.filter(**param_tip_pub)
-
-            return qs
+            caminho_da_area = "__".join(crud.container_field.split("__")[:-1])
+            acesso = DocumentoAdministrativo.service.acesso(self.request.user)
+            self.is_contained = acesso.operador
+            return acesso.filtrar(crud.model.objects.all(), caminho_da_area)
 
     class BaseMixin(Crud.BaseMixin):
         list_field_names = [
@@ -322,39 +379,42 @@ class DocumentoAdministrativoCrud(Crud):
         def get_success_url(self):
             return self.search_url
 
-    class DetailView(BtnCertMixin, QuerySetContainerPrivPubMixin, DetailView):
+    class DetailView(
+        GoogleRecapthaViewMixin,
+        BtnCertMixin,
+        QuerySetContainerPrivPubMixin,
+        DetailView,
+    ):
         permission_required = ("protocoloadm.detail_documentoadministrativo",)
 
         layout_key = "DocumentoAdministrativoDetail"
 
+        # PADM-ACS-045: o ZIP pedido por quem não é operador nem chega pelo link
+        recaptcha_trigger_param = "download"
+        recaptcha_success_method = "resposta_do_zip"
+        recaptcha_gate_title = _("Baixar os arquivos do processo")
+        recaptcha_gate_button = _("Baixar arquivo compactado")
+
         @property
         def extras_url(self):
-            r = self.btn_certidao("texto_integral") + [self.btn_link_share_create()]
-            r = list(filter(None, r))
-            return r
+            return list(filter(None, self.btn_certidao("texto_integral")))
 
-        def btn_link_share_create(self):
+        @property
+        def recaptcha_return_url(self):
+            return self.url_do_detalhe()
 
-            if self.object.documento_anexado_set.exists():
-                return None
+        def dispatch(self, request, *args, **kwargs):
+            if request.GET.get("download", ""):
+                # quem não alcança o documento recebe 404 antes da verificação
+                self.get_object()
+            return super().dispatch(request, *args, **kwargs)
 
-            if not self.request.user.has_perm(
-                "protocoloadm.link_share_create_documentoadministrativo"
-            ):
-                return None
-
-            btn = [
-                "{}?{}".format(
-                    reverse(
-                        "sapl.protocoloadm:documentoadministrativo_detail",
-                        kwargs={"pk": self.object.pk},
-                    ),
-                    "share_create",
-                ),
-                "btn-primary",
-                _("Gerar Novo Link Público"),
-            ]
-            return btn
+        def _is_recaptcha_triggered(self, request):
+            if not super()._is_recaptcha_triggered(request):
+                return False
+            if self.kwargs.get("hash"):
+                return False
+            return not DocumentoAdministrativo.service.acesso(request.user).operador
 
         @classmethod
         def get_url_regex(cls):
@@ -363,10 +423,27 @@ class DocumentoAdministrativoCrud(Crud):
                 (r"^/(?P<hash>[0-9A-Fa-f]+)/(?P<pk>\d+)$", "hash"),
             )
 
+        def url_do_detalhe(self):
+            if self.kwargs.get("hash"):
+                return reverse(
+                    "sapl.protocoloadm:documentoadministrativo_detail_hash",
+                    kwargs={"hash": self.kwargs["hash"], "pk": self.kwargs["pk"]},
+                )
+            return reverse(
+                "sapl.protocoloadm:documentoadministrativo_detail",
+                kwargs={"pk": self.kwargs["pk"]},
+            )
+
         def get_context_data(self, **kwargs):
             context = DetailView.get_context_data(self, **kwargs)
             if self.object.epigrafe:
                 context["title"] = self.object.epigrafe
+            context["pode_gerar_link"] = (
+                not self.link_share
+                and DocumentoAdministrativo.service.pode_gerar_link(
+                    self.request.user, self.object
+                )
+            )
             return context
 
         def get_queryset(self):
@@ -384,48 +461,17 @@ class DocumentoAdministrativoCrud(Crud):
             obj = super().get_object(queryset=queryset)
 
             self.link_share = self.kwargs.get("hash", "")
-            if self.link_share and self.link_share != obj.link_share:
+            codigo = DocumentoAdministrativo.service.codigo_do_link()
+            if self.link_share and not codigo.confere(self.link_share, obj.link_share):
                 raise Http404
 
             return obj
 
         def get(self, request, *args, **kwargs):
+            if request.GET.get("download", ""):
+                return self.resposta_do_zip(request, *args, **kwargs)
+
             self.object = self.get_object()
-
-            try:
-                download = request.GET.get("download", "")
-                if download:
-                    return self.monta_zip(download)
-            except:
-                messages.warning(request, "Referência incorreta!")
-
-            if "share_create" in request.GET:
-                if request.user.has_perm(
-                    "protocoloadm." "link_share_create_documentoadministrativo"
-                ):
-                    try:
-                        self.object.link_share_create()
-                        msg = (messages.SUCCESS, _("Link Público Gerado com sucesso."))
-
-                    except:
-                        msg = (messages.ERROR, _("Ocorreu erro na geração do link."))
-                else:
-                    msg = (
-                        messages.ERROR,
-                        _(
-                            "Seu usuário não possui permissão "
-                            "para gerar links públicos."
-                        ),
-                    )
-
-                messages.add_message(self.request, msg[0], msg[1])
-
-                return redirect(
-                    reverse(
-                        "sapl.protocoloadm:documentoadministrativo_detail",
-                        kwargs={"pk": self.object.pk},
-                    )
-                )
 
             if self.link_share:
                 self.template_name = (
@@ -435,69 +481,100 @@ class DocumentoAdministrativoCrud(Crud):
             context = self.get_context_data(object=self.object)
             return self.render_to_response(context)
 
-        def monta_zip(self, download):
+        def post(self, request, *args, **kwargs):
+            """Gera o link de compartilhamento (PADM-ACS-046): só por POST."""
+            self.object = self.get_object()
 
-            with tempfile.SpooledTemporaryFile(max_size=512000000) as tmp:
+            if self.link_share or "share_create" not in request.POST:
+                return HttpResponseNotAllowed(["GET"])
 
+            if DocumentoAdministrativo.service.pode_gerar_link(
+                request.user, self.object
+            ):
+                try:
+                    self.object.link_share_create()
+                    msg = (messages.SUCCESS, _("Link Público Gerado com sucesso."))
+                except Exception:
+                    msg = (messages.ERROR, _("Ocorreu erro na geração do link."))
+            else:
+                msg = (
+                    messages.ERROR,
+                    _("Seu usuário não possui permissão para gerar links públicos."),
+                )
+
+            messages.add_message(self.request, msg[0], msg[1])
+            return redirect(self.url_do_detalhe())
+
+        def resposta_do_zip(self, request, *args, **kwargs):
+            """ZIP de uma parte dos arquivos do documento, enviado em fluxo (PADM-ACS-044).
+            O que entra é decidido pelo serviço (PADM-ACS-043)."""
+            self.object = self.get_object()
+            parte = request.GET.get("download", "")
+
+            tmp = tempfile.TemporaryFile()
+            try:
+                arquivos = DocumentoAdministrativo.service.arquivos_do_zip(
+                    self.object, parte, pelo_link=bool(self.link_share)
+                )
                 with zipfile.ZipFile(tmp, "w") as file:
-
-                    das = DocumentoAdministrativo.objects.filter(
-                        id__in=self.object.metadata["zipfile"][download].get("da", [])
-                    )
-
-                    daas = DocumentoAcessorioAdministrativo.objects.filter(
-                        id__in=self.object.metadata["zipfile"][download].get("daa", [])
-                    )
-
-                    mls = MateriaLegislativa.objects.filter(
-                        id__in=self.object.metadata["zipfile"][download].get("ml", [])
-                    )
-
-                    for d in das.order_by("id"):
+                    for d in arquivos.documentos():
                         if d.texto_integral:
                             file.write(
                                 d.texto_integral.original_path,
                                 arcname="DA-%s-%s"
                                 % (d.id, d.texto_integral.original_path.split("/")[-1]),
                             )
-                    for d in daas:
+                    for d in arquivos.acessorios():
                         if d.arquivo:
                             file.write(
                                 d.arquivo.original_path,
                                 arcname="DA-%s-DAA-%s-%s"
                                 % (
-                                    d.documento.id,
+                                    d.documento_id,
                                     d.id,
                                     d.arquivo.original_path.split("/")[-1],
                                 ),
                             )
-                    for m in mls.order_by("id"):
+                    for m in arquivos.materias():
                         if m.texto_original:
                             file.write(
                                 m.texto_original.original_path,
                                 arcname="ML-%s-%s"
                                 % (m.id, m.texto_original.original_path.split("/")[-1]),
                             )
+            except (KeyError, TypeError, AttributeError, OSError):
+                tmp.close()
+                messages.warning(request, "Referência incorreta!")
+                return redirect(self.url_do_detalhe())
 
-                tmp.seek(0)
-                response = HttpResponse(tmp.read(), content_type="application/zip")
+            tmp.seek(0)
+            response = FileResponse(tmp, content_type="application/zip")
+            response["Cache-Control"] = "no-cache"
+            response["Pragma"] = "no-cache"
+            response["Expires"] = 0
+            response["Content-Disposition"] = "inline; filename=%s-%s-%s-%s.zip" % (
+                self.object.tipo.sigla,
+                self.object.numero,
+                self.object.ano,
+                parte,
+            )
+            return response
 
-                response["Cache-Control"] = "no-cache"
-                response["Pragma"] = "no-cache"
-                response["Expires"] = 0
-                response["Content-Disposition"] = "inline; filename=%s-%s-%s-%s.zip" % (
-                    self.object.tipo.sigla,
-                    self.object.numero,
-                    self.object.ano,
-                    download,
-                )
+    class ListView(MultiFormatOutputMixin, TemplateView):
+        """Pesquisa de documentos administrativos
+        (docs/specs/protocoloadm/pesquisa-documentos.md). A regra está no serviço
+        ``PesquisaDeDocumentos``; aqui só entram a validação da entrada, pelo
+        formulário, e a montagem da página."""
 
-                return response
-
-    class ListView(MultiFormatOutputMixin, QuerySetContainerPrivPubMixin, FilterView):
-        filterset_class = DocumentoAdministrativoFilterSet
-        paginate_by = 30
+        template_name = "protocoloadm/documentoadministrativo_filter.html"
+        template_name_suffix = "_filter"
         permission_required = ("protocoloadm.list_documentoadministrativo",)
+        paginate_by = 20
+        is_contained = False
+
+        # PADM-PSQ-074: a exportação comum, com o parâmetro antigo do relatório
+        formats_export = "csv", "xlsx", "json", "pdf"
+        exportacao_apelidos = {"relatorio": "pdf"}
 
         fields_base_report = [
             "id",
@@ -513,24 +590,16 @@ class DocumentoAdministrativoCrud(Crud):
             "csv": fields_base_report,
             "xlsx": fields_base_report,
             "json": fields_base_report,
+            "pdf": ["tipo__sigla", "numero", "ano", "epigrafe", "assunto"],
         }
 
         def hook_assunto(self, obj):
-            if isinstance(obj, dict):
-                a = (
-                    obj["assunto"]
-                    .replace("<br>", "\n")
-                    .replace("\r\n", "\n")
-                    .replace("\n\n", "\n")
-                )
-                return a
-
-            a = (
-                obj.assunto.replace("<br>", "\n")
+            assunto = obj["assunto"] if isinstance(obj, dict) else obj.assunto
+            return (
+                assunto.replace("<br>", "\n")
                 .replace("\r\n", "\n")
                 .replace("\n\n", "\n")
             )
-            return a
 
         def hook_header_texto_integral(self):
             return force_str(_("Link para o Processo/Documento"))
@@ -545,145 +614,65 @@ class DocumentoAdministrativoCrud(Crud):
         def get_url_regex(cls):
             return r"^$"
 
-        def get_filterset_kwargs(self, filterset_class):
-            kwargs = super().get_filterset_kwargs(filterset_class)
-
-            status_tramitacao = kwargs["request"].GET.get("tas")
-            unidade_destino = kwargs["request"].GET.get(
-                "tramitacaoadministrativo__unidade_tramitacao_destino"
-            )
-
-            qs = kwargs["queryset"]
-
-            qs = qs.prefetch_related(
-                "documentoacessorioadministrativo_set",
-                "tramitacaoadministrativo_set",
-                "tipo",
-                "tramitacaoadministrativo_set__status",
-                "tramitacaoadministrativo_set__unidade_tramitacao_local",
-                "tramitacaoadministrativo_set__unidade_tramitacao_destino",
-            )
-
-            if status_tramitacao and unidade_destino:
-                lista = filtra_tramitacao_adm_destino_and_status(
-                    status_tramitacao, unidade_destino
-                )
-                qs = qs.filter(id__in=lista).distinct()
-
-            elif status_tramitacao:
-                lista = filtra_tramitacao_adm_status(status_tramitacao)
-                qs = qs.filter(id__in=lista).distinct()
-
-            elif unidade_destino:
-                lista = filtra_tramitacao_adm_destino(unidade_destino)
-                qs = qs.filter(id__in=lista).distinct()
-
-            if "o" in self.request.GET and not self.request.GET["o"]:
-                qs = qs.order_by("-ano", "-data")
-
-            kwargs.update(
-                {
-                    "queryset": qs,
-                    "workspace": (
-                        AreaTrabalho.objects.areatrabalho_publica().first()
-                        if self.request.user.is_anonymous
-                        or not self.request.user.has_perms(self.permission_required)
-                        or not self.request.user.areatrabalho_set.exists()
-                        else self.request.user.areatrabalho_set.first()
-                    ),
-                }
-            )
-            return kwargs
-
-        def get_context_data(self, *args, **kwargs):
-            context = super().get_context_data(*args, **kwargs)
-
-            if self.paginate_by:
-                paginator = context["paginator"]
-                page_obj = context["page_obj"]
-                context["page_range"] = make_pagination(
-                    page_obj.number, paginator.num_pages
-                )
-            context["title"] = self.titulo()
-            context["bg_title"] = "bg-aqua text-white"
-
-            mostrar_anexos = self.request.GET.get("mostrar_anexos", "0")
-
-            if mostrar_anexos == "True":
-                context["mostrar_anexos"] = bool(mostrar_anexos)
-
-            qr = self.request.GET.copy()
-
-            if "page" in qr:
-                del qr["page"]
-
-            context["filter_url"] = ("&" + qr.urlencode()) if len(qr) > 0 else ""
-
-            return context
+        def get_pesquisa(self):
+            return PesquisaDeDocumentos.from_settings()
 
         def get(self, request, *args, **kwargs):
-            r = super().get(request, *args, **kwargs)
-            # Se a pesquisa estiver quebrando com a paginação
-            # Olhe esta função abaixo
-            # Provavelmente você criou um novo campo no Form/FilterSet
-            # Então a ordem da URL está diferente
-            data = self.filterset.data
-            if data and data.get("tipo") is not None:
-                url = "&" + str(self.request.META["QUERY_STRING"])
-                if url.startswith("&page"):
-                    ponto_comeco = url.find("tipo=") - 1
-                    url = url[ponto_comeco:]
-            else:
-                url = ""
-            self.filterset.form.fields["o"].label = _("Ordenação")
+            pesquisa = self.get_pesquisa()
+            acesso = DocumentoAdministrativo.service.acesso(request.user)
+            area_publica = request.GET.get("area") == PesquisaDocumentoForm.AREA_PUBLICA
+            areas = pesquisa.areas(acesso, area_publica)
+            self.is_contained = acesso.operador and not area_publica
 
-            length = self.object_list.count()
-
-            is_relatorio = url != "" and request.GET.get("relatorio", None)
-            self.paginate_by = None if is_relatorio else self.paginate_by
-            context = self.get_context_data(
-                filter=self.filterset, filter_url=url, numero_res=length
+            form = PesquisaDocumentoForm(
+                request.GET, OpcoesDaPesquisa(areas), acesso.operador
             )
-            context["show_results"] = show_results_filter_set(self.request.GET.copy())
+            resultado = pesquisa.executar(request.user, form.criterios(), acesso=acesso)
+            ordem = [raiz.id for raiz in resultado.raizes]
 
-            if is_relatorio:
-                return relatorio_doc_administrativos(request, context)
-            else:
-                return self.render_to_response(context)
+            context = self.get_context_data(
+                form=form,
+                resultado=resultado,
+                # CORE-MFO-006 e 008: a exportação lê as raízes, na ordem da tela
+                object_list=DocumentoAdministrativo.objects.filter(id__in=ordem),
+                exportacao_ordem=ordem,
+            )
+            if not self.formato_da_exportacao():
+                context.update(self.pagina(pesquisa, form, resultado))
+            return self.render_to_response(context)
 
-        def titulo(self):
-            data = self.filterset.data
-
-            t = _("Documentos administrativos")
-
+        def pagina(self, pesquisa, form, resultado):
+            paginator = Paginator(resultado.raizes, self.paginate_by)
             try:
-                if "tas" in data and data["tas"]:
-                    status = StatusTramitacaoAdministrativo.objects.get(pk=data["tas"])
-                    t = (
-                        status.descricao_plural
-                        if status.descricao_plural
-                        else status.descricao
-                    )
-
-                if "ano" in data and data["ano"]:
-                    t += f' em {data["ano"]}'
-
-                if "data_vencimento_0" in data and data["data_vencimento_0"]:
-                    if "data_vencimento_1" in data and data["data_vencimento_1"]:
-                        t += f' com vencimento entre {data["data_vencimento_0"]} e {data["data_vencimento_1"]} '
-                    else:
-                        t += f' com vencimento a partir de {data["data_vencimento_0"]}'
-                else:
-                    if "data_vencimento_1" in data and data["data_vencimento_1"]:
-                        t += f' com vencimento até {data["data_vencimento_1"]}'
-
-            except:
-                pass
-
-            if not len(data):
-                t = _("Pesquisa de Documentos Administrativos")
-
-            return t
+                page_obj = paginator.page(self.request.GET.get("page") or 1)
+            except InvalidPage:
+                raise Http404
+            dados = self.request.GET.copy()
+            if "page" in dados:
+                del dados["page"]
+            grupos = dict(
+                GrupoTipoDocumentoAdministrativo.objects.filter(
+                    workspace_id__in=resultado.areas
+                ).values_list("id", "nome")
+            )
+            atalhos = AtalhosDaPesquisa(resultado, dados, grupos)
+            return {
+                "cartoes": PaginaDaPesquisa(pesquisa.indice).montar(
+                    resultado, page_obj.object_list
+                ),
+                "paginator": paginator,
+                "page_obj": page_obj,
+                "is_paginated": paginator.num_pages > 1,
+                "page_range": make_pagination(page_obj.number, paginator.num_pages),
+                "filter_url": ("&" + dados.urlencode()) if dados else "",
+                "etiquetas": EtiquetasDosFiltros(form, dados, grupos).lista(),
+                "atalhos_por_grupo": atalhos.grupos(),
+                "atalhos_por_ano": atalhos.anos(),
+                "operador": resultado.acesso.operador,
+                # PADM-PSQ-072: a cor da visibilidade só nas áreas privadas
+                "area_privada": bool(resultado.areas - resultado.acesso.areas_publicas),
+                "bg_title": "bg-aqua text-white",
+            }
 
 
 class DocumentoAcessorioAdministrativoCrud(MasterDetailCrud):
@@ -744,28 +733,10 @@ class DocumentoAcessorioAdministrativoCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.DetailView, self).get_context_data(
                 **kwargs
@@ -797,28 +768,10 @@ class DocumentoAcessorioAdministrativoCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.ListView, self).get_context_data(**kwargs)
 
@@ -892,28 +845,10 @@ class AnexadoCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.DetailView, self).get_context_data(
                 **kwargs
@@ -945,28 +880,10 @@ class AnexadoCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.ListView, self).get_context_data(**kwargs)
 
@@ -1301,28 +1218,10 @@ class TramitacaoAdmCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.DetailView, self).get_context_data(
                 **kwargs
@@ -1355,28 +1254,10 @@ class TramitacaoAdmCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.ListView, self).get_context_data(**kwargs)
 
@@ -1873,6 +1754,11 @@ class CriarDocumentoProtocolo(PermissionRequiredMixin, CreateView):
         return reverse(
             "sapl.protocoloadm:protocolo_mostrar", kwargs={"pk": self.kwargs["pk"]}
         )
+
+    def form_valid(self, form):
+        # PADM-ACS-047: a área não vem do formulário
+        form.instance.workspace = self.request.user.areatrabalho_set.first()
+        return super().form_valid(form)
 
     def criar_documento(self, protocolo):
         curr_year = timezone.now().year
@@ -2731,28 +2617,10 @@ class VinculoDocAdminMateriaCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.DetailView, self).get_context_data(
                 **kwargs
@@ -2784,28 +2652,10 @@ class VinculoDocAdminMateriaCrud(MasterDetailCrud):
                 self.logger.error("user=" + username + ". " + str(e))
                 raise Http404()
 
-            u = self.request.user
-
-            if u.is_anonymous:
-                if dp.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    raise Http404
-            else:
-                if dp.workspace.tipo == AreaTrabalho.TIPO_PUBLICO:
-                    self.is_contained = (
-                        dp.workspace == u.areatrabalho_set.first()
-                        and u.has_perms(self.permission_required)
-                    )
-                    # if not self.is_contained and dp.workspace != u.areatrabalho_set.first():
-                    #    raise Http404
-                else:
-                    # se não é público, se user faz parte do container e tem
-                    # permissão visualização dos anexados
-                    if dp.workspace == u.areatrabalho_set.first() and u.has_perms(
-                        self.permission_required
-                    ):
-                        self.is_contained = True
-                    else:
-                        raise Http404
+            # PADM-ACS-040: responde a quem alcança o documento
+            self.is_contained = DocumentoAdministrativoCrud.conferir_alcance(
+                self.request.user, dp
+            )
 
             context = super(MasterDetailCrud.ListView, self).get_context_data(**kwargs)
 

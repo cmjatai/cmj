@@ -148,7 +148,7 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   `list_documentoadministrativo`. (executado) Na área pública da base local, 2 documentos têm
   `interessado`, nenhum tem `email` ou `link_share`, e 1.610 têm os campos de importação.
   Evidência: `sapl/api/serializers.py:76-96`,
-  `_templates/v2018/protocoloadm/documentoadministrativo_item_filter.html:88-91`.
+  `_templates/v2018/protocoloadm/documentoadministrativo_item_filter.html:89-92`.
 
 ### Campos internos e pessoais nas rotas públicas
 

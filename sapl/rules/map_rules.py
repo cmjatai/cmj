@@ -88,6 +88,7 @@ rules_group_administrativo = {
         (protocoloadm.DocumentoAcessorioAdministrativo, __base__, set()),
         (protocoloadm.TramitacaoAdministrativo, __base__, set()),
         (protocoloadm.TipoDocumentoAdministrativo, __base__, set()),
+        (protocoloadm.GrupoTipoDocumentoAdministrativo, __base__, set()),
     ],
 }
 
@@ -276,6 +277,7 @@ rules_group_geral = {
         (AuditLog, __base__, set()),
         (protocoloadm.StatusTramitacaoAdministrativo, __base__, set()),
         (protocoloadm.TipoDocumentoAdministrativo, __base__, set()),
+        (protocoloadm.GrupoTipoDocumentoAdministrativo, __base__, set()),
         (comissoes.CargoComissao, __base__, __perms_publicas__),
         (comissoes.TipoComissao, __base__, __perms_publicas__),
         (comissoes.Periodo, __base__, __perms_publicas__),

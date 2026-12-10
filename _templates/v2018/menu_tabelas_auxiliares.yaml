@@ -185,6 +185,9 @@
   - title: {% trans 'Tipo de Documento' %}
     url: sapl.protocoloadm:tipodocumentoadministrativo_list
     css_class: btn btn-link
+  - title: {% trans 'Grupo de Tipos de Documento' %}
+    url: sapl.protocoloadm:grupotipodocumentoadministrativo_list
+    css_class: btn btn-link
   - title: {% trans 'Status de Tramitação' %}
     url: sapl.protocoloadm:statustramitacaoadministrativo_list
     css_class: btn btn-link

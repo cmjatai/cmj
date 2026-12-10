@@ -131,7 +131,7 @@ em somente leitura.
 
 - CMS-TRI-040 [implementado] A tela administrativa de trilhas é o CRUD gerado do registro, com a
   troca de portal ligada, e tem item no menu da Administração.
-  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:36`, `cmj/v8/services/s_menu_administracao.py:458`.
+  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:36`, `cmj/v8/services/s_menu_administracao.py:463`.
 - CMS-TRI-041 [implementado] A tela de conferência lista as rotas de página do portal, com a trilha
   que cada uma recebe e de onde ela veio: registro da rota, registro do namespace ou nenhum. Ela
   filtra as rotas sem registro e mostra os registros cujo nome não existe mais nas rotas e os
