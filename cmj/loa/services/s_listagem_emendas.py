@@ -430,7 +430,9 @@ class PlanilhasDaListagem:
 
     # LOA-LST-093: a ordem das colunas da emenda no XLSX
     COLUNAS_DA_EMENDA = (
-        ("materia", "Matéria"),
+        ("materia__tipo__sigla", "Matéria - Sigla"),
+        ("materia__numero", "Matéria - Número"),
+        ("materia__ano", "Matéria - Ano"),
         ("valor", "Valor da Emenda (R$)"),
         ("empenhos", "Empenhos (Número - Valor Empenhado)"),
         ("tipo", "Área de Aplicação"),
@@ -574,12 +576,11 @@ class PlanilhasDaListagem:
         return [Cabecalho(campo, rotulo) for campo, rotulo in self.COLUNAS_DA_EMENDA]
 
     def _celulas_da_emenda(self, emenda):
-        materia = emenda.materia.epigrafe_short if emenda.materia else ""
         endereco = self.endereco_do_portal + reverse(
             "cmj.loa:emendaloa_detail", kwargs={"pk": emenda.id}
         )
         valores = {
-            "materia": materia or "Emenda em Elaboração",
+            **self._materia(emenda.materia),
             "endereco": endereco,
             "tipo": emenda.get_tipo_display(),
             "fase": emenda.get_fase_display(),
@@ -595,6 +596,23 @@ class PlanilhasDaListagem:
         return tuple(
             Celula.do_gancho(valores[campo]) for campo, _ in self.COLUNAS_DA_EMENDA
         )
+
+    @staticmethod
+    def _materia(materia):
+        """A matéria em três colunas (LOA-LST-093): a sigla do tipo, o número e
+        o ano, estes como números; sem matéria, "Emenda em Elaboração" na
+        coluna da sigla e as outras duas vazias."""
+        if materia is None:
+            return {
+                "materia__tipo__sigla": "Emenda em Elaboração",
+                "materia__numero": None,
+                "materia__ano": None,
+            }
+        return {
+            "materia__tipo__sigla": materia.tipo.sigla,
+            "materia__numero": materia.numero,
+            "materia__ano": materia.ano,
+        }
 
     @staticmethod
     def _empenhos(emenda):

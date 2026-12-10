@@ -500,8 +500,9 @@ mesma view, entram só no que afeta esta tela.
   `test_logado_escolhe_o_formato_sem_recaptcha`.
 - LOA-LST-093 [implementado] Sem totalização, o XLSX tem uma planilha, "Emendas", com uma linha por
   emenda filtrada, na ordem do PDF (número da matéria), e a linha "Total" no fim, com a soma dos
-  valores. As colunas são, nesta ordem: Matéria (epígrafe curta ou "Emenda em Elaboração"), Valor da
-  Emenda (R$), Empenhos (Número - Valor Empenhado: os empenhos ligados direto à emenda, os mesmos do
+  valores. As colunas são, nesta ordem: a matéria em três colunas, Matéria - Sigla (a sigla do tipo
+  da matéria), Matéria - Número e Matéria - Ano, estas duas como números (sem matéria, "Emenda em
+  Elaboração" na sigla e as outras duas vazias), Valor da Emenda (R$), Empenhos (Número - Valor Empenhado: os empenhos ligados direto à emenda, os mesmos do
   detalhe dela, sem os que só estão ligados a um ajuste técnico, um por linha na célula, em ordem
   crescente de número, no formato "<número> - R$ <valor empenhado>"), Área de Aplicação, Fase,
   Autoria (parlamentares separados por " - "), Entidade (nome fantasia), Unidade Orçamentária,
@@ -510,9 +511,9 @@ mesma view, entram só no que afeta esta tela.
   "R$ <valor> - <despesa>", e Endereço da Emenda (endereço completo do detalhe, no domínio de
   `BASE_URL`). O valor é o original da emenda, gravado como número com o formato `#,##0.00`; o texto
   nunca vira fórmula (CORE-MFO-014). Sem emenda, sai só o cabeçalho. A indicação da emenda não é
-  coluna do XLSX. Evidência: `cmj/loa/services/s_listagem_emendas.py:432-445`,
-  `cmj/loa/services/s_listagem_emendas.py:473-482`,
-  `cmj/loa/services/s_listagem_emendas.py:576-614`. Teste:
+  coluna do XLSX. Evidência: `cmj/loa/services/s_listagem_emendas.py:432-447`,
+  `cmj/loa/services/s_listagem_emendas.py:475-484`,
+  `cmj/loa/services/s_listagem_emendas.py:578-632`. Teste:
   `test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total`.
 - LOA-LST-094 [implementado] Com totalização, o XLSX tem duas planilhas, nesta ordem: "Emendas" e
   "Agrupamentos". O XLSX traz todas as emendas filtradas: nas vias de inserção e de dedução, a
@@ -530,13 +531,13 @@ mesma view, entram só no que afeta esta tela.
   filtradas, cada uma uma vez; nessas vias, ele difere do Total do PDF, que soma só as emendas dos
   grupos (LOA-LST-062). Os valores são números com o formato `#,##0.00`. Os grupos e suas somas
   são os do PDF, calculados pela mesma classe (LOA-LST-095). Evidência:
-  `cmj/loa/services/s_listagem_emendas.py:457-469`,
-  `cmj/loa/services/s_listagem_emendas.py:484-541`,
-  `cmj/loa/services/s_listagem_emendas.py:545-562`,
-  `cmj/loa/services/s_listagem_emendas.py:616-623`,
+  `cmj/loa/services/s_listagem_emendas.py:459-471`,
+  `cmj/loa/services/s_listagem_emendas.py:486-543`,
+  `cmj/loa/services/s_listagem_emendas.py:547-564`,
+  `cmj/loa/services/s_listagem_emendas.py:634-641`,
   `cmj/loa/services/s_listagem_emendas.py:140-173`,
   `cmj/loa/services/s_listagem_emendas.py:375-377`,
-  `cmj/loa/services/s_listagem_emendas.py:564-571`. Testes:
+  `cmj/loa/services/s_listagem_emendas.py:566-573`. Testes:
   `test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez`,
   `test_xlsx_na_via_do_valor_nao_tem_orcamento_nem_movimentacao`,
   `test_xlsx_traz_as_emendas_filtradas_sem_registro_da_via`.
@@ -547,7 +548,7 @@ mesma view, entram só no que afeta esta tela.
   totalização, 32 consultas e 0,3 s. Evidência: `cmj/loa/services/s_listagem_emendas.py:313-389`,
   `cmj/loa/views/v_emendaloa.py:354-383`, `cmj/loa/views/v_emendaloa.py:604-731`,
   `cmj/loa/services/s_listagem_emendas.py:407-419`,
-  `cmj/loa/services/s_listagem_emendas.py:627-657`. Testes:
+  `cmj/loa/services/s_listagem_emendas.py:645-675`. Testes:
   `test_logado_escolhe_o_formato_sem_recaptcha`,
   `test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez` e os do PDF desta
   seção; na LOA 2026 e na 2027, o
@@ -824,6 +825,8 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
 - D39. Resolvida em 2026-12-08, na revisão do registro em duas etapas: LOA-LST-099 (a primeira
   etapa em paralelo refazia registros contábeis do mesmo agrupamento ao mesmo tempo) e o trecho
   da LOA-LST-097 sobre a emenda pulada, que ficava marcada e recusava os lotes seguintes do autor.
+- D40. Resolvida em 2026-12-10: LOA-LST-093 (a coluna Matéria do XLSX, com a epígrafe curta, foi
+  desmembrada em sigla do tipo, número e ano, a pedido do usuário; o PDF não muda).
 
 ## Fora do escopo
 

@@ -1674,7 +1674,7 @@ def test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros(
 
     assert response["Content-Type"] == XLSX
     abas, linhas = linhas_do_xlsx(response.content)
-    finalidades = [linha["I"].valor for linha in linhas[1:-1]]
+    finalidades = [linha["K"].valor for linha in linhas[1:-1]]
     assert finalidades == ["Emenda na fase quarenta."]
 
 
@@ -1711,7 +1711,8 @@ def test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total(
         finalidade="=Finalidade que parece fórmula",
         parlamentar=parlamentar,
     )
-    make_emenda(fase=50, valor=Decimal("100.00"))
+    materia = mommy.make(MateriaLegislativa, tipo__sigla="EIM", numero=3, ano=2026)
+    make_emenda(fase=50, valor=Decimal("100.00"), materia=materia)
     for codigo, valor in ((20, "300.00"), (10, "1200.50")):
         EmpenhoEmendaAjuste.objects.create(
             emendaloa=emenda,
@@ -1724,7 +1725,9 @@ def test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total(
     abas, linhas = linhas_do_xlsx(response.content)
     assert abas == ["Emendas"]
     assert valores(linhas[0]) == [
-        "Matéria",
+        "Matéria - Sigla",
+        "Matéria - Número",
+        "Matéria - Ano",
         "Valor da Emenda (R$)",
         "Empenhos (Número - Valor Empenhado)",
         "Área de Aplicação",
@@ -1737,25 +1740,31 @@ def test_xlsx_sem_totalizacao_tem_uma_linha_por_emenda_e_o_total(
         "Dotações Orçamentárias de Origem (-) e Destino (+)",
         "Endereço da Emenda",
     ]
-    (linha,) = [l for l in linhas[1:-1] if Decimal(l["B"].valor) == Decimal("1500.5")]
+    (linha,) = [l for l in linhas[1:-1] if Decimal(l["D"].valor) == Decimal("1500.5")]
     detalhe = reverse("cmj.loa:emendaloa_detail", kwargs={"pk": emenda.pk})
+    # sem matéria: "Emenda em Elaboração" na sigla, número e ano vazios
     assert linha["A"].valor == "Emenda em Elaboração"
+    assert "B" not in linha and "C" not in linha
     # empenhos ligados à emenda, um por linha, pelo número
-    assert linha["C"].valor == "10 - R$ 1.200,50\n20 - R$ 300,00"
-    assert linha["L"].valor == settings.BASE_URL.rstrip("/") + detalhe
-    assert linha["D"].valor == emenda.get_tipo_display()
-    assert linha["E"].valor == emenda.get_fase_display()
-    assert linha["F"].valor == "Parlamentar A"
-    assert linha["H"].valor == str(emenda.unidade)
-    assert linha["I"].valor == "=Finalidade que parece fórmula."
-    assert not linha["I"].formula
-    assert linha["B"].formato == "#,##0.00"
-    assert linha["J"].valor == "Em impedimento técnico."
+    assert linha["E"].valor == "10 - R$ 1.200,50\n20 - R$ 300,00"
+    assert linha["N"].valor == settings.BASE_URL.rstrip("/") + detalhe
+    assert linha["F"].valor == emenda.get_tipo_display()
+    assert linha["G"].valor == emenda.get_fase_display()
+    assert linha["H"].valor == "Parlamentar A"
+    assert linha["J"].valor == str(emenda.unidade)
+    assert linha["K"].valor == "=Finalidade que parece fórmula."
+    assert not linha["K"].formula
+    assert linha["D"].formato == "#,##0.00"
+    assert linha["L"].valor == "Em impedimento técnico."
     # a indicação não é coluna do XLSX
     assert all(c.valor != emenda.indicacao for c in linha.values())
+    # com matéria: a sigla do tipo, e o número e o ano como números
+    (com_materia,) = [l for l in linhas[1:-1] if Decimal(l["D"].valor) == 100]
+    assert valores(com_materia)[:3] == ["EIM", 3, 2026]
+    assert com_materia["B"].numero and com_materia["C"].numero
     total = linhas[-1]
     assert total["A"].valor == "Total"
-    assert Decimal(total["B"].valor) == Decimal("1600.50")
+    assert Decimal(total["D"].valor) == Decimal("1600.50")
     assert len(linhas) == 4
 
 
@@ -1797,15 +1806,15 @@ def test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez(
     # LOA-LST-062: a emenda que está nos dois grupos entra uma vez no Total
     assert valores(grupos[-1]) == ["Total", 15]
 
-    # as colunas da emenda vêm primeiro; as do grupo, depois da última (L)
-    assert emendas[0]["A"].valor == "Matéria"
-    assert emendas[0]["B"].valor == "Valor da Emenda (R$)"
-    assert emendas[0]["K"].valor.startswith("Dotações")
-    assert emendas[0]["L"].valor == "Endereço da Emenda"
-    assert emendas[0]["M"].valor == "Unidade Orçamentária - Código"
-    assert emendas[0]["N"].valor == "Unidade Orçamentária"
-    assert [l["M"].valor for l in emendas[1:]] == ["02", "01", "01"]
-    dotacoes = [l["K"].valor for l in emendas[1:] if Decimal(l["B"].valor) == 10]
+    # as colunas da emenda vêm primeiro; as do grupo, depois da última (N)
+    assert emendas[0]["A"].valor == "Matéria - Sigla"
+    assert emendas[0]["D"].valor == "Valor da Emenda (R$)"
+    assert emendas[0]["M"].valor.startswith("Dotações")
+    assert emendas[0]["N"].valor == "Endereço da Emenda"
+    assert emendas[0]["O"].valor == "Unidade Orçamentária - Código"
+    assert emendas[0]["P"].valor == "Unidade Orçamentária"
+    assert [l["O"].valor for l in emendas[1:]] == ["02", "01", "01"]
+    dotacoes = [l["M"].valor for l in emendas[1:] if Decimal(l["D"].valor) == 10]
     assert dotacoes == ["R$ 4,00 - despesa\nR$ 6,00 - despesa"] * 2
 
 
@@ -1957,14 +1966,14 @@ def test_xlsx_traz_as_emendas_filtradas_sem_registro_da_via(
     _, grupos = linhas_do_xlsx(response.content, 2)
     # todas as emendas filtradas saem na aba Emendas; as sem registro da via,
     # no fim, com o grupo marcado
-    valores_das_emendas = sorted(Decimal(l["B"].valor) for l in emendas[1:])
+    valores_das_emendas = sorted(Decimal(l["D"].valor) for l in emendas[1:])
     assert valores_das_emendas == [5, 7, 10]
-    sem_grupo = [l for l in emendas[1:] if "M" not in l]
-    assert {l["N"].valor for l in sem_grupo} == {rotulo}
-    assert emendas[-1]["N"].valor == rotulo
+    sem_grupo = [l for l in emendas[1:] if "O" not in l]
+    assert {l["P"].valor for l in sem_grupo} == {rotulo}
+    assert emendas[-1]["P"].valor == rotulo
     # Agrupamentos: a linha das emendas sem registro e o Total de todas
     assert valores(grupos[-2])[:2] == [
         rotulo,
-        sum(Decimal(l["B"].valor) for l in sem_grupo),
+        sum(Decimal(l["D"].valor) for l in sem_grupo),
     ]
     assert valores(grupos[-1]) == ["Total", 22]
