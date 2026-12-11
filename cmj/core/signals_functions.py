@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from cmj.core import tasks
 from cmj.core.models import AuditLog, Bi, OcrMyPDF
 from cmj.core.services.s_auditoria import AuditoriaService
+from cmj.core.services.s_extracao_assinaturas import GravacaoComArquivos
 from cmj.loa.models import DespesaPaga
 from cmj.loa.models.m_scrap_sigep import ScrapRecordSigep
 from cmj.painelset.models import Cronometro
@@ -263,7 +264,8 @@ def send_mail(subject, email_template_name, context, from_email, to_email):
 
 def signed_files_extraction_post_signal_function(sender, instance, **kwargs):
 
-    if not hasattr(instance, "FIELDFILE_NAME") or not hasattr(instance, "metadata"):
+    # CORE-EXT-002: save parcial que não grava arquivo nem metadata não enfileira
+    if not GravacaoComArquivos(instance, kwargs.get("update_fields")).pede_extracao:
         return
 
     params_tasks = (sender._meta.app_label, sender._meta.model_name, instance.pk)
@@ -278,7 +280,8 @@ def signed_files_extraction_post_signal_function(sender, instance, **kwargs):
 
 def signed_files_extraction_pre_signal_function(sender, instance, **kwargs):
 
-    if not hasattr(instance, "FIELDFILE_NAME") or not hasattr(instance, "metadata"):
+    # CORE-EXT-002: save parcial que não grava arquivo nem metadata não marca
+    if not GravacaoComArquivos(instance, kwargs.get("update_fields")).pede_extracao:
         return
 
     if sender == Proposicao:

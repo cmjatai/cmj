@@ -240,8 +240,9 @@ couber no prazo.
   `base_v8.html` fica na raiz); os layouts do CRUD gerado, em `_templates/v8/yamls/`, que nenhuma
   outra pasta tem.
 - **Signals globais** escutam todos os models: auditoria (`post_save` e `post_delete`), rede
-  social, extração de arquivos assinados, sincronização por WebSocket, invalidação de caches e a
-  sanitização de todo `TextField` dos apps do projeto no `pre_save` (`sapl/sanitize.py`).
+  social, extração de arquivos assinados (não no save parcial sem arquivo nem `metadata`),
+  sincronização por WebSocket, invalidação de caches e a sanitização de todo `TextField` dos apps
+  do projeto no `pre_save` (`sapl/sanitize.py`).
   `QuerySet.update()` e `bulk_*` não disparam signals nem atualizam `search`.
 - **Testes sem banco falham**: a fixture autouse de `conftest.py` acessa o banco, e teste sem
   `django_db` termina com `Database access not allowed`.
@@ -353,6 +354,9 @@ alterar):
 - `core/unicidade.md`: `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`.
 - `core/saida-multiformato.md`: exportação CSV, XLSX, JSON e PDF das listas e pesquisas
   (`MultiFormatOutputMixin`).
+- `core/extracao-assinaturas.md`: quais saves marcam e enfileiram a extração das assinaturas dos
+  arquivos (o save parcial sem arquivo nem `metadata`, como o do login, não). Antes de mexer nos
+  signals de extração ou num save com `update_fields` em model com arquivo.
 - `core/assinatura-pdf.md`: selos assinados pelo plugin java (protocolo, votação, certidão),
   compressão pelo tipo das seções do arquivo e conferência do que o plugin grava. Antes de mexer
   em qualquer selo ou no plugin.
