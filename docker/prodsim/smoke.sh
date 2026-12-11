@@ -73,6 +73,14 @@ if [ "$cresce" = 1 ] && [ "$anterior" -gt 0 ]; then
 else
     falha "contador oscilou entre coletas ou veio zerado (último $anterior)"
 fi
+# INFRA-ERR-005: o alerta de 5xx lê a contagem do primeiro middleware
+respostas_200="$(curl -sk --max-time 30 "$BASE/metrics" \
+    | awk '/^cmj_http_respostas_total\{status="200"\}/ {s += $2} END {printf "%d", s}')"
+if [ "${respostas_200:-0}" -gt 0 ]; then
+    passa "cmj_http_respostas_total no /metrics ($respostas_200 respostas 200)"
+else
+    falha "cmj_http_respostas_total ausente ou zerada no /metrics"
+fi
 
 echo "Log que o fail2ban leria (só respostas que não são 1xx, 2xx nem 3xx)"
 indevidas="$(docker exec prodsim-front sh -c 'cat /var/log/nginx/front_error_requests.log 2>/dev/null' \
@@ -127,10 +135,15 @@ fi
 # Chamada direta do container do Grafana ao receptor (o endpoint de teste de
 # contato da API foi retirado no Grafana 13). O envio real das regras se vê
 # parando um exporter: docs/backend/monitoramento.md.
+# Só o log desde o envio conta (o receptor guarda o das rodadas anteriores), e ele
+# vai para uma variável: com o pipefail do _comum.sh, `docker logs | grep -q` falha
+# quando o grep sai antes de o log longo terminar de ser escrito (SIGPIPE).
+desde="$(date +%s)"
 docker exec portalcmj-prodsim-grafana-1 wget -q -O /dev/null --header 'Content-Type: application/json' \
     --post-data '{"teste":"smoke"}' http://alerta-receptor:8080/alertas-smoke 2>/dev/null
 sleep 1
-if docker logs prodsim-alerta-receptor 2>&1 | grep -q '/alertas-smoke'; then
+log_receptor="$(docker logs --since "$desde" prodsim-alerta-receptor 2>&1)"
+if grep -q '/alertas-smoke' <<< "$log_receptor"; then
     passa "Grafana alcança o alerta-receptor"
 else
     falha "Grafana não alcança o alerta-receptor; veja sudo docker logs prodsim-alerta-receptor"

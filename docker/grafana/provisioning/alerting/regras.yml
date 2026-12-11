@@ -46,11 +46,13 @@ groups:
             datasourceUid: prometheus
             model:
               # Só avalia com algum tráfego (mais de 0,1 req/s), para poucas
-              # requisições não virarem porcentagem alta.
+              # requisições não virarem porcentagem alta. Lê a contagem do
+              # primeiro middleware, que vê também o 500 gerado no meio da
+              # cadeia (INFRA-ERR-006).
               expr: >-
-                (sum(rate(django_http_responses_total_by_status_view_method_total{status=~"5.."}[5m]))
-                / sum(rate(django_http_responses_total_by_status_view_method_total[5m])))
-                and on() (sum(rate(django_http_responses_total_by_status_view_method_total[5m])) > 0.1)
+                (sum(rate(cmj_http_respostas_total{status=~"5.."}[5m]))
+                / sum(rate(cmj_http_respostas_total[5m])))
+                and on() (sum(rate(cmj_http_respostas_total[5m])) > 0.1)
               instant: true
               refId: A
           - refId: C

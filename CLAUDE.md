@@ -330,6 +330,10 @@ alterar):
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código
   importado pelas rotas não consulta o banco. Antes de mexer em `docker/gunicorn.conf.py` ou criar
   formulário com escolhas vindas do banco.
+- `infra/erros-500.md`: página 500 independente (renderizada sem `request`), com o código do erro
+  que leva às linhas de log, id da requisição em todo log e contagem das respostas no primeiro
+  middleware, que o alerta de 5xx lê. Antes de mexer no `500.html`, no `LOGGING`, na ordem dos
+  middlewares ou no alerta de 5xx.
 - `infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, `PORTALCMJ_VERSION`, tag do CI) e dos
   frontends (`<frontend>.AAAA.MM.N`, pelo `prebuild`, no service worker).
 - `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`), limite de tentativas e

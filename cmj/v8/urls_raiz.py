@@ -26,6 +26,8 @@ from cmj.v8 import views
 _erros = views.ErrosDoPortal()
 handler404 = _erros.nao_encontrado
 handler403 = _erros.acesso_negado
+# o 500 é o mesmo do portal atual, com o código do erro (INFRA-ERR-007)
+handler500 = cmj.urls.handler500
 
 # Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
 # model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à

@@ -38,6 +38,17 @@ O dev só tem Prometheus e Grafana, sem exporters, publicados em `127.0.0.1:9090
 - Daphne, Celery e `manage.py` não usam o diretório.
 - Os workers do Celery enviam eventos de tarefa (`CELERY_WORKER_SEND_TASK_EVENTS` e
   `CELERY_TASK_SEND_SENT_EVENT`).
+- O alerta "Erros 5xx" e o painel "Respostas 4xx e 5xx/s" leem `cmj_http_respostas_total`,
+  contada no primeiro middleware da lista, e não as contagens por status do `django_prometheus`,
+  que não veem o 500 gerado no meio da cadeia (`docs/specs/infra/erros-500.md`).
+- A página 500 mostra um código do erro, os 8 primeiros caracteres do `X-Request-ID`, e toda linha
+  de log da requisição traz o id completo entre colchetes. Para achar o erro que um usuário
+  informou, procure o código nos logs da cor ativa (o volume `cmj_logs`, com os arquivos já
+  rotacionados); o `-A` traz o traceback, que vem nas linhas seguintes:
+
+  ```bash
+  sudo docker exec <cor ativa> sh -c 'grep -a -A 40 <código> /var/cmjatai/cmj/logs/cmj_logger.log*'
+  ```
 
 ### Acesso aos endpoints de operação
 

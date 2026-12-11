@@ -241,7 +241,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (color) (rate(django_http_responses_total_by_status_view_method_total{status=~\"5..\"}[$__rate_interval]))",
+          "expr": "sum by (color) (rate(cmj_http_respostas_total{status=~\"5..\"}[$__rate_interval]))",
           "legendFormat": "5xx {{color}}",
           "refId": "A"
         },
@@ -250,7 +250,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (color) (rate(django_http_responses_total_by_status_view_method_total{status=~\"4..\"}[$__rate_interval]))",
+          "expr": "sum by (color) (rate(cmj_http_respostas_total{status=~\"4..\"}[$__rate_interval]))",
           "legendFormat": "4xx {{color}}",
           "refId": "B"
         }
