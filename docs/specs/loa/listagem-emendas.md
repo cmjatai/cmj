@@ -70,7 +70,7 @@ mesma view, entram só no que afeta esta tela.
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
   `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`,
-  `cmj/loa/views/v_loa.py:126-143`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
+  `cmj/loa/views/v_loa.py:127-144`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
   `test_qualquer_um_ve_todas_as_fases_de_loa_publicada`.
@@ -116,9 +116,10 @@ mesma view, entram só no que afeta esta tela.
   `FilterView`, que vem antes do CRUD na herança. Evidência: `cmj/loa/views/v_emendaloa.py:148`;
   `template_name_suffix == "_filter"`, ordem de herança e template da resposta (executado).
 - LOA-LST-012 [observado] A tela chega pelo menu da LOA ("Emendas Impositivas/Modificativas" ou
-  "Emendas em Elaboração", conforme a LOA tenha ou não norma) e por links do resumo da LOA que já
-  trazem `?unidade=`, `?entidade=` e `?parlamentares=`. Evidência: `_templates/v2018/loa/subnav.yaml:8-9`,
-  `_templates/v2018/loa/subnav_loa_em_tramitacao.yaml:4-5`, `cmj/loa/views/v_mixins.py:23-35`,
+  "Emendas em Elaboração", conforme o subnav escolhido por LOA-CRUD-073) e por links do resumo da
+  LOA que já trazem `?unidade=`, `?entidade=` e `?parlamentares=`. Evidência:
+  `_templates/v2018/loa/subnav.yaml:8-9`, `_templates/v2018/loa/subnav_loa_em_tramitacao.yaml:4-5`,
+  `cmj/loa/views/v_mixins.py:23-35`,
   `_templates/v2018/loa/emendaloa_totalize_unidade.html:24`,
   `_templates/v2018/loa/emendaloa_totalize_unidade.html:43`,
   `_templates/v2018/loa/emendaloa_totalize_entidade.html:23`,

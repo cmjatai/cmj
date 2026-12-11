@@ -972,3 +972,109 @@ def test_api_publica_da_loa_nao_mostra_o_responsavel(client, operador_loa):
 
     assert response.status_code == 200
     assert "responsavel_coletivas" not in response.json()
+
+
+SUBNAV_EM_TRAMITACAO = "loa/subnav_loa_em_tramitacao.yaml"
+
+FASES_EM_ELABORACAO = [
+    EmendaLoa.PROPOSTA,
+    EmendaLoa.PROPOSTA_LIBERADA,
+    EmendaLoa.EDICAO_CONTABIL,
+    EmendaLoa.LIBERACAO_CONTABIL,
+    EmendaLoa.EM_TRAMITACAO,
+]
+
+FASES_APOS_A_TRAMITACAO = [
+    EmendaLoa.APROVACAO_LEGISLATIVA,
+    EmendaLoa.APROVACAO_LEGAL,
+    EmendaLoa.IMPEDIMENTO_TECNICO,
+    EmendaLoa.EMENDA_REDEFINIDA,
+    EmendaLoa.EMENDA_EM_EXECUCAO,
+    EmendaLoa.EMENDA_FINALIZADA,
+]
+
+
+def _subnav(resposta):
+    assert resposta.status_code == 200
+    return resposta.context.get("subnav_template_name")
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+@pytest.mark.parametrize("fase", FASES_EM_ELABORACAO)
+def test_emenda_ate_a_tramitacao_leva_ao_subnav_em_tramitacao_mesmo_com_norma(
+    client, fase
+):
+    loa = _loa(2091, publicado=True, com_norma=True)
+    _emenda(loa, loa.parlamentares.get(), fase)
+
+    resposta = _detalhe(client, loa)
+
+    assert _subnav(resposta) == SUBNAV_EM_TRAMITACAO
+    assert "Emendas em Elaboração" in resposta.content.decode()
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+@pytest.mark.parametrize("fase", FASES_APOS_A_TRAMITACAO)
+def test_emendas_depois_da_tramitacao_levam_ao_subnav_padrao_mesmo_sem_norma(
+    client, fase
+):
+    loa = _loa(2092, publicado=True, com_norma=False)
+    _emenda(loa, loa.parlamentares.get(), fase)
+
+    resposta = _detalhe(client, loa)
+
+    assert _subnav(resposta) is None
+    assert "Registro: Emendas Impositivas/Modificativas" in resposta.content.decode()
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+def test_uma_emenda_ate_a_tramitacao_basta_entre_emendas_ja_aprovadas(client):
+    loa = _loa(2093, publicado=True, com_norma=True)
+    parlamentar = loa.parlamentares.get()
+    _emenda(loa, parlamentar, EmendaLoa.EMENDA_EM_EXECUCAO)
+    _emenda(loa, parlamentar, EmendaLoa.PROPOSTA)
+
+    assert _subnav(_detalhe(client, loa)) == SUBNAV_EM_TRAMITACAO
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+@pytest.mark.parametrize("com_emenda_de_origem", [False, True])
+def test_loa_sem_emenda_ou_so_com_emenda_transformada_em_coletiva_usa_o_subnav_padrao(
+    client, com_emenda_de_origem
+):
+    loa = _loa(2094, publicado=True, com_norma=False)
+    if com_emenda_de_origem:
+        _emenda(loa, loa.parlamentares.get(), EmendaLoa.TRANSFORMADA_EM_COLETIVA)
+
+    assert _subnav(_detalhe(client, loa)) is None
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+def test_loa_sem_materia_com_emenda_em_elaboracao_usa_o_subnav_em_tramitacao(client):
+    loa = _loa(2095, publicado=True, com_norma=False)
+    Loa.objects.filter(pk=loa.pk).update(materia=None)
+    _emenda(loa, loa.parlamentares.get(), EmendaLoa.PROPOSTA)
+
+    assert _subnav(_detalhe(client, loa)) == SUBNAV_EM_TRAMITACAO
+
+
+@pytest.mark.spec("LOA-CRUD-073")
+@pytest.mark.parametrize(
+    "fase, esperado",
+    [
+        (EmendaLoa.PROPOSTA, SUBNAV_EM_TRAMITACAO),
+        (EmendaLoa.APROVACAO_LEGAL, None),
+    ],
+)
+def test_telas_filhas_e_despesas_seguem_a_mesma_regra_do_subnav(
+    client, superuser, fase, esperado
+):
+    loa = _loa(2096, publicado=True, com_norma=False)
+    _emenda(loa, loa.parlamentares.get(), fase)
+    client.force_login(superuser)
+
+    lista_de_emendas = client.get(f"/loa/{loa.pk}/emendaloa")
+    despesas = client.get(f"/loa/{loa.pk}/despesas")
+
+    assert _subnav(lista_de_emendas) == esperado
+    assert _subnav(despesas) == esperado

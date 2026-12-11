@@ -11,11 +11,11 @@ class LoaContextDataMixin:
         try:
 
             if self.model == Loa:
+                # LOA-CRUD-073
                 if (
                     hasattr(self, "object")
                     and self.object
-                    and self.object.materia
-                    and not self.object.materia.normajuridica()
+                    and Loa.service.tem_emenda_em_elaboracao(self.object)
                 ):
                     context["subnav_template_name"] = (
                         "loa/subnav_loa_em_tramitacao.yaml"
@@ -29,11 +29,11 @@ class LoaContextDataMixin:
                 if not obj:
                     obj = Loa.objects.get(pk=self.kwargs.get("pk"))
 
-                if obj and obj.materia and not obj.materia.normajuridica():
+                if obj and Loa.service.tem_emenda_em_elaboracao(obj):
                     context["subnav_template_name"] = (
                         "loa/subnav_loa_em_tramitacao.yaml"
                     )
-                    #context['title'] = f"LOA {obj.ano}"
+                    # context['title'] = f"LOA {obj.ano}"
         except Exception as e:
             # Optionally log the exception or handle it as needed
             pass
