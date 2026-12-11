@@ -6,7 +6,7 @@ from django.conf import settings
 from django.utils import formats, timezone
 
 from cmj.celery import app
-from cmj.mixins import PluginSignMixin
+from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
 from sapl.sessao.models import RegistroVotacao
 from sapl.sessao.services.s_selo_votacao import SeloDeVotacao
 
@@ -31,9 +31,14 @@ def task_add_selo_votacao_function(list_pk):
     logger.info(f"task_add_selo_votacao_function RegistroVotacao {list_pk}")
 
     registros_votacao = RegistroVotacao.objects.filter(id__in=list_pk)
+    assinador = AssinadorDePdf.from_settings()
+    materias_com_falha = set()
 
     for rv in registros_votacao:
         materia_votada = rv.materia
+        # CORE-ASS-008: a falha numa votação interrompe as seguintes da matéria
+        if materia_votada.id in materias_com_falha:
+            continue
 
         votacoes_da_materia = RegistroVotacao.objects.filter(
             materia=materia_votada,
@@ -85,15 +90,7 @@ def task_add_selo_votacao_function(list_pk):
 
             paths = materia_votada.texto_original.path
 
-            autor = materia_votada.autores.all().first()
             # SESSAO-SELO-007: matéria sem selo de protocolo usa a posição padrão abaixo
-            cert_protocolo = (
-                (materia_votada.metadata or {})
-                .get("selos", {})
-                .get("cert_protocolo", {})
-            )
-            compression = cert_protocolo.get("compression", False)
-
             try:
                 x = materia_votada.metadata["selos"]["cert_protocolo"]["x"]
                 y = (
@@ -105,16 +102,7 @@ def task_add_selo_votacao_function(list_pk):
                 x = 190
                 y = 120
 
-            psm = PluginSignMixin()
-
-            cmd = psm.cmd_mask
-
             params = {
-                "plugin": psm.plugin_path,
-                "comando": "deliberacao_plenario",
-                "in_file": paths,
-                "certificado": settings.CERT_PRIVATE_KEY_ID,
-                "password": settings.CERT_PRIVATE_KEY_ACCESS,
                 "data_ocorrencia": formats.date_format(
                     timezone.localtime(vot.data_hora), "d/m/Y"
                 ),
@@ -135,19 +123,14 @@ def task_add_selo_votacao_function(list_pk):
                     if vot.tipo_resultado_votacao.natureza == "A"
                     else "150, 20, 0, 255"
                 ),
-                "compression": compression,
-                "debug": False,  # settings.DEBUG
             }
 
-            cmd = cmd.format(**params)
-            result = psm.run(cmd)
-
-            del params["plugin"]
-            del params["in_file"]
-            del params["certificado"]
-            del params["password"]
-            del params["debug"]
-            del params["comando"]
+            # CORE-ASS-001 e 007: o selo só é registrado com a assinatura confirmada
+            resultado = assinador.assinar("deliberacao_plenario", paths, params)
+            if not resultado.confirmada:
+                materias_com_falha.add(materia_votada.id)
+                break
+            params["compression"] = resultado.compressao
 
             if "selos" not in materia_votada.metadata:
                 materia_votada.metadata["selos"] = {}

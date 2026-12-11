@@ -61,11 +61,11 @@ como dado.
 
 - PADM-PSQ-001 [observado] A rota é `/doc`, sem barra final; `/doc/` não é desta tela e cai na
   captura de endereços do CMS. Evidência: `sapl/protocoloadm/urls.py:40-50`, `cmj/urls.py:93`,
-  `sapl/protocoloadm/views.py:613-615`; rotas resolvidas (executado).
+  `sapl/protocoloadm/views.py:609-611`; rotas resolvidas (executado).
 - PADM-PSQ-002 [observado] A tela responde a qualquer pessoa, com ou sem login: nenhuma classe da
   herança confere permissão, e a `permission_required` declarada não é usada. A permissão de
   listar entra só na regra de acesso, para dizer quem é operador (PADM-ACS-038). Evidência:
-  `sapl/protocoloadm/views.py:563-572`,
+  `sapl/protocoloadm/views.py:559-568`,
   `sapl/protocoloadm/services/s_documentoadministrativo.py:50-56`.
 - PADM-PSQ-003 [retirada] Substituída por PADM-PSQ-054.
 
@@ -117,8 +117,8 @@ como dado.
 
 - PADM-PSQ-029 [retirada] Substituída por PADM-PSQ-055.
 - PADM-PSQ-030 [observado] Os links de página e de exportação repetem todos os parâmetros da URL,
-  menos `page`. Evidência: `sapl/protocoloadm/views.py:650-652`,
-  `sapl/protocoloadm/views.py:667`, `_templates/v2018/paginacao.html:6`,
+  menos `page`. Evidência: `sapl/protocoloadm/views.py:646-648`,
+  `sapl/protocoloadm/views.py:663`, `_templates/v2018/paginacao.html:6`,
   `_templates/v2018/crud/format_options.html:8`.
 - PADM-PSQ-031 [retirada] Substituída por PADM-PSQ-055.
 - PADM-PSQ-032 [retirada] Substituída por PADM-PSQ-071.
@@ -129,7 +129,7 @@ como dado.
 - PADM-PSQ-034 [retirada] Substituída por PADM-PSQ-072.
 - PADM-PSQ-035 [observado] O operador que pesquisa na área dele (PADM-PSQ-054) recebe, acima do
   conteúdo, a lista das áreas de trabalho dele; com `area=publica`, a lista não aparece.
-  Evidência: `sapl/protocoloadm/views.py:625`, `_templates/v2018/base.html:87-95`.
+  Evidência: `sapl/protocoloadm/views.py:621`, `_templates/v2018/base.html:87-95`.
 
 ### Cartão do resultado
 
@@ -165,7 +165,7 @@ como dado.
   sigla e descrição do tipo, link, epígrafe e assunto. O link é o endereço do detalhe do documento
   (`/doc/<id>`), na coluna "Link para o Processo/Documento", e o assunto sai com as quebras de
   linha em texto. O PDF traz sigla, número, ano, epígrafe e assunto. Evidência:
-  `sapl/protocoloadm/views.py:579-611`.
+  `sapl/protocoloadm/views.py:575-607`.
 - PADM-PSQ-047 [retirada] Substituída por PADM-PSQ-074.
 
 ### Pesquisa por processo (acordada em 2026-12-09)
@@ -196,21 +196,21 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   `test_andamento_de_raiz_sem_data_de_atualizacao_vem_dos_documentos_de_dentro`.
 - PADM-PSQ-053 [implementado] O formulário de pesquisa está sempre na página, com ou sem
   resultado. Sem nenhum parâmetro, a tela mostra o formulário e as raízes de andamento mais
-  recente. Substitui PADM-PSQ-012. Decisão D17. Evidência: `sapl/protocoloadm/views.py:627-641`,
+  recente. Substitui PADM-PSQ-012. Decisão D17. Evidência: `sapl/protocoloadm/views.py:623-637`,
   `sapl/protocoloadm/services/s_pesquisa.py:415-418`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:31-32`. Testes:
   `test_tela_sem_parametros_mostra_o_formulario_e_as_raizes`,
   `test_formulario_fica_na_pagina_com_resultado_e_com_resultado_vazio`.
 - PADM-PSQ-054 [implementado] O operador pesquisa, por padrão, na área dele; `area=publica` troca
   para as áreas públicas. Quem não é operador pesquisa sempre nas públicas. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:575-579`, `sapl/protocoloadm/views.py:622-624`,
+  `sapl/protocoloadm/services/s_pesquisa.py:575-579`, `sapl/protocoloadm/views.py:618-620`,
   `sapl/protocoloadm/forms_pesquisa.py:226`. Testes: `test_operador_pesquisa_na_area_dele_por_padrao`,
   `test_servico_escolhe_as_areas_pelo_operador_e_pelo_pedido`,
   `test_quem_nao_e_operador_pesquisa_nas_publicas_e_ignora_o_parametro_area`.
 - PADM-PSQ-055 [implementado] São 20 raízes por página; página fora do intervalo responde 404. O
   total mostra a quantidade de raízes e, quando a pesquisa olha os documentos, a de documentos
   encontrados. Substitui PADM-PSQ-029 e 031. Decisão D19. Evidência:
-  `sapl/protocoloadm/views.py:572`, `sapl/protocoloadm/views.py:645-649`,
+  `sapl/protocoloadm/views.py:568`, `sapl/protocoloadm/views.py:641-645`,
   `sapl/protocoloadm/services/s_pesquisa.py:630-634`. Testes:
   `test_pagina_traz_vinte_raizes_e_o_total_de_raizes`, `test_pagina_fora_do_intervalo_responde_404`,
   `test_total_mostra_os_documentos_encontrados_quando_a_pesquisa_olha_os_documentos`,
@@ -413,7 +413,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   tela são "Fazer nova pesquisa", que abre `/doc` sem parâmetros, o bloco "Exportar" e "Adicionar
   Documento Administrativo", este para quem tem `protocoloadm.add_documentoadministrativo`.
   Substitui PADM-PSQ-034, 038 e 044. Decisões D14 e D23. Evidência:
-  `sapl/protocoloadm/views.py:671-673`,
+  `sapl/protocoloadm/views.py:667-669`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:84-88`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:121-127`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:14-28`. Testes:
@@ -446,8 +446,8 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   XLSX, JSON e PDF, pelo `MultiFormatOutputMixin`, com a verificação e o teto de linhas dele. O
   parâmetro antigo `relatorio` vale como pedido do PDF, e o relatório próprio deixa de existir.
   Substitui PADM-PSQ-047; as colunas continuam as da PADM-PSQ-046. Decisão D24. Evidência:
-  `sapl/protocoloadm/views.py:575-577`, `sapl/protocoloadm/views.py:631-639`,
-  `cmj/mixins.py:869-872`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
+  `sapl/protocoloadm/views.py:571-573`, `sapl/protocoloadm/views.py:627-635`,
+  `cmj/mixins.py:834-837`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
   `test_pdf_e_o_parametro_antigo_relatorio`, `test_anonimo_passa_pela_verificacao_antes_de_exportar`,
   `test_teto_de_linhas_do_pdf_conta_as_raizes` e outros do arquivo.
 - PADM-PSQ-075 [implementado] Situação, localização, tipo e os demais parâmetros numéricos com
@@ -472,7 +472,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
 - PADM-PSQ-049 [observado] O menu do usuário mostra "Documentos" para quem tem
   `protocoloadm.list_documentoadministrativo`, e as telas de criação e de exclusão de documento
   voltam para `/doc` sem parâmetros. Evidência: `_templates/v2018/navbar/navbar_superuser.yaml:20-22`,
-  `sapl/protocoloadm/views.py:317-320`.
+  `sapl/protocoloadm/views.py:313-316`.
 - PADM-PSQ-050 [observado] Os links de "contratos" filtram pelo vencimento de qualquer tipo de
   documento, não pelo tipo Contrato. Evidência: `_templates/v2018/base_sidebar.html:62-66`.
 

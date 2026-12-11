@@ -63,7 +63,7 @@ Não foi executado:
   CRUD não aplica nenhum filtro por dono. Evidência: `sapl/crud/base.py:222-255`.
 - LOA-PCT-006 [observado] A view aceita só `GET`, `HEAD` e `OPTIONS`. `POST` sem `print=True` na
   query string responde 405 (executado). Evidência: `cmj/loa/views/v_loa.py:533`,
-  `cmj/mixins.py:718`.
+  `cmj/mixins.py:683`.
 - LOA-PCT-007 [implementado] `/loa/atual`, o link "Emendas Impositivas" da barra lateral do portal,
   redireciona para a prestação de contas da LOA de maior ano entre as publicadas que têm ao menos
   uma emenda, e responde 404 se não houver nenhuma. Não exige norma: enquanto a LOA do exercício
@@ -78,7 +78,7 @@ Não foi executado:
 
 - LOA-PCT-009 [observado] A ordem do `dispatch` é: o da própria view, que confere a LOA
   (LOA-PCT-064); o do reCAPTCHA, que não é acionado sem `print=True`; o do CRUD, que checa a
-  permissão; e por fim o `get`. Evidência: `cmj/loa/views/v_loa.py:557-570`, `cmj/mixins.py:698-718`,
+  permissão; e por fim o `get`. Evidência: `cmj/loa/views/v_loa.py:557-570`, `cmj/mixins.py:663-683`,
   `sapl/crud/base.py:222-255`.
 - LOA-PCT-010 [retirada] Substituída por LOA-PCT-064.
 - LOA-PCT-011 [retirada] Substituída por LOA-PCT-064.
@@ -107,11 +107,11 @@ Não foi executado:
 
 - LOA-PCT-016 [observado] O gate é acionado só quando a query string traz `print` com o valor
   exato `True`. `print=true` e `print=False` seguem para a tela normal (executado). Evidência:
-  `cmj/loa/views/v_loa.py:538-539`, `cmj/mixins.py:657-665`.
+  `cmj/loa/views/v_loa.py:538-539`, `cmj/mixins.py:622-630`.
 - LOA-PCT-017 [observado] Fora do modo de desenvolvimento (LOA-PCT-065), `GET` com `print=True` não
   gera o relatório: responde 200 com `crud/gate.html`, que mostra o widget do reCAPTCHA, o título
   "Gerar Relatório de Prestação de Contas das Emendas Impositivas", o botão "Acessar Conteúdo" e o
-  link "Retornar" (LOA-PCT-068). Evidência: `cmj/mixins.py:700-707`, `cmj/mixins.py:667-681`,
+  link "Retornar" (LOA-PCT-068). Evidência: `cmj/mixins.py:665-672`, `cmj/mixins.py:632-646`,
   `cmj/loa/views/v_loa.py:540-542`, `_templates/v2018/crud/gate.html:19-69`.
 - LOA-PCT-068 [implementado] O link "Retornar" do gate volta à prestação de contas da mesma LOA, com
   os filtros que estavam aplicados: é a URL do pedido sem o `print`. Evidência:
@@ -120,33 +120,33 @@ Não foi executado:
   reCAPTCHA é dispensado: `GET` com `print=True` devolve o relatório direto. A conferência da LOA
   (LOA-PCT-064) continua valendo. A dispensa está no `GoogleRecapthaViewMixin` e alcança as outras
   views que o usam com método de sucesso (o PDF da listagem de emendas e o download de matéria). Em
-  produção `DEBUG` é falso e o gate vale. Evidência: `cmj/mixins.py:700-707`.
+  produção `DEBUG` é falso e o gate vale. Evidência: `cmj/mixins.py:665-672`.
 - LOA-PCT-018 [retirada] Substituída por LOA-PCT-064.
 - LOA-PCT-019 [observado] O formulário do gate envia `POST` para a mesma URL com a query string
   inteira (`request.get_full_path()`), com `csrf_token`. Os filtros viajam na query string, não no
-  corpo. Evidência: `cmj/mixins.py:670`, `_templates/v2018/crud/gate.html:39-40`.
+  corpo. Evidência: `cmj/mixins.py:635`, `_templates/v2018/crud/gate.html:39-40`.
 - LOA-PCT-020 [observado] No `POST`, sem o campo `g-recaptcha-response` o gate volta com
   "Verificação do reCAPTCHA não efetuada.", sem chamar o Google (executado). Com o campo, a view
   consulta `https://www.google.com/recaptcha/api/siteverify` por `POST` (LOA-PCT-069). Falha de
   rede, resposta ilegível ou `success` falso voltam ao gate com "Ocorreu um erro na validação do
-  reCAPTCHA.". Evidência: `cmj/mixins.py:683-696`, `cmj/mixins.py:708-713`.
+  reCAPTCHA.". Evidência: `cmj/mixins.py:648-661`, `cmj/mixins.py:673-678`.
 - LOA-PCT-069 [implementado] A consulta ao Google fica numa função só, `recaptcha_confirmado`: a
   chave secreta e a resposta do usuário vão no corpo da requisição, e não na URL, e a chamada tem
   tempo limite de 5 segundos, sem novas tentativas. Sem resposta nesse tempo, com falha de rede ou
   com resposta fora do formato, a validação é recusada e a pessoa recebe a mensagem de erro. Usam a
   função as três views com `GoogleRecapthaViewMixin` e os formulários com reCAPTCHA: recuperação de
   senha, acompanhamento de matéria e de documento administrativo, e denúncia da ouvidoria.
-  Evidência: `cmj/mixins.py:547-582`, `cmj/mixins.py:683-696`, `cmj/mixins.py:622-625`,
+  Evidência: `cmj/mixins.py:512-547`, `cmj/mixins.py:648-661`, `cmj/mixins.py:587-590`,
   `cmj/ouvidoria/forms.py:154-157`.
 - LOA-PCT-021 [observado] Validado o reCAPTCHA, o `dispatch` chama `print()` e devolve a resposta
   dele. O `get` e a checagem de permissão do CRUD não rodam nesse caminho; a conferência da LOA
-  (LOA-PCT-064) roda antes. Evidência: `cmj/mixins.py:714-717`, `cmj/loa/views/v_loa.py:543`.
+  (LOA-PCT-064) roda antes. Evidência: `cmj/mixins.py:679-682`, `cmj/loa/views/v_loa.py:543`.
 - LOA-PCT-022 [observado] As chaves vêm de `GOOGLE_RECAPTCHA_SITE_KEY` e
   `GOOGLE_RECAPTCHA_SECRET_KEY`, com default vazio. Com a chave secreta vazia a validação depende da
   resposta do Google (não executado). Evidência: `cmj/settings/auth.py:37-40`,
-  `cmj/mixins.py:566-577`.
+  `cmj/mixins.py:531-542`.
 - LOA-PCT-023 [observado] Cada relatório exige um reCAPTCHA novo: a validação não fica guardada em
-  sessão nem em cookie. Evidência: `cmj/mixins.py:698-718`.
+  sessão nem em cookie. Evidência: `cmj/mixins.py:663-683`.
 
 ### Modo print: conjunto e filtros
 
@@ -306,7 +306,7 @@ Não foi executado:
   relatório atrasaria a exibição de uma prestação de contas recém-registrada. (executado em
   2026-11-23) O relatório completo da LOA 2026 tem 3 MB, leva 3,5 s e faz 328 consultas, 281 delas
   do menu do portal; antes de usar o serviço levava 12,7 s e fazia 2.601. Evidência:
-  `cmj/loa/services/s_prestacaoconta.py:672-805`, `cmj/mixins.py:700-707`.
+  `cmj/loa/services/s_prestacaoconta.py:672-805`, `cmj/mixins.py:665-672`.
 
 ### Página do painel e passagem para o v2018
 

@@ -68,7 +68,7 @@ percentual em `AnaliseSimilaridade`, de forma síncrona ou em batch.
   de sincronização por WebSocket (`group_sync_refresh_channel`): o model responde `ws_sync()` com
   `False`, e o signal o respeita. Nenhuma tela usa o canal para esse model (as listas do v2018 são
   templates Django), e a task grava um registro por par de matérias, milhares de uma vez.
-  Evidência: `sapl/materia/models.py:2374`, `cmj/painelset/signals_sync_refresh.py:48`,
+  Evidência: `sapl/materia/models.py:2360`, `cmj/painelset/signals_sync_refresh.py:48`,
   `sapl/base/tasks.py:230`.
 
 ## Decisões

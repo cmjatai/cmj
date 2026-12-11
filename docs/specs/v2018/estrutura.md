@@ -80,7 +80,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Templates filhos esvaziam o bloco ou trocam o conteúdo de `#app`. Evidência:
   `_templates/v2018/base.html:119-121`, `_templates/v2018/path/path_pntp.html:27-34`.
 - V2018-EST-023 [observado] `/app/<slug>` entrega `app_vue_v2018.html`, que só tem o `#app` e a
-  entrada `app`. Evidência: `cmj/core/urls.py:115`, `cmj/core/views.py:104-105`.
+  entrada `app`. Evidência: `cmj/core/urls.py:115`, `cmj/core/views.py:105-106`.
 - V2018-EST-024 [observado] Os templates de CRUD carregam a entrada cujo nome está em
   `view.crud.frontend`. O padrão é vazio, e só views de `cmj/loa` o definem, com `loa`. Evidência:
   `sapl/crud/base.py:1091`, `_templates/v2018/crud/form.html:8`.

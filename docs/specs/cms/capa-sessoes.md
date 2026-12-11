@@ -83,7 +83,7 @@ Quem lê: o cadastro de sessões é público. Na API gerada, a sessão sai para 
 (`sapl/rules/map_rules.py:216`). O resumo da sessão não filtra nada (`sapl/sessao/views/resumos.py:535`)
 e, com a pauta em elaboração, mostra só a identificação e um aviso
 (`_templates/v2018/sessao/resumos/index.html:65`). A marca de pauta publicada esconde de quem
-não opera o cadastro a tela de detalhe da sessão (`sapl/sessao/views/__init__.py:1607`). Ela
+não opera o cadastro a tela de detalhe da sessão (`sapl/sessao/views/__init__.py:1593`). Ela
 também tira a sessão da pesquisa de pauta, para qualquer pessoa (`sapl/sessao/forms.py:960` e
 `975`), e, no resumo, os links de pauta e de ata e o PDF (`resumos/index.html:21` e `52`). A
 pesquisa pública de sessões lista também as de pauta em elaboração, mas, para quem não opera o

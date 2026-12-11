@@ -55,10 +55,10 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 
 - CORE-TRE-001 [implementado] Relação múltipla citada no `fields_search` entra no `search` pelos
   seus itens, como os números de CEP do trecho, e não pelo texto do manager. Evidência:
-  `cmj/mixins.py:458-479`.
+  `cmj/mixins.py:423-444`.
 - CORE-TRE-002 [implementado] Quando a relação muda, por qualquer lado, o `search` do registro é
   refeito, porque o `save` roda antes dela na criação e antes da nova na alteração. A gravação é
-  só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:482-521`.
+  só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:447-486`.
 - CORE-TRE-003 [implementado] O `fields_search` do trecho inclui a UF do município, que o
   `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py:583`.
 - CORE-TRE-004 [implementado] A busca textual padrão no `search` divide o texto em palavras, tira
@@ -69,10 +69,10 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
   - vale para todo model com o mixin, e a `EmendaLoa` fica com o padrão antigo até a LOA ser
     migrada (D3).
 
-  Evidência: `cmj/mixins.py:524-544`, `cmj/core/forms.py:183-207`,
+  Evidência: `cmj/mixins.py:489-509`, `cmj/core/forms.py:183-207`,
   `cmj/core/models.py:620-625`, `cmj/settings/drf.py:64`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
-  Evidência: `cmj/core/views.py:181`.
+  Evidência: `cmj/core/views.py:182`.
 
 ### Telas
 
@@ -89,13 +89,13 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado e as do `CrudAux` bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e
   `UpdateView` dos FIXME.
-  Evidência: `cmj/core/views.py:120-139`.
+  Evidência: `cmj/core/views.py:121-140`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
   lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o
   `municipio`) levantava `RelatedObjectDoesNotExist`; ele passa a ler o valor guardado (o id). A
   regra de unicidade com valor nulo não muda para os models que ainda dependem dele, e a do trecho
-  passou à CORE-TRE-015. Evidência: `cmj/mixins.py:329-352`.
+  passou à CORE-TRE-015. Evidência: `cmj/mixins.py:294-317`.
 - CORE-TRE-015 [implementado] Só existe um trecho para cada combinação de município, região,
   distrito, bairro, logradouro, tipo, lado e números, e o campo vazio conta como valor. A regra é
   uma `UniqueConstraint` com `nulls_distinct=False`, no lugar do `unique_together` com o
@@ -121,7 +121,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
   `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:10`.
 - CORE-TRE-022 [implementado] A busca textual não monta SQL com o texto. As palavras vão como
   parâmetro do `LIKE`, e `%` e `_` valem como texto, não como curinga. Item da varredura: 4.
-  Evidência: `cmj/mixins.py:537-544`.
+  Evidência: `cmj/mixins.py:502-509`.
 
 Itens 2, 3, 5, 6 e 7 da varredura: a tela mostra o que o layout cita, sem dado pessoal; não há
 arquivo; o `update` do `search` não passa pela auditoria, como todo índice; e a única configuração

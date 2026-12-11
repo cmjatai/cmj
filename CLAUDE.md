@@ -349,6 +349,9 @@ alterar):
 - `core/unicidade.md`: `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`.
 - `core/saida-multiformato.md`: exportação CSV, XLSX, JSON e PDF das listas e pesquisas
   (`MultiFormatOutputMixin`).
+- `core/assinatura-pdf.md`: selos assinados pelo plugin java (protocolo, votação, certidão),
+  compressão pelo tipo das seções do arquivo e conferência do que o plugin grava. Antes de mexer
+  em qualquer selo ou no plugin.
 - `genia/README.md`: índice das specs de `cmj/utils/genia` (cliente e cotas, chat, embeddings,
   classificação, similaridade, ementa de emenda coletiva). Antes de criar ou alterar serviço de IA.
 - `v8/README.md` e `v2018/README.md`: índices das specs de cada frontend. A do v2018, antes de

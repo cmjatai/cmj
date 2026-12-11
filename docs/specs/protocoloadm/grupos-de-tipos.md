@@ -72,14 +72,14 @@ evidências foram conferidas por leitura do código em 2026-12-10.
 
 - PADM-GRP-008 [implementado] O cadastro de grupos segue o do tipo de documento: exige a permissão
   do model, e o operador só lista, cria, altera e exclui grupos da área de trabalho em que opera.
-  Item da varredura: 1. Evidência: `sapl/protocoloadm/views.py:211-217`,
-  `sapl/protocoloadm/views.py:227-241`, `sapl/rules/map_rules.py:91`. Testes:
+  Item da varredura: 1. Evidência: `sapl/protocoloadm/views.py:207-213`,
+  `sapl/protocoloadm/views.py:223-237`, `sapl/rules/map_rules.py:91`. Testes:
   `test_anonimo_nao_entra_no_cadastro_de_grupos`, `test_usuario_sem_a_permissao_do_model_nao_entra`,
   `test_operador_lista_so_os_grupos_da_area_dele`, `test_grupo_de_outra_area_responde_404` e outros
   do arquivo.
 - PADM-GRP-009 [implementado] No cadastro do tipo, o campo de grupo só oferece os grupos da área de
-  trabalho do tipo. Item da varredura: 1. Evidência: `sapl/protocoloadm/views.py:218-223`,
-  `sapl/protocoloadm/views.py:252-256`. Testes:
+  trabalho do tipo. Item da varredura: 1. Evidência: `sapl/protocoloadm/views.py:214-219`,
+  `sapl/protocoloadm/views.py:248-252`. Testes:
   `test_formulario_de_criacao_do_tipo_so_oferece_os_grupos_da_area`,
   `test_formulario_de_edicao_do_tipo_so_oferece_os_grupos_da_area`,
   `test_tipo_nao_e_criado_com_grupo_de_outra_area`,

@@ -57,8 +57,8 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-003 [retirada] Substituída por PADM-ACS-038.
 - PADM-ACS-004 [retirada] Substituída por PADM-ACS-038.
 - PADM-ACS-005 [observado] Fora do alcance (PADM-ACS-038), o detalhe responde 404, para anônimo e
-  para autenticado. Evidência: `sapl/protocoloadm/views.py:297-302`,
-  `sapl/protocoloadm/views.py:449-458`.
+  para autenticado. Evidência: `sapl/protocoloadm/views.py:293-298`,
+  `sapl/protocoloadm/views.py:445-454`.
 - PADM-ACS-006 [observado] O campo `visibilidade` não participa da regra de acesso
   (PADM-ACS-038): na área pública, o documento marcado como "Privado" é listado e aberto por
   qualquer pessoa, e na área privada, o marcado como "Público" continua restrito aos operadores, a
@@ -69,14 +69,14 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   área pública há 2.595 registros "Privado" e 3.834 "Público" (executado).
 - PADM-ACS-007 [observado] O parecer da Procuradoria vinculado a uma matéria tem o arquivo
   entregue a qualquer pessoa pela API (API-ARQ-024), mas a tela de detalhe dele responde 404 a
-  quem não opera a área. Evidência: `sapl/protocoloadm/views.py:297-302`,
+  quem não opera a área. Evidência: `sapl/protocoloadm/views.py:293-298`,
   `sapl/api/views_protocoloadm.py:89-100`.
 
 - PADM-ACS-036 [observado] O cadastro de usuário mantém o usuário em uma área só: ao gravar com
   uma área diferente da atual, apaga os vínculos anteriores e cria o novo. O cadastro de
   operadores de uma área recusa repetir o usuário na mesma área, mas não confere se ele já opera
   outra, e o banco não tem restrição que o impeça. Evidência: `cmj/core/forms_auth.py:375-386`,
-  `cmj/core/views.py:275-285`, `cmj/core/models.py:824-853`; um usuário, inativo, está em duas
+  `cmj/core/views.py:276-286`, `cmj/core/models.py:824-853`; um usuário, inativo, está em duas
   áreas, nenhuma delas com documentos (executado).
 - PADM-ACS-037 [acordado] Um usuário opera uma única área de trabalho. Confirmado pelo
   responsável em 2026-12-09. Onde o código fala em "primeira área" ou em "áreas do usuário"
@@ -91,22 +91,22 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-011 [retirada] Substituída por PADM-ACS-040.
 - PADM-ACS-012 [retirada] Substituída por PADM-ACS-040.
 - PADM-ACS-013 [observado] O acompanhamento de documento por e-mail só aceita documento de área
-  pública: fora dela responde 404. Evidência: `sapl/protocoloadm/views.py:2407-2411`,
-  `sapl/protocoloadm/views.py:2427-2431`.
+  pública: fora dela responde 404. Evidência: `sapl/protocoloadm/views.py:2385-2389`,
+  `sapl/protocoloadm/views.py:2405-2409`.
 
 ### Gravação e área de trabalho
 
 - PADM-ACS-014 [observado] Criar, alterar e excluir documento exigem a permissão do model.
   Com um id na URL, o registro tem de ser de uma área em que o usuário opera, senão 404; na
   criação, o usuário tem de operar alguma área, senão volta à capa com uma mensagem. Evidência:
-  `sapl/crud/base.py:222-255`, `sapl/protocoloadm/views.py:274`.
+  `sapl/crud/base.py:222-255`, `sapl/protocoloadm/views.py:270`.
 - PADM-ACS-015 [observado] Na criação, a área do documento é sempre a primeira área do usuário,
   qualquer que seja o valor enviado pelo formulário. Evidência: `sapl/crud/base.py:753-789`,
-  `sapl/protocoloadm/views.py:324-334`.
+  `sapl/protocoloadm/views.py:320-330`.
 - PADM-ACS-016 [retirada] Substituída por PADM-ACS-047.
 - PADM-ACS-017 [observado] O formulário oferece só os tipos da primeira área do usuário, para o
   documento e para o processo que o contém. Evidência: `sapl/protocoloadm/forms.py:1657-1665`,
-  `sapl/protocoloadm/views.py:324-334`.
+  `sapl/protocoloadm/views.py:320-330`.
 - PADM-ACS-018 [observado] Um documento e o processo que o contém são sempre da mesma área nos
   dados atuais, e um documento tem tipo de outra área. Evidência:
   `sapl/protocoloadm/forms.py:1537-1547`; nenhum vínculo entre áreas diferentes e um documento, de
@@ -124,8 +124,8 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   código: o link deixa de valer. Evidência: `sapl/protocoloadm/models.py:681-682`.
 - PADM-ACS-023 [observado] `/doc/<código>/<pk>` abre o documento para qualquer pessoa, de
   qualquer área, quando o código é o do documento; outro código responde 404. A página usa um
-  template próprio. Evidência: `sapl/protocoloadm/views.py:419-424`,
-  `sapl/protocoloadm/views.py:460-468`, `sapl/protocoloadm/views.py:476-479`.
+  template próprio. Evidência: `sapl/protocoloadm/views.py:415-420`,
+  `sapl/protocoloadm/views.py:456-464`, `sapl/protocoloadm/views.py:472-475`.
 - PADM-ACS-024 [observado] Na página do link, os documentos do processo aparecem em sequência,
   cada um com a posição, as datas de inclusão e de última alteração e o primeiro nome de quem as
   fez. O que está marcado como "Privado" tem o título trocado por uma tarja e não mostra o
@@ -136,7 +136,7 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-025 [observado] Com o código do processo, a API entrega o arquivo de um documento de
   dentro dele que esteja "Público" e recusa o que não está (API-ARQ-018). A tela de detalhe de um
   documento de dentro não abre com o código do processo. Evidência:
-  `sapl/api/views_protocoloadm.py:64-87`, `sapl/protocoloadm/views.py:460-466`.
+  `sapl/api/views_protocoloadm.py:64-87`, `sapl/protocoloadm/views.py:456-462`.
 - PADM-ACS-026 [observado] O operador da área vê, no detalhe do documento, o endereço do link para
   copiar. Evidência:
   `_templates/v2018/protocoloadm/documentoadministrativo_item_filter.html:139-151`,
@@ -151,8 +151,8 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   listados nos metadados do documento: o do próprio documento, os dos documentos de dentro dele,
   recursivamente, os dos acessórios e o da matéria vinculada. A lista é refeita a cada gravação do
   documento e dividida em partes quando passa de 1 GB. Pelo link de compartilhamento, entra só o
-  que a PADM-ACS-043 permite. Evidência: `sapl/protocoloadm/views.py:470-472`,
-  `sapl/protocoloadm/views.py:508-561`, `sapl/protocoloadm/signals.py:76-176`.
+  que a PADM-ACS-043 permite. Evidência: `sapl/protocoloadm/views.py:466-468`,
+  `sapl/protocoloadm/views.py:504-557`, `sapl/protocoloadm/signals.py:76-176`.
 - PADM-ACS-029 [retirada] Substituída por PADM-ACS-043.
 - PADM-ACS-030 [retirada] Substituída por PADM-ACS-044.
 
@@ -183,14 +183,14 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   (`DocumentoAdministrativo.service`, com `acesso` e `visiveis`), e a listagem, o detalhe, as
   telas ligadas ao documento, a API e a Pesquisa Textual o consultam. Decisão D11. Evidência:
   `sapl/protocoloadm/services/s_documentoadministrativo.py:228-249`,
-  `sapl/protocoloadm/views.py:297-302`, `cmj/search/views.py:58-62`. Teste:
+  `sapl/protocoloadm/views.py:293-298`, `cmj/search/views.py:58-62`. Teste:
   `test_detalhe_do_documento_responde_conforme_o_alcance`.
 - PADM-ACS-040 [implementado] As telas de leitura ligadas ao documento (listas e detalhes de
   documentos do processo, tramitação, acessórios e vínculos com matéria) respondem a quem alcança
   o documento e respondem 404 a quem não alcança, sem exigir a permissão do model de cada tela.
   Criar, alterar e excluir continuam exigindo a permissão do model e a área do operador. Decisão
-  D9. Evidência: `sapl/protocoloadm/views.py:276-283`, `sapl/protocoloadm/views.py:297-302`,
-  `sapl/protocoloadm/views.py:736-739`. Testes: `test_lista_ligada_segue_o_alcance_do_documento`,
+  D9. Evidência: `sapl/protocoloadm/views.py:272-279`, `sapl/protocoloadm/views.py:293-298`,
+  `sapl/protocoloadm/views.py:732-735`. Testes: `test_lista_ligada_segue_o_alcance_do_documento`,
   `test_detalhe_ligado_segue_o_alcance_do_documento`,
   `test_lista_ligada_de_documento_publico_traz_os_registros_ao_operador`,
   `test_criacao_na_tela_ligada_exige_a_permissao_do_model` e outros do arquivo.
@@ -212,20 +212,20 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   seus acessórios; o que está dentro de um documento não público também fica de fora. Pelo acesso
   do operador da área, o ZIP traz tudo. Evidência:
   `sapl/protocoloadm/services/s_documentoadministrativo.py:78-130`,
-  `sapl/protocoloadm/views.py:516-518`. Testes: `test_zip_pelo_link_traz_so_documentos_publicos`,
+  `sapl/protocoloadm/views.py:512-514`. Testes: `test_zip_pelo_link_traz_so_documentos_publicos`,
   `test_documento_publico_dentro_de_documento_nao_publico_fica_fora_do_link`,
   `test_zip_do_operador_traz_todos_os_arquivos`,
   `test_zip_baixado_pelo_link_traz_os_arquivos_publicos` e outros do arquivo.
 - PADM-ACS-044 [implementado] O ZIP é enviado em fluxo, a partir de um arquivo temporário, sem ser
-  carregado inteiro em memória. Evidência: `sapl/protocoloadm/views.py:514-519`,
-  `sapl/protocoloadm/views.py:550-561`. Testes:
+  carregado inteiro em memória. Evidência: `sapl/protocoloadm/views.py:510-515`,
+  `sapl/protocoloadm/views.py:546-557`. Testes:
   `test_zip_baixado_pelo_link_traz_os_arquivos_publicos`,
   `test_zip_baixado_pelo_operador_traz_todos_os_arquivos`, `test_zip_e_enviado_em_fluxo`,
   `test_parte_inexistente_do_zip_volta_ao_detalhe`.
 - PADM-ACS-045 [implementado] Quem não é operador e pede o ZIP sem o código do link passa pela
   página de verificação reCAPTCHA antes de receber o arquivo; em desenvolvimento a verificação é
   dispensada, como na exportação (CORE-MFO-025). Evidência:
-  `sapl/protocoloadm/views.py:392-396`, `sapl/protocoloadm/views.py:406-417`. Testes:
+  `sapl/protocoloadm/views.py:388-392`, `sapl/protocoloadm/views.py:402-413`. Testes:
   `test_zip_sem_o_codigo_do_link_passa_pela_verificacao`,
   `test_operador_recebe_o_zip_sem_verificacao`,
   `test_quem_chega_pelo_link_recebe_o_zip_sem_verificacao`,
@@ -233,7 +233,7 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-046 [implementado] O link de compartilhamento é gerado por POST, com a proteção de
   CSRF, só para documento que não está dentro de um processo; o GET com `share_create` não gera
   nada. A permissão continua individual. Decisão D6. Evidência:
-  `sapl/protocoloadm/views.py:484-506`,
+  `sapl/protocoloadm/views.py:480-502`,
   `sapl/protocoloadm/services/s_documentoadministrativo.py:266-277`,
   `_templates/v2018/protocoloadm/documentoadministrativo_detail.html:22-27`. Testes:
   `test_get_com_share_create_nao_altera_o_documento`,
@@ -243,12 +243,12 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-049 [implementado] O código do link de compartilhamento é um valor aleatório de 32
   caracteres hexadecimais, e a conferência do código informado é feita em tempo constante, na
   tela e na API. Evidência: `sapl/protocoloadm/services/s_documentoadministrativo.py:213-225`,
-  `sapl/protocoloadm/views.py:463-466`, `sapl/api/views_protocoloadm.py:73-77`. Testes:
+  `sapl/protocoloadm/views.py:459-462`, `sapl/api/views_protocoloadm.py:73-77`. Testes:
   `test_codigo_do_link_e_aleatorio_e_tem_32_caracteres_hexadecimais`,
   `test_conferencia_do_codigo_do_link`.
 - PADM-ACS-047 [implementado] A alteração de um documento mantém a área de trabalho dele: o valor
   enviado pelo cliente não vale, e o campo não faz parte do formulário. Evidência:
-  `sapl/protocoloadm/forms.py:1318-1350`, `sapl/protocoloadm/views.py:1758-1761`. Testes:
+  `sapl/protocoloadm/forms.py:1318-1350`, `sapl/protocoloadm/views.py:1754-1757`. Testes:
   `test_formulario_do_documento_nao_tem_o_campo_de_area`, `test_alteracao_mantem_a_area_do_documento`,
   `test_criacao_pela_tela_grava_a_area_do_operador`,
   `test_criacao_a_partir_do_protocolo_grava_a_area_do_operador`.

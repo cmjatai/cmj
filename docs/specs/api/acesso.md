@@ -172,7 +172,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A
   auditoria é consultada só pela tela de pesquisa, que exige `base.list_appconfig`. Em
   `sigad/midia`, a relação com o registro de auditoria sai como id, sem `expand`. Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1005-1010`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:992-997`.
 - API-ACS-042 [implementado] O registro de auditoria guarda o objeto serializado por inteiro, menos
   o campo `password`, que não é gravado para model nenhum. Os registros gravados antes dessa regra
   são limpos pelo command `auditlog_limpa_credenciais`, que retira só esse campo e mantém os
@@ -272,7 +272,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   dividem entre a área pública e um setor administrativo. Evidência:
   `cmj/core/services/s_areatrabalho.py:4-26`, `sapl/api/mixins.py:513-541`,
   `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159`,
-  `cmj/agenda/views.py:15-19`, `sapl/protocoloadm/views.py:259-262`.
+  `cmj/agenda/views.py:15-19`, `sapl/protocoloadm/views.py:255-258`.
 - API-ACS-051 [implementado] Todo registro que pertence a uma LOA segue a visibilidade dela na
   consulta: a LOA, as emendas e o que pertence a elas, ofícios e registros de ajuste, agrupamentos,
   a peça orçamentária (órgãos, unidades, funções, ações, naturezas, fontes, despesas e receitas), os

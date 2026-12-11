@@ -29,7 +29,7 @@ from weasyprint import HTML
 
 from cmj.core.models import CertidaoPublicacao
 from cmj.diarios.models import VinculoDocDiarioOficial
-from cmj.mixins import CommonMixin, PluginSignMixin
+from cmj.mixins import CommonMixin
 from cmj.utils import media_cache_storage
 from cmj.utils.utils_files import restringe_tipos_de_arquivo_txt
 from cmj.utils.utils_report import pdf_url_fetcher
@@ -657,11 +657,11 @@ class MateriaLegislativa(CommonMixin):
         return autorias
 
     @transaction.atomic
-    def homologar(self, compression=None, original2copia=False, x=193, y=50):
+    def homologar(self, original2copia=False, x=193, y=50):
+        """Protocola e grava o selo de protocolo; devolve as falhas (CORE-ASS-009)."""
+        from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
         from sapl.protocoloadm.models import Protocolo
         from sapl.sessao.tasks import task_add_selo_votacao_function
-
-        self.registrovotacao_set.all().update(selo_votacao=False)
 
         protocolo = self.protocolo_gr.first()
 
@@ -691,9 +691,6 @@ class MateriaLegislativa(CommonMixin):
 
         autores = self.autores.all()
         autor = autores.first()
-
-        if compression is None:
-            compression = all(autores.values_list("sign_compression", flat=True))
 
         if not protocolo:
             numeracao = BaseAppConfig.attr("sequencia_numeracao_protocolo")
@@ -728,25 +725,12 @@ class MateriaLegislativa(CommonMixin):
             self.data_apresentacao = protocolo.timestamp
             self.save()
 
+        assinador = AssinadorDePdf.from_settings()
+        falhas = []
         for field_file in self.FIELDFILE_NAME:
-            if original2copia:
-                paths = "{},{}".format(
-                    getattr(self, field_file).original_path,
-                    getattr(self, field_file).path,
-                )
-
-            else:
-                paths = getattr(self, field_file).path
-
-            psm = PluginSignMixin()
-            cmd = psm.cmd_mask
+            arquivo = getattr(self, field_file)
 
             params = {
-                "plugin": psm.plugin_path,
-                "comando": "cert_protocolo",
-                "in_file": paths,
-                "certificado": settings.CERT_PRIVATE_KEY_ID,
-                "password": settings.CERT_PRIVATE_KEY_ACCESS,
                 "data_ocorrencia": formats.date_format(
                     (
                         timezone.localtime(protocolo.timestamp)
@@ -773,29 +757,31 @@ class MateriaLegislativa(CommonMixin):
                 "w": 12,
                 "h": 60,
                 "cor": "0, 76, 64, 255",
-                "compression": compression,
-                "debug": False,  # settings.DEBUG
             }
-            cmd = cmd.format(**params)
 
-            psm.run(cmd)
-
-            del params["plugin"]
-            del params["in_file"]
-            del params["certificado"]
-            del params["password"]
-            del params["debug"]
-            del params["comando"]
+            resultado = assinador.assinar(
+                "cert_protocolo",
+                arquivo.path,
+                params,
+                original=arquivo.original_path if original2copia else None,
+            )
+            if not resultado.confirmada:
+                falhas.append(resultado.motivo)
+                continue
+            params["compression"] = resultado.compressao
             self.metadata["selos"] = {"cert_protocolo": params}
 
-            # print(cmd)
-            # return
+        if falhas:
+            return falhas
 
         self.save()
 
+        # CORE-ASS-009: com o protocolo novo confirmado, os selos das votações são refeitos
+        self.registrovotacao_set.all().update(selo_votacao=False)
         task_add_selo_votacao_function(
             list(self.registrovotacao_set.values_list("id", flat=True))
         )
+        return falhas
 
     def clear_cache(self, page=None, error=0):
         try:

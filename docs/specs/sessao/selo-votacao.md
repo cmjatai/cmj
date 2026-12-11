@@ -1,10 +1,12 @@
 # Sessão: selo de votação
 
 Status: implementado, exceto as regras marcadas como observado
-Última verificação: 2026-12-08 (branch `sessao-selo-espera`, sobre o commit `dd15bcaaa`)
+Última verificação: 2026-12-11 (branch `sessao-selo-compressao`, sobre o commit `dab762d82`)
 Código principal: `sapl/sessao/services/s_selo_votacao.py`, `sapl/sessao/signals.py`,
-`sapl/sessao/tasks.py`, `cmj/core/services/s_linha_de_comando.py`, `cmj/mixins.py`
-Testes: `sapl/sessao/tests/test_selo_votacao.py`, `cmj/core/tests/test_linha_de_comando.py`
+`sapl/sessao/tasks.py`, `cmj/core/services/s_linha_de_comando.py`,
+`cmj/core/services/s_assinatura_pdf.py`
+Testes: `sapl/sessao/tests/test_selo_votacao.py`, `cmj/core/tests/test_linha_de_comando.py`,
+`cmj/core/tests/test_assinatura_pdf.py`
 
 Quando e como o selo de deliberação do plenário é gravado no PDF da matéria depois de uma votação,
 como ele espera o operador corrigir a votação antes de ser aplicado e como duas gravações da
@@ -37,7 +39,7 @@ no log da linha de comando do plugin java de assinatura, que a gravação do sel
 - SESSAO-SELO-003 [implementado] Registro cancelado antes de a task rodar não recebe selo: o
   cancelamento do v6 e a anulação do v2018 apagam o registro, e a task termina sem chamar o plugin.
   Evidência: `sapl/sessao/services/s_selo_votacao.py:76`, `sapl/api/views_sessao.py:176`,
-  `sapl/sessao/views/__init__.py:2563`.
+  `sapl/sessao/views/__init__.py:2556`.
 - SESSAO-SELO-004 [implementado] A task que chega antes de completar os 10 minutos do registro é
   reagendada para o fim da espera, e a task reagendada aplica o selo. Isso cobre a tarefa enviada
   pela versão anterior, que esperava 5 segundos, e o reenvio manual de uma votação recente. O
@@ -50,20 +52,22 @@ no log da linha de comando do plugin java de assinatura, que a gravação do sel
   A edição do v2018 só altera a observação, que não entra no selo. Evidência:
   `_frontend/v6/src/modules/sessao/admin/ItemDeSessaoAdmin.vue:316`,
   `sapl/api/views_sessao.py:176`, `sapl/api/views_sessao.py:302`, `sapl/api/views_sessao.py:333`,
-  `sapl/sessao/views/__init__.py:2815`, `sapl/sessao/views/__init__.py:2311`.
+  `sapl/sessao/views/__init__.py:2808`, `sapl/sessao/views/__init__.py:2304`.
 - SESSAO-SELO-006 [observado] Recebem selo as votações da ordem do dia com resultado de natureza A
   ou R, em sessão cujo tipo gera selo, que ainda não têm selo. A posição de cada selo segue a ordem
   das votações da matéria, e o conteúdo vem da votação e da matéria lidas quando a task roda.
-  Por leitura do código. Evidência: `sapl/sessao/tasks.py:38`, `sapl/sessao/tasks.py:40`,
-  `sapl/sessao/tasks.py:41`, `sapl/sessao/tasks.py:71`, `sapl/sessao/tasks.py:130`.
+  Por leitura do código. Evidência: `sapl/sessao/tasks.py:43`, `sapl/sessao/tasks.py:45`,
+  `sapl/sessao/tasks.py:46`, `sapl/sessao/tasks.py:76`, `sapl/sessao/tasks.py:118`.
 - SESSAO-SELO-007 [implementado] Matéria sem selo de protocolo recebe o selo de votação na posição
-  padrão (x 190, y 120), sem compressão do PDF. Evidência: `sapl/sessao/tasks.py:89`,
-  `sapl/sessao/tasks.py:105`.
-- SESSAO-SELO-008 [observado] O plugin java grava o selo no próprio arquivo do texto original da
-  matéria. Depois a task guarda os parâmetros em `metadata['selos']['deliberacao_plenario_<n>']`,
-  grava a matéria e marca a votação com `selo_votacao` por `update`, sem disparar o signal de
-  novo. Por leitura do código. Evidência: `sapl/sessao/tasks.py:115`, `sapl/sessao/tasks.py:155`,
-  `sapl/sessao/tasks.py:156`, `sapl/sessao/tasks.py:158`.
+  padrão (x 190, y 120). A compressão vem do próprio arquivo, como em todo selo
+  (CORE-ASS-002). Evidência: `sapl/sessao/tasks.py:93`, `sapl/sessao/tasks.py:102`.
+- SESSAO-SELO-008 [observado] O selo é gravado no próprio arquivo do texto original da matéria,
+  pelo serviço de assinatura (`docs/specs/core/assinatura-pdf.md`). Só com a assinatura
+  confirmada (CORE-ASS-007) a task guarda os parâmetros em
+  `metadata['selos']['deliberacao_plenario_<n>']`, grava a matéria e marca a votação com
+  `selo_votacao` por `update`, sem disparar o signal de novo. Por leitura do código. Evidência:
+  `sapl/sessao/tasks.py:129`, `sapl/sessao/tasks.py:138`, `sapl/sessao/tasks.py:139`,
+  `sapl/sessao/tasks.py:141`.
 - SESSAO-SELO-009 [implementado] Votação do expediente não recebe selo, por decisão (D4): a task
   descarta o registro do expediente sem chamar o plugin, também quando a matéria tem votação na
   ordem do dia. Evidência: `sapl/sessao/services/s_selo_votacao.py:77`.
@@ -86,9 +90,9 @@ no log da linha de comando do plugin java de assinatura, que a gravação do sel
   `sapl/sessao/services/s_selo_votacao.py:83`, `sapl/sessao/services/s_selo_votacao.py:169`.
 - SESSAO-SELO-022 [implementado] O log do plugin de assinatura registra a linha de comando com a
   senha do certificado trocada por `***`, e a linha não vai para a saída padrão; o plugin recebe a
-  linha original. Vale para todos os selos que passam pelo `PluginSignMixin` (votação, protocolo e
-  certidão). Item da varredura: 5. Evidência: `cmj/mixins.py:126`,
-  `cmj/core/services/s_linha_de_comando.py:24`.
+  linha original. Vale para todos os selos, que passam pelo serviço de assinatura (votação,
+  protocolo e certidão; CORE-ASS-023). Item da varredura: 5. Evidência:
+  `cmj/core/services/s_assinatura_pdf.py:270`, `cmj/core/services/s_linha_de_comando.py:24`.
 
 ## Riscos de segurança
 
@@ -111,11 +115,12 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-12-08).
   aplicação. Decisão (2026-12-08): trava por matéria (SESSAO-SELO-010).
 - D4. Votação do expediente não recebe selo, e o registro do expediente de uma matéria que também
   tem votação na ordem do dia fazia a task parar (`rv.ordem` vazio). Evidência:
-  `sapl/sessao/tasks.py:67`. Decisão (2026-12-08): é intenção; a task descarta o registro do
+  `sapl/sessao/tasks.py:72`. Decisão (2026-12-08): é intenção; a task descarta o registro do
   expediente (SESSAO-SELO-009).
 
 ## Fora do escopo
 
 - Limite de tempo das tasks e o restante da configuração do Celery (`docs/specs/infra/celery.md`).
-- O desenho do selo e o plugin java.
+- O desenho do selo e o plugin java. A chamada ao plugin e a conferência do que ele grava estão
+  em `docs/specs/core/assinatura-pdf.md`.
 - Refazer os selos que faltam.

@@ -32,8 +32,7 @@ from cmj.core.services.s_exportacao import (
     VerificacaoDispensada,
     VerificacaoRecaptcha,
 )
-from cmj.core.services.s_linha_de_comando import LinhaDeComandoParaLog
-from cmj.utils import ProcessoExterno, get_settings_auth_user_model, normalize, run_sql
+from cmj.utils import get_settings_auth_user_model, normalize, run_sql
 from cmj.utils.utils_report import make_pdf, pdf_base_url
 from sapl import sanitize
 from sapl.crispy_layout_mixin import SaplFormLayout, form_actions, to_row
@@ -86,6 +85,8 @@ class CmjChoices(Choices):
 
 
 class PluginSignMixin:
+    """Onde fica o plugin java de assinatura; quem o roda é o serviço de assinatura
+    (``cmj/core/services/s_assinatura_pdf.py``, docs/specs/core/assinatura-pdf.md)."""
 
     plugin_path = (
         settings.PROJECT_DIR.child("scripts")
@@ -94,42 +95,6 @@ class PluginSignMixin:
         .child("jar")
         .child("PluginSignPortalCMJ.jar")
     )
-
-    _cmd_mask = [
-        'java -jar "{plugin}"',
-        "{comando}",  # 0
-        '"{in_file}"',  # 1
-        '"{certificado}"',  # 2
-        '"{password}"',  # 3
-        '"{data_ocorrencia}"',  # 4
-        '"{hora_ocorrencia}"',  # 5
-        '"{data_comando}"',  # 6
-        '"{hora_comando}"',  # 7
-        '"{titulopre}"',  # 8
-        '"{titulo}"',  # 9
-        '"{titulopos}"',  # 10
-        "{x}",  # 11
-        "{y}",  # 12
-        "{w}",  # 13
-        "{h}",  # 14
-        '"{cor}"',  # 15
-        "{compression}",  # 16
-        "{debug}",  # 17
-    ]
-
-    cmd_mask = " ".join(_cmd_mask)
-
-    def run(self, cmd=""):
-        try:
-            log = logger if not hasattr(self, "logger") else self.logger
-            # SESSAO-SELO-022: o log não traz a senha do certificado
-            log.info(LinhaDeComandoParaLog.do_plugin_de_assinatura(cmd).texto())
-            p = ProcessoExterno(cmd, log)
-            r = p.run(timeout=300)
-            return r
-        except Exception as e:
-            log.error(e)
-            log.error(r)
 
 
 class CheckCheckMixin:

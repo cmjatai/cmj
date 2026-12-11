@@ -51,8 +51,9 @@ from cmj.core.models import (
     groups_remove_user,
 )
 from cmj.core.serializers import TrechoSearchSerializer, TrechoSerializer
+from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
 from cmj.core.views_estatisticas import get_numeros
-from cmj.mixins import BuscaTextual, PluginSignMixin
+from cmj.mixins import BuscaTextual
 from cmj.utils import make_pagination, normalize
 from cmj.utils.utils_report import pdf_base_url, pdf_url_fetcher
 from sapl.crud.base import (
@@ -395,32 +396,19 @@ class NotificacaoRedirectView(RedirectView):
         return url
 
 
-class SeloCertidaoMixin(PluginSignMixin):
+class SeloCertidaoMixin:
 
     def add_selo_certidao(self, original2copia=False):
+        """Grava o selo da certidão; devolve as falhas (CORE-ASS-001 e 010)."""
 
         cert = self.object
-
-        compression = self.request.GET.get("compression", True)
+        assinador = AssinadorDePdf.from_settings()
+        falhas = []
 
         for field_file in cert.FIELDFILE_NAME:
-            if original2copia:
-                paths = "{},{}".format(
-                    getattr(cert, field_file).original_path,
-                    getattr(cert, field_file).path,
-                )
-
-            else:
-                paths = getattr(cert, field_file).path
-
-            cmd = self.cmd_mask
+            arquivo = getattr(cert, field_file)
 
             params = {
-                "plugin": self.plugin_path,
-                "comando": "selo_certidao",
-                "in_file": paths,
-                "certificado": settings.CERT_PRIVATE_KEY_ID,
-                "password": settings.CERT_PRIVATE_KEY_ACCESS,
                 "data_ocorrencia": formats.date_format(
                     timezone.localtime(cert.created), "d/m/Y"
                 ),
@@ -437,25 +425,23 @@ class SeloCertidaoMixin(PluginSignMixin):
                 "w": 80,
                 "h": 20,
                 "cor": "0, 76, 64, 255",
-                "compression": compression,
-                "debug": False,  # settings.DEBUG
             }
-            cmd = cmd.format(**params)
 
-            self.run(cmd)
-
-            del params["plugin"]
-            del params["in_file"]
-            del params["certificado"]
-            del params["password"]
-            del params["debug"]
-            del params["comando"]
+            resultado = assinador.assinar(
+                "selo_certidao",
+                arquivo.path,
+                params,
+                original=arquivo.original_path if original2copia else None,
+            )
+            if not resultado.confirmada:
+                falhas.append(resultado.motivo)
+                continue
+            params["compression"] = resultado.compressao
             cert.metadata["selos"] = {"selo_certidao": params}
 
-            # print(cmd)
-            # return
-
-        cert.save()
+        if not falhas:
+            cert.save()
+        return falhas
 
 
 class CertidaoPublicacaoCrud(Crud):
@@ -736,7 +722,8 @@ class CertidaoPublicacaoCrud(Crud):
                 only_persist=True,
             )
 
-            self.add_selo_certidao()
+            for motivo in self.add_selo_certidao():
+                messages.error(request, _("Selo da certidão não gravado: %s.") % motivo)
 
             response = HttpResponse(
                 self.object.certificado, content_type="application/pdf;"

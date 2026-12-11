@@ -295,7 +295,7 @@ mesma view, entram só no que afeta esta tela.
   base de desenvolvimento, 316 das 385 emendas da LOA 2026 têm `search` diferente do que o código
   atual geraria (por exemplo, sem "acrescenta-se" e "caput" na emenda 366). Mantido assim por
   decisão em 2026-11-20. Evidência: `cmj/loa/models/m_emendaloa.py:375-399`,
-  `cmj/mixins.py:427-438`.
+  `cmj/mixins.py:392-403`.
 - LOA-LST-030 [implementado] `entidade` oferece as entidades ativas usadas em emendas da LOA e
   `unidade` as unidades orçamentárias usadas em emendas da LOA; cada um filtra por igualdade. A
   emenda transformada em coletiva (fase -10) não conta (LOA-CRUD-065). Evidência:
@@ -404,7 +404,7 @@ mesma view, entram só no que afeta esta tela.
   (CORE-MFO-029) segue o mesmo critério, contando todas as emendas filtradas, e não só as da página
   que a tela já leu. Em desenvolvimento (`DEBUG`) a verificação é dispensada.
   Evidência: `cmj/loa/views/v_emendaloa.py:159-161`, `cmj/loa/services/s_listagem_emendas.py:74-81`,
-  `cmj/mixins.py:982-1015`. Testes:
+  `cmj/mixins.py:947-980`. Testes:
   `test_anonimo_recebe_gate_em_vez_do_pdf`, `test_anonimo_com_recaptcha_invalido_volta_ao_gate`,
   `test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros`,
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`,
@@ -416,9 +416,9 @@ mesma view, entram só no que afeta esta tela.
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
-  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:793`, `cmj/mixins.py:1113`,
+  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:758`, `cmj/mixins.py:1078`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:751`.
+  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:738`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -481,8 +481,8 @@ mesma view, entram só no que afeta esta tela.
   `sapl/materia/models.py` também tem a restrição, mas fica num trecho que hoje não executa (depois
   de um `continue`). Nenhum template de PDF busca recurso fora do portal. Evidência:
   `cmj/utils/utils_report.py:12-52`, `cmj/utils/utils_report.py:64-70`,
-  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:767-772`,
-  `sapl/materia/models.py:1150-1156`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
+  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:754-759`,
+  `sapl/materia/models.py:1136-1142`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,
   `test_certidao_de_publicacao_nao_busca_arquivo_local`,
@@ -494,7 +494,7 @@ mesma view, entram só no que afeta esta tela.
   filtros. Para quem não está logado, a página tem o reCAPTCHA (LOA-LST-085); para quem está, não.
   O botão envia o formato no corpo do POST, e o arquivo sai com os filtros e a totalização da query
   string, sem a página mudar. Evidência: `cmj/loa/views/v_emendaloa.py:153-157`,
-  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:877-886`,
+  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:842-851`,
   `_templates/v2018/crud/gate.html:55-64`. Testes:
   `test_exportar_abre_a_escolha_entre_xlsx_e_pdf_com_recaptcha_para_anonimo`,
   `test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros`,

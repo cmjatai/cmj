@@ -3,10 +3,17 @@
 from datetime import timedelta
 
 import pytest
+from django.contrib import messages
+from django.contrib.auth.models import AnonymousUser
 from django.db import connection
+from django.http import HttpResponse
+from django.test import RequestFactory
 from django.utils import timezone
 from model_mommy import mommy
 
+from cmj.core.models import User
+from cmj.core.services.s_assinatura_pdf import AssinadorDePdf, ResultadoDaAssinatura
+from sapl.crud.base import Crud
 from sapl.materia.models import MateriaLegislativa
 from sapl.sessao import tasks
 from sapl.sessao.models import (
@@ -24,6 +31,7 @@ from sapl.sessao.services.s_selo_votacao import (
     SeloDeVotacao,
     TravaDoSelo,
 )
+from sapl.sessao.views import SessaoCrud
 
 pytestmark = [pytest.mark.django_db]
 
@@ -87,21 +95,31 @@ def tarefa_do_selo(monkeypatch):
     return tarefa
 
 
+class AssinadorFalso(list):
+    """Dublê do serviço de assinatura: guarda cada pedido e confirma, salvo as
+    chamadas de número listado em ``falhar`` (contadas de 1)."""
+
+    def __init__(self):
+        super().__init__()
+        self.falhar = set()
+
+    def assinar(self, comando, caminho, parametros, original=None):
+        self.append((comando, caminho, dict(parametros), original))
+        if len(self) in self.falhar:
+            return ResultadoDaAssinatura(False, "motivo da falha")
+        return ResultadoDaAssinatura(True, compressao=False)
+
+
 @pytest.fixture(autouse=True)
 def plugin_de_assinatura(monkeypatch):
-    """O plugin java não roda nos testes: guarda as linhas de comando recebidas."""
-    comandos = []
-
-    def run(self, cmd=""):
-        comandos.append(cmd)
-        return 0, "", ""
-
-    monkeypatch.setattr("cmj.mixins.PluginSignMixin.run", run)
+    """O plugin java não roda nos testes: o serviço de assinatura é trocado."""
+    assinador = AssinadorFalso()
+    monkeypatch.setattr(AssinadorDePdf, "from_settings", lambda: assinador)
     monkeypatch.setattr(
         "cmj.core.tasks.signed_files_extraction.apply_async",
         lambda *args, **kwargs: None,
     )
-    return comandos
+    return assinador
 
 
 @pytest.fixture
@@ -308,7 +326,7 @@ def test_materia_sem_selo_de_protocolo_recebe_o_selo_na_posicao_padrao(
     registro.refresh_from_db()
     selo = materia.metadata["selos"]["deliberacao_plenario_1"]
     assert len(plugin_de_assinatura) == 1
-    assert (selo["x"], selo["y"], selo["compression"]) == (190, 120, False)
+    assert (selo["x"], selo["y"]) == (190, 120)
     assert registro.selo_votacao
 
 
@@ -440,3 +458,118 @@ def test_trava_do_banco_e_exclusiva_por_materia_entre_conexoes(materia):
             assert depois is True
     finally:
         outra_conexao.close()
+
+
+@pytest.mark.spec("CORE-ASS-001", "CORE-ASS-007")
+def test_task_grava_o_selo_pelo_servico_com_a_compressao_usada(
+    registrar, materia, sessao, plugin_de_assinatura
+):
+    registro = registrar(materia, sessao, timezone.now() - timedelta(minutes=30))
+
+    tasks.task_add_selo_votacao_function([registro.id])
+
+    materia.refresh_from_db()
+    comando, caminho, parametros, original = plugin_de_assinatura[0]
+    assert (comando, caminho, original) == (
+        "deliberacao_plenario",
+        materia.texto_original.path,
+        None,
+    )
+    assert "compression" not in parametros
+    assert materia.metadata["selos"]["deliberacao_plenario_1"]["compression"] is False
+
+
+@pytest.mark.spec("CORE-ASS-007")
+def test_task_nao_registra_selo_que_o_servico_nao_confirmou(
+    registrar, materia, sessao, plugin_de_assinatura
+):
+    MateriaLegislativa.objects.filter(id=materia.id).update(metadata={})
+    plugin_de_assinatura.falhar = {1}
+    registro = registrar(materia, sessao, timezone.now() - timedelta(minutes=30))
+
+    tasks.task_add_selo_votacao_function([registro.id])
+
+    materia.refresh_from_db()
+    registro.refresh_from_db()
+    assert len(plugin_de_assinatura) == 1
+    assert "selos" not in materia.metadata
+    assert not registro.selo_votacao
+
+
+@pytest.mark.spec("CORE-ASS-008")
+def test_falha_numa_votacao_interrompe_as_seguintes_da_materia(
+    registrar, materia, sessao, plugin_de_assinatura
+):
+    primeira = registrar(materia, sessao, timezone.now() - timedelta(minutes=40))
+    segunda = registrar(materia, sessao, timezone.now() - timedelta(minutes=30))
+    plugin_de_assinatura.falhar = {1}
+
+    tasks.task_add_selo_votacao_function([primeira.id, segunda.id])
+
+    assert len(plugin_de_assinatura) == 1
+    assert not RegistroVotacao.objects.filter(selo_votacao=True).exists()
+
+
+class MensagensFalsas(list):
+    """Dublê do armazenamento de mensagens do Django."""
+
+    def add(self, nivel, texto, extra_tags=""):
+        self.append((nivel, str(texto)))
+
+
+class DetalheDaSessao:
+    """Builder da view de detalhe da sessão pronta para o ``get``, sem a página."""
+
+    def __init__(self, sessao):
+        self.sessao = sessao
+
+    def montar(self, usuario):
+        pedido = RequestFactory().get("/", {"add_selo_votacao": ""})
+        pedido.user = usuario
+        pedido._messages = MensagensFalsas()
+        view = SessaoCrud.DetailView()
+        view.object = self.sessao
+        view.request = pedido
+        view.kwargs = {"pk": self.sessao.pk}
+        return view
+
+
+@pytest.fixture
+def detalhe_da_sessao(monkeypatch, sessao):
+    """O ``get`` do detalhe sem renderizar a página: só o trecho do selo roda."""
+    monkeypatch.setattr(Crud.DetailView, "get", lambda self, *a, **k: HttpResponse())
+    return DetalheDaSessao(sessao)
+
+
+@pytest.mark.spec("CORE-ASS-001", "CORE-ASS-010")
+@pytest.mark.parametrize("confirmada", [True, False])
+def test_link_manual_grava_o_selo_pelo_servico_e_avisa_a_falha(
+    registrar, materia, sessao, plugin_de_assinatura, detalhe_da_sessao, confirmada
+):
+    registro = registrar(materia, sessao, timezone.now() - timedelta(minutes=30))
+    plugin_de_assinatura.clear()
+    if not confirmada:
+        plugin_de_assinatura.falhar = {1}
+    view = detalhe_da_sessao.montar(mommy.make(User, is_superuser=True))
+
+    view.get(view.request)
+
+    registro.refresh_from_db()
+    niveis = [nivel for nivel, _ in view.request._messages]
+    assert plugin_de_assinatura[0][0] == "deliberacao_plenario"
+    assert registro.selo_votacao is confirmada
+    assert niveis == ([messages.SUCCESS] if confirmada else [messages.ERROR])
+
+
+@pytest.mark.spec("CORE-ASS-020")
+def test_link_manual_sem_permissao_nao_chama_o_servico(
+    registrar, materia, sessao, plugin_de_assinatura, detalhe_da_sessao
+):
+    registrar(materia, sessao, timezone.now() - timedelta(minutes=30))
+    plugin_de_assinatura.clear()
+
+    for usuario in (AnonymousUser(), mommy.make(User)):
+        view = detalhe_da_sessao.montar(usuario)
+        view.get(view.request)
+
+    assert plugin_de_assinatura == []

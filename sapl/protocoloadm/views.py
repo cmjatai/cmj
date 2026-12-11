@@ -34,12 +34,8 @@ from django.views.generic.edit import FormView
 from django_filters.views import FilterView
 
 from cmj.core.models import AreaTrabalho
-from cmj.mixins import (
-    BtnCertMixin,
-    GoogleRecapthaViewMixin,
-    MultiFormatOutputMixin,
-    PluginSignMixin,
-)
+from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
+from cmj.mixins import BtnCertMixin, GoogleRecapthaViewMixin, MultiFormatOutputMixin
 from sapl.base.email_utils import do_envia_email_confirmacao
 from sapl.base.models import AppConfig, Autor, CasaLegislativa
 from sapl.comissoes.models import Comissao
@@ -1814,43 +1810,20 @@ class ProtocoloRedirectConteudoView(PermissionRequiredMixin, RedirectView):
         )
 
 
-class SeloProtocoloMixin(PluginSignMixin):
+class SeloProtocoloMixin:
 
     def add_selo_protocolo(self, original2copia=False):
+        """Grava o selo de protocolo; devolve as falhas (CORE-ASS-009 e 010)."""
 
         item = self.object.conteudo_protocolado
         p = self.object
-
-        compression = self.request.GET.get("compression", None)
-
-        if compression is None:
-            if isinstance(item, MateriaLegislativa):
-                autores = item.autores.values_list("sign_compression", flat=True)
-                compression = all(autores)
-            else:
-                compression = False
-
-        if isinstance(item, MateriaLegislativa):
-            item.registrovotacao_set.all().update(selo_votacao=False)
+        assinador = AssinadorDePdf.from_settings()
+        falhas = []
 
         for field_file in item.FIELDFILE_NAME:
-            if original2copia:
-                paths = "{},{}".format(
-                    getattr(item, field_file).original_path,
-                    getattr(item, field_file).path,
-                )
-
-            else:
-                paths = getattr(item, field_file).path
-
-            cmd = self.cmd_mask
+            arquivo = getattr(item, field_file)
 
             params = {
-                "plugin": self.plugin_path,
-                "comando": "cert_protocolo",
-                "in_file": paths,
-                "certificado": settings.CERT_PRIVATE_KEY_ID,
-                "password": settings.CERT_PRIVATE_KEY_ACCESS,
                 "data_ocorrencia": formats.date_format(
                     timezone.localtime(p.timestamp) if p.timestamp else p.data, "d/m/Y"
                 ),
@@ -1867,25 +1840,27 @@ class SeloProtocoloMixin(PluginSignMixin):
                 "w": 12,
                 "h": 60,
                 "cor": "0, 76, 64, 255",
-                "compression": compression,
-                "debug": False,  # settings.DEBUG
             }
-            cmd = cmd.format(**params)
 
-            self.run(cmd)
+            resultado = assinador.assinar(
+                "cert_protocolo",
+                arquivo.path,
+                params,
+                original=arquivo.original_path if original2copia else None,
+            )
+            if not resultado.confirmada:
+                falhas.append(resultado.motivo)
+                continue
+            params["compression"] = resultado.compressao
 
-            del params["plugin"]
-            del params["in_file"]
-            del params["certificado"]
-            del params["password"]
-            del params["debug"]
-            del params["comando"]
+            # CORE-ASS-009: os selos das votações só são zerados com o protocolo novo
+            if isinstance(item, MateriaLegislativa):
+                item.registrovotacao_set.all().update(selo_votacao=False)
             item.metadata["selos"] = {"cert_protocolo": params}
 
-            # print(cmd)
-            # return
-
-        item.save()
+        if not falhas:
+            item.save()
+        return falhas
 
 
 class ProtocoloHomologarView(SeloProtocoloMixin, PermissionRequiredMixin, TemplateView):
@@ -1896,9 +1871,12 @@ class ProtocoloHomologarView(SeloProtocoloMixin, PermissionRequiredMixin, Templa
     def get(self, request, *args, **kwargs):
         self.object = Protocolo.objects.get(pk=self.kwargs["pk"])
 
-        self.add_selo_protocolo(original2copia="recreate" in request.GET)
+        falhas = self.add_selo_protocolo(original2copia="recreate" in request.GET)
 
-        messages.info(request, _("Selo de Protocolo adicionado..."))
+        for motivo in falhas:
+            messages.error(request, _("Selo de Protocolo não gravado: %s.") % motivo)
+        if not falhas:
+            messages.info(request, _("Selo de Protocolo adicionado..."))
 
         return redirect(
             reverse(
