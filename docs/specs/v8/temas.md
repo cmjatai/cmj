@@ -1,7 +1,7 @@
 # V8: temas e modos
 
 Status: implementado
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `dee41b8e3`)
 Código principal: `cmj/v8/services/s_global.py`, `_frontend/v8/src/css/app.css`,
 `_frontend/v8/src/css/temas/`, `cmj/v8/views.py`
 Testes: `cmj/v8/tests/test_temas.py`, `cmj/v8/tests/test_ds.py`,
@@ -64,18 +64,18 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-010 [implementado] `css/temas/oficial/` reúne o CSS padrão do v8: tokens, elementos HTML,
   shell, componentes, overlays e componentes base. Só o oficial declara `@theme` e classes de
   componente. Evidência: `_frontend/v8/src/css/temas/oficial/index.css:5`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:236`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:298`.
 - V8-TEMA-011 [implementado] Tokens (`--paleta-*`, `--cor-*`, `--z-*`, `--duracao*`, `--curva`,
-  `--largura-*`, `--altura-*`, `--raio*`, `--deslocamento-*`, `--fonte-*`, `--sombra-*`) só são definidos no
-  `tokens.css` de um tema. Camadas e movimento (`--z-*`, `--duracao`, `--curva`) só no oficial.
+  `--largura-*`, `--altura-*`, `--raio*`, `--deslocamento-*`, `--desfoque`, `--fonte-*`,
+  `--sombra-*`) só são definidos no `tokens.css` de um tema. Camadas e movimento (`--z-*`, `--duracao`, `--curva`) só no oficial.
   Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:2`.
 - V8-TEMA-012 [implementado] Cor literal só existe no `tokens.css` de um tema. Evidência:
   `_frontend/v8/src/css/temas/oficial/tokens.css:2`.
 - V8-TEMA-013 [implementado] No oficial, toda `--cor-*` tem valor no modo claro, no escuro e no
   bloco que vale sem modo escolhido, que segue `prefers-color-scheme` sem JavaScript. Evidência:
   `_frontend/v8/src/css/temas/oficial/tokens.css:23`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:144`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:185`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:172`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:229`.
 - V8-TEMA-014 [implementado] Um tema só redefine tokens que existem no oficial, sempre sob
   `:root[data-tema="<nome>"]`. Cor redefinida aparece nos três blocos do tema (claro, escuro e sem
   modo escolhido), para que a cor de um modo não vaze para o outro. Evidência:
@@ -87,23 +87,26 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-016 [implementado] O `@theme inline` do oficial é o único e expõe ao Tailwind as cores
   semânticas, as fontes e os raios, por `var()`. Com isso as utilities seguem o tema e o modo em
   vigor. A paleta padrão do Tailwind continua fora. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:236`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:298`.
 - V8-TEMA-017 [implementado] `font-family` e `box-shadow` fora do `tokens.css` usam token, e
   `border-radius` usa token, `0` ou `50%`. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:122`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:124`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:12`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:150`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:152`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:20`.
 - V8-TEMA-018 [implementado] O oficial tem uma paleta própria, a da casa: tokens `--paleta-*`, de valor
   fixo e iguais nos dois modos, com as cores da foto da fachada da Câmara
   (`_frontend/v8/fotos/foto_chao_camara_paisagem.jpg`). São cinco matizes: céu, brise, palmeira,
   areia e ipê, mais o branco das aletas. O tom medido na foto está marcado no arquivo; os outros são
   o mesmo matiz, mais claro ou mais escuro. Só o valor de uma `--cor-*` usa a paleta: CSS,
-  componente e template usam a cor semântica (D11). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:31`, `_frontend/v8/src/css/temas/oficial/tokens.css:62`.
+  componente e template usam a cor semântica (D11). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:31`, `_frontend/v8/src/css/temas/oficial/tokens.css:64`.
 - V8-TEMA-019 [implementado] O azul do céu é a cor da ação. O laranja do brise é o acento
   (`--cor-acento`, `-forte` para texto e `-suave` para fundo) e marca só o que está acontecendo: a
-  página em que a pessoa está, o que está ao vivo, a estreia marcada. Em todo tema e nos dois
+  página em que a pessoa está, o que está ao vivo, a estreia marcada. A única exceção é a pesquisa
+  da capa, com o contorno do campo e o botão no acento (`docs/specs/cms/capa-destaques.md`,
+  CMS-CAP-038): nenhum outro botão é laranja (D12). O link sob o ponteiro usa o mesmo matiz, por
+  um token próprio (V8-TEMA-030). Em todo tema e nos dois
   modos, texto, ação e estados têm contraste de ao menos 4,5:1 com o fundo deles, e o foco e o
-  acento, de ao menos 3:1, calculado no teste. Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:72`, `_frontend/v8/src/css/temas/oficial/shell.css:1217`.
+  acento, de ao menos 3:1, calculado no teste. Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:74`, `_frontend/v8/src/css/temas/oficial/shell.css:1293`.
 
 ### Aplicação
 
@@ -121,7 +124,7 @@ Regras de outras specs que mudam com esta (D2):
   Funciona sem JavaScript. Evidência: `cmj/v8/views.py:565`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-TEMA-024 [implementado] `/v8/ds/temas/` lista os temas do registro, na ordem dele, cada um com
   rótulo, link para a prévia e o botão de usar, e marca o tema em vigor. Evidência:
-  `cmj/v8/services/s_ds.py:138`, `_templates/v8/v8/ds/temas.html:6`.
+  `cmj/v8/services/s_ds.py:140`, `_templates/v8/v8/ds/temas.html:6`.
 - V8-TEMA-025 [implementado] Ao carregar a página e ao trocar o modo, `<meta name="theme-color">`
   recebe o valor de `--cor-barra-navegador` em vigor, que cada tema pode redefinir. Evidência:
   `_frontend/v8/src/core/shell.js:244`.
@@ -129,13 +132,36 @@ Regras de outras specs que mudam com esta (D2):
   arquivo variável de peso e largura servido pelo próprio portal, sem pedido a terceiros. Nos
   títulos ela fica mais larga, pelo token `--fonte-titulo-largura`; no texto, na largura normal.
   Enquanto o arquivo não chega, ou sem ele, vale a fonte do sistema. Um tema pode trocar as fontes
-  pelos tokens, mas não declara `@font-face` (V8-TEMA-015) (D10). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:11`, `_frontend/v8/src/css/temas/oficial/tokens.css:136`, `_frontend/v8/src/css/temas/oficial/elementos.css:11`.
+  pelos tokens, mas não declara `@font-face` (V8-TEMA-015) (D10). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:11`, `_frontend/v8/src/css/temas/oficial/tokens.css:164`, `_frontend/v8/src/css/temas/oficial/elementos.css:11`.
 - V8-TEMA-027 [implementado] O texto corrido das páginas do site para em `--largura-leitura`, cerca de
-  80 letras por linha. Imagem, tabela e galeria continuam na largura da página. Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:159`, `_frontend/v8/src/css/temas/oficial/tokens.css:116`.
+  80 letras por linha. Imagem, tabela e galeria continuam na largura da página. Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:159`, `_frontend/v8/src/css/temas/oficial/tokens.css:144`.
 - V8-TEMA-028 [implementado] Nenhum arquivo de `src/assets/`, que o build copia inteiro para o
   `dist/`, passa de 2 MiB: acima disso o plugin do service worker interrompe o build. A foto
   original fica em `_frontend/v8/fotos/`, fora do que é publicado, e o site usa as versões
   reduzidas de `assets/imgs/`. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`.
+- V8-TEMA-029 [implementado] Grupos que aparecem lado a lado e trocam entre si, como os do Acesso
+  Rápido, têm um matiz cada um: `--cor-grupo-1` (céu), `-2` (palmeira) e `-3` (ipê), com o tom suave
+  para o fundo (`-suave`) e a cor do texto sobre ele (`--cor-sobre-grupo-*`). O laranja do brise não
+  entra, porque tem outro significado (V8-TEMA-019). O nome do grupo está sempre escrito: a cor
+  ajuda, mas não informa sozinha. No tema de alto contraste os três são iguais. Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:81`, `_frontend/v8/src/css/temas/contraste/tokens.css:22`.
+- V8-TEMA-030 [implementado] O link sob o ponteiro ou com o foco do teclado muda de cor, e não ganha
+  sublinhado (D13). A cor é `--cor-link-ponteiro`, de matiz oposto ao do link, e
+  `--cor-link-ponteiro-profunda` sobre fundo escuro: a faixa azul da capa, o rodapé e a faixa do
+  parlamentar, que a escolhem por `--v8-link-ponteiro`. Detalhes:
+  - a regra vale para todo `a` do `.v8-body`; o componente com cor própria, como o botão e o item de
+    menu suspenso, continua respondendo pelo fundo;
+  - no menu da topbar, muda a cor do nome, sem barra embaixo; sobre o vidro (`shell.md`,
+    V8-SHELL-066), o item ganha também o fundo opaco do topo;
+  - em todo tema e nos dois modos, a cor tem ao menos 4,5:1 com o fundo. O terracota, cuja ação já é
+    alaranjada, usa um azul; o de alto contraste mantém todo link sublinhado.
+
+  Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:78`, `_frontend/v8/src/css/temas/oficial/shell.css:38`, `_frontend/v8/src/css/temas/oficial/shell.css:1258`.
+- V8-TEMA-031 [implementado] A imagem que é link cresce 5% com o ponteiro em cima, em
+  `--duracao-zoom`, sem a caixa nem a página mudarem de tamanho: o link corta a sobra (D14). Vale nos
+  cartões de destaque, notícia, vídeo e álbum, na galeria, no bloco de imagem, na transmissão ao vivo
+  e nas notícias vizinhas, em que o ponteiro conta no cartão inteiro. A imagem sem link não muda, para
+  não prometer um clique. Não acontece em aparelho sem ponteiro que paire nem com
+  `prefers-reduced-motion`. Evidência: `_frontend/v8/src/css/temas/oficial/componentes.css:383`, `_frontend/v8/src/css/temas/oficial/elementos.css:317`, `_frontend/v8/src/css/temas/oficial/tokens.css:134`.
 
 ## Requisitos de segurança
 
@@ -207,6 +233,20 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código e
   apontam para ela; o fundo é claro e frio, como a nuvem da foto, e não creme, para o laranja
   aparecer só onde informa. O topo do oficial passa a seguir a superfície, e os temas verde,
   terracota e contraste trocam a antiga cor do topo pela cor profunda (`shell.md`, V8-SHELL-064).
+
+- D12. O laranja na pesquisa da capa. Pedido do responsável (2026-12-11), depois de ver na tela: o
+  contorno do campo e o botão na cor de acento. A favor: a pesquisa é a tarefa da abertura, e a cor
+  a liga aos brises da foto, ao lado. Contra: o acento deixa de dizer uma coisa só. Decisão
+  (2026-12-11): o laranja, como exceção única, que o teste cobra; e o acento do modo claro fica um
+  tom mais fechado, para o texto branco do botão ter 4,5:1.
+- D13. O link sob o ponteiro (V8-TEMA-030). Pedido do responsável (2026-12-12): como padrão, o
+  destaque pela mudança de cor, com base no que se sabe de interface, e sem sublinhado. O azul mais
+  claro ou mais escuro quase não se percebe, porque o link já é azul e o título, quase preto. O
+  laranja da foto é a cor complementar do azul, e o par dos dois é dos que melhor se distinguem no
+  daltonismo. Contra: o acento deixa de ser só de "o que está acontecendo"; por isso a cor tem token
+  próprio.
+- D14. O zoom das imagens (V8-TEMA-031). Pedido do responsável (2026-12-12): um pequeno zoom com o
+  ponteiro em cima, sem mexer no tamanho da caixa. Na implementação, só a imagem que é link.
 
 ## Fora do escopo
 

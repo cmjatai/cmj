@@ -103,6 +103,8 @@ ICONES = (
     "libras",
     "voltar",
     "ao-vivo",
+    "tocar",
+    "externo",
 )
 
 # Dados de amostra: nomes inventados e e-mails no domínio reservado ``.invalid``.

@@ -17,7 +17,20 @@ from cmj.v8.services.s_imagens import ImagensDoV8
 
 class AmostrasDaCapa:
     ANCORA = "#ds-capa"
-    PESSOAS = ("Ana Lima", "Bruno Costa", "Carla Dias")
+    # dez, como os parlamentares de hoje: três na Mesa e sete fora dela
+    PESSOAS = (
+        "Ana Lima",
+        "Bruno Costa",
+        "Carla Dias",
+        "Davi Rocha",
+        "Elisa Prado",
+        "Fábio Nunes",
+        "Gina Alves",
+        "Hugo Melo",
+        "Iara Campos",
+        "Joel Pires",
+    )
+    CARGOS = ("Presidente", "Vice-Presidente", "Secretário")
     # um círculo: a amostra não lê os arquivos de ícones
     ICONE = IconePronto(16, 16, "M8 1a7 7 0 1 0 0 14A7 7 0 1 0 8 1z")
 
@@ -33,10 +46,14 @@ class AmostrasDaCapa:
             "municipio": "Exemplo",
             "acesso_rapido": self.acesso_rapido(),
             "ao_vivo": {
-                "titulo": "TV Câmara - Ao Vivo",
+                "titulo": "TV Câmara",
                 "cartoes": [self.video("Sessão de exemplo", "ao_vivo")],
             },
-            "destaques": {"titulo": "Destaques", "cartoes": self.destaques()},
+            "destaques": {
+                "titulo": "Destaques",
+                "cartoes": self.destaques(),
+                "mais": self.ANCORA,
+            },
             "sessoes": {"titulo": "Sessões em Destaque", "sessoes": self.sessoes()},
             "tv_camara": {
                 "titulo": "TV Câmara",
@@ -54,23 +71,41 @@ class AmostrasDaCapa:
             },
             "parlamentares": {
                 "titulo": "Notícias Parlamentares",
-                "cartoes": [
-                    self.noticia("Pedido de exemplo", parlamentares=(pessoa,))
-                    for pessoa in self.PESSOAS
+                "mesa": [
+                    self.noticia_do_parlamentar(pessoa, cargo)
+                    for pessoa, cargo in zip(self.PESSOAS, self.CARGOS)
+                ],
+                "demais": [
+                    self.noticia_do_parlamentar(pessoa)
+                    for pessoa in self.PESSOAS[len(self.CARGOS) :]
                 ],
             },
         }
 
     def acesso_rapido(self):
         def cartoes(rotulos):
+            # o último de cada grupo não tem ícone e sai do portal
             return [
-                {"rotulo": rotulo, "url": self.ANCORA, "icone": self.ICONE}
+                {
+                    "rotulo": rotulo,
+                    "url": self.ANCORA,
+                    "externo": rotulo == rotulos[-1],
+                    "icone": self.ICONE if rotulo != rotulos[-1] else None,
+                }
                 for rotulo in rotulos
             ]
 
         grupos = [
-            {"id": 1, "rotulo": "Cidadãos", "cartoes": cartoes(("Licitações", "Leis"))},
-            {"id": 2, "rotulo": "Servidores", "cartoes": cartoes(("Folha", "Cursos"))},
+            {
+                "id": numero,
+                "rotulo": rotulo,
+                "cartoes": cartoes(tuple(f"Atalho {n}" for n in range(1, total + 1))),
+            }
+            for numero, rotulo, total in (
+                (1, "Primeiro grupo", 18),
+                (2, "Segundo grupo", 12),
+                (3, "Terceiro grupo", 6),
+            )
         ]
         return {
             "titulo": "Acesso Rápido",
@@ -85,8 +120,8 @@ class AmostrasDaCapa:
                                 "id": ordem,
                                 "rotulo": cartao["rotulo"],
                                 "url": cartao["url"],
-                                "externo": False,
-                                "icone": cartao["icone"].dados(),
+                                "externo": cartao["externo"],
+                                "icone": cartao["icone"] and cartao["icone"].dados(),
                             }
                             for ordem, cartao in enumerate(grupo["cartoes"])
                         ],
@@ -101,6 +136,7 @@ class AmostrasDaCapa:
             {
                 "titulo": titulo,
                 "url": self.ANCORA,
+                "publicada_em": datetime(2026, 11, 22, 8, 0),
                 "descricao": "Uma linha que resume a notícia",
                 "imagem": self.imagem,
                 "credito": "Foto: Ana Lima",
@@ -147,6 +183,23 @@ class AmostrasDaCapa:
                 "visualizacoes": 120,
                 "curtidas": 8,
             },
+        }
+
+    def noticia_do_parlamentar(self, pessoa, cargo=""):
+        """Um em cada dois tem fotografia; os outros mostram as iniciais."""
+        com_foto = self.PESSOAS.index(pessoa) % 2 == 0
+        return {
+            **self.noticia("Pedido de exemplo"),
+            "parlamentares": [
+                {
+                    "nome": pessoa,
+                    "url": self.ANCORA,
+                    "foto": self.imagem if com_foto else "",
+                }
+            ],
+            "iniciais": "".join(nome[0] for nome in pessoa.split()),
+            "cargo": cargo,
+            "presidente": cargo == "Presidente",
         }
 
     def noticia(self, titulo, parlamentares=(), imagem="", restrita=False):

@@ -2,12 +2,12 @@
 {% with capa=amostras.capa %}
   <div class="mb-12 overflow-hidden rounded-lg border border-borda">{% include "v8/partials/cms/capa/abertura.html" with municipio=capa.municipio %}</div>
   <div data-cms="capa">
-    {% include "v8/partials/cms/capa/transmissao-ao-vivo.html" with dados=capa.ao_vivo %}
     {% include "v8/partials/cms/capa/acesso-rapido.html" with dados=capa.acesso_rapido %}
+    {% include "v8/partials/cms/capa/transmissao-ao-vivo.html" with dados=capa.ao_vivo %}
     {% include "v8/partials/cms/capa/destaques-principais.html" with dados=capa.destaques %}
     {% include "v8/partials/cms/capa/sessoes.html" with dados=capa.sessoes %}
     {% include "v8/partials/cms/capa/tv-camara.html" with dados=capa.tv_camara %}
-    {% include "v8/partials/cms/capa/noticias-institucionais.html" with dados=capa.institucionais %}
     {% include "v8/partials/cms/capa/noticias-parlamentares.html" with dados=capa.parlamentares %}
+    {% include "v8/partials/cms/capa/noticias-institucionais.html" with dados=capa.institucionais %}
   </div>
 {% endwith %}

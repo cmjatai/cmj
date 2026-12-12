@@ -9,6 +9,10 @@ dos parlamentares em docs/specs/cms/capa-parlamentares.md, CMS-CPL-001 a 013).
 - ``LegislaturaAtual`` (Repository): a legislatura do cadastro que contém o dia de hoje.
 - ``NoticiasDosParlamentares`` (Query Object): a notícia mais nova de cada parlamentar em
   exercício, numa consulta.
+- ``MesaAtual`` (Repository) e ``CargoNaMesa`` (Value Object): quem ocupa a Mesa hoje.
+- ``FonteDoRetrato`` (Strategy): a fotografia do parlamentar no tamanho do cartão.
+- ``NoticiaDoParlamentar`` e ``NoticiasProntas`` (Value Objects): o cartão, com o cargo na
+  Mesa, e os dois grupos do bloco, os da Mesa e os demais.
 - ``BlocoDeNoticiasDosParlamentares`` (Strategy): o bloco das notícias dos parlamentares.
 - ``BlocosDaCapa`` (Registry): os blocos registrados, na ordem da capa. Os da
   transmissão ao vivo e da TV Câmara (docs/specs/cms/capa-videos.md) ficam em
@@ -32,7 +36,13 @@ from cmj.cms.services.s_capa_videos import BlocoDaTransmissaoAoVivo, BlocoDaTvCa
 from cmj.cms.services.s_html import PoliticaDeHtml
 from cmj.cms.services.s_listagem import CartaoDeNoticia
 from cmj.cms.services.s_noticia import LigacoesDaPagina, PrimeiraImagem
-from sapl.parlamentares.models import Legislatura, Mandato
+from cmj.v8.services.s_avatar import AvatarPronto, FonteDoParlamentar
+from sapl.parlamentares.models import (
+    ComposicaoMesa,
+    Legislatura,
+    Mandato,
+    SessaoLegislativa,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +80,7 @@ class ItensDoDestaque:
 class CartaoDeDestaque:
     titulo: str
     url: str
+    publicada_em: object = None
     descricao: str = ""
     imagem: str = ""
     credito: str = ""
@@ -77,10 +88,12 @@ class CartaoDeDestaque:
 
 @dataclass(frozen=True)
 class DestaquePronto:
-    """Falso quando não há cartão para o usuário: o bloco não aparece."""
+    """Falso quando não há cartão para o usuário: o bloco não aparece. ``mais`` é o
+    endereço do link na linha do título, vazio quando o bloco não tem um."""
 
     titulo: str
     cartoes: tuple = ()
+    mais: str = ""
 
     def __bool__(self):
         return bool(self.cartoes)
@@ -93,6 +106,8 @@ class BlocoDaCapa:
 
     NOME = ""
     ORDEM = 0
+    # o bloco desativado continua inteiro, mas não aparece na capa nem faz consulta
+    ATIVO = True
 
     def dados(self, usuario):
         raise NotImplementedError
@@ -107,6 +122,7 @@ class BlocoDeDestaque(BlocoDaCapa):
     TITULO = ""
     LARGURA_DA_IMAGEM = 512
     COM_CREDITO = False
+    MAIS = ""
 
     def __init__(self, itens=None, imagens=None, politica=None):
         self.itens = itens or ItensDoDestaque()
@@ -115,7 +131,9 @@ class BlocoDeDestaque(BlocoDaCapa):
 
     def dados(self, usuario):
         paginas = self.itens.de(self.CHAVE, usuario)
-        return DestaquePronto(titulo=self.TITULO, cartoes=self.cartoes(paginas))
+        return DestaquePronto(
+            titulo=self.TITULO, cartoes=self.cartoes(paginas), mais=self.MAIS
+        )
 
     def cartoes(self, paginas):
         if not paginas:
@@ -136,6 +154,7 @@ class BlocoDeDestaque(BlocoDaCapa):
                 CartaoDeDestaque(
                     titulo=pagina.titulo,
                     url=f"/{enderecos[pagina.pk]}",
+                    publicada_em=pagina.inicio,
                     descricao=" ".join(
                         self.politica.texto(pagina.descricao or "").split()
                     ),
@@ -147,7 +166,8 @@ class BlocoDeDestaque(BlocoDaCapa):
 
 
 class BlocoDeDestaquesPrincipais(BlocoDeDestaque):
-    """Os destaques da redação: imagem grande, crédito, título e descrição (CMS-CAP-031)."""
+    """Os destaques da redação: imagem grande, data, título, crédito e descrição
+    (CMS-CAP-031)."""
 
     NOME = "destaques-principais"
     ORDEM = 10
@@ -155,13 +175,17 @@ class BlocoDeDestaquesPrincipais(BlocoDeDestaque):
     TITULO = "Destaques"
     LARGURA_DA_IMAGEM = 1024
     COM_CREDITO = True
+    # a seção de notícias, no mesmo endereço nos dois portais (D18)
+    MAIS = "/noticias"
 
 
 class BlocoDeNoticiasInstitucionais(BlocoDeDestaque):
-    """O cartão da listagem, sem data nem parlamentares, como hoje (CMS-CAP-032)."""
+    """O cartão da listagem, sem data nem parlamentares, como hoje (CMS-CAP-032).
+    Desativado na capa desde 2026-12-12 (D17): para voltar, basta ``ATIVO = True``."""
 
     NOME = "noticias-institucionais"
-    ORDEM = 50
+    ORDEM = 60
+    ATIVO = False
     CHAVE = "noticias_secundarias"
     TITULO = "Notícias Institucionais"
 
@@ -181,6 +205,77 @@ class LegislaturaAtual:
             .values("id", "data_inicio")
             .first()
         )
+
+
+@dataclass(frozen=True)
+class CargoNaMesa:
+    nome: str
+    presidente: bool = False
+
+
+class MesaAtual:
+    """Quem ocupa a Mesa hoje: a composição da sessão legislativa ordinária cujo período
+    contém o dia (CMS-CPL-006). Sem composição cadastrada, ninguém: a da sessão anterior
+    não vale para a atual."""
+
+    def __init__(self, relogio=timezone.now):
+        self.relogio = relogio
+
+    def cargos(self):
+        """Por parlamentar, o cargo dele, na ordem da Mesa: primeiro o que tem a marca de
+        presidente e depois os outros, na ordem do cadastro de cargos. Quem ocupa mais de
+        um fica com o primeiro. Uma consulta."""
+        hoje = timezone.localdate(self.relogio())
+        cargos = {}
+        for parlamentar_id, nome, presidente in (
+            ComposicaoMesa.objects.filter(
+                sessao_legislativa__tipo=SessaoLegislativa.TIPO_SESSAO_CHOICES.ordinaria,
+                sessao_legislativa__data_inicio__lte=hoje,
+                sessao_legislativa__data_fim__gte=hoje,
+            )
+            .order_by("-cargo__presidente", "cargo_id", "id")
+            .values_list("parlamentar_id", "cargo__descricao", "cargo__presidente")
+        ):
+            cargos.setdefault(
+                parlamentar_id, CargoNaMesa(nome=nome, presidente=presidente)
+            )
+        return cargos
+
+
+class FonteDoRetrato(FonteDoParlamentar):
+    """A mesma fotografia recortada do avatar, no tamanho do retrato do cartão
+    (CMS-CPL-011)."""
+
+    lado = 512
+
+
+@dataclass(frozen=True)
+class NoticiaDoParlamentar(CartaoDeNoticia):
+    cargo: str = ""
+    presidente: bool = False
+
+    @property
+    def iniciais(self):
+        """No lugar do retrato de quem não tem fotografia."""
+        nomes = [parlamentar.nome for parlamentar in self.parlamentares]
+        return AvatarPronto(nome=nomes[0] if nomes else "").iniciais
+
+
+@dataclass(frozen=True)
+class NoticiasProntas:
+    """Os dois grupos do bloco: os que estão na Mesa, na ordem dela, e os demais, da
+    notícia mais nova para a mais antiga (CMS-CPL-014). Falso sem nenhum cartão."""
+
+    titulo: str
+    mesa: tuple = ()
+    demais: tuple = ()
+
+    @property
+    def cartoes(self):
+        return self.mesa + self.demais
+
+    def __bool__(self):
+        return bool(self.cartoes)
 
 
 class NoticiasDosParlamentares:
@@ -235,36 +330,44 @@ class NoticiasDosParlamentares:
             .distinct("parlamentar_id")
             .values("pagina_id")
         )
+        # cada notícia é de um parlamentar só: a junção não repete a página
         return list(
             Pagina.objects.filter(pk__in=mais_novas)
+            .annotate(parlamentar_da_noticia=F("parlamentares__id"))
             .order_by(F("inicio").desc(), "-id")
             .only(*self.CAMPOS)[: self.teto]
         )
 
 
 class BlocoDeNoticiasDosParlamentares(BlocoDaCapa):
-    """O quadro "Notícias Parlamentares": o cartão da listagem com o parlamentar, a data,
-    o título, que leva ao endereço canônico, e a descrição sem marcação, sem a imagem
-    da notícia (CMS-CPL-010 a 012, 040 a 043)."""
+    """O quadro "Notícias Parlamentares": o parlamentar, com o cargo quando está na Mesa
+    atual, a data, o título, que leva ao endereço canônico, e a descrição sem marcação,
+    sem a imagem da notícia (CMS-CPL-010 a 014, 040 a 043)."""
 
     NOME = "noticias-parlamentares"
-    ORDEM = 60
+    ORDEM = 50
     TITULO = "Notícias Parlamentares"
 
-    def __init__(self, noticias=None, ligacoes=None, politica=None):
+    def __init__(self, noticias=None, ligacoes=None, politica=None, mesa=None):
         self.noticias = noticias or NoticiasDosParlamentares()
-        self.ligacoes = ligacoes or LigacoesDaPagina()
+        self.ligacoes = ligacoes or LigacoesDaPagina(avatar=FonteDoRetrato())
         self.politica = politica or PoliticaDeHtml.from_settings()
+        self.mesa = mesa or MesaAtual()
 
     def dados(self, usuario):
         paginas = self.noticias.de(usuario)
-        return DestaquePronto(
-            titulo=self.TITULO, cartoes=self.cartoes(paginas, usuario)
+        if not paginas:
+            return NoticiasProntas(titulo=self.TITULO)
+        cargos = self.mesa.cargos()
+        cartoes = self.cartoes(paginas, usuario, cargos)
+        return NoticiasProntas(
+            titulo=self.TITULO,
+            mesa=tuple(cartoes.pop(id_) for id_ in cargos if id_ in cartoes),
+            demais=tuple(cartoes.values()),
         )
 
-    def cartoes(self, paginas, usuario):
-        if not paginas:
-            return ()
+    def cartoes(self, paginas, usuario, cargos):
+        """Por parlamentar, o cartão dele, na ordem das páginas."""
         ids = [pagina.pk for pagina in paginas]
         enderecos = dict(
             Caminho.objects.filter(canonico=True, pagina_id__in=ids).values_list(
@@ -272,30 +375,36 @@ class BlocoDeNoticiasDosParlamentares(BlocoDaCapa):
             )
         )
         parlamentares = self.ligacoes.parlamentares_de(ids, usuario)
-        return tuple(
-            CartaoDeNoticia(
+        fora_da_mesa = CargoNaMesa(nome="")
+        cartoes = {}
+        for pagina in paginas:
+            if pagina.pk not in enderecos:
+                continue
+            cargo = cargos.get(pagina.parlamentar_da_noticia, fora_da_mesa)
+            cartoes[pagina.parlamentar_da_noticia] = NoticiaDoParlamentar(
                 titulo=pagina.titulo,
                 url=f"/{enderecos[pagina.pk]}",
                 publicada_em=pagina.inicio,
                 descricao=" ".join(self.politica.texto(pagina.descricao or "").split()),
                 restrita=pagina.visibilidade != Visibilidade.PUBLICA,
                 parlamentares=parlamentares.get(pagina.pk, ()),
+                cargo=cargo.nome,
+                presidente=cargo.presidente,
             )
-            for pagina in paginas
-            if pagina.pk in enderecos
-        )
+        return cartoes
 
 
 class BlocosDaCapa:
-    """Os blocos na ordem da capa (CMS-CAP-034 e D11): transmissão ao vivo, Acesso Rápido,
-    destaques principais, sessões, vídeos, notícias institucionais e notícias dos
-    parlamentares. A abertura, com a foto e a pesquisa, vem antes e é do template."""
+    """Os blocos na ordem da capa (CMS-CAP-034, D11 e D14): Acesso Rápido, transmissão ao vivo,
+    destaques principais, sessões, vídeos, notícias dos parlamentares e notícias
+    institucionais. A abertura, com a foto e a pesquisa, vem antes e é do template."""
 
     def __init__(self, blocos=()):
         self.blocos = tuple(sorted(blocos, key=lambda bloco: bloco.ORDEM))
 
     @classmethod
-    def padrao(cls):
+    def todos(cls):
+        """Os que existem, inclusive os desativados."""
         return cls(
             (
                 BlocoDeDestaquesPrincipais(),
@@ -303,9 +412,17 @@ class BlocosDaCapa:
                 BlocoDeAcessoRapido(),
                 BlocoDaTransmissaoAoVivo(),
                 BlocoDaTvCamara(),
-                BlocoDeNoticiasInstitucionais(),
                 BlocoDeNoticiasDosParlamentares(),
+                BlocoDeNoticiasInstitucionais(),
             )
+        )
+
+    @classmethod
+    def padrao(cls):
+        """Os da capa: só os ativos. O bloco que não herda de ``BlocoDaCapa`` e não
+        diz nada está ativo."""
+        return cls(
+            bloco for bloco in cls.todos().blocos if getattr(bloco, "ATIVO", True)
         )
 
 

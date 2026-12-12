@@ -40,14 +40,16 @@
   --paleta-brise-100: #fdeadb;
   --paleta-brise-300: #f7b07a;
   --paleta-brise-500: #ea833e; /* foto: os brises da fachada */
-  --paleta-brise-600: #d4621b;
+  --paleta-brise-600: #bd5312;
   --paleta-brise-700: #a3440d;
+  --paleta-palmeira-100: #e9f2dc;
   --paleta-palmeira-300: #9cc46a;
   --paleta-palmeira-500: #5e9010; /* foto: o gramado na sombra */
   --paleta-palmeira-700: #3d6a14;
   --paleta-palmeira-900: #263119; /* foto: as folhas das palmeiras */
   --paleta-areia-300: #e2bb90; /* foto: o piso claro do caminho */
   --paleta-areia-500: #c79c70; /* foto: o piso claro, na sombra */
+  --paleta-ipe-100: #fdf1d3;
   --paleta-ipe-300: #f3bd55;
   --paleta-ipe-500: #f8a104; /* foto: os bancos da praça */
   --paleta-ipe-700: #855400;
@@ -72,12 +74,29 @@
   --cor-acento: var(--paleta-brise-600);
   --cor-acento-forte: var(--paleta-brise-700);
   --cor-acento-suave: var(--paleta-brise-100);
+  /* O link com o ponteiro ou o foco: muda de matiz, sem sublinhado; a segunda, sobre fundo escuro (V8-TEMA-030). */
+  --cor-link-ponteiro: var(--paleta-brise-700);
+  --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+  /* Grupos lado a lado, como as abas do Acesso Rápido: um matiz da foto para cada um (V8-TEMA-029). */
+  --cor-grupo-1: var(--paleta-ceu-700);
+  --cor-grupo-1-suave: var(--paleta-ceu-100);
+  --cor-sobre-grupo-1: #ffffff;
+  --cor-grupo-2: var(--paleta-palmeira-700);
+  --cor-grupo-2-suave: var(--paleta-palmeira-100);
+  --cor-sobre-grupo-2: #ffffff;
+  --cor-grupo-3: var(--paleta-ipe-500);
+  --cor-grupo-3-suave: var(--paleta-ipe-100);
+  --cor-sobre-grupo-3: var(--paleta-ceu-900);
   /* O topo acompanha a superfície; a barra de serviço e o rodapé, a cor profunda (V8-SHELL-060 e 064). */
   --cor-topo: var(--cor-superficie);
+  --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
   --cor-sobre-topo: var(--cor-texto);
   --cor-profunda: var(--paleta-ceu-800);
   --cor-sobre-profunda: #ffffff;
   --cor-realce-profunda: var(--paleta-ceu-300);
+  /* A zona da capa com a transmissão ao vivo e os destaques (docs/specs/cms/capa-destaques.md, D14). */
+  --cor-zona: var(--cor-profunda);
+  --cor-sobre-zona: var(--cor-sobre-profunda);
   --cor-rodape-principal: var(--cor-profunda);
   --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
   --cor-barra-navegador: #143a69;
@@ -87,6 +106,8 @@
   --cor-aleta: var(--paleta-aleta);
   /* Fundo das marcas de terceiros, que só existem para papel branco: igual nos dois modos. */
   --cor-papel: #ffffff;
+  --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+  --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
   --cor-scrim: rgb(12 22 36 / 0.5);
   --cor-sombra: rgb(20 58 105 / 0.14);
   /* Faixa de capa do subsite da Procuradoria da Mulher (docs/specs/cms/subsite.md). */
@@ -100,11 +121,18 @@
   --z-modal: 300;
   --z-toast: 400;
   --z-popover: 500;
+  --z-rolagem: 600;
+
+  /* Vidro fosco (V8-SHELL-066): quanto se desfoca do que passa por baixo do topo preso. */
+  --desfoque: 14px;
 
   /* Movimento (V8-OVL-026). */
   --duracao: 180ms;
   --curva: cubic-bezier(0.2, 0, 0, 1);
   --duracao-abertura: 900ms;
+  --duracao-pulso: 1600ms; /* uma batida do aviso de ao vivo, que são três */
+  --duracao-zoom: 400ms; /* a imagem de um link, que cresce devagar sob o ponteiro */
+  --duracao-espera: 4s; /* quanto se espera por uma ilha antes de mostrar o HTML inteiro */
 
   /* Layout. */
   --altura-servico: 2.5rem;
@@ -162,11 +190,25 @@
   --cor-acento: #f0925a;
   --cor-acento-forte: var(--paleta-brise-300);
   --cor-acento-suave: #3a2112;
+  --cor-link-ponteiro: var(--paleta-brise-300);
+  --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+  --cor-grupo-1: var(--paleta-ceu-300);
+  --cor-grupo-1-suave: #182c4a;
+  --cor-sobre-grupo-1: #0a1a30;
+  --cor-grupo-2: var(--paleta-palmeira-300);
+  --cor-grupo-2-suave: #1c2c1d;
+  --cor-sobre-grupo-2: #0a1a30;
+  --cor-grupo-3: var(--paleta-ipe-300);
+  --cor-grupo-3-suave: #332a14;
+  --cor-sobre-grupo-3: #0a1a30;
   --cor-topo: var(--cor-superficie);
+  --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
   --cor-sobre-topo: var(--cor-texto);
   --cor-profunda: #091322;
   --cor-sobre-profunda: #e6edf7;
   --cor-realce-profunda: var(--paleta-ceu-300);
+  --cor-zona: var(--paleta-ceu-800);
+  --cor-sobre-zona: #ffffff;
   --cor-rodape-principal: var(--cor-profunda);
   --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
   --cor-barra-navegador: #091322;
@@ -174,6 +216,8 @@
   --cor-brise-sombra: #6b2f0f;
   --cor-aleta: #c3cfdf;
   --cor-papel: #ffffff;
+  --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+  --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
   --cor-scrim: rgb(0 0 0 / 0.6);
   --cor-sombra: rgb(0 0 0 / 0.5);
   --cor-subsite-rosa-inicio: #5a2a48;
@@ -203,11 +247,25 @@
     --cor-acento: #f0925a;
     --cor-acento-forte: var(--paleta-brise-300);
     --cor-acento-suave: #3a2112;
+    --cor-link-ponteiro: var(--paleta-brise-300);
+    --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+    --cor-grupo-1: var(--paleta-ceu-300);
+    --cor-grupo-1-suave: #182c4a;
+    --cor-sobre-grupo-1: #0a1a30;
+    --cor-grupo-2: var(--paleta-palmeira-300);
+    --cor-grupo-2-suave: #1c2c1d;
+    --cor-sobre-grupo-2: #0a1a30;
+    --cor-grupo-3: var(--paleta-ipe-300);
+    --cor-grupo-3-suave: #332a14;
+    --cor-sobre-grupo-3: #0a1a30;
     --cor-topo: var(--cor-superficie);
+    --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
     --cor-sobre-topo: var(--cor-texto);
     --cor-profunda: #091322;
     --cor-sobre-profunda: #e6edf7;
     --cor-realce-profunda: var(--paleta-ceu-300);
+    --cor-zona: var(--paleta-ceu-800);
+    --cor-sobre-zona: #ffffff;
     --cor-rodape-principal: var(--cor-profunda);
     --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
     --cor-barra-navegador: #091322;
@@ -215,6 +273,8 @@
     --cor-brise-sombra: #6b2f0f;
     --cor-aleta: #c3cfdf;
     --cor-papel: #ffffff;
+    --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+    --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
     --cor-scrim: rgb(0 0 0 / 0.6);
     --cor-sombra: rgb(0 0 0 / 0.5);
     --cor-subsite-rosa-inicio: #5a2a48;
@@ -226,6 +286,8 @@
   :root {
     --duracao: 0ms;
     --duracao-abertura: 0ms;
+    --duracao-pulso: 0ms;
+    --duracao-zoom: 0ms;
   }
 }
 

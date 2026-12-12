@@ -22,7 +22,7 @@ from cmj.cms.services import s_capa
 from cmj.cms.services.s_acesso_rapido import BlocoDeAcessoRapido
 from cmj.cms.services.s_capa import (
     BlocoDeDestaquesPrincipais,
-    BlocoDeNoticiasInstitucionais,
+    BlocoDeNoticiasDosParlamentares,
     BlocosDaCapa,
     MontadorDaCapa,
 )
@@ -414,30 +414,39 @@ def test_blocos_com_os_cartoes_na_capa(tv, abrir, ligada, leitor):
     Pagina.objects.filter(pk=pagina.pk).update(titulo="Sessão <b>no ar</b>")
     html = abrir().content.decode()
     capa = miolo(html)
-    # a ordem: a transmissão abre os blocos; a TV Câmara vem depois dos destaques e das
-    # sessões, antes das Notícias Institucionais
+    # a ordem: a transmissão vem entre o Acesso Rápido e os destaques; a TV Câmara, depois
+    # dos destaques e das sessões, antes das notícias
     assert capa.index('data-cms="capa-ao-vivo"') < capa.index(
         'data-cms="capa-tv-camara"'
     )
     nomes = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
     assert nomes[:3] == [
-        BlocoDaTransmissaoAoVivo.NOME,
         BlocoDeAcessoRapido.NOME,
+        BlocoDaTransmissaoAoVivo.NOME,
         BlocoDeDestaquesPrincipais.NOME,
     ]
-    assert nomes.index(BlocoDaTvCamara.NOME) + 1 == nomes.index(
-        BlocoDeNoticiasInstitucionais.NOME
+    assert nomes.index(BlocoDaTvCamara.NOME) < nomes.index(
+        BlocoDeNoticiasDosParlamentares.NOME
     )
 
     ao_vivo = bloco(html, "capa-ao-vivo")
-    assert '<h2 id="cms-capa-ao-vivo">TV Câmara - Ao Vivo</h2>' in ao_vivo
+    assert (
+        '<h2 id="cms-capa-ao-vivo"><span data-cms="ao-vivo">Ao vivo agora</span> '
+        "na TV Câmara</h2>"
+    ) in ao_vivo
     url = f"/{pagina.caminhos.get(canonico=True).endereco}"
-    assert ao_vivo.count('data-cms="cartao-de-video"') == 1
-    assert '<span data-cms="ao-vivo">Ao vivo agora</span>' in ao_vivo
-    # o título, com escape, e a miniatura levam à página do vídeo; sem player
+    # o título, com escape, a miniatura e o botão levam à página do vídeo; sem player
     assert f'<h3><a href="{url}">Sessão &lt;b&gt;no ar&lt;/b&gt;</a></h3>' in ao_vivo
-    assert f'<a href="{url}" tabindex="-1" aria-hidden="true"><img' in ao_vivo
+    assert (
+        f'<a data-cms="miniatura" href="{url}" tabindex="-1" aria-hidden="true"><img'
+    ) in ao_vivo
+    assert (
+        f'<a data-cms="assistir" href="{url}" '
+        'aria-label="Assistir agora: Sessão &lt;b&gt;no ar&lt;/b&gt;">'
+    ) in ao_vivo
+    assert ao_vivo.count("<a ") == ao_vivo.count(f'href="{url}"') == 3
     assert "<iframe" not in ao_vivo and "<script" not in ao_vivo
+    assert ao_vivo.count('<svg class="v8-icone v8-tocar">') == 1
 
     videos = bloco(html, "capa-tv-camara")
     assert '<h2 id="cms-capa-tv-camara">TV Câmara</h2>' in videos
@@ -447,6 +456,7 @@ def test_blocos_com_os_cartoes_na_capa(tv, abrir, ligada, leitor):
         "Gravado antigo",
         "Gravado mais antigo",
     ]
+    assert videos.count('<svg class="v8-icone v8-tocar">') == videos.count("<img") > 0
     assert '<span data-cms="duracao">1:02:03</span>' in videos
     assert '<span data-cms="visualizacoes">1234 visualizações</span>' in videos
     assert "<time datetime=" in videos
@@ -489,16 +499,46 @@ def test_titulo_do_cartao_igual_na_capa_e_na_lista_e_grade(tv):
     )
     assert regra and "font-size: 1rem" in regra.group(1)
     assert '[data-cms="cartao-de-video"]:not([class]) h2 {' not in css
-    # os cartões da TV Câmara usam a grade da lista de vídeos; o da transmissão é uma
-    # faixa na cor de acento, com a miniatura ao lado do título
+    # na lista de vídeos, quantas colunas couberem
     assert "repeat(auto-fill, minmax(min(100%, 16rem), 1fr))" in css
-    transmissao = re.search(r'\[data-cms="capa-ao-vivo"\][^{]+\{([^}]+)\}', css).group(
-        1
+    # na capa, que tem sempre quatro, dois a dois ou os quatro lado a lado
+    capa = re.sub(r"/\*.*?\*/", "", CSS.with_name("capa.css").read_text(), flags=re.S)
+    assert re.findall(
+        r'\[data-cms="capa-tv-camara"\] > \[data-cms="cartoes-de-video"\] \{\s*'
+        r"grid-template-columns: repeat\((\d), minmax\(0, 1fr\)\);",
+        capa,
+    ) == ["2", "4"]
+
+
+@pytest.mark.spec("CMS-CVI-024")
+def test_tarja_da_transmissao_so_o_aviso_no_acento_e_o_pulso_para():
+    css = re.sub(r"/\*.*?\*/", "", CSS.with_name("capa.css").read_text(), flags=re.S)
+    inicio = css.index('[data-cms="capa"] > [data-cms="capa-ao-vivo"] {')
+    tarja = css[inicio : css.index("\n  }\n", inicio)]
+    # a única coisa na cor de acento é o aviso
+    assert tarja.count("--cor-acento") == 1
+    aviso = tarja[tarja.index('[data-cms="ao-vivo"] {') :]
+    assert "background: var(--cor-acento);" in aviso
+    botao = tarja[tarja.index('[data-cms="assistir"] {') :]
+    assert "background: var(--cor-sobre-zona);" in botao
+    assert "color: var(--cor-zona);" in botao
+    # o pulso dura menos de cinco segundos e se zera com prefers-reduced-motion
+    vezes = int(
+        re.search(
+            r"animation: v8-pulsa var\(--duracao-pulso\) \S+ (\d+) both;", aviso
+        ).group(1)
     )
-    assert "display: flex" in transmissao
-    assert "background: var(--cor-acento-suave)" in transmissao
-    # os dois blocos ocupam a largura toda: só as notícias ficam lado a lado
-    assert '[data-cms="capa"]:not([class]) > * {\n      grid-column: 1 / -1;' in css
+    tokens = CSS.with_name("tokens.css").read_text()
+    batida, sem_movimento = re.findall(r"--duracao-pulso: (\d+)ms;", tokens)
+    assert vezes * int(batida) < 5000 and int(sem_movimento) == 0
+    # a miniatura ao lado do texto só em tela larga
+    assert re.search(
+        r"@media \(width >= 48rem\) \{\s*@container capa \(width >= 40rem\) \{\s*"
+        r'\[data-cms="capa"\] > '
+        r'\[data-cms="capa-ao-vivo"\]:has\(\[data-cms="miniatura"\]\) \{\s*'
+        r"grid-template-columns",
+        css,
+    )
 
 
 @pytest.mark.spec("CMS-CVI-022")

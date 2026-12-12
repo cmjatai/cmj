@@ -166,7 +166,7 @@ janela de 46 dias.
   "14:42". A lista tem no máximo 12 registros: passando disso, ficam de fora os mais antigos
   (D6). Evidência: `cmj/cms/services/s_capa_sessoes.py:109`, `cmj/cms/services/s_capa_sessoes.py:120`.
 - CMS-CSE-006 [implementado] Sem registro na lista, o bloco não aparece, nem como espaço vazio
-  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:346`.
+  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:463`.
 - CMS-CSE-007 [implementado] As sessões são lidas do cadastro do sistema legislativo a cada
   requisição, numa consulta só, sobre a janela que vai do primeiro dia da quinzena atual ao
   último da seguinte, com no máximo 31 dias. O `cms` não guarda cópia delas e não usa o cache
@@ -178,7 +178,7 @@ janela de 46 dias.
 
 - CMS-CSE-010 [implementado] O bloco "Sessões em Destaque" é registrado entre os blocos da capa logo
   depois dos destaques principais (`capa-destaques.md`, CMS-CAP-034 e D11),
-  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:302`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
+  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:411`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
 - CMS-CSE-011 [implementado] Cada registro mostra o nome curto que o cadastro monta, como título de
   terceiro nível e link para o resumo da sessão; a data de abertura por extenso, com o dia da
   semana, e a hora como foi cadastrada; o nome do tipo; e a legislatura e a sessão legislativa
@@ -194,7 +194,7 @@ janela de 46 dias.
   valor conta como não marcado. A cor não distingue nada sozinha. Evidência: `cmj/cms/services/s_capa_sessoes.py:179`, `_templates/v8/v8/partials/cms/capa/sessoes.html:15`.
 - CMS-CSE-013 [implementado] O bloco ocupa a largura toda da capa, abaixo dos destaques principais.
   Os registros ficam em cartões lado a lado, quantos couberem na largura, sem consulta de
-  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:411`.
+  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:406`.
 - CMS-CSE-014 [implementado] O registro cujo nome o cadastro não consegue montar, como uma reunião sem
   comissão, aparece com o número e o nome do tipo, e o bloco não cai. Evidência: `cmj/cms/services/s_capa_sessoes.py:295`.
 
@@ -206,7 +206,7 @@ janela de 46 dias.
   montado com um relógio fixo na data local do momento, a mesma que o filtro lê. A conferência
   roda só no ambiente de desenvolvimento (`conferencia.md`, CMS-CNF-070), em que o cache é o
   nulo do Django: ali o filtro calcula a lista a cada chamada e não guarda nada, e a
-  conferência não apaga nem grava chave de cache. Evidência: `cmj/cms/conferencia/capa.py:109`, `cmj/cms/conferencia/capa.py:290`.
+  conferência não apaga nem grava chave de cache. Evidência: `cmj/cms/conferencia/capa.py:110`, `cmj/cms/conferencia/capa.py:293`.
 - CMS-CSE-021 [implementado] Um teste compara a escolha do bloco com a do filtro do portal atual numa
   série de datas que cobre: as duas quinzenas; de 1 a 15 e de 16 a 20 de dezembro, com sessão
   nos dois trechos; a virada do ano; a passagem para a quinzena seguinte, inclusive a de

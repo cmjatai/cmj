@@ -64,7 +64,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
 | `Etapas` | Stepper | Passos de um processo |
 | `Arvore` | Tree | Itens hierárquicos que abrem e fecham |
 | `Divisor` | Splitter | Painéis com divisória arrastável |
-| `AreaRolagem` | ScrollArea | Rolagem com barra própria |
+| `AreaRolagem` | ScrollArea | Rolagem com barra própria, para mantê-la sempre à vista; nas outras áreas, a rolagem fina já vem (`shell.md`, V8-SHELL-037) |
 | `Separador` | Separator | Linha entre conteúdos |
 | `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela; tamanhos `sm` a `xl`, contorno e modo decorativo; o par do Django é a tag `v8_avatar` (`avatar.md`) |
 | `Progresso` | Progress | Barra de progresso |

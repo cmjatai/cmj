@@ -312,6 +312,25 @@
       object-fit: cover;
     }
 
+    /*
+     * A imagem que é link cresce um pouco sob o ponteiro, sem a caixa mudar de tamanho: quem corta a
+     * sobra é o link, ou a miniatura, quando o link é o cartão inteiro. O zoom fica no componentes.css
+     * (V8-TEMA-031).
+     */
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"]) > a:not([class]):has(> img),
+    [data-cms="galeria"] > li > a:not([class]):has(> img),
+    [data-cms="miniatura"]:not([class]) {
+      display: block;
+      overflow: hidden;
+      border-radius: var(--raio);
+    }
+
+    figure[data-alinhamento]:not([class]) > a:not([class]):has(> img) {
+      display: block;
+      overflow: hidden;
+      width: fit-content;
+    }
+
     /* Listagem de seção (docs/specs/cms/listagem.md, CMS-LIS-020 a 024). */
     [data-cms="cartoes"]:not([class]) {
       margin: 1rem 0;
@@ -327,16 +346,10 @@
       border-top: 1px solid var(--cor-borda);
     }
 
-    /* Nos cartões, o título é texto da página: o azul e o sublinhado chegam com o ponteiro ou o foco. */
-    :where([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="cartao-de-sessao"]):not([class]) :is(h2, h3) > a {
+    /* Nos cartões, o título é texto da página: a cor de link só chega com o ponteiro ou o foco (V8-TEMA-030). */
+    :where([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="cartao-de-sessao"], [data-cms="cartao-do-parlamentar"]):not([class]) :is(h2, h3) > a {
       color: var(--cor-texto);
       text-decoration: none;
-    }
-
-    :where([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="cartao-de-sessao"]):not([class]) :is(h2, h3) > a:is(:hover, :focus-visible) {
-      color: var(--cor-primaria);
-      text-decoration: underline;
-      text-underline-offset: 0.15em;
     }
 
     [data-cms="cartao"]:not([class]) > a {
@@ -370,38 +383,20 @@
     }
 
     /* Capa (docs/specs/cms/capa-destaques.md, CMS-CAP-035; a abertura e os destaques ficam no
-       capa.css). Os blocos uns sob os outros, na largura toda; as Notícias Institucionais e as dos
-       parlamentares lado a lado quando as duas cabem, sem consulta de mídia
-       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013 e D5). No máximo duas colunas. */
+       capa.css). Os blocos uns sob os outros, na largura toda
+       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013). */
     div[data-cms="capa"]:not([class]) {
       display: grid;
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, max(26rem, calc((100% - 2rem) / 2))), 1fr)
-      );
-      gap: 3.5rem 2rem;
+      grid-template-columns: minmax(0, 1fr);
+      --v8-entre-blocos: 3.5rem;
+
+      gap: var(--v8-entre-blocos);
       align-items: start;
       margin: 2rem 0 3rem;
     }
 
-    [data-cms="capa"]:not([class]) > * {
-      grid-column: 1 / -1;
-      min-width: 0;
-    }
-
     [data-cms="capa"]:not([class]) > section {
       margin: 0;
-    }
-
-    [data-cms="capa"]:not([class])
-      > [data-cms="capa-institucionais"]:has(+ [data-cms="capa-parlamentares"]) {
-      grid-column: auto;
-    }
-
-    [data-cms="capa"]:not([class])
-      > [data-cms="capa-institucionais"]
-      + [data-cms="capa-parlamentares"] {
-      grid-column: auto;
     }
 
     /* Capa: as sessões da quinzena em cartões lado a lado, quantos couberem na largura,
@@ -545,6 +540,7 @@
       background: var(--cor-profunda);
       color: var(--cor-sobre-profunda);
       text-align: left;
+      --v8-link-ponteiro: var(--cor-link-ponteiro-profunda);
     }
 
     [data-tema="parlamentar"] > [data-cms="faixa"] > img[data-cms="capa"]:not([class]) {
@@ -765,54 +761,6 @@
       font-size: 0.875rem;
     }
 
-    /* Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 011): os
-       grupos em sequência sem JavaScript, ou um por aba na ilha; os cartões em colunas que
-       se ajustam à largura, com o ícone do atalho antes do rótulo (V8-FA-010). */
-    [data-cms="grupo-de-acesso"]:not([class]) + [data-cms="grupo-de-acesso"]:not([class]) {
-      margin-top: 1.5rem;
-    }
-
-    [data-cms="grupo-de-acesso"]:not([class]) > :is(h2, h3, h4) {
-      margin: 0 0 0.75rem;
-      font-size: 1.125rem;
-    }
-
-    [data-cms="cartoes-de-acesso"]:not([class]) {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-      gap: 0 2rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .v8-abas-painel > [data-cms="cartoes-de-acesso"]:not([class]) {
-      margin-top: 0;
-    }
-
-    [data-cms="cartao-de-acesso"]:not([class]) > a {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      height: 100%;
-      min-height: 3rem;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--cor-borda);
-      color: var(--cor-texto);
-      font-weight: 500;
-      line-height: 1.3;
-      text-decoration: none;
-    }
-
-    [data-cms="cartao-de-acesso"]:not([class]) > a > .v8-icone {
-      color: var(--cor-primaria);
-    }
-
-    [data-cms="cartao-de-acesso"]:not([class]) > a:is(:hover, :focus-visible) {
-      border-bottom-color: var(--cor-acento);
-      color: var(--cor-primaria);
-    }
-
     /* Lista de álbuns (docs/specs/cms/albuns.md, CMS-ALB-022): os cartões em colunas que
        se ajustam à largura, sem consulta de mídia. */
     [data-cms="cartoes-de-album"]:not([class]) {
@@ -881,39 +829,6 @@
     [data-cms="cartao-de-video"]:not([class]) :is(h2, h3) {
       margin: 0 0 0.25rem;
       font-size: 1rem;
-    }
-
-    /* Capa: a transmissão ao vivo numa faixa baixa, na cor de acento, com a miniatura ao lado do
-       título, porque ela abre os blocos (D11 de capa-destaques.md); sem espaço para os dois, um
-       embaixo do outro, sem consulta de mídia. O link "Veja mais vídeos" fica abaixo dos cartões
-       (docs/specs/cms/capa-videos.md, CMS-CVI-022 e 024). */
-    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1rem 1.5rem;
-      height: auto;
-      padding: 1rem;
-      border-radius: var(--raio);
-      background: var(--cor-acento-suave);
-    }
-
-    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) > a {
-      flex: 0 1 15rem;
-    }
-
-    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) > div {
-      flex: 1 1 14rem;
-      padding: 0;
-    }
-
-    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) h3 {
-      font-size: 1.375rem;
-    }
-
-    [data-cms="veja-mais"]:not([class]) {
-      margin: 0;
-      text-align: end;
     }
 
     [data-cms="dados-do-video"]:not([class]) {

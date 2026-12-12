@@ -50,7 +50,7 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
   `_templates/v8/v8/partials/ds/cores.html:6`, `_templates/v8/v8/partials/ds/avisos.html:3`.
 - V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py` e em
   `s_ds_amostras.py`. A única imagem é a foto da fachada, dos assets do v8.
-  Evidência: `cmj/v8/services/s_ds.py:109`, `cmj/v8/services/s_ds.py:117`, `cmj/v8/services/s_ds_amostras.py:18`.
+  Evidência: `cmj/v8/services/s_ds.py:111`, `cmj/v8/services/s_ds.py:119`, `cmj/v8/services/s_ds_amostras.py:18`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
   tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:6`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.
@@ -107,7 +107,7 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
   fonte, raio nem sombra: larguras e alturas no tamanho delas, as camadas na ordem e o movimento ao
   passar o ponteiro. Evidência: `cmj/v8/services/s_ds.py:47`, `_templates/v8/v8/partials/ds/medidas.html:11`.
 - V8-DS-023 [implementado] A seção "Topo, menus e rodapé" mostra as peças da moldura paradas em cada
-  estado: a linha do brise, os controles da barra de serviço desligados, ligados e desabilitados, a
+  estado: a linha do brise, o vidro fosco do topo preso, os controles da barra de serviço desligados, ligados e desabilitados, a
   marca, a topbar com a página atual, os painéis abertos, a sidebar e a trilha. Toda classe do
   `shell.css` aparece na página da vitrine, na seção ou na moldura viva dela, menos as que o
   JavaScript cria e as de outros layouts. Evidência: `cmj/v8/services/s_ds.py:48`, `_templates/v8/v8/partials/ds/moldura.html:10`.

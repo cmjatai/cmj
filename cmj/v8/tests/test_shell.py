@@ -683,7 +683,7 @@ def test_shell_usa_marcos_semanticos_e_link_de_pular(layout):
     else:
         assert '<nav class="v8-trilha" aria-label="Trilha">' in corpo
     if layout == "app_sidebar":
-        assert '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>' in corpo
+        assert '<aside id="v8-sidebar" class="v8-sidebar">' in corpo
 
     # O link de pular é o primeiro elemento focável do corpo.
     pular = '<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>'
@@ -756,11 +756,12 @@ def test_menu_funciona_sem_javascript(superusuario):
 
 
 @pytest.mark.spec("V8-SHELL-037")
-def test_sidebar_pede_a_rolagem_fina_e_sem_script_fica_a_barra_nativa():
+def test_rolagem_fina_vale_sem_marca_e_sem_script_ficam_as_barras_nativas():
+    # Nenhum template marca a área: quem decide é o overflow dela.
     html = pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR)
-    assert '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>' in html
+    assert "data-v8-rolagem" not in html
 
-    # A barra nativa só sai no elemento que o JavaScript já assumiu.
+    # As barras nativas só saem com o atributo que o JavaScript põe no <html>.
     css = re.sub(
         r"/\*.*?\*/", "", (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8"), flags=re.S
     )
@@ -769,9 +770,15 @@ def test_sidebar_pede_a_rolagem_fina_e_sem_script_fica_a_barra_nativa():
     )
     seletores = [s.strip() for s in escondem if "scrollbar" in s or "rolagem" in s]
     assert seletores == [
-        "[data-v8-rolagem-pronta]",
-        "[data-v8-rolagem-pronta]::-webkit-scrollbar",
+        ":where(html[data-v8-rolagem-fina]) :where(body *)",
+        ":where(html[data-v8-rolagem-fina] body *)::-webkit-scrollbar",
     ]
+    # A da página inteira fica, na cor da linha.
+    assert re.search(
+        r"html \{\s*scrollbar-color: var\(--cor-rolagem\) var\(--cor-fundo\);", css
+    )
+    pino = re.search(r"\n  \.v8-rolagem-pino \{([^}]*)\}", css).group(1)
+    assert "position: fixed;" in pino and "z-index: var(--z-rolagem);" in pino
     regra = re.search(r"\.v8-sidebar \{([^}]*)\}", css).group(1)
     assert "overflow-y: auto;" in regra and "scrollbar" not in regra
 
@@ -904,9 +911,7 @@ def com_portal(cliente):
 
 
 def sidebar_de(html):
-    return trecho(
-        html, '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>', "</aside>"
-    )
+    return trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
 
 
 @pytest.mark.spec("V8-SHELL-005")
@@ -1281,6 +1286,37 @@ def test_barra_de_servico_fica_na_cor_profunda_e_so_nos_layouts_com_shell():
     assert 'class="v8-servico"' not in pagina_no_layout("minimal")
 
 
+@pytest.mark.spec("V8-SHELL-066")
+def test_topo_preso_e_um_vidro_fosco_e_opaco_para_quem_pede():
+    css = re.sub(
+        r"/\*.*?\*/", "", (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8"), flags=re.S
+    )
+    # Sem backdrop-filter no navegador, vale a regra de baixo: o topo opaco.
+    com_suporte = css[css.index("@supports (backdrop-filter: blur(1px)) {") :]
+    com_suporte = com_suporte[: com_suporte.index("\n  }\n")]
+    seletor = r'\.v8-vidro,\s*html\[data-v8-topo="compacto"\] \.v8-topbar \{([^}]*)\}'
+    vidro, opaco = re.findall(seletor, com_suporte)
+    assert "background: var(--cor-topo-vidro);" in vidro
+    assert "backdrop-filter: blur(var(--desfoque))" in vidro
+    assert "background: var(--cor-topo);" in opaco and "backdrop-filter: none;" in opaco
+    for preferencia in (
+        "(prefers-reduced-transparency: reduce)",
+        "(prefers-contrast: more)",
+        "(forced-colors: active)",
+    ):
+        assert preferencia in com_suporte, preferencia
+    assert css.count("backdrop-filter: blur(var(") == 1
+
+    # Sobre o vidro, os nomes coloridos voltam à cor do texto.
+    nomes = re.search(
+        r'([^{}]*html\[data-v8-topo="compacto"\] \.v8-topbar-pesquisa > span,[^{]*)'
+        r"\{([^}]*)\}",
+        css,
+    )
+    assert '[aria-current="page"]' in nomes.group(1)
+    assert "color: var(--cor-sobre-topo);" in nomes.group(2)
+
+
 @pytest.mark.spec("V8-SHELL-065")
 def test_linha_do_brise_sao_dois_fios_solidos_embaixo_da_topbar():
     css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
@@ -1323,6 +1359,12 @@ def test_marca_compacta_na_topbar_so_abre_quando_a_faixa_sai_da_tela(casa_de_jat
         assert "opacity: 1;" in regra and "visibility: visible;" in regra
     # A transição usa os tokens de movimento, zerados com prefers-reduced-motion.
     assert "max-width var(--duracao) var(--curva)" in padrao
+
+    # O nome só some em tela bem estreita: com o menu na linha, quem aperta é o menu.
+    escondem = re.findall(
+        r"@media \(([^{]+)\) \{\s*[^{}]*\.v8-topbar-marca-nome \{\s*display: none;", css
+    )
+    assert escondem == ["width < 40rem"]
 
 
 @pytest.mark.spec("V8-SHELL-062")

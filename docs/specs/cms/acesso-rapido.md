@@ -1,7 +1,7 @@
 # CMS: Acesso Rápido
 
 Status: implementado; aprovado pelo responsável em 2026-12-04
-Última verificação: 2026-12-04 (commit `0b8a11c0f`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `ce3d9e504`)
 Código principal: `cmj/cms/services/s_acesso_rapido.py`,
 `_templates/v8/v8/partials/cms/acesso_rapido.html`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue`,
 `cmj/cms/conferencia/acesso_rapido.py`
@@ -95,7 +95,7 @@ Nenhum outro template ou serviço lê essas navegações.
   | Montagem do bloco | `services/s_acesso_rapido.py` |
   | Parcial do bloco | `_templates/v8/v8/partials/cms/acesso_rapido.html` |
   | Ilha das abas | `_frontend/v8/src/modules/cms/ilhas/`, registrada em `_frontend/v8/src/core/ilhas.js` |
-  | Estilo dos cartões | `_frontend/v8/src/css/temas/oficial/elementos.css`, só com tokens |
+  | Estilo do bloco | `_frontend/v8/src/css/temas/oficial/acesso-rapido.css`, só com tokens |
   | Camada da conferência | `conferencia/acesso_rapido.py` |
 
 - **Pontos de entrada planejados:** nenhum endereço novo. O bloco entra na tela da seção raiz da
@@ -129,7 +129,7 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-004 [implementado] O atalho que está em mais de um grupo aparece como cartão em cada um
   deles, como hoje (`modelo.md`, CMS-MOD-063). Cada cartão é identificado pelo item da navegação,
   e não pelo atalho, de modo que a repetição não gera identificador repetido na página.
-  Evidência: `cmj/cms/services/s_acesso_rapido.py:24`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:67`.
+  Evidência: `cmj/cms/services/s_acesso_rapido.py:24`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:80`.
 - CMS-ARS-005 [implementado] O rótulo do grupo é o rótulo do item e não é link, como a aba de hoje.
   Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:9`.
 - CMS-ARS-006 [implementado] O cartão mostra o rótulo do atalho, que é o link. Não mostra subtítulo
@@ -154,13 +154,33 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-011 [implementado] Com JavaScript, uma ilha mostra os grupos em abas, com o componente
   `Abas` do design system. O componente preserva os papéis ARIA e o teclado das abas
   (`docs/specs/v8/componentes.md`, V8-CMP-005). A primeira aba vem aberta, como hoje (D2).
-  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:37`, `_frontend/v8/src/core/ilhas.js:18`.
+  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:50`, `_frontend/v8/src/core/ilhas.js:18`.
 - CMS-ARS-012 [implementado] A ilha recebe os dados em propriedades escritas na própria página: o
   rótulo de cada grupo e de cada cartão, o link, a marca de externo e, se houver, o ícone. São os
   mesmos dados do HTML, nada a mais. A ilha não chama a API (CMS-ROT-016) e não monta HTML de
   conteúdo (CMS-ROT-017). Evidência: `cmj/cms/services/s_acesso_rapido.py:69`, `_templates/v8/v8/partials/cms/acesso_rapido.html:6`.
 - CMS-ARS-013 [implementado] Escolher uma aba não muda o endereço nem o histórico do navegador.
   Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:3`.
+- CMS-ARS-014 [implementado] As abas têm aparência de botões soltos, na largura do nome, e cada grupo
+  tem um matiz da foto da Câmara (`docs/specs/v8/temas.md`, V8-TEMA-029), pela posição: céu,
+  palmeira e ipê; do quarto em diante, a sequência recomeça. O matiz vale para o botão, cheio quando
+  é o escolhido e no tom suave quando não é, para o painel e para o ladrilho dos ícones. Para o
+  teclado e o leitor de tela continuam sendo abas (CMS-ARS-011). Os grupos em sequência, sem
+  JavaScript, têm o mesmo desenho (D9). Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:24`, `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:84`.
+- CMS-ARS-015 [implementado] O número máximo de colunas acompanha o de atalhos do grupo: até 8, duas;
+  até 16, três; acima disso, quatro. Com isso os grupos ficam com alturas próximas, e trocar de grupo
+  não faz a página embaixo pular. A coluna tem largura mínima, que cresce com a letra: quando não
+  cabem todas, sobram menos colunas. Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:171`, `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:155`.
+- CMS-ARS-016 [implementado] O cartão que sai do portal leva uma seta depois do nome, com o nome "abre
+  em outra aba" para o leitor de tela. Ela não entra no texto do link. Evidência: `_templates/v8/v8/partials/cms/acesso_rapido.html:11`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:32`.
+- CMS-ARS-017 [implementado] Com JavaScript, só o primeiro grupo aparece até a ilha montar as abas, na
+  mesma altura que o bloco terá depois: a página não encolhe ao abrir. Se a ilha não vier, por falha
+  na rede, os outros grupos aparecem em 4 segundos. Todos os links estão no HTML desde o início
+  (CMS-ARS-010). Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:239`, `_frontend/v8/src/css/temas/oficial/tokens.css:135`.
+- CMS-ARS-018 [implementado] Com título, os botões dos grupos ficam na linha dele, à direita, e o
+  painel embaixo, na largura toda. Quando os dois não cabem lado a lado, os botões descem e começam à
+  esquerda. Antes de a ilha montar, o título do primeiro grupo já ocupa o lugar dos botões, e o bloco
+  tem a mesma altura (D10). Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:101`.
 
 ### Onde o bloco aparece
 
@@ -179,7 +199,8 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-025 [implementado] O cartão mostra, antes do rótulo, o ícone guardado no atalho, do Font
   Awesome, escrito como SVG no HTML e, na ilha, desenhado a partir dos mesmos dados
   (`docs/specs/v8/fontawesome.md`, V8-FA-006 e 010; D4, revista em 2026-12-05). O atalho sem
-  ícone, ou com nome que o pacote não tem, fica só com o rótulo. O menu do site continua sem
+  ícone, ou com nome que o pacote não tem, leva o ícone de documento do sprite, para os nomes
+  ficarem alinhados (D9). O menu do site continua sem
   ícone (CMS-MEN-015). Evidência: `cmj/cms/services/s_acesso_rapido.py:24`.
 - CMS-ARS-028 [implementado] O bloco não tem link de operador (D6). A edição da navegação e dos
   atalhos é da F3, que acrescenta o atalho para a tela de navegações para quem lê a estrutura.
@@ -340,6 +361,16 @@ Nenhum: a parte só lê o legado (2026-12-04).
   - (c) é copiado como HTML fixo para o template da capa, na E1.
 
   Recomendação: (a). Decisão (2026-12-04): (a).
+
+- D9. A aparência do bloco. Pedido do responsável (2026-12-12): analisar o conteúdo e a dinâmica das
+  abas e dar vida à seção com a paleta. O que a análise mostrou: 24, 16 e 8 atalhos em cada grupo, e
+  a página subia e descia até 190 px a cada troca; 12 dos 16 atalhos de "Proposições" sem ícone; 13
+  dos 24 de "Cidadãos" saindo do portal sem aviso; e os três grupos empilhados ao abrir, que
+  encolhiam pela metade quando as abas montavam. Decisões, ao ver na tela: um matiz por grupo;
+  as abas não ocupam a largura toda; e, em vez da forma de aba, botões soltos, com as cores de
+  cada grupo mantidas.
+- D10. Os botões na linha do título (CMS-ARS-018). Pedido do responsável (2026-12-12): à frente do
+  título, alinhados à direita. Sem o fio que os outros títulos da capa têm.
 
 ## Fora do escopo
 

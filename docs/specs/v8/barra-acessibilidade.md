@@ -102,13 +102,13 @@ a página no estado certo.
   Evidência: `_templates/v8/v8/shell/acessibilidade.html:5`, `_frontend/v8/src/core/shell.js:25`, `_frontend/v8/src/core/acessibilidade.js:180`.
 - V8-ACE-007 [implementado] Sem JavaScript, os botões que dependem dele (VLibras, alto contraste e
   tamanho da letra) não aparecem; os links continuam.
-  Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:271`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:288`.
 - V8-ACE-013 [implementado] Os controles que mudam a página (tamanho da letra, alto contraste, VLibras
   e modo escuro) ficam sempre à vista, fora do painel, em qualquer largura: o ajuste custa um
   toque. Em tela larga têm ícone e nome; abaixo de 64rem, só o ícone, com o nome para o leitor de
   tela. O controle ligado inverte as cores da barra. Com a letra aumentada, a barra quebra em mais
   de uma linha, em vez de sair da tela.
-  Evidência: `_templates/v8/v8/shell/acessibilidade.html:35`, `_frontend/v8/src/css/temas/oficial/shell.css:281`, `_frontend/v8/src/css/temas/oficial/shell.css:159`.
+  Evidência: `_templates/v8/v8/shell/acessibilidade.html:35`, `_frontend/v8/src/css/temas/oficial/shell.css:298`, `_frontend/v8/src/css/temas/oficial/shell.css:176`.
 
 ### Alto contraste
 
@@ -135,7 +135,7 @@ a página no estado certo.
   Evidência: `_templates/v8/base_v8.html:3`, `cmj/v8/services/s_global.py:187`.
 - V8-ACE-022 [implementado] O tamanho escolhido soma com o zoom do navegador, sem substituí-lo: é
   aplicado sobre o tamanho de letra que o navegador informa.
-  Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:51`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:68`.
 
 ### VLibras
 

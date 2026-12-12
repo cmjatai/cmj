@@ -49,15 +49,15 @@ extensão pedida.
 - V8-AVT-002 [implementado] O tamanho é de uma lista fechada: `sm`, `md`, `lg` e `xl`. Valor fora da
   lista vale `md`. O lugar de uso escolhe o tamanho: `sm` no menu do topo, `md` nos parlamentares
   da notícia e dos cartões, inclusive na capa, e `xl` na faixa da página do parlamentar.
-  Evidência: `cmj/v8/services/s_avatar.py:45`, `_frontend/v8/src/css/temas/oficial/estrutura.css:430`, `_templates/v8/v8/layouts/_shell.html:22`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
+  Evidência: `cmj/v8/services/s_avatar.py:45`, `_frontend/v8/src/css/temas/oficial/estrutura.css:429`, `_templates/v8/v8/layouts/_shell.html:22`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
 - V8-AVT-003 [implementado] O lugar de uso pode pedir o contorno, uma borda na cor da superfície para
   o avatar sobre fundo colorido, como na faixa do parlamentar. Forma, recorte e falta de imagem
-  são sempre os mesmos. Evidência: `_frontend/v8/src/css/temas/oficial/estrutura.css:437`, `_templates/v8/v8/partials/avatar.html:1`.
+  são sempre os mesmos. Evidência: `_frontend/v8/src/css/temas/oficial/estrutura.css:436`, `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-004 [implementado] Sem imagem, o avatar mostra as iniciais do nome: a primeira letra do
   primeiro e do último nome, em maiúscula, ou `?` sem nome (D1). Evidência: `cmj/v8/services/s_avatar.py:34`, `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-005 [implementado] Quando o nome aparece ao lado, o avatar é decorativo: a imagem tem texto
   alternativo vazio e as iniciais ficam ocultas ao leitor de tela. Sozinho, o avatar leva o nome
-  no texto alternativo ou no rótulo das iniciais. Evidência: `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:11`, `_frontend/v8/src/css/temas/oficial/shell.css:857`.
+  no texto alternativo ou no rótulo das iniciais. Evidência: `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:11`, `_frontend/v8/src/css/temas/oficial/shell.css:892`.
 - V8-AVT-006 [implementado] A imagem declara largura e altura, para não deslocar a página ao
   carregar, e só carrega sob demanda fora do alto da página: o topo e a faixa carregam logo.
   Evidência: `_templates/v8/v8/partials/avatar.html:1`.

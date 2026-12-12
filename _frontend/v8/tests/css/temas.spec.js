@@ -57,10 +57,54 @@ describe('CSS dos temas', () => {
     const fora = pastasDeTema()
       .filter(nome => nome !== 'oficial')
       .flatMap(nome => arquivosDoTema(nome))
-      .filter(f => /^\s*--(?:z-[a-z]+|duracao|curva)\s*:/m.test(ler(f)))
+      .filter(f => /^\s*--(?:z-[a-z]+|duracao[a-z-]*|curva|desfoque)\s*:/m.test(ler(f)))
     expect(fora).toEqual([])
     expect(tokensOficial()).toMatch(/--z-popover:\s*\d+/)
     expect(tokensOficial()).toMatch(/--duracao:\s*\d+ms/)
+    // A linha da rolagem fina passa por cima de todas as camadas (V8-OVL-001).
+    const camadas = [...tokensOficial().matchAll(/--z-([a-z]+):\s*(\d+);/g)]
+    expect(camadas.map(([, nome]) => nome)).toEqual([
+      'base', 'sticky', 'drawer', 'modal', 'toast', 'popover', 'rolagem'
+    ])
+    const alturas = camadas.map(([, , valor]) => Number(valor))
+    expect([...alturas].sort((a, b) => a - b)).toEqual(alturas)
+  })
+
+  it('V8-SHELL-066: todo texto do topo se lê sobre o vidro, com qualquer fundo, em todo tema', () => {
+    const parte = /--cor-topo-vidro: color-mix\(in srgb, var\(--cor-topo\) (\d+)%, transparent\);/g
+    const partes = [...tokensOficial().matchAll(parte)].map(m => Number(m[1]) / 100)
+    expect(partes).toHaveLength(3)
+    expect(new Set(partes).size).toBe(1)
+    const canais = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+    const misturar = (hex, fundo) =>
+      '#' +
+      canais(hex)
+        .map((c, i) => Math.round(c * partes[0] + canais(fundo)[i] * (1 - partes[0])))
+        .map(c => c.toString(16).padStart(2, '0'))
+        .join('')
+    const baixos = []
+    pastasDeTema().forEach(nome => {
+      ;['claro', 'escuro'].forEach(modo => {
+        const cor = resolvedor(nome, modo)
+        ;['#000000', '#ffffff'].forEach(fundo => {
+          const vidro = misturar(cor('--cor-topo'), fundo)
+          // O texto pede 4,5:1; a barra da página atual e os ícones coloridos, 3:1.
+          ;[['sobre-topo', 4.5], ['acento-forte', 3], ['acento', 3], ['primaria', 3]].forEach(([frente, minimo]) => {
+            const razao = contraste(cor(`--cor-${frente}`), vidro)
+            if (!(razao >= minimo)) {
+              baixos.push(`${nome} ${modo} ${fundo}: ${frente} = ${razao.toFixed(2)}`)
+            }
+          })
+        })
+      })
+    })
+    expect(baixos).toEqual([])
+
+    // No alto contraste, o topo é opaco.
+    const contrasteAlto = ler(path.join(PASTA_TEMAS, 'contraste', 'tokens.css'))
+    const opacos = [...contrasteAlto.matchAll(/--cor-topo: (#\w+);\s*--cor-topo-vidro: (#\w+);/g)]
+    expect(opacos).toHaveLength(3)
+    opacos.forEach(([, topo, vidro]) => expect(vidro).toBe(topo))
   })
 
   it('V8-TEMA-013: no oficial, toda cor tem valor no claro, no escuro e sem modo escolhido', () => {
@@ -109,7 +153,9 @@ describe('CSS dos temas', () => {
       ['realce', 'fundo', 3],
       ['sobre-topo', 'topo', 7],
       ['sobre-profunda', 'profunda', 4.5],
-      ['realce-profunda', 'profunda', 3]
+      ['realce-profunda', 'profunda', 3],
+      ['sobre-zona', 'zona', 4.5],
+      ['sobre-primaria', 'acento', 4.5]
     ]
     const baixos = []
     pastasDeTema().forEach(nome => {
@@ -124,6 +170,94 @@ describe('CSS dos temas', () => {
       })
     })
     expect(baixos).toEqual([])
+  })
+
+  it('CMS-CAP-031: na zona da capa, o crédito, mais suave, ainda se lê, em todo tema', () => {
+    const capa = semComentarios(ler(path.join(OFICIAL, 'capa.css')))
+    const mistura = /\[data-cms="credito"\] \{\s*color: color-mix\(in srgb, var\(--cor-sobre-zona\) (\d+)%, var\(--cor-zona\)\);/
+    const parte = Number(mistura.exec(capa)[1]) / 100
+    const canais = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+    pastasDeTema().forEach(nome => {
+      ;['claro', 'escuro'].forEach(modo => {
+        const cor = resolvedor(nome, modo)
+        const [letra, zona] = [cor('--cor-sobre-zona'), cor('--cor-zona')]
+        const credito = canais(letra).map((c, i) => Math.round(c * parte + canais(zona)[i] * (1 - parte)))
+        const hex = '#' + credito.map(c => c.toString(16).padStart(2, '0')).join('')
+        expect(contraste(hex, zona), `${nome} ${modo}`).toBeGreaterThanOrEqual(4.5)
+      })
+    })
+  })
+
+  it('V8-TEMA-030: o link sob o ponteiro muda de cor, sem sublinhado, e se lê em todo tema', () => {
+    pastasDeTema().forEach(nome => {
+      ;['claro', 'escuro'].forEach(modo => {
+        const cor = resolvedor(nome, modo)
+        const ponteiro = cor('--cor-link-ponteiro')
+        ;['fundo', 'superficie', 'superficie-2', 'topo'].forEach(fundo => {
+          expect(contraste(ponteiro, cor(`--cor-${fundo}`)), `${nome} ${modo} ${fundo}`).toBeGreaterThanOrEqual(4.5)
+        })
+        ;['profunda', 'zona'].forEach(fundo => {
+          const razao = contraste(cor('--cor-link-ponteiro-profunda'), cor(`--cor-${fundo}`))
+          expect(razao, `${nome} ${modo} ${fundo}`).toBeGreaterThanOrEqual(4.5)
+        })
+        expect([cor('--cor-primaria'), cor('--cor-texto')], `${nome} ${modo}`).not.toContain(ponteiro)
+      })
+    })
+    const shell = semComentarios(ler(path.join(OFICIAL, 'shell.css')))
+    expect(shell).toMatch(
+      /\.v8-body a:is\(:hover, :focus-visible\) \{\s*color: var\(--v8-link-ponteiro, var\(--cor-link-ponteiro\)\);/
+    )
+    // só o tema de alto contraste sublinha, e em todo link, com o ponteiro ou sem ele
+    const sublinham = fontes().filter(f => /(?:text-decoration(?:-line)?:|@apply[^;]*)\s*underline/.test(semComentarios(ler(f))))
+    expect(sublinham.map(f => path.relative(PASTA_CSS, f))).toEqual(['temas/contraste/regras.css'])
+  })
+
+  it('V8-TEMA-031: a imagem de um link cresce sob o ponteiro, e o link corta a sobra', () => {
+    const elementos = semComentarios(ler(path.join(OFICIAL, 'elementos.css')))
+    ;[
+      '[data-cms="galeria"] > li > a:not([class]):has(> img)',
+      '[data-cms="miniatura"]:not([class]) {',
+      'figure[data-alinhamento]:not([class]) > a:not([class]):has(> img)'
+    ].forEach(alvo => {
+      const bloco = elementos.slice(elementos.lastIndexOf(alvo))
+      expect(bloco.slice(0, bloco.indexOf('}')), alvo).toContain('overflow: hidden;')
+    })
+    // o zoom só existe com ponteiro que paira e para quem não pediu menos movimento
+    const componentes = semComentarios(ler(path.join(OFICIAL, 'componentes.css')))
+    const inicio = componentes.indexOf('@media (hover: hover) and (prefers-reduced-motion: no-preference)')
+    expect(inicio).toBeGreaterThan(0)
+    expect(componentes.match(/scale: 1\.05;/g)).toHaveLength(1)
+    expect(componentes.indexOf('scale: 1.05;')).toBeGreaterThan(inicio)
+    expect(componentes.slice(inicio)).toMatch(/transition: scale var\(--duracao-zoom\) var\(--curva\);/)
+  })
+
+  it('V8-TEMA-029: cada grupo tem matiz próprio, legível no cheio e no suave, em todo tema', () => {
+    pastasDeTema().forEach(nome => {
+      ;['claro', 'escuro'].forEach(modo => {
+        const cor = resolvedor(nome, modo)
+        ;[1, 2, 3].forEach(n => {
+          const onde = `${nome} ${modo} ${n}`
+          expect(contraste(cor(`--cor-sobre-grupo-${n}`), cor(`--cor-grupo-${n}`)), onde).toBeGreaterThanOrEqual(4.5)
+          expect(contraste(cor('--cor-texto'), cor(`--cor-grupo-${n}-suave`)), onde).toBeGreaterThanOrEqual(7)
+        })
+      })
+    })
+    const oficial = resolvedor('oficial', 'claro')
+    const cheias = [1, 2, 3].map(n => oficial(`--cor-grupo-${n}`))
+    expect(new Set(cheias).size).toBe(3)
+    expect(cheias).not.toContain(oficial('--cor-acento'))
+  })
+
+  it('V8-TEMA-019: o único botão na cor de acento é o da pesquisa da capa', () => {
+    const laranjas = fontes()
+      .filter(f => f.endsWith('.css') && !ehTokens(f))
+      .flatMap(f => blocos(ler(f)))
+      .filter(b => /v8-btn/.test(b.seletor) && /--cor-acento|--cor-brise/.test(declaracoes(b.corpo)))
+      .map(b => b.seletor)
+    expect(laranjas).toEqual([
+      '.v8-pesquisa-linha > .v8-btn-primario',
+      '.v8-pesquisa-linha > .v8-btn-primario:hover'
+    ])
   })
 
   it('V8-TEMA-026: a fonte é servida pelo portal, com a licença ao lado, e nada vem de fora', () => {

@@ -115,7 +115,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/_shell.html:14`, `_templates/v8/v8/layouts/_shell.html:56`, `_templates/v8/v8/layouts/_shell.html:90`.
 - V8-TPL-022 [implementado] Os layouts que estendem `_shell.html` não redefinem o block `layout`: só
   sobrescrevem blocks de região. A ordem das regiões é a mesma nos três. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:22`, `_templates/v8/v8/layouts/app_topbar.html:9`,
+  `_templates/v8/v8/layouts/app_sidebar.html:21`, `_templates/v8/v8/layouts/app_topbar.html:9`,
   `_templates/v8/v8/layouts/landing.html:9`.
 - V8-TPL-023 [implementado] Toda página de layout com shell tem um único `<main id="conteudo">`, com
   as docas `[data-v8-doca="left"]` e `[data-v8-doca="right"]` ao lado dele. Evidência:
@@ -135,7 +135,9 @@ Regras de outras specs que mudaram com esta (D9):
     sem casa cadastrada, a marca não é escrita. Depois vêm os sub-blocks `footer_nav`, que nasce
     vazio, e `footer_info`, com a localização (V8-TPL-027) e o funcionamento (V8-TPL-028);
   - a segunda traz o sub-block `footer_base`, com as redes sociais (V8-TPL-026), e, no canto
-    direito e fora do block, a assinatura: "PortalCMJ" e, embaixo, a linha de texto neutro (D8);
+    direito e fora do block, a assinatura, "PortalCMJ" e, embaixo, a linha de texto neutro (D8), e,
+    à direita dela, o link do Radar da Transparência Pública (`docs/specs/cms/acesso-informacao.md`,
+    CMS-AIN-035);
   - as duas têm a textura do `bg.png`, um granulado quase branco multiplicado pela cor, e a cor
     profunda da barra de serviço (`shell.md`, V8-SHELL-064): a primeira, a própria; a segunda, 15%
     mais escura, em todo tema e modo, pelos tokens `--cor-rodape-principal` e `--cor-rodape-base`,
@@ -146,15 +148,15 @@ Regras de outras specs que mudaram com esta (D9):
   - o rodapé fica depois do `<main>` e da barra lateral, no fim do documento e sem posição fixa, e
     a página que ocupa a altura da tela pode esvaziar o block `footer` (V8-TPL-051).
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:88-146`,
+  Evidência: `_templates/v8/v8/layouts/_shell.html:88-150`,
   `_templates/v8/v8/layouts/_shell.html:92`, `_templates/v8/v8/layouts/_shell.html:128`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1396`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1417`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1422-1439`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1487`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1508`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1515-1532`,
   `_templates/v8/v8/layouts/_shell.html:139`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1461`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1483`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1515`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1561`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1599`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1631`.
 - V8-TPL-026 [implementado] O conteúdo padrão do `footer_base` são os links para as redes sociais
   da Câmara, nesta ordem: YouTube, Facebook, X, Instagram e Telegram, com os endereços da barra do
   v2018 (`_templates/v2018/social_links_global.html`), todos em `https`. Detalhes (D11):
@@ -166,9 +168,9 @@ Regras de outras specs que mudaram com esta (D9):
   - a página que quer acrescentar algo ao `footer_base` mantém as redes com `{{ block.super }}`.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:131`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1548`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1575`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1584`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1664`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1691`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1700`.
 - V8-TPL-027 [implementado] O conteúdo padrão do `footer_info` começa pela localização da casa,
   lida do cadastro da `CasaLegislativa` pelo `casa_cache()` (a fonte em cache da D10): o título
   "LOCALIZAÇÃO:" em negrito e, num `<address>`, um dado por linha, só os que têm valor: endereço;
@@ -177,7 +179,7 @@ Regras de outras specs que mudaram com esta (D9):
   localização não sai. O texto do cadastro sai escapado. Evidência:
   `cmj/v8/services/s_casa.py:99`, `cmj/v8/services/s_casa.py:115`,
   `cmj/v8/templatetags/v8_tags.py:80`, `_templates/v8/v8/layouts/_shell.html:102`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1520`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1636`.
 - V8-TPL-028 [implementado] Depois da localização, o `footer_info` traz o funcionamento da casa,
   com o texto do rodapé do v2018 (`_templates/v2018/base_footer.html`), sem as quebras de linha
   fixas, para ele se distribuir na largura da coluna (D11): o
@@ -185,7 +187,7 @@ Regras de outras specs que mudaram com esta (D9):
   recesso. É a última coluna da primeira parte, alinhada à direita; como a coluna do v2018, ocupa
   o que sobra da linha, com o texto quebrando dentro dela, e desce para a linha seguinte quando
   sobra menos de 18rem. O texto fica escrito no template, como no v2018 (D11). Evidência: `_templates/v8/v8/layouts/_shell.html:115`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1529`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1645`.
 
 ### Layouts concretos
 
@@ -195,19 +197,19 @@ Regras de outras specs que mudaram com esta (D9):
   lateral esquerda, que começa pelo botão com o título do contexto (V8-SHELL-007) e segue com esse
   menu, e `html_attrs` com `data-sidebar`. A área de trabalho ocupa toda a largura que sobra. Evidência:
   `_templates/v8/v8/layouts/app_sidebar.html:4`, `_templates/v8/v8/layouts/app_sidebar.html:6-13`,
-  `_templates/v8/v8/layouts/app_sidebar.html:14-28`.
+  `_templates/v8/v8/layouts/app_sidebar.html:14-27`.
 - V8-TPL-031 [implementado] `app_topbar.html` é o layout de navegação superior: preenche
   `header_nav` com o menu na horizontal e `header_start` com o botão que abre o menu em tela
   estreita, e deixa `aside` vazio. O conteúdo fica centralizado, com largura máxima dada por um
   token de `tokens.css`. Não emite `data-sidebar`. Evidência:
-  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:1392`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:115`.
+  `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:1483`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:143`.
 - V8-TPL-032 [implementado] `landing.html` é o layout de capa: preenche `header_nav` e
   `header_start` como o `app_topbar`. O `hero` ocupa a largura inteira da página, antes do
   conteúdo, e nasce vazio, para a página preencher. Não tem `aside` nem trilha, e não sobrescreve o
   rodapé, que vem do `_shell.html` (V8-TPL-025, D10). Evidência:
   `_templates/v8/v8/layouts/landing.html:10`, `_templates/v8/v8/layouts/landing.html:12`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1403`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1494`.
 - V8-TPL-033 [implementado] `minimal.html` não tem cabeçalho, navegação, `aside`, rodapé nem docas:
   só o `<main id="conteudo">`, com os blocks `messages` e `content`. Evidência:
   `_templates/v8/v8/layouts/minimal.html:4`.
@@ -232,7 +234,7 @@ Regras de outras specs que mudaram com esta (D9):
   inclui. O painel de Acesso à Informação da faixa (`docs/specs/cms/acesso-informacao.md`) ocupa
   três: `acesso_informacao.html`, com o `{% cache %}`, que só o `_shell.html` inclui,
   `acesso_informacao_itens.html`, com a recursão dos itens, e `acesso_informacao_marcas.html`,
-  com o Radar e o selo. Marca, botão de modo, área do usuário e trilha não são parciais: ficam
+  com o selo. Marca, botão de modo, área do usuário e trilha não são parciais: ficam
   nos blocks de `_shell.html`. Evidência: `_templates/v8/v8/shell/icones.html:1`,
   `_templates/v8/v8/shell/menu.html:6`, `_templates/v8/v8/shell/menu_itens.html:11`,
   `_templates/v8/v8/shell/menu_usuario_itens.html:7`, `_templates/v8/v8/shell/mensagens.html:4`,
@@ -241,7 +243,7 @@ Regras de outras specs que mudaram com esta (D9):
   incluem a mesma parcial de menu. O menu principal no cabeçalho dos três usa a mesma entrada de
   cache; a barra lateral, a do contexto dela. A diferença entre a lateral e o cabeçalho é só de
   CSS. Evidência: `_templates/v8/v8/layouts/app_sidebar.html:12`,
-  `_templates/v8/v8/layouts/app_sidebar.html:25`,
+  `_templates/v8/v8/layouts/app_sidebar.html:24`,
   `_templates/v8/v8/layouts/app_topbar.html:10`, `_templates/v8/v8/layouts/landing.html:10`.
 
 ### Nível 3: páginas

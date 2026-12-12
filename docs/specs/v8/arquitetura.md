@@ -162,7 +162,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-051 [retirada] Cores, espaçamentos de layout, durações de animação e camadas de z-index
   eram tokens declarados em um único arquivo, `src/css/tokens.css`. Substituída por V8-TEMA-011.
 - V8-ARQ-052 [implementado] Os primitivos de overlay, popover e tooltip vêm do Reka UI. Evidência:
-  `_frontend/v8/src/overlays/OverlayFrame.vue:144`.
+  `_frontend/v8/src/overlays/OverlayFrame.vue:137`.
 
 ### Restos do v6
 

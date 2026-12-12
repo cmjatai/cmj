@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia por delegação do responsável, todas na recomendação
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `901eb9425`)
 Código principal: `cmj/cms/services/s_capa_videos.py`, `cmj/cms/services/s_capa.py`,
 `cmj/cms/conferencia/capa.py`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html`,
 `_templates/v8/v8/partials/cms/capa/tv-camara.html`,
@@ -156,7 +156,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   publicação mais nova para a mais antiga, depois pela criação mais nova e pelo número da
   página. Evidência: `cmj/cms/services/s_capa_videos.py:101`, `cmj/cms/services/s_capa_videos.py:203`.
 - CMS-CVI-006 [implementado] Sem nenhum vídeo para o usuário, o bloco não aparece, nem como espaço
-  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_videos.py:232`, `cmj/cms/services/s_capa.py:324`.
+  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_videos.py:232`, `cmj/cms/services/s_capa.py:441`.
 
 ### Transmissão ao vivo
 
@@ -177,30 +177,40 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
 
 ### Blocos na capa
 
-- CMS-CVI-020 [implementado] O bloco "TV Câmara - Ao Vivo" é o primeiro dos blocos da capa, logo
-  depois da abertura (`capa-destaques.md`, CMS-CAP-034 e D11), com título de segundo nível. Ele
-  mostra um cartão com a miniatura, a marca "Ao vivo agora" e o título, de terceiro nível; a
-  miniatura e o título levam à página do vídeo, onde está o player. A capa não tem player (D1).
-  Evidência: `cmj/cms/services/s_capa.py:304`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:2`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:9`.
+- CMS-CVI-020 [implementado] O bloco da transmissão ao vivo fica entre o Acesso Rápido e os
+  destaques principais, emendado a eles (`capa-destaques.md`, CMS-CAP-034 e D14). O título dele, de segundo nível, é
+  "Ao vivo agora na TV Câmara", e o da transmissão, de terceiro. A miniatura, o título e o botão
+  "Assistir agora" levam à página do vídeo, onde está o player. A capa não tem player (D1).
+  Evidência: `cmj/cms/services/s_capa_videos.py:250`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:4`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6-8`.
 - CMS-CVI-021 [implementado] O bloco "TV Câmara" é registrado depois dos destaques e das sessões e
-  antes das "Notícias Institucionais", com título de segundo nível. Cada vídeo sai no cartão da
+  antes das notícias, com título de segundo nível. Cada vídeo sai no cartão da
   lista de vídeos (`videos.md`, CMS-VID-021 e 022), com título de terceiro nível: miniatura,
   duração, título, que é o link para a página, data de publicação e contagens; o agendado sai
   marcado como "Estreia programada", com a data. O título do cartão tem o mesmo tamanho e as
-  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:305`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:881`.
-- CMS-CVI-022 [implementado] Abaixo dos cartões, o link "Veja mais vídeos" leva à seção do espelho do
+  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:414`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:829`.
+- CMS-CVI-022 [implementado] Na linha do título, à direita, o link "Veja mais vídeos" leva à seção do espelho do
   canal, que é a seção das páginas de vídeo que apontam um registro (`videos.md`, CMS-VID-002;
   hoje `galerias/videos`), pelo endereço gravado dela, quando o usuário a lê. A seção é a da
   candidata mais nova que aponta um registro, sem endereço fixo nos serviços (D9); sem ela, ou
-  sem leitura da seção, o link não aparece. Evidência: `cmj/cms/services/s_capa_videos.py:206`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:9`.
+  sem leitura da seção, o link não aparece. Evidência: `cmj/cms/services/s_capa_videos.py:206`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:4`.
 - CMS-CVI-023 [implementado] A página restrita aparece marcada como restrita para quem a lê
-  (`videos.md`, CMS-VID-024; D6). Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:5`, `_templates/v8/v8/partials/cms/cartao_de_video.html:3`.
+  (`videos.md`, CMS-VID-024; D6). Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:3`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:3`.
 - CMS-CVI-024 [implementado] Os dois blocos ocupam a largura toda da capa. Os cartões da TV Câmara
-  ficam em colunas que se ajustam à largura, como na lista de vídeos: quatro em tela larga, um
-  sob o outro em tela estreita. O cartão da transmissão é uma faixa baixa, na cor de acento
-  (V8-TEMA-019), com a miniatura ao lado do título, para abrir a capa sem empurrar o resto; sem
-  espaço para os dois, um embaixo do outro.
-  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:890`, `_frontend/v8/src/css/temas/oficial/elementos.css:854`, `_frontend/v8/src/css/temas/oficial/elementos.css:387`.
+  ficam os quatro lado a
+  lado em tela larga, dois a dois na média e um sob o outro em tela estreita, para nenhum sobrar
+  sozinho na fileira. A transmissão é uma tarja na zona azul da capa (`--cor-zona`),
+  de ponta a ponta do `v8-main`, com o conteúdo alinhado ao resto da capa (D10); sem espaço entre
+  ela e os destaques, os dois formam uma zona só (`capa-destaques.md`, CMS-CAP-031):
+  - a miniatura fica ao lado do texto; em tela estreita, acima dele
+    e na largura toda;
+  - só o aviso "Ao vivo agora" leva a cor de acento (V8-TEMA-019). O ponto dele pulsa três vezes, em
+    menos de cinco segundos, e para; com `prefers-reduced-motion`, não pulsa;
+  - o botão é claro, com a letra na cor da tarja.
+
+  A miniatura da transmissão e a de todo cartão de vídeo, na capa e na lista, têm o sinal de tocar no
+  canto de baixo, à esquerda, com 70% de opacidade, e opaco com o ponteiro sobre a miniatura (D11).
+
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:329`, `_frontend/v8/src/css/temas/oficial/capa.css:291`, `_frontend/v8/src/css/temas/oficial/capa.css:362-453`, `_frontend/v8/src/css/temas/oficial/elementos.css:802`, `_frontend/v8/src/css/temas/oficial/elementos.css:371`.
 
 ### Conferência
 
@@ -210,7 +220,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   o portal atual tem em transmissão; com um só registro em transmissão, os dois lados mostram o
   mesmo, e a transmissão que só o portal atual mostra sai como divergência. Com o tipo da capa
   ligado no servidor, confere que a tela mostra os mesmos títulos no bloco "TV Câmara".
-  Evidência: `cmj/cms/conferencia/capa.py:129`, `cmj/cms/conferencia/capa.py:143`, `cmj/cms/conferencia/capa.py:275`.
+  Evidência: `cmj/cms/conferencia/capa.py:130`, `cmj/cms/conferencia/capa.py:144`, `cmj/cms/conferencia/capa.py:278`.
 
 ## Requisitos de segurança
 
@@ -235,18 +245,18 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 - CMS-CVI-043 [implementado] Título e marcas saem com escape, sem marcação: hoje o título do cartão
   sai como HTML. Os nomes dos programas diários são comparados como texto, sem expressão montada
   a partir de dado. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_capa_videos.py:161`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:9`.
+  Evidência: `cmj/cms/services/s_capa_videos.py:161`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:7`.
 - CMS-CVI-044 [implementado] Os dois blocos não põem na capa player, script, quadro nem fonte de
   outra origem (D1). O único pedido deles a outra origem é o das miniaturas: até cinco imagens,
   sem script, de host da lista fechada, pedidas sem o endereço da página e com carregamento
   adiado pelo navegador. É o primeiro pedido da capa a outra origem, numa exceção à
   `capa-destaques.md`, CMS-CAP-046, parecida com a da `incorporacao.md`, CMS-INC-012 (D8). O
   player só carrega na página do vídeo, que o visitante escolhe abrir. Item da varredura: 5.
-  Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:4`.
+  Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:4`, `_templates/v8/v8/partials/cms/cartao_de_video.html:4`.
 - CMS-CVI-045 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada (`capa-destaques.md`, CMS-CAP-045). A falha de um bloco fica registrada
   só com o nome da classe do erro, sem título nem endereço. Item da varredura: 5.
-  Evidência: `cmj/cms/services/s_capa.py:340`, `cmj/cms/views/v_capa.py:29`.
+  Evidência: `cmj/cms/services/s_capa.py:457`, `cmj/cms/views/v_capa.py:29`.
 - CMS-CVI-046 [implementado] Os dois blocos fazem um número fixo de consultas, qualquer que seja o
   número de vídeos. A consulta dos candidatos traz do banco no máximo 100 páginas, com só o
   estado e a data de estreia do registro de cada uma. A busca da transmissão confere o estado de
@@ -270,12 +280,12 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 | `PaginasDeVideoDaCapa` | serviços | Template Method | A base das duas consultas acima: os filtros, a ordem e o teto; cada uma diz o filtro próprio e o que lê do registro (decidido na implementação) |
 | `SecaoDoCanal` | serviços | Repository | A seção da candidata mais nova que aponta um registro e o endereço gravado dela, pelo serviço da seção, quando o usuário a lê; nenhum endereço fixo (CMS-CVI-022, D9) |
 | `VideosDaCapaProntos` | serviços | Value Object | Título, cartões e o endereço de "Veja mais vídeos"; falso sem cartão, para o bloco não aparecer |
-| `BlocoDaTransmissaoAoVivo` | serviços | Strategy | Um `BlocoDaCapa` (nome `transmissao-ao-vivo`, ordem 5); monta o cartão com o `MontadorDeVideos.cartoes` da D10 |
+| `BlocoDaTransmissaoAoVivo` | serviços | Strategy | Um `BlocoDaCapa` (nome `transmissao-ao-vivo`, ordem 9); monta o cartão com o `MontadorDeVideos.cartoes` da D10 |
 | `BlocoDaTvCamara` | serviços | Strategy | Um `BlocoDaCapa` (nome `tv-camara`, ordem 40); junta candidatos, escolha, cartões e link |
 | `BlocosDaCapa.padrao()` | serviços | Registry | Ganha os dois blocos |
 | `partials/cms/capa/transmissao-ao-vivo.html`, `partials/cms/capa/tv-camara.html` | templates | | O desenho dos dois blocos |
 | `partials/cms/cartao_de_video.html` | templates | | Recebe o nível do título, com o de hoje como padrão |
-| Cartão da transmissão e título do cartão de vídeo | `elementos.css` | | O cartão da transmissão, uma faixa na cor de acento (CMS-CVI-024); a regra do título do cartão passa a valer para o nível recebido, `[data-cms="cartao-de-video"] :is(h2, h3)` (CMS-CVI-021) |
+| Cartão da transmissão e título do cartão de vídeo | `capa.css` e `elementos.css` | | A tarja da transmissão (CMS-CVI-024), no `capa.css`; a regra do título do cartão passa a valer para o nível recebido, `[data-cms="cartao-de-video"] :is(h2, h3)` (CMS-CVI-021) |
 | `ConferidorDaCapa` | conferência | | Ganha as duas comparações (CMS-CVI-030) |
 
 Os blocos seguem o contrato `BlocoDaCapa` sem herdar dele, como o de Acesso Rápido, num módulo
@@ -345,7 +355,7 @@ Decisões tomadas na implementação, em 2026-12-05, pela opção que seria a re
   uma diz o filtro próprio e o que lê do registro. A peça não estava no desenho.
 - O cartão da transmissão é um parcial próprio com a marcação do cartão de vídeo
   (`data-cms="cartao-de-video"`), para herdar a borda, a miniatura e o título, mas só com a
-  miniatura, a marca "Ao vivo agora", a marca de restrita e o título, como a CMS-CVI-020 lista:
+  miniatura, a marca "Ao vivo agora", a marca de restrita, o título e o botão, como a CMS-CVI-020 lista:
   sem data, duração nem contagens. A marca é fixa: o bloco só tem página cujo registro está em
   transmissão.
 - O nível do título do cartão de vídeo chega pela variável `nivel_do_titulo`, com 2 como
@@ -496,6 +506,15 @@ continua, com carregamento adiado e sem o endereço da página (CMS-CVI-044, D8)
   seção do canal; (b) mexe no migrador por um ganho só desta parte, e (c) cria duas fontes para
   a mesma lista.
   Decisão (2026-12-05, por delegação do responsável, na recomendação): (a).
+- D10. O desenho da transmissão na capa (CMS-CVI-020 e 024). O cartão laranja claro mostrava o
+  aviso no menor texto do bloco, sem nada que convidasse a clicar. Visto na tela, com a transmissão
+  simulada, o responsável pediu a versão proposta (2026-12-12): a tarja na cor profunda, com o aviso
+  em destaque, o sinal de tocar e o botão "Assistir agora". O nome "TV Câmara - Ao Vivo" e o aviso
+  diziam a mesma coisa e viraram uma frase só. Aprovada na tela (2026-12-12). No mesmo dia, o responsável levou a tarja da
+  abertura para baixo do Acesso Rápido, ligada aos destaques (`capa-destaques.md`, D14).
+- D11. O sinal de tocar nos cartões de vídeo (CMS-CVI-024). Pedido do responsável (2026-12-12): o
+  mesmo da transmissão, um pouco transparente e opaco com o ponteiro em cima. Como o cartão é o mesmo,
+  vale também na lista de vídeos.
 
 ## Fora do escopo
 

@@ -1,0 +1,274 @@
+/*
+ * Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-014 a 017): cada grupo tem um matiz
+ * da foto da Câmara, que vale para o botão, o painel e os ícones dele. O mesmo desenho serve aos botões
+ * da ilha e aos grupos em sequência que o Django entrega.
+ */
+
+@keyframes v8-acesso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@keyframes v8-acesso-mostra {
+  to {
+    visibility: visible;
+    max-height: none;
+    margin-top: 1.5rem;
+  }
+}
+
+@layer components {
+  /* O matiz é o da posição do grupo; do quarto em diante, a sequência recomeça. */
+  [data-cms="acesso-rapido"] :is(.v8-abas-gatilho, [data-cms="grupo-de-acesso"]):nth-of-type(3n + 1),
+  [data-cms="acesso-rapido"] .v8-abas-painel:nth-child(3n + 2) {
+    --v8-tom: var(--cor-grupo-1);
+    --v8-tom-suave: var(--cor-grupo-1-suave);
+    --v8-sobre-tom: var(--cor-sobre-grupo-1);
+  }
+
+  [data-cms="acesso-rapido"] :is(.v8-abas-gatilho, [data-cms="grupo-de-acesso"]):nth-of-type(3n + 2),
+  [data-cms="acesso-rapido"] .v8-abas-painel:nth-child(3n + 3) {
+    --v8-tom: var(--cor-grupo-2);
+    --v8-tom-suave: var(--cor-grupo-2-suave);
+    --v8-sobre-tom: var(--cor-sobre-grupo-2);
+  }
+
+  [data-cms="acesso-rapido"] :is(.v8-abas-gatilho, [data-cms="grupo-de-acesso"]):nth-of-type(3n + 3),
+  [data-cms="acesso-rapido"] .v8-abas-painel:nth-child(3n + 4) {
+    --v8-tom: var(--cor-grupo-3);
+    --v8-tom-suave: var(--cor-grupo-3-suave);
+    --v8-sobre-tom: var(--cor-sobre-grupo-3);
+  }
+
+  /*
+   * Os grupos são botões soltos, cada um na cor dele: cheio quando é o escolhido, no tom suave quando não
+   * é. Continuam sendo abas para o teclado e o leitor de tela (V8-CMP-005).
+   */
+  [data-cms="acesso-rapido"] .v8-abas-lista {
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    border: 0;
+  }
+
+  [data-cms="acesso-rapido"] .v8-abas-gatilho,
+  [data-cms="acesso-rapido"] [data-cms="grupo-de-acesso"] > :is(h2, h3, h4) {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.375rem 1.25rem;
+    border: 1px solid var(--v8-tom);
+    border-radius: var(--raio);
+    font-family: var(--fonte-base);
+    font-size: 1rem;
+    font-stretch: 100%;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  [data-cms="acesso-rapido"] .v8-abas-gatilho {
+    background: var(--v8-tom-suave);
+    color: var(--cor-texto);
+    transition:
+      background-color var(--duracao) var(--curva),
+      color var(--duracao) var(--curva);
+  }
+
+  [data-cms="acesso-rapido"] .v8-abas-gatilho:hover {
+    background: color-mix(in srgb, var(--v8-tom) 22%, var(--v8-tom-suave));
+  }
+
+  [data-cms="acesso-rapido"] .v8-abas-gatilho[data-state="active"],
+  [data-cms="acesso-rapido"] [data-cms="grupo-de-acesso"] > :is(h2, h3, h4) {
+    background: var(--v8-tom);
+    color: var(--v8-sobre-tom);
+  }
+
+  /* Sem as abas, o título do grupo ocupa o lugar do botão dele, com o mesmo desenho. */
+  [data-cms="acesso-rapido"] [data-cms="grupo-de-acesso"] > :is(h2, h3, h4) {
+    margin-bottom: 0.75rem;
+  }
+
+  /*
+   * Com título, os botões ficam na linha dele, à direita, e o painel embaixo, na largura toda. Quando os
+   * dois não cabem lado a lado, os botões descem e começam à esquerda. A ilha e as abas são só caixas:
+   * com display: contents, os botões e o painel se arrumam junto com o título. O primeiro grupo faz o
+   * mesmo enquanto a ilha não monta, para nada mudar de lugar.
+   */
+  [data-cms="acesso-rapido"]:has(> h2) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+
+    > [data-vue-island]:has(> .v8-abas),
+    > [data-vue-island] > .v8-abas {
+      display: contents;
+    }
+
+    > [data-vue-island],
+    .v8-abas-painel,
+    [data-cms="grupo-de-acesso"] > [data-cms="cartoes-de-acesso"] {
+      flex: 0 0 100%;
+      min-width: 0;
+    }
+  }
+
+  @media (scripting: enabled) {
+    [data-cms="acesso-rapido"]:has(> h2) {
+      > [data-vue-island],
+      > [data-vue-island] > [data-cms="grupo-de-acesso"]:first-of-type {
+        display: contents;
+      }
+
+      > [data-vue-island] > [data-cms="grupo-de-acesso"]:not(:first-of-type) {
+        flex: 0 0 100%;
+      }
+    }
+  }
+
+  /* O painel é um bloco próprio, no tom suave do grupo escolhido. */
+  [data-cms="acesso-rapido"] .v8-abas-painel,
+  [data-cms="grupo-de-acesso"] > [data-cms="cartoes-de-acesso"] {
+    padding: 1.25rem 1rem;
+    border-radius: var(--raio-lg);
+    background: var(--v8-tom-suave);
+  }
+
+  [data-cms="grupo-de-acesso"] + [data-cms="grupo-de-acesso"] {
+    margin-top: 1.5rem;
+  }
+
+  /*
+   * O número máximo de colunas acompanha o de atalhos: até 8, duas; até 16, três; acima disso, quatro.
+   * Assim os grupos ficam com alturas próximas, e trocar de aba não faz a página embaixo pular. A
+   * largura mínima cresce com a letra: quando não cabem todas, sobram menos colunas.
+   */
+  [data-cms="cartoes-de-acesso"] {
+    --v8-colunas: 2;
+    --v8-vao: 1rem;
+    --v8-minimo: 13rem;
+    --v8-fatia: calc((100% - (var(--v8-colunas) - 1) * var(--v8-vao)) / var(--v8-colunas));
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--v8-minimo), var(--v8-fatia))), 1fr));
+    gap: 0.25rem var(--v8-vao);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v8-abas-painel > [data-cms="cartoes-de-acesso"] {
+    animation: v8-acesso-entra var(--duracao) var(--curva);
+  }
+
+  @media (width >= 48rem) {
+    [data-cms="cartoes-de-acesso"]:has(> :nth-child(9)) {
+      --v8-colunas: 3;
+    }
+  }
+
+  @media (width >= 64rem) {
+    [data-cms="cartoes-de-acesso"]:has(> :nth-child(17)) {
+      --v8-colunas: 4;
+    }
+  }
+
+  [data-cms="cartao-de-acesso"] > a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    min-height: 3.25rem;
+    padding: 0.375rem 1rem 0.375rem 0.5rem;
+    border-radius: var(--raio);
+    color: var(--cor-texto);
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      background-color var(--duracao) var(--curva),
+      color var(--duracao) var(--curva);
+  }
+
+  /* O ícone num ladrilho da cor do grupo. */
+  [data-cms="cartao-de-acesso"] > a > .v8-icone:first-child {
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border-radius: var(--raio);
+    background: var(--v8-tom);
+    color: var(--v8-sobre-tom);
+  }
+
+  /*
+   * A seta de quem sai do portal, discreta, na linha do nome, depois da última palavra. A margem negativa
+   * a tira da conta da largura: ela avança no espaço entre as colunas, em vez de cair sozinha na linha
+   * de baixo.
+   */
+  [data-cms="cartao-de-acesso"] [data-cms="externo"] {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline: 0.25em -1.25em;
+    color: var(--cor-texto-suave);
+    vertical-align: -0.125em;
+  }
+
+  [data-cms="cartao-de-acesso"] > a:is(:hover, :focus-visible) {
+    background: var(--cor-superficie);
+    color: var(--cor-link-ponteiro);
+  }
+
+  /*
+   * Com JavaScript, só o primeiro grupo aparece até a ilha montar as abas: sem isso, os três surgiam
+   * empilhados e encolhiam em seguida. Se a ilha não vier, por falha na rede, os outros aparecem
+   * depois da espera.
+   */
+  @media (scripting: enabled) {
+    [data-vue-island] > [data-cms="grupo-de-acesso"]:not(:first-of-type) {
+      visibility: hidden;
+      overflow: hidden;
+      max-height: 0;
+      margin-top: 0;
+      animation-name: v8-acesso-mostra;
+      animation-delay: var(--duracao-espera);
+      animation-fill-mode: forwards;
+    }
+  }
+
+  @media (width < 40rem) {
+    [data-cms="acesso-rapido"] .v8-abas-gatilho {
+      padding-inline: 0.875rem;
+      font-size: 0.9375rem;
+    }
+
+    [data-cms="acesso-rapido"] .v8-abas-painel,
+    [data-cms="grupo-de-acesso"] > [data-cms="cartoes-de-acesso"] {
+      padding: 0.75rem 0.375rem;
+    }
+
+    [data-cms="cartoes-de-acesso"] {
+      --v8-vao: 0.25rem;
+      --v8-minimo: 9.25rem;
+    }
+
+    [data-cms="cartao-de-acesso"] > a {
+      gap: 0.5rem;
+      padding-inline: 0.375rem 0.875rem;
+      font-size: 0.875rem;
+      font-stretch: 90%;
+    }
+
+    [data-cms="cartao-de-acesso"] > a > .v8-icone:first-child {
+      width: 2rem;
+      height: 2rem;
+      padding: 0.4375rem;
+    }
+  }
+}

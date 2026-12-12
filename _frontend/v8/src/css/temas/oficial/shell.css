@@ -5,6 +5,14 @@
  */
 
 @layer base {
+  /*
+   * A barra da página inteira é a do navegador, sempre à vista e na largura dela, nas cores da linha
+   * das áreas que rolam (V8-SHELL-037). Sem JavaScript, as outras barras herdam as mesmas cores.
+   */
+  html {
+    scrollbar-color: var(--cor-rolagem) var(--cor-fundo);
+  }
+
   body.v8-body {
     margin: 0;
     background: var(--cor-fundo);
@@ -18,8 +26,17 @@
     outline-offset: 2px;
   }
 
+  /*
+   * O link se destaca pela cor, sem sublinhado (V8-TEMA-030). A área de fundo escuro troca a cor do
+   * ponteiro por --v8-link-ponteiro. Componente com cor própria, como o botão, responde pelo fundo.
+   */
   .v8-body a {
     color: var(--cor-primaria);
+    transition: color var(--duracao) var(--curva);
+  }
+
+  .v8-body a:is(:hover, :focus-visible) {
+    color: var(--v8-link-ponteiro, var(--cor-link-ponteiro));
   }
 }
 
@@ -340,6 +357,27 @@
   }
 
   /*
+   * Vidro fosco (V8-SHELL-066): com o topo compacto, só o menu fica preso, e o conteúdo passa por
+   * baixo dele desfocado. Sem backdrop-filter no navegador, o topo continua opaco.
+   */
+  @supports (backdrop-filter: blur(1px)) {
+    .v8-vidro,
+    html[data-v8-topo="compacto"] .v8-topbar {
+      background: var(--cor-topo-vidro);
+      backdrop-filter: blur(var(--desfoque)) saturate(1.6);
+    }
+
+    /* Quem pediu menos transparência ou mais contraste ao sistema tem o topo opaco. */
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+      .v8-vidro,
+      html[data-v8-topo="compacto"] .v8-topbar {
+        background: var(--cor-topo);
+        backdrop-filter: none;
+      }
+    }
+  }
+
+  /*
    * A linha do brise (V8-SHELL-065): embaixo do topo, um fio na cor dos brises da fachada e, encostado
    * nele, outro na cor da sombra deles. A altura conta os dois.
    */
@@ -486,7 +524,7 @@
     }
 
     .v8-faixa-marca {
-      flex: 1 1 9.5rem;
+      flex: 1 1 11.5rem;
       min-width: 0;
     }
 
@@ -497,11 +535,18 @@
     }
   }
 
+  /* No celular, o botão do painel quebra em duas linhas, para o nome da Câmara caber em duas também. */
+  @media (width < 30rem) {
+    .v8-faixa > .v8-acesso {
+      max-width: 8.75rem;
+    }
+  }
+
   /*
    * Painel de Acesso à Informação (docs/specs/cms/acesso-informacao.md, CMS-AIN-032 a 043): à
-   * direita da faixa, com o Radar e o selo. Aberto, cobre a página logo abaixo da faixa, na largura
-   * do conteúdo, acima da topbar. Em tela estreita, as colunas se empilham, e o Radar e o selo
-   * passam para dentro dele. As imagens são do v8 e entram pelo CSS.
+   * direita da faixa, com o selo. Aberto, cobre a página logo abaixo da faixa, na largura
+   * do conteúdo, acima da topbar. Em tela estreita, as colunas se empilham, e o selo passa
+   * para dentro dele. As imagens são do v8 e entram pelo CSS.
    */
   .v8-acesso {
     display: flex;
@@ -595,8 +640,8 @@
     text-decoration: none;
   }
 
-  .v8-body .v8-acesso-link:hover {
-    text-decoration: underline;
+  .v8-body .v8-acesso-link:is(:hover, :focus-visible) {
+    color: var(--cor-link-ponteiro);
   }
 
   .v8-acesso-descricao {
@@ -609,16 +654,6 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  .v8-acesso-radar {
-    display: block;
-    width: 7.5rem;
-    height: 2.75rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: var(--raio);
-    background: var(--cor-papel) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
-    background-origin: content-box;
   }
 
   .v8-acesso-selo {
@@ -885,35 +920,28 @@
   }
 
   /*
-   * Rolagem fina (V8-SHELL-037), também no corpo dos drawers (V8-OVL-035). No elemento que o
-   * rolagem.js assumiu, a barra nativa sai e fica uma linha sobre o conteúdo, a mesma em todo
-   * navegador, que aparece com o movimento do mouse e com a rolagem. O trilho tem altura zero e
-   * fica preso ao topo da janela de rolagem; o pino é a linha, que engrossa sob o mouse e no
-   * arraste.
+   * Rolagem fina (V8-SHELL-037), em toda área que rola dentro da página. Com o rolagem.js no ar, as
+   * barras nativas saem e fica uma linha sobre o conteúdo, a mesma em todo navegador, que aparece
+   * com o movimento do mouse e com a rolagem. O pino é a linha, que engrossa sob o mouse e no
+   * arraste; o rolagem.js o leva para a borda da área da vez.
    */
-  [data-v8-rolagem-pronta] {
+  :where(html[data-v8-rolagem-fina]) :where(body *) {
     scrollbar-width: none;
   }
 
-  [data-v8-rolagem-pronta]::-webkit-scrollbar {
+  :where(html[data-v8-rolagem-fina] body *)::-webkit-scrollbar {
     display: none;
   }
 
-  .v8-rolagem-trilho {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
-    height: 0;
-  }
-
   .v8-rolagem-pino {
-    position: absolute;
+    position: fixed;
     top: 0;
-    right: 0.125rem;
-    width: 0.25rem;
+    left: 0;
+    z-index: var(--z-rolagem);
     border-radius: var(--raio-pilula);
-    background: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+    background: var(--cor-rolagem);
     opacity: 0;
+    /* Um modal aberto desliga o ponteiro no resto da página, mas não na linha. */
     pointer-events: none;
     touch-action: none;
     transition:
@@ -922,22 +950,44 @@
       background-color var(--duracao) var(--curva);
   }
 
-  /* Área de pegar maior que a linha, sem passar da borda direita, para não criar rolagem lateral. */
+  .v8-rolagem-pino[data-v8-sentido="vertical"] {
+    width: 0.25rem;
+  }
+
+  .v8-rolagem-pino[data-v8-sentido="horizontal"] {
+    height: 0.25rem;
+    transition-property: opacity, height, background-color;
+  }
+
+  /* Área de pegar maior que a linha, sem passar da borda da área que rola. */
   .v8-rolagem-pino::before {
     content: "";
     position: absolute;
     inset: 0 -0.125rem 0 -0.375rem;
   }
 
-  [data-v8-rolagem-visivel] > .v8-rolagem-trilho > .v8-rolagem-pino {
+  .v8-rolagem-pino[data-v8-sentido="horizontal"]::before {
+    inset: -0.375rem 0 -0.125rem;
+  }
+
+  .v8-rolagem-pino[data-v8-rolagem-visivel] {
     opacity: 1;
     pointer-events: auto;
   }
 
   .v8-rolagem-pino:hover,
-  [data-v8-rolagem-arrastando] > .v8-rolagem-trilho > .v8-rolagem-pino {
+  .v8-rolagem-pino[data-v8-rolagem-arrastando] {
+    background: var(--cor-rolagem-forte);
+  }
+
+  .v8-rolagem-pino[data-v8-sentido="vertical"]:hover,
+  .v8-rolagem-pino[data-v8-sentido="vertical"][data-v8-rolagem-arrastando] {
     width: 0.5rem;
-    background: color-mix(in srgb, var(--cor-texto) 55%, transparent);
+  }
+
+  .v8-rolagem-pino[data-v8-sentido="horizontal"]:hover,
+  .v8-rolagem-pino[data-v8-sentido="horizontal"][data-v8-rolagem-arrastando] {
+    height: 0.5rem;
   }
 
   /* Alto contraste do sistema: a linha usa a cor de texto dele. */
@@ -1185,8 +1235,8 @@
   }
 
   /*
-   * Onde a pessoa está: uma barra na cor de acento, apoiada na linha do brise. Com o ponteiro em cima
-   * ou o grupo aberto, a mesma barra, na cor primária.
+   * Onde a pessoa está: uma barra na cor de acento, apoiada na linha do brise. Com o grupo aberto, a
+   * mesma barra, na cor primária. O ponteiro só muda a cor do nome (V8-TEMA-030).
    */
   .v8-topbar .v8-menu > ul > li > .v8-menu-link::after,
   .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary::after {
@@ -1200,16 +1250,42 @@
     transition: background var(--duracao) var(--curva);
   }
 
-  .v8-topbar .v8-menu > ul > li > .v8-menu-link:hover::after,
-  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary:hover::after,
   .v8-topbar .v8-menu > ul > li > .v8-menu-grupo[open] > summary::after {
     background: var(--cor-primaria);
+  }
+
+  .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link:hover,
+  .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary:hover {
+    color: var(--cor-link-ponteiro);
+  }
+
+  /* Sobre o vidro, o item sob o ponteiro ganha o fundo opaco do topo, para a cor se ler sobre qualquer foto. */
+  html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link:hover,
+  html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary:hover {
+    background: var(--cor-topo);
   }
 
   .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"],
   .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo:has([aria-current="page"]) > summary {
     color: var(--cor-acento-forte);
     font-weight: 650;
+  }
+
+  /*
+   * Sobre o vidro (V8-SHELL-066), o fundo pode ser uma foto: o nome da página atual e o da pesquisa
+   * voltam à cor do texto, que se lê sobre qualquer fundo. A barra e os ícones seguem coloridos.
+   */
+  html[data-v8-topo="compacto"] .v8-topbar-pesquisa > span,
+  html[data-v8-topo="compacto"] .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"] > .v8-menu-rotulo,
+  html[data-v8-topo="compacto"]
+    .v8-topbar
+    .v8-menu
+    > ul
+    > li
+    > .v8-menu-grupo:has([aria-current="page"])
+    > summary
+    > .v8-menu-rotulo {
+    color: var(--cor-sobre-topo);
   }
 
   .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"]::after,
@@ -1243,8 +1319,9 @@
   }
 
   /*
-   * Topo compacto: a marca entra na linha do menu. Para os dois caberem, os itens ficam mais juntos e a
-   * pesquisa, só com o ícone; em largura de notebook, a marca fica só com o brasão.
+   * Topo compacto: a marca entra na linha do menu, sempre com o nome. Para os dois caberem, os itens
+   * ficam mais juntos e a pesquisa, só com o ícone; nas telas menores, logo abaixo, a letra do menu
+   * também estreita.
    */
   @media (width >= 64rem) {
     html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link,
@@ -1259,12 +1336,6 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
-    }
-  }
-
-  @media (64rem <= width < 80rem) {
-    .v8-topbar-marca:has(.v8-topbar-brasao) .v8-topbar-marca-nome {
-      display: none;
     }
   }
 
@@ -1284,6 +1355,26 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+  }
+
+  /* Vem depois da regra de notebook, que também define a letra do menu. */
+  @media (64rem <= width < 74rem) {
+    html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link,
+    html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary {
+      padding-inline: 0.3125rem;
+      font-stretch: 80%;
+    }
+
+    /* Com os itens tão juntos, a seta encosta no nome dela, para não parecer do item seguinte. */
+    html[data-v8-topo="compacto"] .v8-topbar .v8-menu-grupo > summary > .v8-menu-rotulo::after {
+      margin-inline-start: 0.25em;
+    }
+
+    html[data-v8-topo="compacto"] .v8-body .v8-topbar-marca {
+      margin-inline-end: 0.75rem;
+      font-size: 0.9375rem;
+      font-stretch: 100%;
     }
   }
 
@@ -1416,6 +1507,8 @@
    */
   .v8-rodape {
     color: var(--cor-sobre-profunda);
+    --v8-link-ponteiro: var(--cor-link-ponteiro-profunda);
+
     font-size: 0.875rem;
   }
 
@@ -1457,14 +1550,37 @@
     gap: 1.5rem 3rem;
   }
 
-  /* A assinatura do portal, no canto direito da segunda parte. */
-  .v8-rodape-assinatura {
+  /* O canto direito da segunda parte: a assinatura do portal e, depois dela, o Radar. */
+  .v8-rodape-fim {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin-inline-start: auto;
+  }
+
+  .v8-rodape-assinatura {
     text-align: end;
   }
 
   .v8-rodape-assinatura p {
     margin: 0;
+    text-wrap: balance;
+  }
+
+  /* O link do Radar da Transparência Pública: a marca só existe para papel branco, numa plaquinha. */
+  .v8-rodape-radar {
+    display: block;
+    flex-shrink: 0;
+    width: 7.5rem;
+    height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--raio);
+    background: var(--cor-papel) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
+    background-origin: content-box;
+  }
+
+  .v8-rodape-radar:focus-visible {
+    outline-color: var(--cor-realce-profunda);
   }
 
   /*
@@ -1512,7 +1628,7 @@
   }
 
   /* Sobre o azul, o link segue a cor do texto do rodapé, e não a primária. */
-  .v8-body .v8-rodape a {
+  .v8-body .v8-rodape a:not(:hover, :focus-visible) {
     color: inherit;
   }
 

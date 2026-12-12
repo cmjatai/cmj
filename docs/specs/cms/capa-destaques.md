@@ -2,11 +2,11 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia, todas na recomendação
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `dee41b8e3`)
 Código principal: `cmj/cms/models/m_destaque.py`, `cmj/cms/migrador/destaques.py`,
 `cmj/cms/services/s_capa.py`, `cmj/cms/views/v_capa.py`, `cmj/cms/conferencia/capa.py`
 Testes: `cmj/cms/tests/test_capa.py`, `cmj/cms/tests/test_capa_videos.py` (a exceção das
-miniaturas na CMS-CAP-046)
+miniaturas na CMS-CAP-046), `_frontend/v8/tests/css/temas.spec.js` (o contraste na CMS-CAP-031)
 
 Esta é a mini-spec da parte E1 do `roteiro.md`. No portal atual, a capa abre com um carrossel
 de notícias principais e, mais abaixo, tem o quadro "Notícias Institucionais". As duas listas
@@ -106,9 +106,9 @@ O `cms` não tem model de destaque ainda.
 
 - CMS-CAP-020 [implementado] O destaque entrega só os itens de página que o usuário lê e que tem
   endereço, na ordem dele (`servicos.md`, CMS-SRV-039). A página sem a marca de aparecer nas
-  listagens entra: o destaque é escolha da redação. Evidência: `cmj/cms/services/s_capa.py:40`, `cmj/cms/services/s_leitura.py:230`.
+  listagens entra: o destaque é escolha da redação. Evidência: `cmj/cms/services/s_capa.py:50`, `cmj/cms/services/s_leitura.py:230`.
 - CMS-CAP-021 [implementado] A tela pede no máximo 12 itens de cada destaque. O destaque que não
-  existe, ou sem item que o usuário leia, é tratado como vazio, sem erro. Evidência: `cmj/cms/services/s_capa.py:46`.
+  existe, ou sem item que o usuário leia, é tratado como vazio, sem erro. Evidência: `cmj/cms/services/s_capa.py:56`.
 
 ### Tela da capa
 
@@ -117,28 +117,55 @@ O `cms` não tem model de destaque ainda.
   "Início" de hoje. A rota e o nome dela não mudam, e a raiz sem a troca de portal continua
   sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:62`.
 - CMS-CAP-031 [implementado] O bloco dos destaques principais vem do destaque `noticias_destaque`: de
-  cada um, a primeira imagem da página, o crédito dela, o título, que é o link para a página, e a
-  descrição, sem marcação. Em tela larga, o primeiro sai grande, e os quatro seguintes, em lista ao
-  lado; em tela estreita, o primeiro grande e os outros embaixo, com a imagem pequena ao lado do
-  texto. Nada se move sozinho nem rola de lado (D3, revista pela D11). O bloco sem item não aparece.
-  Evidência: `cmj/cms/services/s_capa.py:149`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:249`.
+  cada um, a primeira imagem da página, a data da publicação, o título, que é o link para a página, o
+  crédito da imagem e a descrição, sem marcação. Em tela larga, o primeiro ocupa a largura toda, e os demais ficam numa
+  fileira embaixo (D15); em tela estreita, o primeiro grande e os outros embaixo, com a imagem
+  pequena ao lado do texto. Nada se move sozinho nem rola de lado (D3, revista pela D11). O bloco
+  sem item não aparece.
+  O bloco fica na zona azul da capa, com fundo na cor profunda (`--cor-zona`) e letra clara
+  (`--cor-sobre-zona`), de ponta a ponta do `v8-main`, e o conteúdo se alinha ao resto da capa. Com
+  transmissão ao vivo (`capa-videos.md`, CMS-CVI-020), ela abre a zona, e os dois blocos ficam numa
+  faixa só, sem espaço entre eles (D14). Em tela larga (D15):
+  - na notícia principal, o texto fica à esquerda, centralizado na altura da foto, e a foto à direita, com cinco e sete
+    partes da largura; a foto é duas vezes mais larga que alta. Sem foto, o texto ocupa a largura
+    toda;
+  - a fileira de baixo tem colunas iguais, com a foto sobre o texto, e ocupa a largura toda com
+    três, quatro ou cinco notícias, que é o que a redação costuma pôr. Com menos de três, as colunas
+    ficam na largura de três; da sexta em diante, abre-se outra fileira;
+  - o espaço entre as colunas é o mesmo que entre as fileiras;
+  - de 64rem a 80rem, o espaço e a letra da fileira são um pouco menores.
+
+  Na linha do título, à direita, o link "Veja mais notícias" leva a `/noticias` (D18). Em toda
+  largura, o texto da principal é 20% maior que o tamanho de base (D16). Em tela estreita, um
+  fio a separa das demais.
+
+  Evidência: `cmj/cms/services/s_capa.py:168`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:291`, `_frontend/v8/src/css/temas/oficial/capa.css:319`, `_frontend/v8/src/css/temas/oficial/capa.css:604`, `_frontend/v8/src/css/temas/oficial/capa.css:617`, `_frontend/v8/src/css/temas/oficial/capa.css:641`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como
-  hoje. O bloco sem item não aparece. Evidência: `cmj/cms/services/s_capa.py:160`, `_templates/v8/v8/partials/cms/capa/noticias-institucionais.html:1`.
+  hoje. O bloco sem item não aparece. Está desativado na capa desde
+  2026-12-12 (D17), e continua inteiro. Evidência: `cmj/cms/services/s_capa.py:182`, `_templates/v8/v8/partials/cms/capa/noticias-institucionais.html:1`.
 - CMS-CAP-033 [implementado] A página destacada que não tem imagem aparece só com o texto.
-  Evidência: `cmj/cms/services/s_capa.py:120`.
+  Evidência: `cmj/cms/services/s_capa.py:138`.
 - CMS-CAP-034 [implementado] A capa só tem os blocos que já existem no `cms`. O bloco de uma parte
   ainda não feita não aparece, nem como espaço vazio; cada parte seguinte acrescenta o dela à
-  moldura, na ordem da capa (D11): transmissão ao vivo, quando há, Acesso Rápido, destaques
-  principais, sessões, vídeos, notícias institucionais e notícias dos parlamentares. Evidência: `cmj/cms/services/s_capa.py:289`, `cmj/cms/services/s_capa.py:324`.
+  moldura, na ordem da capa (D11 e D14): Acesso Rápido, transmissão ao vivo, quando há, destaques
+  principais, sessões, vídeos, notícias dos parlamentares e notícias institucionais. O bloco com `ATIVO`
+  falso fica fora da capa e não faz consulta, sem sair do registro (D17). Evidência: `cmj/cms/services/s_capa.py:397`, `cmj/cms/services/s_capa.py:441`.
 - CMS-CAP-035 [implementado] A capa tem um título de primeiro nível, o da abertura (CMS-CAP-038), e
-  cada bloco, um título de segundo nível, à vista. A capa usa o layout de capa do v8 (`landing`),
+  cada bloco, um título de segundo nível, à vista, de 2rem. Embaixo dele corre um fio de 1px, claro na
+  zona azul e, nos outros blocos, numa cor da foto para cada um; o Acesso Rápido, com os botões na linha do título, não tem fio, e o
+  aviso de ao vivo fica dentro da tarja dele (D16). A capa usa o layout de capa do v8 (`landing`),
   que não tem trilha. O nome da casa está na faixa da marca e no título da página (CMS-CAP-037).
   Evidência: `_templates/v8/v8/cms/capa.html:5`, `_templates/v8/v8/partials/cms/capa/abertura.html:5`.
+- CMS-CAP-048 [implementado] O desenho dos blocos responde à largura da tela e também à letra
+  aumentada (`docs/specs/v8/barra-acessibilidade.md`, V8-ACE-020): com a letra grande, a capa usa
+  menos colunas, como se a tela fosse menor, e nenhum texto sai da caixa nem da tela, de 320 px para
+  cima e com a letra em até 150%. Com a letra normal, só a largura da tela decide (D19).
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:197`.
 - CMS-CAP-036 [implementado] A capa registra o bloco de Acesso Rápido da D17 (`acesso-rapido.md`,
   CMS-ARS-021), na ordem dele, antes dos destaques principais (D11): o mesmo bloco, em abas, da
-  página do Acesso Rápido. Em tela estreita, os atalhos ficam em duas colunas. Evidência: `cmj/cms/services/s_capa.py:303`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
+  página do Acesso Rápido. Em tela estreita, os atalhos ficam em duas colunas. Evidência: `cmj/cms/services/s_capa.py:412`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
 - CMS-CAP-037 [implementado] A capa emite os metadados das telas do `cms` (`apelidos-erros.md`,
   CMS-APE-020 a 024) com os valores da capa de hoje: o título "Portal CMJ - Câmara Municipal de
   Jataí", a descrição fixa, o tipo `website`, o canônico no endereço base do portal e a imagem
@@ -146,7 +173,9 @@ O `cms` não tem model de destaque ainda.
   Evidência: `cmj/cms/services/s_metadados.py:133`.
 - CMS-CAP-038 [implementado] A capa abre com o título "Acompanhe o que a Câmara decide por
   <município>", sem o município quando a casa não tem cadastro, e com a pesquisa: um formulário
-  comum, por `GET`, que leva à pesquisa do portal, `/pesquisar/`, e funciona sem JavaScript. A
+  comum, por `GET`, que leva à pesquisa do portal, `/pesquisar/`, e funciona sem JavaScript. O
+  contorno do campo e o botão são na cor de acento, a única exceção da regra dela (`temas.md`,
+  V8-TEMA-019). A
   abertura fica no `hero` do layout, na largura da página, antes dos blocos, e aparece mesmo sem
   bloco nenhum (D11). Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:3`, `_templates/v8/v8/partials/cms/capa/abertura.html:6`.
 - CMS-CAP-039 [implementado] Ao lado do título, em tela larga, ou acima dele, em tela estreita, a
@@ -155,7 +184,10 @@ O `cms` não tem model de destaque ainda.
   segundo, só com CSS; com `prefers-reduced-motion`, a foto já chega aberta. A foto é fixa, dos
   assets do v8, com texto alternativo, em três tamanhos, e o navegador escolhe o que pede
   (V8-TPL-035). A base dos três é `_frontend/v8/fotos/foto_chao_camara_paisagem_sem_carros.jpg`, a
-  foto original sem os dois carros que apareciam na entrada, retirados por retoque. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:134`, `_frontend/v8/src/css/temas/oficial/tokens.css:107`.
+  foto original sem os dois carros que apareciam na entrada, retirados por retoque, e recortada num
+  panorama de 1280 por 563 (D12). O quadro tem a proporção do panorama, que aparece inteiro, e três
+  aletas o dividem em quatro vãos, com o letreiro da Câmara inteiro num deles. Só quando o texto ao
+  lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:171`, `_frontend/v8/src/css/temas/oficial/tokens.css:132`.
 
 ## Requisitos de segurança
 
@@ -165,19 +197,19 @@ Modelagem feita em 2026-11-30 sobre a raiz, a cópia e a API, pelos sete itens d
 - CMS-CAP-040 [implementado] As páginas dos destaques são buscadas pelo serviço da página, com o
   usuário da requisição. A página que deixou de ser pública, ou que saiu do prazo de
   publicação, some da capa de quem não a lê, sem depender de nova cópia nem de a redação tirá-la
-  do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:51`.
+  do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:61`.
 - CMS-CAP-041 [implementado] Na API, o destaque e o item não são públicos: seguem a regra dos
   demais registros do `cms`, e o item só sai para quem lê a página dele (`api-acesso.md`).
   Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:411`.
 - CMS-CAP-042 [implementado] A capa não mostra quem criou ou alterou a página nem o destaque, nem o
   caminho do arquivo da imagem. Do destaque não sai a chave. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_capa.py:70`.
+  Evidência: `cmj/cms/services/s_capa.py:80`.
 - CMS-CAP-043 [implementado] A tela da capa não lê parâmetro nenhum da requisição: qualquer query
   é ignorada. O endereço da imagem e o do link são montados dos caminhos gravados.
   Item da varredura: 3. Evidência: `cmj/cms/views/v_capa.py:29`.
 - CMS-CAP-044 [implementado] Título e crédito saem com escape, e a descrição, como texto sem
   marcação. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_capa.py:101`.
+  Evidência: `cmj/cms/services/s_capa.py:116`.
 - CMS-CAP-045 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada. Item da varredura: 5. Evidência: `cmj/cms/views/v_capa.py:29`.
 - CMS-CAP-046 [implementado] A capa faz um número fixo de consultas, qualquer que seja o número de
@@ -187,8 +219,8 @@ Modelagem feita em 2026-11-30 sobre a raiz, a cópia e a API, pelos sete itens d
   parecida com a do bloco de incorporação (`incorporacao.md`, CMS-INC-012): até cinco imagens,
   sem script, de host da lista fechada (`videos.md`, CMS-VID-032), que o navegador pede sem o
   endereço da página e com carregamento adiado; o servidor não pede nada a outra origem. Itens da
-  varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:40`, `cmj/cms/services/s_capa.py:120`,
-  `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6`,
+  varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:50`, `cmj/cms/services/s_capa.py:138`,
+  `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:4`,
   `_templates/v8/v8/partials/cms/cartao_de_video.html:4`.
 
 ## Desenho
@@ -306,6 +338,44 @@ Nenhum: a parte só lê o legado (2026-11-30).
   começo quando há; (b) a notícia principal abre, e a foto vai para o fim, com endereço e horário.
   Recomendação: (a): a abertura não depende da foto do dia, e quem vem com uma tarefa a resolve na
   primeira tela. Decisão (2026-12-11): (a). Revê a D3, que tinha escolhido a faixa que rola de lado.
+
+- D12. O recorte da foto. Pedido do responsável (2026-12-11): usar a foto recortada em panorama, sem a
+  maior parte do piso, e reprojetar o que a usa. Na implementação, a foto ocupa dois terços da
+  abertura, em vez de três quintos, com a altura que a proporção dela pede, e o Acesso Rápido sobe;
+  as aletas passaram de quatro para três, para nenhuma cortar o letreiro; e a paleta da vitrine
+  mostra o panorama inteiro.
+- D13. O encaixe do destaque grande (CMS-CAP-031). Pedido do responsável (2026-12-12): a notícia
+  principal sempre enquadrada no espaço da lista ao lado, com o mesmo espaço nos dois sentidos. Em
+  vez de medir por script, quem cede é a foto, que preenche a sobra. O preço é a foto da principal
+  mudar de proporção conforme os textos da lista. Revista pela D15.
+- D14. A zona azul da capa (CMS-CAP-031 e 034). Pedido do responsável (2026-12-12): um fundo
+  diferente para a área dos destaques. Formas testadas: uma caixa na largura do conteúdo e uma faixa
+  até as bordas do `v8-main`. Decisão: a faixa, porque na caixa o título e as fotos saíam do
+  alinhamento das outras seções. Cores testadas na tela: branco, três tons de areia, azuis, verde e a
+  cor profunda. Decisão: a cor profunda, com a letra branca. A recomendação era outra, uma areia mais
+  clara, porque o azul competiria com a tarja do ao vivo, que abria a capa; o responsável resolveu a
+  disputa juntando os dois: a transmissão desce para depois do Acesso Rápido (revê a D11) e, quando
+  aparece, forma com os destaques uma zona só.
+- D15. A grade dos destaques (CMS-CAP-031). Pedido do responsável (2026-12-12), com a captura da
+  capa de outra câmara como exemplo só da grade: a principal na largura toda, texto à esquerda e foto
+  à direita, e as demais numa fileira embaixo. A cor e as fontes não mudam. O número de notícias da
+  fileira varia de três a cinco, e ela sempre ocupa a largura toda: o número de colunas sai da
+  contagem dos itens, só com CSS. Revê a D13: a foto da principal volta a ter proporção fixa, e fica
+  da D13 o espaço igual nos dois sentidos. O crédito e a descrição, que o exemplo não mostra na
+  fileira, continuam. O link para todas as notícias, que o exemplo tem, não entrou.
+- D16. Títulos, data e letra da capa (CMS-CAP-031 e 035). Pedidos do responsável (2026-12-12), vendo a
+  tela: os títulos dos blocos em 2rem, com um fio adequado a cada bloco, menos o do Acesso Rápido; a
+  data antes do título da notícia, como no exemplo da D15; na principal, o texto centralizado na
+  altura da foto e 20% maior; e, quando a grade vira uma coluna, um fio entre a principal e as demais.
+- D17. As Notícias Institucionais fora da capa (CMS-CAP-032 e 034). Pedido do responsável
+  (2026-12-12): tirar o bloco da capa sem excluir a funcionalidade. O bloco ganha a marca `ATIVO`,
+  no código; o destaque continua copiado, e a vitrine continua a mostrar o bloco.
+- D18. O link para todas as notícias (CMS-CAP-031). Pedido do responsável (2026-12-12): o mesmo da TV
+  Câmara, na linha do título. O endereço é fixo, o mesmo nos dois portais. Revê o fim da D15.
+- D19. A letra aumentada na capa (CMS-CAP-048). Na checagem geral (2026-12-12), com a letra em 150%, as
+  grades continuavam com as colunas da tela larga, e os textos estouravam: o `rem` da consulta de
+  mídia não cresce com a letra. A capa virou um contêiner, cuja consulta cresce, e as duas valem
+  juntas.
 
 ## Fora do escopo
 

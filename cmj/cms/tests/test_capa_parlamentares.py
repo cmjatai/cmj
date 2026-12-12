@@ -1,6 +1,7 @@
 """Capa do portal no v8: as notícias dos parlamentares
 (docs/specs/cms/capa-parlamentares.md)."""
 
+import re
 from dataclasses import fields
 from pathlib import Path
 
@@ -15,9 +16,10 @@ from cmj.cms.conferencia.conferencia import ResultadoDaConferencia
 from cmj.cms.models import Pagina, Visibilidade
 from cmj.cms.services.s_capa import (
     BlocoDeNoticiasDosParlamentares,
-    BlocoDeNoticiasInstitucionais,
     BlocosDaCapa,
+    CargoNaMesa,
     LegislaturaAtual,
+    MesaAtual,
     NoticiasDosParlamentares,
 )
 from cmj.cms.services.s_noticia import ParlamentarLigado
@@ -29,8 +31,15 @@ from cmj.cms.tests.test_parlamentar import (  # noqa: F401
     migrar,
     secao_de,
 )
-from cmj.sigad.models import CaixaPublicacao, CaixaPublicacaoRelationship, Documento
-from sapl.parlamentares.models import Legislatura, Mandato, Parlamentar
+from cmj.sigad.models import Documento
+from sapl.parlamentares.models import (
+    CargoMesa,
+    ComposicaoMesa,
+    Legislatura,
+    Mandato,
+    Parlamentar,
+    SessaoLegislativa,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -39,6 +48,7 @@ CSS = (
     Path(__file__).resolve().parents[3]
     / "_frontend/v8/src/css/temas/oficial/elementos.css"
 )
+CSS_DA_CAPA = CSS.with_name("capa.css")
 
 
 class Plenario:
@@ -97,6 +107,23 @@ class Plenario:
             email=f"{nome.lower()}@camara.teste",
             cpf="222.222.222-22",
         )
+
+    def mesa(self, composicao, inicio=-30, fim=30, tipo="O"):
+        """A composição, por parlamentar e cargo, de uma sessão legislativa contada em
+        dias a partir de hoje."""
+        hoje = timezone.localdate()
+        sessao = SessaoLegislativa.objects.create(
+            legislatura=self.atual,
+            numero=SessaoLegislativa.objects.count() + 1,
+            tipo=tipo,
+            data_inicio=hoje + timezone.timedelta(days=inicio),
+            data_fim=hoje + timezone.timedelta(days=fim),
+        )
+        for parlamentar, cargo in composicao:
+            ComposicaoMesa.objects.create(
+                parlamentar=parlamentar, cargo=cargo, sessao_legislativa=sessao
+            )
+        return sessao
 
     def noticia(self, titulo, dias, parlamentares, **campos):
         return self.gabinetes.noticia(titulo, dias, parlamentares, **campos)
@@ -180,7 +207,7 @@ def test_cartao_com_parlamentar_data_titulo_e_descricao(plenario, abrir, ligada)
     Pagina.objects.filter(titulo="Ana nova").update(titulo="Ana <b>nova</b>")
     html = bloco(abrir().content.decode())
     assert '<h2 id="cms-capa-parlamentares">Notícias Parlamentares</h2>' in html
-    assert html.count('data-cms="cartao"') == 2
+    assert html.count('data-cms="cartao-do-parlamentar"') == 2
     noticia = Pagina.objects.get(titulo="Ana <b>nova</b>")
     # o título leva ao endereço canônico (D3)
     assert (
@@ -192,15 +219,17 @@ def test_cartao_com_parlamentar_data_titulo_e_descricao(plenario, abrir, ligada)
     secao = secao_de(plenario.gabinetes.da_ana)
     endereco = secao.caminhos.get(canonico=True).endereco
     assert f'<a href="/{endereco}">' in html
-    # a fotografia é o avatar do v8, a variação recortada de 256 px (V8-AVT-011)
+    # o retrato é a fotografia com o recorte do cadastro, em 512 px (D7)
     assert (
-        f'src="/api/parlamentares/parlamentar/{plenario.ana.pk}/fotografia.c256.jpg"'
+        f'src="/api/parlamentares/parlamentar/{plenario.ana.pk}/fotografia.c512.jpg"'
         in html
     )
     # Caio não tem fotografia nem página: as iniciais e o nome, sem link
     (do_caio,) = [c for c in html.split("<article")[1:] if "<span>Caio</span>" in c]
     assert "<img" not in do_caio and '<a href="/parlamentar' not in do_caio
-    assert 'aria-hidden="true">C</span>' in do_caio
+    assert (
+        '<span data-cms="retrato" aria-hidden="true"><span>C</span></span>' in do_caio
+    )
     # sem a imagem da notícia (D2): a única imagem é a fotografia da Ana
     assert html.count("<img") == 1
     assert "<time datetime=" in html
@@ -226,39 +255,92 @@ def test_restrita_marcada_para_quem_le_e_resposta_privada(
     assert "private" in resposta["Cache-Control"]
 
 
+@pytest.fixture
+def cargos():
+    """O presidente vem depois no cadastro: quem decide é a marca, não a ordem."""
+    return {
+        nome: CargoMesa.objects.create(
+            descricao=nome, unico=True, presidente=nome == "Presidente"
+        )
+        for nome in ("Vice-Presidente", "Secretário", "Presidente")
+    }
+
+
+@pytest.mark.spec("CMS-CPL-006")
+def test_mesa_atual_e_a_da_sessao_ordinaria_de_hoje_com_o_presidente_primeiro(
+    plenario, cargos
+):
+    vice, secretario, presidente = cargos.values()
+    # sem composição na sessão de hoje, a da anterior não vale (D8)
+    plenario.mesa([(plenario.eva, presidente)], inicio=-400, fim=-31)
+    plenario.mesa([(plenario.eva, presidente)], tipo="E")
+    assert MesaAtual().cargos() == {}
+    plenario.mesa(
+        [
+            (plenario.ana, secretario),
+            (plenario.caio, vice),
+            (plenario.bia, secretario),
+            (plenario.bia, presidente),
+        ]
+    )
+    assert list(MesaAtual().cargos().items()) == [
+        (plenario.bia.pk, CargoNaMesa("Presidente", presidente=True)),
+        (plenario.caio.pk, CargoNaMesa("Vice-Presidente")),
+        (plenario.ana.pk, CargoNaMesa("Secretário")),
+    ]
+
+
+@pytest.mark.spec("CMS-CPL-014")
+def test_mesa_na_primeira_fileira_e_os_demais_embaixo(plenario, cargos, abrir, ligada):
+    def grupos():
+        html = bloco(abrir().content.decode())
+        return [
+            (nome, re.findall(r"<h3><a [^>]*>([^<]+)</a></h3>", lista), lista)
+            for nome, lista in re.findall(
+                r'<ol data-cms="(noticias-[a-z-]+)"[^>]*>(.*?)</ol>', html, re.S
+            )
+        ]
+
+    # sem Mesa cadastrada, todos juntos, da notícia mais nova para a mais antiga
+    ((nome, titulos_, _),) = grupos()
+    assert (nome, titulos_) == ("noticias-dos-demais", ["Ana nova", "Caio"])
+    # Caio, de notícia mais antiga, é o presidente
+    plenario.mesa([(plenario.caio, cargos["Presidente"])])
+    da_mesa, demais = grupos()
+    assert da_mesa[:2] == ("noticias-da-mesa", ["Caio"])
+    assert demais[:2] == ("noticias-dos-demais", ["Ana nova"])
+    assert "data-presidente" in da_mesa[2] and "data-presidente" not in demais[2]
+    assert "<small>Presidente</small>" in da_mesa[2] and "<small>" not in demais[2]
+
+
+@pytest.mark.spec("CMS-CPL-014")
+def test_fileiras_sempre_cheias_com_no_maximo_quatro_por_linha():
+    css = re.sub(r"/\*.*?\*/", "", CSS_DA_CAPA.read_text("utf-8"), flags=re.S)
+    larga = css[css.index("grid-template-columns: repeat(12, minmax(0, 1fr));") :]
+    regras = dict(
+        (int(resto), int(primeiros))
+        for resto, primeiros in re.findall(
+            r":nth-child\(4n \+ (\d)\)\) > li:nth-child\(-n \+ (\d)\)", larga
+        )
+    )
+    assert regras == {3: 3, 2: 6, 1: 9}
+    # doze colunas: os primeiros ocupam quatro, e os outros, três
+    for total in (3, 4, *range(6, 18)):
+        de_tres = regras.get(total % 4, 0)
+        assert de_tres % 3 == 0 and (total - de_tres) % 4 == 0, total
+
+
 @pytest.mark.spec("CMS-CPL-013")
 @pytest.mark.spec("CMS-CPL-010")
-def test_institucionais_e_parlamentares_vizinhas_em_duas_colunas(
-    plenario, abrir, ligada
-):
-    caixa = CaixaPublicacao.objects.create(
-        key="noticias_secundarias", nome="Caixa Secundária de Notícias"
-    )
-    CaixaPublicacaoRelationship.objects.create(
-        caixapublicacao=caixa,
-        documento=plenario.noticia("Institucional", 45, []),
-        ordem=1000,
-    )
-    migrar()
-    capa = miolo(abrir().content.decode())
-    fim = capa.index("</section>", capa.index('data-cms="capa-institucionais"'))
-    # as duas seções são vizinhas: o CSS as põe lado a lado quando cabem
-    assert (
-        capa[fim + len("</section>") :]
-        .lstrip()
-        .startswith('<section data-cms="capa-parlamentares"')
-    )
+def test_bloco_na_largura_toda_depois_dos_outros():
+    # uma coluna só: nenhum bloco divide a linha com outro
     css = CSS.read_text()
-    assert (
-        '[data-cms="capa-institucionais"]:has(+ [data-cms="capa-parlamentares"])' in css
-    )
-    assert "calc((100% - 2rem) / 2)" in css
-    # a ordem do registro: as dos parlamentares logo depois das institucionais
+    moldura = css[css.index('div[data-cms="capa"]:not([class]) {') :]
+    moldura = moldura[: moldura.index("}")]
+    assert "grid-template-columns: minmax(0, 1fr);" in moldura
+    # as institucionais, que viriam depois, estão desativadas (CMS-CAP-034)
     nomes = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
-    assert nomes[-2:] == [
-        BlocoDeNoticiasInstitucionais.NOME,
-        BlocoDeNoticiasDosParlamentares.NOME,
-    ]
+    assert nomes[-1] == BlocoDeNoticiasDosParlamentares.NOME
 
 
 # --- Segurança -----------------------------------------------------------------------

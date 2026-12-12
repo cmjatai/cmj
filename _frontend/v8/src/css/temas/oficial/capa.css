@@ -1,6 +1,6 @@
 /*
  * Capa do portal (docs/specs/cms/capa-destaques.md, CMS-CAP-031, 038 e 039): a abertura, com a pesquisa
- * e a foto da Câmara vista entre os brises, e a arrumação dos blocos em tela larga. O desenho de cada
+ * e a foto da Câmara vista entre os brises, a tarja da transmissão ao vivo e a arrumação dos blocos. O desenho de cada
  * cartão, comum à capa e às listagens, fica no elementos.css.
  */
 
@@ -18,6 +18,19 @@
 
   to {
     --v8-lamina: 0;
+  }
+}
+
+/* O anel do aviso de ao vivo (CMS-CVI-024). */
+@keyframes v8-pulsa {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
@@ -40,7 +53,7 @@
     max-width: 18ch;
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.875rem);
+    font-size: clamp(1.75rem, 3.2vw, 2.875rem);
     font-stretch: var(--fonte-titulo-largura);
     font-weight: 700;
     line-height: 1.1;
@@ -63,7 +76,7 @@
     display: flex;
     gap: 0.25rem;
     padding: 0.25rem;
-    border: 1px solid var(--cor-texto-suave);
+    border: 1px solid var(--cor-acento);
     border-radius: var(--raio);
     background: var(--cor-superficie);
   }
@@ -98,6 +111,20 @@
   }
 
   /*
+   * O único botão laranja do portal (V8-TEMA-019): a pesquisa é o que a pessoa vem fazer na capa, e a
+   * cor a liga aos brises da foto, ao lado. Nas outras telas, o botão principal é azul.
+   */
+  .v8-pesquisa-linha > .v8-btn-primario {
+    border-color: var(--cor-acento);
+    background: var(--cor-acento);
+  }
+
+  .v8-pesquisa-linha > .v8-btn-primario:hover {
+    border-color: var(--cor-acento-forte);
+    background: var(--cor-acento-forte);
+  }
+
+  /*
    * A foto, na mesma leitura do prédio: as aletas brancas dividem a vista, e as lâminas laranja, que
    * chegam fechadas, se abrem uma vez. Com prefers-reduced-motion a duração é zero, e a foto já chega
    * aberta.
@@ -106,8 +133,16 @@
     position: relative;
     order: -1;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
-    max-height: 60dvh;
+  }
+
+  /*
+   * O quadro tem a proporção da foto, um panorama de 1280 por 563, para ela aparecer inteira. Só quando
+   * o texto ao lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas.
+   */
+  .v8-fachada::before {
+    content: "";
+    display: block;
+    padding-top: calc(100% * 563 / 1280);
   }
 
   .v8-fachada-foto {
@@ -116,16 +151,18 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 62%;
   }
 
   .v8-fachada::after {
     content: "";
     position: absolute;
-    /* Passa da borda direita na largura de uma aleta: só ficam as quatro de dentro. */
+    /*
+     * Quatro vãos: nenhuma aleta corta o letreiro da Câmara, que fica inteiro no segundo. A camada passa
+     * da borda direita na largura de uma aleta, e só ficam as três de dentro.
+     */
     inset: 0 -0.25rem 0 0;
     background:
-      linear-gradient(270deg, var(--cor-aleta) 0 0.25rem, transparent 0) 0 0 / 20% 100%,
+      linear-gradient(270deg, var(--cor-aleta) 0 0.25rem, transparent 0) 0 0 / 25% 100%,
       repeating-linear-gradient(
         var(--cor-brise) 0 calc(var(--v8-lamina) * 1.75rem),
         var(--cor-brise-sombra) 0 calc(var(--v8-lamina) * 2rem),
@@ -138,28 +175,298 @@
   @media (width >= 64rem) {
     /* A margem do topo fica na seção, que tem a largura da página: o texto alinha com o brasão. */
     .v8-abertura {
-      grid-template-columns: minmax(0, 1fr) min(60%, 80rem);
-      min-height: clamp(24rem, 33vw, 34rem);
+      grid-template-columns: minmax(0, 1fr) min(66%, 80rem);
       padding-left: var(--v8-margem);
     }
 
     .v8-abertura-texto {
-      padding: 2rem 3rem 2rem 0;
+      padding: 1rem clamp(1.5rem, 3vw, 3rem) 1rem 0;
     }
 
     .v8-fachada {
       order: 0;
-      aspect-ratio: auto;
-      max-height: none;
     }
   }
 
-  /* Os destaques da redação: o primeiro grande, os outros quatro em lista ao lado, e o resto embaixo. */
-  [data-cms="capa"] > section > h2 {
-    margin: 0 0 1.25rem;
-    font-size: 1.5rem;
+  /*
+   * A largura que decide o desenho dos blocos é a da tela e, com a letra aumentada, também a da capa
+   * medida em letras: as consultas de contêiner contam em rem de verdade, e as de mídia, não. Com a
+   * letra normal, só as de mídia decidem.
+   */
+  [data-cms="capa"] {
+    container: capa / inline-size;
   }
 
+  [data-cms="capa"] > section {
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * O título de cada parte (CMS-CAP-035, D16), com um fio embaixo: na faixa azul, claro; nas outras, uma
+   * cor da foto para cada uma. O Acesso Rápido não tem fio: os botões dos grupos ficam na linha dele. O
+   * aviso de ao vivo não é um título destes: ele fica dentro da tarja.
+   */
+  [data-cms="capa"] > section > h2 {
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--v8-fio, var(--cor-borda));
+    font-size: min(2rem, 10cqi);
+    line-height: 1.2;
+  }
+
+  [data-cms="capa"] > [data-cms="acesso-rapido"] > h2 {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  [data-cms="capa"] > [data-cms="capa-destaques"] {
+    --v8-fio: color-mix(in srgb, var(--cor-sobre-zona) 28%, var(--cor-zona));
+  }
+
+  [data-cms="capa"] > [data-cms="capa-sessoes"] {
+    --v8-fio: var(--cor-grupo-3);
+  }
+
+  [data-cms="capa"] > [data-cms="capa-tv-camara"] {
+    --v8-fio: var(--cor-brise);
+  }
+
+  /* O link para o resto da seção na linha do título, à direita, sobre o mesmo fio (CMS-CVI-022). */
+  [data-cms="capa"] > section:has(> [data-cms="veja-mais"]) {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
+
+    > [data-cms="veja-mais"] {
+      display: flex;
+      align-items: flex-end;
+      margin: 0 0 1.5rem;
+      padding: 0 0 0.875rem 1rem;
+      border-bottom: 1px solid var(--v8-fio, var(--cor-borda));
+      font-weight: 600;
+      text-align: end;
+    }
+
+    > ol {
+      grid-column: 1 / -1;
+      min-width: 0;
+      margin: 0;
+    }
+  }
+
+  @container capa (width < 18rem) {
+    [data-cms="capa"] > section:has(> [data-cms="veja-mais"]) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > h2 {
+        margin: 0;
+        padding-bottom: 0.25rem;
+        border: 0;
+      }
+
+      > [data-cms="veja-mais"] {
+        padding-left: 0;
+      }
+    }
+  }
+
+  [data-cms="capa"] > [data-cms="capa-institucionais"] {
+    --v8-fio: var(--cor-grupo-1);
+  }
+
+  [data-cms="capa"] > [data-cms="capa-parlamentares"] {
+    --v8-fio: var(--cor-grupo-2);
+  }
+
+  /*
+   * A zona azul da capa (docs/specs/cms/capa-destaques.md, D14): a transmissão ao vivo, quando há, e os
+   * destaques, numa faixa só, de ponta a ponta do v8-main e com o conteúdo alinhado ao resto da capa. O
+   * fundo é pintado para fora da caixa pelo border-image, que não mexe na largura nem cria rolagem; o
+   * v8-main o corta, por causa de um drawer na doca.
+   */
+  .v8-main:has(> .v8-conteudo > [data-cms="capa"]) {
+    overflow-x: clip;
+  }
+
+  [data-cms="capa"] > :is([data-cms="capa-ao-vivo"], [data-cms="capa-destaques"]) {
+    padding-block: clamp(1.75rem, 3vw, 3rem);
+    border-image: conic-gradient(var(--cor-zona) 0 0) fill 0 / / 0 100vmax;
+    color: var(--cor-sobre-zona);
+    --v8-link-ponteiro: var(--cor-link-ponteiro-profunda);
+
+    :focus-visible {
+      outline-color: var(--cor-sobre-zona);
+    }
+
+    /* Os :where deixam esta regra mais fraca que a da data e a do crédito, mais suaves. */
+    :is(h2, h3, :is(h3, :where([data-cms="veja-mais"])) > a:where(:not(:hover, :focus-visible)), p) {
+      color: inherit;
+    }
+  }
+
+  [data-cms="capa"] > [data-cms="capa-destaques"] {
+    [data-cms="data"],
+    [data-cms="credito"] {
+      color: color-mix(in srgb, var(--cor-sobre-zona) 78%, var(--cor-zona));
+    }
+
+    img {
+      background: color-mix(in srgb, var(--cor-sobre-zona) 12%, var(--cor-zona));
+    }
+  }
+
+  /* Com os dois, o espaço entre os blocos some, e o azul é um só. */
+  [data-cms="capa"] > [data-cms="capa-ao-vivo"] + [data-cms="capa-destaques"] {
+    margin-top: calc(-1 * var(--v8-entre-blocos));
+    padding-top: 0;
+  }
+
+  /*
+   * O sinal de tocar sobre a miniatura, na transmissão ao vivo e em todo cartão de vídeo (CMS-CVI-024).
+   * No canto, e não no meio, onde cobriria o rosto de quem fala. Deixa ver a imagem por baixo, e fica
+   * opaco com o ponteiro sobre a miniatura.
+   */
+  .v8-tocar {
+    --v8-lado: 3rem;
+
+    position: absolute;
+    bottom: calc(var(--v8-lado) / 4);
+    left: calc(var(--v8-lado) / 4);
+    width: var(--v8-lado);
+    height: var(--v8-lado);
+    padding: calc(var(--v8-lado) / 4);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-sobre-zona);
+    color: var(--cor-zona);
+    opacity: 0.7;
+    transition: opacity var(--duracao) var(--curva);
+  }
+
+  a:hover > .v8-tocar {
+    opacity: 1;
+  }
+
+  [data-cms="cartao-de-video"] > a {
+    position: relative;
+    display: block;
+
+    > .v8-tocar {
+      --v8-lado: 2.5rem;
+    }
+  }
+
+  /*
+   * A transmissão ao vivo (CMS-CVI-024): uma tarja como as da televisão. A miniatura com o sinal de
+   * tocar, o aviso, o título e o botão levam à página do vídeo.
+   */
+  [data-cms="capa"] > [data-cms="capa-ao-vivo"] {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    align-items: center;
+
+    [data-cms="miniatura"] {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: var(--raio);
+      aspect-ratio: 16 / 9;
+
+      > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    h2 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem 0.625rem;
+      align-items: center;
+      margin: 0 0 0.75rem;
+      color: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    [data-cms="ao-vivo"] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.75rem 0.125rem 1.75rem;
+      border-radius: var(--raio-pilula);
+      background: var(--cor-acento);
+      color: var(--cor-sobre-primaria);
+      font-weight: 650;
+
+      /* O ponto e o anel que sai dele três vezes, e para: menos de cinco segundos ao todo. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--raio-pilula);
+        background: currentColor;
+      }
+
+      &::after {
+        animation: v8-pulsa var(--duracao-pulso) ease-out 3 both;
+      }
+    }
+
+    h3 {
+      max-width: 36ch;
+      margin: 0 0 1.25rem;
+      color: inherit;
+      font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem);
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    [data-cms="restrita"] {
+      color: inherit;
+      font-size: 0.875rem;
+    }
+
+    [data-cms="assistir"] {
+      display: inline-flex;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: 0 1.25rem 0 1rem;
+      border-radius: var(--raio);
+      background: var(--cor-sobre-zona);
+      color: var(--cor-zona);
+      font-weight: 650;
+      text-decoration: none;
+
+      &:hover {
+        background: color-mix(in srgb, var(--cor-sobre-zona) 86%, var(--cor-zona));
+      }
+    }
+  }
+
+  @media (width < 40rem) {
+    [data-cms="capa"] > [data-cms="capa-ao-vivo"] [data-cms="assistir"] {
+      display: flex;
+    }
+  }
+
+  @media (width >= 48rem) {
+    @container capa (width >= 40rem) {
+      [data-cms="capa"] > [data-cms="capa-ao-vivo"]:has([data-cms="miniatura"]) {
+        grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      }
+    }
+  }
+
+  /* Os destaques da redação: o primeiro grande, e os demais numa fileira embaixo. */
   [data-cms="capa"] [data-cms="faixa-de-destaques"] {
     display: grid;
     gap: 2rem;
@@ -186,12 +493,6 @@
     font-size: 1.125rem;
   }
 
-  [data-cms="capa"] li:first-child > [data-cms="destaque"] h3 {
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
-    line-height: 1.2;
-    text-wrap: balance;
-  }
-
   [data-cms="destaque"] p {
     margin: 0.375rem 0 0;
   }
@@ -200,14 +501,58 @@
     font-size: 0.875rem;
   }
 
-  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) > [data-cms="destaque"]:has(img) {
-    grid-template-columns: clamp(6rem, 32%, 11rem) minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
+  :is([data-cms="destaque"], [data-cms="cartao-do-parlamentar"]) [data-cms="data"] {
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-transform: uppercase;
   }
 
-  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) img {
-    aspect-ratio: 4 / 3;
+  /* Na notícia principal, todo o texto é 20% maior que na fileira; o título, mais que isso. */
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:first-child > [data-cms="destaque"] {
+    h3 {
+      font-size: min(10cqi, clamp(1.65rem, 1.32rem + 1.2vw, 2.1rem));
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    [data-cms="data"] {
+      font-size: 0.975rem;
+    }
+
+    [data-cms="credito"] {
+      font-size: 1.05rem;
+    }
+
+    [data-cms="descricao"] {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* As demais em linhas, com a foto pequena ao lado do texto, e um fio depois da principal. */
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:first-child:not(:last-child) {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--v8-fio);
+  }
+
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) {
+    > [data-cms="destaque"]:has(img) {
+      grid-template-columns: clamp(6rem, 32%, 11rem) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    img {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* Letra muito grande em tela estreita: a foto em cima do texto. */
+  @container capa (width < 18rem) {
+    [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) > [data-cms="destaque"]:has(img) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* Enquanto a imagem não chega, o lugar dela já tem a cor da superfície. */
@@ -215,18 +560,8 @@
     background: var(--cor-superficie-2);
   }
 
-  /* Tela estreita: os atalhos em duas colunas e os vídeos em linhas, para a capa não ficar comprida. */
+  /* Tela estreita: os vídeos em linhas, para a capa não ficar comprida. */
   @media (width < 40rem) {
-    [data-cms="capa"] [data-cms="cartoes-de-acesso"] {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-      column-gap: 1.25rem;
-    }
-
-    [data-cms="capa"] [data-cms="cartao-de-acesso"] > a {
-      gap: 0.5rem;
-      font-size: 0.9375rem;
-    }
-
     [data-cms="capa"] [data-cms="capa-tv-camara"] [data-cms="cartao-de-video"] {
       display: grid;
       grid-template-columns: clamp(6rem, 40%, 11rem) minmax(0, 1fr);
@@ -237,17 +572,107 @@
     [data-cms="capa"] [data-cms="capa-tv-camara"] [data-cms="cartao-de-video"] > div {
       padding: 0;
     }
+
+    [data-cms="capa"] [data-cms="capa-tv-camara"] .v8-tocar {
+      --v8-lado: 2rem;
+    }
+  }
+
+  /* São quatro vídeos: dois a dois ou os quatro lado a lado, para nenhum sobrar sozinho na fileira. */
+  @media (width >= 40rem) {
+    [data-cms="capa"] [data-cms="capa-tv-camara"] > [data-cms="cartoes-de-video"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (width >= 64rem) {
-    [data-cms="capa"] [data-cms="faixa-de-destaques"] {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      grid-auto-rows: min-content;
-      column-gap: 3rem;
+    @container capa (width >= 54rem) {
+      [data-cms="capa"] [data-cms="capa-tv-camara"] > [data-cms="cartoes-de-video"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
+  }
 
-    [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:first-child {
-      grid-row: span 4;
+  /*
+   * Tela larga (CMS-CAP-031, D15): a principal na largura toda, com o texto à esquerda e a foto à
+   * direita, e as demais numa fileira embaixo. A redação põe de três a cinco na fileira, e o número de
+   * colunas sai dessa conta, para elas sempre ocuparem a largura toda. Da sexta em diante, abre-se
+   * outra fileira.
+   */
+  @media (width >= 64rem) {
+    @container capa (width >= 54rem) {
+      [data-cms="capa"] [data-cms="faixa-de-destaques"] {
+        --v8-colunas: 5;
+
+        grid-template-columns: repeat(var(--v8-colunas), minmax(0, 1fr));
+
+        &:not(:has(> li:nth-child(6))) {
+          --v8-colunas: 4;
+        }
+
+        &:not(:has(> li:nth-child(5))) {
+          --v8-colunas: 3;
+        }
+
+        > li:first-child {
+          grid-column: 1 / -1;
+
+          &:not(:last-child) {
+            padding-bottom: 0;
+            border-bottom: 0;
+          }
+
+          > [data-cms="destaque"]:has(> a > img) {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: 2rem;
+            align-items: center;
+
+            > a {
+              order: 1;
+            }
+
+            > a > img {
+              aspect-ratio: 2 / 1;
+              object-position: 50% 30%;
+            }
+          }
+        }
+
+        > li:not(:first-child) {
+          > [data-cms="destaque"]:has(img) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.875rem;
+          }
+
+          img {
+            aspect-ratio: 5 / 3;
+          }
+
+          h3 {
+            text-wrap: balance;
+          }
+        }
+      }
+    }
+  }
+
+  /* Largura de notebook: com cinco na fileira, as colunas ficam estreitas, e a letra acompanha. */
+  @media (64rem <= width < 80rem) {
+    @container capa (width >= 54rem) {
+      [data-cms="capa"] [data-cms="faixa-de-destaques"] {
+        gap: 1.5rem;
+
+        > li:not(:first-child) {
+          h3 {
+            font-size: 1rem;
+            line-height: 1.25;
+          }
+
+          [data-cms="descricao"] {
+            font-size: 0.9375rem;
+          }
+        }
+      }
     }
   }
 
@@ -259,6 +684,12 @@
   [data-cms="capa"] [data-cms="cartao"] {
     flex-wrap: nowrap;
     padding: 1rem 0;
+  }
+
+  /* O fio do título já separa o primeiro cartão. */
+  [data-cms="capa"] [data-cms="cartoes"] > li:first-child > [data-cms="cartao"] {
+    padding-top: 0;
+    border-top: 0;
   }
 
   [data-cms="capa"] [data-cms="cartao"] > a {
@@ -284,30 +715,235 @@
     color: var(--cor-texto-suave);
   }
 
-  /* O parlamentar à esquerda, com o nome e a data na mesma linha, e o título embaixo. */
-  [data-cms="capa-parlamentares"] [data-cms="cartao"] > div {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.75rem;
-    min-height: 3rem;
-    padding-left: 3.75rem;
-  }
-
-  [data-cms="capa-parlamentares"] [data-cms="cartao"] > div > :is(h3, [data-cms="descricao"]) {
-    flex-basis: 100%;
-  }
-
-  [data-cms="capa-parlamentares"] [data-cms="parlamentares"] {
+  /*
+   * Notícias dos parlamentares (CMS-CPL-014): cartões com o retrato e a notícia, sem bordas, em fileiras
+   * sempre cheias. A Mesa atual ocupa a primeira, com o presidente no dobro da largura; os demais vêm
+   * embaixo, no máximo quatro por linha, e as fileiras de cartões mais largos primeiro, com as notícias
+   * mais recentes.
+   */
+  [data-cms="capa-parlamentares"] > ol {
+    display: grid;
+    gap: 1.5rem;
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      container-type: inline-size;
+      min-width: 0;
+    }
   }
 
-  [data-cms="capa-parlamentares"] [data-cms="parlamentares"] .v8-avatar-base {
-    position: absolute;
-    top: 0.125rem;
-    left: 0;
+  [data-cms="noticias-da-mesa"] + [data-cms="noticias-dos-demais"] {
+    margin-top: 1.5rem;
+  }
+
+  /* O retrato ao lado do texto, que é quem dá a altura: o retrato preenche a que houver. */
+  [data-cms="cartao-do-parlamentar"] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    overflow: hidden;
+    height: 100%;
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+
+    > [data-cms="retrato"] {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--cor-superficie-2);
+      color: var(--cor-texto-suave);
+      font-size: 2.5rem;
+      font-weight: 600;
+      text-decoration: none;
+
+      > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 8%;
+      }
+    }
+
+    > div {
+      padding: 1.25rem;
+    }
+
+    [data-cms="parlamentar"] {
+      margin: 0 0 0.75rem;
+      font-weight: 650;
+      line-height: 1.25;
+
+      small {
+        display: block;
+        margin-top: 0.125rem;
+        color: var(--cor-grupo-2);
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    [data-cms="descricao"] {
+      margin: 0.5rem 0 0;
+      color: var(--cor-texto-suave);
+    }
+
+    [data-cms="data"] {
+      margin: 0.75rem 0 0;
+      color: var(--cor-texto-suave);
+    }
+
+    &[data-presidente] {
+      [data-cms="parlamentar"] {
+        font-size: 1.25rem;
+
+        small {
+          font-size: 1rem;
+        }
+      }
+
+      h3 {
+        font-size: clamp(1.3125rem, 4.3cqi, 1.75rem);
+        line-height: 1.2;
+      }
+    }
+  }
+
+  /* Celular: só o presidente tem o retrato em cima do texto. */
+  @media (width < 40rem) {
+    [data-cms="cartao-do-parlamentar"][data-presidente] {
+      grid-template-columns: minmax(0, 1fr);
+
+      > [data-cms="retrato"] {
+        aspect-ratio: 1;
+      }
+    }
+  }
+
+  /* Letra muito grande ou tela mínima: o retrato em cima do texto em todos. */
+  @container (width < 18rem) {
+    [data-cms="cartao-do-parlamentar"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+
+      > [data-cms="retrato"] {
+        aspect-ratio: 4 / 3;
+      }
+    }
+  }
+
+  /* Dali para cima, o cartão estreito põe o retrato, deitado, em cima do texto. */
+  @media (width >= 40rem) {
+    @container (width < 21rem) {
+      [data-cms="cartao-do-parlamentar"] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+
+        > [data-cms="retrato"] {
+          aspect-ratio: 4 / 3;
+        }
+      }
+    }
+  }
+
+  /*
+   * Tela média: o presidente na linha toda e os outros da Mesa dois a dois. Os demais, em fileiras de
+   * duas e de três: são seis colunas, e o cartão ocupa três ou duas.
+   */
+  @media (width >= 40rem) {
+    @container capa (width >= 34rem) {
+      [data-cms="capa-parlamentares"] > [data-cms="noticias-da-mesa"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > li:has(> [data-presidente]) {
+          grid-column: 1 / -1;
+        }
+      }
+
+      /* O texto do presidente cabe em pouca altura: sem um mínimo, o retrato viraria uma tira. */
+      [data-cms="cartao-do-parlamentar"][data-presidente] {
+        min-height: 20rem;
+
+        > div {
+          align-self: center;
+          padding: 1.75rem;
+        }
+      }
+
+      [data-cms="capa-parlamentares"] > [data-cms="noticias-dos-demais"] {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+
+        > li {
+          grid-column: span 2;
+        }
+
+        &:has(> li:last-child:nth-child(3n + 1)) > li:nth-child(-n + 4),
+        &:has(> li:last-child:nth-child(3n + 2)) > li:nth-child(-n + 2) {
+          grid-column: span 3;
+        }
+      }
+    }
+  }
+
+  /*
+   * Tela larga: a Mesa inteira na mesma fileira, com uma coluna para cada integrante e duas para o
+   * presidente. Os demais, em fileiras de três e de quatro: são doze colunas, e o cartão ocupa quatro ou
+   * três. Com sete, três e quatro.
+   */
+  @media (width >= 64rem) {
+    @container capa (width >= 54rem) {
+      [data-cms="capa-parlamentares"] > [data-cms="noticias-da-mesa"] {
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+
+        > li:has(> [data-presidente]) {
+          grid-column: span 2;
+        }
+      }
+
+      [data-cms="capa-parlamentares"] > [data-cms="noticias-dos-demais"] {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+
+        > li {
+          grid-column: span 3;
+        }
+
+        &:has(> li:last-child:nth-child(4n + 3)) > li:nth-child(-n + 3),
+        &:has(> li:last-child:nth-child(4n + 2)) > li:nth-child(-n + 6),
+        &:has(> li:last-child:nth-child(4n + 1)) > li:nth-child(-n + 9) {
+          grid-column: span 4;
+        }
+
+        &:has(> li:last-child:nth-child(5)) > li:nth-child(n + 4) {
+          grid-column: span 6;
+        }
+      }
+    }
+  }
+
+  /* O cartão do presidente tem o mesmo desenho em toda tela larga: meio a meio, retrato e texto. */
+  @media (width >= 64rem) {
+    @container capa (width >= 54rem) {
+      [data-cms="cartao-do-parlamentar"][data-presidente] {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+        > div {
+          align-self: center;
+          padding: clamp(1.25rem, 4.3cqi, 1.75rem);
+        }
+      }
+    }
   }
 }

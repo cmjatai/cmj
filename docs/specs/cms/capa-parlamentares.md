@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia, todas na recomendação
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `d7cfec334`)
 Código principal: `cmj/cms/services/s_capa.py`, `cmj/cms/conferencia/capa.py`,
 `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html`
 Testes: `cmj/cms/tests/test_capa_parlamentares.py`
@@ -75,42 +75,61 @@ um parlamentar, 2 dos 10 cartões mudariam.
 ### Escolha das notícias
 
 - CMS-CPL-001 [implementado] A legislatura atual é a do cadastro do sistema legislativo cujo período
-  contém o dia de hoje. Sem legislatura atual, o bloco não aparece. Evidência: `cmj/cms/services/s_capa.py:169`.
+  contém o dia de hoje. Sem legislatura atual, o bloco não aparece. Evidência: `cmj/cms/services/s_capa.py:193`.
 - CMS-CPL-002 [implementado] Entram os parlamentares ativos no cadastro que têm mandato na
   legislatura atual, lidos a cada requisição: o `cms` não guarda cópia deles.
-  Evidência: `cmj/cms/services/s_capa.py:206`.
+  Evidência: `cmj/cms/services/s_capa.py:301`.
 - CMS-CPL-003 [implementado] Entram as páginas do tipo notícia, de qualquer seção, ligadas a um
   parlamentar só (D1), que o usuário lê (D4), que têm endereço e a marca de aparecer nas
   listagens, publicadas desde 60 dias antes do início da legislatura atual (D6).
-  Evidência: `cmj/cms/services/s_capa.py:206`.
+  Evidência: `cmj/cms/services/s_capa.py:301`.
 - CMS-CPL-004 [implementado] De cada parlamentar entra só a notícia mais nova. A lista vai da
   publicação mais nova para a mais antiga, com o número da página como desempate, e tem no
-  máximo 24 cartões. Evidência: `cmj/cms/services/s_capa.py:186`, `cmj/cms/services/s_capa.py:206`.
+  máximo 24 cartões. Evidência: `cmj/cms/services/s_capa.py:281`, `cmj/cms/services/s_capa.py:301`.
 - CMS-CPL-005 [implementado] Sem nenhuma notícia para o usuário, o bloco não aparece, nem como
-  espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa.py:79`, `cmj/cms/services/s_capa.py:324`.
+  espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa.py:90`, `cmj/cms/services/s_capa.py:441`.
+- CMS-CPL-006 [implementado] A Mesa atual é a composição cadastrada na sessão legislativa ordinária
+  cujo período contém o dia de hoje. A ordem é a dos cargos: primeiro o que tem a marca de
+  presidente e depois os outros, na ordem do cadastro de cargos; quem ocupa mais de um fica com o
+  primeiro. Sem composição cadastrada, ninguém é da Mesa, e todos aparecem juntos: a da sessão
+  anterior não vale (D8). Evidência: `cmj/cms/services/s_capa.py:216`.
 
 ### Bloco na capa
 
 - CMS-CPL-010 [implementado] O bloco "Notícias Parlamentares" é registrado entre os blocos da capa,
-  logo depois das "Notícias Institucionais" (`capa-destaques.md`, CMS-CAP-034), com título de
-  segundo nível. Evidência: `cmj/cms/services/s_capa.py:245`, `cmj/cms/services/s_capa.py:307`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:3`.
-- CMS-CPL-011 [implementado] Cada cartão mostra o avatar e o nome parlamentar, com link para a
-  página do parlamentar quando o usuário a lê (`noticia.md`, CMS-NOT-012), a data de
-  publicação, o título, com título de terceiro nível e link para o endereço canônico da notícia
-  (D3), e a descrição sem marcação. Não mostra a imagem da notícia (D2). O parlamentar sem
-  fotografia aparece com as iniciais (`docs/specs/v8/avatar.md`, V8-AVT-004). Evidência: `cmj/cms/services/s_capa.py:265`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:9`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:11`.
+  logo antes das "Notícias Institucionais" (`capa-destaques.md`, CMS-CAP-034), com título de
+  segundo nível. Evidência: `cmj/cms/services/s_capa.py:342`, `cmj/cms/services/s_capa.py:416`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:3`.
+- CMS-CPL-011 [implementado] Cada cartão mostra o retrato e o nome parlamentar, com link para a
+  página do parlamentar quando o usuário a lê (`noticia.md`, CMS-NOT-012), o cargo na Mesa, quando
+  há, o título, com título de terceiro nível e link para o endereço canônico da notícia (D3), a
+  descrição sem marcação e a data de publicação. Não mostra a imagem da notícia (D2). O retrato é a
+  fotografia com o recorte do cadastro, em 512 px, fora da regra do avatar (D7); o parlamentar sem
+  fotografia aparece com as iniciais. Evidência: `cmj/cms/services/s_capa.py:245`, `cmj/cms/services/s_capa.py:369`, `_templates/v8/v8/partials/cms/cartao_do_parlamentar.html:4`, `_templates/v8/v8/partials/cms/cartao_do_parlamentar.html:7`.
 - CMS-CPL-012 [implementado] A notícia restrita aparece marcada como restrita para quem a lê
-  (`listagem.md`, CMS-LIS-022; D4). Evidência: `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:7`.
-- CMS-CPL-013 [implementado] Em tela larga, o bloco fica lado a lado com as "Notícias
-  Institucionais", em duas colunas; em tela estreita, um sob o outro. O bloco que está sozinho
-  ocupa a largura toda (D5). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:376`.
+  (`listagem.md`, CMS-LIS-022; D4). Evidência: `_templates/v8/v8/partials/cms/cartao_do_parlamentar.html:3`, `_templates/v8/v8/partials/cms/cartao_do_parlamentar.html:9`.
+- CMS-CPL-013 [implementado] O bloco ocupa a largura toda da capa, como os outros (D5).
+  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:388`.
+- CMS-CPL-014 [implementado] Quem está na Mesa atual (CMS-CPL-006) vem na primeira fileira, na ordem
+  dela; os demais vêm embaixo, da notícia mais nova para a mais antiga (D7). Os cartões não têm
+  borda, e as fileiras são sempre cheias:
+  - a partir de 64rem, a Mesa inteira fica na mesma fileira, e o presidente ocupa duas colunas, com o
+    retrato ao lado do texto e letra maior. Os demais fecham fileiras de três e de quatro, nunca mais
+    de quatro, as de três primeiro: com sete, três e quatro;
+  - de 40rem a 64rem, o presidente ocupa a linha toda, e os outros da Mesa, dois a dois; os demais,
+    em fileiras de dois e de três, as de dois primeiro;
+  - abaixo de 40rem, um cartão por linha, com o retrato do presidente em cima do texto;
+  - fora do presidente, o cartão estreito tem o retrato, deitado, em cima do texto, e o largo, ao
+    lado, que preenche a altura.
+
+  Evidência: `cmj/cms/services/s_capa.py:357`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:4`, `_frontend/v8/src/css/temas/oficial/capa.css:719`.
 
 ### Conferência
 
 - CMS-CPL-020 [implementado] A camada `capa` do `cms_conferir` compara a lista do quadro do portal
   atual com a do bloco do `cms` para o anônimo, na mesma ordem, pela origem das páginas, e,
-  com o tipo da capa ligado no servidor, confere que a tela mostra os mesmos títulos.
-  Evidência: `cmj/cms/conferencia/capa.py:163`, `cmj/cms/conferencia/capa.py:261`.
+  com o tipo da capa ligado no servidor, confere que a tela mostra os mesmos títulos, com os da
+  Mesa primeiro.
+  Evidência: `cmj/cms/conferencia/capa.py:164`, `cmj/cms/conferencia/capa.py:262`.
 
 ## Requisitos de segurança
 
@@ -120,24 +139,24 @@ Modelagem feita em 2026-12-05 sobre o bloco, pelos sete itens da varredura de
 - CMS-CPL-040 [implementado] As notícias são buscadas pelo serviço da página, com o usuário da
   requisição, e a página do parlamentar, pelo serviço da seção: a notícia que deixou de ser
   lida some do bloco sem cópia nova, e o link do parlamentar só sai para quem lê a página
-  dele. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa.py:206`, `cmj/cms/services/s_noticia.py:80`.
-- CMS-CPL-041 [implementado] Do cadastro saem para o template só o nome parlamentar e a
-  fotografia. A situação, o mandato e a legislatura servem só à escolha e não chegam ao
-  template; nenhum outro campo do cadastro é lido. Item da varredura: 2. Evidência: `cmj/cms/services/s_noticia.py:27`, `cmj/cms/services/s_noticia.py:80`.
+  dele. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa.py:301`, `cmj/cms/services/s_noticia.py:80`.
+- CMS-CPL-041 [implementado] Do cadastro saem para o template só o nome parlamentar, a fotografia e
+  o cargo na Mesa atual, que é público. A situação, o mandato e a legislatura servem só à escolha e
+  não chegam ao template; nenhum outro campo do cadastro é lido. Item da varredura: 2. Evidência: `cmj/cms/services/s_noticia.py:27`, `cmj/cms/services/s_noticia.py:80`, `cmj/cms/services/s_capa.py:216`.
 - CMS-CPL-042 [implementado] O bloco não lê parâmetro nenhum da requisição. O endereço da notícia e
   o da página do parlamentar vêm dos caminhos gravados no `cms`. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_capa.py:245`, `cmj/cms/views/v_capa.py:29`.
+  Evidência: `cmj/cms/services/s_capa.py:342`, `cmj/cms/views/v_capa.py:29`.
 - CMS-CPL-043 [implementado] Título e nome saem com escape, e a descrição, como texto sem marcação:
   hoje ela sai como HTML. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_capa.py:265`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:11`.
+  Evidência: `cmj/cms/services/s_capa.py:369`, `_templates/v8/v8/partials/cms/cartao_do_parlamentar.html:8`.
 - CMS-CPL-044 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada (`capa-destaques.md`, CMS-CAP-045). Item da varredura: 5.
   Evidência: `cmj/cms/views/v_capa.py:29`.
 - CMS-CPL-045 [implementado] O bloco faz um número fixo de consultas, qualquer que seja o número de
   parlamentares e de notícias, nunca monta mais de 24 cartões, não gera miniatura ao montar a
-  página e não faz requisição a outra origem. A fotografia é o avatar do v8, a variação
-  recortada de 256 px da API, gerada uma vez por parlamentar e guardada
-  (`docs/specs/v8/avatar.md`, V8-AVT-043). Itens da varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:186`, `cmj/cms/services/s_capa.py:265`.
+  página e não faz requisição a outra origem. A fotografia é a variação recortada de 512 px da API,
+  gerada uma vez por parlamentar e guardada (`docs/specs/v8/avatar.md`, V8-AVT-043), e o navegador
+  só a pede perto de aparecer. Itens da varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa.py:357`, `cmj/cms/services/s_capa.py:369`.
 
 ## Desenho
 
@@ -145,9 +164,12 @@ Modelagem feita em 2026-12-05 sobre o bloco, pelos sete itens da varredura de
 | --- | --- | --- | --- |
 | `LegislaturaAtual` | serviços | Repository | Lê do cadastro a legislatura que contém o dia de hoje, com o relógio recebido no construtor |
 | `NoticiasDosParlamentares` | serviços | Query Object | A escolha das notícias (CMS-CPL-002 a 004), numa consulta só, com uma por parlamentar e o teto |
-| `BlocoDeNoticiasDosParlamentares` | serviços | Strategy | Um `BlocoDaCapa`: nome, ordem logo depois das "Notícias Institucionais" e os cartões, montados com o `CartaoDeNoticia` da listagem e os parlamentares ligados de `LigacoesDaPagina`; devolve o `DestaquePronto` da E1, falso quando vazio |
+| `BlocoDeNoticiasDosParlamentares` | serviços | Strategy | Um `BlocoDaCapa`: nome, ordem logo antes das "Notícias Institucionais" e os cartões, que estendem o `CartaoDeNoticia` da listagem e os parlamentares ligados de `LigacoesDaPagina`; devolve `NoticiasProntas`, falso quando vazio |
+| `MesaAtual`, `CargoNaMesa` | serviços | Repository, Value Object | Quem ocupa a Mesa hoje, na ordem dela (CMS-CPL-006), com o relógio recebido no construtor |
+| `FonteDoRetrato` | serviços | Strategy | A fotografia recortada no tamanho do cartão, injetada em `LigacoesDaPagina` |
+| `NoticiaDoParlamentar`, `NoticiasProntas` | serviços | Value Object | O cartão com o cargo, e os dois grupos, a Mesa e os demais |
 | `BlocosDaCapa.padrao()` | serviços | Registry | Ganha o bloco novo |
-| `partials/cms/capa/noticias-parlamentares.html` | templates | | O desenho do bloco |
+| `partials/cms/capa/noticias-parlamentares.html`, `partials/cms/cartao_do_parlamentar.html` | templates | | O desenho do bloco e o do cartão |
 | `ConferidorDaCapa` | conferência | | Ganha a comparação do bloco (CMS-CPL-020) |
 
 Sem componente Vue: o bloco é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017).
@@ -211,12 +233,24 @@ miniatura gerada na primeira exibição, já estão no levantamento da capa e n�
 - D5. Disposição (CMS-CPL-013). Opções: (a) lado a lado com as "Notícias Institucionais" em tela
   larga, como hoje, e um sob o outro em tela estreita; (b) um sob o outro sempre. A opção (a)
   pede rebuild do v8. Recomendação: (a).
-  Decisão (2026-12-05, todas na recomendação): (a).
+  Decisão (2026-12-05, todas na recomendação): (a). Revista pelo responsável (2026-12-12), ao ver a
+  capa: (b), com as dos parlamentares primeiro.
 - D6. Janela de datas (CMS-CPL-003). Hoje um dos 10 cartões é de uma notícia de fevereiro.
   Opções: (a) como hoje, desde 60 dias antes do início da legislatura, o que mantém no bloco
   todo parlamentar que teve notícia na legislatura; (b) só as notícias dos últimos 90 dias, e o
   parlamentar sem notícia recente fica fora do bloco. Recomendação: (a).
   Decisão (2026-12-05, todas na recomendação): (a).
+- D7. O desenho do bloco (CMS-CPL-011 e 014). Pedido do responsável (2026-12-12): a Mesa lado a lado
+  na primeira fileira, com o presidente em destaque, e os demais embaixo, até quatro por linha; e
+  cartões com o retrato grande, a partir de um exemplo, sem bordas, fora da regra do avatar neste
+  lugar. O retrato em pé do exemplo deixava o bloco com cerca de 2.000 px; deitado, o rosto continua
+  inteiro, e a notícia aparece mais cedo. O encaixe foi pensado para os dez parlamentares de hoje.
+  Fora da Mesa, aparece maior quem tem a notícia mais nova, um critério que se reveza sozinho. Com a
+  mudança para 13 a 17 parlamentares, daqui a dois anos, a seção será reavaliada. A escolha das
+  notícias não mudou: conferida na tela, a D1 foi mantida pelo responsável.
+- D8. A virada do ano (CMS-CPL-006). A composição é cadastrada por sessão legislativa: até a nova ser
+  cadastrada, a fileira da Mesa não aparece. Alternativa: manter a anterior, que mostraria como atual
+  uma Mesa que já não é.
 
 ## Fora do escopo
 

@@ -40,7 +40,7 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [apelidos-erros.md](./apelidos-erros.md) | `CMS-APE` | Parte D25, implementada e aprovada: páginas 404 e 403 do v8, apelidos e redirecionamentos, metatags e endereço curto, em três fatias |
 | [capa-destaques.md](./capa-destaques.md) | `CMS-CAP` | Parte E1, implementada e aprovada: os destaques da capa, copiados das caixas de publicação |
 | [capa-parlamentares.md](./capa-parlamentares.md) | `CMS-CPL` | Parte E2, implementada e aprovada: o bloco das notícias dos parlamentares na capa, uma por parlamentar em exercício |
-| [capa-videos.md](./capa-videos.md) | `CMS-CVI` | Parte E3, implementada e aprovada: os blocos "TV Câmara - Ao Vivo" e "TV Câmara" da capa, das páginas de vídeo, sem player |
+| [capa-videos.md](./capa-videos.md) | `CMS-CVI` | Parte E3, implementada e aprovada: os blocos da transmissão ao vivo e da "TV Câmara" na capa, das páginas de vídeo, sem player |
 | [capa-sessoes.md](./capa-sessoes.md) | `CMS-CSE` | Parte E4, implementada e aprovada: o bloco "Sessões em Destaque" da capa, com as sessões da quinzena lidas do sistema legislativo |
 | [popups.md](./popups.md) | `CMS-POP` | Fora do escopo do `cms` desde 2026-12-05 (era a E5): o popup não será migrado; guardada como referência do levantamento |
 | [midia.md](./midia.md) | `CMS-MID` | Parte D23: a entrega do arquivo e das miniaturas pelo `cms`, com conferência de leitura a cada pedido, local interno do servidor web e geração de miniatura por task |

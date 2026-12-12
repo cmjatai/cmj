@@ -517,8 +517,10 @@ def test_rodape_do_site_sai_nos_tres_layouts_com_shell(layout):
     assert re.search(
         r'<div class="v8-rodape-base">\s*<div class="v8-rodape-miolo">\s*'
         r'<div class="v8-rodape-base-itens">\[footer_base\]</div>\s*'
+        r'<div class="v8-rodape-fim">\s*'
         r'<div class="v8-rodape-assinatura">\s*<strong>PortalCMJ</strong>\s*'
         r"<p>Portal da Câmara Municipal de Jataí</p>\s*</div>\s*"
+        r'<a class="v8-rodape-radar"[^>]*></a>\s*</div>\s*'
         r"</div>\s*</div>\s*</footer>",
         rodape,
     )
@@ -587,9 +589,16 @@ def test_rodape_tem_a_cor_profunda_sem_posicao_fixa_e_com_a_largura_do_conteudo(
     assert "display: none;" in regra_css(
         css, ".v8-rodape-base:has(.v8-rodape-base-itens:empty)"
     )
-    assert "color: inherit;" in regra_css(css, ".v8-body .v8-rodape a")
-    # A assinatura fica no canto direito da segunda parte.
-    assert "margin-inline-start: auto;" in regra_css(css, ".v8-rodape-assinatura")
+    assert "color: inherit;" in regra_css(
+        css, ".v8-body .v8-rodape a:not(:hover, :focus-visible)"
+    )
+    # sob o ponteiro, a cor de link para fundo escuro (V8-TEMA-030)
+    assert "--v8-link-ponteiro: var(--cor-link-ponteiro-profunda);" in regra_css(
+        css, ".v8-rodape"
+    )
+    # A assinatura e o Radar ficam no canto direito da segunda parte.
+    assert "margin-inline-start: auto;" in regra_css(css, ".v8-rodape-fim")
+    assert "var(--cor-papel)" in regra_css(css, ".v8-rodape-radar")
     # A marca tem o desenho da do cabeçalho do v2018: o brasão da faixa, na largura da
     # miniatura (V8-SHELL-062), e o nome ao lado, em branco, com a cidade grande.
     brasao = regra_css(css, ".v8-rodape-brasao")
@@ -799,14 +808,12 @@ def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
         "app_sidebar", contexto=COM_SIDEBAR, cookies={"v8_sidebar": "recolhida"}
     )
     assert '<html lang="pt-br" data-tema="oficial" data-sidebar="recolhida">' in html
-    lateral = trecho(
-        html, '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>', "</aside>"
-    )
+    lateral = trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
     assert '<nav id="v8-menu-lateral" class="v8-menu"' in lateral
 
     # A primeira linha da sidebar é o botão que a recolhe, com o título do contexto.
     assert re.search(
-        r'<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>\s*'
+        r'<aside id="v8-sidebar" class="v8-sidebar">\s*'
         r'<button type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar" '
         r'aria-controls="v8-sidebar" aria-expanded="false">\s*'
         r'<span class="v8-menu-rotulo">Seção de teste</span>',

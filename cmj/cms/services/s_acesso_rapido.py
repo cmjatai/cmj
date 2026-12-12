@@ -118,8 +118,8 @@ class MontadorDoAcessoRapido:
 
 class BlocoDeAcessoRapido:
     """O bloco com a interface de bloco da capa: nome, ordem e os dados para o usuário
-    (CMS-ARS-021). Na ordem de CMS-CAP-034, vem logo depois da abertura da capa e da
-    transmissão ao vivo, antes dos destaques principais."""
+    (CMS-ARS-021). Na ordem de CMS-CAP-034, é o primeiro, logo depois da abertura da capa,
+    antes da transmissão ao vivo e dos destaques principais."""
 
     NOME = "acesso-rapido"
     ORDEM = 8

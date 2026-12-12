@@ -277,9 +277,15 @@ def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
         ("Cidadãos", ["/ouvidoria", "https://mail.exemplo.invalid/"]),
         ("Servidores", ["/ouvidoria", "/transparencia/area-interna"]),
     ]
+    # o que sai do portal leva a seta, com nome, e o sem ícone, o de documento
+    # (CMS-ARS-016 e 025)
     assert (
         '<a href="https://mail.exemplo.invalid/" target="_blank" '
-        'rel="noopener noreferrer">Webmail</a>'
+        'rel="noopener noreferrer"><svg class="v8-icone" aria-hidden="true">'
+        '<use href="#v8-i-documento"></use></svg><span>Webmail'
+        '<svg class="v8-icone" data-cms="externo" role="img" '
+        'aria-label="abre em outra aba"><use href="#v8-i-externo"></use></svg>'
+        "</span></a>"
     ) in bloco
     # sem subtítulo e sem link de operador, nem para o superusuário; o ícone do atalho
     # sai como SVG antes do rótulo, sem a classe gravada (docs/specs/v8/fontawesome.md)
@@ -288,7 +294,7 @@ def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
     assert re.search(
         r'<a href="/ouvidoria"><svg class="v8-icone" viewBox="0 0 512 512" '
         r'aria-hidden="true" focusable="false"><!--[^>]*-->'
-        r'<path fill="currentColor" d="M4 4h10v10H4z"/></svg>Ouvidoria</a>',
+        r'<path fill="currentColor" d="M4 4h10v10H4z"/></svg><span>Ouvidoria</span></a>',
         bloco,
     )
     # a ilha recebe os mesmos dados do HTML, nada a mais

@@ -26,7 +26,7 @@
       <a class="v8-faixa-marca" href="#ds-moldura"><span class="v8-faixa-textos"><span class="v8-faixa-nome">Câmara Municipal de Exemplo</span><span class="v8-faixa-subtitulo">Poder Legislativo</span></span></a>
       <div class="v8-acesso">
         <div class="v8-acesso-painel"><span class="v8-acesso-gatilho"><span class="v8-acesso-sic" aria-hidden="true"></span><span>Acesso à Informação</span></span></div>
-        <div class="v8-acesso-marcas v8-acesso-marcas-na-faixa"><span class="v8-acesso-radar" role="img" aria-label="Radar da Transparência Pública"></span><span class="v8-acesso-selo" role="img" aria-label="Selo de transparência"></span></div>
+        <div class="v8-acesso-marcas v8-acesso-marcas-na-faixa"><span class="v8-acesso-selo" role="img" aria-label="Selo de transparência"></span></div>
       </div>
     </div>
   </div>
@@ -52,6 +52,26 @@
         </ul>
       </div>
       <a class="v8-topbar-pesquisa" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-lupa"></use></svg><span>Pesquisar</span></a>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-vidro</code>
+    <div class="relative overflow-hidden rounded-md border border-borda">
+      <div class="v8-topbar v8-vidro absolute inset-x-0 top-0 z-(--z-base) px-4">
+        <a class="v8-topbar-marca visible mr-4 max-w-none opacity-100" href="#ds-moldura"><span class="v8-topbar-marca-nome">Câmara de Exemplo</span></a>
+        <a class="v8-topbar-pesquisa" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-lupa"></use></svg><span>Pesquisar</span></a>
+      </div>
+      <div class="flex h-40 overflow-hidden">
+        <p class="flex-1 p-4 text-2xl font-semibold">Conteúdo da página por baixo do topo preso</p>
+        <img class="w-1/2 object-cover object-top" src="{% v8_imagem 'capa/fachada-640.webp' %}" width="640" height="282" alt="" loading="lazy">
+      </div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-rolagem-pino</code>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="h-40 overflow-y-auto rounded-md border border-borda bg-superficie p-4"><p class="h-80">Rolagem vertical</p></div>
+      <div class="h-40 overflow-x-auto rounded-md border border-borda bg-superficie p-4"><p class="w-[75rem]">Rolagem horizontal</p></div>
     </div>
   </div>
   <div class="grid items-start gap-8 lg:grid-cols-3">

@@ -1,6 +1,7 @@
 """Capa do portal no v8 com os destaques (docs/specs/cms/capa-destaques.md)."""
 
 import re
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
@@ -31,6 +32,10 @@ from cmj.cms.views.v_capa import CapaDoCmsView, DisponibilidadeDaCapa
 from cmj.cms.views.v_ligados import DespachoDoCms
 from cmj.sigad.models import CaixaPublicacao, CaixaPublicacaoRelationship, Documento
 from cmj.v8.services import s_portal
+
+CSS_DA_CAPA = (
+    Path(__file__).resolve().parents[3] / "_frontend/v8/src/css/temas/oficial/capa.css"
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -377,13 +382,25 @@ def test_destaques_principais_com_imagem_grande_credito_titulo_e_descricao(
 @pytest.mark.spec("CMS-CAP-032")
 @pytest.mark.spec("CMS-CAP-034")
 @pytest.mark.spec("CMS-CAP-035")
-def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(redacao, abrir, ligada):
+def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(
+    redacao, abrir, ligada, monkeypatch
+):
+    # o bloco desativado fica fora da capa, sem sair do registro (D17)
+    assert 'data-cms="capa-institucionais"' not in abrir().content.decode()
+    ativos = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
+    todos = [bloco.NOME for bloco in BlocosDaCapa.todos().blocos]
+    assert todos == [*ativos, BlocoDeNoticiasInstitucionais.NOME]
+    monkeypatch.setattr(BlocoDeNoticiasInstitucionais, "ATIVO", True)
     html = abrir().content.decode()
     assert 'data-v8-layout="landing"' in html
     (titulo,) = re.findall(r"<h1[^>]*>([^<]+)</h1>", html)
     assert titulo.startswith("Acompanhe o que a Câmara decide")
     capa = miolo(html)
     assert '<h2 id="cms-capa-destaques">Destaques</h2>' in capa
+    # o link para todas as notícias, na linha do título (D18)
+    assert (
+        '<p data-cms="veja-mais"><a href="/noticias">Veja mais notícias</a></p>' in capa
+    )
     assert capa.index('data-cms="capa-destaques"') < capa.index(
         'data-cms="capa-institucionais"'
     )
@@ -395,16 +412,88 @@ def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(redacao, abrir, l
     # o bloco sem item não aparece, nem como espaço vazio
     ItemDeDestaque.objects.filter(destaque__chave="noticias_secundarias").delete()
     assert 'data-cms="capa-institucionais"' not in abrir().content.decode()
-    # a ordem do registro: primeiro o que acontece agora e o que a pessoa vem buscar (D11)
+    # a ordem do registro: primeiro o que a pessoa vem buscar (D11) e, emendada aos
+    # destaques, a transmissão ao vivo (D14)
     assert [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos] == [
-        BlocoDaTransmissaoAoVivo.NOME,
         BlocoDeAcessoRapido.NOME,
+        BlocoDaTransmissaoAoVivo.NOME,
         BlocoDeDestaquesPrincipais.NOME,
         BlocoDeSessoes.NOME,
         BlocoDaTvCamara.NOME,
-        BlocoDeNoticiasInstitucionais.NOME,
         BlocoDeNoticiasDosParlamentares.NOME,
+        BlocoDeNoticiasInstitucionais.NOME,
     ]
+
+
+def css_da_capa():
+    return re.sub(r"/\*.*?\*/", "", CSS_DA_CAPA.read_text("utf-8"), flags=re.S)
+
+
+@pytest.mark.spec("CMS-CAP-031")
+def test_fileira_dos_destaques_ocupa_a_largura_toda_com_tres_quatro_ou_cinco():
+    css = css_da_capa()
+    inicio = css.index("--v8-colunas: 5;")
+    larga = css[css.rindex("@media", 0, inicio) : css.index("\n  }\n", inicio)]
+    # só em tela larga
+    assert larga.startswith("@media (width >= 64rem) {")
+    # colunas iguais, que dividem a largura toda; a conta inclui a notícia principal
+    assert "repeat(var(--v8-colunas), minmax(0, 1fr));" in larga
+    menos = re.findall(
+        r"&:not\(:has\(> li:nth-child\((\d)\)\)\) \{\s*--v8-colunas: (\d);", larga
+    )
+    assert menos == [("6", "4"), ("5", "3")]
+    # a principal vai de ponta a ponta, com o texto à esquerda e a foto à direita
+    principal = larga[larga.index("> li:first-child {") :]
+    principal = principal[: principal.index("> li:not(:first-child)")]
+    for declaracao in (
+        "grid-column: 1 / -1;",
+        "grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);",
+        "order: 1;",
+        "aspect-ratio: 2 / 1;",
+    ):
+        assert declaracao in principal, declaracao
+    # o espaço entre as colunas é o mesmo que entre as fileiras, em toda largura
+    faixas = re.findall(r'\[data-cms="faixa-de-destaques"\] \{([^{}]*)', css)
+    espacos = re.findall(r"(?:^|\s)([a-z-]*gap): ([^;]+);", " ".join(faixas))
+    assert espacos == [("gap", "2rem"), ("gap", "1.5rem")]
+
+
+@pytest.mark.spec("CMS-CAP-048")
+def test_desenho_da_capa_responde_tambem_a_letra_aumentada():
+    css = css_da_capa()
+    assert "container: capa / inline-size;" in css
+    # toda grade de tela larga confere também a capa medida em letras; a abertura, que
+    # fica fora do contêiner, é a única que só olha a tela
+    largas = [css[m.end() :] for m in re.finditer(r"@media \(width >= 64rem\) \{", css)]
+    com_conteiner = [
+        bloco.lstrip().startswith("@container capa (width >= 54rem)")
+        for bloco in largas
+    ]
+    assert com_conteiner == [False] + [True] * (len(largas) - 1)
+    assert ".v8-abertura" in largas[0][:200] and len(largas) >= 4
+
+
+@pytest.mark.spec("CMS-CAP-031")
+def test_zona_azul_vai_de_ponta_a_ponta_e_emenda_a_transmissao_aos_destaques():
+    css = css_da_capa()
+    zona = re.search(
+        r':is\(\[data-cms="capa-ao-vivo"\], \[data-cms="capa-destaques"\]\) \{([^}]*)',
+        css,
+    ).group(1)
+    assert "conic-gradient(var(--cor-zona) 0 0) fill 0 / / 0 100vmax;" in zona
+    assert "color: var(--cor-sobre-zona);" in zona
+    # o v8-main corta o que passa dele, sem virar uma área que rola
+    assert re.search(
+        r'\.v8-main:has\(> \.v8-conteudo > \[data-cms="capa"\]\) \{\s*overflow-x: clip;',
+        css,
+    )
+    emenda = re.search(
+        r'\[data-cms="capa-ao-vivo"\] \+ \[data-cms="capa-destaques"\] \{([^}]*)\}', css
+    ).group(1)
+    assert "margin-top: calc(-1 * var(--v8-entre-blocos));" in emenda
+    elementos = CSS_DA_CAPA.with_name("elementos.css").read_text("utf-8")
+    assert "--v8-entre-blocos: 3.5rem;" in elementos
+    assert "gap: var(--v8-entre-blocos);" in elementos
 
 
 @pytest.mark.spec("CMS-CAP-036")
@@ -438,7 +527,7 @@ def test_abertura_tem_a_pesquisa_sem_javascript_e_a_foto_da_camara(
     assert "value=" not in campo and "<script" not in abertura
     foto = re.search(r"<img[^>]*>", abertura).group(0)
     assert re.search(r'alt="[^"]{20,}"', foto)
-    assert 'width="1280" height="720"' in foto and "loading=" not in foto
+    assert 'width="1280" height="563"' in foto and "loading=" not in foto
     assert "http" not in foto
 
 
@@ -469,7 +558,12 @@ def test_capa_nao_mostra_chave_autor_nem_caminho_e_e_privada(redacao, abrir, lig
 
 @pytest.mark.spec("CMS-CAP-043")
 @pytest.mark.spec("CMS-CAP-046")
-def test_capa_ignora_parametros_e_faz_consultas_fixas(redacao, abrir, ligada):
+def test_capa_ignora_parametros_e_faz_consultas_fixas(
+    redacao, abrir, ligada, monkeypatch
+):
+    # com as institucionais, que hoje estão desativadas, a capa tem o maior número de itens
+    monkeypatch.setattr(BlocoDeNoticiasInstitucionais, "ATIVO", True)
+
     def consultas(endereco=""):
         with CaptureQueriesContext(connection) as capturadas:
             resposta = abrir(endereco)

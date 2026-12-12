@@ -437,7 +437,7 @@ def classes_do_html(html):
 def test_toda_classe_da_moldura_aparece_na_vitrine(superusuario):
     # Só ficam de fora as que o JavaScript cria (a rolagem fina) e as de outros layouts:
     # a coluna do minimal e a espera da zona SPA.
-    fora = {"v8-rolagem-pino", "v8-rolagem-trilho", "v8-nua", "v8-zona-espera"}
+    fora = {"v8-rolagem-pino", "v8-nua", "v8-zona-espera"}
     usadas = classes_do_html(vitrine(superusuario))
     # sem casa cadastrada no banco de teste, o brasão e os dados dela não saem
     do_cadastro = {
@@ -458,15 +458,17 @@ def test_capa_da_vitrine_tem_a_abertura_e_todos_os_blocos(superusuario):
     parte = secao(html, "ds-capa")
     nomes = [t.name for t in cliente_http().get(URL_VITRINE).templates]
     assert "v8/partials/cms/capa/abertura.html" in nomes
-    for bloco in BlocosDaCapa.padrao().blocos:
+    # a vitrine mostra também o bloco desativado na capa
+    blocos = BlocosDaCapa.todos().blocos
+    for bloco in blocos:
         assert f"v8/partials/cms/capa/{bloco.NOME}.html" in nomes, bloco.NOME
-    assert parte.count('<h2 id="cms-') == len(BlocosDaCapa.padrao().blocos)
+    assert parte.count('<h2 id="cms-') == len(blocos)
 
 
 @pytest.mark.spec("V8-DS-025")
 def test_todo_elemento_do_cms_com_estilo_aparece_na_vitrine(superusuario):
     nomes = set()
-    for arquivo in ("elementos.css", "capa.css"):
+    for arquivo in ("elementos.css", "capa.css", "acesso-rapido.css"):
         css = (DIR_CSS_OFICIAL / arquivo).read_text("utf-8")
         nomes |= set(re.findall(r'\[data-cms="([a-z-]+)"\]', css))
     assert len(nomes) > 50

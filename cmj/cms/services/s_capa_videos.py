@@ -242,13 +242,13 @@ class VideosDaCapaProntos:
 
 
 class BlocoDaTransmissaoAoVivo:
-    """O bloco "TV Câmara - Ao Vivo", o primeiro da capa quando há transmissão: um cartão que leva à
-    página do vídeo, sem player na capa (CMS-CVI-020, D1). O estado é lido a cada
+    """O bloco "Ao vivo agora na TV Câmara", entre o Acesso Rápido e os destaques,
+    quando há transmissão: uma tarja que leva à página do vídeo, sem player na capa (CMS-CVI-020, D1). O estado é lido a cada
     pedido (CMS-CVI-011)."""
 
     NOME = "transmissao-ao-vivo"
-    ORDEM = 5
-    TITULO = "TV Câmara - Ao Vivo"
+    ORDEM = 9
+    TITULO = "TV Câmara"
 
     def __init__(self, transmissao=None, videos=None):
         self.transmissao = transmissao or TransmissaoAoVivo()

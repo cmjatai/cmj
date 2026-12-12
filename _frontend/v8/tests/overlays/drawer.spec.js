@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 import pinia from '~@/core/pinia'
-import { ATRIBUTO_PRONTA } from '~@/core/rolagem'
+import { iniciarRolagemFina } from '~@/core/rolagem'
 import Drawer from '~@/overlays/Drawer.vue'
 import http from '~@/http/client'
 import { assentar, conteudoDeTeste, dialogos, montarHost, novoStore } from './apoio'
@@ -154,36 +154,39 @@ describe('drawer', () => {
     w.unmount()
   })
 
-  it('V8-OVL-035: o corpo do drawer tem a rolagem fina, em todo modo; o do modal, não', async () => {
-    const mudar = telaLarga(true)
+  it('V8-OVL-035: o corpo do drawer, em todo modo, e o do modal têm a rolagem fina', async () => {
+    telaLarga(true)
     comDocas()
-    const corpoDe = elemento => elemento.querySelector('.v8-overlay-corpo')
-    const comRolagemFina = corpo =>
-      corpo.hasAttribute(ATRIBUTO_PRONTA) &&
-      corpo.firstElementChild.classList.contains('v8-rolagem-trilho') &&
-      corpo.querySelectorAll(':scope > .v8-rolagem-trilho').length === 1
-
+    const parar = iniciarRolagemFina()
+    const pino = document.querySelector('.v8-rolagem-pino[data-v8-sentido="vertical"]')
     store.openDrawer({ componente: conteudoDeTeste({}, 'o') }, { title: 'Por cima' })
-    store.openDrawer({ componente: conteudoDeTeste({}, 'd') }, { mode: 'docked', modeEstreito: 'overlay', side: 'left', title: 'Na doca' })
+    store.openDrawer({ componente: conteudoDeTeste({}, 'd') }, { mode: 'docked', side: 'left', title: 'Na doca' })
     store.openModal(conteudoDeTeste({}, 'm'), {}, { title: 'Modal' })
     await assentar()
-    const [porCima, naDoca, modal] = ['o', 'd', 'm'].map(marca =>
-      dialogos().find(el => el.querySelector(`[data-teste="${marca}"]`))
-    )
-    expect(comRolagemFina(corpoDe(porCima))).toBe(true)
-    expect(comRolagemFina(corpoDe(naDoca))).toBe(true)
-    expect(corpoDe(modal).hasAttribute(ATRIBUTO_PRONTA)).toBe(false)
-    expect(corpoDe(modal).querySelector('.v8-rolagem-trilho')).toBeNull()
-    // O conteúdo continua no encaixe, filho direto do corpo.
-    expect(corpoDe(porCima).querySelector(':scope > .v8-encaixe [data-teste="o"]')).not.toBeNull()
 
-    // Ao trocar de modo, a moldura nova traz a sua, sem repetir a linha.
-    mudar(false)
-    await assentar()
-    const trocado = dialogos().find(el => el.querySelector('[data-teste="d"]'))
-    expect(trocado.getAttribute('role')).toBe('dialog')
-    expect(comRolagemFina(corpoDe(trocado))).toBe(true)
-    expect(document.querySelectorAll('.v8-rolagem-trilho')).toHaveLength(2)
+    for (const marca of ['o', 'd', 'm']) {
+      const corpo = dialogos().find(el => el.querySelector(`[data-teste="${marca}"]`)).querySelector('.v8-overlay-corpo')
+      // O DOM simulado não tem layout nem o CSS do tema: só as medidas e o overflow são fixados.
+      corpo.style.overflowY = 'auto'
+      Object.defineProperties(corpo, {
+        clientHeight: { value: 200 },
+        clientWidth: { value: 300 },
+        scrollHeight: { value: 800 }
+      })
+      corpo.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 200, right: 300 })
+      corpo.dispatchEvent(new Event('scroll'))
+      expect(pino.hasAttribute('data-v8-rolagem-visivel'), marca).toBe(true)
+
+      // Arrastar a linha não é clicar fora: nada se fecha.
+      ;['pointerdown', 'pointerup', 'click'].forEach(tipo =>
+        pino.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, button: 0 }))
+      )
+      await assentar()
+      expect(dialogos(), marca).toHaveLength(3)
+      // O conteúdo continua no encaixe, filho direto do corpo, sem nada da linha no meio.
+      expect([...corpo.children].map(el => el.className), marca).toEqual(['v8-encaixe'])
+    }
+    parar()
 
     // A janela de rolagem não tem espaço interno: ele fica no encaixe.
     const css = fs.readFileSync(path.resolve(__dirname, '../../src/css/temas/oficial/overlays.css'), 'utf8')

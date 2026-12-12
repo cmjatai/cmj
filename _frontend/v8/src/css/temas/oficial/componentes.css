@@ -378,4 +378,22 @@
     font-weight: 700;
     line-height: 1;
   }
+
+  /*
+   * O zoom da imagem que é link (V8-TEMA-031); o corte da sobra fica no elementos.css. Só com ponteiro
+   * que paira, e nunca para quem pediu menos movimento.
+   */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="galeria"] > li, figure[data-alinhamento]) > a:not([class]) > img,
+    [data-cms="miniatura"]:not([class]) > img,
+    a[data-cms="retrato"] > img {
+      transition: scale var(--duracao-zoom) var(--curva);
+    }
+
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="galeria"] > li, figure[data-alinhamento]) > a:not([class]):hover > img,
+    :is(a:hover > [data-cms="miniatura"], a[data-cms="miniatura"]:hover):not([class]) > img,
+    a[data-cms="retrato"]:hover > img {
+      scale: 1.05;
+    }
+  }
 }

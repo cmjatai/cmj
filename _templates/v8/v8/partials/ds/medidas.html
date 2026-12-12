@@ -1,5 +1,5 @@
 {# Medidas, camadas e movimento: cada barra tem o tamanho do token. #}
-<div class="grid gap-8 lg:grid-cols-2">
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
   <div>
     <h3 class="mb-3 text-sm font-semibold text-texto-suave">Larguras</h3>
     <ul class="flex flex-col gap-3">
@@ -28,11 +28,17 @@
       <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-modal</code></li>
       <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-toast</code></li>
       <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-popover</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-rolagem</code></li>
     </ol>
+    <h3 class="mt-8 mb-3 text-sm font-semibold text-texto-suave">Desfoque</h3>
+    <ul class="flex flex-col"><li class="flex items-center gap-6 p-3"><span class="block size-16 rounded-(--raio-sm) bg-primaria blur-(--desfoque)"></span><code class="text-xs text-texto-suave">--desfoque</code></li></ul>
     <h3 class="mt-8 mb-3 text-sm font-semibold text-texto-suave">Movimento</h3>
     <ul class="flex flex-col gap-3">
       <li class="group"><span class="block h-10 w-24 rounded-(--raio) bg-acento transition-[width] duration-(--duracao) ease-(--curva) group-hover:w-64"></span><code class="text-xs text-texto-suave">--duracao, --curva</code></li>
       <li class="group"><span class="block h-10 w-24 rounded-(--raio) bg-acento transition-[width] duration-(--duracao-abertura) ease-(--curva) group-hover:w-64"></span><code class="text-xs text-texto-suave">--duracao-abertura</code></li>
+      <li class="group"><span class="block h-16 w-24 overflow-hidden rounded-(--raio) bg-superficie-2"><span class="block size-full scale-75 rounded-(--raio) bg-acento transition-[scale] duration-(--duracao-zoom) ease-(--curva) group-hover:scale-100"></span></span><code class="text-xs text-texto-suave">--duracao-zoom</code></li>
+      <li><code class="text-xs text-texto-suave">--duracao-pulso</code></li>
+      <li><code class="text-xs text-texto-suave">--duracao-espera</code></li>
     </ul>
   </div>
 </div>

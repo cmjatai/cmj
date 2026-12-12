@@ -1,12 +1,14 @@
-{# Destaques principais da capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 e 033): o primeiro grande e os outros em lista ao lado (D3, revista pela D11), sem script; em tela estreita, um embaixo do outro. O crédito da imagem, discreto, junto do título (D10). Recebe dados. #}
+{# Destaques principais da capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 e 033): o primeiro na largura toda, com o texto à esquerda e a foto à direita, e os outros numa fileira embaixo, que ocupa a largura toda com três, quatro ou cinco (D15), sem script; em tela estreita, um embaixo do outro. A data da publicação vem antes do título (D16), e o crédito da imagem, discreto, depois (D10). Na linha do título, o link para todas as notícias (D18). Recebe dados. #}
 <section data-cms="capa-destaques" aria-labelledby="cms-capa-destaques">
   <h2 id="cms-capa-destaques">{{ dados.titulo }}</h2>
+  {% if dados.mais %}<p data-cms="veja-mais"><a href="{{ dados.mais }}">Veja mais notícias</a></p>{% endif %}
   <ol data-cms="faixa-de-destaques">
     {% for cartao in dados.cartoes %}
       <li>
         <article data-cms="destaque">
           {% if cartao.imagem %}<a href="{{ cartao.url }}" tabindex="-1" aria-hidden="true"><img src="{{ cartao.imagem }}" alt=""{% if not forloop.first %} loading="lazy"{% endif %}></a>{% endif %}
           <div>
+            {% if cartao.publicada_em %}<p data-cms="data"><time datetime="{{ cartao.publicada_em|date:'c' }}">{{ cartao.publicada_em|date:"d M Y" }}</time></p>{% endif %}
             <h3><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h3>
             {% if cartao.credito %}<p data-cms="credito"><small>{{ cartao.credito }}</small></p>{% endif %}
             {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}

@@ -124,7 +124,7 @@
             {% endblock %}
           </div>
         </div>
-        {# Segunda parte: as redes sociais (V8-TPL-026) e, à direita, a assinatura, fora do block. A página que esvazia o block esconde a parte: por isso nada fica entre os itens e o block. #}
+        {# Segunda parte: as redes sociais (V8-TPL-026) e, à direita, a assinatura e o Radar da Transparência Pública, fora do block. A página que esvazia o block esconde a parte: por isso nada fica entre os itens e o block. #}
         <div class="v8-rodape-base">
           <div class="v8-rodape-miolo">
             <div class="v8-rodape-base-itens">{% block footer_base %}
@@ -136,9 +136,13 @@
               <a class="v8-rede v8-rede-telegram" href="https://t.me/cmjatai"><span>Telegram</span></a>
             </nav>
             {% endblock %}</div>
-            <div class="v8-rodape-assinatura">
-              <strong>PortalCMJ</strong>
-              <p>Portal da Câmara Municipal de Jataí</p>
+            <div class="v8-rodape-fim">
+              <div class="v8-rodape-assinatura">
+                <strong>PortalCMJ</strong>
+                <p>Portal da Câmara Municipal de Jataí</p>
+              </div>
+              {# O link do Radar, fixo no v8 (docs/specs/cms/acesso-informacao.md, CMS-AIN-035): a marca vem do CSS do tema, e o nome, do rótulo. #}
+              <a class="v8-rodape-radar" href="https://radardatransparencia.atricon.org.br" target="_blank" rel="noopener noreferrer" aria-label="Radar da Transparência Pública"></a>
             </div>
           </div>
         </div>

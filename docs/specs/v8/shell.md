@@ -1,7 +1,7 @@
 # V8: shell
 
 Status: implementado
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `901eb9425`)
 Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`,
 `cmj/v8/services/s_menu_administracao.py`, `cmj/v8/services/s_casa.py`, `cmj/v8/templatetags/v8_tags.py`,
 `_templates/v8/v8/layouts/_shell.html`, `_templates/v8/v8/layouts/app_sidebar.html`,
@@ -10,13 +10,13 @@ Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`
 Testes: `cmj/v8/tests/test_shell.py`, `sapl/base/tests/test_casa_legislativa_cache.py`,
 `_frontend/v8/tests/core/shell.spec.js`,
 `_frontend/v8/tests/core/rolagem.spec.js`, `_frontend/v8/tests/core/menu_estreito.spec.js`, `_frontend/v8/tests/core/router.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
-`cmj/v8/tests/test_arquitetura.py`
+`_frontend/v8/tests/css/temas.spec.js`, `cmj/v8/tests/test_arquitetura.py`
 
 O shell é a moldura dos layouts `landing`, `app_topbar` e `app_sidebar` (`templates.md`): a barra de serviço, a faixa da
 marca, o cabeçalho,
 o menu principal, breadcrumbs e, no `app_sidebar`, a barra lateral com o menu do contexto da
 página. Quem o renderiza é o Django. O JavaScript só
-acrescenta o recolher da sidebar, a rolagem fina dela, a troca de modo (claro ou escuro), o menu em drawer na tela
+acrescenta o recolher da sidebar, a rolagem fina das áreas que rolam, a troca de modo (claro ou escuro), o menu em drawer na tela
 estreita, o fechar dos grupos do menu do cabeçalho e do menu do usuário e a marca compacta da topbar,
 quando a faixa sai da tela.
 
@@ -74,7 +74,7 @@ quando a faixa sai da tela.
   - `app_topbar` e `landing` não têm barra lateral, qualquer que seja o contexto;
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
-  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-28`,
+  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-27`,
   `cmj/v8/templatetags/v8_tags.py:165-175`, `cmj/v8/services/s_menu.py:245-249`,
   `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
@@ -87,8 +87,8 @@ quando a faixa sai da tela.
     menu da seção como drawer, com o título dela (V8-SHELL-032);
   - o cabeçalho fica com um botão de menu só, o do menu principal.
 
-  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:20-24`, `cmj/v8/services/s_menu.py:117-121`,
-  `cmj/v8/services/s_menu.py:241-243`, `_frontend/v8/src/css/temas/oficial/shell.css:1044-1081`, `_frontend/v8/src/css/temas/oficial/shell.css:1087-1126`.
+  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:19-23`, `cmj/v8/services/s_menu.py:117-121`,
+  `cmj/v8/services/s_menu.py:241-243`, `_frontend/v8/src/css/temas/oficial/shell.css:1094-1131`, `_frontend/v8/src/css/temas/oficial/shell.css:1137-1176`.
 - V8-SHELL-006 [implementado] A árvore da Administração é o contexto da página Administração e das
   telas do CRUD gerado, e reproduz as tabelas auxiliares do v2018. Detalhes:
   - é a junção de `cmj_sistema.html` e `menu_tabelas_auxiliares.yaml`, na ordem da página
@@ -163,8 +163,8 @@ quando a faixa sai da tela.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:18-34`,
   `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:84`,
-  `cmj/v8/templatetags/v8_tags.py:179-183`, `_frontend/v8/src/css/temas/oficial/shell.css:717`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:806`.
+  `cmj/v8/templatetags/v8_tags.py:179-183`, `_frontend/v8/src/css/temas/oficial/shell.css:752`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:841`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu ou o painel
   de Acesso à Informação e com ESC, que devolve o foco ao gatilho. Abrir um submenu dele, ou
@@ -179,7 +179,7 @@ quando a faixa sai da tela.
   lê o cookie e renderiza `<html data-sidebar="...">`, de modo que a página já chega no estado
   certo. Sem cookie, vale `expandida`. Os outros layouts, e o `app_sidebar` sem barra lateral, não
   emitem o atributo. Evidência:
-  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:1026`.
+  `_templates/v8/v8/layouts/app_sidebar.html:4`, `_frontend/v8/src/css/temas/oficial/shell.css:1076`.
 - V8-SHELL-031 [implementado] O botão da sidebar, a primeira linha dela (V8-SHELL-007), alterna o
   estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:83`.
 - V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral: fica só a primeira
@@ -188,7 +188,7 @@ quando a faixa sai da tela.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
   `@media (scripting: none)`. O menu do usuário e os submenus dele são `<details>`, que abrem sem
-  script. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:1313`.
+  script. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:1404`.
 
 - V8-SHELL-036 [implementado] Com a sidebar recolhida, que só mostra os ícones (D2):
   - em tela larga, abrir um grupo dela, por clique, Enter ou Espaço, expande a sidebar, grava o
@@ -202,24 +202,35 @@ quando a faixa sai da tela.
 
   Evidência: `_frontend/v8/src/core/shell.js:91-103`, `_frontend/v8/src/core/shell.js:105-133`,
   `_frontend/v8/src/core/shell.js:194`, `_frontend/v8/src/core/shell.js:238-242`.
-- V8-SHELL-037 [implementado] A barra de rolagem da sidebar é a mesma em todo navegador: uma
-  linha fina, sobre o conteúdo e sem ocupar largura, como a barra sobreposta do Firefox. Detalhes:
-  - o `<aside>` traz `data-v8-rolagem`, e o JavaScript o assume: a barra nativa só sai depois disso,
-    e sem JavaScript ela fica (V8-SHELL-033);
-  - a linha aparece quando o mouse se move sobre a sidebar ou quando ela rola, por roda, toque,
-    teclado ou foco, e some depois de 1 s parada; sob o mouse ela fica à vista e engrossa;
-  - a altura da linha é proporcional à parte visível do menu, com um mínimo, e a posição segue a
-    rolagem; sem o que rolar, não há linha;
-  - arrastar a linha com o botão principal rola o menu na mesma proporção, sem selecionar texto,
-    e ela não some durante o arraste;
-  - a linha fica fora da leitura de tela (`aria-hidden`), e o menu continua filho direto do
-    `<aside>`, como o CSS e o drawer da tela estreita esperam;
-  - a cor vem do texto do tema em vigor, e no alto contraste do sistema, da cor de texto dele.
+- V8-SHELL-037 [implementado] Toda área que rola dentro da página tem a mesma barra de rolagem, em
+  todo navegador: uma linha fina, sobre o conteúdo e sem ocupar largura, como a barra sobreposta do
+  Firefox (D11). Vale na vertical e na horizontal, e sem marcar nada: a sidebar, os painéis do
+  topo, drawers, modals, listas, tabelas largas, campos de texto e o que vier depois. Detalhes:
+  - com o JavaScript no ar (`<html data-v8-rolagem-fina>`), o CSS esconde as barras nativas de dentro
+    da página; sem JavaScript, elas ficam (V8-SHELL-033);
+  - a linha aparece quando o mouse se move sobre a área ou quando ela rola, por roda, toque, teclado
+    ou foco, e some depois de 1 s parada; sob o mouse ela fica à vista e engrossa;
+  - o tamanho da linha é proporcional à parte visível do conteúdo, com um mínimo, e a posição segue
+    a rolagem; sem o que rolar, não há linha;
+  - a linha fica na parte da área que está à vista: numa tabela mais alta que a tela, no pé da tela.
+    Ela acompanha a área que se move e some com a que se fecha;
+  - arrastar a linha com o botão principal rola o conteúdo na mesma proporção, sem selecionar texto,
+    e ela não some durante o arraste; a roda sobre a linha rola a área;
+  - mexer na linha conta como mexer na área: não fecha o painel, o drawer nem o menu em que ela está;
+  - são duas linhas na página toda, uma por sentido, no fim do `<body>`, acima de todas as camadas
+    (`--z-rolagem`, `overlays.md`, V8-OVL-001). Nada é posto dentro da área, que pode ter espaço
+    interno e ser montada pelo Vue;
+  - a linha fica fora da leitura de tela (`aria-hidden`);
+  - a cor vem do texto do tema em vigor (`--cor-rolagem` e, sob o mouse, `--cor-rolagem-forte`) e, no
+    alto contraste do sistema, da cor de texto dele;
+  - a barra da página inteira continua a do navegador, sempre à vista e na largura dela, com a mesma
+    cor: é a que diz que há mais página. A `AreaRolagem` (`componentes.md`) desenha as próprias
+    barras, na mesma cor.
 
-  Evidência: `_templates/v8/v8/layouts/app_sidebar.html:19`, `_frontend/v8/src/core/rolagem.js:26`,
-  `_frontend/v8/src/core/rolagem.js:98`, `_frontend/v8/src/core/rolagem.js:151-171`,
-  `_frontend/v8/src/core/rolagem.js:187`, `_frontend/v8/src/core/boot.js:54`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:894`.
+  Evidência: `_frontend/v8/src/core/rolagem.js:66`, `_frontend/v8/src/core/rolagem.js:192`,
+  `_frontend/v8/src/core/rolagem.js:228`, `_frontend/v8/src/core/rolagem.js:283-326`,
+  `_frontend/v8/src/core/rolagem.js:334`, `_frontend/v8/src/core/boot.js:54`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:928`, `_frontend/v8/src/css/temas/oficial/shell.css:13`.
 
 ### Menu no cabeçalho
 
@@ -227,13 +238,13 @@ quando a faixa sai da tela.
   cabeçalho, na horizontal, com os filhos de cada grupo num painel suspenso (V8-SHELL-005). Em tela
   estreita ele sai do cabeçalho, e o botão `data-v8-acao="menu"`, que só aparece nessa largura, o
   abre como drawer, sem gravar cookie.
-  Evidência: `_frontend/v8/src/core/shell.js:209`, `_frontend/v8/src/css/temas/oficial/shell.css:1066`.
+  Evidência: `_frontend/v8/src/core/shell.js:209`, `_frontend/v8/src/css/temas/oficial/shell.css:1116`.
 - V8-SHELL-035 [implementado] No menu do cabeçalho, em tela larga, o grupo do item ativo começa
   fechado, embora o servidor o entregue aberto, para a sidebar. Um grupo aberto fecha ao clicar fora
   dele, ao abrir outro grupo ou o painel de Acesso à Informação da faixa, que fecha do mesmo jeito
   (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-041), ou com ESC, que devolve o foco ao rótulo do
   grupo. Os grupos da sidebar não são afetados. Evidência: `_frontend/v8/src/core/shell.js:152`,
-  `_frontend/v8/src/core/shell.js:162`, `_frontend/v8/src/css/temas/oficial/shell.css:1294`.
+  `_frontend/v8/src/core/shell.js:162`, `_frontend/v8/src/css/temas/oficial/shell.css:1385`.
 
 ### Faixa da marca e marca compacta
 
@@ -245,7 +256,7 @@ quando a faixa sai da tela.
   - rola com a página, e a topbar, que vem depois dela, fica presa no topo;
   - em tela estreita é a mesma faixa, mais baixa, com o brasão menor; com a letra aumentada, o
     painel da direita desce para a linha de baixo, em vez de sair da tela;
-  - à direita, tem o painel de Acesso à Informação, com o Radar da Transparência Pública e o selo
+  - à direita, tem o painel de Acesso à Informação, com o selo do PNTP
     (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-032);
   - a faixa e a topbar ficam sobre a mesma cor, a da superfície do tema (`--cor-topo`), sem
     textura: branca no claro, e o brasão aparece nas cores dele (D8);
@@ -253,7 +264,7 @@ quando a faixa sai da tela.
     `app_sidebar`, que é fluido;
   - o `minimal` não a tem.
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:46`, `_frontend/v8/src/css/temas/oficial/shell.css:410`, `_frontend/v8/src/css/temas/oficial/shell.css:68`, `_frontend/v8/src/css/temas/oficial/tokens.css:76`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:46`, `_frontend/v8/src/css/temas/oficial/shell.css:448`, `_frontend/v8/src/css/temas/oficial/shell.css:85`, `_frontend/v8/src/css/temas/oficial/tokens.css:91`.
 - V8-SHELL-061 [implementado] A marca da topbar é compacta: o brasão pequeno e "Câmara de
   <município>", no lugar do antigo "PortalCMJ" (D4), num link para a raiz do portal, `/`, como a
   faixa (D5). Detalhes:
@@ -265,13 +276,14 @@ quando a faixa sai da tela.
     fecha de novo (`data-v8-topo="faixa"`);
   - sem faixa na página, ou sem o observador, ela fica aberta desde o início; sem JavaScript,
     também;
-  - em tela bem estreita, abaixo de 40rem, e em largura de notebook, de 64 a 80rem, mostra só o
-    brasão; em tela larga, com ela aberta, os itens do menu ficam mais juntos e a pesquisa fica só
-    com o ícone, para tudo caber numa linha.
+  - só em tela bem estreita, abaixo de 40rem, mostra apenas o brasão. Com o menu na linha, de 64rem
+    para cima, o nome aparece sempre (decisão do responsável, 2026-12-11): quem cede espaço é o
+    menu, com os itens mais juntos e a pesquisa só com o ícone, e, abaixo de 74rem, também com a
+    letra mais estreita, para tudo caber numa linha.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:54`, `_frontend/v8/src/core/shell.js:175`,
-  `_frontend/v8/src/core/shell.js:234`, `_frontend/v8/src/css/temas/oficial/shell.css:652`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:678`.
+  `_frontend/v8/src/core/shell.js:234`, `_frontend/v8/src/css/temas/oficial/shell.css:687`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:713`.
 - V8-SHELL-062 [implementado] O brasão e o nome vêm do cadastro da `CasaLegislativa`, lido pelo
   `casa_cache()` (D4). Detalhes:
   - o brasão é uma miniatura do `logotipo` com 128 px de largura e a altura proporcional, gerada
@@ -311,19 +323,38 @@ quando a faixa sai da tela.
     tela;
   - o rodapé usa a mesma cor profunda (`templates.md`, V8-TPL-025).
 
-  Evidência: `_templates/v8/v8/layouts/_shell.html:10`, `_templates/v8/v8/layouts/_shell.html:12`, `_templates/v8/v8/layouts/_shell.html:36`, `_frontend/v8/src/css/temas/oficial/shell.css:79`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:10`, `_templates/v8/v8/layouts/_shell.html:12`, `_templates/v8/v8/layouts/_shell.html:36`, `_frontend/v8/src/css/temas/oficial/shell.css:96`.
 - V8-SHELL-065 [implementado] Embaixo da topbar corre a linha do brise: 1px na cor dos brises da
   fachada (`--cor-brise`) e, encostado embaixo, 1px na cor da sombra deles (`--cor-brise-sombra`),
   sem desenho nem textura (D9). A altura dos dois é `--altura-brise`. Fica presa no topo com a
-  topbar; a sidebar e as laterais começam depois dela. A classe `v8-brise` a desenha fora do topo. O item da página atual e o grupo que a contém têm, apoiada nela, uma barra na cor de acento
-  (V8-TEMA-019). Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:346`, `_frontend/v8/src/css/temas/oficial/shell.css:336`, `_frontend/v8/src/css/temas/oficial/shell.css:1217`.
+  topbar; a sidebar e as laterais começam depois dela. A classe `v8-brise` a desenha fora do topo. O
+  item da página atual e o grupo que a contém têm, apoiada nela, uma barra na cor de acento
+  (V8-TEMA-019). Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:384`, `_frontend/v8/src/css/temas/oficial/shell.css:353`, `_frontend/v8/src/css/temas/oficial/shell.css:1293`.
+- V8-SHELL-066 [implementado] Com o topo compacto (V8-SHELL-061), a topbar presa vira um vidro
+  fosco: o conteúdo passa por baixo dela desfocado (D10). Detalhes:
+  - o fundo é `--cor-topo-vidro`, a cor do topo com 82% de opacidade, e o desfoque é `--desfoque`,
+    com as cores um pouco mais vivas; a linha do brise continua sólida, e os painéis que se abrem
+    do menu, opacos;
+  - com a faixa da marca à vista, o topo é opaco;
+  - todo texto do topo se lê com ao menos 4,5:1 sobre qualquer fundo, até uma foto preta no modo
+    claro ou branca no escuro. Por isso o nome da página atual e o da pesquisa, coloridos enquanto
+    a faixa está à vista, ficam na cor do texto sobre o vidro; a barra e os ícones, que pedem 3:1,
+    continuam coloridos;
+  - sem `backdrop-filter` no navegador, o topo continua opaco, porque transparente sem desfoque
+    misturaria os textos. Também fica opaco para quem pediu ao sistema menos transparência
+    (`prefers-reduced-transparency`), mais contraste (`prefers-contrast`) ou cores forçadas, e no
+    tema `contraste`;
+  - a classe `v8-vidro` aplica o mesmo efeito fora do topo.
+
+  Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:364-379`, `_frontend/v8/src/css/temas/oficial/shell.css:1278`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:127`.
 
 ### Modo claro e escuro
 
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
   CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:43`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:183`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:227`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
   botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:66`.
@@ -429,6 +460,16 @@ rota nova.
   efeito sai; no lugar, uma linha sólida, de 1px na
   `--cor-brise` e 1px na `--cor-brise-sombra`, depois de ver na tela só a primeira, com 1px e 2px. A foto da capa continua com as
   aletas e com os brises que se abrem (`docs/specs/cms/capa-destaques.md`, CMS-CAP-039).
+- D10. O topo preso em vidro fosco. Pedido do responsável (2026-12-11): ao rolar, quando só o menu
+  fica preso, ele esfumaça o que passa por baixo. A opacidade saiu da medição do contraste na tela:
+  com 78%, texto colorido sobre foto chegava a 3,9:1; com 82%, ele ainda ficava perto de 4,2:1 no
+  pior caso, e por isso os nomes trocam de cor (V8-SHELL-066).
+- D11. Onde a rolagem fina vale. Ela nasceu na sidebar e passou ao corpo dos drawers, um elemento
+  marcado de cada vez. Pedido do responsável (2026-12-11): levá-la ao painel de Acesso à Informação e
+  fazer dela o padrão de qualquer lugar com rolagem. Opções: (a) marcar também as outras áreas;
+  (b) uma linha só para a página, levada à área da vez, sem marcação. Escolhida a (b): a tela nova
+  já nasce com ela, e a área não precisa de cuidado com espaço interno. A barra da página inteira
+  fica de fora, porque escondê-la tiraria de quem chega o sinal de que há mais conteúdo.
 
 ## Fora do escopo
 

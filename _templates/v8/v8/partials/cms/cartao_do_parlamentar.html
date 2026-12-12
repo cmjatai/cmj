@@ -1,0 +1,12 @@
+{# Cartão de uma notícia com o retrato do parlamentar (docs/specs/cms/capa-parlamentares.md, CMS-CPL-011 a 014): o retrato, ou as iniciais de quem não tem fotografia, o nome e o cargo na Mesa, quando há, que levam à página dele; depois a data, o título e a descrição sem marcação, sem a imagem da notícia (D2). Recebe cartao. #}
+{% with parlamentar=cartao.parlamentares.0 %}
+<article data-cms="cartao-do-parlamentar"{% if cartao.presidente %} data-presidente{% endif %}{% if cartao.restrita %} data-restrita{% endif %}>
+  {% if parlamentar.url %}<a data-cms="retrato" href="{{ parlamentar.url }}" tabindex="-1" aria-hidden="true">{% else %}<span data-cms="retrato" aria-hidden="true">{% endif %}{% if parlamentar.foto %}<img src="{{ parlamentar.foto }}" alt="" width="512" height="512" loading="lazy">{% else %}<span>{{ cartao.iniciais }}</span>{% endif %}{% if parlamentar.url %}</a>{% else %}</span>{% endif %}
+  <div>
+    <p data-cms="parlamentar">{% if parlamentar.url %}<a href="{{ parlamentar.url }}">{{ parlamentar.nome }}</a>{% else %}<span>{{ parlamentar.nome }}</span>{% endif %}{% if cartao.cargo %} <small>{{ cartao.cargo }}</small>{% endif %}</p>
+    <h3><a href="{{ cartao.url }}">{{ cartao.titulo|default:"..." }}</a></h3>
+    {% if cartao.descricao %}<p data-cms="descricao">{{ cartao.descricao }}</p>{% endif %}
+    {% if cartao.publicada_em or cartao.restrita %}<p data-cms="data">{% if cartao.publicada_em %}<time datetime="{{ cartao.publicada_em|date:'c' }}">{{ cartao.publicada_em|date:"d M Y" }}</time>{% endif %}{% if cartao.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</p>{% endif %}
+  </div>
+</article>
+{% endwith %}
