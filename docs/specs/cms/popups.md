@@ -39,7 +39,7 @@ O que entra é decidido pelo filtro `caixa_publicacao_popup`
   de fora os que estão nos cookies `popup_viewed_<n>` (linhas 112 a 115). O formulário da caixa
   apaga as relações e as recria a cada gravação, na ordem da data de publicação dos documentos,
   da mais antiga para a mais nova (`cmj/sigad/forms.py:401` e 453, `cmj/sigad/models.py:1328`).
-  A ordem da caixa, que a tela de detalhe ajusta (`cmj/sigad/views.py:1643`), não conta: logo
+  A ordem da caixa, que a tela de detalhe ajusta (`cmj/sigad/views.py:1661`), não conta: logo
   depois da gravação, ela vai do documento de número mais alto para o mais baixo
   (`cmj/sigad/models.py:1900`), quase a inversa da do popup;
 - de cada documento busca a primeira imagem, numa consulta por documento (linha 144);
