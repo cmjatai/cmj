@@ -64,8 +64,9 @@ um parlamentar, 2 dos 10 cartões mudariam.
   desenho, num parcial da pasta da capa, em `_templates/v8/v8/partials/cms/capa/`.
 - Pontos de entrada: nenhum novo. O bloco aparece na raiz do portal com a troca de portal
   ligada, pela tela da capa da E1.
-- Legado tocado: `_frontend/v8/src/css/temas/oficial/elementos.css` (o cartão do bloco e as duas
-  colunas, D5), que pede rebuild do v8. O sigad e o cadastro de parlamentares são só lidos.
+- Legado tocado: `_frontend/v8/src/css/temas/oficial/elementos.css` (os blocos da capa uns sob os
+  outros, D5) e `_frontend/v8/src/css/temas/oficial/capa.css` (o cartão e as fileiras do bloco,
+  D7), que pedem rebuild do v8. O sigad e o cadastro de parlamentares são só lidos.
 - O migrador não muda, e não há migration.
 - Fica para depois: os demais blocos da capa (E3 a E5); o compartilhamento (F7); o cache da capa
   (F2).
@@ -98,7 +99,7 @@ um parlamentar, 2 dos 10 cartões mudariam.
 
 - CMS-CPL-010 [implementado] O bloco "Notícias Parlamentares" é registrado entre os blocos da capa,
   logo antes das "Notícias Institucionais" (`capa-destaques.md`, CMS-CAP-034), com título de
-  segundo nível. Evidência: `cmj/cms/services/s_capa.py:342`, `cmj/cms/services/s_capa.py:416`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:3`.
+  segundo nível. Evidência: `cmj/cms/services/s_capa.py:342`, `cmj/cms/services/s_capa.py:415`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:3`.
 - CMS-CPL-011 [implementado] Cada cartão mostra o retrato e o nome parlamentar, com link para a
   página do parlamentar quando o usuário a lê (`noticia.md`, CMS-NOT-012), o cargo na Mesa, quando
   há, o título, com título de terceiro nível e link para o endereço canônico da notícia (D3), a
@@ -179,8 +180,10 @@ Sem componente Vue: o bloco é HTML do Django (`roteiro.md`, CMS-ROT-015 a 017).
 - O link do título é o endereço canônico da notícia, e não o endereço sob a página do
   parlamentar, que no v8 redireciona para ele (D3).
 - A descrição sai sem marcação.
-- A fotografia é o avatar do v8: o recorte do cadastro, como hoje, em 256 px; o parlamentar sem
-  fotografia aparece com as iniciais.
+- A fotografia é o retrato do cartão: o recorte do cadastro, como hoje, em 512 px, fora da regra do
+  avatar do v8 (CMS-CPL-011, D7); o parlamentar sem fotografia aparece com as iniciais.
+- Na tela, quem está na Mesa atual vem na primeira fileira (CMS-CPL-014). A comparação das listas
+  continua na ordem da publicação (CMS-CPL-020).
 - Quem lê restritas pode ver, de um parlamentar, uma notícia restrita mais nova que a pública
   (D4). O anônimo vê a mesma lista de hoje.
 - Duas notícias do mesmo instante podem trocar de lugar: hoje a ordem entre elas não é fixa.
@@ -191,7 +194,11 @@ compose): as 10 notícias do quadro do portal atual são as 10 do bloco do `cms`
 os mesmos 10 títulos; nenhuma diferença. Prints em 1280 e 390 de largura: em 1280 as duas
 colunas ficam lado a lado, com 604 px cada; em 390, uma sob a outra.
 
-Decisões tomadas na implementação, em 2026-12-05, pela opção que seria a recomendada:
+Decisões tomadas na implementação, em 2026-12-05, pela opção que seria a recomendada. As duas
+primeiras foram revistas pela D7, em 2026-12-12: o bloco devolve `NoticiasProntas`, com a Mesa e
+os demais; o cartão tem parcial próprio (`cartao_do_parlamentar.html`); e as fileiras ficam no
+`capa.css`, com consultas de mídia e de contêiner (CMS-CPL-014). Da segunda, continua valendo o
+espaço entre os blocos no espaçamento da grade.
 
 - O bloco devolve o mesmo valor pronto dos destaques da E1 (`DestaquePronto`, título e
   cartões) e monta cada cartão com o `CartaoDeNoticia` da listagem; o parcial reaproveita o

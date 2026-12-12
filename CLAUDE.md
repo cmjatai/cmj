@@ -390,6 +390,9 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `sessao/selo-votacao.md`: selo de votação no PDF da matéria (espera de 10 minutos, substituição
   do pendente, cancelamento, posição, trava por matéria, log do plugin java). Antes de mexer no
   registro de votação ou no selo.
+- `parlamentares/lista-por-legislatura.md`: tela `/parlamentar` (`PathParlamentarView`, em
+  `cmj/sigad/views.py`). No portal atual só vale o presidente no meio da Mesa Diretora, pela marca
+  do cargo (PARL-LEG-040); o resto descreve a tela nova, adiada. Antes de mexer na Mesa dessa tela.
 - `protocoloadm/pesquisa-documentos.md`: pesquisa de documentos administrativos em `/doc`, por
   processo (`sapl/protocoloadm/services/s_pesquisa.py`).
 - `protocoloadm/acesso-documentos.md`: regra única de quem alcança um documento administrativo
