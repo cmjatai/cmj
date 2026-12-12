@@ -445,7 +445,7 @@ a um número inteiro exigia digitar as 7 casas.
 - LOA-AGR-001 [observado] Criar, editar e excluir agrupamento pela interface exige
   `emendaloa_full_editor`, que o editor contábil, o Operador da LOA e o superusuário têm. Listagem e
   detalhe são públicos. Evidência: `cmj/loa/views/v_agrupamento.py:17-92`,
-  `cmj/loa/views/v_agrupamento.py:175-178`, `cmj/globalrules/map_rules.py:274-288`.
+  `cmj/loa/views/v_agrupamento.py:175-178`, `cmj/globalrules/map_rules.py:275-289`.
 - LOA-AGR-002 [observado] Na API de `agrupamento`, `agrupamentoemendaloa` e
   `agrupamentoregistrocontabil`, todo POST, PATCH e DELETE exige `emendaloa_full_editor`, inclusive
   as actions. Os GET exigem só as permissões públicas de listagem e detalhe, salvo a prévia

@@ -16,7 +16,7 @@ import Selecao from '~@/componentes/Selecao.vue'
 import { ilhas } from '~@/core/ilhas'
 import DsComponentes from '~@/modules/ds/ilhas/DsComponentes.vue'
 import { assentar } from '../demo/apoio'
-import { CSS_DOS_COMPONENTES, DADOS, GRAFICOS, OFICIAL, PASTA, PRIMITIVAS, SO_EXIBICAO, desmontarTodos, fonte, ler, montar } from './apoio'
+import { CSS_DOS_COMPONENTES, DADOS, GRAFICOS, MAPAS, OFICIAL, PASTA, PRIMITIVAS, SO_EXIBICAO, desmontarTodos, fonte, ler, montar } from './apoio'
 
 const OPCOES = [
   { valor: 'centro', rotulo: 'Centro' },
@@ -29,7 +29,7 @@ describe('componentes base', () => {
 
   it('V8-CMP-001: os componentes base ficam em src/componentes, cada um sobre a sua primitiva do Reka UI', () => {
     const arquivos = fs.readdirSync(PASTA).filter(f => f.endsWith('.vue')).map(f => f.replace('.vue', '')).sort()
-    expect(arquivos).toEqual([...Object.keys(PRIMITIVAS), ...DADOS, ...GRAFICOS].sort())
+    expect(arquivos).toEqual([...Object.keys(PRIMITIVAS), ...DADOS, ...GRAFICOS, ...MAPAS].sort())
     const prefixos = Object.values(PRIMITIVAS).flat()
     Object.entries(PRIMITIVAS).forEach(([nome, primitivas]) => {
       const importados = /import\s*\{([^}]+)\}\s*from\s*'reka-ui'/.exec(fonte(nome))[1]

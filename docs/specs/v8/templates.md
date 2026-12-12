@@ -203,7 +203,7 @@ Regras de outras specs que mudaram com esta (D9):
   estreita, e deixa `aside` vazio. O conteúdo fica centralizado, com largura máxima dada por um
   token de `tokens.css`. Não emite `data-sidebar`. Evidência:
   `_templates/v8/v8/layouts/app_topbar.html:10`, `_frontend/v8/src/css/temas/oficial/shell.css:1562`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:143`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:157`.
 - V8-TPL-032 [implementado] `landing.html` é o layout de capa: preenche `header_nav` e
   `header_start` como o `app_topbar`. O `hero` ocupa a largura inteira da página, antes do
   conteúdo, e nasce vazio, para a página preencher. Não tem `aside` nem trilha, e não sobrescreve o

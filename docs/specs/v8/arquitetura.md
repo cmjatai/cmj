@@ -169,7 +169,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 - V8-ARQ-055 [implementado] Saem do v8: a inicialização de `bootstrap.Popover` em `main.js`, os
   globais `bootstrap` e `EventBus` do ESLint, `data-bs-theme`, a regra `fortawesome` de
   `manualChunks`, `src/sw.js` e `registerComponents.js`. Evidência:
-  `_frontend/v8/eslint.config.js:13`, `_frontend/v8/vite.config.js:172`.
+  `_frontend/v8/eslint.config.js:13`, `_frontend/v8/vite.config.js:174`.
 
 ## Requisitos de segurança
 

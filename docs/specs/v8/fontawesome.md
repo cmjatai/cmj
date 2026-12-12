@@ -51,7 +51,7 @@ e o Acesso Rápido do v8 saíram sem ícone (`docs/specs/cms/transparencia.md`, 
   um por família (sólido, regular e marcas), com a caixa e o traçado de cada ícone, e um com os
   apelidos, os nomes do Font Awesome 4, a versão e a atribuição da licença. Os arquivos ficam em
   `dist/v8/fontawesome/` e, como o resto do `dist/`, também saem publicados entre os estáticos,
-  sem que nenhuma página os peça (D5). Evidência: `_frontend/v8/build/fontawesome.mjs:43`, `_frontend/v8/build/fontawesome.mjs:76`, `_frontend/v8/vite.config.js:114`, `cmj/settings/frontend.py:127`.
+  sem que nenhuma página os peça (D5). Evidência: `_frontend/v8/build/fontawesome.mjs:43`, `_frontend/v8/build/fontawesome.mjs:76`, `_frontend/v8/vite.config.js:116`, `cmj/settings/frontend.py:127`.
 - V8-FA-003 [implementado] A tag `v8_fa` escreve o ícone como `<svg>` no HTML, com a classe `v8-icone`
   (o tamanho dos ícones do v8 e a cor do texto), a caixa do desenho e um comentário curto com a
   atribuição da licença (D4). O ícone é decorativo: oculto ao leitor de tela e fora do Tab. Com

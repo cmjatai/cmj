@@ -1,0 +1,194 @@
+/*
+ * Mapa do design system (docs/specs/v8/componentes.md, grupo "Mapas") e a tela em que ele ocupa a
+ * janela inteira, com o painel suspenso (docs/specs/zoneamento/tela.md).
+ */
+@layer components {
+  .v8-mapa-area {
+    width: 100%;
+    height: 100%;
+    background: var(--cor-superficie-2);
+  }
+
+  /* Os controles da biblioteca com a letra e as cores do tema. */
+  .v8-mapa-area.maplibregl-map {
+    font: inherit;
+  }
+
+  .v8-mapa-area .maplibregl-ctrl-group {
+    overflow: hidden;
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-2);
+  }
+
+  .v8-mapa-area .maplibregl-ctrl-group button + button {
+    border-top-color: var(--cor-borda);
+  }
+
+  [data-modo="escuro"] .v8-mapa-area .maplibregl-ctrl-icon {
+    filter: invert(1);
+  }
+
+  .v8-mapa-area .maplibregl-ctrl-attrib.maplibregl-ctrl {
+    background: color-mix(in srgb, var(--cor-superficie) 85%, transparent);
+    color: var(--cor-texto);
+    font-size: 0.75rem;
+  }
+
+  .v8-mapa-area .maplibregl-ctrl-attrib a {
+    color: var(--cor-texto);
+  }
+
+  .v8-mapa-rotulo {
+    pointer-events: none;
+  }
+
+  .v8-mapa-rotulo .maplibregl-popup-content {
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--raio);
+    background: var(--cor-texto);
+    color: var(--cor-fundo);
+    font-size: 0.8125rem;
+    box-shadow: var(--sombra-2);
+  }
+
+  .v8-mapa-rotulo .maplibregl-popup-tip {
+    display: none;
+  }
+
+  /* A tela do mapa, no layout minimal: sem JavaScript, o texto corre na página. */
+  .v8-nua:has(> .v8-mapa-pagina) {
+    display: block;
+    padding: 0;
+    text-align: start;
+  }
+
+  .v8-mapa-texto {
+    max-width: var(--largura-leitura);
+    margin-inline: auto;
+    padding: 1.5rem;
+  }
+
+  /* Com JavaScript, o texto só aparece se a ilha não vier no tempo de espera. */
+  @media (scripting: enabled) {
+    .v8-mapa-texto {
+      visibility: hidden;
+      animation-name: v8-mapa-mostra;
+      animation-delay: var(--duracao-espera);
+      animation-fill-mode: forwards;
+    }
+  }
+
+  .v8-mapa-tela {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-base);
+    background: var(--cor-fundo);
+  }
+
+  /* O painel suspenso: à esquerda na tela larga, embaixo na estreita. */
+  .v8-mapa-painel {
+    position: absolute;
+    z-index: var(--z-sticky);
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 55dvh;
+    overflow: hidden;
+    border-start-start-radius: var(--raio-lg);
+    border-start-end-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-3);
+  }
+
+  /* A seta aponta para onde o painel vai: embaixo na tela estreita, para cima na larga. */
+  .v8-mapa-seta {
+    rotate: 180deg;
+    transition: rotate var(--duracao);
+  }
+
+  .v8-mapa-tela[data-recolhido] .v8-mapa-seta {
+    rotate: 0deg;
+  }
+
+  .v8-mapa-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem 1rem;
+  }
+
+  .v8-mapa-aviso {
+    position: absolute;
+    z-index: var(--z-base);
+    inset: 0.75rem 4rem auto 0.75rem;
+    width: fit-content;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--raio-pilula);
+    background: color-mix(in srgb, var(--cor-superficie) 90%, transparent);
+    color: var(--cor-texto);
+    font-size: 0.8125rem;
+    box-shadow: var(--sombra-1);
+  }
+
+  .v8-mapa-item {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.4375rem 0.5rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .v8-mapa-item:hover,
+  .v8-mapa-item:focus-visible {
+    background: var(--cor-superficie-2);
+  }
+
+  .v8-mapa-cor {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: var(--raio-sm);
+  }
+
+  @media (width >= 48rem) {
+    .v8-mapa-seta {
+      rotate: 0deg;
+    }
+
+    .v8-mapa-tela[data-recolhido] .v8-mapa-seta {
+      rotate: 180deg;
+    }
+
+    .v8-mapa-painel {
+      inset: 0.75rem auto auto 0.75rem;
+      width: 24rem;
+      max-height: calc(100dvh - 1.5rem);
+      border-radius: var(--raio-lg);
+    }
+
+    .v8-mapa-aviso {
+      inset: auto auto 0.75rem 26rem;
+    }
+
+    .v8-mapa-tela[data-recolhido] .v8-mapa-aviso {
+      left: 0.75rem;
+    }
+  }
+}
+
+@keyframes v8-mapa-mostra {
+  to {
+    visibility: visible;
+  }
+}

@@ -278,13 +278,18 @@ describe('CSS dos temas', () => {
     expect(css).toMatch(/\[data-cms="pagina"\]:not\(\[class\]\) :where\(p[^{]+\{\s*max-width: var\(--largura-leitura\);/)
   })
 
-  it('V8-TEMA-028: nenhum arquivo publicado do frontend passa do limite do service worker', () => {
+  it('V8-TEMA-028: nenhum arquivo que o service worker guarda passa do limite dele', () => {
     const limite = 2 * 1024 * 1024
+    // o mapa de fundo fica fora do que ele guarda (V8-CMP-077), e só por isso pode ser maior
+    const foraDoServiceWorker = path.join(RAIZ, 'src/assets/mapas')
+    expect(ler(path.join(RAIZ, 'vite.config.js'))).toMatch(/globIgnores: \[[^\]]*'mapas\/\*\*'/)
     const grandes = []
     const ver = pasta => fs.readdirSync(pasta, { withFileTypes: true }).forEach(item => {
       const caminho = path.join(pasta, item.name)
       if (item.isDirectory()) {
-        ver(caminho)
+        if (caminho !== foraDoServiceWorker) {
+          ver(caminho)
+        }
       } else if (fs.statSync(caminho).size > limite) {
         grandes.push(path.relative(RAIZ, caminho))
       }

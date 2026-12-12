@@ -77,6 +77,7 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 | `cmj/painelset` | Painéis e cronômetros de sessão, em tempo real |
 | `cmj/search` | Busca, embeddings e chat RAG |
 | `cmj/transferegov` | Réplica local dos dados abertos do Transferegov, com telas no v8 |
+| `cmj/zoneamento` | Zonas urbanas da Lei 3.068/2010: texto vigente, desenho de cada uma e o mapa no v8 |
 | `cmj/agenda`, `cerimonial`, `ouvidoria`, `videos`, `dashboard` | Módulos do portal |
 | `cmj/v8` | Lado Django do v8: rotas `^v8/` (`urls.py`), páginas nos caminhos do portal (`urls_raiz.py`), troca de portal (`middleware.py`), adaptador do CRUD gerado (`autocrud.py`), views, tags e `services/s_*`; sem models |
 | `cmj/api/` | `views_<app>.py`, `loa/`, serializers e filtros da API (`urls.py` está vazio) |
@@ -91,7 +92,7 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 | `_templates/v8/yamls/<app_label>/` | Layout version 3 do CRUD gerado: um arquivo por model, `<model_name>_layout.yaml` |
 | `_templates/v8/v8/autocrud/` | Telas do CRUD gerado no v8; parciais em `_templates/v8/v8/partials/autocrud/` |
 | `_templates/v6/` | Shell do v6 (`base_v6.html`) e do painel (`painelset/app_vue_painel.html`) |
-| `_templates/v8/` | `base_v8.html` na raiz; em `v8/`, layouts, shell, parciais e páginas (cms, transferegov, demonstração, design system) |
+| `_templates/v8/` | `base_v8.html` na raiz; em `v8/`, layouts, shell, parciais e páginas (cms, transferegov, zoneamento, demonstração, design system) |
 | `_templates/vs/` | Só entra com `TEMPLATE_MODE=vs` |
 | `_frontend/v6/` | Vue 3, Vite, Pinia, Bootstrap 5, bootstrap-vue-next |
 | `_frontend/v8/` | Vue 3, Vite 8, Pinia, Reka UI, Tailwind v4; híbrido com o Django, por ilhas e zonas SPA |
@@ -218,8 +219,8 @@ couber no prazo.
   `cmj/v8/urls.py`, sob `^v8/`, e tudo o que o v8 cria responde em `/v8/...`. A exceção são as
   páginas migradas: com a troca de portal (cookie `v8_portal`, que só o superusuário e o grupo
   "Testadores do V8" emitem), elas respondem nos caminhos do portal, por `cmj/v8/urls_raiz.py`
-  (`docs/specs/v8/portal.md`). Assim já respondem as telas do cms, do transferegov e do CRUD
-  gerado, além da demonstração e do design system (`/v8/ds/`, com temas nomeados e componentes base
+  (`docs/specs/v8/portal.md`). Assim já respondem as telas do cms, do transferegov, do zoneamento e do
+  CRUD gerado, além da demonstração e do design system (`/v8/ds/`, com temas nomeados e componentes base
   sobre o Reka UI).
 - Componente **novo** no v6 e no v8 segue a ordem de seções em `<script setup>`: `// 1. Imports`,
   `// 2. Composables`, `// 3. Props & Emits`, `// 4. State & Refs`, `// 5. Computed Properties`,
@@ -376,6 +377,9 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `transferegov/README.md`: índice do `transferegov`, réplica dos dados abertos sobre os municípios
   monitorados, começando por Jataí. O `roteiro.md` diz o que foi feito e o que está sob decisão.
   Antes de criar ou mexer em `cmj/transferegov`.
+- `zoneamento/README.md`: índice do `zoneamento`, o mapa das zonas urbanas. O `roteiro.md` diz a
+  próxima parte, e o `dados.md`, de onde vem cada desenho, a carga (`zoneamento_carregar`) e a
+  conferência. Antes de mexer em `cmj/zoneamento` ou mudar um perímetro.
 - `loa/fases-emenda.md` (fases da emenda), `loa/edicao-emenda.md` (criação e edição da emenda, API
   e autosave), `loa/edicao-agrupamento.md` (agrupamento, registros contábeis, emendas coletivas e
   autosave).

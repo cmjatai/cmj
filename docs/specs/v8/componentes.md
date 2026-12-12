@@ -1,16 +1,18 @@
 # V8: componentes base
 
 Status: implementado
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `zoneamento`, sobre o commit `edf7c4198`)
 Código principal: `_frontend/v8/src/componentes/`, `_frontend/v8/src/css/temas/oficial/primitivos.css`,
 `_frontend/v8/src/css/temas/oficial/campos.css`, `_frontend/v8/src/css/temas/oficial/estrutura.css`,
 `_frontend/v8/src/css/temas/oficial/datas.css`, `_frontend/v8/src/css/temas/oficial/cor.css`,
-`_frontend/v8/src/css/temas/oficial/dados.css`, `_frontend/v8/src/componentes/graficos/`
+`_frontend/v8/src/css/temas/oficial/dados.css`, `_frontend/v8/src/componentes/graficos/`,
+`_frontend/v8/src/css/temas/oficial/mapa.css`, `_frontend/v8/src/componentes/mapas/`
 Testes: `_frontend/v8/tests/componentes/componentes.spec.js`,
 `_frontend/v8/tests/componentes/campos.spec.js`,
 `_frontend/v8/tests/componentes/estrutura.spec.js`, `_frontend/v8/tests/componentes/datas.spec.js`,
 `_frontend/v8/tests/componentes/cor.spec.js`, `_frontend/v8/tests/componentes/textos.spec.js`,
-`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
+`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`,
+`_frontend/v8/tests/componentes/mapa.spec.js`, `_frontend/v8/tests/build/mapa.spec.js`
 
 Componentes Vue de uso geral, construídos sobre as primitivas do Reka UI e vestidos pelo tema em
 vigor. São a base das telas do v8 e aparecem na vitrine do design system (`ds.md`). Cobrem todas
@@ -346,6 +348,44 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
   `_frontend/v8/src/componentes/graficos/opcao.js:292`,
   `_frontend/v8/src/componentes/graficos/opcao.js:330`, `_frontend/v8/src/componentes/Grafico.vue:74`.
 
+### Mapas
+
+Um mapa com áreas coloridas sobre o mapa de fundo do portal. Nasceu na tela do zoneamento
+(`docs/specs/zoneamento/tela.md`, ZON-TEL-010 a 033), que decidiu o fundo e as bibliotecas, e não sabe
+nada dela: recebe as áreas por props.
+
+- V8-CMP-070 [implementado] `Mapa` fica em `src/componentes/Mapa.vue`. A MapLibre GL, o leitor de PMTiles e
+  o estilo do Protomaps entram só pela peça `mapas/motor.js`, importada quando o mapa é montado e que os
+  testes podem trocar. Evidência: `_frontend/v8/src/componentes/Mapa.vue:84`, `_frontend/v8/src/componentes/mapas/motor.js:4`.
+- V8-CMP-071 [implementado] O fundo é um arquivo só, em `src/assets/mapas/`, baixado em pedaços. O mapa abre
+  na área escolhida, na `vista` pedida ou no recorte inteiro, e o centro não sai do recorte, lido do
+  próprio arquivo. O crédito ao OpenStreetMap, com a data dos dados, fica sempre à vista.
+  Evidência: `_frontend/v8/src/componentes/mapas/fundo.js:4`, `_frontend/v8/src/componentes/mapas/motor.js:72`, `_frontend/v8/src/componentes/mapas/geometria.js:55`, `_frontend/v8/src/componentes/Mapa.vue:92`.
+- V8-CMP-072 [implementado] `areas` (`[{ id, nome, cor, geometria, pintura? }]`, `MultiPolygon` em longitude e
+  latitude) vem com a de maior precedência primeiro, que fica por cima. `pintura` é a parte que a área
+  pinta, quando não é toda: nesse caso o contorno sai tracejado. A `escolhida` (`v-model`) ganha contorno
+  forte, o resto do mapa escurece, as cores das outras recuam e a câmera a enquadra, descontando a
+  `folga` e sem viagem para quem pede menos movimento. `pintar` falso esconde as cores das outras.
+  Evidência: `_frontend/v8/src/componentes/mapas/estilo.js:30`, `_frontend/v8/src/componentes/mapas/estilo.js:53`, `_frontend/v8/src/componentes/Mapa.vue:194`.
+- V8-CMP-073 [implementado] O clique escolhe a área de maior precedência no ponto e avisa todas as que estão
+  ali (`ponto`); fora das áreas, desfaz a escolha. O nome da área sob o ponteiro aparece como texto,
+  nunca como HTML. Evidência: `_frontend/v8/src/componentes/Mapa.vue:203`, `_frontend/v8/src/componentes/Mapa.vue:209`, `_frontend/v8/src/componentes/mapas/geometria.js:23`.
+- V8-CMP-074 [implementado] As cores das áreas, do destaque, da sombra e dos nomes saem dos tokens do tema, e o
+  mapa é refeito quando o tema ou o modo da página mudam. As ruas e a água são as do estilo do
+  Protomaps, claro ou escuro. Cada tipo de zona tem um token próprio, `--cor-zoneamento-*`.
+  Evidência: `_frontend/v8/src/componentes/mapas/estilo.js:6`, `_frontend/v8/src/componentes/Mapa.vue:158`, `_frontend/v8/src/css/temas/oficial/tokens.css:117`.
+- V8-CMP-075 [implementado] O componente não pede nada a servidor de terceiros nem faz requisição de dados. Sem
+  suporte gráfico ou sem o arquivo do fundo, emite `falha`, e quem o usa mostra o conteúdo de outro
+  jeito. É descartado ao desmontar. Evidência: `_frontend/v8/src/componentes/Mapa.vue:98`, `_frontend/v8/src/componentes/Mapa.vue:118`, `_frontend/v8/src/componentes/mapas/fundo.js:12`.
+- V8-CMP-076 [implementado] `Mapa` aparece na vitrine pela ilha `ds-mapas`, na seção "Mapas" (`ds.md`,
+  V8-DS-026), com áreas fictícias, o painel suspenso e o aviso. `embutido` é para o mapa dentro de uma
+  página que rola: a roda do mouse só aproxima com Ctrl, e o toque, com dois dedos.
+  Evidência: `_frontend/v8/src/modules/ds/ilhas/DsMapas.vue:8`, `_frontend/v8/src/componentes/mapas/motor.js:80`.
+- V8-CMP-077 [implementado] No build, as bibliotecas do mapa ficam num pedaço próprio (314 KB comprimidos, medido
+  em 2026-12-12), baixado só na tela que tem mapa. O processo de apoio da MapLibre sai como `.js`, porque
+  o nginx não entrega `.mjs` como JavaScript. Nada disso, nem o arquivo do fundo, é guardado de antemão
+  pelo service worker. Evidência: `_frontend/v8/vite.config.js:191`, `_frontend/v8/vite.config.js:198`, `_frontend/v8/vite.config.js:65`.
+
 ## Requisitos de segurança
 
 - V8-CMP-040 [implementado] Os componentes não renderizam HTML recebido por prop: rótulos e textos
@@ -357,7 +397,8 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código escrito, nem em
 2026-12-03, na do grupo "Dados" (sem requisição, sem HTML recebido, só dados por props), nem em
 2026-12-04, na do grupo "Gráficos" (sem requisição, sem HTML recebido nem formatador de dica com
-HTML).
+HTML), nem em 2026-12-12, na do grupo "Mapas" (nada de servidor de terceiros, nomes como texto; o único
+HTML é o crédito, fixo no código).
 
 ## Dúvidas
 

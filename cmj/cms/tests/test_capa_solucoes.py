@@ -26,6 +26,7 @@ from cmj.cms.tests.test_capa import abrir, ligada, miolo  # noqa: F401
 from cmj.cms.tests.varredura import VarreduraDoCodigo
 from cmj.transferegov.views.v_telas import ExploradorView
 from cmj.v8.services.s_fontawesome import IconePronto
+from cmj.zoneamento.views.v_mapa import MapaView
 
 pytestmark = pytest.mark.django_db
 
@@ -100,13 +101,14 @@ def placas(html):
 
 @pytest.fixture
 def leitora(django_user_model):
-    """Quem tem só a permissão de leitura da transferência."""
+    """Quem tem só as permissões de leitura das telas a que as soluções levam."""
     usuaria = django_user_model.objects.create_user(
         email="leitora@cms.teste", password="x"
     )
     usuaria.user_permissions.add(
-        Permission.objects.get(
-            content_type__app_label="transferegov", codename="list_transferencia"
+        *Permission.objects.filter(
+            codename__in=("list_transferencia", "list_zona"),
+            content_type__app_label__in=("transferegov", "zoneamento"),
         )
     )
     return usuaria
@@ -136,8 +138,8 @@ def test_catalogo_de_terceiros_tem_as_duas_da_capa_do_portal_atual_na_ordem():
 
 
 @pytest.mark.spec("CMS-CSO-003")
-def test_catalogo_da_camara_tem_o_assinalegis_e_as_transferencias_federais():
-    assinador, transferencias = CatalogoDaCamara().todas()
+def test_catalogo_da_camara_tem_o_assinalegis_as_transferencias_e_o_zoneamento():
+    assinador, transferencias, zoneamento = CatalogoDaCamara().todas()
     assert assinador.marca == "AssinaLegis"
     assert assinador.url == "https://github.com/cmjatai/AssinaLegis"
     # sempre o da última versão publicada
@@ -153,6 +155,11 @@ def test_catalogo_da_camara_tem_o_assinalegis_e_as_transferencias_federais():
     # o endereço é o da tela do transferegov, que existe com a troca de portal
     rota = resolve(transferencias.url, urlconf="cmj.v8.urls_raiz")
     assert rota.url_name == "transferegov_explorador"
+    assert zoneamento.marca == "Zoneamento de Jataí"
+    assert zoneamento.nota.rotulo == "Mapa informativo:"
+    assert zoneamento.nota.texto.startswith("vale o texto da lei.")
+    rota = resolve(zoneamento.url, urlconf="cmj.v8.urls_raiz")
+    assert rota.url_name == "zoneamento_mapa"
 
 
 @pytest.mark.spec("CMS-CSO-002")
@@ -207,8 +214,8 @@ def test_cada_solucao_tem_a_placa_com_a_marca_o_texto_e_a_nota(abrir, ligada):
         (da_camara, CatalogoDaCamara.SOLUCOES),
         (de_terceiros, CatalogoDeTerceiros.SOLUCOES),
     ):
-        assert parte.count('<article data-cms="solucao">') == 2
-        assert len(placas(parte)) == 2
+        assert parte.count('<article data-cms="solucao">') == len(solucoes)
+        assert len(placas(parte)) == len(solucoes)
         for item, (atributos, conteudo) in zip(solucoes, placas(parte)):
             assert f'href="{item.url}"' in atributos
             assert f"<span>{item.marca}" in conteudo
@@ -234,14 +241,14 @@ def test_so_o_link_que_sai_do_portal_abre_em_outra_aba_com_a_seta(abrir, ligada)
     links = []
     for nome in (DA_CAMARA, DE_TERCEIROS):
         links += re.findall(r"<a ([^>]*)>(.*?)</a>", secao(html, nome))
-    assert len(links) == 6
+    assert len(links) == 7
     for atributos, conteudo in links:
         de_fora = 'href="https://' in atributos
         assert (EXTERNO in atributos) == de_fora
         assert (SETA in conteudo) == de_fora
-    # a tela das transferências é do portal: abre na mesma aba
+    # as telas das transferências e do zoneamento são do portal: abrem na mesma aba
     internos = [a for a, _ in links if 'href="/' in a]
-    assert internos == ['href="/transferencias-federais"']
+    assert internos == ['href="/transferencias-federais"', 'href="/zoneamento"']
 
 
 @pytest.mark.spec("CMS-CSO-014")
@@ -282,8 +289,9 @@ def test_desenho_placa_na_cor_da_zona_e_colunas_pela_largura():
     grade = css[css.index('[data-cms="solucoes"] {') :]
     grade = grade[: grade.index("\n  }\n")]
     assert re.search(r"> li \{\s*container-type: inline-size;", grade)
-    # a solução sozinha ocupa a largura toda
-    assert re.search(r"> li:only-child \{\s*grid-column: 1 / -1;", grade)
+    # a solução sozinha na linha ocupa a largura toda
+    sozinha = r"> li:last-child:nth-child\(odd\) \{\s*grid-column: 1 / -1;"
+    assert re.search(sozinha, grade)
     lado_a_lado = re.search(
         r'@container \(width >= 32rem\) \{\s*\[data-cms="solucao"\] \{([^}]*)', css
     ).group(1)
@@ -318,13 +326,21 @@ def test_logotipo_feito_para_fundo_branco_vai_na_plaquinha():
 
 
 @pytest.mark.spec("CMS-CSO-040")
+@pytest.mark.parametrize(
+    "tela, endereco, nome",
+    [
+        (ExploradorView, "/transferencias-federais", "Transferências Federais"),
+        (MapaView, "/zoneamento", "Zoneamento de Jataí"),
+    ],
+)
 def test_solucao_que_exige_permissao_so_aparece_para_quem_abre_a_tela(
-    abrir, ligada, leitora, django_user_model
+    abrir, ligada, leitora, django_user_model, tela, endereco, nome
 ):
     comum = django_user_model.objects.create_user(email="c@cms.teste", password="x")
     # a exigência do cartão é a da tela: aberta a tela, o cartão acompanha
-    (transferencias,) = [s for s in TODAS if s.exige]
-    assert transferencias.exige == ExploradorView.exige
+    assert len([s for s in TODAS if s.exige]) == 2
+    (da_tela,) = [s for s in TODAS if s.url == endereco]
+    assert da_tela.exige == tela.exige
     for usuario, ve in (
         (None, False),
         (comum, False),
@@ -333,11 +349,11 @@ def test_solucao_que_exige_permissao_so_aparece_para_quem_abre_a_tela(
     ):
         html = abrir(usuario=usuario).content.decode()
         da_camara = secao(html, DA_CAMARA)
-        assert ('href="/transferencias-federais"' in da_camara) == ve, usuario
-        assert ("Transferências Federais" in da_camara) == ve, usuario
+        assert (f'href="{endereco}"' in da_camara) == ve, usuario
+        assert (nome in da_camara) == ve, usuario
         assert "AssinaLegis" in da_camara
         # quem vê o cartão abre a tela, e quem não vê não abre
-        resposta = abrir("transferencias-federais", usuario=usuario)
+        resposta = abrir(endereco.removeprefix("/"), usuario=usuario)
         assert (resposta.status_code == 200) == ve, usuario
 
 
@@ -389,6 +405,7 @@ def test_servico_nao_le_banco_requisicao_arquivo_nem_configuracao():
     for pacote in (
         "cmj.cms.models",
         "cmj.transferegov",
+        "cmj.zoneamento",
         "django.conf",
         "django.core.cache",
         "os",
@@ -403,18 +420,21 @@ def test_servico_nao_le_banco_requisicao_arquivo_nem_configuracao():
         for destino in filter(None, (item, item.acao)):
             assert re.match(r"https://[a-z]|/[a-z]", destino.url), destino.url
         # o caminho do logotipo é relativo às imagens do v8, sem subir de pasta
-        assert re.fullmatch(r"solucoes/[a-z-]+\.png", item.logo.arquivo)
+        assert re.fullmatch(r"solucoes/[a-z-]+\.(png|svg)", item.logo.arquivo)
 
 
 @pytest.mark.spec("CMS-CSO-044")
 def test_secoes_nao_carregam_nada_de_outra_origem(abrir, ligada):
     html = abrir(usuario=abrir.superusuario).content.decode()
-    for nome in (DA_CAMARA, DE_TERCEIROS):
+    for nome, solucoes in (
+        (DA_CAMARA, CatalogoDaCamara.SOLUCOES),
+        (DE_TERCEIROS, CatalogoDeTerceiros.SOLUCOES),
+    ):
         parte = secao(html, nome)
         assert not re.search(r"<(script|iframe|object|embed|link|form)\b", parte)
         # os logotipos são servidos pelo próprio portal, com carregamento adiado
         imagens = re.findall(r'<img src="([^"]*)"([^>]*)>', parte)
-        assert len(imagens) == 2
+        assert len(imagens) == len(solucoes)
         for endereco, atributos in imagens:
             assert endereco.startswith("/") and not endereco.startswith("//")
             assert 'loading="lazy"' in atributos

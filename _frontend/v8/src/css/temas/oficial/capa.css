@@ -982,8 +982,8 @@
       min-width: 0;
     }
 
-    /* A solução sozinha, como a de quem não abre a outra, ocupa a largura toda. */
-    > li:only-child {
+    /* A solução sozinha na linha, a única ou a última de um número ímpar, ocupa a largura toda. */
+    > li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }

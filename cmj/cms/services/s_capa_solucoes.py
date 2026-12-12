@@ -124,6 +124,25 @@ class CatalogoDaCamara:
             ),
             exige="transferegov.list_transferencia",
         ),
+        Solucao(
+            marca="Zoneamento de Jataí",
+            # a tela do zoneamento, que responde com a troca de portal ligada
+            url="/zoneamento",
+            logo=Logo("solucoes/zoneamento.svg", 96, 80),
+            descricao=(
+                "O mapa das zonas urbanas da Lei 3.068, de 2010, com as mudanças que "
+                "vieram depois. Escolha uma zona, ou clique no mapa, para ver até onde "
+                "ela vai.",
+                "Cada zona traz o texto que vale hoje, a lei que deu a redação e o link "
+                "para ela no portal.",
+            ),
+            nota=Nota(
+                "Mapa informativo:",
+                "vale o texto da lei. O desenho parte do arquivo da Prefeitura e ainda "
+                "está em conferência.",
+            ),
+            exige="zoneamento.list_zona",
+        ),
     )
 
     def todas(self):

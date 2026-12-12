@@ -113,6 +113,20 @@
   /* Faixa de capa do subsite da Procuradoria da Mulher (docs/specs/cms/subsite.md). */
   --cor-subsite-rosa-inicio: #ffd8f0;
   --cor-subsite-rosa-fim: #ffc0ed;
+  /* As zonas do mapa do zoneamento, uma cor por tipo (docs/specs/zoneamento/tela.md). */
+  --cor-zoneamento-zr-01: #7c5cd6;
+  --cor-zoneamento-zr-02: #0f9fb5;
+  --cor-zoneamento-zr-03: #d9774a;
+  --cor-zoneamento-zr-04: #3f9a57;
+  --cor-zoneamento-ze: #f08a00;
+  --cor-zoneamento-zi: #7a5547;
+  --cor-zoneamento-zia: #d4386f;
+  --cor-zoneamento-zeia: #8a1550;
+  --cor-zoneamento-zes: #1f6b3a;
+  --cor-zoneamento-ziup: #cfa800;
+  --cor-zoneamento-zeu: #a39a3c;
+  --cor-zoneamento-zit: #00836f;
+  --cor-zoneamento-zipq: #9333b0;
 
   /* Camadas (V8-OVL-001): todo z-index do v8 usa uma destas. */
   --z-base: 0;
@@ -222,6 +236,19 @@
   --cor-sombra: rgb(0 0 0 / 0.5);
   --cor-subsite-rosa-inicio: #5a2a48;
   --cor-subsite-rosa-fim: #4a1f3c;
+  --cor-zoneamento-zr-01: #a48cf0;
+  --cor-zoneamento-zr-02: #4fc3d6;
+  --cor-zoneamento-zr-03: #eba17c;
+  --cor-zoneamento-zr-04: #74c487;
+  --cor-zoneamento-ze: #ffac40;
+  --cor-zoneamento-zi: #b08d7e;
+  --cor-zoneamento-zia: #f06f9b;
+  --cor-zoneamento-zeia: #c2588e;
+  --cor-zoneamento-zes: #4f9e6b;
+  --cor-zoneamento-ziup: #e8c93a;
+  --cor-zoneamento-zeu: #c2ba66;
+  --cor-zoneamento-zit: #3fb5a2;
+  --cor-zoneamento-zipq: #c77ddb;
 }
 
 /* Sem cookie de modo, vale a preferência do sistema, sem JavaScript (V8-SHELL-040). */
@@ -279,6 +306,19 @@
     --cor-sombra: rgb(0 0 0 / 0.5);
     --cor-subsite-rosa-inicio: #5a2a48;
     --cor-subsite-rosa-fim: #4a1f3c;
+    --cor-zoneamento-zr-01: #a48cf0;
+    --cor-zoneamento-zr-02: #4fc3d6;
+    --cor-zoneamento-zr-03: #eba17c;
+    --cor-zoneamento-zr-04: #74c487;
+    --cor-zoneamento-ze: #ffac40;
+    --cor-zoneamento-zi: #b08d7e;
+    --cor-zoneamento-zia: #f06f9b;
+    --cor-zoneamento-zeia: #c2588e;
+    --cor-zoneamento-zes: #4f9e6b;
+    --cor-zoneamento-ziup: #e8c93a;
+    --cor-zoneamento-zeu: #c2ba66;
+    --cor-zoneamento-zit: #3fb5a2;
+    --cor-zoneamento-zipq: #c77ddb;
   }
 }
 

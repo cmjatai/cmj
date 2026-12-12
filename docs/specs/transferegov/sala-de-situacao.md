@@ -135,7 +135,7 @@ proposta (`emendas.md`, fora do escopo).
 
 - TGV-SAL-060 [implementado] As duas rotas ficam só no conjunto da troca de portal e exigem a
   permissão de leitura, como as outras telas do app (TGV-TEL-001 e 002). Item da varredura: 1.
-  Evidência: `cmj/v8/urls_raiz.py:81`, `cmj/transferegov/views/v_telas.py:191`, `cmj/transferegov/views/v_telas.py:216`.
+  Evidência: `cmj/v8/urls_raiz.py:82`, `cmj/transferegov/views/v_telas.py:191`, `cmj/transferegov/views/v_telas.py:216`.
 - TGV-SAL-061 [implementado] A sala só mostra campos que as outras telas já mostram: nada de dado
   pessoal, e os textos da fonte (objeto, parecer) como texto puro (TGV-ROT-022 e 023). Itens da
   varredura: 2, 4 e 5. Evidência: `cmj/transferegov/services/s_sala.py:85`, `cmj/transferegov/services/s_sala.py:666`.

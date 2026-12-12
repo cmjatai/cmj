@@ -1,7 +1,7 @@
 # V8: design system
 
 Status: implementado
-Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Última verificação: 2026-12-12 (branch `zoneamento`, sobre o commit `edf7c4198`)
 Código principal: `cmj/v8/services/s_ds.py`, `cmj/v8/services/s_ds_amostras.py`, `cmj/v8/views.py`, `cmj/v8/urls.py`,
 `_templates/v8/v8/ds/`, `_templates/v8/v8/partials/ds/`, `_frontend/v8/src/modules/ds/`,
 `_frontend/v8/src/css/temas/oficial/elementos.css`
@@ -11,7 +11,8 @@ Testes: `cmj/v8/tests/test_ds.py`, `cmj/v8/tests/test_shell.py`,
 `_frontend/v8/tests/componentes/estrutura.spec.js`,
 `_frontend/v8/tests/componentes/datas.spec.js`,
 `_frontend/v8/tests/componentes/cor.spec.js`,
-`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
+`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`,
+`_frontend/v8/tests/componentes/mapa.spec.js`
 
 O design system do v8 é o lugar onde se vê como está o padrão visual: a paleta da casa, os tokens,
 cada elemento HTML, cada classe `v8-*`, o topo e os menus, os overlays, os ícones, os componentes
@@ -51,7 +52,7 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
 - V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py` e em
   `s_ds_amostras.py`. As imagens são dos assets do v8: a foto da fachada e os logotipos das
   soluções da Câmara e de terceiros.
-  Evidência: `cmj/v8/services/s_ds.py:111`, `cmj/v8/services/s_ds.py:119`, `cmj/v8/services/s_ds_amostras.py:19`.
+  Evidência: `cmj/v8/services/s_ds.py:112`, `cmj/v8/services/s_ds.py:120`, `cmj/v8/services/s_ds_amostras.py:19`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
   tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:6`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.
@@ -64,7 +65,7 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
   Evidência: `_templates/v8/v8/partials/ds/botoes.html:3`,
   `_templates/v8/v8/partials/ds/blocos.html:5`.
 - V8-DS-008 [implementado] Todo símbolo do sprite de ícones aparece, com o nome. Evidência:
-  `cmj/v8/services/s_ds.py:70`, `_templates/v8/v8/partials/ds/icones.html:3`.
+  `cmj/v8/services/s_ds.py:71`, `_templates/v8/v8/partials/ds/icones.html:3`.
 - V8-DS-009 [implementado] Os drawers aparecem pelos gatilhos em HTML, nos dois lados, nos três
   tamanhos e nos três modos, com uma confirmação por `data-confirm`. Modals e toasts aparecem pela
   ilha `ds-overlays`. Evidência: `_templates/v8/v8/partials/ds/drawers.html:3`,
@@ -113,10 +114,13 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
   `shell.css` aparece na página da vitrine, na seção ou na moldura viva dela, menos as que o
   JavaScript cria e as de outros layouts. Evidência: `cmj/v8/services/s_ds.py:48`, `_templates/v8/v8/partials/ds/moldura.html:10`.
 - V8-DS-024 [implementado] A seção "Capa" mostra a abertura e todos os blocos registrados da capa,
-  pelas parciais reais, com dados fictícios. Evidência: `cmj/v8/services/s_ds.py:66`, `_templates/v8/v8/partials/ds/capa.html:3`.
+  pelas parciais reais, com dados fictícios. Evidência: `cmj/v8/services/s_ds.py:67`, `_templates/v8/v8/partials/ds/capa.html:3`.
 - V8-DS-025 [implementado] A seção "Conteúdo do site" mostra as peças das páginas do `cms`, pelas
   parciais reais, com dados fictícios: todo elemento `data-cms` que tem estilo aparece na vitrine.
-  Evidência: `cmj/v8/services/s_ds.py:67`, `_templates/v8/v8/partials/ds/conteudo.html:19`.
+  Evidência: `cmj/v8/services/s_ds.py:68`, `_templates/v8/v8/partials/ds/conteudo.html:19`.
+- V8-DS-026 [implementado] Os do grupo "Mapas" aparecem na seção de mesmo nome, depois de "Gráficos",
+  pela ilha `ds-mapas` (`componentes.md`, V8-CMP-076). Evidência: `cmj/v8/services/s_ds.py:66`,
+  `_templates/v8/v8/partials/ds/mapas.html:2`, `_frontend/v8/src/core/ilhas.js:13`.
 
 ## Requisitos de segurança
 

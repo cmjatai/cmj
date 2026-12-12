@@ -349,7 +349,7 @@ quando a faixa sai da tela.
   - a classe `v8-vidro` aplica o mesmo efeito fora do topo.
 
   Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:364-379`, `_frontend/v8/src/css/temas/oficial/shell.css:1278`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:127`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:141`.
 
 ### Voltar ao topo
 
@@ -377,7 +377,7 @@ quando a faixa sai da tela.
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
   CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:43`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:227`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:254`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
   botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:66`.

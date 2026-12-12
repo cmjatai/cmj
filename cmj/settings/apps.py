@@ -74,6 +74,7 @@ CMJ_APPS = (
     "cmj.v8",
     "cmj.cms",
     "cmj.transferegov",
+    "cmj.zoneamento",
 )
 
 RULES_APPS = (

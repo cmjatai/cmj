@@ -63,6 +63,7 @@ SECOES = (
     Secao("seletores-cor", "Seletores de cor"),
     Secao("dados", "Dados"),
     Secao("graficos", "Gráficos"),
+    Secao("mapas", "Mapas"),
     Secao("capa", "Capa"),
     Secao("conteudo", "Conteúdo do site"),
 )

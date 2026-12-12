@@ -61,6 +61,8 @@ export default defineConfig(({command, mode}) => {
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,svg,gif,ico,woff2}'],
+          // O mapa fica fora do que todo visitante guarda de antemão (V8-CMP-077).
+          globIgnores: ['**/node_modules/**/*', 'mapa-*', 'motor-*', 'maplibre-gl-worker-*', 'mapas/**'],
           // O service worker é servido em /v8/ (service_worker_proxy), não em
           // /static/v8/: sem o prefixo, o workbox resolve as URLs do precache
           // contra /v8/ e elas dão 404.
@@ -183,10 +185,17 @@ export default defineConfig(({command, mode}) => {
           chunkFileNames: undefined,
           manualChunks(id) {
             console.debug('manualChunks processing id:', id);
+            // As bibliotecas do mapa só são baixadas na tela que o usa (docs/specs/v8/componentes.md,
+            // V8-CMP-077).
+            if (/node_modules\/(maplibre-gl|pmtiles|@protomaps|fflate)\//.test(id)) {
+              return 'mapa'
+            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }
-          }
+          },
+          // O processo de apoio do mapa é .mjs, que o nginx não entrega como JavaScript.
+          assetFileNames: info => (info.names?.[0]?.endsWith('.mjs') ? '[name]-[hash].js' : '[name]-[hash][extname]')
             /* expansivo
             if (id.includes('node_modules')) {
               return id.toString().split('node_modules/')[1].split('/')[0].toString();

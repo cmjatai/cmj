@@ -558,6 +558,7 @@ def test_sem_javascript_as_secoes_em_html_ficam_completas(superusuario):
         "seletores-cor",
         "dados",
         "graficos",
+        "mapas",
     }
     for item in s_ds.SECOES:
         parte = secao(html, item.ancora)

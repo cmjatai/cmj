@@ -18,6 +18,7 @@ from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
 from cmj.sigad.views import PathParlamentarView, PathView
 from cmj.transferegov.views import v_telas as transferegov
 from cmj.v8 import views
+from cmj.zoneamento.views import v_mapa as zoneamento
 
 # Com o cookie, todo 404 e todo 403 de uma navegação é a página de erro do v8, venha da
 # resolução de rotas, de uma view do portal atual ou de uma tela do cms; o 429 do limite de
@@ -125,6 +126,13 @@ urlpatterns = [
         r"^admin/transferegov/coletas$",
         transferegov.ColetasView.as_view(),
         name="transferegov_coletas",
+    ),
+    # Zoneamento (docs/specs/zoneamento/tela.md, ZON-TEL-001 e 003)
+    re_path(r"^zoneamento$", zoneamento.MapaView.as_view(), name="zoneamento_mapa"),
+    re_path(
+        r"^v8/zoneamento/desenhos/$",
+        zoneamento.DesenhosJsonView.as_view(),
+        name="zoneamento_json_desenhos",
     ),
     re_path(r"", include((autocrud, "autocrud"))),
     re_path(r"", include(cmj.urls.urlpatterns_sem_cms)),

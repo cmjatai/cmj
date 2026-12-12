@@ -26,7 +26,7 @@ ligação com a URL ficam no `OverlayStore`.
 - V8-OVL-001 [implementado] As camadas são tokens CSS, nesta ordem crescente: `--z-base`,
   `--z-sticky`, `--z-drawer`, `--z-modal`, `--z-toast`, `--z-popover` (popover e tooltip) e
   `--z-rolagem` (a linha da rolagem fina, que é de qualquer uma das outras).
-  Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:117`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:131`.
 - V8-OVL-002 [implementado] Nenhum `z-index` em `_frontend/v8/src` ou `_templates/v8` tem valor
   literal: todos usam um token. Evidência: `_frontend/v8/src/css/temas/oficial/overlays.css:1`.
 - V8-OVL-003 [implementado] Um overlay aberto por cima de outro nunca fica atrás dele, mesmo sendo
@@ -68,7 +68,7 @@ Vale para modals e para drawers em modo `overlay`.
 - V8-OVL-026 [implementado] Entrada e saída usam `<Transition>`. Com `prefers-reduced-motion:
   reduce`, não há animação. O drawer guardado na rota entra animado e sai sem animação. Evidência:
   `_frontend/v8/src/css/temas/oficial/overlays.css:176`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:129`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:143`.
 
 ### Drawer
 

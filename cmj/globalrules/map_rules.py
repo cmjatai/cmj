@@ -52,6 +52,7 @@ from cmj.painelset import models as painelset_models
 from cmj.search import models as search_models
 from cmj.sigad import models as sigad_models
 from cmj.transferegov import models as transferegov_models
+from cmj.zoneamento import models as zoneamento_models
 from sapl.parlamentares import models as parlamentares_models
 from sapl.rules import SAPL_GROUP_GERAL
 from sapl.rules.map_rules import __base__
@@ -434,6 +435,10 @@ rules_v8_testadores = {
     "rules": [
         (get_user_model(), [ativar_portal_v8], set()),
         (transferegov_models.Transferencia, [RP_LIST, RP_DETAIL], set()),
+        # o zoneamento (docs/specs/zoneamento/dados.md, ZON-DAD-080)
+        (zoneamento_models.TipoDeZona, [RP_LIST, RP_DETAIL], set()),
+        (zoneamento_models.Zona, [RP_LIST, RP_DETAIL], set()),
+        (zoneamento_models.DesenhoDaZona, [RP_LIST, RP_DETAIL], set()),
     ],
 }
 

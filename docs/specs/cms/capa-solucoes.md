@@ -2,7 +2,7 @@
 
 Status: implementado; as duas seções foram pedidas pelo responsável em 2026-12-12. As dúvidas
 foram decididas na recomendação e esperam a conferência dele na tela
-Última verificação: 2026-12-12 (branch `cms-capa-solucoes`, sobre o commit `7c070a2d2`)
+Última verificação: 2026-12-12 (branch `zoneamento`, sobre o commit `edf7c4198`)
 Código principal: `cmj/cms/services/s_capa_solucoes.py`, `cmj/cms/services/s_capa.py`,
 `_templates/v8/v8/partials/cms/solucoes.html`, `_frontend/v8/src/css/temas/oficial/capa.css`
 Testes: `cmj/cms/tests/test_capa_solucoes.py`
@@ -10,8 +10,8 @@ Testes: `cmj/cms/tests/test_capa_solucoes.py`
 A capa do v8 termina, antes do rodapé, com duas seções iguais no desenho:
 
 - "Soluções da Câmara": o que a equipe da Câmara fez e que vai além do portal, mas está nele ou
-  conversa com ele. Nasce com duas, o AssinaLegis e as Transferências Federais. Não existe no
-  portal atual.
+  conversa com ele. Nasceu com duas, o AssinaLegis e as Transferências Federais, e ganhou o
+  Zoneamento de Jataí em 2026-12-12. Não existe no portal atual.
 - "Soluções de Terceiros": os dois serviços de fora do quadro "Soluções de Terceiros que colaboram
   com a transparência da Câmara de Jataí", que fecha a capa do portal atual. A capa do v8 o tinha
   deixado de fora até ele virar conteúdo mantido pela redação (`capa-destaques.md`, D8, e
@@ -39,6 +39,8 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
 - As transferências federais são as telas do app `transferegov`, em `/transferencias-federais`. Só
   existem no v8 e exigem a permissão de leitura da transferência
   (`docs/specs/transferegov/telas.md`, TGV-TEL-002).
+- O zoneamento é o mapa do app `zoneamento`, em `/zoneamento`. Também só existe no v8 e exige a
+  permissão de leitura da zona (`docs/specs/zoneamento/tela.md`, ZON-TEL-080).
 
 ## Escopo
 
@@ -48,12 +50,12 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   ligada, pela tela da capa (`capa-destaques.md`, CMS-CAP-030).
 - Legado tocado: `cmj/cms/services/s_capa.py` (o registro dos blocos),
   `_frontend/v8/src/css/temas/oficial/capa.css`, a vitrine do design system
-  (`cmj/v8/services/s_ds_amostras.py`, `_templates/v8/v8/partials/ds/capa.html`) e os quatro
+  (`cmj/v8/services/s_ds_amostras.py`, `_templates/v8/v8/partials/ds/capa.html`) e os cinco
   logotipos, em `_frontend/v8/src/assets/imgs/solucoes/`. Pede rebuild do v8. O portal atual e o
-  app `transferegov` não mudam.
+  os apps `transferegov` e `zoneamento` não mudam.
 - Origem dos logotipos: os dois de terceiros são os do v2018; o do AssinaLegis é o símbolo do
   repositório dele, sem o nome e reduzido; o do Transferegov é o do portal do Governo Federal. Dos
-  dois últimos saiu a margem transparente.
+  dois últimos saiu a margem transparente. O do zoneamento é um desenho feito para ele, em SVG.
 - Não há model, migration, rota nem mudança no migrador.
 
 ## Regras
@@ -64,14 +66,16 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   Portal do Cidadão do TCM-GO e o aplicativo SPL Câmara (D1). Cada uma tem o endereço, o logotipo,
   o nome escrito junto dele, o texto de apresentação e o aviso de responsabilidade da capa atual;
   o aplicativo tem também o link de instalação. Os textos são os de hoje, com "é uma solução"
-  corrigido (D4). Evidência: `cmj/cms/services/s_capa_solucoes.py:133`, `cmj/cms/services/s_capa_solucoes.py:62`.
+  corrigido (D4). Evidência: `cmj/cms/services/s_capa_solucoes.py:152`, `cmj/cms/services/s_capa_solucoes.py:62`.
 - CMS-CSO-002 [implementado] Sem nenhuma solução que o usuário alcance, a seção não aparece, nem
-  como espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_solucoes.py:187`, `cmj/cms/services/s_capa_solucoes.py:212`.
-- CMS-CSO-003 [implementado] As soluções da Câmara são duas, fixas no código, nesta ordem (D1):
+  como espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_solucoes.py:206`, `cmj/cms/services/s_capa_solucoes.py:231`.
+- CMS-CSO-003 [implementado] As soluções da Câmara são três, fixas no código, nesta ordem (D1):
   - o AssinaLegis, com o link para o repositório, o link para o instalador, que leva sempre à
     última versão publicada, e a nota de que é software livre;
   - as Transferências Federais, com o link para a tela delas no portal e a nota da fonte: os dados
-    são os abertos do Transferegov, e a consulta oficial é a do Governo Federal (D8).
+    são os abertos do Transferegov, e a consulta oficial é a do Governo Federal (D8);
+  - o Zoneamento de Jataí, com o link para o mapa no portal e a nota de que ele é informativo e vale o
+    texto da lei (`docs/specs/zoneamento/tela.md`, D2).
 
   Evidência: `cmj/cms/services/s_capa_solucoes.py:75`.
 
@@ -79,9 +83,9 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
 
 - CMS-CSO-010 [implementado] A seção "Soluções de Terceiros" é a última da capa, antes do rodapé,
   como hoje. O título é de segundo nível, e embaixo dele vem a frase "Colaboram com a
-  transparência da Câmara de Jataí." (D2). Evidência: `cmj/cms/services/s_capa_solucoes.py:245`, `cmj/cms/services/s_capa.py:424`, `_templates/v8/v8/partials/cms/solucoes.html:4`, `_templates/v8/v8/partials/cms/solucoes.html:5`.
+  transparência da Câmara de Jataí." (D2). Evidência: `cmj/cms/services/s_capa_solucoes.py:264`, `cmj/cms/services/s_capa.py:424`, `_templates/v8/v8/partials/cms/solucoes.html:4`, `_templates/v8/v8/partials/cms/solucoes.html:5`.
 - CMS-CSO-011 [implementado] A seção "Soluções da Câmara" vem logo antes dela, com a frase "Feitas
-  pela nossa equipe, vão além do PortalCMJ e conversam com ele." (D6). Evidência: `cmj/cms/services/s_capa_solucoes.py:235`,
+  pela nossa equipe, vão além do PortalCMJ e conversam com ele." (D6). Evidência: `cmj/cms/services/s_capa_solucoes.py:254`,
   `cmj/cms/services/s_capa.py:423`.
 - CMS-CSO-012 [implementado] Cada solução mostra a placa da marca, com o logotipo e o nome, que é
   um título de terceiro nível e o link para ela; o texto de apresentação; e a nota, com o rótulo em
@@ -94,7 +98,7 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
 - CMS-CSO-014 [implementado] A placa de um aplicativo tem o link para instalá-lo, com o que fazer,
   onde ele funciona e os ícones das plataformas, decorativos, desenhados do Font Awesome
   (`docs/specs/v8/fontawesome.md`, V8-FA-003). O ícone que o pacote não tem fica de fora, sem
-  erro, e o link continua. Evidência: `cmj/cms/services/s_capa_solucoes.py:223`, `_templates/v8/v8/partials/cms/solucoes.html:12`.
+  erro, e o link continua. Evidência: `cmj/cms/services/s_capa_solucoes.py:242`, `_templates/v8/v8/partials/cms/solucoes.html:12`.
 - CMS-CSO-015 [implementado] A placa tem o fundo da zona azul da capa (`--cor-zona`) e a letra
   clara (`--cor-sobre-zona`), nos dois modos, e o link sob o ponteiro usa a cor de fundo escuro
   (`docs/specs/v8/temas.md`, V8-TEMA-030). O desenho é o mesmo nas duas seções (D5):
@@ -102,7 +106,7 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
     esquerda e o texto à direita: a segunda coluna só se abre quando as duas comportam isso;
   - abaixo disso, uma solução por linha; a placa fica ao lado do texto enquanto o item tem ao menos
     32rem, e em cima dele quando não tem;
-  - a solução sozinha na seção ocupa a largura toda;
+  - a solução sozinha na linha, a única ou a última de um número ímpar, ocupa a largura toda;
   - sem largura para o logotipo e o nome na mesma linha, o logotipo fica em cima do nome;
   - as medidas contam em letras, e o desenho responde também à letra aumentada
     (`capa-destaques.md`, CMS-CAP-048).
@@ -118,12 +122,12 @@ Modelagem feita em 2026-12-12 sobre as duas seções na tela da capa, pelos sete
 de `docs/specs/README.md`.
 
 - CMS-CSO-040 [implementado] A solução cuja tela exige permissão só aparece para quem consegue
-  abri-la, nem o nome nem o endereço: o cartão das Transferências Federais exige a mesma permissão
-  da tela, pela mesma conferência das views do v8 (D7). O cartão não protege nada, só esconde: quem
-  protege a tela é a view dela. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_solucoes.py:219`, `cmj/cms/services/s_capa_solucoes.py:75`.
+  abri-la, nem o nome nem o endereço: os cartões das Transferências Federais e do Zoneamento exigem a
+  mesma permissão da tela, pela mesma conferência das views do v8 (D7). O cartão não protege nada, só esconde: quem
+  protege a tela é a view dela. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_solucoes.py:238`, `cmj/cms/services/s_capa_solucoes.py:75`.
 - CMS-CSO-041 [implementado] As outras soluções são públicas e iguais para o anônimo e para quem
   entrou. Nenhuma das seções lê parâmetro da requisição, tem model ou rota na API nem mostra dado
-  pessoal: só o que está escrito nos catálogos. Itens da varredura: 1 e 2. Evidência: `cmj/cms/services/s_capa_solucoes.py:212`.
+  pessoal: só o que está escrito nos catálogos. Itens da varredura: 1 e 2. Evidência: `cmj/cms/services/s_capa_solucoes.py:231`.
 - CMS-CSO-042 [implementado] Nome, textos e nota saem com escape, e os parciais não marcam nada
   como seguro. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4. Evidência:
   `_templates/v8/v8/partials/cms/solucoes.html:15`, `_templates/v8/v8/partials/cms/solucoes.html:16`.
@@ -137,10 +141,10 @@ de `docs/specs/README.md`.
   `_templates/v8/v8/partials/cms/solucoes.html:12`.
 - CMS-CSO-045 [implementado] Os endereços são fixos no código, um caminho do portal ou um endereço
   por `https`: nada vem de configuração, de variável de ambiente nem do banco. Item da varredura: 6.
-  Evidência: `cmj/cms/services/s_capa_solucoes.py:75`, `cmj/cms/services/s_capa_solucoes.py:133`.
+  Evidência: `cmj/cms/services/s_capa_solucoes.py:75`, `cmj/cms/services/s_capa_solucoes.py:152`.
 - CMS-CSO-046 [implementado] As seções não fazem consulta ao banco além da leitura das permissões
   de quem entrou, que o Django faz uma vez por pedido, nem requisição a outro servidor, e não geram
-  imagem ao montar a página. Item da varredura: 7. Evidência: `cmj/cms/services/s_capa_solucoes.py:212`.
+  imagem ao montar a página. Item da varredura: 7. Evidência: `cmj/cms/services/s_capa_solucoes.py:231`.
 
 ## Desenho
 
