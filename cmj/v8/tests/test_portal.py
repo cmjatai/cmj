@@ -384,6 +384,13 @@ def test_botao_de_voltar_so_aparece_com_o_v8_ligado(superusuario):
         assert 'data-v8-portal="voltar"' in html, caminho
         assert f'action="{URL_DESATIVAR}"' in html, caminho
         assert f'name="next" value="{caminho}"' in html, caminho
+        # na barra de serviço, antes da área do usuário, com o nome inteiro
+        assert (
+            html.index('<div class="v8-servico-conta">')
+            < html.index('data-v8-portal="voltar"')
+            < html.index("<span>Voltar ao portal antigo</span>")
+            < html.index('<div class="v8-usuario">')
+        ), caminho
 
 
 # --- Rotas da raiz -----------------------------------------------------------

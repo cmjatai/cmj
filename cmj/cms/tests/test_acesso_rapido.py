@@ -317,7 +317,7 @@ def test_pagina_do_acesso_rapido_mostra_o_bloco_legivel_sem_javascript(
 @pytest.mark.spec("CMS-ARS-022")
 def test_bloco_da_capa_tem_a_interface_de_bloco_e_titulos_no_nivel_recebido(portal):
     bloco = BlocoDeAcessoRapido()
-    assert (bloco.NOME, bloco.ORDEM) == ("acesso-rapido", 20)
+    assert (bloco.NOME, bloco.ORDEM) == ("acesso-rapido", 8)
     dados = bloco.dados(AnonymousUser())
     html = render_to_string(
         bloco.PARCIAL,

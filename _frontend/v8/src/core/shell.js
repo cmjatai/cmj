@@ -16,11 +16,13 @@ const SELETOR_ACAO = '[data-v8-acao]'
 const SELETOR_MODO = '[data-v8-acao="modo"]'
 const SELETOR_SIDEBAR = '[data-v8-acao="sidebar"]'
 const SELETOR_MENU_DO_CABECALHO = '.v8-topbar .v8-menu'
-// Os grupos do menu do cabeçalho, o menu do usuário e o painel de Acesso à Informação da faixa
-// fecham do mesmo jeito (V8-SHELL-035 e 025; docs/specs/cms/acesso-informacao.md, CMS-AIN-041).
+// Os grupos do menu do cabeçalho, o menu do usuário, o painel da barra de acessibilidade e o de Acesso
+// à Informação da faixa fecham do mesmo jeito (V8-SHELL-035 e 025; docs/specs/cms/acesso-informacao.md,
+// CMS-AIN-041; docs/specs/v8/barra-acessibilidade.md, V8-ACE-009).
 const SELETOR_GRUPO_ABERTO = [
   '.v8-topbar .v8-menu details[open]',
-  '.v8-topbar .v8-usuario-menu[open]',
+  '.v8-servico .v8-usuario-menu[open]',
+  '.v8-servico .v8-acess-grupo[open]',
   '.v8-faixa .v8-acesso-painel[open]'
 ].join(', ')
 const SELETOR_GRUPO_DA_SIDEBAR = '.v8-sidebar .v8-menu summary'

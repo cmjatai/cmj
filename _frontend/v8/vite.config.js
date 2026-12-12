@@ -72,7 +72,7 @@ export default defineConfig(({command, mode}) => {
           short_name: 'PortalCMJ v8',
           description: 'Portal da Câmara Municipal de Jataí - GO',
           background_color: '#ffffff',
-          theme_color: '#114d81',
+          theme_color: '#143a69',
           start_url: mode === 'production' ? '/v8/' : 'http://localhost:9098/v8/',
           scope: mode === 'production' ? '/v8/' : 'http://localhost:9098/v8/',
           display: 'fullscreen',

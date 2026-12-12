@@ -1,0 +1,38 @@
+{# Medidas, camadas e movimento: cada barra tem o tamanho do token. #}
+<div class="grid gap-8 lg:grid-cols-2">
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Larguras</h3>
+    <ul class="flex flex-col gap-3">
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-sidebar-recolhida)"></span><code class="text-xs text-texto-suave">--largura-sidebar-recolhida</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-sidebar)"></span><code class="text-xs text-texto-suave">--largura-sidebar</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-sm)"></span><code class="text-xs text-texto-suave">--largura-sm</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-md)"></span><code class="text-xs text-texto-suave">--largura-md</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-lg)"></span><code class="text-xs text-texto-suave">--largura-lg</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-leitura)"></span><code class="text-xs text-texto-suave">--largura-leitura</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--largura-conteudo)"></span><code class="text-xs text-texto-suave">--largura-conteudo</code></li>
+      <li><span class="block h-3 max-w-full rounded-(--raio-sm) bg-primaria w-(--deslocamento-drawer)"></span><code class="text-xs text-texto-suave">--deslocamento-drawer</code></li>
+    </ul>
+  </div>
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Alturas</h3>
+    <ul class="flex items-end gap-6">
+      <li><span class="block w-16 rounded-(--raio-sm) bg-primaria h-(--altura-brise)"></span><code class="text-xs text-texto-suave">--altura-brise</code></li>
+      <li><span class="block w-16 rounded-(--raio-sm) bg-primaria h-(--altura-servico)"></span><code class="text-xs text-texto-suave">--altura-servico</code></li>
+      <li><span class="block w-16 rounded-(--raio-sm) bg-primaria h-(--altura-topbar)"></span><code class="text-xs text-texto-suave">--altura-topbar</code></li>
+    </ul>
+    <h3 class="mt-8 mb-3 text-sm font-semibold text-texto-suave">Camadas</h3>
+    <ol class="flex flex-col-reverse gap-1">
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-base</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-sticky</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-drawer</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-modal</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-toast</code></li>
+      <li class="rounded-(--raio-sm) border border-borda bg-superficie px-3 py-1"><code class="text-xs text-texto-suave">--z-popover</code></li>
+    </ol>
+    <h3 class="mt-8 mb-3 text-sm font-semibold text-texto-suave">Movimento</h3>
+    <ul class="flex flex-col gap-3">
+      <li class="group"><span class="block h-10 w-24 rounded-(--raio) bg-acento transition-[width] duration-(--duracao) ease-(--curva) group-hover:w-64"></span><code class="text-xs text-texto-suave">--duracao, --curva</code></li>
+      <li class="group"><span class="block h-10 w-24 rounded-(--raio) bg-acento transition-[width] duration-(--duracao-abertura) ease-(--curva) group-hover:w-64"></span><code class="text-xs text-texto-suave">--duracao-abertura</code></li>
+    </ul>
+  </div>
+</div>

@@ -20,44 +20,31 @@ const html = document.documentElement
 let parar = null
 let gravacao = null
 
-// Substitui o matchMedia do teste e devolve como mudar a largura depois, como num
-// redimensionamento.
+// Substitui o matchMedia do teste: a barra não olha a largura da tela.
 function ambiente({ telaEstreita = false } = {}) {
-  const ouvintes = new Set()
-  const consultaEstreita = {
+  vi.spyOn(window, 'matchMedia').mockImplementation(consulta => ({
     matches: telaEstreita,
-    media: '(max-width: 63.999rem)',
-    addEventListener: (_evento, ouvinte) => ouvintes.add(ouvinte),
-    removeEventListener: (_evento, ouvinte) => ouvintes.delete(ouvinte)
-  }
-  vi.spyOn(window, 'matchMedia').mockImplementation(consulta =>
-    consulta === consultaEstreita.media
-      ? consultaEstreita
-      : { matches: false, media: consulta, addEventListener: () => {}, removeEventListener: () => {} }
-  )
-  return {
-    redimensionar(estreita) {
-      consultaEstreita.matches = estreita
-      ouvintes.forEach(ouvinte => ouvinte({ matches: estreita }))
-    },
-    ouvintes
-  }
+    media: consulta,
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }))
 }
 
 // A barra como o Django a renderiza, mais um campo de texto na página.
 function montarBarra(temaBase = 'oficial') {
   document.body.innerHTML = `
     <nav data-v8-acessibilidade>
-      <details class="v8-acess-grupo" open>
+      <details class="v8-acess-grupo">
         <summary>Acessibilidade</summary>
         <a id="conteudo-link" href="#conteudo" data-v8-tecla="1">Ir para o conteúdo</a>
         <a id="mapa" href="#mapa" data-v8-tecla="4">Mapa do site</a>
+        <a id="sobre" href="javascript:void(0)" data-v8-tecla="0">Sobre acessibilidade</a>
+      </details>
         <button id="vlibras" type="button" data-v8-acao="vlibras" data-v8-tecla="7" aria-pressed="false">VLibras</button>
         <button id="contraste" type="button" data-v8-acao="contraste" data-v8-tecla="8" data-v8-tema-base="${temaBase}" aria-pressed="false">Alto contraste</button>
         <button id="maior" type="button" data-v8-acao="fonte-maior" data-v8-tecla="6">A+</button>
         <button id="padrao" type="button" data-v8-acao="fonte-padrao">A</button>
         <button id="menor" type="button" data-v8-acao="fonte-menor" data-v8-tecla="5">A-</button>
-      </details>
     </nav>
     <main id="conteudo"><input id="campo" type="text"><textarea id="area"></textarea></main>
   `
@@ -258,38 +245,30 @@ describe('teclas de atalho', () => {
 })
 
 describe('barra', () => {
-  it('V8-ACE-006: em tela estreita começa recolhida; em tela larga, aberta', () => {
+  it('V8-ACE-009 e V8-ACE-013: o painel dos atalhos não muda sozinho, em nenhuma largura', () => {
+    const grupo = () => document.querySelector('.v8-acess-grupo')
     parar = iniciarAcessibilidade()
-    expect(document.querySelector('.v8-acess-grupo').open).toBe(true)
+    expect(grupo().open).toBe(false)
     parar()
 
     ambiente({ telaEstreita: true })
     montarBarra()
     parar = iniciarAcessibilidade()
-    expect(document.querySelector('.v8-acess-grupo').open).toBe(false)
+    expect(grupo().open).toBe(false)
+    // os controles ficam fora dele: agem com o painel fechado
+    document.getElementById('contraste').click()
+    expect(html.getAttribute('data-tema')).toBe('contraste')
+    expect(grupo().open).toBe(false)
   })
 
-  it('V8-ACE-006: acompanha o redimensionamento e nunca fica fechada em tela larga', () => {
-    const tela = ambiente()
-    montarBarra()
+  it('V8-ACE-009: o atalho para dentro da página fecha o painel; o que sai dela, não', () => {
     parar = iniciarAcessibilidade()
     const grupo = document.querySelector('.v8-acess-grupo')
-
-    // encolher recolhe a barra no botão
-    tela.redimensionar(true)
-    expect(grupo.open).toBe(false)
-    // a pessoa abre e fecha pelo botão, e depois alarga a tela: a barra volta aberta
     grupo.open = true
-    grupo.open = false
-    tela.redimensionar(false)
+    document.getElementById('sobre').click()
     expect(grupo.open).toBe(true)
-    // encolher de novo recolhe de novo
-    tela.redimensionar(true)
+    document.getElementById('conteudo-link').click()
     expect(grupo.open).toBe(false)
-
-    parar()
-    parar = null
-    expect(tela.ouvintes.size).toBe(0)
   })
 
   it('depois de parar, os botões e as teclas não agem mais', () => {

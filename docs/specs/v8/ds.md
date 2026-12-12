@@ -1,8 +1,8 @@
 # V8: design system
 
 Status: implementado
-Última verificação: 2026-11-22 (branch `refact_v8`, sobre o commit `2ba9aef96`)
-Código principal: `cmj/v8/services/s_ds.py`, `cmj/v8/views.py`, `cmj/v8/urls.py`,
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
+Código principal: `cmj/v8/services/s_ds.py`, `cmj/v8/services/s_ds_amostras.py`, `cmj/v8/views.py`, `cmj/v8/urls.py`,
 `_templates/v8/v8/ds/`, `_templates/v8/v8/partials/ds/`, `_frontend/v8/src/modules/ds/`,
 `_frontend/v8/src/css/temas/oficial/elementos.css`
 Testes: `cmj/v8/tests/test_ds.py`, `cmj/v8/tests/test_shell.py`,
@@ -13,9 +13,10 @@ Testes: `cmj/v8/tests/test_ds.py`, `cmj/v8/tests/test_shell.py`,
 `_frontend/v8/tests/componentes/cor.spec.js`,
 `_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
 
-O design system do v8 é o lugar onde se vê como está o padrão visual: cada elemento HTML, cada
-classe `v8-*`, os overlays, os ícones, os tokens e, depois, os componentes base do projeto, todos no
-tema e no modo em vigor. Não é documentação: é um cenário, com amostras e rótulos curtos.
+O design system do v8 é o lugar onde se vê como está o padrão visual: a paleta da casa, os tokens,
+cada elemento HTML, cada classe `v8-*`, o topo e os menus, os overlays, os ícones, os componentes
+base e as peças da capa e das páginas do site, todos no tema e no modo em vigor. O que tem estilo
+tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é documentação: é um cenário, com amostras e rótulos curtos.
 
 | Rota | Conteúdo |
 | --- | --- |
@@ -26,7 +27,8 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
 
 ## Escopo
 
-- Serviço: `s_ds.py` em `cmj/v8/services/`, com o registro das seções e os dados de amostra.
+- Serviços: `s_ds.py` em `cmj/v8/services/`, com o registro das seções e os dados de amostra, e
+  `s_ds_amostras.py`, com as amostras da capa e das páginas do site.
 - Pontos de entrada: as quatro rotas acima, em `cmj/v8/views.py` e `cmj/v8/urls.py`, e as ilhas do
   design system no frontend.
 - CSS: o estilo dos elementos HTML sem classe, no tema oficial.
@@ -41,15 +43,16 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   (`shell.md`, V8-SHELL-005). Evidência: `cmj/v8/views.py:512`, `_templates/v8/v8/ds/vitrine.html:1`.
 - V8-DS-002 [implementado] As seções vêm de um registro em `s_ds.py`, com identificador, rótulo e
   parcial. Cada seção é uma parcial de `v8/partials/ds/`, com âncora `ds-<identificador>`, e o topo
-  da página tem o índice das seções. Evidência: `cmj/v8/services/s_ds.py:42`,
+  da página tem o índice das seções. Evidência: `cmj/v8/services/s_ds.py:43`,
   `_templates/v8/v8/ds/vitrine.html:15`.
 - V8-DS-003 [implementado] A vitrine é um cenário: amostras com rótulos curtos (o nome da classe, do
   elemento ou do token), sem texto explicativo. Evidência:
-  `_templates/v8/v8/partials/ds/cores.html:4`, `_templates/v8/v8/partials/ds/avisos.html:3`.
-- V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py`.
-  Evidência: `cmj/v8/services/s_ds.py:96`, `cmj/v8/services/s_ds.py:105`.
+  `_templates/v8/v8/partials/ds/cores.html:6`, `_templates/v8/v8/partials/ds/avisos.html:3`.
+- V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py` e em
+  `s_ds_amostras.py`. A única imagem é a foto da fachada, dos assets do v8.
+  Evidência: `cmj/v8/services/s_ds.py:109`, `cmj/v8/services/s_ds.py:117`, `cmj/v8/services/s_ds_amostras.py:18`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
-  tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:3`,
+  tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:6`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.
 - V8-DS-006 [implementado] Os elementos HTML aparecem sem classe, agrupados em títulos, texto,
   listas, tabela, formulário (todos os tipos de `input`, `select`, `textarea`, `fieldset`,
@@ -60,7 +63,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   Evidência: `_templates/v8/v8/partials/ds/botoes.html:3`,
   `_templates/v8/v8/partials/ds/blocos.html:5`.
 - V8-DS-008 [implementado] Todo símbolo do sprite de ícones aparece, com o nome. Evidência:
-  `cmj/v8/services/s_ds.py:64`, `_templates/v8/v8/partials/ds/icones.html:3`.
+  `cmj/v8/services/s_ds.py:70`, `_templates/v8/v8/partials/ds/icones.html:3`.
 - V8-DS-009 [implementado] Os drawers aparecem pelos gatilhos em HTML, nos dois lados, nos três
   tamanhos e nos três modos, com uma confirmação por `data-confirm`. Modals e toasts aparecem pela
   ilha `ds-overlays`. Evidência: `_templates/v8/v8/partials/ds/drawers.html:3`,
@@ -91,12 +94,28 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
 - V8-DS-018 [implementado] Os do grupo "Cor" aparecem na seção "Seletores de cor", pela ilha `ds-cor`.
   Evidência: `_templates/v8/v8/partials/ds/seletores-cor.html:2`, `_frontend/v8/src/core/ilhas.js:10`.
 - V8-DS-019 [implementado] Os do grupo "Dados" aparecem na seção de mesmo nome, depois de "Seletores
-  de cor", pela ilha `ds-dados` (`componentes.md`, D9). Evidência: `cmj/v8/services/s_ds.py:60`,
+  de cor", pela ilha `ds-dados` (`componentes.md`, D9). Evidência: `cmj/v8/services/s_ds.py:64`,
   `_templates/v8/v8/partials/ds/dados.html:2`, `_frontend/v8/src/core/ilhas.js:11`.
 - V8-DS-020 [implementado] Os do grupo "Gráficos" aparecem na seção de mesmo nome, depois de
   "Dados", pela ilha `ds-graficos` (`componentes.md`, V8-CMP-065). Evidência:
-  `cmj/v8/services/s_ds.py:61`, `_templates/v8/v8/partials/ds/graficos.html:2`,
+  `cmj/v8/services/s_ds.py:65`, `_templates/v8/v8/partials/ds/graficos.html:2`,
   `_frontend/v8/src/core/ilhas.js:12`.
+- V8-DS-021 [implementado] A seção "Paleta da casa" abre a vitrine com a foto da fachada, as cores
+  medidas nela e todo tom `--paleta-*`, por matiz (`temas.md`, V8-TEMA-018). Evidência:
+  `cmj/v8/services/s_ds.py:44`, `_templates/v8/v8/partials/ds/paleta.html:4`.
+- V8-DS-022 [implementado] A seção "Medidas, camadas e movimento" mostra todo token que não é cor,
+  fonte, raio nem sombra: larguras e alturas no tamanho delas, as camadas na ordem e o movimento ao
+  passar o ponteiro. Evidência: `cmj/v8/services/s_ds.py:47`, `_templates/v8/v8/partials/ds/medidas.html:11`.
+- V8-DS-023 [implementado] A seção "Topo, menus e rodapé" mostra as peças da moldura paradas em cada
+  estado: a linha do brise, os controles da barra de serviço desligados, ligados e desabilitados, a
+  marca, a topbar com a página atual, os painéis abertos, a sidebar e a trilha. Toda classe do
+  `shell.css` aparece na página da vitrine, na seção ou na moldura viva dela, menos as que o
+  JavaScript cria e as de outros layouts. Evidência: `cmj/v8/services/s_ds.py:48`, `_templates/v8/v8/partials/ds/moldura.html:10`.
+- V8-DS-024 [implementado] A seção "Capa" mostra a abertura e todos os blocos registrados da capa,
+  pelas parciais reais, com dados fictícios. Evidência: `cmj/v8/services/s_ds.py:66`, `_templates/v8/v8/partials/ds/capa.html:3`.
+- V8-DS-025 [implementado] A seção "Conteúdo do site" mostra as peças das páginas do `cms`, pelas
+  parciais reais, com dados fictícios: todo elemento `data-cms` que tem estilo aparece na vitrine.
+  Evidência: `cmj/v8/services/s_ds.py:67`, `_templates/v8/v8/partials/ds/conteudo.html:19`.
 
 ## Requisitos de segurança
 
@@ -104,7 +123,7 @@ tema e no modo em vigor. Não é documentação: é um cenário, com amostras e 
   anônimo (D1), e respondem com `Cache-Control: private`. Só mostram dados fixos e fictícios e não
   disparam tarefa cara. O botão "Usar este tema" aparece para todos na lista e nas prévias
   (`temas.md`, V8-TEMA-041). Itens da varredura: 1 e 7. Evidência: `cmj/v8/views.py:512`,
-  `cmj/v8/views.py:525`, `cmj/v8/services/s_ds.py:20`.
+  `cmj/v8/views.py:525`, `cmj/v8/services/s_ds.py:21`.
 - V8-DS-041 [implementado] A vitrine e a lista de temas aceitam só `GET` e `HEAD`. Item da
   varredura: 1. Evidência: `cmj/v8/views.py:572`.
 - V8-DS-042 [implementado] Nada da requisição é renderizado na vitrine, e a parcial de cada seção
@@ -135,5 +154,6 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código e
 ## Fora do escopo
 
 - Texto explicativo, exemplos de código e guia de uso: ficam em `docs/frontend/v8.md`.
-- Componentes de regra de negócio do projeto: entram na vitrine quando forem criados.
+- Componentes de regra de negócio do projeto: entram na vitrine quando forem criados. Os do
+  transferegov, que são uma aplicação Vue com dados próprios, ainda não têm amostra.
 - Comparar temas lado a lado na mesma tela.

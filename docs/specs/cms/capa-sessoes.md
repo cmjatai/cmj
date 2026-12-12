@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia por delegação do responsável, todas na recomendação
-Última verificação: 2026-12-05 (commit `01228ca7a`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/cms/services/s_capa_sessoes.py`, `cmj/cms/services/s_capa.py`,
 `cmj/cms/conferencia/capa.py`, `_templates/v8/v8/partials/cms/capa/sessoes.html`
 Testes: `cmj/cms/tests/test_capa_sessoes.py`
@@ -177,7 +177,7 @@ janela de 46 dias.
 ### Bloco na capa
 
 - CMS-CSE-010 [implementado] O bloco "Sessões em Destaque" é registrado entre os blocos da capa logo
-  depois dos destaques principais e antes do Acesso Rápido (`capa-destaques.md`, CMS-CAP-034),
+  depois dos destaques principais (`capa-destaques.md`, CMS-CAP-034 e D11),
   com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:302`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
 - CMS-CSE-011 [implementado] Cada registro mostra o nome curto que o cadastro monta, como título de
   terceiro nível e link para o resumo da sessão; a data de abertura por extenso, com o dia da
@@ -194,7 +194,7 @@ janela de 46 dias.
   valor conta como não marcado. A cor não distingue nada sozinha. Evidência: `cmj/cms/services/s_capa_sessoes.py:179`, `_templates/v8/v8/partials/cms/capa/sessoes.html:15`.
 - CMS-CSE-013 [implementado] O bloco ocupa a largura toda da capa, abaixo dos destaques principais.
   Os registros ficam em cartões lado a lado, quantos couberem na largura, sem consulta de
-  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:442`.
+  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:411`.
 - CMS-CSE-014 [implementado] O registro cujo nome o cadastro não consegue montar, como uma reunião sem
   comissão, aparece com o número e o nome do tipo, e o bloco não cai. Evidência: `cmj/cms/services/s_capa_sessoes.py:295`.
 
@@ -215,7 +215,7 @@ janela de 46 dias.
   horário, como "9:00" e "14:42". O relógio do filtro é trocado por `mock.patch` do
   `timezone.localdate` que ele usa, já que o projeto não tem biblioteca de relógio; o serviço do
   `cms` recebe o relógio no construtor. O cache dos testes é o nulo, e o filtro calcula a lista
-  a cada chamada. Evidência: `cmj/cms/tests/test_capa_sessoes.py:657`.
+  a cada chamada. Evidência: `cmj/cms/tests/test_capa_sessoes.py:655`.
 
 ## Requisitos de segurança
 

@@ -55,7 +55,7 @@ e o Acesso Rápido do v8 saíram sem ícone (`docs/specs/cms/transparencia.md`, 
 - V8-FA-003 [implementado] A tag `v8_fa` escreve o ícone como `<svg>` no HTML, com a classe `v8-icone`
   (o tamanho dos ícones do v8 e a cor do texto), a caixa do desenho e um comentário curto com a
   atribuição da licença (D4). O ícone é decorativo: oculto ao leitor de tela e fora do Tab. Com
-  rótulo, leva `role="img"` e o rótulo. Evidência: `cmj/v8/templatetags/v8_tags.py:305`, `_templates/v8/v8/partials/icone_fa.html:1`, `cmj/v8/services/s_fontawesome.py:162`.
+  rótulo, leva `role="img"` e o rótulo. Evidência: `cmj/v8/templatetags/v8_tags.py:306`, `_templates/v8/v8/partials/icone_fa.html:1`, `cmj/v8/services/s_fontawesome.py:162`.
 - V8-FA-004 [implementado] O nome aceita as formas gravadas hoje: a família longa (`fa-solid`,
   `fa-regular`, `fa-brands`), a curta (`fas`, `far`, `fab`), o `fa` do Font Awesome 4 e o nome sem
   família, procurado no sólido e, sem ele, no regular e nas marcas. Os modificadores (`fa-fw`,

@@ -43,6 +43,11 @@ def topbar_de(html):
     return trecho(html, '<header class="v8-topbar">', "</header>")
 
 
+def servico_de(html):
+    """A barra de serviço: acessibilidade, troca de portal e usuário (V8-SHELL-064)."""
+    return trecho(html, '<div class="v8-servico">', '<div class="v8-faixa"')
+
+
 def painel_do_usuario(html):
     return trecho(html, '<div class="v8-usuario-painel">', "</div>")
 
@@ -392,7 +397,7 @@ def test_trecho_em_cache_nao_tem_dado_proprio_de_usuario(cache_real, superusuari
 
 
 @pytest.mark.spec("V8-SHELL-020")
-def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
+def test_topbar_tem_marca_menu_e_pesquisa(cache_real, superusuario):
     anonimo = topbar_de(html_de(cliente_http().get("/v8/?a=1&b=dois")))
     # Sem casa cadastrada no banco de teste, a marca é a padrão, sem brasão (V8-SHELL-062).
     assert (
@@ -404,23 +409,46 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     com_sidebar = topbar_de(pagina_no_layout("app_sidebar", contexto=COM_SIDEBAR))
     assert 'data-v8-acao="sidebar"' not in com_sidebar
     assert com_sidebar.count('data-v8-acao="menu"') == 1
-    assert (
-        '<button type="button" class="v8-btn v8-btn-icone" data-v8-acao="modo" '
-        'aria-pressed="false" aria-label="Modo escuro">' in anonimo
+    assert re.search(
+        r'data-v8-acao="menu"[^>]*>\s*<svg.*?</svg>Menu\s*</button>', anonimo
     )
-    assert 'href="#v8-i-sol"' in anonimo and 'href="#v8-i-lua"' in anonimo
-    assert '<div class="v8-usuario">' in anonimo
+    # A pesquisa é um link comum, no fim, depois do menu.
+    pesquisa = anonimo.index('<a class="v8-topbar-pesquisa" href="/pesquisar/">')
+    assert anonimo.index('<nav id="v8-menu-principal"') < pesquisa
+    # O modo, o portal e o usuário ficam na barra de serviço, e não aqui.
+    for fora in ('data-v8-acao="modo"', "v8-usuario", "Entrar", "data-v8-portal"):
+        assert fora not in anonimo, fora
+
+
+@pytest.mark.spec("V8-SHELL-064")
+def test_barra_de_servico_tem_a_acessibilidade_e_a_area_do_usuario(
+    cache_real, superusuario
+):
+    html = html_de(cliente_http().get("/v8/?a=1&b=dois"))
+    anonimo = servico_de(html)
+    # À esquerda, como a pessoa vê o portal; à direita, quem ela é.
     assert (
-        '<a class="v8-btn v8-btn-fantasma" '
-        'href="/login/?next=%2Fv8%2F%3Fa%3D1%26b%3Ddois">Entrar</a>' in anonimo
+        anonimo.index('<nav class="v8-acess"')
+        < anonimo.index('data-v8-acao="modo"')
+        < anonimo.index('<div class="v8-servico-conta">')
+        < anonimo.index('<div class="v8-usuario">')
     )
-    assert "Sair" not in anonimo
+    assert re.search(
+        r'data-v8-acao="modo" aria-pressed="false" title="Modo escuro">.*?'
+        r'#v8-i-sol.*?#v8-i-lua.*?<span class="v8-acess-rotulo">Modo escuro</span>',
+        anonimo,
+    )
+    assert (
+        '<a class="v8-btn v8-btn-fantasma v8-servico-entrar" '
+        'href="/login/?next=%2Fv8%2F%3Fa%3D1%26b%3Ddois">' in anonimo
+    )
+    assert "Entrar</a>" in anonimo and "Sair" not in anonimo
 
     cliente = cliente_http(superusuario)
     cliente.cookies["v8_modo"] = "escuro"
     cliente.cookies["v8_sidebar"] = "recolhida"
     pagina = html_de(cliente.get("/v8/demo/clientes/"))
-    autenticado = topbar_de(pagina)
+    autenticado = servico_de(pagina)
     assert "Sofia Super" in autenticado
     # sem avatar, as iniciais do nome (docs/specs/v8/avatar.md, V8-AVT-004)
     assert (
@@ -436,12 +464,12 @@ def test_topbar_tem_marca_botoes_e_area_do_usuario(cache_real, superusuario):
     assert "Entrar" not in autenticado
     # A sidebar recolhida, pelo cookie: o botão dela fica na primeira linha da sidebar.
     assert 'aria-expanded="false"' in sidebar_de(pagina)
-    assert 'aria-pressed="true"' in autenticado
+    assert 'data-v8-acao="modo" aria-pressed="true"' in autenticado
 
     # Fora de cache: outro usuário, na mesma página, vê os próprios dados.
     outro = criar_usuario("outra", superusuario=True, first_name="Olga")
-    outra_topbar = topbar_de(html_de(cliente_http(outro).get("/v8/")))
-    assert "Olga" in outra_topbar and "Sofia" not in outra_topbar
+    outra_barra = servico_de(html_de(cliente_http(outro).get("/v8/")))
+    assert "Olga" in outra_barra and "Sofia" not in outra_barra
 
 
 def opcoes_do_menu_do_usuario(topbar):
@@ -471,7 +499,7 @@ def rotulos_do_menu_do_usuario(topbar):
 
 @pytest.mark.spec("V8-SHELL-024")
 def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuario):
-    topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
+    topbar = servico_de(html_de(cliente_http(superusuario).get("/v8/")))
 
     gatilho = trecho(topbar, '<summary class="v8-usuario-gatilho">', "</summary>")
     assert '<span class="v8-usuario-nome">Sofia</span>' in gatilho
@@ -493,7 +521,7 @@ def test_menu_do_usuario_mostra_o_primeiro_nome_e_tem_sair_por_ultimo(superusuar
     ]
     assert "Administração" not in topbar
 
-    assert "v8-usuario-menu" not in topbar_de(html_de(cliente_http().get("/v8/")))
+    assert "v8-usuario-menu" not in servico_de(html_de(cliente_http().get("/v8/")))
 
 
 @pytest.mark.spec("V8-SHELL-024")
@@ -504,7 +532,7 @@ def test_administracao_entra_no_menu_com_a_troca_de_portal_e_a_permissao(comum):
     def topbar():
         cliente = cliente_http(comum)
         cliente.cookies[s_portal.COOKIE_PORTAL] = cookie
-        return topbar_de(html_de(cliente.get("/v8/")))
+        return servico_de(html_de(cliente.get("/v8/")))
 
     # sem a permissão, a página recusaria: o item não aparece
     assert rotulos_do_menu_do_usuario(topbar()) == ["Design system", "Sair"]
@@ -544,7 +572,7 @@ def test_grupos_do_menu_do_usuario_sao_submenus_que_abrem_sem_javascript(
     def links(html):
         return re.findall(r'<a class="v8-usuario-opcao" href="([^"]+)"', html)
 
-    topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
+    topbar = servico_de(html_de(cliente_http(superusuario).get("/v8/")))
     demo = grupo(topbar, "Demonstração")
     assert demo.startswith(
         '<details class="v8-usuario-grupo">'
@@ -568,7 +596,7 @@ def test_grupos_do_menu_do_usuario_sao_submenus_que_abrem_sem_javascript(
     assert links(ds) == ["/v8/ds/", "/v8/ds/temas/"]
 
     # Quem entrou sem ser superusuário vê só o design system.
-    comum_topbar = topbar_de(html_de(cliente_http(comum).get("/v8/")))
+    comum_topbar = servico_de(html_de(cliente_http(comum).get("/v8/")))
     assert links(grupo(comum_topbar, "Design system")) == ["/v8/ds/", "/v8/ds/temas/"]
     assert "Demonstração" not in comum_topbar and "/v8/demo/" not in comum_topbar
 
@@ -585,7 +613,7 @@ def test_primeiro_nome_e_a_primeira_palavra_do_nome_de_exibicao():
 @pytest.mark.spec("V8-SHELL-020")
 def test_topbar_mostra_o_avatar_quando_ha(superusuario, monkeypatch):
     monkeypatch.setattr(s_global, "_avatar", lambda usuario: "/media/avatar&1.jpg")
-    topbar = topbar_de(html_de(cliente_http(superusuario).get("/v8/")))
+    topbar = servico_de(html_de(cliente_http(superusuario).get("/v8/")))
     assert (
         '<img class="v8-avatar-base-imagem" src="/media/avatar&amp;1.jpg" alt=""'
         ' width="256" height="256">' in topbar
@@ -708,7 +736,7 @@ def test_menu_funciona_sem_javascript(superusuario):
         assert '<a class="v8-menu-link" href="/"' in menu
         assert "<button" not in menu
         # O menu do usuário e os submenus dele são <details>, que abrem sem script.
-        assert '<details class="v8-usuario-menu">' in topbar_de(html)
+        assert '<details class="v8-usuario-menu">' in servico_de(html)
         usuario = painel_do_usuario(html)
         for url in ["/v8/demo/clientes/", "/v8/demo/spa/", "/v8/ds/"]:
             assert f'<a class="v8-usuario-opcao" href="{url}"' in usuario
@@ -839,8 +867,8 @@ def test_entrar_leva_so_caminho_e_query_e_sair_usa_o_logout_existente(superusuar
     resposta = cliente_http().get(
         "/v8/?volta=https://exemplo.invalid/&x=<b>", headers={"Host": "testserver"}
     )
-    topbar = topbar_de(html_de(resposta))
-    href = re.search(r'href="(/login/\?next=[^"]*)">Entrar', topbar).group(1)
+    topbar = servico_de(html_de(resposta))
+    href = re.search(r'href="(/login/\?next=[^"]*)"><svg', topbar).group(1)
     retorno = href.split("?next=", 1)[1]
     # Codificado por inteiro: nenhum separador de URL sobra no valor.
     assert re.fullmatch(r"[A-Za-z0-9%._~-]+", retorno)
@@ -854,7 +882,7 @@ def test_entrar_leva_so_caminho_e_query_e_sair_usa_o_logout_existente(superusuar
     assert unquote(retorno).startswith("/v8/?volta=")
 
     cliente = cliente_http(superusuario)
-    topbar = topbar_de(html_de(cliente.get("/v8/")))
+    topbar = servico_de(html_de(cliente.get("/v8/")))
     assert '<form method="post" action="/logout/">' in topbar
     # A rota de logout existente encerra a sessão.
     token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', topbar).group(1)
@@ -889,7 +917,7 @@ def test_app_sidebar_sem_menu_do_contexto_fica_sem_barra_lateral(comum):
         assert "<aside" not in html and "data-sidebar" not in html
         assert 'data-v8-acao="sidebar"' not in html
         assert (
-            '<button type="button" class="v8-btn v8-btn-icone v8-botao-menu" '
+            '<button type="button" class="v8-btn v8-botao-menu" '
             'data-v8-acao="menu" aria-controls="v8-menu-principal"' in cabecalho
         )
         assert '<nav id="v8-menu-principal"' in cabecalho
@@ -906,7 +934,7 @@ def test_app_sidebar_sem_menu_do_contexto_fica_sem_barra_lateral(comum):
 
     # O design system não tem contexto: o menu principal fica no cabeçalho.
     vitrine = html_de(cliente_http().get("/v8/ds/"))
-    assert "<aside" not in vitrine
+    assert 'id="v8-sidebar"' not in vitrine
     assert '<nav id="v8-menu-principal"' in topbar_de(vitrine)
 
 
@@ -1231,24 +1259,42 @@ def test_faixa_da_marca_nos_tres_layouts_com_o_brasao_do_cadastro(casa_de_jatai)
     # O minimal não tem cabeçalho nem faixa.
     assert "v8-faixa" not in pagina_no_layout("minimal")
 
-    # A parte azul, a faixa e a topbar, tem a textura do bg.png sobre a cor do topo.
+    # A faixa e a topbar ficam sobre a mesma superfície, sem textura.
     css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
-    textura = re.search(r"\.v8-faixa,\s*\.v8-topbar \{([^}]*)\}", css).group(1)
-    assert "background-color: var(--cor-topo);" in textura
-    assert 'background-image: url("/imgs/bg.png");' in textura
-    assert "background-blend-mode: multiply;" in textura
-    # A faixa, depois da regra comum, troca só a cor: 5% mais escura que a topbar, num
-    # token derivado da cor do topo, igual nos três blocos de cor.
-    faixa = re.search(r"\n  \.v8-faixa \{([^}]*)\}", css)
-    assert faixa.start() > css.index(".v8-faixa,")
-    assert "background-color: var(--cor-faixa);" in faixa.group(1)
+    for seletor in (r"\.v8-faixa", r"\.v8-topbar"):
+        regra = re.search(rf"\n  {seletor} \{{([^}}]*)\}}", css).group(1)
+        assert "background: var(--cor-topo);" in regra, seletor
+        assert "color: var(--cor-sobre-topo);" in regra, seletor
     tokens = (DIR_CSS_OFICIAL / "tokens.css").read_text("utf-8")
-    assert (
-        tokens.count("--cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);")
-        == 3
-    )
-    pasta_publica = DIR_CSS_OFICIAL.parents[2] / "assets"
-    assert (pasta_publica / "imgs" / "bg.png").is_file()
+    assert tokens.count("--cor-topo: var(--cor-superficie);") == 3
+
+
+@pytest.mark.spec("V8-SHELL-064")
+def test_barra_de_servico_fica_na_cor_profunda_e_so_nos_layouts_com_shell():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
+    regra = re.search(r"\n  \.v8-servico \{([^}]*)\}", css).group(1)
+    assert "background: var(--cor-profunda);" in regra
+    assert "color: var(--cor-sobre-profunda);" in regra
+    assert "min-height: var(--altura-servico);" in regra
+    # rola com a página: só a topbar fica presa
+    assert "position: sticky" not in regra
+    assert 'class="v8-servico"' not in pagina_no_layout("minimal")
+
+
+@pytest.mark.spec("V8-SHELL-065")
+def test_linha_do_brise_sao_dois_fios_solidos_embaixo_da_topbar():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
+    linha = re.search(r"\.v8-brise,\s*\.v8-topbar::after \{([^}]*)\}", css).group(1)
+    assert "height: var(--altura-brise);" in linha
+    assert "background: var(--cor-brise);" in linha and "gradient" not in linha
+    assert "border-bottom: 1px solid var(--cor-brise-sombra);" in linha
+    tokens = (DIR_CSS_OFICIAL / "tokens.css").read_text("utf-8")
+    assert "--altura-brise: 2px;" in tokens
+    # o topo reserva a altura dela, e a sidebar começa depois
+    topbar = re.search(r"\n  \.v8-topbar \{([^}]*)\}", css).group(1)
+    assert "margin-bottom: var(--altura-brise);" in topbar
+    sidebar = re.search(r"\.v8-sidebar \{([^}]*)\}", css).group(1)
+    assert "top: calc(var(--altura-topbar) + var(--altura-brise));" in sidebar
 
 
 @pytest.mark.spec("V8-SHELL-061")

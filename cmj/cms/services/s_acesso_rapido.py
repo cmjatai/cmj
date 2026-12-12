@@ -118,11 +118,11 @@ class MontadorDoAcessoRapido:
 
 class BlocoDeAcessoRapido:
     """O bloco com a interface de bloco da capa: nome, ordem e os dados para o usuário
-    (CMS-ARS-021). A capa o registra quando existir, na ordem de CMS-CAP-034: depois
-    dos destaques principais e das sessões."""
+    (CMS-ARS-021). Na ordem de CMS-CAP-034, vem logo depois da abertura da capa e da
+    transmissão ao vivo, antes dos destaques principais."""
 
     NOME = "acesso-rapido"
-    ORDEM = 20
+    ORDEM = 8
     PARCIAL = "v8/partials/cms/acesso_rapido.html"
 
     def __init__(self, montador=None):

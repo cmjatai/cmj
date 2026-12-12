@@ -1,7 +1,7 @@
 # V8: componentes base
 
 Status: implementado
-Última verificação: 2026-12-04 (branch `transferegov`, sobre o commit `018ab47c2`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `_frontend/v8/src/componentes/`, `_frontend/v8/src/css/temas/oficial/primitivos.css`,
 `_frontend/v8/src/css/temas/oficial/campos.css`, `_frontend/v8/src/css/temas/oficial/estrutura.css`,
 `_frontend/v8/src/css/temas/oficial/datas.css`, `_frontend/v8/src/css/temas/oficial/cor.css`,
@@ -134,7 +134,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   dos atributos que o Reka UI põe nos elementos (`data-state`, `data-disabled`, `data-highlighted`,
   `data-placeholder`), sem estado visual próprio em JavaScript. Evidência:
   `_frontend/v8/src/css/temas/oficial/primitivos.css:7`,
-  `_frontend/v8/src/css/temas/oficial/primitivos.css:294`.
+  `_frontend/v8/src/css/temas/oficial/primitivos.css:295`.
 - V8-CMP-004 [implementado] O conteúdo flutuante de `Dica`, `Popover`, `MenuSuspenso` e `Selecao`
   vai para o `body` e usa a camada `--z-popover`, que fica acima de drawers, modals e toasts. Aberto
   dentro de um modal, ESC fecha só o flutuante. `SelecaoBusca` e `Autocompletar` usam a lista de
@@ -156,7 +156,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   quando não cabe, e o texto inteiro vai no `title` do gatilho: um rótulo longo não aumenta a
   altura do campo nem desalinha a linha de uma barra de filtros. O `GrupoAlternadores` não quebra
   o texto de um botão; na tela estreita, os botões passam para a linha de baixo. Evidência:
-  `_frontend/v8/src/componentes/Selecao.vue:13`, `_frontend/v8/src/css/temas/oficial/primitivos.css:224`,
+  `_frontend/v8/src/componentes/Selecao.vue:13`, `_frontend/v8/src/css/temas/oficial/primitivos.css:225`,
   `_frontend/v8/src/css/temas/oficial/campos.css:15`.
 
 ### Grupos
@@ -170,6 +170,10 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   `_frontend/v8/src/componentes/SelecaoBusca.vue:6`, `_frontend/v8/src/componentes/Alternador.vue:11`.
 - V8-CMP-011 [implementado] `CampoNumero` formata e lê o número no idioma pt-BR, e no formulário vai o
   número sem formatação. Evidência: `_frontend/v8/src/componentes/CampoNumero.vue:10`.
+- V8-CMP-012 [implementado] Na `PaletaCores` e na `ListaOpcoes`, a escolha trocada pelo código não leva
+  o foco nem rola a página até o componente; a da pessoa continua movendo o foco. Sem isso, a
+  página que preenche a escolha depois de abrir, como a vitrine, saltava até ela. Evidência:
+  `_frontend/v8/src/componentes/PaletaCores.vue:9`, `_frontend/v8/src/componentes/ListaOpcoes.vue:8`.
 - V8-CMP-020 [implementado] Os componentes da tabela "Navegação e estrutura" ficam em
   `src/componentes/`, cada um sobre a primitiva indicada. O conteúdo flutuante de `BarraMenus`,
   `MenuContexto` e `CartaoFlutuante` vai para o `body`, na camada `--z-popover`, e o painel do
@@ -218,7 +222,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   como `neutra`. Os modificadores ficam em `componentes.css`, para servir também às páginas Django,
   e usam só as cores semânticas que o tema já tem; `-ok` continua como sinônimo de `-sucesso`. O
   texto diz o significado: a cor nunca é o único sinal. Evidência:
-  `_frontend/v8/src/componentes/Etiqueta.vue:31`, `_frontend/v8/src/css/temas/oficial/componentes.css:220`.
+  `_frontend/v8/src/componentes/Etiqueta.vue:31`, `_frontend/v8/src/css/temas/oficial/componentes.css:221`.
 - V8-CMP-048 [implementado] `BarraDeFiltros` põe os controles do slot numa área própria e, abaixo,
   os filtros de `ativos` (`{ chave, rotulo, valor }`) como fichas, cada uma com um botão de remover
   com nome acessível ("Remover o filtro UF: GO"), mais o botão "Limpar filtros". Emite

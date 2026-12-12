@@ -82,7 +82,7 @@ e imagem. Os outros 305 têm também galeria ou arquivo e continuam esperando as
   serviço de áudio conhecido usa uma faixa baixa, e o de um serviço que incorpora uma página
   para ler ou preencher, como um formulário, uma área alta. As duas listas de serviços ficam
   num lugar só, no código.
-  Evidência: `cmj/cms/services/s_incorporacao.py:81`, `_frontend/v8/src/css/temas/oficial/elementos.css:189`.
+  Evidência: `cmj/cms/services/s_incorporacao.py:81`, `_frontend/v8/src/css/temas/oficial/elementos.css:196`.
 - CMS-INC-012 [implementado] O `iframe` é o único elemento do `cms` que carrega conteúdo de outra
   origem, e existe só neste bloco. A política de HTML do `cms` continua sem aceitar `iframe` em
   texto. A exceção é a miniatura do vídeo do canal, uma imagem de host de lista fechada

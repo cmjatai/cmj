@@ -1,0 +1,76 @@
+{% load v8_tags %}
+{# As peças das telas do cms: as parciais reais, com dados fictícios. O rótulo é o valor de data-cms. #}
+{% with c=amostras.conteudo %}
+<div class="flex flex-col gap-10">
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">cartoes, cartao, restrita, parlamentares, descricao</code>
+    <ol data-cms="cartoes">{% for cartao in c.cartoes %}<li>{% include "v8/partials/cms/cartao.html" %}</li>{% endfor %}</ol>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">subsecoes</code>
+    <nav data-cms="subsecoes" aria-label="Seções de exemplo"><ul><li><a href="{{ c.ancora }}">Uma seção</a></li><li><a href="{{ c.ancora }}">Outra seção</a></li></ul></nav>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">paginacao</code>
+    {% include "v8/partials/cms/paginacao.html" with paginacao=c.paginacao endereco="" %}
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">cartoes-de-album, cartao-de-album</code>
+    <ol data-cms="cartoes-de-album">{% for album in c.albuns %}<li>{% include "v8/partials/cms/cartao_de_album.html" %}</li>{% endfor %}</ol>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">pagina, credito, galeria, arquivo</code>
+    <article data-cms="pagina">{% include "v8/partials/cms/blocos.html" with pagina=c.pagina %}</article>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">incorporacao</code>
+    <div class="max-w-md rounded-md border border-borda"><div data-cms="incorporacao" data-formato="video"><iframe srcdoc="" title="Conteúdo incorporado" loading="lazy" sandbox></iframe></div></div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">descricao-do-video</code>
+    <div data-cms="descricao-do-video"><p>Descrição do vídeo, como texto.</p></div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">materias</code>
+    {% include "v8/partials/cms/materias.html" with noticia=c.noticia %}
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">vizinhas</code>
+    <nav data-cms="vizinhas" aria-label="Notícias vizinhas de exemplo">{% include "v8/partials/cms/vizinha.html" with vizinha=c.vizinha rotulo="Anterior" rel="prev" %}{% include "v8/partials/cms/vizinha.html" with vizinha=c.vizinha rotulo="Próxima" rel="next" %}</nav>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">busca-da-transparencia</code>
+    <form data-cms="busca-da-transparencia" role="search" action="{{ c.ancora }}"><label for="ds-busca">Buscar nesta seção</label><input id="ds-busca" type="search"><button type="button">Buscar</button></form>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">transparencia-colunas, categorias, grupo-da-transparencia, cartao-da-transparencia</code>
+    <div data-cms="transparencia-colunas">
+      <nav data-cms="categorias" aria-label="Categorias de exemplo"><ul>{% include "v8/partials/cms/transparencia_menu.html" with categorias=c.menu %}</ul></nav>
+      <div data-cms="transparencia-conteudo">
+        {% include "v8/partials/cms/transparencia_grupos.html" with conteudo=c.grupos %}
+        <section data-cms="resultado-da-busca"><h2>2 itens achados</h2></section>
+      </div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">mapa-blocos, mapa-bloco, mapa-subtitulo</code>
+    <div data-cms="mapa-blocos"><section data-cms="mapa-bloco"><h2>Institucional</h2><ul>{% include "v8/partials/cms/mapa_itens.html" with itens=c.mapa %}</ul></section><section data-cms="mapa-bloco"><h2>Notícias</h2></section></div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">subsite, faixa, colunas</code>
+    <div class="flex flex-col gap-6">
+      {% for subsite in c.subsites %}
+        <section data-cms="subsite" data-tema="{{ subsite.tema }}"><header data-cms="faixa"><h1>{{ subsite.titulo }}</h1></header></section>
+      {% endfor %}
+      <section data-cms="subsite" data-tema="parlamentar">
+        <header data-cms="faixa">
+          <img data-cms="capa" src="{{ c.imagem }}" alt="" loading="lazy">
+          <div data-cms="identidade">{% v8_avatar c.ficha.nome_parlamentar "" "xl" decorativo=True contorno=True %}<h1>{{ c.ficha.nome_parlamentar }}</h1></div>
+          <nav data-cms="menu-do-parlamentar" aria-label="Telas de exemplo"><ul><li><a href="{{ c.ancora }}">Notícias</a></li><li><a href="{{ c.ancora }}">Matérias</a></li></ul></nav>
+        </header>
+        <div data-cms="colunas"><div data-cms="miolo">{% include "v8/partials/cms/ficha_do_parlamentar.html" with ficha=c.ficha %}</div><aside data-cms="lateral"><p>Lateral do subsite</p></aside></div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endwith %}

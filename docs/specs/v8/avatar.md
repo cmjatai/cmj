@@ -45,11 +45,11 @@ extensão pedida.
   páginas do Django, ou o componente `Avatar`, nas ilhas e zonas do Vue. As duas produzem a mesma
   marcação, com as classes `.v8-avatar-base`, `.v8-avatar-base-imagem` e
   `.v8-avatar-base-iniciais`, e o CSS do avatar fica só nessas classes. Nenhuma tela desenha
-  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py:286`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
+  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py:287`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
 - V8-AVT-002 [implementado] O tamanho é de uma lista fechada: `sm`, `md`, `lg` e `xl`. Valor fora da
   lista vale `md`. O lugar de uso escolhe o tamanho: `sm` no menu do topo, `md` nos parlamentares
   da notícia e dos cartões, inclusive na capa, e `xl` na faixa da página do parlamentar.
-  Evidência: `cmj/v8/services/s_avatar.py:45`, `_frontend/v8/src/css/temas/oficial/estrutura.css:430`, `_templates/v8/v8/layouts/_shell.html:38`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
+  Evidência: `cmj/v8/services/s_avatar.py:45`, `_frontend/v8/src/css/temas/oficial/estrutura.css:430`, `_templates/v8/v8/layouts/_shell.html:22`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
 - V8-AVT-003 [implementado] O lugar de uso pode pedir o contorno, uma borda na cor da superfície para
   o avatar sobre fundo colorido, como na faixa do parlamentar. Forma, recorte e falta de imagem
   são sempre os mesmos. Evidência: `_frontend/v8/src/css/temas/oficial/estrutura.css:437`, `_templates/v8/v8/partials/avatar.html:1`.
@@ -57,7 +57,7 @@ extensão pedida.
   primeiro e do último nome, em maiúscula, ou `?` sem nome (D1). Evidência: `cmj/v8/services/s_avatar.py:34`, `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-005 [implementado] Quando o nome aparece ao lado, o avatar é decorativo: a imagem tem texto
   alternativo vazio e as iniciais ficam ocultas ao leitor de tela. Sozinho, o avatar leva o nome
-  no texto alternativo ou no rótulo das iniciais. Evidência: `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:11`, `_frontend/v8/src/css/temas/oficial/shell.css:615`.
+  no texto alternativo ou no rótulo das iniciais. Evidência: `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:11`, `_frontend/v8/src/css/temas/oficial/shell.css:857`.
 - V8-AVT-006 [implementado] A imagem declara largura e altura, para não deslocar a página ao
   carregar, e só carrega sob demanda fora do alto da página: o topo e a faixa carregam logo.
   Evidência: `_templates/v8/v8/partials/avatar.html:1`.
@@ -93,7 +93,7 @@ Modelagem feita em 2026-12-05, pelos sete itens da varredura de `docs/specs/READ
   O v8 nunca pede outro tamanho, então não multiplica arquivos no volume de mídia.
   Item da varredura: 7. Evidência: `cmj/v8/services/s_avatar.py:115`, `cmj/v8/services/s_avatar.py:25`.
 - V8-AVT-044 [implementado] O avatar do usuário só aparece para ele mesmo, no menu do topo, fora do
-  trecho em cache (`shell.md`, V8-SHELL-012). Item da varredura: 5. Evidência: `_templates/v8/v8/layouts/_shell.html:38`, `cmj/v8/services/s_global.py:272`.
+  trecho em cache (`shell.md`, V8-SHELL-012). Item da varredura: 5. Evidência: `_templates/v8/v8/layouts/_shell.html:22`, `cmj/v8/services/s_global.py:272`.
 
 ## Desenho
 

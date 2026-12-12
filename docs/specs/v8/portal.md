@@ -1,7 +1,7 @@
 # V8: troca de portal
 
 Status: implementado
-Última verificação: 2026-12-03 (branch `v8-testadores`, sobre o commit `5be60b71f`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/v8/services/s_portal.py`, `cmj/v8/middleware.py`, `cmj/v8/urls_raiz.py`,
 `cmj/v8/views.py`, `_templates/v8/v8/partials/portal/`, `_templates/v8/v8/paginas/admin.html`,
 `_frontend/v8/src/core/cookies.js`, `cmj/globalrules/map_rules.py`
@@ -20,7 +20,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - Pontos de entrada: `POST /v8/portal/ativar/`, `POST /v8/portal/desativar/` e o próprio middleware,
   que vale para toda requisição.
 - Botões: `_templates/v8/v8/partials/portal/ativar_v2018.html`, incluído pela página inicial do
-  v2018, e o formulário de voltar, escrito no block `header_actions` de `_shell.html` (as parciais
+  v2018, e o formulário de voltar, escrito no block `portal` de `_shell.html` (as parciais
   do shell são só as de V8-TPL-041).
 - Legado tocado: `cmj/settings/middleware.py` (uma linha) e `_templates/v2018/path/pagina_inicial.html`
   (um `include`). As duas mudanças estão no Escopo de `arquitetura.md`.
@@ -80,11 +80,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para quem pode ligar o v8 (V8-PORTAL-004). O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:274`.
-- V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece no cabeçalho das páginas do
-  v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
-  caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:23`,
-  `cmj/v8/templatetags/v8_tags.py:280`.
+  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:275`.
+- V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece na barra de serviço, à
+  direita, antes da área do usuário (`shell.md`, V8-SHELL-064), nas páginas do v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
+  caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:13`,
+  `cmj/v8/templatetags/v8_tags.py:281`.
 
 ### Rotas da raiz
 

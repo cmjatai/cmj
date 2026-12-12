@@ -1,12 +1,13 @@
 // Componentes de cor (docs/specs/v8/componentes.md).
 import fs from 'fs'
 import path from 'path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import AmostraCor from '~@/componentes/AmostraCor.vue'
 import AreaCor from '~@/componentes/AreaCor.vue'
 import CampoCor from '~@/componentes/CampoCor.vue'
 import DeslizanteCor from '~@/componentes/DeslizanteCor.vue'
+import ListaOpcoes from '~@/componentes/ListaOpcoes.vue'
 import PaletaCores from '~@/componentes/PaletaCores.vue'
 import { ilhas } from '~@/core/ilhas'
 import DsCor from '~@/modules/ds/ilhas/DsCor.vue'
@@ -45,6 +46,24 @@ describe('componentes de cor', () => {
     const area = montar(AreaCor, { props: { modelValue: '#114d81' } })
     await assentar()
     expect(area.find('[role="slider"]').exists()).toBe(true)
+  })
+
+  it('V8-CMP-012: a escolha trocada pelo código não leva o foco nem rola a página', async () => {
+    const rolou = vi.fn()
+    const original = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = rolou
+    try {
+      const paleta = montar(PaletaCores, { props: { opcoes: CORES, modelValue: '#17754a' } })
+      const lista = montar(ListaOpcoes, { props: { opcoes: CORES, modelValue: '#17754a' } })
+      await assentar()
+      await paleta.setProps({ modelValue: '#114d81' })
+      await lista.setProps({ modelValue: '#114d81' })
+      await assentar()
+      expect(document.activeElement).toBe(document.body)
+      expect(rolou).not.toHaveBeenCalled()
+    } finally {
+      Element.prototype.scrollIntoView = original
+    }
   })
 
   it('V8-CMP-035: com name, a cor vai no formulário em hexadecimal', async () => {

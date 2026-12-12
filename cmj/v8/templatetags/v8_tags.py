@@ -15,6 +15,7 @@ from django.utils.html import format_html, json_script
 from cmj.v8.services import s_casa, s_global, s_menu, s_portal
 from cmj.v8.services.s_avatar import AvatarNaTela
 from cmj.v8.services.s_fontawesome import IconePronto, IconesFontAwesome
+from cmj.v8.services.s_imagens import ImagensDoV8
 
 register = template.Library()
 
@@ -309,3 +310,9 @@ def v8_fa(icone, rotulo=""):
     if not isinstance(icone, IconePronto):
         icone = IconesFontAwesome().icone(icone) if icone else None
     return {"icone": icone, "rotulo": rotulo}
+
+
+@register.simple_tag
+def v8_imagem(caminho):
+    """Endereço de uma imagem fixa do frontend, relativa a ``imgs/`` (V8-TPL-035)."""
+    return ImagensDoV8.from_settings().endereco(caminho)

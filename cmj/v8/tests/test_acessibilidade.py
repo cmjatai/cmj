@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from cmj.v8.services import s_global
-from cmj.v8.tests.conftest import cliente_http, html_de
+from cmj.v8.tests.conftest import DIR_CSS_OFICIAL, cliente_http, html_de
 
 pytestmark = pytest.mark.django_db
 
@@ -47,14 +47,18 @@ def test_barra_e_a_primeira_regiao_dos_layouts_com_shell(superusuario):
 @pytest.mark.spec("V8-ACE-002")
 @pytest.mark.spec("V8-ACE-004")
 @pytest.mark.spec("V8-ACE-005")
-@pytest.mark.spec("V8-ACE-006")
 @pytest.mark.spec("V8-ACE-007")
-def test_barra_tem_os_itens_de_hoje_com_as_teclas_da_pagina_de_acessibilidade():
+@pytest.mark.spec("V8-ACE-009")
+@pytest.mark.spec("V8-ACE-013")
+def test_barra_tem_o_painel_dos_atalhos_e_os_controles_com_as_teclas():
     html = barra(pagina())
     assert 'aria-label="Acessibilidade"' in html
-    assert '<details class="v8-acess-grupo" open>' in html
+    # o painel dos atalhos chega fechado, num <details>, que abre sem JavaScript
+    assert '<details class="v8-acess-grupo">' in html
+    painel = html[html.index("<details") : html.index("</details>")]
+    controles = html[html.index("</details>") :]
     links = re.findall(
-        r'<a class="v8-acess-item" href="([^"]+)" data-v8-tecla="(\d)"', html
+        r'<a class="v8-acess-atalho" href="([^"]+)" data-v8-tecla="(\d)"', painel
     )
     assert links == [
         ("#conteudo", "1"),
@@ -64,26 +68,42 @@ def test_barra_tem_os_itens_de_hoje_com_as_teclas_da_pagina_de_acessibilidade():
         ("/fale-conosco", "9"),
         ("/acessibilidade", "0"),
     ]
-    botoes = dict(
-        re.findall(r'data-v8-acao="([a-z-]+)"(?: data-v8-tecla="(\d)")?', html)
+    # os controles ficam fora do painel, sempre à vista, nesta ordem
+    botoes = re.findall(
+        r'data-v8-acao="([a-z-]+)"(?: data-v8-tecla="(\d)")?', controles
     )
-    assert botoes == {
-        "vlibras": "7",
-        "contraste": "8",
-        "fonte-maior": "6",
-        "fonte-padrao": "",
-        "fonte-menor": "5",
-    }
-    # nenhuma tecla se repete, e o número aparece ao lado do rótulo
+    assert botoes == [
+        ("fonte-menor", "5"),
+        ("fonte-padrao", ""),
+        ("fonte-maior", "6"),
+        ("contraste", "8"),
+        ("vlibras", "7"),
+        ("modo", ""),
+    ]
+    assert "data-v8-acao" not in painel
+    for nome in ("Alto contraste", "VLibras", "Modo escuro"):
+        assert f'<span class="v8-acess-rotulo">{nome}</span>' in controles, nome
+    for nome in ("Reduzir a letra", "Letra no tamanho padrão", "Aumentar a letra"):
+        assert f'aria-label="{nome}"' in controles, nome
+    # nenhuma tecla se repete, e o painel diz o número de todas
     teclas = re.findall(r'data-v8-tecla="(\d)"', html)
     assert sorted(teclas) == list("0123456789")
-    assert sorted(re.findall(r"<kbd>(\d)</kbd>", html)) == list("0123456789")
+    assert sorted(re.findall(r"<kbd>(\d)</kbd>", painel)) == list("0123456789")
     # os itens que dependem de JavaScript ficam marcados para sumir sem ele
-    assert html.count('class="v8-acess-com-js') == 3
-    for acao in botoes:
-        trecho = html[: html.index(f'data-v8-acao="{acao}"')]
-        assert "v8-acess-com-js" in trecho[trecho.rindex("<li") :]
+    for acao, _ in botoes:
+        trecho = controles[: controles.index(f'data-v8-acao="{acao}"')]
+        assert "v8-acess-com-js" in trecho[trecho.rindex("<li") :], acao
     assert "accesskey" not in html
+
+
+@pytest.mark.spec("V8-ACE-013")
+def test_em_tela_estreita_o_nome_do_controle_fica_so_para_o_leitor_de_tela():
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
+    regra = re.search(
+        r"@media \(width < 64rem\) \{\s*\.v8-acess-itens \.v8-acess-rotulo \{([^}]*)\}",
+        css,
+    ).group(1)
+    assert "clip-path: inset(50%);" in regra and "display: none" not in regra
 
 
 @pytest.mark.spec("V8-ACE-010")

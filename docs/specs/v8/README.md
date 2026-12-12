@@ -8,18 +8,18 @@ v2018. Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | --- | --- | --- |
 | [arquitetura.md](./arquitetura.md) | `V8-ARQ` | App `cmj/v8`, rotas, templates base e layouts, dados globais, app Vue único, ilhas e zonas SPA |
 | [templates.md](./templates.md) | `V8-TPL` | Herança em três níveis: base, layouts (`landing`, `app_topbar`, `app_sidebar`, `minimal`) e páginas; blocks de cada nível |
-| [shell.md](./shell.md) | `V8-SHELL` | Topbar, sidebar, breadcrumbs, menu por permissão, cache, modo claro e escuro |
+| [shell.md](./shell.md) | `V8-SHELL` | Barra de serviço, faixa da marca, linha do brise, topbar, sidebar, breadcrumbs, menu por permissão, cache, modo claro e escuro |
 | [overlays.md](./overlays.md) | `V8-OVL` | Camadas, pilha, drawers, modals, toasts, gatilhos em HTML, fragmentos do servidor |
 | [http.md](./http.md) | `V8-HTTP` | Cliente HTTP, CSRF, sessão expirada, formato de erro |
 | [demo.md](./demo.md) | `V8-DEMO` | Páginas de demonstração dos dois modos |
-| [temas.md](./temas.md) | `V8-TEMA` | Temas nomeados (design) e modos claro e escuro, registro, CSS de cada tema, escolha por cookie |
+| [temas.md](./temas.md) | `V8-TEMA` | Temas nomeados (design) e modos claro e escuro, paleta da casa, fonte, registro, CSS de cada tema, escolha por cookie |
 | [ds.md](./ds.md) | `V8-DS` | Design system: vitrine dos elementos, classes, overlays, ícones e tokens, e prévia de cada tema |
 | [componentes.md](./componentes.md) | `V8-CMP` | Componentes base sobre o Reka UI: abas, sanfona, dica, popover, menu suspenso, seleção, caixa de marcação, opções e chave |
 | [avatar.md](./avatar.md) | `V8-AVT` | Avatar de pessoa: uma peça só (tag do Django e componente do Vue), tamanhos por lugar de uso, iniciais na falta de imagem e fonte da imagem por tipo de pessoa (variação recortada de 256 px) |
 | [fontawesome.md](./fontawesome.md) | `V8-FA` | Ícones do Font Awesome Free no v8, escritos como SVG no HTML a partir do pacote oficial, para os ícones que vêm do conteúdo (atalhos da Transparência, dos Serviços e do Acesso Rápido) |
 | [portal.md](./portal.md) | `V8-PORTAL` | Troca de portal: o v8 nas mesmas rotas do portal, ligado por cookie assinado que só o superusuário e o grupo "Testadores do V8" emitem |
 | [menu-paineis.md](./menu-paineis.md) | `V8-MNP` | Menu principal em painéis, no estilo do stripe.com/br, sobre a base de links do Django para busca; desejado, espera o menu do site |
-| [barra-acessibilidade.md](./barra-acessibilidade.md) | `V8-ACE` | Barra de acessibilidade acima da faixa da marca: atalhos com tecla de acesso, alto contraste pelo tema `contraste`, tamanho da letra e VLibras sob pedido |
+| [barra-acessibilidade.md](./barra-acessibilidade.md) | `V8-ACE` | Barra de acessibilidade, na barra de serviço: painel dos atalhos com tecla de acesso e, sempre à vista, tamanho da letra, alto contraste pelo tema `contraste`, VLibras sob pedido e modo escuro |
 
 ## Os dois modos de tela
 

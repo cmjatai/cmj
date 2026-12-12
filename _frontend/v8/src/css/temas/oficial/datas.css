@@ -36,8 +36,13 @@
 
   .v8-calendario-titulo {
     font-family: var(--fonte-titulo);
+    font-stretch: var(--fonte-titulo-largura);
     font-weight: 650;
-    text-transform: capitalize;
+  }
+
+  /* "Novembro de 2026": só a primeira letra, que o navegador entrega minúscula. */
+  .v8-calendario-titulo::first-letter {
+    text-transform: uppercase;
   }
 
   .v8-calendario-grade {

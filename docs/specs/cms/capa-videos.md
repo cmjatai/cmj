@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia por delegação do responsável, todas na recomendação
-Última verificação: 2026-12-05 (commit `10c764b27`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/cms/services/s_capa_videos.py`, `cmj/cms/services/s_capa.py`,
 `cmj/cms/conferencia/capa.py`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html`,
 `_templates/v8/v8/partials/cms/capa/tv-camara.html`,
@@ -177,17 +177,17 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
 
 ### Blocos na capa
 
-- CMS-CVI-020 [implementado] O bloco "TV Câmara - Ao Vivo" é registrado entre os blocos da capa, logo
-  depois do Acesso Rápido (`capa-destaques.md`, CMS-CAP-034), com título de segundo nível. Ele
+- CMS-CVI-020 [implementado] O bloco "TV Câmara - Ao Vivo" é o primeiro dos blocos da capa, logo
+  depois da abertura (`capa-destaques.md`, CMS-CAP-034 e D11), com título de segundo nível. Ele
   mostra um cartão com a miniatura, a marca "Ao vivo agora" e o título, de terceiro nível; a
   miniatura e o título levam à página do vídeo, onde está o player. A capa não tem player (D1).
   Evidência: `cmj/cms/services/s_capa.py:304`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:2`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:9`.
-- CMS-CVI-021 [implementado] O bloco "TV Câmara" é registrado logo depois da transmissão ao vivo e
+- CMS-CVI-021 [implementado] O bloco "TV Câmara" é registrado depois dos destaques e das sessões e
   antes das "Notícias Institucionais", com título de segundo nível. Cada vídeo sai no cartão da
   lista de vídeos (`videos.md`, CMS-VID-021 e 022), com título de terceiro nível: miniatura,
   duração, título, que é o link para a página, data de publicação e contagens; o agendado sai
   marcado como "Estreia programada", com a data. O título do cartão tem o mesmo tamanho e as
-  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:305`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:908`.
+  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:305`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:6`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:881`.
 - CMS-CVI-022 [implementado] Abaixo dos cartões, o link "Veja mais vídeos" leva à seção do espelho do
   canal, que é a seção das páginas de vídeo que apontam um registro (`videos.md`, CMS-VID-002;
   hoje `galerias/videos`), pelo endereço gravado dela, quando o usuário a lê. A seção é a da
@@ -197,9 +197,10 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   (`videos.md`, CMS-VID-024; D6). Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:5`, `_templates/v8/v8/partials/cms/cartao_de_video.html:3`.
 - CMS-CVI-024 [implementado] Os dois blocos ocupam a largura toda da capa. Os cartões da TV Câmara
   ficam em colunas que se ajustam à largura, como na lista de vídeos: quatro em tela larga, um
-  sob o outro em tela estreita. O cartão da transmissão fica centrado e é mais largo que um
-  cartão da lista, sem passar de dois terços da largura em tela larga, como hoje.
-  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:917`, `_frontend/v8/src/css/temas/oficial/elementos.css:879`, `_frontend/v8/src/css/temas/oficial/elementos.css:380`.
+  sob o outro em tela estreita. O cartão da transmissão é uma faixa baixa, na cor de acento
+  (V8-TEMA-019), com a miniatura ao lado do título, para abrir a capa sem empurrar o resto; sem
+  espaço para os dois, um embaixo do outro.
+  Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:890`, `_frontend/v8/src/css/temas/oficial/elementos.css:854`, `_frontend/v8/src/css/temas/oficial/elementos.css:387`.
 
 ### Conferência
 
@@ -269,12 +270,12 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 | `PaginasDeVideoDaCapa` | serviços | Template Method | A base das duas consultas acima: os filtros, a ordem e o teto; cada uma diz o filtro próprio e o que lê do registro (decidido na implementação) |
 | `SecaoDoCanal` | serviços | Repository | A seção da candidata mais nova que aponta um registro e o endereço gravado dela, pelo serviço da seção, quando o usuário a lê; nenhum endereço fixo (CMS-CVI-022, D9) |
 | `VideosDaCapaProntos` | serviços | Value Object | Título, cartões e o endereço de "Veja mais vídeos"; falso sem cartão, para o bloco não aparecer |
-| `BlocoDaTransmissaoAoVivo` | serviços | Strategy | Um `BlocoDaCapa` (nome `transmissao-ao-vivo`, ordem 30); monta o cartão com o `MontadorDeVideos.cartoes` da D10 |
+| `BlocoDaTransmissaoAoVivo` | serviços | Strategy | Um `BlocoDaCapa` (nome `transmissao-ao-vivo`, ordem 5); monta o cartão com o `MontadorDeVideos.cartoes` da D10 |
 | `BlocoDaTvCamara` | serviços | Strategy | Um `BlocoDaCapa` (nome `tv-camara`, ordem 40); junta candidatos, escolha, cartões e link |
 | `BlocosDaCapa.padrao()` | serviços | Registry | Ganha os dois blocos |
 | `partials/cms/capa/transmissao-ao-vivo.html`, `partials/cms/capa/tv-camara.html` | templates | | O desenho dos dois blocos |
 | `partials/cms/cartao_de_video.html` | templates | | Recebe o nível do título, com o de hoje como padrão |
-| Cartão da transmissão e título do cartão de vídeo | `elementos.css` | | O cartão da transmissão, centrado e mais largo que o da lista (CMS-CVI-024); a regra do título do cartão passa a valer para o nível recebido, `[data-cms="cartao-de-video"] :is(h2, h3)` (CMS-CVI-021) |
+| Cartão da transmissão e título do cartão de vídeo | `elementos.css` | | O cartão da transmissão, uma faixa na cor de acento (CMS-CVI-024); a regra do título do cartão passa a valer para o nível recebido, `[data-cms="cartao-de-video"] :is(h2, h3)` (CMS-CVI-021) |
 | `ConferidorDaCapa` | conferência | | Ganha as duas comparações (CMS-CVI-030) |
 
 Os blocos seguem o contrato `BlocoDaCapa` sem herdar dele, como o de Acesso Rápido, num módulo

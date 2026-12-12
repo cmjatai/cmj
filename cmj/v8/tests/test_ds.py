@@ -8,7 +8,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from cmj.v8 import views
-from cmj.v8.services import s_ds, s_global
+from cmj.v8.services import s_ds, s_ds_amostras, s_global
 
 from .conftest import (
     DIR_CSS_OFICIAL,
@@ -291,7 +291,7 @@ def test_nada_da_requisicao_e_renderizado_na_vitrine(superusuario):
 def test_design_system_nao_le_nem_grava_model_arquivo_cache_fila_ou_indice(
     superusuario,
 ):
-    fonte = inspect.getsource(s_ds)
+    fonte = inspect.getsource(s_ds) + inspect.getsource(s_ds_amostras)
     for proibido in (
         "models",
         "django.db",
@@ -333,7 +333,8 @@ def secao(html, ancora):
 
 def tokens_do_oficial():
     css = (DIR_CSS_OFICIAL / "tokens.css").read_text("utf-8")
-    bloco = css[css.index(":root {") : css.index("\n}")]
+    inicio = css.index(":root {")
+    bloco = css[inicio : css.index("\n}", inicio)]
     return re.findall(r"(--[a-z][a-z0-9-]*)\s*:", bloco)
 
 
@@ -349,7 +350,8 @@ def sem_classe(html, tag):
 @pytest.mark.spec("V8-DS-003")
 def test_vitrine_tem_amostras_e_rotulos_curtos_sem_texto_explicativo(superusuario):
     miolo = conteudo(vitrine(superusuario))
-    miolo = re.sub(r"<pre>.*?</pre>", "", miolo, flags=re.S)
+    # nem o exemplo de código nem os dados das ilhas são texto à vista
+    miolo = re.sub(r"<(pre|script)\b.*?</\1>", "", miolo, flags=re.S)
     trechos = [t.strip() for t in re.split(r"<[^>]+>", miolo) if t.strip()]
     assert trechos
     longos = [t for t in trechos if len(t) > 100]
@@ -387,8 +389,89 @@ def test_todo_token_de_cor_fonte_raio_e_sombra_tem_amostra(superusuario):
         assert f"bg-({nome})" in parte_cores, nome
         assert f">{nome}</code>" in parte_cores, nome
     parte_tokens = secao(html, "ds-tokens")
-    for nome in forma:
-        assert f">{nome}</code>" in parte_tokens, nome
+    rotulos = re.findall(r"<code[^>]*>([^<]+)</code>", parte_tokens)
+    mostrados = {nome for rotulo in rotulos for nome in rotulo.split(", ")}
+    assert [n for n in forma if n not in mostrados] == []
+
+
+@pytest.mark.spec("V8-DS-021")
+def test_paleta_da_casa_mostra_a_foto_e_todo_tom(superusuario):
+    tons = [n for n in tokens_do_oficial() if n.startswith("--paleta-")]
+    assert len(tons) >= 20
+    parte = secao(vitrine(superusuario), "ds-paleta")
+    assert "imgs/capa/fachada-1280.webp" in parte
+    for nome in tons:
+        assert f"bg-({nome})" in parte, nome
+        assert f">{nome}</code>" in parte, nome
+
+
+@pytest.mark.spec("V8-DS-022")
+def test_todo_outro_token_aparece_nas_medidas(superusuario):
+    nomes = [
+        n
+        for n in tokens_do_oficial()
+        if not re.match(r"--(cor|paleta|fonte|raio|sombra)", n)
+    ]
+    assert "--z-modal" in nomes and "--altura-brise" in nomes
+    parte = secao(vitrine(superusuario), "ds-medidas")
+    rotulos = re.findall(r"<code[^>]*>([^<]+)</code>", parte)
+    mostrados = {nome for rotulo in rotulos for nome in rotulo.split(", ")}
+    assert [n for n in nomes if n not in mostrados] == []
+
+
+def classes_do_css(arquivo):
+    css = (DIR_CSS_OFICIAL / arquivo).read_text("utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return set(re.findall(r"\.(v8-[a-z0-9-]+)", css))
+
+
+def classes_do_html(html):
+    return {
+        nome
+        for atributo in re.findall(r'class="([^"]*)"', html)
+        for nome in atributo.split()
+    }
+
+
+@pytest.mark.spec("V8-DS-023")
+def test_toda_classe_da_moldura_aparece_na_vitrine(superusuario):
+    # Só ficam de fora as que o JavaScript cria (a rolagem fina) e as de outros layouts:
+    # a coluna do minimal e a espera da zona SPA.
+    fora = {"v8-rolagem-pino", "v8-rolagem-trilho", "v8-nua", "v8-zona-espera"}
+    usadas = classes_do_html(vitrine(superusuario))
+    # sem casa cadastrada no banco de teste, o brasão e os dados dela não saem
+    do_cadastro = {
+        c
+        for c in classes_do_css("shell.css")
+        if re.match(r"v8-(faixa-brasao|topbar-brasao|rodape-(brasao|marca|local))", c)
+    }
+    faltam = classes_do_css("shell.css") - usadas - fora - do_cadastro
+    assert sorted(faltam) == []
+
+
+@pytest.mark.spec("V8-DS-024")
+def test_capa_da_vitrine_tem_a_abertura_e_todos_os_blocos(superusuario):
+    from cmj.cms.services.s_capa import BlocosDaCapa
+
+    html = vitrine(superusuario)
+    assert sorted(classes_do_css("capa.css") - classes_do_html(html)) == []
+    parte = secao(html, "ds-capa")
+    nomes = [t.name for t in cliente_http().get(URL_VITRINE).templates]
+    assert "v8/partials/cms/capa/abertura.html" in nomes
+    for bloco in BlocosDaCapa.padrao().blocos:
+        assert f"v8/partials/cms/capa/{bloco.NOME}.html" in nomes, bloco.NOME
+    assert parte.count('<h2 id="cms-') == len(BlocosDaCapa.padrao().blocos)
+
+
+@pytest.mark.spec("V8-DS-025")
+def test_todo_elemento_do_cms_com_estilo_aparece_na_vitrine(superusuario):
+    nomes = set()
+    for arquivo in ("elementos.css", "capa.css"):
+        css = (DIR_CSS_OFICIAL / arquivo).read_text("utf-8")
+        nomes |= set(re.findall(r'\[data-cms="([a-z-]+)"\]', css))
+    assert len(nomes) > 50
+    html = vitrine(superusuario)
+    assert sorted(n for n in nomes if f'data-cms="{n}"' not in html) == []
 
 
 @pytest.mark.spec("V8-DS-006")
@@ -476,6 +559,11 @@ def test_sem_javascript_as_secoes_em_html_ficam_completas(superusuario):
     }
     for item in s_ds.SECOES:
         parte = secao(html, item.ancora)
+        if item.id == "capa":
+            # o Acesso Rápido é HTML completo, que a ilha só arruma em abas
+            assert 'data-cms="cartao-de-acesso"' in parte
+            assert "v8-alerta-aviso" not in parte
+            continue
         if item.id in com_ilha:
             ilha = parte[parte.index("data-vue-island=") :]
             assert '<p class="v8-alerta v8-alerta-aviso">' in ilha, item.id

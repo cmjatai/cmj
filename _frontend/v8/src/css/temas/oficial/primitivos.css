@@ -146,6 +146,7 @@
     flex: 1;
     margin: 0;
     font-family: var(--fonte-titulo);
+    font-stretch: var(--fonte-titulo-largura);
     font-weight: 650;
   }
 

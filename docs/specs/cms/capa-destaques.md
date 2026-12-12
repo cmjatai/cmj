@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia, todas na recomendação
-Última verificação: 2026-12-05 (commit `7441622f6`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/cms/models/m_destaque.py`, `cmj/cms/migrador/destaques.py`,
 `cmj/cms/services/s_capa.py`, `cmj/cms/views/v_capa.py`, `cmj/cms/conferencia/capa.py`
 Testes: `cmj/cms/tests/test_capa.py`, `cmj/cms/tests/test_capa_videos.py` (a exceção das
@@ -116,10 +116,12 @@ O `cms` não tem model de destaque ainda.
   abre a capa do `cms` no v8. Com o tipo desligado, ou se a capa falhar, responde a página
   "Início" de hoje. A rota e o nome dela não mudam, e a raiz sem a troca de portal continua
   sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:62`.
-- CMS-CAP-031 [implementado] O primeiro bloco da capa é o dos destaques principais, do destaque
-  `noticias_destaque`: de cada um, a primeira imagem da página, o crédito dela, o título, que é
-  o link para a página, e a descrição, sem marcação. O bloco sem item não aparece.
-  Evidência: `cmj/cms/services/s_capa.py:149`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:1`.
+- CMS-CAP-031 [implementado] O bloco dos destaques principais vem do destaque `noticias_destaque`: de
+  cada um, a primeira imagem da página, o crédito dela, o título, que é o link para a página, e a
+  descrição, sem marcação. Em tela larga, o primeiro sai grande, e os quatro seguintes, em lista ao
+  lado; em tela estreita, o primeiro grande e os outros embaixo, com a imagem pequena ao lado do
+  texto. Nada se move sozinho nem rola de lado (D3, revista pela D11). O bloco sem item não aparece.
+  Evidência: `cmj/cms/services/s_capa.py:149`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:249`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como
@@ -128,20 +130,32 @@ O `cms` não tem model de destaque ainda.
   Evidência: `cmj/cms/services/s_capa.py:120`.
 - CMS-CAP-034 [implementado] A capa só tem os blocos que já existem no `cms`. O bloco de uma parte
   ainda não feita não aparece, nem como espaço vazio; cada parte seguinte acrescenta o dela à
-  moldura, na ordem da capa de hoje: destaques principais e sessões, Acesso Rápido, transmissão
-  ao vivo, vídeos, notícias institucionais e notícias dos parlamentares. Evidência: `cmj/cms/services/s_capa.py:289`, `cmj/cms/services/s_capa.py:324`.
-- CMS-CAP-035 [implementado] A capa tem um título de primeiro nível, o nome da casa, e cada bloco,
-  um título de segundo nível. A capa usa o layout de capa do v8 (`landing`), que não tem trilha.
-  O título de primeiro nível e o dos destaques principais ficam só para o leitor de tela: o
-  cabeçalho já mostra o nome da casa, e a capa de hoje não mostra título no carrossel. Evidência: `_templates/v8/v8/cms/capa.html:1`.
+  moldura, na ordem da capa (D11): transmissão ao vivo, quando há, Acesso Rápido, destaques
+  principais, sessões, vídeos, notícias institucionais e notícias dos parlamentares. Evidência: `cmj/cms/services/s_capa.py:289`, `cmj/cms/services/s_capa.py:324`.
+- CMS-CAP-035 [implementado] A capa tem um título de primeiro nível, o da abertura (CMS-CAP-038), e
+  cada bloco, um título de segundo nível, à vista. A capa usa o layout de capa do v8 (`landing`),
+  que não tem trilha. O nome da casa está na faixa da marca e no título da página (CMS-CAP-037).
+  Evidência: `_templates/v8/v8/cms/capa.html:5`, `_templates/v8/v8/partials/cms/capa/abertura.html:5`.
 - CMS-CAP-036 [implementado] A capa registra o bloco de Acesso Rápido da D17 (`acesso-rapido.md`,
-  CMS-ARS-021), na ordem dele, depois dos destaques principais: o mesmo bloco, em abas, da
-  página do Acesso Rápido. Evidência: `cmj/cms/services/s_capa.py:298`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
+  CMS-ARS-021), na ordem dele, antes dos destaques principais (D11): o mesmo bloco, em abas, da
+  página do Acesso Rápido. Em tela estreita, os atalhos ficam em duas colunas. Evidência: `cmj/cms/services/s_capa.py:303`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
 - CMS-CAP-037 [implementado] A capa emite os metadados das telas do `cms` (`apelidos-erros.md`,
   CMS-APE-020 a 024) com os valores da capa de hoje: o título "Portal CMJ - Câmara Municipal de
   Jataí", a descrição fixa, o tipo `website`, o canônico no endereço base do portal e a imagem
   padrão do portal. Os valores fixos ficam no registro dos valores do portal.
   Evidência: `cmj/cms/services/s_metadados.py:133`.
+- CMS-CAP-038 [implementado] A capa abre com o título "Acompanhe o que a Câmara decide por
+  <município>", sem o município quando a casa não tem cadastro, e com a pesquisa: um formulário
+  comum, por `GET`, que leva à pesquisa do portal, `/pesquisar/`, e funciona sem JavaScript. A
+  abertura fica no `hero` do layout, na largura da página, antes dos blocos, e aparece mesmo sem
+  bloco nenhum (D11). Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:3`, `_templates/v8/v8/partials/cms/capa/abertura.html:6`.
+- CMS-CAP-039 [implementado] Ao lado do título, em tela larga, ou acima dele, em tela estreita, a
+  abertura mostra a foto da fachada da Câmara, vista entre as aletas brancas do prédio. Ao carregar
+  a página, as lâminas laranja do brise, fechadas sobre a foto, se abrem uma vez, em menos de um
+  segundo, só com CSS; com `prefers-reduced-motion`, a foto já chega aberta. A foto é fixa, dos
+  assets do v8, com texto alternativo, em três tamanhos, e o navegador escolhe o que pede
+  (V8-TPL-035). A base dos três é `_frontend/v8/fotos/foto_chao_camara_paisagem_sem_carros.jpg`, a
+  foto original sem os dois carros que apareciam na entrada, retirados por retoque. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:134`, `_frontend/v8/src/css/temas/oficial/tokens.css:107`.
 
 ## Requisitos de segurança
 
@@ -284,6 +298,14 @@ Nenhum: a parte só lê o legado (2026-11-30).
   Opções: (a) aparece, discreto, junto do título; (b) não aparece na capa, só na notícia.
   Recomendação: (a).
   Decisão (2026-12-05, todas na recomendação): (a).
+
+- D11. A capa repensada. Pedido do responsável (2026-12-11): uma capa que cative, limpa e serena,
+  com critérios de design de uma câmara municipal, com a foto da fachada como inspiração. Opções
+  para a abertura: (a) a casa e a pesquisa: a foto e o campo de pesquisa abrem, depois o Acesso
+  Rápido e os destaques, o primeiro grande e os outros em lista; a transmissão ao vivo sobe para o
+  começo quando há; (b) a notícia principal abre, e a foto vai para o fim, com endereço e horário.
+  Recomendação: (a): a abertura não depende da foto do dia, e quem vem com uma tarefa a resolve na
+  primeira tela. Decisão (2026-12-11): (a). Revê a D3, que tinha escolhido a faixa que rola de lado.
 
 ## Fora do escopo
 

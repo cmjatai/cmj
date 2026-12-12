@@ -60,91 +60,258 @@
     font-size: 150%;
   }
 
-  /* Barra de acessibilidade, acima da faixa da marca (docs/specs/v8/barra-acessibilidade.md). */
-  .v8-acess {
-    border-bottom: 1px solid var(--cor-borda);
-    background: var(--cor-superficie-2);
-    color: var(--cor-texto);
-    font-size: 0.75rem;
+  /*
+   * Margem lateral do topo: a do conteúdo. Nos layouts centralizados, o topo alinha com a largura do
+   * conteúdo; no app_sidebar, que é fluido, com a borda da página.
+   */
+  .v8-shell {
+    --v8-margem: max(1.25rem, calc((100% - var(--largura-conteudo)) / 2 + 1.25rem));
   }
 
-  .v8-acess-titulo {
-    display: none;
-    padding: 0.375rem 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
+  [data-v8-layout="app_sidebar"] {
+    --v8-margem: 1.25rem;
+  }
+
+  /*
+   * Barra de serviço (V8-SHELL-064): fina, na cor profunda, a primeira região da página. À esquerda,
+   * como a pessoa vê o portal (docs/specs/v8/barra-acessibilidade.md); à direita, quem ela é.
+   */
+  .v8-servico {
+    position: relative;
+    z-index: calc(var(--z-sticky) + 2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    min-height: var(--altura-servico);
+    padding-inline: calc(var(--v8-margem) - 0.5rem);
+    background: var(--cor-profunda);
+    color: var(--cor-sobre-profunda);
+    font-size: 0.8125rem;
+  }
+
+  .v8-body .v8-servico :focus-visible {
+    outline-color: var(--cor-realce-profunda);
+    outline-offset: -2px;
+  }
+
+  .v8-servico-conta {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+
+  .v8-servico .v8-icone {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .v8-acess {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .v8-acess-itens {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0 0.25rem;
+    gap: 0.125rem;
     margin: 0;
-    padding: 0.125rem 0.5rem;
+    padding: 0;
     list-style: none;
   }
 
-  .v8-body .v8-acess-item {
+  .v8-body .v8-acess-item,
+  .v8-body .v8-servico .v8-servico-conta > * > .v8-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.375rem;
-    padding: 0.25rem 0.5rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
     border: 0;
     border-radius: var(--raio);
     background: transparent;
     color: inherit;
     font: inherit;
     text-decoration: none;
+    white-space: nowrap;
+    list-style: none;
     cursor: pointer;
   }
 
-  .v8-acess-item:hover,
-  .v8-acess-item[aria-pressed="true"] {
-    background: var(--cor-superficie);
+  .v8-acess-item::-webkit-details-marker {
+    display: none;
   }
 
-  .v8-acess-item[aria-pressed="true"] {
-    font-weight: 600;
+  .v8-body .v8-acess-item:hover,
+  .v8-acess-grupo[open] > .v8-acess-item,
+  .v8-body .v8-servico .v8-servico-conta > * > .v8-btn:hover {
+    background: color-mix(in srgb, var(--cor-sobre-profunda) 14%, transparent);
+  }
+
+  /* Ligado: o controle inverte as cores da barra, para não depender só do tom. */
+  .v8-body .v8-acess-item[aria-pressed="true"] {
+    background: var(--cor-sobre-profunda);
+    color: var(--cor-profunda);
   }
 
   .v8-acess-item:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: default;
-  }
-
-  .v8-acess-item kbd {
-    padding: 0 0.3rem;
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio);
-    background: var(--cor-superficie);
-    font: inherit;
-    font-size: 0.6875rem;
   }
 
   .v8-acess-fonte {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
-    padding-left: 0.5rem;
   }
 
-  /* Sem JavaScript os botões não agem: ficam só os links (V8-ACE-007). */
+  .v8-acess-fonte .v8-acess-item {
+    font-weight: 600;
+  }
+
+  .v8-acess-fonte .v8-acess-item:first-child {
+    font-size: 0.75rem;
+  }
+
+  .v8-acess-fonte .v8-acess-item:last-child {
+    font-size: 0.9375rem;
+  }
+
+  .v8-acess-grupo {
+    position: relative;
+  }
+
+  .v8-acess-seta {
+    transform: rotate(90deg);
+    transition: transform var(--duracao) var(--curva);
+  }
+
+  .v8-acess-grupo[open] .v8-acess-seta {
+    transform: rotate(-90deg);
+  }
+
+  /* O painel dos atalhos: os seis links com a tecla de cada um e as teclas dos controles da barra. */
+  .v8-acess-painel {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    width: min(20rem, calc(100vw - 1.5rem));
+    padding: 0.5rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    box-shadow: var(--sombra-2);
+  }
+
+  .v8-body .v8-acess-painel :focus-visible {
+    outline-color: var(--cor-realce);
+  }
+
+  .v8-acess-atalhos,
+  .v8-acess-teclas ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v8-body .v8-acess-atalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--raio);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .v8-acess-atalho:hover {
+    background: var(--cor-superficie-2);
+  }
+
+  .v8-acess-painel kbd {
+    min-width: 1.5rem;
+    padding: 0 0.375rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-sm);
+    background: var(--cor-superficie-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .v8-acess-teclas {
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.625rem 0.25rem;
+    border-top: 1px solid var(--cor-borda);
+    color: var(--cor-texto-suave);
+    font-size: 0.8125rem;
+  }
+
+  .v8-acess-teclas p {
+    margin: 0 0 0.375rem;
+  }
+
+  .v8-acess-teclas ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem 0.75rem;
+  }
+
+  /* Sem JavaScript os controles não agem: fica só o painel dos atalhos (V8-ACE-007). */
   @media (scripting: none) {
     .v8-acess-com-js {
       display: none;
     }
   }
 
-  /* Tela estreita: a barra recolhe no botão "Acessibilidade" (V8-ACE-006). */
+  /*
+   * Tela estreita: os mesmos controles, só com o ícone; o nome fica para o leitor de tela (V8-ACE-013).
+   * O nome da barra e o do botão do portal saem só na tela bem estreita.
+   */
   @media (width < 64rem) {
-    .v8-acess-titulo {
-      display: block;
+    .v8-acess-itens .v8-acess-rotulo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 48rem) {
+    .v8-servico {
+      padding-inline: 0.5rem;
     }
 
-    .v8-acess-itens {
-      justify-content: flex-start;
+    .v8-acess,
+    .v8-acess-itens,
+    .v8-servico-conta {
+      gap: 0;
+    }
+
+    .v8-acess-titulo > .v8-acess-rotulo,
+    .v8-servico-portal > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .v8-body .v8-acess-item,
+    .v8-body .v8-servico .v8-servico-conta > * > .v8-btn {
+      padding: 0 0.375rem;
     }
   }
 
@@ -154,6 +321,10 @@
     min-height: 100dvh;
   }
 
+  /*
+   * Topbar: o menu principal, preso no topo, sobre a cor da superfície. A linha do brise corre embaixo
+   * dela e fica presa junto (V8-SHELL-065).
+   */
   .v8-topbar {
     position: sticky;
     top: 0;
@@ -161,22 +332,36 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    height: var(--altura-topbar);
-    padding: 0 0.75rem;
+    min-height: var(--altura-topbar);
+    margin-bottom: var(--altura-brise);
+    padding-inline: var(--v8-margem);
+    background: var(--cor-topo);
     color: var(--cor-sobre-topo);
-    box-shadow: var(--sombra-1);
   }
 
   /*
-   * Textura da parte azul do cabeçalho, a faixa e a topbar: o bg.png, quase branco e granulado,
-   * multiplicado pela cor do topo. O branco deixa a cor como está; o granulado a escurece de leve,
-   * no claro e no escuro.
+   * A linha do brise (V8-SHELL-065): embaixo do topo, um fio na cor dos brises da fachada e, encostado
+   * nele, outro na cor da sombra deles. A altura conta os dois.
    */
-  .v8-faixa,
-  .v8-topbar {
-    background-color: var(--cor-topo);
-    background-image: url("/imgs/bg.png");
-    background-blend-mode: multiply;
+  .v8-brise,
+  .v8-topbar::after {
+    display: block;
+    height: var(--altura-brise);
+    border-bottom: 1px solid var(--cor-brise-sombra);
+    background: var(--cor-brise);
+  }
+
+  .v8-topbar::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+  }
+
+  /* A sombra só entra quando o conteúdo passa por baixo do topo. */
+  html[data-v8-topo="compacto"] .v8-topbar::after {
+    box-shadow: var(--sombra-2);
   }
 
   .v8-topbar .v8-btn,
@@ -187,69 +372,128 @@
   }
 
   .v8-topbar .v8-btn:hover {
-    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+    background: var(--cor-superficie-2);
+  }
+
+  /* O texto do botão do menu alinha com a margem do topo, como o da pesquisa, do outro lado. */
+  .v8-topbar .v8-botao-menu {
+    min-height: 2.5rem;
+    margin-inline-start: -0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  /* A pesquisa, no fim do menu: um link comum, que funciona sem JavaScript. */
+  .v8-body .v8-topbar-pesquisa {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    margin-inline: auto -0.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--raio);
+    color: var(--cor-primaria);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .v8-topbar-pesquisa:hover {
+    background: var(--cor-superficie-2);
   }
 
   /*
-   * Faixa da marca (V8-SHELL-060): o brasão e o nome da casa, acima da topbar. Ela rola com a
-   * página; a topbar, que vem depois, fica presa no topo.
+   * Faixa da marca (V8-SHELL-060): o brasão e o nome da casa, acima da topbar, sobre a mesma
+   * superfície. Ela rola com a página; a topbar, que vem depois, fica presa no topo.
    */
-  /* A faixa é 5% mais escura que a topbar: a cor do topo com 5% de preto, em todo tema e modo. */
   .v8-faixa {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: var(--v8-margem);
+    background: var(--cor-topo);
     color: var(--cor-sobre-topo);
-    background-color: var(--cor-faixa);
-    border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
   }
 
   .v8-body .v8-faixa-marca {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
+    gap: 0.875rem;
+    padding: 0.875rem 0 0.5rem;
     color: inherit;
     text-decoration: none;
   }
 
   .v8-faixa-brasao {
     flex-shrink: 0;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 4.25rem;
+    height: 3.25rem;
     object-fit: contain;
   }
 
   .v8-faixa-textos {
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
+    gap: 0.125rem;
+    line-height: 1.15;
   }
 
   .v8-faixa-nome {
     font-family: var(--fonte-titulo);
-    font-size: 1.25rem;
-    font-weight: 650;
+    font-size: 1.5rem;
+    font-stretch: var(--fonte-titulo-largura);
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .v8-faixa-subtitulo {
-    color: color-mix(in srgb, var(--cor-sobre-topo) 75%, transparent);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
   }
 
   /* Tela estreita: a mesma faixa, mais baixa. */
   @media (width < 64rem) {
     .v8-body .v8-faixa-marca {
-      gap: 0.5rem;
-      padding: 0.5rem 0.75rem;
+      gap: 0.625rem;
+      padding: 0.625rem 0 0.25rem;
     }
 
     .v8-faixa-brasao {
-      width: 2.5rem;
+      width: 3.25rem;
       height: 2.5rem;
     }
 
     .v8-faixa-nome {
-      font-size: 1.05rem;
+      font-size: 1.125rem;
+    }
+
+    .v8-faixa-subtitulo {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /*
+   * Tela bem estreita: o nome na largura normal, para caber em duas linhas ao lado do painel. Com a
+   * letra aumentada, o painel desce para a linha de baixo, em vez de sair da tela.
+   */
+  @media (width < 48rem) {
+    .v8-faixa {
+      flex-wrap: wrap;
+      gap: 0 0.5rem;
+    }
+
+    .v8-faixa-marca {
+      flex: 1 1 9.5rem;
+      min-width: 0;
+    }
+
+    .v8-faixa-nome {
+      font-size: 1rem;
+      font-stretch: 100%;
+      text-wrap: balance;
     }
   }
 
@@ -259,30 +503,24 @@
    * do conteúdo, acima da topbar. Em tela estreita, as colunas se empilham, e o Radar e o selo
    * passam para dentro dele. As imagens são do v8 e entram pelo CSS.
    */
-  .v8-faixa {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
   .v8-acesso {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0 0.75rem;
+    padding-top: 0.375rem;
   }
 
   .v8-acesso-gatilho {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 35%, transparent);
+    min-height: 2.75rem;
+    padding: 0.25rem 0.875rem 0.25rem 0.5rem;
+    border: 1px solid var(--cor-borda);
     border-radius: var(--raio);
-    color: var(--cor-sobre-topo);
+    color: var(--cor-primaria);
     font-weight: 600;
+    line-height: 1.2;
     list-style: none;
     cursor: pointer;
   }
@@ -293,7 +531,8 @@
 
   .v8-acesso-gatilho:hover,
   .v8-acesso-painel[open] > .v8-acesso-gatilho {
-    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+    border-color: var(--cor-primaria);
+    background: var(--cor-superficie-2);
   }
 
   .v8-acesso-sic {
@@ -317,10 +556,7 @@
     color: var(--cor-texto);
     background: var(--cor-superficie);
     border: 1px solid var(--cor-borda);
-    border-top: 0;
-    border-radius: var(--raio);
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+    border-radius: var(--raio-lg);
     box-shadow: var(--sombra-3);
   }
 
@@ -381,7 +617,7 @@
     height: 2.75rem;
     padding: 0.25rem 0.5rem;
     border-radius: var(--raio);
-    background: var(--cor-superficie) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
+    background: var(--cor-papel) url("/imgs/acesso/marca_radar.png") center / contain no-repeat;
     background-origin: content-box;
   }
 
@@ -407,8 +643,8 @@
     }
 
     .v8-acesso-gatilho {
-      padding: 0.375rem 0.5rem;
-      font-size: 0.875rem;
+      padding: 0.25rem 0.625rem 0.25rem 0.375rem;
+      font-size: 0.8125rem;
     }
   }
 
@@ -423,12 +659,12 @@
     align-items: center;
     gap: 0.5rem;
     max-width: 0;
-    margin-right: auto;
     overflow: hidden;
     color: inherit;
     font-family: var(--fonte-titulo);
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-stretch: var(--fonte-titulo-largura);
+    font-weight: 650;
     white-space: nowrap;
     text-decoration: none;
     opacity: 0;
@@ -441,6 +677,7 @@
 
   html[data-v8-topo="compacto"] .v8-body .v8-topbar-marca {
     max-width: 16rem;
+    margin-inline-end: 1rem;
     opacity: 1;
     visibility: visible;
   }
@@ -471,7 +708,10 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.9rem;
+  }
+
+  .v8-body .v8-usuario-painel :focus-visible {
+    outline-color: var(--cor-realce);
   }
 
   /* Menu do usuário: o avatar e o primeiro nome abrem o painel (V8-SHELL-024). */
@@ -483,7 +723,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.25rem 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
     border-radius: var(--raio);
     cursor: pointer;
     list-style: none;
@@ -495,23 +736,24 @@
 
   .v8-usuario-gatilho:hover,
   .v8-usuario-menu[open] > .v8-usuario-gatilho {
-    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+    background: color-mix(in srgb, var(--cor-sobre-profunda) 14%, transparent);
   }
 
   .v8-usuario-painel {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + 0.25rem);
     right: 0;
-    min-width: 15rem;
+    min-width: 16rem;
     max-width: calc(100vw - 1.5rem);
     padding: 0.375rem;
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio);
     background: var(--cor-superficie);
     color: var(--cor-texto);
+    font-size: 0.9375rem;
     box-shadow: var(--sombra-2);
     /* Com os submenus abertos, o painel rola sem passar da altura da tela. */
-    max-height: calc(100dvh - var(--altura-topbar) - 1rem);
+    max-height: calc(100dvh - var(--altura-servico) - 1rem);
     overflow-y: auto;
   }
 
@@ -550,7 +792,7 @@
   }
 
   .v8-body .v8-usuario-opcao:hover,
-  .v8-topbar .v8-usuario-painel .v8-btn:hover {
+  .v8-usuario-painel .v8-btn:hover {
     background: color-mix(in srgb, var(--cor-texto) 8%, transparent);
   }
 
@@ -632,10 +874,10 @@
 
   .v8-sidebar {
     position: sticky;
-    top: var(--altura-topbar);
+    top: calc(var(--altura-topbar) + var(--altura-brise));
     flex-shrink: 0;
     width: var(--largura-sidebar);
-    height: calc(100dvh - var(--altura-topbar));
+    height: calc(100dvh - var(--altura-topbar) - var(--altura-brise));
     overflow-y: auto;
     border-right: 1px solid var(--cor-borda);
     background: var(--cor-superficie);
@@ -749,14 +991,30 @@
     display: none;
   }
 
+  /* A seta depois do nome avisa que o grupo abre; aberto, ela vira para cima. */
+  .v8-menu-grupo > summary > .v8-menu-rotulo::after {
+    content: "";
+    display: inline-block;
+    width: 0.375em;
+    height: 0.375em;
+    margin-inline-start: 0.5em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    opacity: 0.7;
+    transform: translateY(-0.2em) rotate(45deg);
+    transition: transform var(--duracao) var(--curva);
+  }
+
+  .v8-menu-grupo[open] > summary > .v8-menu-rotulo::after {
+    transform: rotate(225deg);
+  }
+
   /* Título e linha dentro de um grupo (docs/specs/cms/menu-do-site.md, CMS-MEN-013). */
   .v8-menu-cabecalho {
     padding: 0.5rem 0.625rem 0.25rem;
     color: var(--cor-texto-suave);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
   }
 
   .v8-menu-separador {
@@ -879,48 +1137,154 @@
 
   /* Menu no cabeçalho (app_topbar e landing): a mesma marcação da sidebar, na horizontal. */
   .v8-topbar .v8-menu {
+    display: flex;
     flex: 1;
+    align-self: stretch;
     min-width: 0;
-    margin-inline-start: 0.75rem;
+    margin-inline-start: -0.625rem;
     padding: 0;
   }
 
+  /* Com a letra aumentada, o menu quebra em mais de uma linha, em vez de sair da tela. */
   .v8-topbar .v8-menu > ul {
     display: flex;
-    align-items: center;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    align-items: stretch;
   }
 
   .v8-topbar .v8-menu > ul > li {
     position: relative;
+    display: flex;
+    align-items: stretch;
+    min-height: 2.5rem;
+  }
+
+  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo {
+    display: flex;
   }
 
   .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link,
   .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary {
+    position: relative;
+    border-radius: 0;
+    background: transparent;
     color: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
     white-space: nowrap;
   }
 
-  .v8-topbar .v8-menu > ul > li > .v8-menu-link:hover,
-  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary:hover {
-    background: color-mix(in srgb, var(--cor-sobre-topo) 14%, transparent);
+  /* O nome de "Início" fica para o leitor de tela: a casa diz o mesmo, e o menu cabe na linha. */
+  .v8-topbar .v8-menu > ul > li > .v8-menu-link > .v8-icone + .v8-menu-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"] {
-    background: color-mix(in srgb, var(--cor-sobre-topo) 18%, transparent);
+  /*
+   * Onde a pessoa está: uma barra na cor de acento, apoiada na linha do brise. Com o ponteiro em cima
+   * ou o grupo aberto, a mesma barra, na cor primária.
+   */
+  .v8-topbar .v8-menu > ul > li > .v8-menu-link::after,
+  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary::after {
+    content: "";
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0;
+    left: 0.625rem;
+    height: 3px;
+    background: transparent;
+    transition: background var(--duracao) var(--curva);
   }
 
-  /* Os filhos de um grupo abrem num painel suspenso, abaixo do cabeçalho. */
+  .v8-topbar .v8-menu > ul > li > .v8-menu-link:hover::after,
+  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary:hover::after,
+  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo[open] > summary::after {
+    background: var(--cor-primaria);
+  }
+
+  .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"],
+  .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo:has([aria-current="page"]) > summary {
+    color: var(--cor-acento-forte);
+    font-weight: 650;
+  }
+
+  .v8-topbar .v8-menu > ul > li > .v8-menu-link[aria-current="page"]::after,
+  .v8-topbar .v8-menu > ul > li > .v8-menu-grupo:has([aria-current="page"]) > summary::after {
+    background: var(--cor-acento);
+  }
+
+  /* Os filhos de um grupo abrem num painel suspenso, encostado na linha do brise. */
   .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > ul {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + var(--altura-brise));
     left: 0;
-    min-width: 15rem;
-    padding: 0.375rem;
+    min-width: 16rem;
+    max-height: calc(100dvh - var(--altura-topbar) - 2rem);
+    padding: 0.5rem;
+    overflow-y: auto;
     border: 1px solid var(--cor-borda);
-    border-radius: var(--raio);
+    border-radius: 0;
+    border-end-start-radius: var(--raio-lg);
+    border-end-end-radius: var(--raio-lg);
     background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
     box-shadow: var(--sombra-2);
+  }
+
+  /* Os últimos grupos abrem para a esquerda, para não sair da tela. */
+  .v8-topbar .v8-menu > ul > li:nth-last-child(-n + 3) > .v8-menu-grupo > ul {
+    right: 0;
+    left: auto;
+  }
+
+  /*
+   * Topo compacto: a marca entra na linha do menu. Para os dois caberem, os itens ficam mais juntos e a
+   * pesquisa, só com o ícone; em largura de notebook, a marca fica só com o brasão.
+   */
+  @media (width >= 64rem) {
+    html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link,
+    html[data-v8-topo="compacto"] .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary {
+      padding-inline: 0.4375rem;
+    }
+
+    html[data-v8-topo="compacto"] .v8-topbar-pesquisa > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (64rem <= width < 80rem) {
+    .v8-topbar-marca:has(.v8-topbar-brasao) .v8-topbar-marca-nome {
+      display: none;
+    }
+  }
+
+  /* Largura de notebook: o menu aperta para caber na linha, antes de virar o botão. */
+  @media (64rem <= width < 80rem) {
+    .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-link,
+    .v8-body .v8-topbar .v8-menu > ul > li > .v8-menu-grupo > summary {
+      padding-inline: 0.4375rem;
+      font-size: 0.875rem;
+      font-stretch: 92%;
+    }
+
+    .v8-topbar-pesquisa > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   /*
@@ -935,6 +1299,11 @@
 
   /* Tela estreita: o menu sai do cabeçalho e o botão o abre como drawer (V8-SHELL-034). */
   @media (width < 64rem) {
+    .v8-topbar {
+      flex-wrap: wrap;
+      gap: 0 0.5rem;
+    }
+
     .v8-topbar .v8-menu {
       display: none;
     }
@@ -1030,7 +1399,7 @@
     margin-inline: auto;
   }
 
-  /* Hero da capa: largura inteira da página, antes do conteúdo (V8-TPL-032). */
+  /* Hero: largura inteira da página, antes do conteúdo (V8-TPL-032). O da capa está em capa.css. */
   .v8-hero {
     padding: 3rem 1.25rem;
     border-bottom: 1px solid var(--cor-borda);
@@ -1042,11 +1411,11 @@
   }
 
   /*
-   * Rodapé do site em duas partes (V8-TPL-025), com a textura da topbar: a primeira 5% mais clara
-   * que ela, a segunda 10% mais escura, em todo tema e modo.
+   * Rodapé do site em duas partes (V8-TPL-025), na cor profunda da barra de serviço, com a textura do
+   * bg.png: a segunda parte é mais escura, em todo tema e modo.
    */
   .v8-rodape {
-    color: var(--cor-sobre-topo);
+    color: var(--cor-sobre-profunda);
     font-size: 0.875rem;
   }
 
@@ -1104,8 +1473,10 @@
    */
   .v8-body .v8-rodape .v8-rodape-marca {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
     align-items: center;
-    color: var(--cor-sobre-topo);
+    color: var(--cor-sobre-profunda);
     text-decoration: none;
   }
 
@@ -1131,7 +1502,7 @@
     font-weight: 700;
     line-height: 0.9;
     text-transform: uppercase;
-    border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-topo) 50%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--cor-sobre-profunda) 50%, transparent);
   }
 
   .v8-rodape-marca-subtitulo {

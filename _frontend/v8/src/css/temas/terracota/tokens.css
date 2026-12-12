@@ -13,8 +13,7 @@
   --cor-primaria: #a3401c;
   --cor-primaria-forte: #7d2f12;
   --cor-realce: #c8643a;
-  --cor-topo: #3a2219;
-  --cor-sobre-topo: #fbefe7;
+  --cor-profunda: #3a2219;
   --cor-barra-navegador: #3a2219;
 
   --fonte-titulo: Georgia, Cambria, "Times New Roman", Times, serif;
@@ -33,9 +32,8 @@
   --cor-primaria: #f09a73;
   --cor-primaria-forte: #f6b89b;
   --cor-realce: #f6b89b;
-  --cor-topo: #221915;
-  --cor-sobre-topo: #f3e6dc;
-  --cor-barra-navegador: #221915;
+  --cor-profunda: #120c09;
+  --cor-barra-navegador: #120c09;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,8 +47,7 @@
     --cor-primaria: #f09a73;
     --cor-primaria-forte: #f6b89b;
     --cor-realce: #f6b89b;
-    --cor-topo: #221915;
-    --cor-sobre-topo: #f3e6dc;
-    --cor-barra-navegador: #221915;
+    --cor-profunda: #120c09;
+    --cor-barra-navegador: #120c09;
   }
 }

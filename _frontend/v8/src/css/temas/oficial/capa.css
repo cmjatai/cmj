@@ -1,0 +1,313 @@
+/*
+ * Capa do portal (docs/specs/cms/capa-destaques.md, CMS-CAP-031, 038 e 039): a abertura, com a pesquisa
+ * e a foto da Câmara vista entre os brises, e a arrumação dos blocos em tela larga. O desenho de cada
+ * cartão, comum à capa e às listagens, fica no elementos.css.
+ */
+
+/* A lâmina do brise: 1 fechada, 0 aberta. Registrada, para o navegador animar o número. */
+@property --v8-lamina {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes v8-abre-brise {
+  from {
+    --v8-lamina: 1;
+  }
+
+  to {
+    --v8-lamina: 0;
+  }
+}
+
+@layer components {
+  .v8-abertura {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--cor-superficie);
+  }
+
+  .v8-abertura-texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.75rem;
+    padding: 1.5rem var(--v8-margem) 2rem;
+  }
+
+  .v8-abertura-titulo {
+    max-width: 18ch;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.875rem);
+    font-stretch: var(--fonte-titulo-largura);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .v8-pesquisa {
+    max-width: 32rem;
+  }
+
+  .v8-pesquisa-rotulo {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--cor-texto-suave);
+  }
+
+  /* O campo e o botão numa moldura só; o foco do campo aparece na moldura. */
+  .v8-pesquisa-linha {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--cor-texto-suave);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+  }
+
+  .v8-pesquisa-linha:focus-within {
+    border-color: var(--cor-realce);
+    outline: 2px solid var(--cor-realce);
+  }
+
+  .v8-pesquisa-campo {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--cor-texto);
+    font: inherit;
+    font-size: 1.0625rem;
+  }
+
+  .v8-body .v8-pesquisa-campo:focus-visible {
+    outline: none;
+  }
+
+  .v8-pesquisa-linha > .v8-btn {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    border-radius: var(--raio-sm);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /*
+   * A foto, na mesma leitura do prédio: as aletas brancas dividem a vista, e as lâminas laranja, que
+   * chegam fechadas, se abrem uma vez. Com prefers-reduced-motion a duração é zero, e a foto já chega
+   * aberta.
+   */
+  .v8-fachada {
+    position: relative;
+    order: -1;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    max-height: 60dvh;
+  }
+
+  .v8-fachada-foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .v8-fachada::after {
+    content: "";
+    position: absolute;
+    /* Passa da borda direita na largura de uma aleta: só ficam as quatro de dentro. */
+    inset: 0 -0.25rem 0 0;
+    background:
+      linear-gradient(270deg, var(--cor-aleta) 0 0.25rem, transparent 0) 0 0 / 20% 100%,
+      repeating-linear-gradient(
+        var(--cor-brise) 0 calc(var(--v8-lamina) * 1.75rem),
+        var(--cor-brise-sombra) 0 calc(var(--v8-lamina) * 2rem),
+        transparent 0 2rem
+      );
+    animation: v8-abre-brise var(--duracao-abertura) var(--curva) both;
+    pointer-events: none;
+  }
+
+  @media (width >= 64rem) {
+    /* A margem do topo fica na seção, que tem a largura da página: o texto alinha com o brasão. */
+    .v8-abertura {
+      grid-template-columns: minmax(0, 1fr) min(60%, 80rem);
+      min-height: clamp(24rem, 33vw, 34rem);
+      padding-left: var(--v8-margem);
+    }
+
+    .v8-abertura-texto {
+      padding: 2rem 3rem 2rem 0;
+    }
+
+    .v8-fachada {
+      order: 0;
+      aspect-ratio: auto;
+      max-height: none;
+    }
+  }
+
+  /* Os destaques da redação: o primeiro grande, os outros quatro em lista ao lado, e o resto embaixo. */
+  [data-cms="capa"] > section > h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+  }
+
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-cms="destaque"] {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  [data-cms="destaque"] img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--raio);
+    object-fit: cover;
+  }
+
+  [data-cms="capa"] [data-cms="destaque"] h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  [data-cms="capa"] li:first-child > [data-cms="destaque"] h3 {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  [data-cms="destaque"] p {
+    margin: 0.375rem 0 0;
+  }
+
+  [data-cms="destaque"] [data-cms="credito"] {
+    font-size: 0.875rem;
+  }
+
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) > [data-cms="destaque"]:has(img) {
+    grid-template-columns: clamp(6rem, 32%, 11rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:not(:first-child) img {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Enquanto a imagem não chega, o lugar dela já tem a cor da superfície. */
+  [data-cms="capa"] :is([data-cms="destaque"], [data-cms="cartao"], [data-cms="cartao-de-video"]) > a > img {
+    background: var(--cor-superficie-2);
+  }
+
+  /* Tela estreita: os atalhos em duas colunas e os vídeos em linhas, para a capa não ficar comprida. */
+  @media (width < 40rem) {
+    [data-cms="capa"] [data-cms="cartoes-de-acesso"] {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+      column-gap: 1.25rem;
+    }
+
+    [data-cms="capa"] [data-cms="cartao-de-acesso"] > a {
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    [data-cms="capa"] [data-cms="capa-tv-camara"] [data-cms="cartao-de-video"] {
+      display: grid;
+      grid-template-columns: clamp(6rem, 40%, 11rem) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    [data-cms="capa"] [data-cms="capa-tv-camara"] [data-cms="cartao-de-video"] > div {
+      padding: 0;
+    }
+  }
+
+  @media (width >= 64rem) {
+    [data-cms="capa"] [data-cms="faixa-de-destaques"] {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-auto-rows: min-content;
+      column-gap: 3rem;
+    }
+
+    [data-cms="capa"] [data-cms="faixa-de-destaques"] > li:first-child {
+      grid-row: span 4;
+    }
+  }
+
+  /* Notícias da capa: linhas compactas, com a foto pequena ou o parlamentar à esquerda. */
+  [data-cms="capa"] > section > [data-cms="cartoes"] {
+    margin: 0;
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] {
+    flex-wrap: nowrap;
+    padding: 1rem 0;
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] > a {
+    flex: 0 0 clamp(6rem, 28%, 9rem);
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] > a > img {
+    aspect-ratio: 4 / 3;
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] > div {
+    flex: 1;
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  [data-cms="capa"] [data-cms="cartao"] p {
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+
+  /* O parlamentar à esquerda, com o nome e a data na mesma linha, e o título embaixo. */
+  [data-cms="capa-parlamentares"] [data-cms="cartao"] > div {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    min-height: 3rem;
+    padding-left: 3.75rem;
+  }
+
+  [data-cms="capa-parlamentares"] [data-cms="cartao"] > div > :is(h3, [data-cms="descricao"]) {
+    flex-basis: 100%;
+  }
+
+  [data-cms="capa-parlamentares"] [data-cms="parlamentares"] {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  [data-cms="capa-parlamentares"] [data-cms="parlamentares"] .v8-avatar-base {
+    position: absolute;
+    top: 0.125rem;
+    left: 0;
+  }
+}

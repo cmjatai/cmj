@@ -147,7 +147,7 @@ class BlocoDeDestaque(BlocoDaCapa):
 
 
 class BlocoDeDestaquesPrincipais(BlocoDeDestaque):
-    """O primeiro bloco: imagem grande, crédito, título e descrição (CMS-CAP-031)."""
+    """Os destaques da redação: imagem grande, crédito, título e descrição (CMS-CAP-031)."""
 
     NOME = "destaques-principais"
     ORDEM = 10
@@ -287,9 +287,9 @@ class BlocoDeNoticiasDosParlamentares(BlocoDaCapa):
 
 
 class BlocosDaCapa:
-    """Os blocos na ordem da capa de hoje (CMS-CAP-034): destaques principais e sessões,
-    Acesso Rápido, transmissão ao vivo, vídeos, notícias institucionais e notícias dos
-    parlamentares. Só entram os que já existem no cms."""
+    """Os blocos na ordem da capa (CMS-CAP-034 e D11): transmissão ao vivo, Acesso Rápido,
+    destaques principais, sessões, vídeos, notícias institucionais e notícias dos
+    parlamentares. A abertura, com a foto e a pesquisa, vem antes e é do template."""
 
     def __init__(self, blocos=()):
         self.blocos = tuple(sorted(blocos, key=lambda bloco: bloco.ORDEM))

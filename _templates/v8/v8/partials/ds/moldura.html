@@ -1,0 +1,125 @@
+{% load v8_tags %}
+{# As peças do topo, dos menus e do rodapé, paradas em cada estado. As mesmas peças, vivas, estão na moldura desta página. #}
+<div class="flex flex-col gap-8">
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-brise</code>
+    <div class="v8-brise"></div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-servico, v8-acess-item, v8-servico-portal, v8-servico-entrar, v8-usuario-gatilho</code>
+    <div class="v8-servico z-(--z-base) rounded-md px-2">
+      <ul class="v8-acess-itens">
+        <li><button type="button" class="v8-acess-item"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-contraste"></use></svg>Desligado</button></li>
+        <li><button type="button" class="v8-acess-item" aria-pressed="true"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-libras"></use></svg>Ligado</button></li>
+        <li><button type="button" class="v8-acess-item" disabled>Desabilitado</button></li>
+      </ul>
+      <div class="v8-servico-conta">
+        <div><button type="button" class="v8-btn v8-btn-fantasma v8-servico-portal"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-voltar"></use></svg><span>Voltar ao portal antigo</span></button></div>
+        <div class="v8-usuario"><a class="v8-btn v8-btn-fantasma v8-servico-entrar" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-entrar"></use></svg>Entrar</a></div>
+        <div class="v8-usuario"><span class="v8-usuario-gatilho">{% v8_avatar "Ana Lima" "" "sm" decorativo=True %}<span class="v8-usuario-nome">Ana</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-faixa-marca, v8-acesso-painel, v8-acesso-gatilho, v8-acesso-marcas</code>
+    <div class="v8-faixa rounded-md border border-borda px-4">
+      <a class="v8-faixa-marca" href="#ds-moldura"><span class="v8-faixa-textos"><span class="v8-faixa-nome">Câmara Municipal de Exemplo</span><span class="v8-faixa-subtitulo">Poder Legislativo</span></span></a>
+      <div class="v8-acesso">
+        <div class="v8-acesso-painel"><span class="v8-acesso-gatilho"><span class="v8-acesso-sic" aria-hidden="true"></span><span>Acesso à Informação</span></span></div>
+        <div class="v8-acesso-marcas v8-acesso-marcas-na-faixa"><span class="v8-acesso-radar" role="img" aria-label="Radar da Transparência Pública"></span><span class="v8-acesso-selo" role="img" aria-label="Selo de transparência"></span></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-topbar, v8-topbar-marca, v8-menu-link, v8-menu-grupo, v8-topbar-pesquisa</code>
+    <div class="v8-topbar relative z-(--z-base) rounded-md px-4">
+      <a class="v8-topbar-marca visible mr-4 max-w-none opacity-100" href="#ds-moldura"><span class="v8-topbar-marca-nome">Câmara de Exemplo</span></a>
+      <div class="v8-menu">
+        <ul>
+          <li><a class="v8-menu-link" href="#ds-moldura"><span class="v8-menu-rotulo">Item</span></a></li>
+          <li><a class="v8-menu-link" href="#ds-moldura" aria-current="page"><span class="v8-menu-rotulo">Página atual</span></a></li>
+          <li>
+            <details class="v8-menu-grupo">
+              <summary class="v8-menu-link"><span class="v8-menu-rotulo">Grupo</span></summary>
+              <ul>
+                <li class="v8-menu-cabecalho">Cabeçalho</li>
+                <li><a class="v8-menu-link" href="#ds-moldura"><span class="v8-menu-rotulo">Filho do grupo</span></a></li>
+                <li class="v8-menu-separador" role="separator"></li>
+                <li><a class="v8-menu-link" href="#ds-moldura"><span class="v8-menu-rotulo">Outro filho</span></a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </div>
+      <a class="v8-topbar-pesquisa" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-lupa"></use></svg><span>Pesquisar</span></a>
+    </div>
+  </div>
+  <div class="grid items-start gap-8 lg:grid-cols-3">
+    <div>
+      <code class="mb-2 block text-xs text-texto-suave">v8-acess-painel, v8-acess-atalho, v8-acess-teclas</code>
+      <div class="v8-acess-painel static">
+        <ul class="v8-acess-atalhos">
+          <li><a class="v8-acess-atalho" href="#ds-moldura">Atalho <kbd>1</kbd></a></li>
+          <li><a class="v8-acess-atalho" href="#ds-moldura">Outro atalho <kbd>2</kbd></a></li>
+        </ul>
+        <div class="v8-acess-teclas"><ul><li><kbd>5</kbd> reduz a letra</li><li><kbd>6</kbd> aumenta a letra</li></ul></div>
+      </div>
+    </div>
+    <div>
+      <code class="mb-2 block text-xs text-texto-suave">v8-usuario-painel, v8-usuario-opcao, v8-usuario-grupo</code>
+      <div class="v8-usuario-painel static">
+        <p class="v8-usuario-nome-completo">Ana Lima de Exemplo</p>
+        <ul class="v8-usuario-opcoes">
+          <li><a class="v8-usuario-opcao" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-engrenagem"></use></svg><span class="v8-usuario-rotulo">Opção</span></a></li>
+          <li>
+            <details class="v8-usuario-grupo" open>
+              <summary class="v8-usuario-opcao"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-paleta"></use></svg><span class="v8-usuario-rotulo">Grupo</span><svg class="v8-icone v8-usuario-seta" aria-hidden="true"><use href="#v8-i-seta"></use></svg></summary>
+              <ul class="v8-usuario-subopcoes"><li><a class="v8-usuario-opcao" href="#ds-moldura" aria-current="page"><span class="v8-usuario-rotulo">Página atual</span></a></li></ul>
+            </details>
+          </li>
+          <li><button type="button" class="v8-btn v8-btn-fantasma">Sair da conta</button></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <code class="mb-2 block text-xs text-texto-suave">v8-sidebar, v8-sidebar-titulo, v8-menu</code>
+      <div class="v8-sidebar static h-auto rounded-md border border-borda">
+        <button type="button" class="v8-sidebar-titulo"><span class="v8-menu-rotulo">Seção</span><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-seta"></use></svg></button>
+        <div class="v8-menu block">
+          <ul>
+            <li><a class="v8-menu-link" href="#ds-moldura"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-pasta"></use></svg><span class="v8-menu-rotulo">Item</span></a></li>
+            <li><a class="v8-menu-link" href="#ds-moldura" aria-current="page"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-documento"></use></svg><span class="v8-menu-rotulo">Página atual</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-acesso-conteudo, v8-acesso-categoria, v8-acesso-link, v8-acesso-descricao</code>
+    <div class="v8-acesso-conteudo static">
+      <div class="v8-acesso-colunas">
+        <div class="v8-acesso-coluna">
+          <div class="v8-acesso-categoria">
+            <p class="v8-acesso-categoria-titulo">Categoria</p>
+            <ul class="v8-acesso-lista"><li class="v8-acesso-item"><a class="v8-acesso-link" href="#ds-moldura">Item</a><span class="v8-acesso-descricao">Descrição do item</span></li></ul>
+          </div>
+        </div>
+        <div class="v8-acesso-coluna">
+          <div class="v8-acesso-categoria">
+            <p class="v8-acesso-categoria-titulo">Outra categoria</p>
+            <ul class="v8-acesso-lista"><li class="v8-acesso-item"><a class="v8-acesso-link" href="#ds-moldura">Item com subitens</a><ul class="v8-acesso-lista"><li class="v8-acesso-item"><a class="v8-acesso-link" href="#ds-moldura">Subitem</a></li></ul></li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="v8-acesso-marcas v8-acesso-marcas-no-painel"><span class="v8-acesso-selo" role="img" aria-label="Selo de transparência"></span></div>
+    </div>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-trilha</code>
+    <nav class="v8-trilha p-0" aria-label="Trilha de exemplo"><ol class="flex"><li><a href="#ds-moldura">Início</a></li><li><a href="#ds-moldura">Seção</a></li><li aria-current="page">Página</li></ol></nav>
+  </div>
+  <div>
+    <code class="mb-2 block text-xs text-texto-suave">v8-hero, v8-hero-miolo</code>
+    <div class="v8-hero rounded-md border border-borda"><div class="v8-hero-miolo"><p class="v8-pagina-titulo">Título da página institucional</p><p>Uma linha de apresentação.</p></div></div>
+  </div>
+</div>

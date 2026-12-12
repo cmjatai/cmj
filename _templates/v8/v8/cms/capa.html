@@ -1,11 +1,10 @@
 {% extends "v8/layouts/landing.html" %}
 {% load v8_tags %}
-{# Capa do portal no v8 (docs/specs/cms/capa-destaques.md, CMS-CAP-030 a 037): os blocos que já existem no cms, na ordem da capa, cada um pelo parcial dele; o bloco sem dados não aparece. O título de primeiro nível é o nome da casa, que o cabeçalho já mostra: fica só para o leitor de tela. #}
+{# Capa do portal no v8 (docs/specs/cms/capa-destaques.md, CMS-CAP-030 a 039): a abertura, com a foto da Câmara e a pesquisa, e os blocos que já existem no cms, na ordem da capa, cada um pelo parcial dele; o bloco sem dados não aparece. #}
 {% block meta %}{% include "v8/partials/cms/metadados.html" %}{% endblock %}
+{% block hero %}{% v8_identidade as casa %}{% include "v8/partials/cms/capa/abertura.html" with municipio=casa.municipio %}{% endblock %}
 {% block content %}
-  {% v8_identidade as casa %}
   <div data-cms="capa">
-    <h1 data-so-leitor>{{ casa.nome }}</h1>
     {% for bloco in capa.blocos %}{% include bloco.parcial with dados=bloco.dados %}{% endfor %}
   </div>
 {% endblock %}

@@ -269,7 +269,7 @@ class SessoesProntas:
 
 
 class BlocoDeSessoes:
-    """O bloco "Sessões em Destaque", entre os destaques principais e o Acesso Rápido
+    """O bloco "Sessões em Destaque", logo depois dos destaques principais
     (CMS-CSE-010). A lista não depende de quem pede (CMS-CSE-008). Todo registro leva ao
     resumo da sessão, pelo nome da rota do sistema legislativo, também o de pauta em
     elaboração (CMS-CSE-011 e 042; D5)."""

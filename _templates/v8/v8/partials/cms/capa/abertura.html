@@ -1,0 +1,15 @@
+{% load v8_tags %}
+{# Abertura da capa (docs/specs/cms/capa-destaques.md, CMS-CAP-038 e 039): o título de primeiro nível, a pesquisa, um formulário comum que funciona sem JavaScript, e a foto da Câmara, vista entre os brises, que se abrem uma vez ao carregar. Recebe municipio. #}
+<section class="v8-abertura" data-cms="abertura" aria-labelledby="cms-capa-titulo">
+  <div class="v8-abertura-texto">
+    <h1 class="v8-abertura-titulo" id="cms-capa-titulo">Acompanhe o que a Câmara decide{% if municipio %} por {{ municipio }}{% endif %}</h1>
+    <form class="v8-pesquisa" role="search" method="get" action="/pesquisar/">
+      <label class="v8-pesquisa-rotulo" for="cms-capa-pesquisa">Pesquise leis, projetos, sessões e notícias</label>
+      <div class="v8-pesquisa-linha">
+        <input class="v8-pesquisa-campo" type="search" id="cms-capa-pesquisa" name="q" autocomplete="off" required>
+        <button type="submit" class="v8-btn v8-btn-primario"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-lupa"></use></svg>Pesquisar</button>
+      </div>
+    </form>
+  </div>
+  <div class="v8-fachada"><img class="v8-fachada-foto" src="{% v8_imagem 'capa/fachada-1280.webp' %}" srcset="{% v8_imagem 'capa/fachada-640.webp' %} 640w, {% v8_imagem 'capa/fachada-960.webp' %} 960w, {% v8_imagem 'capa/fachada-1280.webp' %} 1280w" sizes="(width < 64rem) 100vw, 58vw" width="1280" height="720" alt="Fachada da Câmara Municipal, com brises laranja entre aletas brancas, e as palmeiras da praça" fetchpriority="high"></div>
+</section>

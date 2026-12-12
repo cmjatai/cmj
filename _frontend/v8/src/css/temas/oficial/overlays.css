@@ -46,6 +46,7 @@
   .v8-overlay-titulo {
     flex: 1;
     font-family: var(--fonte-titulo);
+    font-stretch: var(--fonte-titulo-largura);
     min-width: 0;
     margin: 0;
     font-size: 1.05rem;
@@ -144,8 +145,8 @@
 
   .v8-lateral-docked {
     position: sticky;
-    top: var(--altura-topbar);
-    height: calc(100dvh - var(--altura-topbar));
+    top: calc(var(--altura-topbar) + var(--altura-brise));
+    height: calc(100dvh - var(--altura-topbar) - var(--altura-brise));
   }
 
   .v8-lateral-docked.v8-lateral-left {
@@ -158,7 +159,7 @@
 
   .v8-lateral-push {
     position: fixed;
-    top: var(--altura-topbar);
+    top: calc(var(--altura-topbar) + var(--altura-brise));
     bottom: 0;
     z-index: var(--z-drawer);
     box-shadow: var(--sombra-lateral);

@@ -380,8 +380,10 @@ def test_destaques_principais_com_imagem_grande_credito_titulo_e_descricao(
 def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(redacao, abrir, ligada):
     html = abrir().content.decode()
     assert 'data-v8-layout="landing"' in html
-    assert re.search(r"<h1 data-so-leitor>[^<]+</h1>", html)
+    (titulo,) = re.findall(r"<h1[^>]*>([^<]+)</h1>", html)
+    assert titulo.startswith("Acompanhe o que a Câmara decide")
     capa = miolo(html)
+    assert '<h2 id="cms-capa-destaques">Destaques</h2>' in capa
     assert capa.index('data-cms="capa-destaques"') < capa.index(
         'data-cms="capa-institucionais"'
     )
@@ -393,12 +395,12 @@ def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(redacao, abrir, l
     # o bloco sem item não aparece, nem como espaço vazio
     ItemDeDestaque.objects.filter(destaque__chave="noticias_secundarias").delete()
     assert 'data-cms="capa-institucionais"' not in abrir().content.decode()
-    # a ordem do registro é a da capa de hoje
+    # a ordem do registro: primeiro o que acontece agora e o que a pessoa vem buscar (D11)
     assert [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos] == [
+        BlocoDaTransmissaoAoVivo.NOME,
+        BlocoDeAcessoRapido.NOME,
         BlocoDeDestaquesPrincipais.NOME,
         BlocoDeSessoes.NOME,
-        BlocoDeAcessoRapido.NOME,
-        BlocoDaTransmissaoAoVivo.NOME,
         BlocoDaTvCamara.NOME,
         BlocoDeNoticiasInstitucionais.NOME,
         BlocoDeNoticiasDosParlamentares.NOME,
@@ -414,6 +416,30 @@ def test_capa_registra_o_bloco_de_acesso_rapido(abrir, ligada):
     assert 'data-cms="acesso-rapido"' in capa
     assert '<h2 id="cms-acesso-rapido-titulo">' in capa
     assert 'data-vue-island="cms-acesso-rapido"' in capa
+
+
+@pytest.mark.spec("CMS-CAP-038")
+@pytest.mark.spec("CMS-CAP-039")
+def test_abertura_tem_a_pesquisa_sem_javascript_e_a_foto_da_camara(
+    redacao, abrir, ligada
+):
+    html = abrir().content.decode()
+    abertura = html[html.index('data-cms="abertura"') : html.index('data-cms="capa"')]
+    # fora do miolo, na largura da página
+    assert html.index('data-cms="abertura"') < html.index('<div class="v8-conteudo">')
+    assert (
+        '<form class="v8-pesquisa" role="search" method="get" action="/pesquisar/">'
+        in abertura
+    )
+    assert '<label class="v8-pesquisa-rotulo" for="cms-capa-pesquisa">' in abertura
+    campo = re.search(r"<input[^>]*>", abertura).group(0)
+    assert 'id="cms-capa-pesquisa"' in campo and 'name="q"' in campo
+    # nada da requisição volta ao campo (CMS-CAP-043)
+    assert "value=" not in campo and "<script" not in abertura
+    foto = re.search(r"<img[^>]*>", abertura).group(0)
+    assert re.search(r'alt="[^"]{20,}"', foto)
+    assert 'width="1280" height="720"' in foto and "loading=" not in foto
+    assert "http" not in foto
 
 
 @pytest.mark.spec("CMS-CAP-037")

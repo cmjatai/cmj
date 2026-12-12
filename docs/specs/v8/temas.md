@@ -1,7 +1,7 @@
 # V8: temas e modos
 
 Status: implementado
-Última verificação: 2026-11-22 (branch `refact_v8`, sobre o commit `2ba9aef96`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/v8/services/s_global.py`, `_frontend/v8/src/css/app.css`,
 `_frontend/v8/src/css/temas/`, `cmj/v8/views.py`
 Testes: `cmj/v8/tests/test_temas.py`, `cmj/v8/tests/test_ds.py`,
@@ -50,7 +50,7 @@ Regras de outras specs que mudam com esta (D2):
 
 - V8-TEMA-001 [implementado] Tema é o design; modo é `claro` ou `escuro`. Todo tema define os dois
   modos. Trocar o tema não muda o modo, e trocar o modo não muda o tema. Evidência:
-  `cmj/v8/services/s_global.py:168`, `_frontend/v8/src/core/shell.js:242`.
+  `cmj/v8/services/s_global.py:168`, `_frontend/v8/src/core/shell.js:244`.
 - V8-TEMA-002 [implementado] Os temas são um registro fixo em `s_global.TEMAS`, de nome para rótulo,
   com `oficial` como padrão. O nome tem só minúsculas, dígitos e hífen, começa por letra e não é o
   nome de um modo. Registro fora dessas regras impede o projeto de subir. Evidência:
@@ -64,18 +64,18 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-010 [implementado] `css/temas/oficial/` reúne o CSS padrão do v8: tokens, elementos HTML,
   shell, componentes, overlays e componentes base. Só o oficial declara `@theme` e classes de
   componente. Evidência: `_frontend/v8/src/css/temas/oficial/index.css:5`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:150`.
-- V8-TEMA-011 [implementado] Tokens (`--cor-*`, `--z-*`, `--duracao`, `--curva`, `--largura-*`,
-  `--altura-*`, `--raio*`, `--deslocamento-*`, `--fonte-*`, `--sombra-*`) só são definidos no
+  `_frontend/v8/src/css/temas/oficial/tokens.css:236`.
+- V8-TEMA-011 [implementado] Tokens (`--paleta-*`, `--cor-*`, `--z-*`, `--duracao*`, `--curva`,
+  `--largura-*`, `--altura-*`, `--raio*`, `--deslocamento-*`, `--fonte-*`, `--sombra-*`) só são definidos no
   `tokens.css` de um tema. Camadas e movimento (`--z-*`, `--duracao`, `--curva`) só no oficial.
   Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:2`.
 - V8-TEMA-012 [implementado] Cor literal só existe no `tokens.css` de um tema. Evidência:
   `_frontend/v8/src/css/temas/oficial/tokens.css:2`.
 - V8-TEMA-013 [implementado] No oficial, toda `--cor-*` tem valor no modo claro, no escuro e no
   bloco que vale sem modo escolhido, que segue `prefers-color-scheme` sem JavaScript. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:6`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:77`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:109`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:23`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:144`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:185`.
 - V8-TEMA-014 [implementado] Um tema só redefine tokens que existem no oficial, sempre sob
   `:root[data-tema="<nome>"]`. Cor redefinida aparece nos três blocos do tema (claro, escuro e sem
   modo escolhido), para que a cor de um modo não vaze para o outro. Evidência:
@@ -87,19 +87,30 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-016 [implementado] O `@theme inline` do oficial é o único e expõe ao Tailwind as cores
   semânticas, as fontes e os raios, por `var()`. Com isso as utilities seguem o tema e o modo em
   vigor. A paleta padrão do Tailwind continua fora. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:150`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:236`.
 - V8-TEMA-017 [implementado] `font-family` e `box-shadow` fora do `tokens.css` usam token, e
   `border-radius` usa token, `0` ou `50%`. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:59`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:69`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:122`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:124`,
   `_frontend/v8/src/css/temas/oficial/shell.css:12`.
+- V8-TEMA-018 [implementado] O oficial tem uma paleta própria, a da casa: tokens `--paleta-*`, de valor
+  fixo e iguais nos dois modos, com as cores da foto da fachada da Câmara
+  (`_frontend/v8/fotos/foto_chao_camara_paisagem.jpg`). São cinco matizes: céu, brise, palmeira,
+  areia e ipê, mais o branco das aletas. O tom medido na foto está marcado no arquivo; os outros são
+  o mesmo matiz, mais claro ou mais escuro. Só o valor de uma `--cor-*` usa a paleta: CSS,
+  componente e template usam a cor semântica (D11). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:31`, `_frontend/v8/src/css/temas/oficial/tokens.css:62`.
+- V8-TEMA-019 [implementado] O azul do céu é a cor da ação. O laranja do brise é o acento
+  (`--cor-acento`, `-forte` para texto e `-suave` para fundo) e marca só o que está acontecendo: a
+  página em que a pessoa está, o que está ao vivo, a estreia marcada. Em todo tema e nos dois
+  modos, texto, ação e estados têm contraste de ao menos 4,5:1 com o fundo deles, e o foco e o
+  acento, de ao menos 3:1, calculado no teste. Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:72`, `_frontend/v8/src/css/temas/oficial/shell.css:1217`.
 
 ### Aplicação
 
 - V8-TEMA-020 [implementado] Toda página do v8 sai com `<html data-tema="<nome>">`, sempre com um
   nome do registro: o tema que a página de prévia fixa, senão o do cookie `v8_tema` se estiver no
   registro, senão `oficial`. Evidência: `cmj/v8/services/s_global.py:155`,
-  `cmj/v8/templatetags/v8_tags.py:52`, `_templates/v8/base_v8.html:3`.
+  `cmj/v8/templatetags/v8_tags.py:53`, `_templates/v8/base_v8.html:3`.
 - V8-TEMA-021 [implementado] `#v8-global` informa `tema`, sempre um nome do registro, e `modo`, que
   é `claro`, `escuro` ou `null`. Evidência: `cmj/v8/services/s_global.py:324`,
   `_frontend/v8/src/stores/GlobalStore.js:25`.
@@ -110,10 +121,21 @@ Regras de outras specs que mudam com esta (D2):
   Funciona sem JavaScript. Evidência: `cmj/v8/views.py:565`, `_templates/v8/v8/ds/vitrine.html:4`.
 - V8-TEMA-024 [implementado] `/v8/ds/temas/` lista os temas do registro, na ordem dele, cada um com
   rótulo, link para a prévia e o botão de usar, e marca o tema em vigor. Evidência:
-  `cmj/v8/services/s_ds.py:124`, `_templates/v8/v8/ds/temas.html:6`.
+  `cmj/v8/services/s_ds.py:138`, `_templates/v8/v8/ds/temas.html:6`.
 - V8-TEMA-025 [implementado] Ao carregar a página e ao trocar o modo, `<meta name="theme-color">`
   recebe o valor de `--cor-barra-navegador` em vigor, que cada tema pode redefinir. Evidência:
-  `_frontend/v8/src/core/shell.js:242`.
+  `_frontend/v8/src/core/shell.js:244`.
+- V8-TEMA-026 [implementado] O v8 tem uma família de letra só, a Archivo (licença livre OFL), num
+  arquivo variável de peso e largura servido pelo próprio portal, sem pedido a terceiros. Nos
+  títulos ela fica mais larga, pelo token `--fonte-titulo-largura`; no texto, na largura normal.
+  Enquanto o arquivo não chega, ou sem ele, vale a fonte do sistema. Um tema pode trocar as fontes
+  pelos tokens, mas não declara `@font-face` (V8-TEMA-015) (D10). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:11`, `_frontend/v8/src/css/temas/oficial/tokens.css:136`, `_frontend/v8/src/css/temas/oficial/elementos.css:11`.
+- V8-TEMA-027 [implementado] O texto corrido das páginas do site para em `--largura-leitura`, cerca de
+  80 letras por linha. Imagem, tabela e galeria continuam na largura da página. Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:159`, `_frontend/v8/src/css/temas/oficial/tokens.css:116`.
+- V8-TEMA-028 [implementado] Nenhum arquivo de `src/assets/`, que o build copia inteiro para o
+  `dist/`, passa de 2 MiB: acima disso o plugin do service worker interrompe o build. A foto
+  original fica em `_frontend/v8/fotos/`, fora do que é publicado, e o site usa as versões
+  reduzidas de `assets/imgs/`. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`.
 
 ## Requisitos de segurança
 
@@ -124,7 +146,7 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-041 [implementado] Qualquer pessoa, inclusive anônima, pode usar um tema no próprio
   navegador (D9). A rota aceita só `POST` com CSRF e não grava nada além do cookie, que só muda a
   aparência daquele navegador. Item da varredura: 1. Evidência: `cmj/v8/views.py:571`,
-  `cmj/v8/services/s_ds.py:17`.
+  `cmj/v8/services/s_ds.py:18`.
 - V8-TEMA-042 [implementado] O redirecionamento depois de usar um tema é fixo: `next`, `Referer` e o
   corpo da requisição são ignorados. Item da varredura: 6. Evidência: `cmj/v8/views.py:576`.
 - V8-TEMA-043 [implementado] O cookie `v8_tema` sai com `Path=/` (V8-ARQ-004), `SameSite=Lax`,
@@ -176,9 +198,19 @@ Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código e
   cookie só muda a aparência do próprio navegador, sem dado pessoal nem efeito para outros.
   Decisão (2026-11-22): qualquer pessoa, inclusive anônima.
 
+- D10. Fonte própria. A versão de 2026-11-22 usava só a fonte do sistema, e a aparência mudava de um
+  computador para outro. Recomendação: a Archivo, uma família só, hospedada no portal, mais larga
+  nos títulos, como o prédio. Alternativa: continuar na fonte do sistema. Decisão (2026-12-11): a
+  Archivo.
+- D11. Paleta. Pedido do responsável (2026-12-11): a foto da fachada é a inspiração das cores do
+  portal. Na implementação, a paleta fica numa camada própria de tokens, e as cores semânticas
+  apontam para ela; o fundo é claro e frio, como a nuvem da foto, e não creme, para o laranja
+  aparecer só onde informa. O topo do oficial passa a seguir a superfície, e os temas verde,
+  terracota e contraste trocam a antiga cor do topo pela cor profunda (`shell.md`, V8-SHELL-064).
+
 ## Fora do escopo
 
 - Guardar o tema no perfil do usuário, no banco.
-- Fontes web: os temas usam pilhas de fontes do sistema, sem `@font-face`.
+- Fonte web pedida a outro servidor, e itálico próprio da Archivo: o navegador inclina a letra normal.
 - Carregar o CSS de cada tema separadamente: todos vão no mesmo arquivo.
 - Rebuild de `dist/`.

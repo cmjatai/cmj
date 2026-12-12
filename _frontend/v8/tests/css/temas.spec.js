@@ -9,10 +9,13 @@ import {
   arquivosDoTema,
   blocos,
   blocosDeCor,
+  contraste,
   cores,
+  declaracoes,
   ler,
   partesDoSeletor,
   pastasDeTema,
+  resolvedor,
   semComentarios,
   variaveis
 } from './apoio'
@@ -68,6 +71,92 @@ describe('CSS dos temas', () => {
     expect(claro.corpo).toMatch(/color-scheme:\s*light/)
     expect(escuro.corpo).toMatch(/color-scheme:\s*dark/)
     expect(sistema.corpo).toMatch(/color-scheme:\s*dark/)
+  })
+
+  it('V8-TEMA-018: a paleta da casa é só do oficial, com valor fixo, e só as cores a usam', () => {
+    const { claro } = blocosDeCor(tokensOficial(), ':root')
+    const tons = [...declaracoes(claro.corpo).matchAll(/(--paleta-[a-z0-9-]+)\s*:\s*([^;]+);/g)]
+    expect(tons.length).toBeGreaterThan(20)
+    tons.forEach(([, nome, valor]) => expect(valor, nome).toMatch(/^#[0-9a-f]{6}$/))
+    // quem a usa é o valor de uma --cor-*, e mais ninguém
+    semComentarios(tokensOficial())
+      .split('\n')
+      .filter(linha => linha.includes('var(--paleta-'))
+      .forEach(linha => expect(linha).toMatch(/^\s*--cor-[a-z0-9-]+: var\(--paleta-[a-z0-9-]+\);$/))
+    const fora = fontes()
+      .filter(f => f !== path.join(OFICIAL, 'tokens.css'))
+      .filter(f => /--paleta-/.test(semComentarios(ler(f))))
+    expect(fora).toEqual([])
+  })
+
+  it('V8-TEMA-019: texto, ação, foco e acento têm contraste no claro e no escuro, em todo tema', () => {
+    const pares = [
+      ['texto', 'fundo', 7],
+      ['texto', 'superficie-2', 7],
+      ['texto-suave', 'fundo', 4.5],
+      ['texto-suave', 'superficie-2', 4.5],
+      ['primaria', 'superficie', 4.5],
+      ['primaria', 'fundo', 4.5],
+      ['sobre-primaria', 'primaria', 4.5],
+      ['sobre-perigo', 'perigo', 4.5],
+      ['sucesso', 'superficie', 4.5],
+      ['aviso', 'superficie', 4.5],
+      ['info', 'superficie', 4.5],
+      ['perigo', 'superficie', 4.5],
+      ['acento-forte', 'superficie', 4.5],
+      ['acento-forte', 'acento-suave', 4.5],
+      ['acento', 'superficie', 3],
+      ['realce', 'fundo', 3],
+      ['sobre-topo', 'topo', 7],
+      ['sobre-profunda', 'profunda', 4.5],
+      ['realce-profunda', 'profunda', 3]
+    ]
+    const baixos = []
+    pastasDeTema().forEach(nome => {
+      ;['claro', 'escuro'].forEach(modo => {
+        const cor = resolvedor(nome, modo)
+        pares.forEach(([frente, tras, minimo]) => {
+          const razao = contraste(cor(`--cor-${frente}`), cor(`--cor-${tras}`))
+          if (!(razao >= minimo)) {
+            baixos.push(`${nome} ${modo}: ${frente} sobre ${tras} = ${razao.toFixed(2)}`)
+          }
+        })
+      })
+    })
+    expect(baixos).toEqual([])
+  })
+
+  it('V8-TEMA-026: a fonte é servida pelo portal, com a licença ao lado, e nada vem de fora', () => {
+    const css = semComentarios(tokensOficial())
+    const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1])
+    expect(faces.length).toBe(1)
+    const endereco = /url\("([^"]+)"\)/.exec(faces[0])[1]
+    expect(endereco).toMatch(/^\/fonts\//)
+    expect(fs.existsSync(path.join(RAIZ, 'src/assets', endereco))).toBe(true)
+    expect(fs.existsSync(path.join(RAIZ, 'src/assets/fonts/archivo-OFL.txt'))).toBe(true)
+    expect(faces[0]).toMatch(/font-display:\s*swap/)
+    expect(css).toMatch(/--fonte-base:\s*"Archivo", system-ui/)
+    expect(fontes().filter(f => /https?:\/\//.test(semComentarios(ler(f))) && f.endsWith('.css'))).toEqual([])
+  })
+
+  it('V8-TEMA-027: o texto corrido das páginas para na largura de leitura', () => {
+    const css = semComentarios(ler(path.join(OFICIAL, 'elementos.css')))
+    expect(css).toMatch(/\[data-cms="pagina"\]:not\(\[class\]\) :where\(p[^{]+\{\s*max-width: var\(--largura-leitura\);/)
+  })
+
+  it('V8-TEMA-028: nenhum arquivo publicado do frontend passa do limite do service worker', () => {
+    const limite = 2 * 1024 * 1024
+    const grandes = []
+    const ver = pasta => fs.readdirSync(pasta, { withFileTypes: true }).forEach(item => {
+      const caminho = path.join(pasta, item.name)
+      if (item.isDirectory()) {
+        ver(caminho)
+      } else if (fs.statSync(caminho).size > limite) {
+        grandes.push(path.relative(RAIZ, caminho))
+      }
+    })
+    ver(path.join(RAIZ, 'src/assets'))
+    expect(grandes).toEqual([])
   })
 
   it('V8-TEMA-014: um tema só redefine tokens do oficial, e cada cor nos três blocos', () => {

@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia, todas na recomendação
-Última verificação: 2026-12-05 (commit `11df6a55b`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/cms/services/s_capa.py`, `cmj/cms/conferencia/capa.py`,
 `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html`
 Testes: `cmj/cms/tests/test_capa_parlamentares.py`
@@ -103,7 +103,7 @@ um parlamentar, 2 dos 10 cartões mudariam.
   (`listagem.md`, CMS-LIS-022; D4). Evidência: `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:7`.
 - CMS-CPL-013 [implementado] Em tela larga, o bloco fica lado a lado com as "Notícias
   Institucionais", em duas colunas; em tela estreita, um sob o outro. O bloco que está sozinho
-  ocupa a largura toda (D5). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:369`.
+  ocupa a largura toda (D5). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:376`.
 
 ### Conferência
 

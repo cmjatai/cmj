@@ -1,0 +1,65 @@
+{% load v8_tags %}
+{# As cores da foto da fachada (docs/specs/v8/temas.md, V8-TEMA-018). As classes ficam por extenso para o Tailwind as encontrar. #}
+<figure class="mb-8">
+  <img class="aspect-[5/2] w-full rounded-t-lg object-cover object-[50%_62%]" src="{% v8_imagem 'capa/fachada-1280.webp' %}" alt="Fachada da Câmara Municipal" loading="lazy">
+  <ul class="grid grid-cols-7 overflow-hidden rounded-b-lg" aria-label="Cores medidas na foto">
+    <li class="h-16 bg-(--paleta-ceu-500)"><span class="sr-only">Céu</span></li>
+    <li class="h-16 bg-(--paleta-brise-500)"><span class="sr-only">Brises</span></li>
+    <li class="h-16 bg-(--paleta-ipe-500)"><span class="sr-only">Bancos</span></li>
+    <li class="h-16 bg-(--paleta-areia-300)"><span class="sr-only">Piso claro</span></li>
+    <li class="h-16 bg-(--paleta-areia-500)"><span class="sr-only">Piso na sombra</span></li>
+    <li class="h-16 bg-(--paleta-palmeira-500)"><span class="sr-only">Gramado</span></li>
+    <li class="h-16 bg-(--paleta-palmeira-900)"><span class="sr-only">Palmeiras</span></li>
+  </ul>
+</figure>
+<div class="flex flex-col gap-6">
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Céu</h3>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-50)"></span><code class="text-sm">--paleta-ceu-50</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-100)"></span><code class="text-sm">--paleta-ceu-100</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-200)"></span><code class="text-sm">--paleta-ceu-200</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-300)"></span><code class="text-sm">--paleta-ceu-300</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-500)"></span><code class="text-sm">--paleta-ceu-500</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-600)"></span><code class="text-sm">--paleta-ceu-600</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-700)"></span><code class="text-sm">--paleta-ceu-700</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-800)"></span><code class="text-sm">--paleta-ceu-800</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ceu-900)"></span><code class="text-sm">--paleta-ceu-900</code></li>
+    </ul>
+  </div>
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Brise</h3>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-brise-100)"></span><code class="text-sm">--paleta-brise-100</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-brise-300)"></span><code class="text-sm">--paleta-brise-300</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-brise-500)"></span><code class="text-sm">--paleta-brise-500</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-brise-600)"></span><code class="text-sm">--paleta-brise-600</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-brise-700)"></span><code class="text-sm">--paleta-brise-700</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-aleta)"></span><code class="text-sm">--paleta-aleta</code></li>
+    </ul>
+  </div>
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Palmeira</h3>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-palmeira-300)"></span><code class="text-sm">--paleta-palmeira-300</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-palmeira-500)"></span><code class="text-sm">--paleta-palmeira-500</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-palmeira-700)"></span><code class="text-sm">--paleta-palmeira-700</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-palmeira-900)"></span><code class="text-sm">--paleta-palmeira-900</code></li>
+    </ul>
+  </div>
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Areia</h3>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-areia-300)"></span><code class="text-sm">--paleta-areia-300</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-areia-500)"></span><code class="text-sm">--paleta-areia-500</code></li>
+    </ul>
+  </div>
+  <div>
+    <h3 class="mb-3 text-sm font-semibold text-texto-suave">Ipê</h3>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ipe-300)"></span><code class="text-sm">--paleta-ipe-300</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ipe-500)"></span><code class="text-sm">--paleta-ipe-500</code></li>
+      <li class="flex items-center gap-3"><span class="block size-10 shrink-0 rounded-md border border-borda bg-(--paleta-ipe-700)"></span><code class="text-sm">--paleta-ipe-700</code></li>
+    </ul>
+  </div>
+</div>

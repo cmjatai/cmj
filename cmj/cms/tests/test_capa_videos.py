@@ -414,18 +414,20 @@ def test_blocos_com_os_cartoes_na_capa(tv, abrir, ligada, leitor):
     Pagina.objects.filter(pk=pagina.pk).update(titulo="Sessão <b>no ar</b>")
     html = abrir().content.decode()
     capa = miolo(html)
-    # a ordem: Acesso Rápido, transmissão, TV Câmara e as Notícias Institucionais
+    # a ordem: a transmissão abre os blocos; a TV Câmara vem depois dos destaques e das
+    # sessões, antes das Notícias Institucionais
     assert capa.index('data-cms="capa-ao-vivo"') < capa.index(
         'data-cms="capa-tv-camara"'
     )
     nomes = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
-    assert nomes.index(BlocoDeDestaquesPrincipais.NOME) < nomes.index(
-        BlocoDeAcessoRapido.NOME
+    assert nomes[:3] == [
+        BlocoDaTransmissaoAoVivo.NOME,
+        BlocoDeAcessoRapido.NOME,
+        BlocoDeDestaquesPrincipais.NOME,
+    ]
+    assert nomes.index(BlocoDaTvCamara.NOME) + 1 == nomes.index(
+        BlocoDeNoticiasInstitucionais.NOME
     )
-    assert nomes[
-        nomes.index(BlocoDeAcessoRapido.NOME)
-        + 1 : nomes.index(BlocoDeNoticiasInstitucionais.NOME)
-    ] == [BlocoDaTransmissaoAoVivo.NOME, BlocoDaTvCamara.NOME]
 
     ao_vivo = bloco(html, "capa-ao-vivo")
     assert '<h2 id="cms-capa-ao-vivo">TV Câmara - Ao Vivo</h2>' in ao_vivo
@@ -487,13 +489,14 @@ def test_titulo_do_cartao_igual_na_capa_e_na_lista_e_grade(tv):
     )
     assert regra and "font-size: 1rem" in regra.group(1)
     assert '[data-cms="cartao-de-video"]:not([class]) h2 {' not in css
-    # os cartões da TV Câmara usam a grade da lista de vídeos; o da transmissão fica
-    # centrado e mais largo, sem passar de dois terços
+    # os cartões da TV Câmara usam a grade da lista de vídeos; o da transmissão é uma
+    # faixa na cor de acento, com a miniatura ao lado do título
     assert "repeat(auto-fill, minmax(min(100%, 16rem), 1fr))" in css
     transmissao = re.search(r'\[data-cms="capa-ao-vivo"\][^{]+\{([^}]+)\}', css).group(
         1
     )
-    assert "calc(200% / 3)" in transmissao and "margin-inline: auto" in transmissao
+    assert "display: flex" in transmissao
+    assert "background: var(--cor-acento-suave)" in transmissao
     # os dois blocos ocupam a largura toda: só as notícias ficam lado a lado
     assert '[data-cms="capa"]:not([class]) > * {\n      grid-column: 1 / -1;' in css
 
