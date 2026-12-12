@@ -1449,6 +1449,85 @@
     outline: none;
   }
 
+  /*
+   * Voltar ao topo (V8-SHELL-067): preso ao canto de baixo, à direita, da área de conteúdo, e por isso
+   * longe da doca e do drawer que empurra a página. No fim, para em cima do rodapé. A margem de cima
+   * desconta a altura dele: o botão não ocupa espaço na página. O ao_topo.js diz quando aparece.
+   */
+  .v8-ao-topo {
+    --v8-lado: 3rem;
+    --v8-folga: 1rem;
+
+    position: sticky;
+    bottom: var(--v8-folga);
+    z-index: calc(var(--z-sticky) - 1);
+    display: grid;
+    place-items: center;
+    width: var(--v8-lado);
+    height: var(--v8-lado);
+    margin: calc(-1 * (var(--v8-lado) + var(--v8-folga))) var(--v8-folga) var(--v8-folga) auto;
+    padding: 0;
+    border: 2px solid var(--cor-superficie);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    box-shadow: var(--sombra-2);
+    cursor: pointer;
+    /* Escondido também do Tab e do leitor de tela. */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity var(--duracao) var(--curva),
+      transform var(--duracao) var(--curva),
+      visibility var(--duracao) var(--curva),
+      background-color var(--duracao) var(--curva);
+  }
+
+  .v8-ao-topo[data-v8-visivel] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .v8-ao-topo:hover {
+    background: var(--cor-primaria-forte);
+  }
+
+  .v8-ao-topo > .v8-icone {
+    width: 1.5rem;
+    height: 1.5rem;
+    transform: rotate(-90deg);
+  }
+
+  /* O foco que volta ao começo da página não desenha contorno nela. */
+  .v8-body:focus {
+    outline: none;
+  }
+
+  /*
+   * Em tela estreita ou baixa, o rodapé é quase da altura da tela, e parar em cima dele esconderia o
+   * botão no fim da página: ali ele fica fixo, e o rodapé termina com o espaço dele.
+   */
+  @media (width < 48rem), (height < 40rem) {
+    .v8-ao-topo {
+      position: fixed;
+      right: var(--v8-folga);
+      bottom: calc(var(--v8-folga) + env(safe-area-inset-bottom, 0px));
+      margin: 0;
+    }
+
+    .v8-shell:has(.v8-ao-topo) .v8-rodape-base {
+      padding-bottom: 4rem;
+    }
+  }
+
+  @media print {
+    .v8-ao-topo {
+      display: none;
+    }
+  }
+
   .v8-conteudo {
     padding: 1rem 1.25rem 2.5rem;
   }

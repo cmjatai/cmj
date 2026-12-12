@@ -25,6 +25,10 @@ from cmj.cms.services.s_capa import (
     MontadorDaCapa,
 )
 from cmj.cms.services.s_capa_sessoes import BlocoDeSessoes
+from cmj.cms.services.s_capa_solucoes import (
+    BlocoDeSolucoesDaCamara,
+    BlocoDeSolucoesDeTerceiros,
+)
 from cmj.cms.services.s_capa_videos import BlocoDaTransmissaoAoVivo, BlocoDaTvCamara
 from cmj.cms.tests.cenario import CenarioDoSigad
 from cmj.cms.tests.test_acesso_rapido import Acessos
@@ -389,7 +393,8 @@ def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(
     assert 'data-cms="capa-institucionais"' not in abrir().content.decode()
     ativos = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
     todos = [bloco.NOME for bloco in BlocosDaCapa.todos().blocos]
-    assert todos == [*ativos, BlocoDeNoticiasInstitucionais.NOME]
+    assert BlocoDeNoticiasInstitucionais.NOME in todos
+    assert [n for n in todos if n != BlocoDeNoticiasInstitucionais.NOME] == ativos
     monkeypatch.setattr(BlocoDeNoticiasInstitucionais, "ATIVO", True)
     html = abrir().content.decode()
     assert 'data-v8-layout="landing"' in html
@@ -422,6 +427,8 @@ def test_blocos_na_ordem_da_capa_com_titulos_e_sem_bloco_vazio(
         BlocoDaTvCamara.NOME,
         BlocoDeNoticiasDosParlamentares.NOME,
         BlocoDeNoticiasInstitucionais.NOME,
+        BlocoDeSolucoesDaCamara.NOME,
+        BlocoDeSolucoesDeTerceiros.NOME,
     ]
 
 

@@ -1405,3 +1405,38 @@ def test_identidade_vem_do_cadastro_da_casa_com_padrao_sem_cadastro():
 
     assert s_casa.MiniaturaDoBrasao(Backend()).url("logo.png") == "/mini.png"
     assert pedidos == [("logo.png", {"size": (128, 0), "detail": True})]
+
+
+@pytest.mark.spec("V8-SHELL-067")
+def test_botao_de_voltar_ao_topo_nos_layouts_com_shell():
+    for layout in ("landing", "app_topbar", "app_sidebar"):
+        html = pagina_no_layout(layout, contexto=COM_SIDEBAR)
+        # um só, dentro do main, depois do conteúdo
+        assert html.count("data-v8-ao-topo") == 1, layout
+        principal = html[html.index('<main id="conteudo"') : html.index("</main>")]
+        botao = principal[principal.rindex("<button") :]
+        assert botao.startswith(
+            '<button type="button" class="v8-ao-topo" data-v8-ao-topo '
+            'aria-label="Voltar ao topo" title="Voltar ao topo">'
+        ), layout
+        # quem o mostra é o JavaScript: o HTML chega com ele escondido
+        assert "data-v8-visivel" not in botao
+    assert "data-v8-ao-topo" not in pagina_no_layout("minimal")
+
+    css = (DIR_CSS_OFICIAL / "shell.css").read_text("utf-8")
+    regra = re.search(r"\n  \.v8-ao-topo \{([^}]*)\}", css).group(1)
+    for declaracao in (
+        "position: sticky;",
+        "bottom: var(--v8-folga);",
+        # embaixo da topbar, dos painéis, dos drawers e dos modals
+        "z-index: calc(var(--z-sticky) - 1);",
+        "visibility: hidden;",
+    ):
+        assert declaracao in regra, declaracao
+    visivel = re.search(r"\.v8-ao-topo\[data-v8-visivel\] \{([^}]*)\}", css).group(1)
+    assert "visibility: visible;" in visivel
+    # em tela estreita ou baixa, fixo, com o rodapé abrindo espaço para ele
+    estreita = css[css.index("@media (width < 48rem), (height < 40rem) {") :]
+    estreita = estreita[: estreita.index("\n  }\n")]
+    assert re.search(r"\.v8-ao-topo \{\s*position: fixed;", estreita)
+    assert "padding-bottom: 4rem;" in estreita

@@ -946,4 +946,177 @@
       }
     }
   }
+
+  /*
+   * Soluções da Câmara e de terceiros (docs/specs/cms/capa-solucoes.md, CMS-CSO-015): cada uma com a
+   * placa da marca, na cor da zona nos dois modos, e o texto ao lado. Em tela larga, duas lado a lado;
+   * quando a placa e o texto não cabem na mesma linha, a placa fica em cima.
+   */
+  [data-cms="capa"] > [data-cms="capa-solucoes-da-camara"] {
+    --v8-fio: var(--cor-grupo-1);
+  }
+
+  [data-cms="capa"] > [data-cms="capa-solucoes-de-terceiros"] {
+    --v8-fio: var(--cor-grupo-3);
+  }
+
+  [data-cms="capa"] > section:has(> [data-cms="subtitulo"]) > h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  [data-cms="capa"] > section > [data-cms="subtitulo"] {
+    margin: 0 0 1.5rem;
+    color: var(--cor-texto-suave);
+  }
+
+  [data-cms="solucoes"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      container-type: inline-size;
+      min-width: 0;
+    }
+
+    /* A solução sozinha, como a de quem não abre a outra, ocupa a largura toda. */
+    > li:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  [data-cms="solucao"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    height: 100%;
+
+    > div:last-child {
+      align-self: center;
+    }
+
+    p {
+      margin: 0 0 0.5rem;
+      color: var(--cor-texto-suave);
+    }
+
+    [data-cms="nota"] {
+      margin: 0.75rem 0 0;
+      font-size: 0.875rem;
+
+      > strong {
+        color: var(--cor-texto);
+      }
+    }
+  }
+
+  /* A placa: a marca, que é o link para o serviço, e, quando há, o link para instalar o aplicativo. */
+  [data-cms="solucao"] > [data-cms="placa"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--raio-lg);
+    background: var(--cor-zona);
+    color: var(--cor-sobre-zona);
+    --v8-link-ponteiro: var(--cor-link-ponteiro-profunda);
+
+    :focus-visible {
+      outline-color: var(--cor-sobre-zona);
+    }
+
+    a:where(:not(:hover, :focus-visible)) {
+      color: inherit;
+    }
+
+    h3 {
+      margin: 0;
+      color: inherit;
+      font-family: var(--fonte-titulo);
+      font-stretch: var(--fonte-titulo-largura);
+      font-size: min(1.375rem, 10cqi);
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    /* Sem largura para os dois na mesma linha, o logotipo fica em cima do nome. O espaço dos lados é o
+       da seta, que fica fora da conta da largura. */
+    h3 > a {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding-inline: 0.5em;
+      text-align: center;
+    }
+
+    img {
+      flex-shrink: 0;
+      width: auto;
+      height: 2.75rem;
+    }
+
+    /* O logotipo feito para fundo branco, numa plaquinha branca, como o do Radar no rodapé. */
+    img[data-papel] {
+      box-sizing: content-box;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--raio);
+      background: var(--cor-papel);
+    }
+
+    /* A seta de quem sai do portal fica fora da conta da largura, para não cair sozinha na linha de baixo. */
+    [data-cms="externo"] {
+      display: inline-block;
+      width: 0.625em;
+      height: 0.625em;
+      margin-inline: 0.3em -0.925em;
+    }
+  }
+
+  [data-cms="acao-da-solucao"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--cor-sobre-zona) 40%, var(--cor-zona));
+    border-radius: var(--raio);
+    line-height: 1.3;
+    text-align: center;
+
+    > span {
+      font-size: 0.875rem;
+    }
+
+    > [data-cms="plataformas"] {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.375rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Com espaço, a placa ao lado do texto. A medida é a do item, em letras: cresce com a letra aumentada. */
+  @container (width >= 32rem) {
+    [data-cms="solucao"] {
+      grid-template-columns: minmax(13rem, 5fr) minmax(0, 7fr);
+      gap: 1.5rem;
+    }
+  }
+
+  /* Duas colunas só quando cada uma comporta a placa ao lado do texto: duas de 32rem e o espaço. */
+  @media (width >= 72rem) {
+    @container capa (width >= 66rem) {
+      [data-cms="solucoes"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+      }
+    }
+  }
 }

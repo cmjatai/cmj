@@ -652,6 +652,9 @@ def test_unico_pedido_a_outra_origem_sao_as_miniaturas(tv, abrir, ligada):
         tv.do_canal(f"Gravado {n}", 1 + n, f"gravad_ID{n}")
     migrar()
     capa = miolo(abrir().content.decode())
+    # os links das soluções, que a pessoa escolhe seguir, são dos blocos delas
+    # (capa-solucoes.md, CMS-CSO-044)
+    capa = capa[: capa.index('data-cms="capa-solucoes-da-camara"')]
     de_fora = re.findall(r'(?:src|href)="(https?://[^"]+)"', capa)
     # até cinco imagens, de host da lista fechada, sem script nem quadro
     assert len(de_fora) == 5

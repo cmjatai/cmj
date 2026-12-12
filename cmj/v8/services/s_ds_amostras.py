@@ -6,7 +6,8 @@ V8-DS-004, 024 e 025).
 
 Cada classe entrega os mesmos nomes que as parciais reais recebem dos serviços do cms, para a
 vitrine desenhar as peças de verdade. Pessoas, títulos e números são inventados, as datas são
-fixas, os links levam à própria seção e a única imagem é a foto da fachada, dos assets do v8.
+fixas, os links levam à própria seção e as imagens são dos assets do v8: a foto da fachada e os
+logotipos das soluções da Câmara e de terceiros.
 """
 
 from datetime import date, datetime
@@ -79,6 +80,46 @@ class AmostrasDaCapa:
                     self.noticia_do_parlamentar(pessoa)
                     for pessoa in self.PESSOAS[len(self.CARGOS) :]
                 ],
+            },
+            "solucoes_da_camara": {
+                "titulo": "Soluções da Câmara",
+                "subtitulo": "Soluções próprias, de exemplo.",
+                "solucoes": [
+                    self.solucao("Aplicativo", "assinalegis.png", True, com_acao=True),
+                    self.solucao("Tela do portal", "transferegov.png", True),
+                ],
+            },
+            "solucoes_de_terceiros": {
+                "titulo": "Soluções de Terceiros",
+                "subtitulo": "Serviços de fora, de exemplo.",
+                "solucoes": [
+                    self.solucao("Serviço", "portal-do-cidadao.png", externo=True),
+                    self.solucao("Outro", "spl.png", com_acao=True, externo=True),
+                ],
+            },
+        }
+
+    def solucao(self, marca, logo, no_papel=False, com_acao=False, externo=False):
+        return {
+            "marca": marca,
+            "url": self.ANCORA,
+            "externo": externo,
+            "logo": {
+                "arquivo": f"solucoes/{logo}",
+                "largura": 80,
+                "altura": 40,
+                "texto": "",
+                "no_papel": no_papel,
+            },
+            "descricao": ["Texto de apresentação de uma solução."],
+            "nota": {"rotulo": "Importante:", "texto": "Uma nota sobre a solução."},
+            "acao": com_acao
+            and {
+                "rotulo": "Baixe o aplicativo",
+                "detalhe": "Disponível para os sistemas de exemplo.",
+                "url": self.ANCORA,
+                "externo": externo,
+                "icones": [self.ICONE, self.ICONE],
             },
         }
 

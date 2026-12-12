@@ -156,7 +156,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   publicação mais nova para a mais antiga, depois pela criação mais nova e pelo número da
   página. Evidência: `cmj/cms/services/s_capa_videos.py:101`, `cmj/cms/services/s_capa_videos.py:203`.
 - CMS-CVI-006 [implementado] Sem nenhum vídeo para o usuário, o bloco não aparece, nem como espaço
-  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_videos.py:232`, `cmj/cms/services/s_capa.py:441`.
+  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_videos.py:232`, `cmj/cms/services/s_capa.py:449`.
 
 ### Transmissão ao vivo
 
@@ -187,7 +187,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   lista de vídeos (`videos.md`, CMS-VID-021 e 022), com título de terceiro nível: miniatura,
   duração, título, que é o link para a página, data de publicação e contagens; o agendado sai
   marcado como "Estreia programada", com a data. O título do cartão tem o mesmo tamanho e as
-  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:414`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:829`.
+  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:420`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:829`.
 - CMS-CVI-022 [implementado] Na linha do título, à direita, o link "Veja mais vídeos" leva à seção do espelho do
   canal, que é a seção das páginas de vídeo que apontam um registro (`videos.md`, CMS-VID-002;
   hoje `galerias/videos`), pelo endereço gravado dela, quando o usuário a lê. A seção é a da
@@ -256,7 +256,7 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 - CMS-CVI-045 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada (`capa-destaques.md`, CMS-CAP-045). A falha de um bloco fica registrada
   só com o nome da classe do erro, sem título nem endereço. Item da varredura: 5.
-  Evidência: `cmj/cms/services/s_capa.py:457`, `cmj/cms/views/v_capa.py:29`.
+  Evidência: `cmj/cms/services/s_capa.py:465`, `cmj/cms/views/v_capa.py:29`.
 - CMS-CVI-046 [implementado] Os dois blocos fazem um número fixo de consultas, qualquer que seja o
   número de vídeos. A consulta dos candidatos traz do banco no máximo 100 páginas, com só o
   estado e a data de estreia do registro de cada uma. A busca da transmissão confere o estado de

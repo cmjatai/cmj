@@ -1,0 +1,22 @@
+{% load v8_tags %}
+{# Uma seção de soluções da capa (docs/specs/cms/capa-solucoes.md, CMS-CSO-010 a 016): cada uma com a placa da marca, que é o link para ela, o texto e a nota. O que sai do portal abre em outra aba, com a seta. Recebe dados e secao, o nome da seção. #}
+<section data-cms="{{ secao }}" aria-labelledby="cms-{{ secao }}">
+  <h2 id="cms-{{ secao }}">{{ dados.titulo }}</h2>
+  {% if dados.subtitulo %}<p data-cms="subtitulo">{{ dados.subtitulo }}</p>{% endif %}
+  <ul data-cms="solucoes">
+    {% for solucao in dados.solucoes %}
+      <li>
+        <article data-cms="solucao">
+          <div data-cms="placa">
+            <h3><a href="{{ solucao.url }}"{% if solucao.externo %} target="_blank" rel="noopener noreferrer"{% endif %}><img src="{% v8_imagem solucao.logo.arquivo %}" alt="{{ solucao.logo.texto }}" width="{{ solucao.logo.largura }}" height="{{ solucao.logo.altura }}" loading="lazy"{% if solucao.logo.no_papel %} data-papel{% endif %}><span>{{ solucao.marca }}{% if solucao.externo %}<svg class="v8-icone" data-cms="externo" role="img" aria-label="abre em outra aba"><use href="#v8-i-externo"></use></svg>{% endif %}</span></a></h3>
+            {% if solucao.acao %}<a data-cms="acao-da-solucao" href="{{ solucao.acao.url }}"{% if solucao.acao.externo %} target="_blank" rel="noopener noreferrer"{% endif %}><strong>{{ solucao.acao.rotulo }}{% if solucao.acao.externo %}<svg class="v8-icone" data-cms="externo" role="img" aria-label="abre em outra aba"><use href="#v8-i-externo"></use></svg>{% endif %}</strong><span>{{ solucao.acao.detalhe }}</span>{% if solucao.acao.icones %}<span data-cms="plataformas">{% for icone in solucao.acao.icones %}{% v8_fa icone %}{% endfor %}</span>{% endif %}</a>{% endif %}
+          </div>
+          <div>
+            {% for paragrafo in solucao.descricao %}<p>{{ paragrafo }}</p>{% endfor %}
+            <p data-cms="nota"><strong>{{ solucao.nota.rotulo }}</strong> {{ solucao.nota.texto }}</p>
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

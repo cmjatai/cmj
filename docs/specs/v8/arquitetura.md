@@ -119,7 +119,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
 
 - V8-ARQ-030 [implementado] `main.js` é o único entry do Vite e cria um app Vue e um Pinia por
   página. Uma segunda execução do boot não cria outro. Evidência:
-  `_frontend/v8/src/core/boot.js:14`, `_frontend/v8/src/core/pinia.js:3`.
+  `_frontend/v8/src/core/boot.js:15`, `_frontend/v8/src/core/pinia.js:3`.
 - V8-ARQ-031 [implementado] O app é montado em `#cmj-v8-app`, que o Django entrega vazio. O HTML do
   Django nunca é compilado como template Vue, e o build não inclui o compilador de templates.
   Evidência: `_frontend/v8/src/App.vue:9`.
@@ -184,7 +184,7 @@ As camadas de templates, os blocks de cada nível e os layouts estão em `templa
   aspas e `&` chega ao store idêntico ao original. Item da varredura: 4. Evidência:
   `cmj/v8/templatetags/v8_tags.py:100`.
 - V8-ARQ-063 [implementado] Texto com `{{ }}` ou `[[ ]]` vindo do servidor aparece literal e nunca é
-  avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:49`.
+  avaliado pelo Vue. Item da varredura: 4. Evidência: `_frontend/v8/src/core/boot.js:50`.
 - V8-ARQ-064 [implementado] O nome em `data-vue-island` e o nome da zona só são resolvidos pelos
   registros do frontend. Nenhum caminho de importação é montado a partir de atributo, URL ou JSON.
   Item da varredura: 4. Evidência: `_frontend/v8/src/core/IslandHost.vue:90`,

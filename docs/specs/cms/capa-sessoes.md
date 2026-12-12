@@ -166,7 +166,7 @@ janela de 46 dias.
   "14:42". A lista tem no máximo 12 registros: passando disso, ficam de fora os mais antigos
   (D6). Evidência: `cmj/cms/services/s_capa_sessoes.py:109`, `cmj/cms/services/s_capa_sessoes.py:120`.
 - CMS-CSE-006 [implementado] Sem registro na lista, o bloco não aparece, nem como espaço vazio
-  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:463`.
+  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:471`.
 - CMS-CSE-007 [implementado] As sessões são lidas do cadastro do sistema legislativo a cada
   requisição, numa consulta só, sobre a janela que vai do primeiro dia da quinzena atual ao
   último da seguinte, com no máximo 31 dias. O `cms` não guarda cópia delas e não usa o cache
@@ -178,7 +178,7 @@ janela de 46 dias.
 
 - CMS-CSE-010 [implementado] O bloco "Sessões em Destaque" é registrado entre os blocos da capa logo
   depois dos destaques principais (`capa-destaques.md`, CMS-CAP-034 e D11),
-  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:411`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
+  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:417`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
 - CMS-CSE-011 [implementado] Cada registro mostra o nome curto que o cadastro monta, como título de
   terceiro nível e link para o resumo da sessão; a data de abertura por extenso, com o dia da
   semana, e a hora como foi cadastrada; o nome do tipo; e a legislatura e a sessão legislativa

@@ -42,6 +42,7 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [capa-parlamentares.md](./capa-parlamentares.md) | `CMS-CPL` | Parte E2, implementada e aprovada: o bloco das notícias dos parlamentares na capa, uma por parlamentar em exercício |
 | [capa-videos.md](./capa-videos.md) | `CMS-CVI` | Parte E3, implementada e aprovada: os blocos da transmissão ao vivo e da "TV Câmara" na capa, das páginas de vídeo, sem player |
 | [capa-sessoes.md](./capa-sessoes.md) | `CMS-CSE` | Parte E4, implementada e aprovada: o bloco "Sessões em Destaque" da capa, com as sessões da quinzena lidas do sistema legislativo |
+| [capa-solucoes.md](./capa-solucoes.md) | `CMS-CSO` | Implementada em 2026-12-12, a pedido do responsável e fora do roteiro: as duas últimas seções da capa, "Soluções da Câmara" (AssinaLegis e Transferências Federais) e "Soluções de Terceiros", com o conteúdo fixo no código |
 | [popups.md](./popups.md) | `CMS-POP` | Fora do escopo do `cms` desde 2026-12-05 (era a E5): o popup não será migrado; guardada como referência do levantamento |
 | [midia.md](./midia.md) | `CMS-MID` | Parte D23: a entrega do arquivo e das miniaturas pelo `cms`, com conferência de leitura a cada pedido, local interno do servidor web e geração de miniatura por task |
 | [videos.md](./videos.md) | `CMS-VID` | Parte D10: as páginas de vídeo, com os dados lidos do registro do vídeo do canal, e a lista paginada dos vídeos de cada seção |

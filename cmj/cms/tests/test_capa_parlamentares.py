@@ -22,6 +22,10 @@ from cmj.cms.services.s_capa import (
     MesaAtual,
     NoticiasDosParlamentares,
 )
+from cmj.cms.services.s_capa_solucoes import (
+    BlocoDeSolucoesDaCamara,
+    BlocoDeSolucoesDeTerceiros,
+)
 from cmj.cms.services.s_noticia import ParlamentarLigado
 from cmj.cms.tests.test_capa import abrir, ligada, miolo  # noqa: F401
 from cmj.cms.tests.test_parlamentar import (  # noqa: F401
@@ -338,9 +342,14 @@ def test_bloco_na_largura_toda_depois_dos_outros():
     moldura = css[css.index('div[data-cms="capa"]:not([class]) {') :]
     moldura = moldura[: moldura.index("}")]
     assert "grid-template-columns: minmax(0, 1fr);" in moldura
-    # as institucionais, que viriam depois, estão desativadas (CMS-CAP-034)
+    # as institucionais, que viriam depois, estão desativadas (CMS-CAP-034): depois
+    # dele só vêm as duas seções de soluções (capa-solucoes.md, CMS-CSO-010)
     nomes = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
-    assert nomes[-1] == BlocoDeNoticiasDosParlamentares.NOME
+    assert nomes[-3:] == [
+        BlocoDeNoticiasDosParlamentares.NOME,
+        BlocoDeSolucoesDaCamara.NOME,
+        BlocoDeSolucoesDeTerceiros.NOME,
+    ]
 
 
 # --- Segurança -----------------------------------------------------------------------

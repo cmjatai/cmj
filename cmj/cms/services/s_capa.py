@@ -17,7 +17,8 @@ dos parlamentares em docs/specs/cms/capa-parlamentares.md, CMS-CPL-001 a 013).
 - ``BlocosDaCapa`` (Registry): os blocos registrados, na ordem da capa. Os da
   transmissão ao vivo e da TV Câmara (docs/specs/cms/capa-videos.md) ficam em
   ``s_capa_videos.py``; o das sessões da quinzena (docs/specs/cms/capa-sessoes.md), em
-  ``s_capa_sessoes.py``.
+  ``s_capa_sessoes.py``; os das soluções da Câmara e de terceiros
+  (docs/specs/cms/capa-solucoes.md), em ``s_capa_solucoes.py``.
 - ``BlocoPronto`` e ``CapaPronta`` (Value Objects): a capa para o template.
 - ``MontadorDaCapa`` (Builder): junta os blocos; o que falha fica de fora.
 """
@@ -32,6 +33,10 @@ from django.utils import timezone
 from cmj.cms.models import Caminho, ItemDeDestaque, Pagina, Visibilidade
 from cmj.cms.services.s_acesso_rapido import BlocoDeAcessoRapido
 from cmj.cms.services.s_capa_sessoes import BlocoDeSessoes
+from cmj.cms.services.s_capa_solucoes import (
+    BlocoDeSolucoesDaCamara,
+    BlocoDeSolucoesDeTerceiros,
+)
 from cmj.cms.services.s_capa_videos import BlocoDaTransmissaoAoVivo, BlocoDaTvCamara
 from cmj.cms.services.s_html import PoliticaDeHtml
 from cmj.cms.services.s_listagem import CartaoDeNoticia
@@ -396,8 +401,9 @@ class BlocoDeNoticiasDosParlamentares(BlocoDaCapa):
 
 class BlocosDaCapa:
     """Os blocos na ordem da capa (CMS-CAP-034, D11 e D14): Acesso Rápido, transmissão ao vivo,
-    destaques principais, sessões, vídeos, notícias dos parlamentares e notícias
-    institucionais. A abertura, com a foto e a pesquisa, vem antes e é do template."""
+    destaques principais, sessões, vídeos, notícias dos parlamentares, notícias
+    institucionais, soluções da Câmara e soluções de terceiros. A abertura, com a foto e
+    a pesquisa, vem antes e é do template."""
 
     def __init__(self, blocos=()):
         self.blocos = tuple(sorted(blocos, key=lambda bloco: bloco.ORDEM))
@@ -414,6 +420,8 @@ class BlocosDaCapa:
                 BlocoDaTvCamara(),
                 BlocoDeNoticiasDosParlamentares(),
                 BlocoDeNoticiasInstitucionais(),
+                BlocoDeSolucoesDaCamara(),
+                BlocoDeSolucoesDeTerceiros(),
             )
         )
 

@@ -77,7 +77,8 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   usuário, que confere a permissão de leitura do model (`list_` ou `detail_`). A view não decide
   quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
 - TGV-TEL-004 [implementado] Abrir as telas ao público é decisão do responsável (TGV-ROT-025) e
-  muda o `exige` das views e o serviço, numa parte própria. Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  muda o `exige` das views e o serviço, numa parte própria; o cartão da capa do v8 acompanha
+  (`docs/specs/cms/capa-solucoes.md`, CMS-CSO-040). Evidência: `cmj/transferegov/views/v_telas.py:30`.
 
 ### Explorador
 

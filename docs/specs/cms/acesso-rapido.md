@@ -360,7 +360,8 @@ Nenhum: a parte só lê o legado (2026-12-04).
     sigad não tem, com o `cms` ainda em somente leitura;
   - (c) é copiado como HTML fixo para o template da capa, na E1.
 
-  Recomendação: (a). Decisão (2026-12-04): (a).
+  Recomendação: (a). Decisão (2026-12-04): (a). Revista pelo responsável (2026-12-12): o quadro
+  entra na capa do v8 como bloco próprio, fora do Acesso Rápido (`capa-solucoes.md`, D1).
 
 - D9. A aparência do bloco. Pedido do responsável (2026-12-12): analisar o conteúdo e a dinâmica das
   abas e dar vida à seção com a paleta. O que a análise mostrou: 24, 16 e 8 atalhos em cada grupo, e

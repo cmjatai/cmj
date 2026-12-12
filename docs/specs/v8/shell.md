@@ -1,14 +1,16 @@
 # V8: shell
 
 Status: implementado
-Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `901eb9425`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `901eb9425`); V8-SHELL-067 no
+mesmo dia (branch `cms-capa-solucoes`, sobre o commit `7c070a2d2`)
 Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`,
 `cmj/v8/services/s_menu_administracao.py`, `cmj/v8/services/s_casa.py`, `cmj/v8/templatetags/v8_tags.py`,
 `_templates/v8/v8/layouts/_shell.html`, `_templates/v8/v8/layouts/app_sidebar.html`,
 `_templates/v8/v8/shell/`, `_frontend/v8/src/core/shell.js`, `_frontend/v8/src/core/rolagem.js`,
+`_frontend/v8/src/core/ao_topo.js`,
 `_frontend/v8/src/css/temas/oficial/shell.css`, `sapl/base/services/s_casa_legislativa.py`
 Testes: `cmj/v8/tests/test_shell.py`, `sapl/base/tests/test_casa_legislativa_cache.py`,
-`_frontend/v8/tests/core/shell.spec.js`,
+`_frontend/v8/tests/core/shell.spec.js`, `_frontend/v8/tests/core/ao-topo.spec.js`,
 `_frontend/v8/tests/core/rolagem.spec.js`, `_frontend/v8/tests/core/menu_estreito.spec.js`, `_frontend/v8/tests/core/router.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
 `_frontend/v8/tests/css/temas.spec.js`, `cmj/v8/tests/test_arquitetura.py`
 
@@ -184,7 +186,7 @@ quando a faixa sai da tela.
   estado, grava o cookie e atualiza o atributo sem recarregar a página. Evidência: `_frontend/v8/src/core/shell.js:83`.
 - V8-SHELL-032 [implementado] Em tela estreita a sidebar não ocupa a lateral: fica só a primeira
   linha, uma barra no topo da página. O mesmo botão abre o menu da seção (`#v8-menu-lateral`) como
-  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:22-33`, `_frontend/v8/src/core/shell.js:144`.
+  drawer, com o título do contexto, pelo componente de `overlays.md`, e não altera o cookie. Evidência: `_frontend/v8/src/core/boot.js:23-34`, `_frontend/v8/src/core/shell.js:144`.
 - V8-SHELL-033 [implementado] Com o JavaScript desligado, o menu continua visível e seus links
   funcionam, em qualquer largura, na sidebar e no cabeçalho. Quem garante é o CSS, com
   `@media (scripting: none)`. O menu do usuário e os submenus dele são `<details>`, que abrem sem
@@ -229,7 +231,7 @@ quando a faixa sai da tela.
 
   Evidência: `_frontend/v8/src/core/rolagem.js:66`, `_frontend/v8/src/core/rolagem.js:192`,
   `_frontend/v8/src/core/rolagem.js:228`, `_frontend/v8/src/core/rolagem.js:283-326`,
-  `_frontend/v8/src/core/rolagem.js:334`, `_frontend/v8/src/core/boot.js:54`,
+  `_frontend/v8/src/core/rolagem.js:334`, `_frontend/v8/src/core/boot.js:55`,
   `_frontend/v8/src/css/temas/oficial/shell.css:928`, `_frontend/v8/src/css/temas/oficial/shell.css:13`.
 
 ### Menu no cabeçalho
@@ -299,7 +301,7 @@ quando a faixa sai da tela.
 
   Evidência: `cmj/v8/services/s_casa.py:17`, `cmj/v8/services/s_casa.py:33`,
   `cmj/v8/services/s_casa.py:41`, `cmj/v8/services/s_casa.py:53`,
-  `cmj/v8/templatetags/v8_tags.py:67`, `_templates/v8/v8/layouts/_shell.html:96`.
+  `cmj/v8/templatetags/v8_tags.py:67`, `_templates/v8/v8/layouts/_shell.html:98`.
 
 - V8-SHELL-063 [implementado] O cadastro da casa, lido pelo `casa_cache()` em toda página (a
   faixa, a marca compacta, a marca e a localização do rodapé e o context processor do SAPL), fica
@@ -348,6 +350,27 @@ quando a faixa sai da tela.
 
   Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:364-379`, `_frontend/v8/src/css/temas/oficial/shell.css:1278`,
   `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:127`.
+
+### Voltar ao topo
+
+- V8-SHELL-067 [implementado] Nos três layouts com shell, um botão redondo flutua no canto de baixo,
+  à direita, e leva de volta ao topo da página (D12). Detalhes:
+  - só aparece depois de rolados 10% do que a página tem para rolar, e some de novo acima disso. A
+    conta é refeita quando a página cresce ou a tela muda de tamanho; página que não rola não o
+    mostra;
+  - o clique sobe a página devagar ou, para quem pediu menos movimento ao sistema, de uma vez. O foco
+    volta ao começo da página: o próximo Tab cai no link de pular;
+  - enquanto não aparece, fica fora do Tab e do leitor de tela. Sem JavaScript, não aparece;
+  - fica embaixo da topbar, dos painéis que se abrem dela, dos drawers e dos modals, e recua com o
+    drawer que empurra a página e com o que se encaixa à direita;
+  - no fim da página, para em cima do rodapé, sem cobrir nada dele. Em tela com menos de 48rem de
+    largura ou 40rem de altura, onde o rodapé é quase da altura da tela, fica fixo no canto, e o
+    rodapé termina com o espaço dele;
+  - não ocupa espaço na página e não sai na impressão.
+
+  Evidência: `_frontend/v8/src/core/ao_topo.js:8`, `_frontend/v8/src/core/ao_topo.js:54`,
+  `_frontend/v8/src/core/ao_topo.js:66`, `_templates/v8/v8/layouts/_shell.html:86`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1457`, `_frontend/v8/src/css/temas/oficial/shell.css:1513`.
 
 ### Modo claro e escuro
 
@@ -470,6 +493,13 @@ rota nova.
   (b) uma linha só para a página, levada à área da vez, sem marcação. Escolhida a (b): a tela nova
   já nasce com ela, e a área não precisa de cuidado com espaço interno. A barra da página inteira
   fica de fora, porque escondê-la tiraria de quem chega o sinal de que há mais conteúdo.
+- D12. O botão de voltar ao topo (V8-SHELL-067). Pedido do responsável (2026-12-12): fixo, flutuante,
+  embaixo à direita, só depois de rolados 10% da página. Três escolhas na implementação, medidas na
+  tela: os 10% são do que a página tem para rolar, e não da altura dela; no fim da página, o canto
+  direito do rodapé tem o Radar e o funcionamento, que o botão cobriria, e por isso ele para em cima
+  do rodapé; e no celular, com o rodapé de 619 px numa tela de 844, parar em cima dele esconderia o
+  botão justo no fim, e por isso ali ele continua fixo. O layout `minimal`, o da sala de situação em
+  tela cheia, não tem o botão.
 
 ## Fora do escopo
 

@@ -194,7 +194,7 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
   O selo e as marcas do SIC e do Radar são imagens do v8, que o CSS do tema põe no lugar: assim
   elas aparecem também no ambiente de desenvolvimento. O link do Radar e o selo têm nome para o
   leitor de tela, e o do selo diz o que ele é; a marca do SIC, ao lado do texto do botão, é
-  decorativa (D6). Evidência: `_templates/v8/v8/layouts/_shell.html:145`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`, `_frontend/v8/src/css/temas/oficial/shell.css:1571`.
+  decorativa (D6). Evidência: `_templates/v8/v8/layouts/_shell.html:147`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`, `_frontend/v8/src/css/temas/oficial/shell.css:1650`.
 
 ### Abrir e fechar
 
@@ -265,7 +265,7 @@ itens da varredura de `docs/specs/README.md`.
   Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 - CMS-AIN-075 [implementado] O endereço do Radar e as imagens são fixos no código do v8. Nada no painel
   vem de configuração nem de arquivo apontado por valor de fora. Itens da varredura: 3 e 6.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:145`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:147`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`.
 - CMS-AIN-076 [implementado] Abrir e fechar o painel não faz requisição ao servidor, e montá-lo custa
   um número fixo de consultas (CMS-AIN-052). Item da varredura: 7. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:8`, `cmj/cms/services/s_acesso_informacao.py:55`.
 

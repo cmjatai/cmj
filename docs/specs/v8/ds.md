@@ -49,8 +49,9 @@ tem amostra, e os testes cobram isso (V8-DS-005, 007 e 021 a 025). Não é docum
   elemento ou do token), sem texto explicativo. Evidência:
   `_templates/v8/v8/partials/ds/cores.html:6`, `_templates/v8/v8/partials/ds/avisos.html:3`.
 - V8-DS-004 [implementado] Os dados de amostra são fixos e fictícios, declarados em `s_ds.py` e em
-  `s_ds_amostras.py`. A única imagem é a foto da fachada, dos assets do v8.
-  Evidência: `cmj/v8/services/s_ds.py:111`, `cmj/v8/services/s_ds.py:119`, `cmj/v8/services/s_ds_amostras.py:18`.
+  `s_ds_amostras.py`. As imagens são dos assets do v8: a foto da fachada e os logotipos das
+  soluções da Câmara e de terceiros.
+  Evidência: `cmj/v8/services/s_ds.py:111`, `cmj/v8/services/s_ds.py:119`, `cmj/v8/services/s_ds_amostras.py:19`.
 - V8-DS-005 [implementado] Toda `--cor-*` do tema oficial tem amostra, com o nome do token, e os
   tokens de fonte, raio e sombra também. Evidência: `_templates/v8/v8/partials/ds/cores.html:6`,
   `_templates/v8/v8/partials/ds/tokens.html:5`.
