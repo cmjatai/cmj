@@ -327,6 +327,9 @@ alterar):
 
 - `infra/endpoints-operacao.md`: quem alcança `/metrics`, `/health/`, `/ready/`, `/version/` e
   `/nginx_status`.
+- `infra/arq-rede-interna.md`: rotas do arq e da auditoria que o nginx só entrega às faixas de
+  `ARQ_REDE_INTERNA`, arq fora do admin do Django e Google Analytics só para anônimo. Antes de criar
+  rota que mostre dado do arq ou mexer nos `location` do `cmj_docker.conf`.
 - `infra/celery.md`: nós, filas e processos do Celery na produção e no dev, nomes do exporter,
   `ready()` no worker, alerta de fila parada. Antes de mexer nos `docker/start*.sh` ou criar fila.
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código

@@ -53,6 +53,8 @@ COPY docker/start_daphne.sh $HOME
 
 COPY docker/nginx/cmj_docker.conf /etc/nginx/conf.d/.
 COPY docker/nginx/nginx_docker.conf /etc/nginx/nginx.conf
+# Faixas que alcançam o arq e a auditoria: vazio na imagem (ninguém), refeito pelo start.sh
+RUN : > /etc/nginx/arq_rede_interna.conf
 
 RUN chmod +x /var/cmjatai/cmj/docker/start.sh && \
     chmod +x /var/cmjatai/cmj/docker/start_celery.sh && \

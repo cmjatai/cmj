@@ -59,7 +59,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:2-5`,
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:25-27`.
 - ARQ-DFT-005 [implementado] `Draft` e `DraftMidia` não estão no admin do Django: nem a equipe vê
-  ali os drafts dos usuários. Evidência: `cmj/arq/admin.py:1-4`, `cmj/utils/__init__.py:272-282`.
+  ali os drafts dos usuários. Evidência: `cmj/arq/admin.py:1-3`.
 
 ### Mídia, arquivo e estado
 

@@ -71,6 +71,7 @@ services:
       SOLR_URL: http://solr:solr@cmjsolr:8983
       IS_ZK_EMBEDDED: 'True'
       TZ: America/Sao_Paulo
+      ARQ_REDE_INTERNA: ${ARQ_REDE_INTERNA:-}
     volumes:
       - prodsim_cmj_data:/var/cmjatai/cmj_data
       # .env da aplicação (DEBUG=False, banco, BASE_URL...): criado pelo up.sh

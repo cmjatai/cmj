@@ -58,6 +58,10 @@ celery -A cmj beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseSch
 
 #celery multi start 1 -A cmj -l INFO -Q:1 celery -c:1 1 --hostname=cmjredis --pidfile=./logs/celery/%n.pid --logfile=./logs/celery/%n%I.log
 
+# Faixas de rede que alcançam o arq e a auditoria (docs/specs/infra/arq-rede-interna.md).
+# Se falhar, as rotas ficam fechadas e o portal sobe assim mesmo.
+python3 cmj/core/services/s_arq_rede_interna.py
+
 /bin/sh start_daphne.sh &
 /bin/sh start_gunicorn.sh &
 /usr/sbin/nginx -g "daemon off;"

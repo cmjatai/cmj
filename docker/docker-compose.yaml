@@ -79,6 +79,8 @@ services:
       SOLR_URL: http://solr:solr@cmjsolr:8983
       IS_ZK_EMBEDDED: 'True'
       TZ: America/Sao_Paulo
+      # Faixas que alcançam o arq e a auditoria (docker/.env); vazia, fecha para todos
+      ARQ_REDE_INTERNA: ${ARQ_REDE_INTERNA:-}
     volumes:
       - cmj_data:/var/cmjatai/cmj_data
       - cmj_media:/var/cmjatai/cmj_media
@@ -117,6 +119,8 @@ services:
       SOLR_URL: http://solr:solr@cmjsolr:8983
       IS_ZK_EMBEDDED: 'True'
       TZ: America/Sao_Paulo
+      # Faixas que alcançam o arq e a auditoria (docker/.env); vazia, fecha para todos
+      ARQ_REDE_INTERNA: ${ARQ_REDE_INTERNA:-}
     volumes:
       - cmj_data:/var/cmjatai/cmj_data
       - cmj_media:/var/cmjatai/cmj_media

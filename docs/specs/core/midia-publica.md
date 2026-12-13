@@ -23,7 +23,7 @@ cms, em `docs/specs/cms/midia.md`.
   decodifica: assim ele abre exatamente o caminho que a aplicação conferiu, inclusive com espaço,
   acento, `?`, `#` ou `%` no nome. Com `DEBUG`, o Django lê e devolve o arquivo. Evidência:
   `cmj/core/services/s_midia_publica.py:49-53`, `cmj/core/views.py:981-982`,
-  `cmj/core/views.py:1001`, `docker/nginx/cmj_docker.conf:73-80`.
+  `cmj/core/views.py:1001`, `docker/nginx/cmj_docker.conf:81-88`.
 - CORE-MID-002 [implementado] Caminho que contém `private` responde 404, sem indicar arquivo. É a
   pasta dos arquivos que só saem pela API ou pela tela do registro, depois da permissão. Evidência:
   `cmj/core/services/s_midia_publica.py:41-47`, `cmj/core/views.py:977-979`, `sapl/utils.py:1020`,

@@ -129,7 +129,7 @@ Como o portal atual entrega:
 - CMS-MID-020 [implementado] A aplicação não lê o conteúdo do arquivo: responde com os cabeçalhos e
   com a indicação de um local interno do servidor web, que entrega os bytes. Esse local só
   responde a pedido vindo da aplicação.
-  Evidência: `cmj/cms/services/s_midia.py:489`, `docker/nginx/cmj_docker.conf:85`.
+  Evidência: `cmj/cms/services/s_midia.py:489`, `docker/nginx/cmj_docker.conf:93`.
 - CMS-MID-021 [implementado] O caminho entregue ao servidor web vem só do registro da versão, nunca
   da requisição, e é conferido de novo na saída: relativo, sem subir de pasta, sem caractere de
   controle e dentro dos prefixos de mídia do `cms`. O que não passa responde como inexistente.
@@ -205,7 +205,7 @@ a task de miniatura, pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-MID-051 [implementado] O local interno do servidor web não é alcançável de fora, em nenhum
   dos blocos dele, e o armazenamento protegido continua sem endereço público. Item da
   varredura: 1.
-  Evidência: `docker/nginx/cmj_docker.conf:85`.
+  Evidência: `docker/nginx/cmj_docker.conf:93`.
 - CMS-MID-052 [implementado] A resposta de quem não lê é a mesma para mídia que existe e para
   largura válida ou inválida dela: não dá para saber, de fora, se a mídia existe. Item da
   varredura: 1.

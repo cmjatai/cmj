@@ -134,6 +134,43 @@ Variáveis no `docker/.env` do servidor:
 | --- | --- |
 | `DEPLOY_UPSTREAM_CONF` | Caminho do arquivo de upstream no nginx do host. Obrigatória. |
 | `DEPLOY_MEMORIA_MINIMA_GIB` | Memória disponível exigida antes de subir a cor nova, já com os nós pesados da antiga parados. Padrão 10. |
+| `ARQ_REDE_INTERNA` | Faixas de rede que alcançam o arq e a auditoria; sem ela, as rotas respondem 403 a todos. Mudança vale no próximo `deploy.sh`, que recria o container; `docker restart` não a aplica (`docs/specs/infra/arq-rede-interna.md`). |
+
+### Arq e auditoria só na rede interna
+
+O nginx do container só entrega as telas e a API do arq (menos o Draft) e as telas de auditoria às
+faixas de `ARQ_REDE_INTERNA` (`docs/specs/infra/arq-rede-interna.md`). No primeiro deploy com essa
+regra, e sempre que a faixa mudar:
+
+1. **Antes** do deploy, definir a variável no `docker/.env` do servidor, com o endereço com que as
+   estações chegam ao proxy da frente. Se elas saem por um IP público, é ele, e não o IP interno de
+   cada uma. Sem a variável, ou com a faixa errada, o arq e a auditoria fecham também para elas, e
+   os 403 contam para o bloqueio de IP no proxy da frente: se todas saem por um IP só, o bloqueio
+   tiraria o portal inteiro da instituição. Conferir se esse IP está nas exceções do bloqueio.
+
+   ```bash
+   ARQ_REDE_INTERNA=<ip ou faixa CIDR>,<outra, se houver>
+   ```
+
+2. Depois do `git pull`, conferir que o compose a lê, sem mostrar o resto do arquivo:
+   `sudo docker compose -f docker/docker-compose.yaml --env-file docker/.env config | grep ARQ_REDE_INTERNA`.
+   Tem de sair uma linha por cor, **com as faixas**. `ARQ_REDE_INTERNA: ""` quer dizer que a
+   variável não foi lida: não seguir.
+3. `sudo docker/deploy.sh`.
+4. Logo em seguida, ver no log da cor nova quantas faixas valeram e se alguma foi recusada:
+   `sudo docker logs cmj-<cor> 2>&1 | grep ARQ_REDE_INTERNA`.
+5. De uma estação da rede interna, `curl -s -o /dev/null -w '%{http_code}\n' https://<portal>/arqadmin/classe`
+   responde 302 (vai ao login), e a API, em `/api/arq/arqdoc/`, 401. De fora, os dois respondem 403;
+   uma ou duas tentativas bastam.
+
+Se a estação recebeu 403, ela chega com outro endereço. Parar de tentar, ver no `nginx-access.log` do
+container com que IP a requisição entrou, corrigir a variável e repetir o deploy: um `docker restart`
+não aplica a mudança. Se a estação nem conecta, o IP foi bloqueado no proxy da frente, e é lá que se
+desbloqueia.
+
+Voltar à cor anterior não corrige faixa errada: cada cor guarda a regra e a faixa com que foi criada, e
+a anterior ao primeiro deploy não tem a restrição. Com ela no ar, o arq e a auditoria respondem de
+fora, com login.
 
 ### Memória das cores
 
@@ -325,7 +362,8 @@ vazio; o script mostra o comando de reindexação.
 
 O `smoke.sh` confere: home, estático, API e WebSocket pelo front; o 444; `/metrics`, `/health`,
 `/ready`, `/version` e `/nginx_status` negados para IP público, mesmo com `X-Forwarded-For`
-forjado; o contador de requisições que não diminui entre coletas (modo multiprocess); nenhuma
+forjado; o arq e a auditoria negados de fora da faixa fictícia do `compose.env` e entregues a quem
+está nela, com o Draft e o resto da administração abertos; o contador de requisições que não diminui entre coletas (modo multiprocess); nenhuma
 resposta 1xx, 2xx ou 3xx no log do fail2ban; Grafana e Prometheus no ar e todos os alvos `UP`
 (os do green só contam com `--green`).
 

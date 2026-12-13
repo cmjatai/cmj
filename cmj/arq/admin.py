@@ -1,4 +1,3 @@
-from cmj.utils import register_all_models_in_admin
-
-# cada draft é só do dono (API-ACS-037): nem a equipe os vê aqui
-register_all_models_in_admin(__name__, exceto=("Draft", "DraftMidia"))
+# O arq não usa o admin do Django. Cada draft é só do dono (API-ACS-037), e classes e
+# documentos são cadastrados nas telas de /arqadmin/, que só respondem à rede interna
+# (INFRA-ARQ-020).

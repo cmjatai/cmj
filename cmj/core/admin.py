@@ -1,7 +1,9 @@
 from django import forms
+from django.apps import apps
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from image_cropping.admin import ImageCroppingMixin
 
@@ -50,6 +52,18 @@ class UserAdmin(BaseUserAdmin, ImageCroppingMixin, admin.ModelAdmin):
         "groups",
         "user_permissions",
     )
+
+    def get_deleted_objects(self, objs, request):
+        """Os registros do arq que impedem a exclusão entram só como contagem
+        (INFRA-ARQ-021)."""
+        *demais, protegidos = super().get_deleted_objects(objs, request)
+        for model in apps.get_app_config("arq").get_models():
+            prefixo = f"{capfirst(model._meta.verbose_name)}: "
+            outros = [p for p in protegidos if not str(p).startswith(prefixo)]
+            if total := len(protegidos) - len(outros):
+                outros.append(f"{prefixo}{total} registro(s)")
+            protegidos = outros
+        return (*demais, protegidos)
 
 
 class IAQuotaAdmin(admin.ModelAdmin):
