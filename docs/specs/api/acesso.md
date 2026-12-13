@@ -167,7 +167,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   ele, e `core/user` responde 404 a qualquer usuário, em qualquer método. Contas, senhas, grupos e
   permissões são administrados só pelas telas de usuário (`/sistema/usuario`). Nos demais models, a
   relação com usuário continua saindo como id, sem `expand` (API-SER-008). Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py:100-116`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py:104-120`.
 - API-ACS-040 [retirada] Substituída por API-ACS-041 e API-ACS-042.
 - API-ACS-041 [implementado] O registro de auditoria (`AuditLog`) não tem rota na API: o app `core`
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A

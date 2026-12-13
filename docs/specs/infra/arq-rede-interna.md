@@ -1,23 +1,24 @@
 # Infra: arq e auditoria só na rede interna
 
 Status: implementado
-Última verificação: 2026-12-13 (sobre o commit `cfba1247e`)
+Última verificação: 2026-12-13 (sobre o commit `2dc8cfa13`)
 Código principal: `docker/nginx/cmj_docker.conf`, `docker/start.sh`,
-`cmj/core/services/s_arq_rede_interna.py`, `cmj/arq/admin.py`, `cmj/core/admin.py`,
-`_templates/v2018/base.html`
-Testes: `cmj/arq/tests/test_rede_interna.py`
+`cmj/core/services/s_arq_rede_interna.py`, `cmj/core/services/s_exclusao_usuario.py`,
+`cmj/arq/admin.py`, `cmj/core/admin.py`, `cmj/core/views_auth.py`, `_templates/v2018/base.html`
+Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`
 
 O `cmj/arq` guarda documentos administrativos que só interessam a quem trabalha na Câmara. O nginx do
 container só entrega as telas e a API dele, e as telas de auditoria, a quem chega de uma lista de
 faixas de rede definida no servidor. As telas do arq e as de auditoria também não mandam endereço
-nem título ao Google Analytics.
+nem título ao Google Analytics, e a exclusão de um usuário não mostra os registros dele.
 
 ## Escopo
 
 As telas em `/arqadmin/`, a API em `/api/arq/`, as duas telas de auditoria (`/sistema/auditlog/` e
-`/django-admin/core/auditlog/`), os models do arq no admin do Django e o Google Analytics do
-`base.html` do v2018. A classe que monta a lista fica em `cmj/core/services/`, ao lado da
-`s_versao.py`, e roda como script na subida do container, sem Django.
+`/django-admin/core/auditlog/`), os models do arq no admin do Django, a exclusão de usuário, no
+admin e em `/sistema/usuario/<pk>/delete`, e o Google Analytics do `base.html` do v2018. A classe que
+monta a lista fica em `cmj/core/services/`, ao lado da `s_versao.py`, e roda como script na subida do
+container, sem Django.
 
 ## Regras
 
@@ -78,8 +79,28 @@ As telas em `/arqadmin/`, a API em `/api/arq/`, as duas telas de auditoria (`/si
 - INFRA-ARQ-020 [implementado] Nenhum model do arq está no admin do Django. Classes e documentos são
   cadastrados pelas telas de `/arqadmin/`. O que elas não fazem, como cadastrar classe raiz e marcar
   `can_arqdoc`, fica para a API, na rede interna. Evidência: `cmj/arq/admin.py:1-2`.
+
+### Exclusão de usuário
+
+Documento e classe do arq e Draft protegem o usuário a que estão ligados: ele não pode ser excluído.
+Os outros registros com dono, do portal todo, fazem o mesmo.
+
 - INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq e do
-  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:56-68`.
+  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:55-62`,
+  `cmj/core/services/s_exclusao_usuario.py:62-78`.
+- INFRA-ARQ-022 [implementado] Em `/sistema/usuario/<pk>/delete`, o usuário com registros protegidos
+  não é excluído, e a tela volta à confirmação com a quantidade de cada tipo, de qualquer app, sem
+  título nem descrição. Vale para o POST da tela e para o método HTTP DELETE. Evidência:
+  `cmj/core/views_auth.py:128-157`.
+- INFRA-ARQ-023 [implementado] O log da recusa leva os ids de quem pediu e de quem seria excluído e
+  a quantidade de cada tipo. O `ProtectedError` do Django, que traz o título dos registros no texto,
+  não chega ao log. Evidência: `cmj/core/services/s_exclusao_usuario.py:81-115`.
+- INFRA-ARQ-024 [implementado] A quantidade vem de contagens no banco, antes da exclusão, sem carregar
+  os registros: há conta com centenas de milhares. O registro ligado duas vezes ao usuário, como dono
+  e como último a alterar, conta uma vez. Se a contagem não achar nada e o Django recusar, como
+  quando o registro protege outro que sairia junto com o usuário, a resposta é a mesma, com a
+  contagem tirada da recusa. Evidência: `cmj/core/services/s_exclusao_usuario.py:42-60`,
+  `cmj/core/services/s_exclusao_usuario.py:109-116`.
 
 ### Google Analytics
 
@@ -114,4 +135,5 @@ resto de `/sistema/` e do `/django-admin/` aberto; arq fora do admin; Analytics 
   continua público, com login ([draft.md](../arq/draft.md)).
 - A casca `/v6/arq/admin`, que não traz dado: ele vem da API.
 - O proxy da frente da produção e o fail2ban.
+- O tratamento do `ProtectedError` nas outras telas do CRUD genérico (`sapl/crud/base.py`).
 - O ambiente de desenvolvimento, em que o `runserver` responde sem o nginx do container.
