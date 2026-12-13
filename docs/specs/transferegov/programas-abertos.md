@@ -95,7 +95,7 @@ Sondagem de 2026-12-04, na API real (`dados` de 2026-12-04):
 
 - TGV-PAB-060 [implementado] A rota da tela fica só no conjunto da troca de portal
   (`cmj/v8/urls_raiz.py`) e exige a permissão de leitura, como as outras telas do app (TGV-TEL-001 e 002):
-  anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência: `cmj/v8/urls_raiz.py:77`, `cmj/transferegov/views/v_telas.py:158`.
+  anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência: `cmj/v8/urls_raiz.py:84`, `cmj/transferegov/views/v_telas.py:158`.
 - TGV-PAB-061 [implementado] Descrição, critérios de seleção e observação são texto puro: escapados no
   template, sem `|safe` (TGV-ROT-022), e com CPF, e-mail e telefone mascarados na captura, antes do
   hash (TGV-ROT-023, como em `justificativas.md`). A lista de beneficiários do fundo a fundo não

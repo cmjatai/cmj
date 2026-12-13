@@ -202,7 +202,7 @@ class LeituraDoArquivo:
                 "A camada do zoneamento não está no desenho. Escolha a camada certa.",
             )
         self.conferir_lugar(lido)
-        tipos, origens = self.tipos(arquivo, anterior, lido)
+        tipos, origens = self.tipos(arquivo, anterior, lido, siglas)
         faltam = {h.combinacao for h in lido.hachuras} - set(tipos)
         sugestoes = self.sugestoes(lido, faltam, mapa)
         arquivo.leitura = self.resumo.montar(lido, tipos, origens, sugestoes)
@@ -265,13 +265,19 @@ class LeituraDoArquivo:
                     "sul, SIRGAS 2000, sem mudar de lugar."
                 ) from erro
 
-    def tipos(self, arquivo, anterior, lido):
+    @classmethod
+    def ainda_existem(cls, tipos, siglas):
+        """Sem os tipos que foram excluídos do cadastro (ZON-ATU-069); ``None`` é a
+        combinação a ignorar."""
+        return {c: t for c, t in tipos.items() if t is None or t in siglas}
+
+    def tipos(self, arquivo, anterior, lido, siglas):
         """O tipo de cada combinação e de onde ele veio (ZON-ATU-012)."""
-        escolhidos = arquivo.escolhas.get("tipos", {})
-        herdados = {
-            c["combinacao"]: c["tipo"]
-            for c in (anterior.leitura.get("combinacoes", []) if anterior else [])
-        }
+        escolhidos = self.ainda_existem(arquivo.escolhas.get("tipos", {}), siglas)
+        anteriores = anterior.leitura.get("combinacoes", []) if anterior else []
+        herdados = self.ainda_existem(
+            {c["combinacao"]: c["tipo"] for c in anteriores}, siglas
+        )
         resolvidos = TiposDasHachuras(herdados).resolver(lido.hachuras, lido.amostras)
         da_legenda = {amostra.hachura.combinacao for amostra in lido.amostras}
         usadas = {hachura.combinacao for hachura in lido.hachuras}

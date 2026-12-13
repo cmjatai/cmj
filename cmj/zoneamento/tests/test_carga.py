@@ -7,10 +7,11 @@ from io import StringIO
 
 import pytest
 from django.contrib.auth.models import AnonymousUser, Permission
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from model_bakery import baker
 from shapely.geometry import Polygon
 
@@ -182,7 +183,9 @@ def test_desenho_publicado_por_arquivo_fica(carga, dados):
 @pytest.mark.spec("ZON-DAD-062")
 def test_carga_nao_desfaz_a_conferencia_de_uma_pessoa(carga):
     carga.carregar()
-    DesenhoDaZona.objects.update(conferencia=Conferencia.CONFERIDA)
+    DesenhoDaZona.objects.update(
+        conferencia=Conferencia.CONFERIDA, anotado_em=timezone.now()
+    )
     carga.carregar()
     assert publicado("zr1").conferencia == Conferencia.CONFERIDA
 
@@ -248,7 +251,7 @@ def test_texto_que_muda_deixa_a_zona_desatualizada(carga, lei):
 
 @pytest.mark.spec("ZON-DAD-080", "ZON-ROT-021")
 @pytest.mark.parametrize("model", [TipoDeZona, Zona, DesenhoDaZona])
-def test_ninguem_grava_pelo_contrato_e_so_le_quem_tem_permissao(carga, model):
+def test_so_le_e_so_grava_quem_tem_a_permissao(carga, model):
     carga.carregar()
     servico, registro = model.service, model.objects.first()
     comum = baker.make(User, is_active=True)
@@ -279,14 +282,21 @@ def test_ninguem_grava_pelo_contrato_e_so_le_quem_tem_permissao(carga, model):
         "leitor": True,
         "raiz": True,
     }
-    for usuario in (comum, leitor, raiz):
+    for usuario in (comum, leitor):
         assert not any(
             servico.pode(usuario, a, registro) for a in ("create", "update", "delete")
         )
-        with pytest.raises(ValidationError):
+        with pytest.raises((PermissionDenied, ValidationError)):
             servico.salvar(usuario, registro, {}, False)
-        with pytest.raises(ValidationError):
+        with pytest.raises((PermissionDenied, ValidationError)):
             servico.excluir(usuario, registro)
+    # o desenho não se grava por tela gerada, nem pelo superusuário
+    assert servico.pode(raiz, "update", registro) is (model is not DesenhoDaZona)
+    if model is DesenhoDaZona:
+        with pytest.raises(ValidationError):
+            servico.salvar(raiz, registro, {}, False)
+        with pytest.raises(ValidationError):
+            servico.excluir(raiz, registro)
 
 
 # commands

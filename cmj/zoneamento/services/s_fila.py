@@ -1,5 +1,5 @@
-"""As tarefas do zoneamento na fila (docs/specs/zoneamento/atualizacao.md, ZON-ATU-010, 082
-e 088)."""
+"""As tarefas do zoneamento na fila (docs/specs/zoneamento/atualizacao.md, ZON-ATU-010, 068,
+082 e 088)."""
 
 import logging
 from functools import partial
@@ -17,6 +17,7 @@ class FilaDoZoneamento:
     LER = "task_zoneamento_ler"
     PUBLICAR = "task_zoneamento_publicar"
     DESFAZER = "task_zoneamento_desfazer"
+    PINTAR = "task_zoneamento_pintar"
 
     def ler(self, arquivo_id):
         self.depois(self.LER, arquivo_id, arquivo_id)
@@ -26,6 +27,20 @@ class FilaDoZoneamento:
 
     def desfazer(self, publicacao_id, arquivo_id):
         self.depois(self.DESFAZER, publicacao_id, arquivo_id)
+
+    def pintar(self):
+        """Refaz a ordem em que as zonas pintam (ZON-ATU-068). Não depende de arquivo, e a
+        conferência, o cadastro, a publicação e a carga seguintes a pedem de novo."""
+        transaction.on_commit(partial(self.enfileirar_pintura, self.PINTAR))
+
+    @classmethod
+    def enfileirar_pintura(cls, nome):
+        from cmj.zoneamento import tasks
+
+        try:
+            getattr(tasks, nome).apply_async()
+        except Exception as erro:
+            logger.error("zoneamento: a fila falhou (%s)", type(erro).__name__)
 
     def depois(self, nome, chave, arquivo_id):
         transaction.on_commit(

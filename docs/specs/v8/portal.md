@@ -44,7 +44,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   (V8-PORTAL-013); e as duas rotas de conteúdo do CMS, que mantêm o padrão e o nome e passam pelo
   despachante do `cms`, que as entrega à view do portal (`docs/specs/cms/despachante.md`,
   CMS-DSP-002). O `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos.
-  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:52`, `cmj/v8/urls_raiz.py:116-117`.
+  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:59`, `cmj/v8/urls_raiz.py:123-124`.
 
 ### Cookie
 
@@ -108,7 +108,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   - anônimo vai ao login, com retorno para `/admin`, e quem não tem a permissão recebe a página
     403 do v8.
 
-  Evidência: `cmj/v8/urls_raiz.py:53-54`, `cmj/v8/views.py:253-270`,
+  Evidência: `cmj/v8/urls_raiz.py:60-61`, `cmj/v8/views.py:253-270`,
   `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:86`.
 
 ## Requisitos de segurança

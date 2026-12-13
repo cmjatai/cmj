@@ -1085,7 +1085,10 @@ def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
         ("cms-trilhas-conferencia", "cms_trilhas_conferencia"),
     ]
     assert [(f.id, f.rota) for f in proprios[1].filhos] == [
-        ("zoneamento-arquivos", "zoneamento_arquivos")
+        ("zoneamento-arquivos", "zoneamento_arquivos"),
+        ("zoneamento-conferencias", "zoneamento_conferencias"),
+        ("zoneamento-zona", "autocrud:zoneamento:zona_list"),
+        ("zoneamento-tipodezona", "autocrud:zoneamento:tipodezona_list"),
     ]
     # A tela migrada troca a rota do legado pela nova; LexML não tem rota no projeto.
     migradas = {"cmj.core:trecho_list": "autocrud:core:trecho_list"}

@@ -19,6 +19,8 @@ export const ilhas = {
   'zoneamento-mapa': () => import('~@/modules/zoneamento/ilhas/MapaDoZoneamento.vue'),
   // docs/specs/zoneamento/atualizacao.md, ZON-ATU-030
   'zoneamento-revisao': () => import('~@/modules/zoneamento/ilhas/RevisaoDoArquivo.vue'),
+  // docs/specs/zoneamento/atualizacao.md, ZON-ATU-051
+  'zoneamento-conferencia': () => import('~@/modules/zoneamento/ilhas/MapaDaConferencia.vue'),
   // docs/specs/cms/acesso-rapido.md, CMS-ARS-011
   'cms-acesso-rapido': () => import('~@/modules/cms/ilhas/AcessoRapido.vue'),
   // docs/specs/cms/pacote-galeria.md, CMS-PAC-044

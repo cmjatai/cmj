@@ -19,6 +19,8 @@ from cmj.sigad.views import PathParlamentarView, PathView
 from cmj.transferegov.views import v_telas as transferegov
 from cmj.v8 import views
 from cmj.zoneamento.views import v_arquivos as zon_arquivos
+from cmj.zoneamento.views import v_cadastros  # noqa: F401 (registra o CRUD gerado)
+from cmj.zoneamento.views import v_conferencia as zon_conferencia
 from cmj.zoneamento.views import v_mapa as zoneamento
 
 # Com o cookie, todo 404 e todo 403 de uma navegação é a página de erro do v8, venha da
@@ -47,6 +49,11 @@ autocrud = [
     re_path(
         r"^admin/cms/",
         include((AutoCrudConstructor.get_urls("cms"), "cms")),
+    ),
+    # zoneamento: tipos e zonas (docs/specs/zoneamento/atualizacao.md, ZON-ATU-054)
+    re_path(
+        r"^admin/zoneamento/",
+        include((AutoCrudConstructor.get_urls("zoneamento"), "zoneamento")),
     ),
 ]
 
@@ -134,6 +141,17 @@ urlpatterns = [
         r"^v8/zoneamento/desenhos/$",
         zoneamento.DesenhosJsonView.as_view(),
         name="zoneamento_json_desenhos",
+    ),
+    # A conferência das zonas (docs/specs/zoneamento/atualizacao.md, ZON-ATU-050 a 057)
+    re_path(
+        r"^admin/zoneamento/conferencia$",
+        zon_conferencia.ConferenciasView.as_view(),
+        name="zoneamento_conferencias",
+    ),
+    re_path(
+        r"^admin/zoneamento/conferencia/(?P<slug>[-\w]+)$",
+        zon_conferencia.ConferenciaView.as_view(),
+        name="zoneamento_conferencia",
     ),
     # O arquivo da Prefeitura (docs/specs/zoneamento/atualizacao.md, ZON-ATU-060): as páginas
     # na Administração e o JSON da revisão

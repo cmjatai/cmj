@@ -10,9 +10,9 @@ from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-from django.utils.text import slugify
 
 from cmj.zoneamento.services.s_registros import ServicoDeRegistroDoZoneamento
+from cmj.zoneamento.services.s_trechos import CatalogoDeTrechos
 
 
 class ServicoDaMudanca(ServicoDeRegistroDoZoneamento):
@@ -21,6 +21,9 @@ class ServicoDaMudanca(ServicoDeRegistroDoZoneamento):
 
     RECUSA = "As mudanças só são decididas pela tela da revisão."
     MAXIMO_DA_LEI = 160
+
+    def __init__(self, trechos=None):
+        self.trechos = trechos or CatalogoDeTrechos()
 
     # --- permissão e situação
 
@@ -141,88 +144,27 @@ class ServicoDaMudanca(ServicoDeRegistroDoZoneamento):
     # --- a zona que falta
 
     def criar_zona(self, usuario, arquivo_id, tipo, nome, dispositivo_id, citacao=""):
-        """Cadastra a zona que vai receber uma área. Ela reparte a cidade, como as do
-        desenho da Prefeitura, e só aparece no mapa depois de publicada (ZON-ATU-033).
-        """
-        nome, citacao = " ".join(nome.split()), " ".join(citacao.split())
+        """Cadastra a zona que vai receber uma área, pelas regras do cadastro. Ela reparte a
+        cidade, como as do desenho da Prefeitura, e só aparece no mapa depois de publicada
+        (ZON-ATU-033 e 065)."""
         zonas = apps.get_model("zoneamento", "Zona")
         tipos = apps.get_model("zoneamento", "TipoDeZona")
         with transaction.atomic():
             arquivo = self.arquivo_aberto(usuario, arquivo_id)
             registro = tipos.objects.filter(sigla=tipo).first()
-            erros = {}
             if registro is None:
-                erros["tipo"] = "Escolha o tipo da zona."
-            if not nome or len(nome) > 160:
-                erros["nome"] = "Dê um nome à zona, de até 160 letras."
-            elif zonas.objects.filter(nome__iexact=nome).exists():
-                erros["nome"] = "Já existe uma zona com este nome."
-            if len(citacao) > 120:
-                erros["citacao"] = "Escreva só a via ou a área, em até 120 letras."
-            opcoes = {opcao["chave"] for opcao in self.dispositivos()}
-            if dispositivo_id not in opcoes:
-                erros["dispositivo"] = "Escolha o trecho da lei que cria a zona."
-            if erros:
-                raise ValidationError(erros)
-            ultima = zonas.objects.filter(tipo=registro).order_by("-ordem").first()
-            return zonas.objects.create(
+                raise ValidationError({"tipo": "Escolha o tipo da zona."})
+            zona = zonas(
                 tipo=registro,
                 nome=nome,
-                slug=self.endereco_curto(zonas, nome),
-                ordem=ultima.ordem + 1 if ultima else 1,
-                faixa=bool(citacao),
+                faixa=bool(citacao.strip()),
                 citacao=citacao,
                 dispositivo_id=dispositivo_id,
                 criada_em=arquivo,
+                ordem=None,
             )
-
-    @classmethod
-    def endereco_curto(cls, zonas, nome):
-        base = slugify(nome)[:70] or "zona"
-        slug, numero = base, 2
-        while zonas.objects.filter(slug=slug).exists():
-            slug, numero = f"{base}-{numero}", numero + 1
-        return slug
+            return zonas.service.salvar(usuario, zona, {}, True)
 
     def dispositivos(self):
-        """Os trechos vigentes das leis do zoneamento que podem criar uma zona: os irmãos
-        dos que já criam, e os itens deles."""
-        dispositivos = apps.get_model("compilacao", "Dispositivo")
-        zonas = apps.get_model("zoneamento", "Zona")
-        # os artigos que criam zonas por parágrafo, como o Art. 5º
-        artigos = (
-            dispositivos.objects.filter(
-                pk__in=zonas.objects.exclude(dispositivo=None).values("dispositivo"),
-                rotulo__startswith="§",
-            )
-            .exclude(dispositivo_pai=None)
-            .values("dispositivo_pai")
-        )
-        abertos = dispositivos.objects.filter(
-            fim_vigencia=None, inconstitucionalidade=False
-        )
-        paragrafos = abertos.filter(dispositivo_pai__in=artigos).exclude(rotulo="")
-        # o item vigente pode continuar preso ao parágrafo que foi substituído
-        todos = dispositivos.objects.filter(dispositivo_pai__in=artigos)
-        itens = abertos.filter(dispositivo_pai__in=todos.values("pk"))
-        return [
-            {
-                "chave": dispositivo.pk,
-                "rotulo": self.rotulo(dispositivo),
-            }
-            for dispositivo in (paragrafos | itens)
-            .select_related("ta", "dispositivo_pai")
-            .order_by("ta__ano", "ta__numero", "ordem")
-        ]
-
-    @classmethod
-    def rotulo(cls, dispositivo):
-        from cmj.zoneamento.services.s_lei import TextoPuro
-
-        texto = TextoPuro.de(dispositivo.texto)
-        resumo = texto if len(texto) <= 90 else f"{texto[:89]}…"
-        pai = dispositivo.dispositivo_pai
-        onde = dispositivo.rotulo
-        if pai is not None and pai.rotulo.startswith("§"):
-            onde = f"{pai.rotulo}, item {dispositivo.rotulo}"
-        return f"Lei {dispositivo.ta.numero}/{dispositivo.ta.ano}, {onde}: {resumo}"
+        """Os trechos que podem criar uma zona."""
+        return self.trechos.opcoes()

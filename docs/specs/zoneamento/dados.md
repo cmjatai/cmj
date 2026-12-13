@@ -1,7 +1,7 @@
 # Zoneamento: dados
 
 Status: implementado; dúvidas D1 a D4 decididas pelo responsável em 2026-12-12
-Última verificação: 2026-12-12 (branch `zoneamento-arquivo`, sobre o commit `e2bce9e3d`)
+Última verificação: 2026-12-12 (branch `zoneamento-conferencia`, sobre o commit `49414695e`)
 Código principal: `cmj/zoneamento/`
 Testes: `cmj/zoneamento/tests/`
 
@@ -87,11 +87,11 @@ que os ampare (D4).
   conferência, conferida ou divergente) com a observação. Guarda também a área em hectares e a parte que
   a zona pinta no mapa quando outra fica por cima dela (`tela.md`, ZON-TEL-011) e a área que um arquivo
   publicado deu a ela (ZON-ATU-039). Evidência:
-  `cmj/zoneamento/models/m_desenho.py:10`.
+  `cmj/zoneamento/models/m_desenho.py:12`.
 - ZON-DAD-007 [implementado] Uma zona tem no máximo um desenho publicado, e o banco garante. Publicar um
   desenho marca o anterior como substituído, na mesma transação; nenhum desenho é apagado nem
-  alterado na geometria. Evidência: `cmj/zoneamento/services/s_desenho.py:18`,
-  `cmj/zoneamento/models/m_desenho.py:100`.
+  alterado na geometria. Evidência: `cmj/zoneamento/services/s_desenho.py:58`,
+  `cmj/zoneamento/models/m_desenho.py:131`.
 - ZON-DAD-008 [implementado] A geometria é um `MultiPolygon` em GeoJSON, em longitude e latitude SIRGAS
   2000, com sete casas decimais, válido, fechado e dentro da área do município. O que não cumpre é
   recusado. Evidência: `cmj/zoneamento/importacao/geometria.py:157`.
@@ -118,9 +118,9 @@ que os ampare (D4).
 - ZON-DAD-025 [implementado] O texto sai sem HTML e com os espaços normalizados. Evidência:
   `cmj/zoneamento/services/s_lei.py:17`.
 - ZON-DAD-026 [implementado] A impressão digital é o resumo criptográfico do texto vigente, insensível a
-  HTML, espaços e maiúsculas. Diferente da gravada no desenho publicado, a zona está desatualizada, e
-  repetir a carga não esconde isso. Evidência: `cmj/zoneamento/services/s_lei.py:119`,
-  `cmj/zoneamento/services/s_desenho.py:40`.
+  HTML, espaços e maiúsculas. Diferente da gravada no desenho publicado, ou da que uma pessoa conferiu por
+  último (ZON-ATU-052), a zona está desatualizada, e repetir a carga não esconde isso. Evidência: `cmj/zoneamento/services/s_lei.py:119`,
+  `cmj/zoneamento/services/s_desenho.py:80`.
 
 ### Importação da base
 
@@ -156,7 +156,7 @@ que os ampare (D4).
 - ZON-DAD-043 [implementado] Ajuste cujo alvo não existe nas fontes, como rua que não está no mapa,
   interrompe a importação com a mensagem. Evidência: `cmj/zoneamento/importacao/malha.py:15`.
 - ZON-DAD-044 [implementado] O desenho lista as leis aplicadas sobre a base. Evidência:
-  `cmj/zoneamento/services/s_carga.py:160`.
+  `cmj/zoneamento/services/s_carga.py:171`.
 
 ### Zonas fora da base
 
@@ -181,19 +181,21 @@ que os ampare (D4).
 - ZON-DAD-060 [implementado] O resultado da importação é um GeoJSON versionado, com uma feição por zona e
   a origem de cada uma. Ele não traz texto, nome nem atributo do arquivo de origem. Evidência:
   `cmj/zoneamento/importacao/importador.py:110`.
-- ZON-DAD-061 [implementado] `zoneamento_carregar` cria os tipos, as zonas e os desenhos numa transação,
-  e repetir a carga não muda nada. `--simular` mostra o que mudaria e desfaz. Zona que saiu dos dados
-  fica no banco, com aviso. A carga espera a leitura ou a publicação que estiver em curso
-  (ZON-ATU-046). Evidência: `cmj/zoneamento/services/s_carga.py:73`.
-- ZON-DAD-062 [implementado] A carga só substitui desenho que veio de outra carga e mudou: o publicado
-  por arquivo, pela Administração, fica (ZON-ATU-047), e a conferência marcada por uma pessoa também.
+- ZON-DAD-061 [implementado] `zoneamento_carregar` cria os tipos, as zonas e os desenhos que faltam, numa
+  transação, e repetir a carga não muda nada. O cadastro que já existe não é alterado: a diferença vira
+  aviso (ZON-ATU-054). `--simular` mostra o que mudaria e desfaz. Zona que saiu dos dados fica no banco, com
+  aviso. A carga espera a leitura ou a publicação que estiver em curso
+  (ZON-ATU-046). Evidência: `cmj/zoneamento/services/s_carga.py:70`.
+- ZON-DAD-062 [implementado] A carga só substitui desenho que veio de outra carga e mudou de contorno: o
+  publicado por arquivo, pela Administração, fica (ZON-ATU-047), e a conferência marcada por uma pessoa
+  também (ZON-ATU-056).
   Evidência:
-  `cmj/zoneamento/services/s_carga.py:194`.
+  `cmj/zoneamento/services/s_carga.py:163`, `cmj/zoneamento/services/s_carga.py:193`.
 - ZON-DAD-063 [implementado] Dispositivo que não existe no banco, ou que não é de uma das leis esperadas,
   não interrompe a carga: a zona entra sem o vínculo, e o command avisa. Evidência:
-  `cmj/zoneamento/services/s_carga.py:133`.
+  `cmj/zoneamento/services/s_carga.py:144`.
 - ZON-DAD-064 [implementado] Nenhum desenho é carregado como conferido. Só uma pessoa marca a zona como
-  conferida. Evidência: `cmj/zoneamento/services/s_carga.py:163`.
+  conferida. Evidência: `cmj/zoneamento/services/s_carga.py:174`.
 - ZON-DAD-065 [implementado] `zoneamento_conferir` mostra, por zona, as vias citadas no texto que
   encostam no desenho e as que não encostam, as sobreposições, as áreas, as divergências com o mapa de
   2023 e as zonas sem memorial ou desatualizadas. Evidência:
@@ -201,11 +203,11 @@ que os ampare (D4).
 
 ## Requisitos de segurança
 
-- ZON-DAD-080 [implementado] O serviço dos models recusa a qualquer usuário criar, alterar e excluir pelas
-  telas geradas: gravam só a carga e as ações próprias da `atualizacao.md`, que conferem a permissão
-  (ZON-ATU-080). Lê quem tem a permissão de leitura, dada ao grupo "Testadores do V8" e ao que opera o
+- ZON-DAD-080 [implementado] Pelas telas geradas, só tipo e zona são gravados, por quem opera o zoneamento
+  (ZON-ATU-089). Os outros models recusam a qualquer usuário: gravam a carga e as ações próprias da
+  `atualizacao.md`, que conferem a permissão (ZON-ATU-080). Lê quem tem a permissão de leitura, dada ao grupo "Testadores do V8" e ao que opera o
   zoneamento.
-  Itens da varredura: 1 e 2. Evidência: `cmj/zoneamento/services/s_registros.py:14`,
+  Itens da varredura: 1 e 2. Evidência: `cmj/zoneamento/services/s_registros.py:44`,
   `cmj/globalrules/map_rules.py:440`.
 - ZON-DAD-081 [implementado] Nenhum model do app tem rota na API gerada nem é público no `map_rules`.
   Item 2. Evidência: `cmj/globalrules/map_rules.py:441`.

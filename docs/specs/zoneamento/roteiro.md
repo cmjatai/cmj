@@ -1,7 +1,7 @@
 # Zoneamento: roteiro de construção
 
 Status: acordado: ZON-ROT-001 a 011 são decisões do responsável (2026-12-12), com as 002 a 005, 008, 010 e 011 implementadas; ZON-ROT-020 a 025, regras de todas as partes, implementadas na parte 1
-Última verificação: 2026-12-12 (branch `zoneamento-arquivo`, sobre o commit `e2bce9e3d`)
+Última verificação: 2026-12-12 (branch `zoneamento-conferencia`, sobre o commit `49414695e`)
 Código principal: `cmj/zoneamento/`
 Testes: `cmj/zoneamento/tests/`, `_frontend/v8/tests/componentes/mapa.spec.js`
 
@@ -50,7 +50,7 @@ Tomadas em 2026-12-12, ao aprovar o plano que precedeu esta spec.
 - ZON-ROT-009 [acordado] Mudança na lei é percebida pelo sistema, que marca a zona como
   desatualizada. O ajuste do desenho é por arquivo; o editor no mapa é a última parte.
   Evidência: a criar.
-- ZON-ROT-010 [implementado] As geometrias ficam em GeoJSON, sem PostGIS. Evidência: `cmj/zoneamento/models/m_desenho.py:37`.
+- ZON-ROT-010 [implementado] As geometrias ficam em GeoJSON, sem PostGIS. Evidência: `cmj/zoneamento/models/m_desenho.py:39`.
 - ZON-ROT-011 [implementado] As telas começam restritas ao superusuário, ao grupo "Testadores do V8", que
   lê o mapa, e ao grupo "Zoneamento - Gestão", que também opera (ZON-ATU-080). A abertura ao público é decisão do responsável, sem condição automática. Evidência:
   `cmj/zoneamento/views/v_mapa.py:22`.
@@ -62,7 +62,7 @@ Tomadas em 2026-12-12, ao aprovar o plano que precedeu esta spec.
   teste de arquitetura reprova função no nível do módulo fora das tasks, dos testes e das
   migrations. Evidência: `cmj/zoneamento/tests/test_arquitetura.py:42`.
 - ZON-ROT-021 [implementado] A regra de negócio fica nos serviços do app e no serviço de cada model, pelo
-  contrato de `docs/specs/servico/contrato.md`. Evidência: `cmj/zoneamento/services/s_registros.py:14`, `cmj/zoneamento/services/s_desenho.py:12`.
+  contrato de `docs/specs/servico/contrato.md`. Evidência: `cmj/zoneamento/services/s_registros.py:44`, `cmj/zoneamento/services/s_desenho.py:21`.
 - ZON-ROT-022 [implementado] Nenhum módulo do app grava na compilação. Evidência: `cmj/zoneamento/services/s_lei.py:215`.
 - ZON-ROT-023 [implementado] Nenhum model nasce público na API gerada. Evidência: `cmj/globalrules/map_rules.py:441`.
 - ZON-ROT-024 [implementado] O texto da lei sai como texto puro, sem o HTML guardado na compilação, e o
@@ -74,9 +74,9 @@ Tomadas em 2026-12-12, ao aprovar o plano que precedeu esta spec.
 
 | Parte | Spec | O que entrega | Estado |
 | --- | --- | --- | --- |
-| 1 | `dados.md` (`ZON-DAD`) | App, models, leitura da lei, importação do CAD, ajustes das leis posteriores, carga e relatório de conferência | Implementada em 2026-12-12; falta a conferência das zonas pelo responsável |
+| 1 | `dados.md` (`ZON-DAD`) | App, models, leitura da lei, importação do CAD, ajustes das leis posteriores, carga e relatório de conferência | Implementada em 2026-12-12; a conferência das zonas é feita na tela da parte 3 |
 | 2 | `tela.md` (`ZON-TEL`) | A tela do mapa no v8, o componente de mapa no design system e o mapa de fundo do OpenStreetMap | Implementada em 2026-12-12 |
-| 3 | `atualizacao.md` (`ZON-ATU`) | Atualização por arquivo na Administração: envio, leitura, comparação, revisão, publicação e volta; conferência das zonas e cadastros | Etapa A, do envio à volta, implementada em 2026-12-12; falta a etapa B, da conferência das zonas e dos cadastros (ZON-ATU-050 a 054) |
+| 3 | `atualizacao.md` (`ZON-ATU`) | Atualização por arquivo na Administração: envio, leitura, comparação, revisão, publicação e volta; conferência das zonas e cadastros | Implementada em 2026-12-12 |
 | 4 | a escrever | O que pode em cada zona: ocupação dos terrenos e usos do solo | A fazer |
 | 5 | a escrever | Editor no mapa | A fazer |
 

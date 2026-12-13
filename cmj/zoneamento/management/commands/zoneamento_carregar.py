@@ -7,8 +7,9 @@ from cmj.zoneamento.services.s_carga import ServicoDeCarga
 
 class Command(BaseCommand):
     help = (
-        "Grava no banco os tipos, as zonas e os desenhos versionados do zoneamento. Repetir "
-        "não muda nada (docs/specs/zoneamento/dados.md)."
+        "Cria no banco os tipos e as zonas que faltam e publica os desenhos versionados do "
+        "zoneamento. O cadastro que já existe não é alterado, e repetir não muda nada "
+        "(docs/specs/zoneamento/dados.md)."
     )
 
     def add_arguments(self, parser):
@@ -20,8 +21,8 @@ class Command(BaseCommand):
         resultado = ServicoDeCarga.from_settings().carregar(simular=opcoes["simular"])
         for titulo, itens in (
             ("Criados", resultado.criados),
-            ("Alterados", resultado.alterados),
             ("Desenhos publicados", resultado.publicados),
+            ("Desenhos acertados sem mudar o contorno", resultado.alterados),
             ("Áreas pintadas refeitas", resultado.pintados),
             ("Trilhas criadas", resultado.trilhas),
         ):

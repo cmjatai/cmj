@@ -319,20 +319,27 @@ class DesenhistaDaPublicacao:
             # só a zona nova nasce com o texto de hoje: a outra continua a dever conferência
             novo.impressao_digital = self.leitor.da_zona(zona).impressao_digital
         else:
-            novo.impressao_digital = anterior.impressao_digital
-            novo.observacao = anterior.observacao
+            DesenhoDaZona.service.herdar_conferencia(novo, anterior)
             novo.leis_aplicadas = list(anterior.leis_aplicadas)
-            if anterior.conferencia == conferencia.DIVERGENTE:
-                novo.conferencia = conferencia.DIVERGENTE
+            if self.mesmo_contorno(anterior, geometria):
+                # já tinha a área, por baixo de outra: sem isto, só os pontos mudariam de
+                # lugar, e a volta não a reconheceria (ZON-ATU-056)
+                novo.geometria = anterior.geometria
         for mudanca in mudancas:
             if mudanca.lei and mudanca.lei not in novo.leis_aplicadas:
                 novo.leis_aplicadas = [*novo.leis_aplicadas, mudanca.lei]
         if any(not mudanca.lei for mudanca in mudancas):
             novo.conferencia = conferencia.DIVERGENTE
+            # quem marcou foi a publicação
+            novo.conferido_por = novo.conferido_em = None
             aviso = self.SEM_LEI.format(titulo=arquivo.titulo)
             if aviso not in novo.observacao:
                 novo.observacao = f"{novo.observacao} {aviso}".strip()
         return novo
+
+    def mesmo_contorno(self, anterior, geometria):
+        antes = self.geojson.para_utm(anterior.geometria)
+        return antes.symmetric_difference(geometria).area <= AplicadorDeAreas.MINIMO
 
     def manter(self, anterior, prevalece):
         """O mesmo desenho, com outra área em que a zona prevalece: a origem, a fonte e a
@@ -376,6 +383,12 @@ class Publicador:
         )
         if not mudancas:
             raise PublicacaoRecusada("Não há mudança aceita para publicar.")
+        for mudanca in mudancas:
+            if mudanca.destino and mudanca.destino.tipo.sigla != mudanca.para:
+                raise PublicacaoRecusada(
+                    f"{mudanca.destino} não é mais do tipo {mudanca.para}. Escolha outro "
+                    f"destino para a mudança de número {mudanca.ordem}."
+                )
         # a lei pode ter mudado depois da última pintura, e é pelo que aparece no mapa que se
         # sabe quem continua por cima
         self.pintor.pintar()
@@ -491,6 +504,7 @@ class Desfazedor:
             if troca.novo is not None:
                 servico.retirar(troca.novo)
             if troca.anterior is not None:
+                self.manter_conferencia(publicacao, troca)
                 servico.publicar(troca.anterior)
         publicacao.mudancas.update(publicacao=None)
         PublicacaoDoZoneamento.objects.filter(pk=publicacao.pk).update(
@@ -498,6 +512,19 @@ class Desfazedor:
         )
         self.vencer_os_seguintes(publicacao)
         self.pintor.pintar()
+
+    @classmethod
+    def manter_conferencia(cls, publicacao, troca):
+        """O que alguém concluiu ou desfez depois da publicação, num contorno que é o mesmo,
+        continua valendo (ZON-ATU-056)."""
+        novo, anterior = troca.novo, troca.anterior
+        if (
+            novo is not None
+            and novo.anotado_em is not None
+            and novo.anotado_em > publicacao.publicada_em
+            and novo.geometria == anterior.geometria
+        ):
+            DesenhoDaZona.service.levar_conferencia(novo, anterior)
 
     AVISO = (
         "Uma publicação com que este desenho contava foi desfeita. Leia o arquivo de novo, "

@@ -75,7 +75,7 @@ def rui(operador):  # noqa: F811
 
 
 @pytest.mark.spec("ZON-ATU-080", "V8-PORTAL-015")
-def test_o_grupo_nasce_vazio_liga_o_v8_e_nao_grava_por_tela_gerada():
+def test_o_grupo_nasce_vazio_liga_o_v8_e_so_grava_o_que_opera():
     grupo = Group.objects.get(name=GROUP_ZONEAMENTO_GESTAO)
     dadas = {
         f"{p.content_type.app_label}.{p.codename}" for p in grupo.permissions.all()
@@ -87,8 +87,17 @@ def test_o_grupo_nasce_vazio_liga_o_v8_e_nao_grava_por_tela_gerada():
         "zoneamento.change_arquivodezoneamento",
         "zoneamento.change_mudancadoarquivo",
         "zoneamento.add_publicacaodozoneamento",
+        # conferir e cuidar do cadastro (ZON-ATU-089)
+        "zoneamento.change_desenhodazona",
+        "zoneamento.add_tipodezona",
+        "zoneamento.change_tipodezona",
+        "zoneamento.add_zona",
+        "zoneamento.change_zona",
     }
-    assert not any(".delete_" in p for p in dadas)
+    assert {p for p in dadas if ".delete_" in p} == {
+        "zoneamento.delete_tipodezona",
+        "zoneamento.delete_zona",
+    }
     assert grupo.user_set.count() == 0
 
 
@@ -557,17 +566,24 @@ def test_trilhas_das_telas(rui, prefeitura, tmp_path):  # noqa: F811
     from cmj.zoneamento.services.s_carga import ResultadoDaCarga, ServicoDeCarga
 
     carga = ServicoDeCarga.from_settings()
-    for nome in carga.TRILHAS:
-        assert resolve(
-            LISTA if nome == "zoneamento_arquivos" else f"{LISTA}/1",
-            urlconf="cmj.v8.urls_raiz",
-        )
+    enderecos = {
+        "zoneamento_arquivos": LISTA,
+        "zoneamento_arquivo": f"{LISTA}/1",
+        "zoneamento_conferencias": "/admin/zoneamento/conferencia",
+        "zoneamento_conferencia": "/admin/zoneamento/conferencia/zr1",
+        "autocrud:zoneamento": "/admin/zoneamento/zonas",
+    }
+    for alcance, nome in carga.TRILHAS:
+        rota = resolve(enderecos[nome], urlconf="cmj.v8.urls_raiz")
+        assert nome == (rota.view_name if alcance == "rota" else rota.namespace)
     TrilhaDeRota.objects.create(nome="zoneamento_arquivos", rotulo="Desenhos")
     resultado = ResultadoDaCarga()
     carga.trilhas(resultado)
-    assert resultado.trilhas == ["zoneamento_arquivo"]
+    assert resultado.trilhas == [
+        nome for _, nome in carga.TRILHAS if nome != "zoneamento_arquivos"
+    ]
     carga.trilhas(ResultadoDaCarga())
-    assert TrilhaDeRota.objects.filter(nome__startswith="zoneamento").count() == 2
+    assert TrilhaDeRota.objects.filter(nome__contains="zoneamento").count() == 5
     # o rótulo que a pessoa deu continua valendo, e o arquivo fica sob a lista
     assert "Desenhos" in rui.html(LISTA)
     arquivo = prefeitura.enviar(areas())

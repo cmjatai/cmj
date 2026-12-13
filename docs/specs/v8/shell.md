@@ -103,7 +103,7 @@ quando a faixa sai da tela.
   - depois das tabelas auxiliares vêm os grupos próprios do v8, cada um com a permissão dele:
     o do CMS, com as trilhas de rota e a conferência delas, que exige
     `cms.list_trilhaderota` (`docs/specs/cms/trilhas.md`, CMS-TRI-040), e o do zoneamento, com os
-    arquivos da Prefeitura, que exige `zoneamento.list_arquivodezoneamento`
+    arquivos da Prefeitura, a conferência das zonas e os cadastros, que exige `zoneamento.list_arquivodezoneamento`
     (`docs/specs/zoneamento/atualizacao.md`, ZON-ATU-060);
   - cada grupo tem um ícone próprio do sprite, para aparecer na sidebar recolhida (D2);
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
@@ -351,7 +351,7 @@ quando a faixa sai da tela.
   - a classe `v8-vidro` aplica o mesmo efeito fora do topo.
 
   Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:364-379`, `_frontend/v8/src/css/temas/oficial/shell.css:1278`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:141`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:92`, `_frontend/v8/src/css/temas/oficial/tokens.css:148`.
 
 ### Voltar ao topo
 
@@ -379,7 +379,7 @@ quando a faixa sai da tela.
 - V8-SHELL-040 [implementado] O modo fica no cookie `v8_modo`, com valor `claro` ou `escuro`. O
   Django renderiza `<html data-modo="...">` a partir dele. Sem cookie, o atributo não é emitido e o
   CSS segue `prefers-color-scheme`, sem JavaScript. Evidência: `_frontend/v8/src/core/shell.js:43`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:254`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:267`.
 - V8-SHELL-041 [implementado] O botão de modo alterna entre claro e escuro a partir do modo em
   vigor, grava o cookie, atualiza o atributo e o `<meta name="theme-color">`, sem recarregar. O
   botão informa o estado por `aria-pressed`. Evidência: `_frontend/v8/src/core/shell.js:66`.

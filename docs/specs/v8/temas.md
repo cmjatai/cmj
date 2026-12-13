@@ -64,7 +64,7 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-010 [implementado] `css/temas/oficial/` reúne o CSS padrão do v8: tokens, elementos HTML,
   shell, componentes, overlays e componentes base. Só o oficial declara `@theme` e classes de
   componente. Evidência: `_frontend/v8/src/css/temas/oficial/index.css:5`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:338`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:357`.
 - V8-TEMA-011 [implementado] Tokens (`--paleta-*`, `--cor-*`, `--z-*`, `--duracao*`, `--curva`,
   `--largura-*`, `--altura-*`, `--raio*`, `--deslocamento-*`, `--desfoque`, `--fonte-*`,
   `--sombra-*`) só são definidos no `tokens.css` de um tema. Camadas e movimento (`--z-*`, `--duracao`, `--curva`) só no oficial.
@@ -74,8 +74,8 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-013 [implementado] No oficial, toda `--cor-*` tem valor no modo claro, no escuro e no
   bloco que vale sem modo escolhido, que segue `prefers-color-scheme` sem JavaScript. Evidência:
   `_frontend/v8/src/css/temas/oficial/tokens.css:23`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:186`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:256`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:193`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:269`.
 - V8-TEMA-014 [implementado] Um tema só redefine tokens que existem no oficial, sempre sob
   `:root[data-tema="<nome>"]`. Cor redefinida aparece nos três blocos do tema (claro, escuro e sem
   modo escolhido), para que a cor de um modo não vaze para o outro. Evidência:
@@ -87,11 +87,11 @@ Regras de outras specs que mudam com esta (D2):
 - V8-TEMA-016 [implementado] O `@theme inline` do oficial é o único e expõe ao Tailwind as cores
   semânticas, as fontes e os raios, por `var()`. Com isso as utilities seguem o tema e o modo em
   vigor. A paleta padrão do Tailwind continua fora. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:338`.
+  `_frontend/v8/src/css/temas/oficial/tokens.css:357`.
 - V8-TEMA-017 [implementado] `font-family` e `box-shadow` fora do `tokens.css` usam token, e
   `border-radius` usa token, `0` ou `50%`. Evidência:
-  `_frontend/v8/src/css/temas/oficial/tokens.css:164`,
-  `_frontend/v8/src/css/temas/oficial/tokens.css:166`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:171`,
+  `_frontend/v8/src/css/temas/oficial/tokens.css:173`,
   `_frontend/v8/src/css/temas/oficial/shell.css:20`.
 - V8-TEMA-018 [implementado] O oficial tem uma paleta própria, a da casa: tokens `--paleta-*`, de valor
   fixo e iguais nos dois modos, com as cores da foto da fachada da Câmara
@@ -132,9 +132,9 @@ Regras de outras specs que mudam com esta (D2):
   arquivo variável de peso e largura servido pelo próprio portal, sem pedido a terceiros. Nos
   títulos ela fica mais larga, pelo token `--fonte-titulo-largura`; no texto, na largura normal.
   Enquanto o arquivo não chega, ou sem ele, vale a fonte do sistema. Um tema pode trocar as fontes
-  pelos tokens, mas não declara `@font-face` (V8-TEMA-015) (D10). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:11`, `_frontend/v8/src/css/temas/oficial/tokens.css:178`, `_frontend/v8/src/css/temas/oficial/elementos.css:11`.
+  pelos tokens, mas não declara `@font-face` (V8-TEMA-015) (D10). Evidência: `_frontend/v8/src/css/temas/oficial/tokens.css:11`, `_frontend/v8/src/css/temas/oficial/tokens.css:185`, `_frontend/v8/src/css/temas/oficial/elementos.css:11`.
 - V8-TEMA-027 [implementado] O texto corrido das páginas do site para em `--largura-leitura`, cerca de
-  80 letras por linha. Imagem, tabela e galeria continuam na largura da página. Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:159`, `_frontend/v8/src/css/temas/oficial/tokens.css:158`.
+  80 letras por linha. Imagem, tabela e galeria continuam na largura da página. Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:159`, `_frontend/v8/src/css/temas/oficial/tokens.css:165`.
 - V8-TEMA-028 [implementado] Nenhum arquivo de `src/assets/`, que o build copia inteiro para o
   `dist/`, passa de 2 MiB: acima disso o plugin do service worker interrompe o build. A exceção é
   `src/assets/mapas/`, que ele não guarda (`componentes.md`, V8-CMP-077). A foto
@@ -162,7 +162,7 @@ Regras de outras specs que mudam com esta (D2):
   cartões de destaque, notícia, vídeo e álbum, na galeria, no bloco de imagem, na transmissão ao vivo
   e nas notícias vizinhas, em que o ponteiro conta no cartão inteiro. A imagem sem link não muda, para
   não prometer um clique. Não acontece em aparelho sem ponteiro que paire nem com
-  `prefers-reduced-motion`. Evidência: `_frontend/v8/src/css/temas/oficial/componentes.css:383`, `_frontend/v8/src/css/temas/oficial/elementos.css:317`, `_frontend/v8/src/css/temas/oficial/tokens.css:148`.
+  `prefers-reduced-motion`. Evidência: `_frontend/v8/src/css/temas/oficial/componentes.css:388`, `_frontend/v8/src/css/temas/oficial/elementos.css:317`, `_frontend/v8/src/css/temas/oficial/tokens.css:155`.
 
 ## Requisitos de segurança
 

@@ -127,6 +127,13 @@
   --cor-zoneamento-zeu: #a39a3c;
   --cor-zoneamento-zit: #00836f;
   --cor-zoneamento-zipq: #9333b0;
+  /* Livres, para os tipos que uma lei vier a criar (ZON-ATU-064). */
+  --cor-zoneamento-azul: #2563d9;
+  --cor-zoneamento-vermelho: #c62420;
+  --cor-zoneamento-cinza: #5f6b7a;
+  --cor-zoneamento-limao: #86ad00;
+  --cor-zoneamento-marinho: #1d2f78;
+  --cor-zoneamento-rosa: #d99bb0;
 
   /* Camadas (V8-OVL-001): todo z-index do v8 usa uma destas. */
   --z-base: 0;
@@ -249,6 +256,12 @@
   --cor-zoneamento-zeu: #c2ba66;
   --cor-zoneamento-zit: #3fb5a2;
   --cor-zoneamento-zipq: #c77ddb;
+  --cor-zoneamento-azul: #78a5f7;
+  --cor-zoneamento-vermelho: #f28079;
+  --cor-zoneamento-cinza: #a3b0bf;
+  --cor-zoneamento-limao: #c3e04f;
+  --cor-zoneamento-marinho: #6474cf;
+  --cor-zoneamento-rosa: #f3c6d4;
 }
 
 /* Sem cookie de modo, vale a preferência do sistema, sem JavaScript (V8-SHELL-040). */
@@ -319,6 +332,12 @@
     --cor-zoneamento-zeu: #c2ba66;
     --cor-zoneamento-zit: #3fb5a2;
     --cor-zoneamento-zipq: #c77ddb;
+    --cor-zoneamento-azul: #78a5f7;
+    --cor-zoneamento-vermelho: #f28079;
+    --cor-zoneamento-cinza: #a3b0bf;
+    --cor-zoneamento-limao: #c3e04f;
+    --cor-zoneamento-marinho: #6474cf;
+    --cor-zoneamento-rosa: #f3c6d4;
   }
 }
 

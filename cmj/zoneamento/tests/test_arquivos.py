@@ -34,6 +34,7 @@ from cmj.zoneamento.models import (
 from cmj.zoneamento.services.s_arquivo import ArquivoRepetido, CofreDeArquivos
 from cmj.zoneamento.services.s_pintura import PintorDoMapa
 from cmj.zoneamento.services.s_revisao import ServicoDaRevisao
+from cmj.zoneamento.services.s_trava import TravaDoMapa
 from cmj.zoneamento.tests.amostras import (
     LESTE,
     NORTE,
@@ -71,6 +72,9 @@ class FilaFalsa:
 
     def desfazer(self, chave, arquivo):
         self.pedidos.append(("desfazer", chave))
+
+    def pintar(self):
+        self.pedidos.append(("pintar",))
 
 
 class Prefeitura:
@@ -154,6 +158,8 @@ def fila(monkeypatch):
     fila = FilaFalsa()
     monkeypatch.setattr(ArquivoDeZoneamento.service, "fila", fila)
     monkeypatch.setattr(PublicacaoDoZoneamento.service, "fila", fila)
+    monkeypatch.setattr(DesenhoDaZona.service, "fila", fila)
+    monkeypatch.setattr(Zona.service, "fila", fila)
     return fila
 
 
@@ -163,7 +169,8 @@ def cidade(tmp_path, monkeypatch):
     cofre = CofreDeArquivos(FileSystemStorage(location=str(tmp_path / "cofre")))
     monkeypatch.setattr(ArquivoDeZoneamento.service, "cofre", cofre)
     for ordem, sigla in enumerate((*CidadeEmDxf.LEGENDA, "ZIA"), 1):
-        baker.make(TipoDeZona, sigla=sigla, nome=sigla, ordem=ordem, cor="x")
+        cor = f"zoneamento-{sigla.lower()}"
+        baker.make(TipoDeZona, sigla=sigla, nome=sigla, ordem=ordem, cor=cor)
     for slug, (tipo, cantos) in BASE.items():
         zona_publicada(slug, tipo, cantos)
     return cofre
@@ -451,11 +458,47 @@ def test_tarefa_repetida_ou_fora_de_hora_nao_faz_nada(prefeitura):
 
 
 class TravaDeTeste:
+    NA_TELA = 3
+
     def __init__(self, livre):
         self.livre = livre
+        self.vezes = None
 
-    def tentar(self):
+    def tentar(self, vezes=1):
+        self.vezes = vezes
         return self.livre
+
+
+class ConexaoDeTeste:
+    """Responde à trava o que se mandar, uma resposta por tentativa."""
+
+    def __init__(self, *respostas):
+        self.respostas = list(respostas)
+
+    def cursor(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, *_):
+        pass
+
+    def fetchone(self):
+        return (self.respostas.pop(0),)
+
+
+@pytest.mark.spec("ZON-ATU-046", "ZON-ATU-053")
+def test_quem_esta_na_tela_espera_a_trava_por_um_instante(monkeypatch):
+    monkeypatch.setattr(TravaDoMapa, "PAUSA", 0)
+    assert TravaDoMapa.NA_TELA > 1
+    assert TravaDoMapa(ConexaoDeTeste(False, False, True)).tentar(3)
+    assert not TravaDoMapa(ConexaoDeTeste(False, False, True)).tentar(2)
+    # as tarefas não esperam: voltam para a fila
+    assert not TravaDoMapa(ConexaoDeTeste(False, True)).tentar()
 
 
 @pytest.mark.spec("ZON-ATU-046", "ZON-ATU-082")

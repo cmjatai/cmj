@@ -1,5 +1,7 @@
-"""Desenhos das zonas (docs/specs/zoneamento/dados.md, ZON-DAD-006 a 008)."""
+"""Desenhos das zonas (docs/specs/zoneamento/dados.md, ZON-DAD-006 a 008;
+docs/specs/zoneamento/atualizacao.md, ZON-ATU-051 e 052)."""
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -81,6 +83,35 @@ class DesenhoDaZona(models.Model):
         default=Conferencia.EM_CONFERENCIA,
     )
     observacao = models.TextField(verbose_name=_("observação"), blank=True)
+    impressao_conferida = models.CharField(
+        verbose_name=_("impressão digital do texto conferido"),
+        max_length=64,
+        blank=True,
+        default="",
+        # a versão anterior, se voltar com o banco já migrado, grava sem esta coluna
+        db_default="",
+        help_text=_("Vazio enquanto ninguém conferiu o desenho."),
+    )
+    conferido_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("conferido por"),
+        related_name="+",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+    conferido_em = models.DateTimeField(
+        verbose_name=_("conferido em"), blank=True, null=True
+    )
+    anotado_em = models.DateTimeField(
+        verbose_name=_("anotado em"),
+        blank=True,
+        null=True,
+        help_text=_(
+            "A última vez que uma pessoa mexeu na conferência ou na observação. Vazio: as "
+            "duas são dos dados do sistema (ZON-ATU-056)."
+        ),
+    )
     criado_em = models.DateTimeField(verbose_name=_("criado em"), auto_now_add=True)
     modificado_em = models.DateTimeField(verbose_name=_("modificado em"), auto_now=True)
     publicado_em = models.DateTimeField(
@@ -103,3 +134,9 @@ class DesenhoDaZona(models.Model):
 
     def __str__(self):
         return f"{self.zona} ({self.get_situacao_display()})"
+
+    @property
+    def impressao_valida(self):
+        """A do texto com que o desenho foi comparado por último: o que uma pessoa conferiu
+        ou, antes disso, o de quando ele foi feito (ZON-ATU-052)."""
+        return self.impressao_conferida or self.impressao_digital

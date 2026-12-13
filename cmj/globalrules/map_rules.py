@@ -450,9 +450,18 @@ rules_zoneamento_gestao = {
     "group": GROUP_ZONEAMENTO_GESTAO,
     "rules": [
         (get_user_model(), [ativar_portal_v8, menu_administracao], set()),
-        (zoneamento_models.TipoDeZona, [RP_LIST, RP_DETAIL], set()),
-        (zoneamento_models.Zona, [RP_LIST, RP_DETAIL], set()),
-        (zoneamento_models.DesenhoDaZona, [RP_LIST, RP_DETAIL], set()),
+        (
+            zoneamento_models.TipoDeZona,
+            [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE, RP_DELETE],
+            set(),
+        ),
+        (
+            zoneamento_models.Zona,
+            [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE, RP_DELETE],
+            set(),
+        ),
+        # alterar o desenho é conferi-lo (ZON-ATU-089)
+        (zoneamento_models.DesenhoDaZona, [RP_LIST, RP_DETAIL, RP_CHANGE], set()),
         (
             zoneamento_models.ArquivoDeZoneamento,
             [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE],

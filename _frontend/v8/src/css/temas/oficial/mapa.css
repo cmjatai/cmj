@@ -155,6 +155,9 @@
   }
 
   .v8-mapa-cor {
+    /* dentro de um texto, e não só de uma linha flexível */
+    display: inline-block;
+    vertical-align: middle;
     flex: none;
     width: 0.875rem;
     height: 0.875rem;

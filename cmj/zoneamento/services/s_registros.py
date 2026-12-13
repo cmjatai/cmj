@@ -1,6 +1,6 @@
 """Serviço dos registros do zoneamento, pelo contrato do serviço do model
 (docs/specs/zoneamento/dados.md, ZON-DAD-080; docs/specs/zoneamento/atualizacao.md,
-ZON-ATU-080 e 081; docs/specs/servico/contrato.md).
+ZON-ATU-080, 081 e 089; docs/specs/servico/contrato.md).
 
 Este módulo não importa model: os models o importam para declarar o serviço.
 """
@@ -11,13 +11,11 @@ from django.utils.translation import gettext_lazy as _
 from cmj.core.services.s_model import CmjServicoDoModel
 
 
-class ServicoDeRegistroDoZoneamento(CmjServicoDoModel):
-    """Recusa a qualquer usuário criar, alterar e excluir pelas telas geradas. Lê quem tem a
-    permissão de leitura do model (``list_`` e ``detail_``). Quem grava é a carga, ou as
-    ações próprias do serviço de cada model, que conferem a permissão por ``exigir``."""
+class ServicoDoZoneamento(CmjServicoDoModel):
+    """A permissão de cada ação e quem lê o quê: quem tem a de leitura do model (``list_`` e
+    ``detail_``)."""
 
     LEITURA = ("list", "detail")
-    RECUSA = _("Os registros do zoneamento só são gravados pela carga.")
 
     def permissao(self, acao):
         """A permissão de uma ação, como ``zoneamento.list_zona``."""
@@ -38,6 +36,18 @@ class ServicoDeRegistroDoZoneamento(CmjServicoDoModel):
     def pode(self, usuario, acao, obj=None):
         return acao in self.LEITURA and self.autorizado(usuario, acao)
 
+    @classmethod
+    def ativo(cls, usuario):
+        return bool(usuario is not None and getattr(usuario, "is_active", False))
+
+
+class ServicoDeRegistroDoZoneamento(ServicoDoZoneamento):
+    """Recusa a qualquer usuário criar, alterar e excluir pelas telas geradas. Quem grava é a
+    carga, ou as ações próprias do serviço de cada model, que conferem a permissão por
+    ``exigir``."""
+
+    RECUSA = _("Os registros do zoneamento só são gravados pela carga.")
+
     def validar(self, usuario, obj, relacoes, criando):
         raise ValidationError(self.RECUSA)
 
@@ -46,7 +56,3 @@ class ServicoDeRegistroDoZoneamento(CmjServicoDoModel):
 
     def excluir(self, usuario, obj):
         raise ValidationError(self.RECUSA)
-
-    @classmethod
-    def ativo(cls, usuario):
-        return bool(usuario is not None and getattr(usuario, "is_active", False))

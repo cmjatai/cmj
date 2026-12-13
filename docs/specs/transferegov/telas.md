@@ -63,7 +63,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   | JSON do dossiê | `/v8/transferegov/transferencias/<id>/` |
   | Página de operador | `/admin/transferegov/coletas` |
 
-  Evidência: `cmj/v8/urls_raiz.py:64`, `cmj/v8/urls_raiz.py:111`.
+  Evidência: `cmj/v8/urls_raiz.py:71`, `cmj/v8/urls_raiz.py:118`.
 - TGV-TEL-002 [implementado] Toda rota de `/transferencias-federais` e do JSON delas (explorador,
   dossiê, linha do tempo, painel, programas abertos e sala de situação) exige, na própria view,
   a permissão de leitura da transferência (`transferegov.list_transferencia`), além do cookie da

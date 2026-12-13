@@ -60,7 +60,7 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   id da requisição, o mesmo do cabeçalho `X-Request-ID`. O `handler500` é uma instância de
   `PaginaDeErroInterno`, a mesma com e sem a troca de portal, e o código sai do `CodigoDoErro`.
   Sem id na requisição (exceção num middleware acima do `RequestIdMiddleware`), a página sai sem o
-  código. Evidência: `cmj/urls.py:157`, `cmj/v8/urls_raiz.py:32`,
+  código. Evidência: `cmj/urls.py:157`, `cmj/v8/urls_raiz.py:34`,
   `cmj/core/views_erro_interno.py:23-27`, `_templates/v2018/500.html:60-65`.
 - INFRA-ERR-008 [implementado] Toda linha de log escrita durante a requisição traz o id completo
   entre colchetes, depois da data: o `RequestIdMiddleware` guarda o id num `ContextVar`, e o
@@ -112,6 +112,6 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-12-11).
 - As respostas 502 e 504 do nginx quando um worker do gunicorn morre (tempo limite ou falta de
   memória): não passam pelo Django.
 - As páginas 404 e 403, que têm handlers próprios e renderizam com `request` (`cmj/urls.py:154`,
-  `cmj/v8/urls_raiz.py:29-30`).
+  `cmj/v8/urls_raiz.py:31-32`).
 - Os demais painéis que leem as métricas do `django_prometheus` (latência, requisições por view),
   que continuam como estão.

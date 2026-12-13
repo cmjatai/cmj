@@ -382,7 +382,7 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `zoneamento/README.md`: índice do `zoneamento`, o mapa das zonas urbanas. O `roteiro.md` diz a
   próxima parte, e o `dados.md`, de onde vem cada desenho, a carga (`zoneamento_carregar`) e a
   conferência. O `atualizacao.md` é o envio do desenho da Prefeitura pela Administração, da leitura à
-  publicação e à volta. Antes de mexer em `cmj/zoneamento`, mudar um perímetro ou tirar o conversor de
+  publicação e à volta, a conferência das zonas com a lei e o cadastro de tipos e zonas. Antes de mexer em `cmj/zoneamento`, mudar um perímetro ou tirar o conversor de
   DWG (LibreDWG) da imagem base.
 - `loa/fases-emenda.md` (fases da emenda), `loa/edicao-emenda.md` (criação e edição da emenda, API
   e autosave), `loa/edicao-agrupamento.md` (agrupamento, registros contábeis, emendas coletivas e

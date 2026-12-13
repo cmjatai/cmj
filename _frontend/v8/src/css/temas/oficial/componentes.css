@@ -99,6 +99,11 @@
     margin-bottom: 0.875rem;
   }
 
+  /* A caixa de marcação não ocupa a largura: sem isto, ela vai para o meio do campo. */
+  .v8-campo > input[type='checkbox'] {
+    align-self: flex-start;
+  }
+
   .v8-rotulo {
     font-size: 0.875rem;
     font-weight: 600;

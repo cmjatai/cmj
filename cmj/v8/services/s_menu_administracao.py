@@ -490,6 +490,21 @@ MENU_ADMINISTRACAO = (
                 "Arquivos da Prefeitura",
                 rota="zoneamento_arquivos",
             ),
+            ItemMenu(
+                "zoneamento-conferencias",
+                "Conferência das zonas",
+                rota="zoneamento_conferencias",
+            ),
+            ItemMenu(
+                "zoneamento-zona",
+                "Zonas",
+                rota="autocrud:zoneamento:zona_list",
+            ),
+            ItemMenu(
+                "zoneamento-tipodezona",
+                "Tipos de zona",
+                rota="autocrud:zoneamento:tipodezona_list",
+            ),
         ),
     ),
 )

@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-// Mapa do design system (docs/specs/v8/componentes.md, V8-CMP-070 a 078): áreas coloridas sobre um
+// Mapa do design system (docs/specs/v8/componentes.md, V8-CMP-070 a 079): áreas coloridas sobre um
 // mapa de fundo servido pelo portal. A área escolhida ganha contorno forte, o resto escurece e a
 // câmera a enquadra. Não faz requisição de dados: recebe as geometrias por props.
 //
@@ -57,6 +57,11 @@ const props = defineProps({
   // Dentro de uma página que rola: a roda do mouse só aproxima com a tecla Ctrl, e o toque, com dois
   // dedos. Sem isto, o mapa é a tela toda.
   embutido: {
+    type: Boolean,
+    default: false
+  },
+  // A escolhida não muda com o clique, que só avisa o ponto: para a página em que ela é o assunto.
+  fixa: {
     type: Boolean,
     default: false
   },
@@ -237,7 +242,9 @@ function enquadrar() {
 
 function aoClicar(evento) {
   const achadas = areasNoPonto(props.areas, [evento.lngLat.lng, evento.lngLat.lat])
-  escolhida.value = achadas[0]?.id || ''
+  if (!props.fixa) {
+    escolhida.value = achadas[0]?.id || ''
+  }
   emit('ponto', achadas.map(item => item.id))
 }
 

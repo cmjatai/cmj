@@ -1,7 +1,7 @@
-"""As tarefas do arquivo de zoneamento (docs/specs/zoneamento/atualizacao.md, ZON-ATU-010, 082,
-086 e 088).
+"""As tarefas do arquivo de zoneamento (docs/specs/zoneamento/atualizacao.md, ZON-ATU-010, 068,
+082, 086 e 088).
 
-Recebem só a chave do registro. A leitura do desenho é importada ao rodar: quem enfileira é o
+Recebem só a chave do registro, quando há um. A leitura do desenho é importada ao rodar: quem enfileira é o
 processo do site, que não carrega a biblioteca de geometria.
 """
 
@@ -9,7 +9,7 @@ from cmj.celery import app
 
 
 class TarefaDoMapa:
-    """O que as três têm em comum: a fila, os limites e a espera pela trava. O resultado não
+    """O que as que mudam o mapa têm em comum: a fila, os limites e a espera pela trava. O resultado não
     vai para o banco do Celery: o registro é o próprio arquivo."""
 
     LIMITE = 300
@@ -25,14 +25,14 @@ class TarefaDoMapa:
     }
 
     @classmethod
-    def executar(cls, tarefa, modulo, executor, chave):
+    def executar(cls, tarefa, modulo, executor, *chaves):
         from importlib import import_module
 
         from cmj.zoneamento.importacao.execucao import TravaOcupada
 
         classe = getattr(import_module(f"cmj.zoneamento.importacao.{modulo}"), executor)
         try:
-            classe.from_settings().executar(int(chave))
+            classe.from_settings().executar(*(int(chave) for chave in chaves))
         except TravaOcupada as erro:
             raise tarefa.retry(countdown=cls.ESPERA, exc=erro) from None
 
@@ -50,6 +50,11 @@ def task_zoneamento_publicar(self, arquivo_id):
 @app.task(name="cmj.zoneamento.tasks.task_zoneamento_desfazer", **TarefaDoMapa.OPCOES)
 def task_zoneamento_desfazer(self, publicacao_id):
     TarefaDoMapa.executar(self, "publicacao", "ExecutorDaVolta", publicacao_id)
+
+
+@app.task(name="cmj.zoneamento.tasks.task_zoneamento_pintar", **TarefaDoMapa.OPCOES)
+def task_zoneamento_pintar(self):
+    TarefaDoMapa.executar(self, "repintura", "ExecutorDaPintura")
 
 
 @app.task(

@@ -1,0 +1,62 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{% load v8_tags %}
+{# Uma zona: o desenho e o texto vigente lado a lado, e o que a pessoa concluiu (docs/specs/zoneamento/atualizacao.md, ZON-ATU-051 a 057). Só o mapa é da ilha: o formulário funciona sem JavaScript. #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+    <div class="flex flex-wrap gap-2">
+      <a class="v8-btn" href="{{ lista }}">Voltar para a lista</a>
+      <a class="v8-btn" href="{{ cadastro }}">Cadastro da zona</a>
+    </div>
+  </div>
+  {% with item=atual %}
+    <p data-zon="situacao"><strong>{{ item.zona.tipo.sigla }}</strong>{% if item.desenho %}, {{ item.desenho.hectares|floatformat:"1g" }} ha. {{ item.desenho.fonte }}{% if item.desenho.leis_aplicadas %}, com {{ item.desenho.leis_aplicadas|join:", " }}{% endif %}{% endif %}. <span data-zon="conferencia">{% include "v8/partials/zoneamento/conferencia.html" %}</span></p>
+    {% if item.desatualizada %}<p class="v8-alerta v8-alerta-aviso" data-zon="desatualizada">A lei mudou depois deste desenho. O texto mostrado aqui é o de hoje.</p>{% endif %}
+  {% endwith %}
+
+  {% if atual.desenho %}
+    <div class="zon-revisao">
+      {% v8_island "zoneamento-conferencia" props_mapa %}
+        <p class="v8-alerta v8-alerta-aviso">Para ver o desenho da zona, ative o JavaScript.</p>
+      {% endv8_island %}
+      {# o texto rola sozinho, e o formulário fica sempre à vista ao lado do mapa #}
+      <div class="zon-revisao-painel flex flex-col gap-4">
+        <div class="lg:min-h-40 lg:flex-1 lg:overflow-y-auto" tabindex="0" role="region" aria-labelledby="zon-texto">
+          {% include "v8/partials/zoneamento/texto_da_lei.html" %}
+        </div>
+        <form class="shrink-0 border-t border-borda pt-3" method="post" novalidate data-zon="concluir">
+          {% csrf_token %}
+          <input type="hidden" name="filtro" value="{{ filtro }}">
+          {{ form.retrato }}
+          {% for erro in form.non_field_errors %}<p class="v8-alerta v8-alerta-erro" role="alert">{{ erro }}</p>{% endfor %}
+          {% if atual.texto.avisos %}<p class="v8-alerta v8-alerta-info" data-zon="sem-texto">A lei não traz o texto que descreve esta zona, e por isso ela não pode ser dada como conferida. Se o desenho não tem amparo, marque como divergente e explique.</p>{% endif %}
+          <div role="radiogroup" aria-labelledby="zon-concluir">
+            <h2 id="zon-concluir" class="m-0 text-base font-semibold">{{ form.conferencia.label }}</h2>
+            {% for opcao in form.conferencia %}
+              <label class="my-1 flex items-baseline gap-2" for="{{ opcao.id_for_label }}">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>
+            {% endfor %}
+            {% for erro in form.conferencia.errors %}<p class="v8-erro-campo" role="alert">{{ erro }}</p>{% endfor %}
+          </div>
+          <div class="v8-campo">
+            <label class="v8-rotulo" for="{{ form.observacao.id_for_label }}">{{ form.observacao.label }}</label>
+            {{ form.observacao }}
+            <p class="text-sm text-texto-suave">{{ form.observacao.help_text }}</p>
+            {% for erro in form.observacao.errors %}<p class="v8-erro-campo" role="alert">{{ erro }}</p>{% endfor %}
+            {% if form.is_bound and atual.desenho.observacao %}<p class="text-sm" data-zon="observacao-de-hoje">No mapa, hoje: “{{ atual.desenho.observacao }}”</p>{% endif %}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="v8-btn v8-btn-primario" type="submit" name="seguir" value="1">Guardar e ir para a próxima</button>
+            <button class="v8-btn" type="submit">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    {% if recusa %}
+      <p class="v8-alerta v8-alerta-erro" role="alert">{{ recusa }}</p>
+      {% if escrito %}<p data-zon="escrito">O que você escreveu não foi guardado: “{{ escrito }}”</p>{% endif %}
+    {% endif %}
+    <p class="v8-alerta v8-alerta-info" data-zon="sem-desenho">Esta zona não está no mapa. O desenho dela vem por arquivo: escolha-a como destino de uma mudança em <a href="{{ arquivos }}">Arquivos da Prefeitura</a>.</p>
+    {% include "v8/partials/zoneamento/texto_da_lei.html" %}
+  {% endif %}
+{% endblock %}

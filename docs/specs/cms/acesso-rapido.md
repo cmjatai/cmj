@@ -154,7 +154,7 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-011 [implementado] Com JavaScript, uma ilha mostra os grupos em abas, com o componente
   `Abas` do design system. O componente preserva os papéis ARIA e o teclado das abas
   (`docs/specs/v8/componentes.md`, V8-CMP-005). A primeira aba vem aberta, como hoje (D2).
-  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:50`, `_frontend/v8/src/core/ilhas.js:23`.
+  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:50`, `_frontend/v8/src/core/ilhas.js:25`.
 - CMS-ARS-012 [implementado] A ilha recebe os dados em propriedades escritas na própria página: o
   rótulo de cada grupo e de cada cartão, o link, a marca de externo e, se houver, o ícone. São os
   mesmos dados do HTML, nada a mais. A ilha não chama a API (CMS-ROT-016) e não monta HTML de
@@ -176,7 +176,7 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-017 [implementado] Com JavaScript, só o primeiro grupo aparece até a ilha montar as abas, na
   mesma altura que o bloco terá depois: a página não encolhe ao abrir. Se a ilha não vier, por falha
   na rede, os outros grupos aparecem em 4 segundos. Todos os links estão no HTML desde o início
-  (CMS-ARS-010). Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:239`, `_frontend/v8/src/css/temas/oficial/tokens.css:149`.
+  (CMS-ARS-010). Evidência: `_frontend/v8/src/css/temas/oficial/acesso-rapido.css:239`, `_frontend/v8/src/css/temas/oficial/tokens.css:156`.
 - CMS-ARS-018 [implementado] Com título, os botões dos grupos ficam na linha dele, à direita, e o
   painel embaixo, na largura toda. Quando os dois não cabem lado a lado, os botões descem e começam à
   esquerda. Antes de a ilha montar, o título do primeiro grupo já ocupa o lugar dos botões, e o bloco

@@ -3,7 +3,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from cmj.zoneamento.services.s_registros import ServicoDeRegistroDoZoneamento
+from cmj.zoneamento.services.s_cadastro import ServicoDaZona, ServicoDoTipo
 
 
 class TipoDeZona(models.Model):
@@ -28,7 +28,7 @@ class TipoDeZona(models.Model):
         default=Grupo.ARTIGO_5,
     )
 
-    service = ServicoDeRegistroDoZoneamento()
+    service = ServicoDoTipo()
 
     class Meta:
         verbose_name = _("Tipo de zona")
@@ -87,7 +87,7 @@ class Zona(models.Model):
         on_delete=models.SET_NULL,
     )
 
-    service = ServicoDeRegistroDoZoneamento()
+    service = ServicoDaZona()
 
     class Meta:
         verbose_name = _("Zona")

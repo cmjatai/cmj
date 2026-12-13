@@ -115,7 +115,7 @@ O `cms` não tem model de destaque ainda.
 - CMS-CAP-030 [implementado] Com a troca de portal ligada e o tipo da capa ligado, a raiz do portal
   abre a capa do `cms` no v8. Com o tipo desligado, ou se a capa falhar, responde a página
   "Início" de hoje. A rota e o nome dela não mudam, e a raiz sem a troca de portal continua
-  sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:64`.
+  sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:71`.
 - CMS-CAP-031 [implementado] O bloco dos destaques principais vem do destaque `noticias_destaque`: de
   cada um, a primeira imagem da página, a data da publicação, o título, que é o link para a página, o
   crédito da imagem e a descrição, sem marcação. Em tela larga, o primeiro ocupa a largura toda, e os demais ficam numa
@@ -188,7 +188,7 @@ O `cms` não tem model de destaque ainda.
   foto original sem os dois carros que apareciam na entrada, retirados por retoque, e recortada num
   panorama de 1280 por 563 (D12). O quadro tem a proporção do panorama, que aparece inteiro, e três
   aletas o dividem em quatro vãos, com o letreiro da Câmara inteiro num deles. Só quando o texto ao
-  lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:171`, `_frontend/v8/src/css/temas/oficial/tokens.css:146`.
+  lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:171`, `_frontend/v8/src/css/temas/oficial/tokens.css:153`.
 
 ## Requisitos de segurança
 
