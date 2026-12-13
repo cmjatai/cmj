@@ -73,6 +73,7 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 | `cmj/sigad` | CMS em uso no portal; `PathView` captura as URLs não tratadas |
 | `cmj/cms` | CMS que vai substituir o sigad como fonte das páginas do v8: modelo, migrador, despachante, trilhas |
 | `cmj/arq`, `cmj/diarios` | Arquivo documental, diários oficiais |
+| `cmj/draft` | Draft, a oficina de PDFs: models e migrations. Serviços, task, command e viewset ainda em `cmj/arq` e `cmj/api/views_arq.py` |
 | `cmj/loa` | LOA e emendas; `models/m_*`, `views/v_*`, `services/s_*` |
 | `cmj/painelset` | Painéis e cronômetros de sessão, em tempo real |
 | `cmj/search` | Busca, embeddings e chat RAG |

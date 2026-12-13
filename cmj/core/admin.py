@@ -54,10 +54,12 @@ class UserAdmin(BaseUserAdmin, ImageCroppingMixin, admin.ModelAdmin):
     )
 
     def get_deleted_objects(self, objs, request):
-        """Os registros do arq que impedem a exclusão entram só como contagem
+        """Os registros do arq e do Draft que impedem a exclusão entram só como contagem
         (INFRA-ARQ-021)."""
         *demais, protegidos = super().get_deleted_objects(objs, request)
-        for model in apps.get_app_config("arq").get_models():
+        for model in apps.get_models():
+            if model._meta.app_label not in ("arq", "draft"):
+                continue
             prefixo = f"{capfirst(model._meta.verbose_name)}: "
             outros = [p for p in protegidos if not str(p).startswith(prefixo)]
             if total := len(protegidos) - len(outros):

@@ -1,7 +1,7 @@
 # Infra: arq e auditoria só na rede interna
 
 Status: implementado
-Última verificação: 2026-12-13 (sobre o commit `9bda83b4f`)
+Última verificação: 2026-12-13 (sobre o commit `cfba1247e`)
 Código principal: `docker/nginx/cmj_docker.conf`, `docker/start.sh`,
 `cmj/core/services/s_arq_rede_interna.py`, `cmj/arq/admin.py`, `cmj/core/admin.py`,
 `_templates/v2018/base.html`
@@ -26,7 +26,8 @@ As telas em `/arqadmin/`, a API em `/api/arq/`, as duas telas de auditoria (`/si
 - INFRA-ARQ-001 [implementado] As telas do arq, tudo o que começa por `/arqadmin/`, só respondem a
   cliente de uma faixa da lista. Evidência: `docker/nginx/cmj_docker.conf:131-135`.
 - INFRA-ARQ-002 [implementado] Na API, tudo o que começa por `/api/arq/` segue a mesma restrição,
-  exceto `draft` e `draftmidia`: rota nova do arq nasce restrita. Evidência:
+  exceto `draft` e `draftmidia`, endereços anteriores do Draft, que hoje é um app próprio
+  (ARQ-DFT-143): rota nova do arq nasce restrita. Evidência:
   `docker/nginx/cmj_docker.conf:137-141`.
 - INFRA-ARQ-003 [implementado] As telas de auditoria, `/sistema/auditlog/` e
   `/django-admin/core/auditlog/`, seguem a mesma restrição. O resto de `/sistema/` e do
@@ -76,9 +77,9 @@ As telas em `/arqadmin/`, a API em `/api/arq/`, as duas telas de auditoria (`/si
 
 - INFRA-ARQ-020 [implementado] Nenhum model do arq está no admin do Django. Classes e documentos são
   cadastrados pelas telas de `/arqadmin/`. O que elas não fazem, como cadastrar classe raiz e marcar
-  `can_arqdoc`, fica para a API, na rede interna. Evidência: `cmj/arq/admin.py:1-3`.
-- INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq a
-  impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:56-66`.
+  `can_arqdoc`, fica para a API, na rede interna. Evidência: `cmj/arq/admin.py:1-2`.
+- INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq e do
+  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:56-68`.
 
 ### Google Analytics
 
@@ -109,8 +110,8 @@ resto de `/sistema/` e do `/django-admin/` aberto; arq fora do admin; Analytics 
 
 ## Fora do escopo
 
-- O Draft (`/v6/arq/draft` e as rotas `draft` e `draftmidia` da API), que continua público, com
-  login ([draft.md](../arq/draft.md)).
+- O Draft (`/v6/arq/draft`, `/api/draft/` e as rotas `draft` e `draftmidia` de `/api/arq/`), que
+  continua público, com login ([draft.md](../arq/draft.md)).
 - A casca `/v6/arq/admin`, que não traz dado: ele vem da API.
 - O proxy da frente da produção e o fail2ban.
 - O ambiente de desenvolvimento, em que o `runserver` responde sem o nginx do container.

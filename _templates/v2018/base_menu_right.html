@@ -4,7 +4,7 @@
   {% if perms.cerimonial.list_visita and not user.is_superuser %}
     <li><a class="text-yellow" style="font-weight: bold;" href="{% url 'cmj.cerimonial:visita_list'  %}">Registro de Entrada</a></li>
   {% endif %}
-  {% if perms.arq.list_draft %}
+  {% if perms.draft.list_draft %}
     <li><a class="text-yellow" style="font-weight: bold;" href="{% url 'cmj.core:app_vue_view_v6_url' 'arq/draft' %}" target="_blank">Draft</a></li>
   {% endif %}
   {% if perms.core.menu_relatorios%}

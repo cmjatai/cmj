@@ -111,6 +111,8 @@ def test_api_do_arq_so_para_a_lista_menos_o_draft():
             "/api/arq/draft.json",
             "/api/arq/draft/1/uploadfiles/",
             "/api/arq/draftmidia/1/arquivo/",
+            "/api/draft/draft/",
+            "/api/draft/draftmidia/1/arquivo/",
             "/api/materia/materialegislativa/",
         ),
     )

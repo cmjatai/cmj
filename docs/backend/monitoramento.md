@@ -122,7 +122,10 @@ sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e ex
 3. Sobe a cor nova com `--no-deps` (Postgres, Redis e Solr não são recriados) e espera o
    `/ready/` por até 300 s. O `/ready/` confere banco, cache e broker do Celery, este pelo pool
    do próprio worker (INFRA-OPS-010). Sem resposta 200, para a cor nova, religa os nós do Celery da
-   antiga e aborta: a produção segue na antiga.
+   antiga e aborta: a produção segue na antiga. Se a nova já tinha rodado o `migrate`, as permissões
+   dos grupos ficaram com as regras dela: refaça as da antiga, com ela no ar, por
+   `sudo docker exec -w /var/cmjatai/cmj cmj-<cor antiga> python3 manage.py migrate`. O script mostra
+   o comando ao abortar.
 4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
    WebSocket ficam.
 5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor

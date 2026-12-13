@@ -161,7 +161,7 @@ comparação.
   convertida, uma por formato e idioma. Enquanto ela está no cache, o esquema não é gerado nem
   convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang` com valor que não muda
   o esquema não criam outra cópia. Evidência: `sapl/api/views_schema.py:7-56`,
-  `sapl/api/urls.py:35`.
+  `sapl/api/urls.py:45`.
 - API-CUS-023 [observado] (executado) Sem cache, o esquema custa 10 s e 10,4 MB em YAML, o formato
   padrão: 2,1 s para gerar e 8,0 s para converter; em JSON, 1,7 s e 22,1 MB. Com cache, a resposta
   seguinte sai em menos de 0,01 s. Em `DEBUG` o cache é `DummyCache`, e o esquema é gerado a cada

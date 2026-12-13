@@ -148,8 +148,10 @@ for ((i = 0; i < ESPERA; i += 5)); do
 done
 
 if [ "$READY" != "1" ]; then
-    echo -e "\n❌ Erro: cmj-$TARGET_COLOR não respondeu. Abortando deploy sem afetar produção."
+    echo -e "\n❌ Erro: cmj-$TARGET_COLOR não respondeu. Deploy abortado: cmj-$ACTIVE_COLOR segue no ar."
     echo "   Log: docker logs --tail 80 cmj-$TARGET_COLOR"
+    echo "   Se a cor nova chegou a migrar, refaça as permissões dos grupos da que está no ar:"
+    echo "   docker exec -w $DIR_NA_COR cmj-$ACTIVE_COLOR python3 manage.py migrate"
     $COMPOSE stop "cmj-$TARGET_COLOR"
     exit 1
 fi

@@ -209,6 +209,9 @@ def test_rotas_de_texto_articulado_seguem_a_visibilidade_do_texto(
 ROTAS_DE_REGISTRO_PESSOAL = [
     "/api/search/chatsession/",
     "/api/search/chatmessage/",
+    "/api/draft/draft/",
+    "/api/draft/draftmidia/",
+    # endereços anteriores, até as telas passarem para os novos (ARQ-DFT-143)
     "/api/arq/draft/",
     "/api/arq/draftmidia/",
 ]
@@ -225,6 +228,7 @@ def dois_usuarios_com_registros(django_user_model):
         )
         sessao = baker.make(ChatSession, user=user, session_id=f"sessao-{nome}")
         draft = baker.make(Draft, owner=user, descricao=f"Draft de {nome}")
+        midia = baker.make(DraftMidia, draft=draft)
         client = APIClient()
         client.force_authenticate(user=user)
         feitos[nome] = {
@@ -233,8 +237,10 @@ def dois_usuarios_com_registros(django_user_model):
             "/api/search/chatmessage/": baker.make(
                 ChatMessage, chat=sessao, role="user"
             ),
+            "/api/draft/draft/": draft,
+            "/api/draft/draftmidia/": midia,
             "/api/arq/draft/": draft,
-            "/api/arq/draftmidia/": baker.make(DraftMidia, draft=draft),
+            "/api/arq/draftmidia/": midia,
         }
     return feitos
 
@@ -281,7 +287,7 @@ def test_mensagem_so_e_gravada_em_sessao_do_usuario(dois_usuarios_com_registros)
 @pytest.mark.parametrize("metodo", ["post", "put", "patch"])
 def test_midia_nao_e_gravada_direto_na_rota(dois_usuarios_com_registros, metodo):
     ana = dois_usuarios_com_registros["ana"]
-    rota = "/api/arq/draftmidia/"
+    rota = "/api/draft/draftmidia/"
     midia = ana[rota]
     dados = {"draft": midia.draft_id, "sequencia": 9, "metadata": {"a": 1}}
 
@@ -308,17 +314,17 @@ def test_actions_do_draft_alcancam_so_os_drafts_do_usuario(
     metodo, action, dois_usuarios_com_registros
 ):
     ana, bia = (dois_usuarios_com_registros[n] for n in ("ana", "bia"))
-    draft_da_bia = bia["/api/arq/draft/"]
+    draft_da_bia = bia["/api/draft/draft/"]
     metadata = {"ocrmypdf": {"pdfa": DraftMidia.METADATA_PDFA_AGND}}
     midia = baker.make(DraftMidia, draft=draft_da_bia, metadata=metadata)
     # sem mídia: a action responde sem ler arquivo nem converter nada
     draft_da_ana = baker.make(
-        Draft, owner=ana["/api/arq/draft/"].owner, descricao="Draft vazio"
+        Draft, owner=ana["/api/draft/draft/"].owner, descricao="Draft vazio"
     )
 
     def chama(draft):
         return getattr(ana["client"], metodo)(
-            f"/api/arq/draft/{draft.id}/{action}/?t=1"
+            f"/api/draft/draft/{draft.id}/{action}/?t=1"
         )
 
     with mock.patch("cmj.api.views_arq.tasks") as tasks:

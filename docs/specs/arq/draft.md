@@ -1,15 +1,16 @@
 # Arq: Draft, a oficina de PDFs
 
 Status: observado e implementado (cada regra traz o seu marcador)
-Última verificação: 2026-12-13 (sobre o commit `c74a407e6`)
-Código principal: `cmj/arq/models.py`, `cmj/api/views_arq.py`, `cmj/arq/tasks.py`,
-`cmj/arq/admin.py`, `cmj/arq/services/s_draft.py`, `cmj/arq/services/s_envio_draft.py`,
+Última verificação: 2026-12-13 (sobre o commit `cfba1247e`)
+Código principal: `cmj/draft/models.py`, `cmj/draft/apps.py`, `cmj/draft/migrations/0001_initial.py`,
+`cmj/arq/migrations/0004_draft_em_app_proprio.py`, `sapl/api/urls.py`, `cmj/api/views_arq.py`,
+`cmj/arq/tasks.py`, `cmj/arq/services/s_draft.py`, `cmj/arq/services/s_envio_draft.py`,
 `cmj/arq/services/s_limpeza_draft.py`, `cmj/arq/services/s_edicao_draft.py`,
 `cmj/arq/services/s_paginas_draft.py`, `cmj/arq/services/s_conversao_pdfa.py`,
 `cmj/arq/services/s_conversao_documento.py`, `cmj/utils/processo_isolado.py`,
 `cmj/arq/management/commands/draft_clear.py`, `cmj/api/serializers.py`,
 `_frontend/v6/src/modules/arq/draft`
-Testes: `cmj/arq/tests/test_limpeza_draft.py`, `cmj/arq/tests/test_draft_miniatura.py`,
+Testes: `cmj/draft/tests/test_app_proprio.py`, `cmj/arq/tests/test_limpeza_draft.py`, `cmj/arq/tests/test_draft_miniatura.py`,
 `cmj/arq/tests/test_conversao_documento.py`, `cmj/arq/tests/test_conversao_pdfa.py`,
 `cmj/arq/tests/test_paginas_draft.py`, `cmj/arq/tests/test_draft_service.py`,
 `cmj/arq/tests/test_draft_envio.py`, `cmj/utils/tests/test_processo_isolado.py`
@@ -27,8 +28,10 @@ ou no banco de desenvolvimento, cópia da produção, em 2026-12-13 e só com le
 
 ## Escopo
 
-Os models `Draft` e `DraftMidia`, a API `/api/arq/draft/` e `/api/arq/draftmidia/` com as actions,
-a task de conversão (fila `cq_arq`), o command `draft_clear` e a tela `/v6/arq/draft`.
+Os models `Draft` e `DraftMidia`, do app `cmj.draft`, a API `/api/draft/draft/` e
+`/api/draft/draftmidia/` com as actions, a task de conversão (fila `cq_arq`), o command `draft_clear`
+e a tela `/v6/arq/draft`. Os serviços, a task, o command, o viewset e a tela ainda ficam nas pastas do
+arq, de onde o Draft saiu.
 
 Números da base (executado): 188 drafts de 26 usuários, 48 deles sem mídia, e 635 mídias: 389
 convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
@@ -45,81 +48,118 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   pede `list_` e `detail_`, POST `add_`, PATCH `change_` e DELETE `delete_`. As operações compostas
   não conferem o que criam ou apagam: enviar cria mídias só com `add_draft`, unir apaga mídias só
   com `change_draft`, e decompor cria e apaga só com `change_draftmidia`. Nos dois grupos as
-  permissões vêm juntas. Evidência: `sapl/api/permissions.py:12-29`, `cmj/api/views_arq.py:104-123`,
-  `cmj/api/views_arq.py:142-152`, `cmj/api/views_arq.py:207-213`.
+  permissões vêm juntas. Evidência: `sapl/api/permissions.py:12-29`, `cmj/api/views_arq.py:106-125`,
+  `cmj/api/views_arq.py:144-154`, `cmj/api/views_arq.py:209-215`.
 - ARQ-DFT-003 [observado] A rota `/v6/arq/draft` entrega a página a qualquer visitante, sem login
   nem permissão. Quem barra os dados é a API. Sem acesso, a tela mostra o botão "+", o seletor vazio
   e a ajuda, sem aviso. Evidência: `cmj/core/urls.py:108`, `cmj/core/views.py:113-114`,
   `_frontend/v6/src/modules/arq/draft/DraftManage.vue:99-105`,
   `_frontend/v6/src/modules/arq/draft/DraftManage.vue:124-136`.
 - ARQ-DFT-004 [observado] Os links para a tela estão só no v2018: o do menu direito, para quem tem
-  `arq.list_draft`, e o do menu ARQ, que exige também `arq.view_arqclasse`. O operador do arquivo vê
+  `draft.list_draft`, e o do menu ARQ, que exige também `arq.view_arqclasse`. O operador do arquivo vê
   os dois; o usuário do draft, só o primeiro. Evidência:
   `_templates/v2018/base_menu_right.html:7-9`,
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:2-5`,
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:25-27`.
 - ARQ-DFT-005 [implementado] `Draft` e `DraftMidia` não estão no admin do Django: nem a equipe vê
-  ali os drafts dos usuários. Evidência: `cmj/arq/admin.py:1-3`.
+  ali os drafts dos usuários. Evidência: `cmj/draft/apps.py:5-11`.
+
+### App próprio
+
+- ARQ-DFT-140 [implementado] `Draft` e `DraftMidia` são do app `cmj.draft`, de rótulo `draft`,
+  instalado antes do `cmj.arq`. As permissões são `draft.<ação>_draft` e `draft.<ação>_draftmidia`:
+  ter permissão no arq não abre o Draft. Evidência: `cmj/draft/apps.py:5-11`,
+  `cmj/settings/apps.py:66-67`, `cmj/globalrules/map_rules.py:300-306`.
+- ARQ-DFT-141 [implementado] As tabelas conservam os nomes de quando os models eram do arq,
+  `arq_draft` e `arq_draftmidia`, e a pasta dos arquivos também não muda. A passagem de um app ao
+  outro não altera tabela. Numa base nova, as tabelas vêm das migrations do arq ou, sem ele, da
+  primeira do `cmj.draft`, que só cria as que faltarem. Evidência: `cmj/draft/models.py:37-39`,
+  `cmj/draft/models.py:146-148`, `cmj/draft/migrations/0001_initial.py:14-20`,
+  `cmj/arq/migrations/0004_draft_em_app_proprio.py:12-33`.
+- ARQ-DFT-142 [implementado] A passagem renomeia os tipos de conteúdo (`django_content_type`) em vez
+  de criar outros: as permissões dadas a grupos e a usuários e os registros de auditoria continuam
+  valendo. Se o tipo de destino já existe, porque a outra versão do código gravou ou migrou enquanto
+  as duas rodavam, os registros que apontam para ele passam para o que fica. As permissões desse tipo
+  repetido são apagadas: as dos grupos do projeto o `post_migrate` refaz, e a que tiver sido dada
+  direto a um usuário nesse intervalo precisa ser dada de novo. Vale também ao desfazer. Evidência:
+  `cmj/draft/migrations/0001_initial.py:23-55`.
+- ARQ-DFT-143 [implementado] As rotas anteriores, `/api/arq/draft/` e `/api/arq/draftmidia/`,
+  respondem como as novas, com as mesmas actions, permissões e visibilidade, enquanto houver tela que
+  as use. O endereço do arquivo que a API informa é sempre o novo. Evidência: `sapl/api/urls.py:23-30`.
+- ARQ-DFT-144 [implementado] A auditoria grava as alterações com o app `draft`. Os registros
+  anteriores à passagem ficam com `arq`, por decisão do responsável em 2026-12-13: são cerca de 120
+  mil linhas (executado), e a tela de auditoria filtra pelo model, que não mudou. Evidência:
+  `cmj/core/signals_functions.py:93-94`, `cmj/core/forms.py:127-129`,
+  `cmj/draft/migrations/0001_initial.py:23-47`.
+- ARQ-DFT-145 [observado] (executado) O `migrate` de cada versão do código deixa as permissões dos
+  grupos com o app dela, e a outra versão responde 403 no Draft a quem não é superusuário. Assim:
+  - Feita a passagem, a versão anterior perde o acesso até rodar o `migrate` dela, o que o `start.sh`
+    faz a cada subida. Ele recria os tipos de conteúdo e as permissões do arq, que ficam sobrando, e a
+    versão nova passa então a precisar do seu. Permissão dada direto a um usuário não acompanha.
+  - Para desfazer a passagem, `migrate arq 0003` com a versão nova e, em seguida, `migrate` com a
+    anterior.
+  - Nenhum dos caminhos perde draft, arquivo ou auditoria. Evidência: `cmj/globalrules/apps.py:54-66`,
+    `cmj/draft/migrations/0001_initial.py:50-55`, `docker/start.sh:7`.
 
 ### Mídia, arquivo e estado
 
 - ARQ-DFT-010 [observado] O arquivo da mídia fica em `cmj/private/draftmidia/<dono>/<draft>/<id da
   mídia com 9 dígitos>.pdf`, e o nome enviado, em `metadata.uploadedfile.name` (ARQ-DFT-039). As
   mídias anteriores a 2026-12-13 podem ter outro nome em disco, como `<id>.jpg.pdf` ou
-  `<id>-p001.pdf`. Evidência: `cmj/arq/models.py:84-100`,
+  `<id>-p001.pdf`. Evidência: `cmj/draft/models.py:86-102`,
   `cmj/arq/services/s_envio_draft.py:164-185`.
 - ARQ-DFT-011 [observado] O envio e as edições gravam sempre `.pdf`. Evidência:
-  `cmj/arq/models.py:84-100`, `cmj/arq/services/s_envio_draft.py:164-185`,
+  `cmj/draft/models.py:86-102`, `cmj/arq/services/s_envio_draft.py:164-185`,
   `cmj/arq/services/s_paginas_draft.py:405-418`.
 - ARQ-DFT-012 [observado] As mídias são ordenadas por draft e `sequencia`, sem desempate nem
   unicidade. A ordem decide a das páginas na união. Não há sequência repetida na base (executado).
-  Evidência: `cmj/arq/models.py:125-128`, `cmj/arq/models.py:144-148`.
+  Evidência: `cmj/draft/models.py:127-130`, `cmj/draft/models.py:146-153`.
 - ARQ-DFT-013 [observado] O estado da conversão fica em `metadata.ocrmypdf.pdfa`: 0 (não
   convertida), 10 (agendada), 20 (em processamento) e 99 (convertida). Evidência:
-  `cmj/arq/models.py:105-108`.
+  `cmj/draft/models.py:107-110`.
 - ARQ-DFT-014 [observado] Criar uma mídia com arquivo grava duas vezes: sem o arquivo, para obter o
   id, e com ele. Se a gravação do arquivo falha, fica o registro sem arquivo. Evidência:
-  `cmj/arq/models.py:165-188`.
+  `cmj/draft/models.py:170-193`.
 - ARQ-DFT-015 [implementado] Excluir uma mídia tira o registro, sem renumerar as demais, e só depois
   de confirmada no banco apaga o arquivo e as imagens de página dele. A exclusão espera a edição que
-  estiver em andamento no draft. Evidência: `cmj/arq/models.py:153-159`,
-  `cmj/arq/models.py:161-163`, `cmj/api/views_arq.py:198-201`.
+  estiver em andamento no draft. Evidência: `cmj/draft/models.py:158-164`,
+  `cmj/draft/models.py:166-168`, `cmj/api/views_arq.py:200-203`.
 
 ### Draft: criação, título e exclusão
 
 - ARQ-DFT-020 [implementado] Criar um draft grava a descrição enviada e o usuário da requisição como
   dono, que o cliente não escolhe nem troca depois. Evidência: `cmj/core/services/s_model.py:21-34`.
 - ARQ-DFT-021 [implementado] A criação aceita objeto JSON ou formulário. Outro corpo, como uma
-  lista, responde 400. Evidência: `cmj/api/views_arq.py:93-175`.
+  lista, responde 400. Evidência: `cmj/api/views_arq.py:95-177`.
 - ARQ-DFT-022 [observado] A descrição passa pela limpeza global, que remove a marcação e guarda
   texto puro. Marcação enviada como entidade HTML é decodificada e gravada como tag, e o escape fica
   por conta da tela. A descrição pode ficar vazia (3 na base, executado). Evidência:
-  `cmj/arq/models.py:34-36`, `sapl/base/signals.py:41-60`, `sapl/sanitize.py:12-26`,
+  `cmj/draft/models.py:33-35`, `sapl/base/signals.py:41-60`, `sapl/sanitize.py:12-26`,
   `sapl/sanitize.py:279-288`.
 - ARQ-DFT-023 [implementado] Draft sem descrição é aceito e aparece como "Draft <id>" onde o
-  registro é mostrado em texto. Evidência: `cmj/arq/models.py:44-45`.
+  registro é mostrado em texto. Evidência: `cmj/draft/models.py:46-47`.
 - ARQ-DFT-024 [acordado] O `Draft` não tem mais o campo `metadata`, que não tinha uso. A coluna
   fica no banco até um deploy posterior, porque a versão anterior ainda a consulta enquanto as duas
-  rodam. Evidência: `cmj/arq/migrations/0003_draft_sem_metadata.py:1-24`, `cmj/arq/models.py:21-59`.
+  rodam. Evidência: `cmj/arq/migrations/0003_draft_sem_metadata.py:1-24`, `cmj/draft/models.py:20-61`.
 - ARQ-DFT-025 [implementado] Excluir um draft tira o registro, com as mídias em cascata, tenha ou
   não mídias, e só depois de confirmado no banco apaga a pasta inteira dele. Evidência:
-  `cmj/arq/models.py:47-59`.
+  `cmj/draft/models.py:49-61`.
 - ARQ-DFT-026 [retirada] Removida: a resposta que dizia não ser possível excluir draft com mídia
   nunca acontecia e saiu do código.
 - ARQ-DFT-027 [observado] Falha ao apagar um arquivo da pasta só vai para o log: o registro sai, e o
-  arquivo fica sem dono no disco. Evidência: `cmj/arq/models.py:62-81`.
+  arquivo fica sem dono no disco. Evidência: `cmj/draft/models.py:64-83`.
 - ARQ-DFT-028 [observado] A exclusão por consulta (`QuerySet.delete()`) apaga só os registros e
   deixa os arquivos, porque não chama o `delete()` dos models. Nenhum ponto do código faz isso com
-  estes models. Evidência: `cmj/arq/models.py:47-59`, `cmj/arq/models.py:153-159`.
+  estes models. Evidência: `cmj/draft/models.py:49-61`, `cmj/draft/models.py:158-164`.
 - ARQ-DFT-029 [observado] Usuário que tem draft não pode ser excluído do banco: a relação do dono é
-  protegida. Evidência: `cmj/arq/models.py:23-28`.
+  protegida. Evidência: `cmj/draft/models.py:22-27`.
 
 ### Envio de arquivos
 
 - ARQ-DFT-030 [implementado] `POST draft/<id>/uploadfiles/` recebe a lista `arquivos` e cria uma
   mídia por arquivo. Cada um é convertido e conferido numa pasta temporária e só entra no draft como
   PDF pronto: não sobra mídia pela metade nem o arquivo original. A resposta é o draft, com `falhas`
-  (ARQ-DFT-041). Sem arquivo nenhum, responde 200. Evidência: `cmj/api/views_arq.py:104-123`,
+  (ARQ-DFT-041). Sem arquivo nenhum, responde 200. Evidência: `cmj/api/views_arq.py:106-125`,
   `cmj/arq/services/s_envio_draft.py:104-185`.
 - ARQ-DFT-031 [retirada] Removida: o envio não pede nem usa mais `lastmodified`.
 - ARQ-DFT-032 [implementado] Os arquivos entram no fim do draft, na ordem de texto do nome, e não na
@@ -164,7 +204,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   Evidência: `cmj/arq/services/s_envio_draft.py:71-89`.
 - ARQ-DFT-041 [implementado] A falha de um arquivo não impede os outros. A resposta traz em `falhas`
   uma mensagem por arquivo que ficou de fora, com o nome e o motivo. Se nenhum entrou, é 400 com
-  essas mensagens. Evidência: `cmj/api/views_arq.py:104-123`,
+  essas mensagens. Evidência: `cmj/api/views_arq.py:106-125`,
   `cmj/arq/services/s_envio_draft.py:92-101`, `cmj/arq/services/s_envio_draft.py:131-143`.
 - ARQ-DFT-042 [implementado] Cada arquivo enviado tem até 500 MB, cada PDF, até 3.000 páginas,
   inclusive o que resulta da união, e cada draft, até 2.000 arquivos, inclusive os que resultam da
@@ -190,32 +230,32 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-050 [implementado] Unir junta todas as mídias do draft, na ordem da sequência, na
   primeira, que mantém o id, vai à sequência 1 e volta ao estado 0. O nome passa a ser o título do
   draft, sem os caracteres que não cabem em nome de arquivo. As demais são excluídas com os
-  arquivos. Evidência: `cmj/api/views_arq.py:142-152`,
+  arquivos. Evidência: `cmj/api/views_arq.py:144-154`,
   `cmj/arq/services/s_paginas_draft.py:360-383`, `cmj/arq/services/s_paginas_draft.py:385-389`.
 - ARQ-DFT-051 [observado] Unir um draft com nenhuma ou uma mídia não altera nada e responde 200.
-  Evidência: `cmj/api/views_arq.py:142-152`.
+  Evidência: `cmj/api/views_arq.py:144-154`.
 - ARQ-DFT-052 [implementado] Unir, decompor, girar, excluir página e padronizar são recusados, com
   409, o nome do arquivo e o motivo, se alguma mídia não tem arquivo em disco, não é PDF, não abre,
   pede senha para abrir ou tem um erro que impede a operação. Nada é alterado. Unir e decompor
   tentam antes com o PDF regravado, o que resolve referência quebrada. Evidência:
-  `cmj/arq/services/s_paginas_draft.py:30-107`, `cmj/api/views_arq.py:54-90`.
+  `cmj/arq/services/s_paginas_draft.py:30-107`, `cmj/api/views_arq.py:56-92`.
 - ARQ-DFT-053 [implementado] Decompor troca a mídia por uma nova para cada página, com 1 página,
   estado 0 e o nome `<nome>-pNNN.pdf`, e exclui a original. As páginas ocupam o lugar da original, e
   as mídias seguintes avançam só o necessário. Cada mídia nova tem arquivo próprio, com o id dela.
   Camada oculta continua oculta. PDF de uma página fica como está. A resposta traz a última criada.
-  Evidência: `cmj/api/views_arq.py:207-213`, `cmj/arq/services/s_paginas_draft.py:391-403`,
+  Evidência: `cmj/api/views_arq.py:209-215`, `cmj/arq/services/s_paginas_draft.py:391-403`,
   `cmj/arq/services/s_paginas_draft.py:405-418`.
 - ARQ-DFT-054 [retirada] Substituída por ARQ-DFT-052.
 - ARQ-DFT-055 [implementado] Girar soma `angulo` (padrão 90) à rotação da página `page` (padrão 1),
-  apaga as imagens de página e volta a mídia ao estado 0. Evidência: `cmj/api/views_arq.py:227-231`,
+  apaga as imagens de página e volta a mídia ao estado 0. Evidência: `cmj/api/views_arq.py:229-233`,
   `cmj/arq/services/s_paginas_draft.py:121-132`.
 - ARQ-DFT-056 [implementado] Girar e excluir página respondem 400, com a mensagem e sem alterar o
   arquivo, quando `page` não é uma página do PDF, quando `angulo` não é múltiplo de 90 e quando um
-  dos dois não é número. Evidência: `cmj/api/views_arq.py:221-225`,
+  dos dois não é número. Evidência: `cmj/api/views_arq.py:223-227`,
   `cmj/arq/services/s_paginas_draft.py:121-132`, `cmj/arq/services/s_paginas_draft.py:156-165`.
 - ARQ-DFT-057 [implementado] `delete_page` tira do PDF só a página pedida, por PATCH, e atualiza a
   contagem. `page` é obrigatório. A única página de um arquivo não é excluída: a resposta é 400, e o
-  caminho é apagar a mídia. Evidência: `cmj/api/views_arq.py:233-235`,
+  caminho é apagar a mídia. Evidência: `cmj/api/views_arq.py:235-237`,
   `cmj/arq/services/s_paginas_draft.py:135-153`.
 - ARQ-DFT-058 [implementado] Girar, excluir página e padronizar em A4 mantêm o sumário, o título e
   os demais metadados do PDF. Unir junta os sumários e põe o título do draft. Decompor não leva
@@ -228,20 +268,20 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   nome próprio de cada operação, e só no último passo toma o lugar do anterior, de uma vez. Arquivo
   de mídia excluída só é apagado depois da confirmação no banco. Evidência:
   `cmj/arq/services/s_edicao_draft.py:214-269`, `cmj/arq/services/s_edicao_draft.py:58-80`,
-  `cmj/arq/services/s_paginas_draft.py:420-426`, `cmj/arq/models.py:153-159`.
+  `cmj/arq/services/s_paginas_draft.py:420-426`, `cmj/draft/models.py:158-164`.
 - ARQ-DFT-060 [implementado] Converter, decompor, girar ou excluir página de mídia inexistente ou de
   outro usuário responde 404. Se a mídia some entre a busca e a trava, 409. Evidência:
-  `cmj/api/views_arq.py:215-219`, `cmj/api/views_arq.py:207-213`, `cmj/api/views_arq.py:257-266`,
+  `cmj/api/views_arq.py:217-221`, `cmj/api/views_arq.py:209-215`, `cmj/api/views_arq.py:259-268`,
   `cmj/arq/services/s_edicao_draft.py:231-242`.
 - ARQ-DFT-061 [implementado] Unir, decompor, girar, excluir página, padronizar e pedir conversão são
   recusados, com 409 e o nome do arquivo, quando alguma das mídias envolvidas está em conversão (10
   ou 20). Excluir a mídia ou o draft continua permitido. Evidência:
-  `cmj/arq/services/s_edicao_draft.py:244-259`, `cmj/api/views_arq.py:54-90`.
+  `cmj/arq/services/s_edicao_draft.py:244-259`, `cmj/api/views_arq.py:56-92`.
 - ARQ-DFT-062 [implementado] As mesmas operações respondem 409 pedindo confirmação quando um dos
   PDFs tem assinatura digital, que seria perdida. A resposta traz `message` e `confirmar`; repetir o
   pedido com `confirma=1` prossegue. A assinatura é reconhecida pelo intervalo assinado que ainda
   corresponde ao arquivo. Evidência: `cmj/arq/services/s_edicao_draft.py:87-105`,
-  `cmj/arq/services/s_edicao_draft.py:244-259`, `cmj/api/views_arq.py:54-90`.
+  `cmj/arq/services/s_edicao_draft.py:244-259`, `cmj/api/views_arq.py:56-92`.
 - ARQ-DFT-063 [implementado] Decompor roda inteiro na requisição e grava cada página duas vezes no
   banco. Um PDF de 1.275 páginas levou 89 s no ambiente de desenvolvimento, e a união das páginas,
   13 s (executado); o limite da requisição é de 300 s. Se é interrompido, o draft fica como estava,
@@ -251,7 +291,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   deitada como ela aparece, com o recorte e a rotação que tiver. A página maior é reduzida até caber
   inteira, sem corte nem distorção; a menor fica centralizada, sem ampliar. A página que já é A4,
   com folga de 3 pontos, fica como está, e, se todas são, nada muda, nem o estado da conversão.
-  Evidência: `cmj/api/views_arq.py:237-239`, `cmj/arq/services/s_paginas_draft.py:168-195`,
+  Evidência: `cmj/api/views_arq.py:239-241`, `cmj/arq/services/s_paginas_draft.py:168-195`,
   `cmj/arq/services/s_paginas_draft.py:198-341`.
 - ARQ-DFT-065 [implementado] Padronizar muda só o encaixe: o conteúdo da página vira um objeto
   desenhado na folha nova, no mesmo PDF. As imagens ficam com todos os pixels, e o arquivo pode
@@ -263,7 +303,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   `cmj/arq/services/s_paginas_draft.py:198-341`, `cmj/arq/services/s_conversao_pdfa.py:77-87`.
 - ARQ-DFT-066 [implementado] A resposta do envio traz em `grandes` os ids das mídias com página de
   área maior que uma vez e meia a do A4. Carta e ofício ficam abaixo disso. Evidência:
-  `cmj/api/views_arq.py:104-123`, `cmj/arq/services/s_envio_draft.py:131-143`,
+  `cmj/api/views_arq.py:106-125`, `cmj/arq/services/s_envio_draft.py:131-143`,
   `cmj/arq/services/s_paginas_draft.py:231-233`.
 - ARQ-DFT-067 [implementado] Unir pede confirmação, com 409, quando um dos PDFs tem camada oculta,
   porque ela ficaria visível no PDF unido. Evidência: `cmj/arq/services/s_paginas_draft.py:360-383`,
@@ -273,18 +313,18 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 
 - ARQ-DFT-070 [implementado] Converter o draft agenda (10) as mídias no estado 0 e dispara uma task,
   no modo básico, com todas elas. As dos outros estados ficam de fora. Sem nenhuma no estado 0, nada
-  vai para a fila. Evidência: `cmj/api/views_arq.py:164-175`,
+  vai para a fila. Evidência: `cmj/api/views_arq.py:166-177`,
   `cmj/arq/services/s_conversao_pdfa.py:369-406`.
 - ARQ-DFT-071 [implementado] Converter uma mídia a agenda no modo pedido (rápida, básica, forçada ou
-  compacta), mesmo que já esteja convertida. Evidência: `cmj/api/views_arq.py:257-266`,
+  compacta), mesmo que já esteja convertida. Evidência: `cmj/api/views_arq.py:259-268`,
   `cmj/arq/services/s_conversao_pdfa.py:391-393`.
 - ARQ-DFT-072 [observado] A task vai para a fila `cq_arq` e roda a partir de 5 s depois do pedido,
   quando há processo livre. Na produção, o nó atende duas por vez em todo o portal, e as mídias de
   uma task vão uma após a outra. Com `DEBUG` fora do container, roda na própria requisição.
-  Evidência: `cmj/api/views_arq.py:74-90`, `cmj/arq/tasks.py:14-23`, `docker/start_celery.sh:47`.
+  Evidência: `cmj/api/views_arq.py:76-92`, `cmj/arq/tasks.py:14-23`, `docker/start_celery.sh:47`.
 - ARQ-DFT-073 [observado] Os processos do OCR por mídia (`-j`) dependem da entrada: pelo draft, 8
   para quem é do grupo de operador do arquivo e 4 para os demais; pela mídia, 4 para todos (16 com
-  `DEBUG`). Evidência: `cmj/api/views_arq.py:164-175`, `cmj/api/views_arq.py:257-266`.
+  `DEBUG`). Evidência: `cmj/api/views_arq.py:166-177`, `cmj/api/views_arq.py:259-268`.
 - ARQ-DFT-074 [implementado] A task só converte a mídia que encontra no estado 10. A apagada, a
   cancelada e a que está em outro estado são puladas. Ao começar, grava 20 e a hora. Evidência:
   `cmj/arq/services/s_conversao_pdfa.py:254-268`, `cmj/arq/services/s_conversao_pdfa.py:270-278`,
@@ -359,7 +399,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   ordem da sequência e sem compressão. Chama-se `<título em slug>.zip`, ou `<id>.zip` sem título.
   Draft sem mídia gera zip vazio. É montado num arquivo temporário e enviado aos poucos, sem ocupar
   a memória, e o download fica no log de acesso a arquivos. Evidência:
-  `cmj/api/views_arq.py:125-140`, `cmj/arq/services/s_paginas_draft.py:436-469`.
+  `cmj/api/views_arq.py:127-142`, `cmj/arq/services/s_paginas_draft.py:436-469`.
 - ARQ-DFT-091 [implementado] Nomes repetidos no zip, sem diferenciar maiúsculas, ganham um número:
   `ata.pdf`, `ata (2).pdf`. A mídia sem arquivo em disco fica de fora e é relacionada em "arquivos
   que faltaram.txt", dentro do zip. Evidência: `cmj/arq/services/s_paginas_draft.py:436-469`.
@@ -474,7 +514,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-123 [observado] Cada gravação e exclusão de draft e de mídia vai para a auditoria com a
   descrição, o nome do arquivo e o caminho, e continua lá depois da exclusão. A exceção é o
   deslocamento das sequências ao decompor, feito direto no banco. Cada arquivo enviado gera 2
-  entradas. Evidência: `cmj/core/signals_functions.py:30-101`, `cmj/arq/models.py:165-188`,
+  entradas. Evidência: `cmj/core/signals_functions.py:30-101`, `cmj/draft/models.py:170-193`,
   `cmj/arq/services/s_paginas_draft.py:391-403`.
 - ARQ-DFT-124 [observado] As mídias não vão para a busca, a extração de assinaturas nem a rede
   social. Evidência: `cmj/haystack.py:21-39`, `cmj/core/services/s_extracao_assinaturas.py:24-38`,
@@ -488,7 +528,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   `cmj/arq/services/s_limpeza_draft.py:50-67`.
 - ARQ-DFT-127 [implementado] A limpeza apaga o draft como a tela: a pasta inteira, com as sobras de
   conversão, o registro e as mídias. Os outros drafts do mesmo usuário não são afetados. Evidência:
-  `cmj/arq/services/s_limpeza_draft.py:78`, `cmj/arq/models.py:47-59`.
+  `cmj/arq/services/s_limpeza_draft.py:78`, `cmj/draft/models.py:49-61`.
 - ARQ-DFT-128 [implementado] Os drafts são apagados um a um, e cada um é conferido de novo logo
   antes: o que teve conversão pedida durante a limpeza é mantido. A falha num deles vai para o log,
   não impede os demais, e o command termina com erro, citando os ids. Os que falharam são tentados
@@ -512,19 +552,19 @@ Tudo o que grava `Draft` ou `DraftMidia`.
 
 | Entrada | Evidência | O que grava | Quem chama |
 | --- | --- | --- | --- |
-| `POST draft/` | `cmj/api/views_arq.py:93-175` | Draft | botão "+" |
+| `POST draft/` | `cmj/api/views_arq.py:95-177` | Draft | botão "+" |
 | `PATCH draft/<id>/` (e PUT) | `autoapi/autoapi.py:765-770` | descrição | campo do título; PUT, nenhuma tela |
-| `DELETE draft/<id>/` | `cmj/arq/models.py:47-59` | apaga pasta, draft e mídias | lixeira da barra |
-| `POST draft/<id>/uploadfiles/` | `cmj/api/views_arq.py:104-123` | mídias, já em PDF | zona de envio |
-| `PATCH draft/<id>/unirmidias/` | `cmj/api/views_arq.py:142-152` | primeira mídia; apaga as demais | botão de unir |
-| `PATCH draft/<id>/pdf2pdfa/` | `cmj/api/views_arq.py:164-175` | estado 10 e task | botão de converter |
-| `PATCH draft/<id>/cancela_pdf2pdfa/` | `cmj/api/views_arq.py:154-162` | estado 0 | botão de parar |
-| `DELETE draftmidia/<id>/` | `cmj/api/views_arq.py:198-201`, `cmj/arq/models.py:153-159` | apaga mídia e arquivo | "Apagar" |
-| `PATCH draftmidia/<id>/decompor/` | `cmj/api/views_arq.py:207-213` | uma mídia por página; apaga a original | "Decompor" |
-| `PATCH draftmidia/<id>/pdf2pdfa_<modo>/` | `cmj/api/views_arq.py:257-266` | estado 10 e task | menu da mídia; sem sufixo, nenhuma tela |
-| `PATCH draftmidia/<id>/rotate/` | `cmj/api/views_arq.py:227-231` | arquivo e estado 0 | botões de girar |
-| `PATCH draftmidia/<id>/delete_page/` | `cmj/api/views_arq.py:233-235` | arquivo, contagem e estado 0 | "Excluir a página" |
-| `PATCH draftmidia/<id>/padronizar_a4/` | `cmj/api/views_arq.py:237-239` | arquivo e estado 0 | "Padronizar em A4" e pergunta depois do envio |
+| `DELETE draft/<id>/` | `cmj/draft/models.py:49-61` | apaga pasta, draft e mídias | lixeira da barra |
+| `POST draft/<id>/uploadfiles/` | `cmj/api/views_arq.py:106-125` | mídias, já em PDF | zona de envio |
+| `PATCH draft/<id>/unirmidias/` | `cmj/api/views_arq.py:144-154` | primeira mídia; apaga as demais | botão de unir |
+| `PATCH draft/<id>/pdf2pdfa/` | `cmj/api/views_arq.py:166-177` | estado 10 e task | botão de converter |
+| `PATCH draft/<id>/cancela_pdf2pdfa/` | `cmj/api/views_arq.py:156-164` | estado 0 | botão de parar |
+| `DELETE draftmidia/<id>/` | `cmj/api/views_arq.py:200-203`, `cmj/draft/models.py:158-164` | apaga mídia e arquivo | "Apagar" |
+| `PATCH draftmidia/<id>/decompor/` | `cmj/api/views_arq.py:209-215` | uma mídia por página; apaga a original | "Decompor" |
+| `PATCH draftmidia/<id>/pdf2pdfa_<modo>/` | `cmj/api/views_arq.py:259-268` | estado 10 e task | menu da mídia; sem sufixo, nenhuma tela |
+| `PATCH draftmidia/<id>/rotate/` | `cmj/api/views_arq.py:229-233` | arquivo e estado 0 | botões de girar |
+| `PATCH draftmidia/<id>/delete_page/` | `cmj/api/views_arq.py:235-237` | arquivo, contagem e estado 0 | "Excluir a página" |
+| `PATCH draftmidia/<id>/padronizar_a4/` | `cmj/api/views_arq.py:239-241` | arquivo e estado 0 | "Padronizar em A4" e pergunta depois do envio |
 | `GET draftmidia/<id>/arquivo/?page=` | `sapl/api/mixins.py:39-123` | imagem da página na pasta (API-ARQ-014) | cartão e cadastro de ArqDoc |
 | `GET draftmidia/<id>/arquivo.<n>.<ext>` | `sapl/api/mixins.py:380-382` | miniatura na pasta, se a mídia é imagem (API-ARQ-016) | nenhuma tela |
 | `GET draftmidia/<id>/arquivo/?anon=` | `sapl/api/mixins.py:348-354` | regrava o PDF e mantém o estado (API-ARQ-017) | superusuário, por endereço |

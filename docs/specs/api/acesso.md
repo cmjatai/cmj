@@ -67,22 +67,23 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 
 ### O que anônimo lê
 
-- API-ACS-008 [observado] (executado, inventário) Anônimo recebe 200 na lista de 140 das 215 rotas
-  e 401 nas outras 75. Evidência: `sapl/api/permissions.py:51-57`.
+- API-ACS-008 [observado] (executado, inventário) Anônimo recebe 200 na lista de 141 das 234 rotas
+  e 401 nas outras 93. Evidência: `sapl/api/permissions.py:51-57`.
 
 | App | Rotas | Lista a anônimo | App | Rotas | Lista a anônimo |
 | --- | --- | --- | --- | --- | --- |
 | `agenda` | 3 | 0 | `materia` | 25 | 23 |
-| `arq` | 4 | 0 | `norma` | 9 | 9 |
+| `arq` | 2 | 0 | `norma` | 9 | 9 |
 | `audiencia` | 3 | 3 | `painel` | 2 | 2 |
 | `base` | 6 | 3 | `painelset` | 7 | 6 |
 | `cerimonial` | 2 | 0 | `parlamentares` | 24 | 21 |
-| `comissoes` | 8 | 8 | `protocoloadm` | 9 | 5 |
+| `comissoes` | 8 | 8 | `protocoloadm` | 10 | 6 |
 | `compilacao` | 15 | 10 | `search` | 3 | 0 |
 | `contenttypes` | 1 | 1 | `sessao` | 22 | 22 |
 | `core` | 17 | 0 | `sigad` | 13 | 0 |
 | `diarios` | 3 | 2 | `videos` | 4 | 0 |
-| `loa` | 35 | 25 | | | |
+| `loa` | 35 | 25 | `cms` | 18 | 0 |
+| `draft` | 2 | 0 | | | |
 
 - API-ACS-009 [observado] (executado, sonda) Um usuário autenticado sem grupo e sem permissão lê
   exatamente as mesmas rotas que anônimo: nenhuma lista e nenhuma action passa para ele e não para
@@ -96,7 +97,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   as 215 rotas, inclusive as restritas, com campos e filtros; traz só estrutura, nenhum dado
   (conferido em 2026-11-22 no esquema gerado). Fica público por decisão de 2026-11-22: é a
   documentação da API de dados abertos, não revela nada além do código, que é público, e quem
-  protege as rotas restritas é a permissão de cada uma. Evidência: `sapl/api/urls.py:24-36`,
+  protege as rotas restritas é a permissão de cada uma. Evidência: `sapl/api/urls.py:34-46`,
   `cmj/settings/drf.py:48-52`.
 - API-ACS-012 [retirada] Substituída por API-ACS-050.
 - API-ACS-050 [implementado] Requisição anônima com o parâmetro `u` na URL é recusada com status
@@ -214,7 +215,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 | `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py:61-67` |
 | 31 de `loa`, `loa/emendaloa` inclusive | leitura segue a visibilidade da LOA (API-ACS-051) | `cmj/api/loa/views/__init__.py:130-143` |
 | `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py:3-11` |
-| `arq/draft` e `arq/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:100-102`, `cmj/api/views_arq.py:185-187` |
+| `draft/draft` e `draft/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:102-104`, `cmj/api/views_arq.py:187-189` |
 | `search/chatsession` e `search/chatmessage` | só os do usuário (API-ACS-036) | `cmj/api/views_search.py:18-32` |
 | `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159` |
 
@@ -256,13 +257,14 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   inclusive superusuário; anônimo recebe 401. Uma mensagem só é criada ou movida para uma sessão do
   próprio usuário; para a de outro, a resposta é 403. Evidência:
   `cmj/search/services/s_chat.py:1-23`, `cmj/api/views_search.py:15-47`.
-- API-ACS-037 [implementado] Em `arq/draft` e `arq/draftmidia`, cada usuário alcança só os próprios
-  drafts e as mídias deles, qualquer que seja a permissão que tenha, inclusive superusuário. Vale
-  também nas actions, que buscam o registro no `get_queryset` do viewset: o de outro usuário
-  responde 404. Anônimo recebe 401. A mídia não é criada nem alterada direto na rota, que responde
-  405 a POST, PUT e PATCH: ela entra pelo envio e muda pelas actions, que conferem o arquivo.
-  Evidência: `cmj/arq/services/s_draft.py:1-18`, `cmj/api/views_arq.py:100-102`,
-  `cmj/api/views_arq.py:185-187`, `cmj/api/views_arq.py:190-191`, `cmj/api/views_arq.py:193-194`.
+- API-ACS-037 [implementado] Em `draft/draft` e `draft/draftmidia`, e nos endereços anteriores
+  (ARQ-DFT-143), cada usuário alcança só os próprios drafts e as mídias deles, qualquer que seja a
+  permissão que tenha, inclusive superusuário. Vale também nas actions, que buscam o registro no
+  `get_queryset` do viewset: o de outro usuário responde 404. Anônimo recebe 401. A mídia não é
+  criada nem alterada direto na rota, que responde 405 a POST, PUT e PATCH: ela entra pelo envio e
+  muda pelas actions, que conferem o arquivo.
+  Evidência: `cmj/arq/services/s_draft.py:1-18`, `cmj/api/views_arq.py:102-104`,
+  `cmj/api/views_arq.py:187-189`, `cmj/api/views_arq.py:192-193`, `cmj/api/views_arq.py:195-196`.
 - API-ACS-038 [retirada] Substituída por API-ACS-044 e API-ACS-046.
 - API-ACS-044 [implementado] Em `agenda/evento` e `protocoloadm/statustramitacaoadministrativo`, o
   usuário com a permissão do model alcança só os registros das áreas de trabalho em que opera,

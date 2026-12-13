@@ -159,6 +159,11 @@ def test_cor_nova_que_nao_responde_e_parada_e_os_nos_sao_religados(deploy):
         RELIGA_NOS,
     ]
     assert deploy.porta_ativa() == "8002"
+    # o migrate da cor nova mexe nas permissões dos grupos da que segue no ar
+    migra_a_antiga = (
+        "docker exec -w /var/cmjatai/cmj cmj-green python3 manage.py migrate"
+    )
+    assert migra_a_antiga in deploy.saida
 
 
 def test_imagem_anterior_ao_script_recebe_o_start_celery_para_religar(deploy):

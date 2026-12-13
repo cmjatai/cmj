@@ -39,7 +39,9 @@ from cmj.globalrules import GROUP_ARQ_OPERADOR
 from cmj.settings.project import DEBUG
 from sapl.api.mixins import ResponseFileMixin
 
-ApiViewSetConstrutor.build_class([apps.get_app_config("arq")])
+ApiViewSetConstrutor.build_class(
+    [apps.get_app_config("draft"), apps.get_app_config("arq")]
+)
 
 
 class Recusa(APIException):
