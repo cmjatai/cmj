@@ -208,9 +208,9 @@ que os ampare (D4).
   `atualizacao.md`, que conferem a permissão (ZON-ATU-080). Lê quem tem a permissão de leitura, dada ao grupo "Testadores do V8" e ao que opera o
   zoneamento.
   Itens da varredura: 1 e 2. Evidência: `cmj/zoneamento/services/s_registros.py:44`,
-  `cmj/globalrules/map_rules.py:440`.
+  `cmj/globalrules/map_rules.py:441`.
 - ZON-DAD-081 [implementado] Nenhum model do app tem rota na API gerada nem é público no `map_rules`.
-  Item 2. Evidência: `cmj/globalrules/map_rules.py:441`.
+  Item 2. Evidência: `cmj/globalrules/map_rules.py:442`.
 - ZON-DAD-082 [implementado] O conversor é chamado sem shell, com lista de argumentos, tempo limite e
   pasta temporária própria, apagada no fim. O caminho do arquivo vem do operador do command ou do
   armazenamento protegido (ZON-ATU-084), nunca de requisição. Itens 3 e 4. Evidência: `cmj/zoneamento/importacao/cad.py:63`.

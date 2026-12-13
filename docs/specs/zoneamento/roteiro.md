@@ -64,7 +64,7 @@ Tomadas em 2026-12-12, ao aprovar o plano que precedeu esta spec.
 - ZON-ROT-021 [implementado] A regra de negócio fica nos serviços do app e no serviço de cada model, pelo
   contrato de `docs/specs/servico/contrato.md`. Evidência: `cmj/zoneamento/services/s_registros.py:44`, `cmj/zoneamento/services/s_desenho.py:21`.
 - ZON-ROT-022 [implementado] Nenhum módulo do app grava na compilação. Evidência: `cmj/zoneamento/services/s_lei.py:215`.
-- ZON-ROT-023 [implementado] Nenhum model nasce público na API gerada. Evidência: `cmj/globalrules/map_rules.py:441`.
+- ZON-ROT-023 [implementado] Nenhum model nasce público na API gerada. Evidência: `cmj/globalrules/map_rules.py:442`.
 - ZON-ROT-024 [implementado] O texto da lei sai como texto puro, sem o HTML guardado na compilação, e o
   template o escapa. Evidência: `cmj/zoneamento/services/s_lei.py:17`.
 - ZON-ROT-025 [implementado] Os testes não acessam a rede nem os arquivos de origem: usam amostras

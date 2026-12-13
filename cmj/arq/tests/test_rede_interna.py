@@ -15,7 +15,7 @@ from django.contrib import admin
 from django.contrib.auth.models import Permission
 from django.urls import reverse
 
-from cmj.arq.models import ArqClasse, Draft
+from cmj.arq.models import ArqClasse
 from cmj.core.services.s_arq_rede_interna import (
     ARQUIVO_DO_NGINX,
     FaixaRecusada,
@@ -24,6 +24,7 @@ from cmj.core.services.s_arq_rede_interna import (
     RedesDoContainer,
     RegraDeFaixa,
 )
+from cmj.draft.models import Draft
 
 pytestmark = [pytest.mark.django_db]
 
@@ -90,7 +91,7 @@ def test_telas_do_arq_so_para_a_lista():
             "/arqadmin/classe/1/doc/2",
             "/arqadmin/pesquisa/",
         ),
-        abertas=("/", "/v6/arq/draft"),
+        abertas=("/", "/v6/draft", "/v6/arq/draft"),
     )
 
 

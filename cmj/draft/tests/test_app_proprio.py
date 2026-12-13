@@ -1,5 +1,5 @@
 """O Draft como app próprio: tabelas, migrations, permissões, rotas e menus
-(docs/specs/arq/draft.md, ARQ-DFT-140 a 144)."""
+(docs/specs/draft/draft.md, ARQ-DFT-140 a 144)."""
 
 import importlib
 
@@ -12,12 +12,13 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
+from django.test import Client
 from django.urls import resolve, reverse
 from model_bakery import baker
 from rest_framework.test import APIClient
 
 from cmj.core.models import AuditLog
-from cmj.draft.models import Draft, DraftMidia
+from cmj.draft.models import Draft, DraftMidia, draftmidia_path
 from cmj.globalrules import GROUP_ARQ_OPERADOR, GROUP_DRAFT_OPERADOR
 from cmj.globalrules.apps import signal_post_migrate_update_groups_cmj
 
@@ -77,6 +78,14 @@ def test_draft_e_midia_sao_do_app_proprio_instalado_antes_do_arq():
 def test_tabelas_conservam_o_nome():
     assert Draft._meta.db_table == "arq_draft"
     assert DraftMidia._meta.db_table == "arq_draftmidia"
+
+
+@pytest.mark.spec("ARQ-DFT-141")
+def test_pasta_dos_arquivos_conserva_o_nome(django_user_model):
+    draft = baker.make(Draft, owner=baker.make(django_user_model))
+    caminho = draftmidia_path(DraftMidia(pk=7, draft=draft), "a.pdf")
+    pasta = f"cmj/private/draftmidia/{draft.owner_id}/{draft.pk}"
+    assert caminho == f"./{pasta}/000000007.pdf"
 
 
 @pytest.mark.spec("ARQ-DFT-141")
@@ -226,6 +235,12 @@ def test_gravacao_nova_vai_para_a_auditoria_com_o_app_novo(django_user_model):
 # Permissões dos grupos e menus
 
 
+@pytest.fixture
+def navegador():
+    """Visitante das telas do portal: o ``client`` daqui é o da API, já com usuário."""
+    return Client()
+
+
 @pytest.mark.spec("ARQ-DFT-001", "ARQ-DFT-140")
 @pytest.mark.parametrize(
     "grupo, acoes",
@@ -244,16 +259,31 @@ def test_grupos_recebem_as_permissoes_do_app_proprio(usuario_do_grupo, grupo, ac
 @pytest.mark.parametrize(
     "grupo, links", [(GROUP_DRAFT_OPERADOR, 1), (GROUP_ARQ_OPERADOR, 2)]
 )
-def test_menus_levam_ao_draft(client, usuario_do_grupo, grupo, links):
-    client.force_login(usuario_do_grupo(grupo))
-    html = client.get("/message").content.decode()
-    assert html.count('href="/v6/arq/draft"') == links
+def test_menus_levam_ao_draft(navegador, usuario_do_grupo, grupo, links):
+    navegador.force_login(usuario_do_grupo(grupo))
+    html = navegador.get("/message").content.decode()
+    assert html.count('href="/v6/draft"') == links
+    assert "/v6/arq" not in html
+
+
+@pytest.mark.spec("ARQ-DFT-004", "ARQ-DFT-140")
+def test_permissao_avulsa_do_draft_basta_para_o_menu(navegador, django_user_model):
+    user = baker.make(django_user_model, is_active=True)
+    user.user_permissions.add(
+        Permission.objects.get(content_type__app_label="draft", codename="list_draft")
+    )
+    navegador.force_login(user)
+    html = navegador.get("/message").content.decode()
+    assert html.count('href="/v6/draft"') == 1
+    assert "/arqadmin/" not in html
 
 
 @pytest.mark.spec("ARQ-DFT-004")
-def test_menus_nao_levam_ao_draft_quem_nao_o_usa(client, django_user_model):
-    client.force_login(baker.make(django_user_model, is_active=True))
-    assert "/v6/arq/draft" not in client.get("/message").content.decode()
+def test_menus_nao_levam_ao_draft_quem_nao_o_usa(navegador, django_user_model):
+    navegador.force_login(baker.make(django_user_model, is_active=True))
+    html = navegador.get("/message").content.decode()
+    assert "/v6/draft" not in html
+    assert "/v6/arq" not in html
 
 
 # Rotas
@@ -312,7 +342,7 @@ def test_rotas_novas_e_antigas_entregam_a_imagem_da_pagina(
     assert resposta["Content-Type"] == "image/png"
 
 
-@pytest.mark.spec("ARQ-DFT-143")
+@pytest.mark.spec("ARQ-DFT-140", "ARQ-DFT-143")
 @pytest.mark.parametrize("model", MODELS)
 def test_rota_antiga_usa_o_mesmo_viewset(model):
     nova, antiga = (reverse(f"sapl.api:{app}_{model}-list") for app in ("draft", "arq"))
@@ -320,7 +350,7 @@ def test_rota_antiga_usa_o_mesmo_viewset(model):
     assert resolve(nova).func.cls is resolve(antiga).func.cls
 
 
-@pytest.mark.spec("ARQ-DFT-143")
+@pytest.mark.spec("ARQ-DFT-140", "ARQ-DFT-143")
 @pytest.mark.parametrize("app", ["draft", "arq"])
 @pytest.mark.parametrize("model", MODELS)
 def test_permissao_do_arq_nao_abre_o_draft(django_user_model, app, model):

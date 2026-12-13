@@ -10,9 +10,8 @@ from cmj.arq.models import (
     ARQCLASSE_LOGICA,
     ArqClasse,
     ArqDoc,
-    Draft,
-    DraftMidia,
 )
+from cmj.draft.models import Draft, DraftMidia
 
 
 @pytest.fixture
@@ -151,3 +150,33 @@ def test_cadastro_em_lote_monta_o_titulo_com_o_nome_do_draft(
     inicio = (descricao or f"Draft {draft.pk} - m1.pdf")[:200]
     assert titulo.startswith(inicio)
     assert len(titulo) <= 250
+
+
+@pytest.mark.django_db
+@pytest.mark.spec("ARQ-DFT-143")
+@pytest.mark.parametrize("tela", ["create", "bulk_create"])
+def test_cadastro_pede_a_imagem_da_midia_na_rota_do_draft(admin_client, classes, tela):
+    html = admin_client.get(
+        f"/arqadmin/classe/{classes['classe_estrutural']}/doc/{tela}"
+    ).content.decode()
+
+    assert html.count("/api/draft/draftmidia/${") == 2
+    assert "/api/arq/" not in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "view, modelo",
+    [("table", "arq/arqclasse_list.html"), ("tree", "arq/arqclasse_tree.html")],
+)
+def test_tela_da_classe_nao_oferece_o_arqview(admin_client, classes, view, modelo):
+    resposta = admin_client.get(
+        f"/arqadmin/classe/{classes['classe_estrutural']}?view={view}"
+    )
+
+    assert resposta.status_code == 200
+    assert modelo in [t.name for t in resposta.templates]
+    html = resposta.content.decode()
+    assert "Listagem Completa" in html
+    assert "ArqView" not in html
+    assert 'href="/arq/' not in html

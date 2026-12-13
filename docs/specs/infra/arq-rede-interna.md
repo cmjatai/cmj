@@ -131,9 +131,8 @@ resto de `/sistema/` e do `/django-admin/` aberto; arq fora do admin; Analytics 
 
 ## Fora do escopo
 
-- O Draft (`/v6/arq/draft`, `/api/draft/` e as rotas `draft` e `draftmidia` de `/api/arq/`), que
-  continua público, com login ([draft.md](../arq/draft.md)).
-- A casca `/v6/arq/admin`, que não traz dado: ele vem da API.
+- O Draft (`/v6/draft`, o endereço anterior `/v6/arq/draft`, `/api/draft/` e as rotas `draft` e
+  `draftmidia` de `/api/arq/`), que continua público, com login ([draft.md](../draft/draft.md)).
 - O proxy da frente da produção e o fail2ban.
 - O tratamento do `ProtectedError` nas outras telas do CRUD genérico (`sapl/crud/base.py`).
 - O ambiente de desenvolvimento, em que o `runserver` responde sem o nginx do container.

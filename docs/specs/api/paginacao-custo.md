@@ -47,19 +47,17 @@ comparação.
   `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:37-39`.
 - API-CUS-021 [observado] (executado) Os maiores pedidos de `get_all` dos frontends hoje: 819 itens
   no dashboard da LOA (emendas de todas as LOAs com orçamento impositivo de uma vez) e 415 na ordem
-  do dia de uma sessão, em telas públicas; e 21.232 documentos de uma classe em `arq/arqdoc`, na
-  tela de administração do arquivo, restrita ao grupo "Operador do Modulo Arq", que tem a
-  permissão `list_arqdoc`. Evidência:
+  do dia de uma sessão, em telas públicas. O maior de todos, 21.232 documentos de uma classe em
+  `arq/arqdoc`, era do ArqView do v6, removido em 2026-12-13. Evidência:
   `_frontend/v6/src/modules/loa/dashboard/LoaDashboard.vue:142-153`,
-  `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`,
-  `_frontend/v6/src/modules/arq/admin/DocListLayout.vue:110`.
+  `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`.
 - API-CUS-004 [observado] `get_all` vale também nas actions que devolvem lista pelo mesmo
   paginador. (executado) `norma/normajuridica/destaques/?get_all=true` devolve os 17 itens.
   Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:688-693`.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
-  `cmj/settings/drf.py:3-32`, `cmj/api/views.py:118-121`, `docker/nginx/cmj_docker.conf:159-161`.
+  `cmj/settings/drf.py:3-32`, `cmj/api/views.py:119-122`, `docker/nginx/cmj_docker.conf:159-161`.
 - API-CUS-024 [acordado] O limite de requisições por IP das rotas `/api` fica no proxy da frente, o
   nginx do host, e não na aplicação: ele vê o IP do cliente, atua antes de a requisição chegar aos
   containers e vale para todos eles. A aplicação não usa o throttling do DRF. A taxa é escolhida a
@@ -169,7 +167,7 @@ comparação.
 
 ### Quem usa `get_all`
 
-- API-CUS-016 [observado] `get_all` é enviado em 43 pontos dos frontends (31 no v6 e 12 no v2018) e
+- API-CUS-016 [observado] `get_all` é enviado em 38 pontos dos frontends (26 no v6 e 12 no v2018) e
   em 5 templates. Há mais 4 ocorrências em arquivos `* copy.vue` do v6 e 1 comentada no v2018. O v8
   não usa, e nenhum código Python chama a API com ele. Evidência:
   `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`,
@@ -183,16 +181,16 @@ comparação.
 | v6, dashboard da LOA | 2 | `loa/emendaloa`, `loa/loa` | pública |
 | v6, painel (`painelset`) | 2 | `painelset/widget` | pública |
 | v6, normas em destaque | 1 | `norma/normajuridica/destaques` | pública |
-| v6, arquivo e draft | 6 | `arq/draft`, `arq/arqdoc`, `arq/arqclasse` | restrita |
+| v6, draft | 1 | `draft/draft` | restrita |
 | v6, arquivos `* copy.vue` | 4 | `loa/entidade`, `loa/unidadeorcamentaria`, `loa/loa` | código sem uso aparente |
 | v2018, prestação de contas da LOA (`pcl/`, conteúdo das abas dos cartões) | 7 | `loa/prestacaocontaregistro`, `loa/registroajusteloa`, `loa/empenhoemendaajuste`, `materia/documentoacessorio`, `materia/tramitacao` | pública |
 | v2018, edição de emenda, agrupamento e empenho | 5 | `loa/emendaloaregistrocontabil`, `loa/agrupamentoregistrocontabil`, `loa/agrupamento/<pk>/emendas`, `loa/emendaloa/search`, `loa/empenhoemendaajuste` | restrita |
 | templates de autoria e protocolo | 5 | `base/autor/possiveis` | restrita |
 
-- API-CUS-017 [observado] Em 39 dos 43 usos, a requisição leva um filtro que restringe o resultado
-  a um registro pai ou a um conjunto de ids (uma sessão, uma emenda, uma LOA, uma matéria, um nó).
+- API-CUS-017 [observado] Em 34 dos 38 usos, a requisição leva um filtro que restringe o resultado
+  a um registro pai ou a um conjunto de ids (uma sessão, uma emenda, uma LOA, uma matéria).
   Os outros 4 pedem a tabela inteira ou quase: `sessao/tiporesultadovotacao`, `loa/loa` (no v6, sem
-  filtro), a action de normas em destaque e `arq/draft`, que o servidor restringe ao dono. São tabelas pequenas. O maior resultado esperado é o do dashboard da
+  filtro), a action de normas em destaque e `draft/draft`, que o servidor restringe ao dono. São tabelas pequenas. O maior resultado esperado é o do dashboard da
   LOA, que pede as emendas de todas as LOAs carregadas. Evidência:
   `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:252`,
   `_frontend/v6/src/modules/loa/dashboard/LoaDashboard.vue:149`,
@@ -238,7 +236,7 @@ Pontos de eficiência medidos e deixados como estão por decisão de 2026-11-22.
 
 ## Fora do escopo
 
-- Otimização dos serializers próprios do `painelset` e do `arq`. A das listas da LOA foi feita no
+- Otimização dos serializers próprios do `painelset`, do `arq` e do `draft`. A das listas da LOA foi feita no
   app `loa` (LOA-PCC-080).
 - Custo das actions que convertem PDF: [arquivos.md](./arquivos.md).
 - Carga real de produção, índices do banco e configuração de cache.

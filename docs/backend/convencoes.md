@@ -135,7 +135,7 @@ from rest_framework.decorators import action
 
 from autoapi.autoapi import ApiViewSetConstrutor, customize
 
-ApiViewSetConstrutor.build_class([apps.get_app_config("arq")])
+ApiViewSetConstrutor.build_class([apps.get_app_config("draft")])
 
 
 @customize(Draft)
@@ -175,7 +175,7 @@ Cada regra é uma tupla `(Model, permissões, permissões públicas)`:
 rules_arq_group_operador = {
     "group": GROUP_ARQ_OPERADOR,
     "rules": [
-        (arq_models.Draft, __base__ + ["view_draft"], set()),
+        (draft_models.Draft, __base__ + ["view_draft"], set()),
     ],
 }
 ```
@@ -201,13 +201,16 @@ def minha_task(self, pk):
 
 | Fila | Código que a usa |
 | --- | --- |
-| `cq_arq` | `cmj/arq` |
+| `cq_arq` | `cmj/draft` |
 | `cq_core` | `cmj/core`, `sapl/sessao` e parte de `sapl/base` |
 | `cq_videos` | `cmj/videos` |
 | `cq_base` | `cmj/loa`, `cmj/search`, `cmj/transferegov` e parte de `sapl/base` |
 | `cq_painelset` | `cmj/painelset` |
 | `cq_cms` | `cmj/cms` |
 | `cq_ia` | similaridade entre matérias, em `sapl/base` |
+
+Task que muda de módulo conserva o nome anterior, em `name=`: no deploy, a versão que sai e a que
+entra trocam mensagens por ele (exemplo: `cmj/draft/tasks.py`, ARQ-DFT-147).
 
 Os workers são definidos em `docker/start-dev.sh` e `docker/start_celery.sh`
 (`docs/specs/infra/celery.md`). O beat usa

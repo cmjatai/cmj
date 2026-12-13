@@ -60,6 +60,8 @@ import { useMessageStore } from '~@/modules/messages/store/MessageStore'
 const messageStore = useMessageStore()
 
 const props = defineProps({
+  app: { type: String, required: true },
+  model: { type: String, required: true },
   src: { type: String, default: '' },
   multiple: { type: Boolean, default: false },
   pk: { type: [Number, String], required: true }
@@ -96,8 +98,8 @@ function sendFiles (files) {
   // o destino pode mudar na tela durante o envio
   const destino = props.pk
   Resources.Utils.postModel({
-    app: 'arq',
-    model: 'draft',
+    app: props.app,
+    model: props.model,
     action: `${destino}/uploadfiles`,
     form,
     progress: {

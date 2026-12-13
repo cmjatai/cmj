@@ -73,32 +73,18 @@ export const routes = [
             ]
           },
           {
-            path: 'arq',
-            name: 'arq_layout',
-            component: () => import('~@/modules/arq/ArqLayout.vue'),
+            path: 'draft',
+            name: 'draft_manage',
+            component: () => import('~@/modules/draft/DraftManage.vue'),
             meta: {
-              title: 'ArqView Module',
-              description: 'Módulo de Arquivos'
-            },
-            children: [
-              {
-                path: 'admin/:node',
-                name: 'arqadminroute',
-                component: () => import('~@/modules/arq/admin/AdminLayout.vue'),
-                children: [
-                  {
-                    path: ':nodechild',
-                    name: 'arqchildroute',
-                    component: () => import('~@/modules/arq/admin/DocListLayout.vue')
-                  }
-                ]
-              },
-              {
-                path: 'draft',
-                name: 'arq_draft',
-                component: () => import('~@/modules/arq/draft/DraftManage.vue')
-              }
-            ]
+              title: 'Draft',
+              description: 'Oficina de PDFs'
+            }
+          },
+          {
+            // endereço anterior da tela
+            path: 'arq/draft',
+            redirect: { name: 'draft_manage' }
           },
           {
             path: 'painelsetadmin', // list

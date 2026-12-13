@@ -321,7 +321,7 @@ Modelagem feita em 2026-12-12 sobre os pontos de entrada planejados, pelos sete 
 - ZON-ATU-080 [implementado] Ver os arquivos, enviar, decidir, publicar, desfazer e conferir exigem a permissão
   do grupo que opera o zoneamento ou o superusuário (D5). O grupo também liga o v8, abre a Administração e
   lê o mapa, sem precisar de outro grupo. Anônimo vai ao login, e autenticado sem a permissão recebe 403,
-  inclusive o grupo "Testadores do V8", que só lê o mapa. Item 1. Evidência: `cmj/zoneamento/views/v_arquivos.py:44`, `cmj/globalrules/map_rules.py:449`.
+  inclusive o grupo "Testadores do V8", que só lê o mapa. Item 1. Evidência: `cmj/zoneamento/views/v_arquivos.py:44`, `cmj/globalrules/map_rules.py:450`.
 - ZON-ATU-081 [implementado] Toda ação que grava é `POST` com proteção contra requisição forjada, e o serviço
   confere de novo a permissão e a situação do arquivo. Mudança de outro arquivo não é alcançada pelo
   endereço deste. Item 1. Evidência: `cmj/zoneamento/services/s_mudanca.py:30`, `cmj/zoneamento/views/v_arquivos.py:253`.

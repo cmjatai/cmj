@@ -7,6 +7,7 @@ from cmj.cerimonial import models as cerimonial_models
 from cmj.cms import models as cms_models
 from cmj.core import models as core_models
 from cmj.diarios import models as diarios_models
+from cmj.draft import models as draft_models
 from cmj.globalrules import (
     GROUP_ADMIN,
     GROUP_AGENDA_WORKSPACE,
@@ -300,8 +301,8 @@ rules_loa_group_operador = {
 rules_draft_group_operador = {
     "group": GROUP_DRAFT_OPERADOR,
     "rules": [
-        (arq_models.Draft, __base__, set()),
-        (arq_models.DraftMidia, __base__, set()),
+        (draft_models.Draft, __base__, set()),
+        (draft_models.DraftMidia, __base__, set()),
     ],
 }
 
@@ -319,7 +320,7 @@ rules_arq_group_operador = {
     "group": GROUP_ARQ_OPERADOR,
     "rules": [
         (
-            arq_models.Draft,
+            draft_models.Draft,
             __base__
             + [
                 "view_draft",
@@ -327,7 +328,7 @@ rules_arq_group_operador = {
             set(),
         ),
         (
-            arq_models.DraftMidia,
+            draft_models.DraftMidia,
             __base__
             + [
                 "view_draftmidia",

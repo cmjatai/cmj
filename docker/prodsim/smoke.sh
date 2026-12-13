@@ -102,7 +102,9 @@ confere_origem "/api/arq/draft/ de fora pede autenticação" "app 401" "${DE_FOR
 confere_origem "/api/arq/draftmidia/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/arq/draftmidia/"
 confere_origem "/api/draft/draft/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/draft/draft/"
 confere_origem "/api/draft/draftmidia/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/draft/draftmidia/"
-confere_origem "/v6/arq/draft de fora abre" "app 200" "${DE_FORA[@]}" "$BASE/v6/arq/draft"
+for p in /v6/draft /v6/arq/draft; do
+    confere_origem "$p de fora abre" "app 200" "${DE_FORA[@]}" "$BASE$p"
+done
 for p in /sistema/ /sistema/usuario /django-admin/; do
     confere_origem "$p de fora chega ao login" "app 302" "${DE_FORA[@]}" "$BASE$p"
 done

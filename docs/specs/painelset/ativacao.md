@@ -121,5 +121,6 @@ todas com `exists`.
 
 - As demais chaves de `config` e de `styles` da visão, do painel e dos widgets.
 - O cronômetro, o corte de microfone e o envio às mesas de som.
-- As telas do painel. O editor de visões do v6 mostra uma mensagem genérica quando a API recusa a
-  regra, sem o motivo.
+- As telas do painel. Quando a API recusa a regra, o editor de visões do v6 mostra o motivo, como
+  texto, na mensagem e no campo; o que foi digitado fica no campo, e a visão na tela segue com a
+  configuração gravada (`_frontend/v6/src/modules/painelset/painel/editors/VisaoEditor.vue`).

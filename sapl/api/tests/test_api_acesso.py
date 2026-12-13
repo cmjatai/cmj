@@ -13,8 +13,8 @@ from rest_framework.test import APIClient, APIRequestFactory
 
 from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.agenda.models import Evento
-from cmj.arq.models import Draft, DraftMidia
 from cmj.core.models import AreaTrabalho, AuditLog, OperadorAreaTrabalho
+from cmj.draft.models import Draft, DraftMidia
 from cmj.loa.models import Loa
 from cmj.search.models import ChatMessage, ChatSession
 from sapl.api.permissions import ContainerPermission
@@ -211,7 +211,7 @@ ROTAS_DE_REGISTRO_PESSOAL = [
     "/api/search/chatmessage/",
     "/api/draft/draft/",
     "/api/draft/draftmidia/",
-    # endereços anteriores, até as telas passarem para os novos (ARQ-DFT-143)
+    # endereços anteriores, para a versão anterior das telas em cache (ARQ-DFT-143)
     "/api/arq/draft/",
     "/api/arq/draftmidia/",
 ]
@@ -327,7 +327,7 @@ def test_actions_do_draft_alcancam_so_os_drafts_do_usuario(
             f"/api/draft/draft/{draft.id}/{action}/?t=1"
         )
 
-    with mock.patch("cmj.api.views_arq.tasks") as tasks:
+    with mock.patch("cmj.api.views_draft.tasks") as tasks:
         assert chama(draft_da_bia).status_code == 404
         assert tasks.mock_calls == []
         assert chama(draft_da_ana).status_code == 200

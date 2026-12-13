@@ -51,7 +51,7 @@ primeiro fragmento da capa, que fica 7 dias em cache para quem não edita docume
 (`_templates/v2018/path/pagina_inicial.html:16`). Gravar ou apagar uma sessão derruba os dois
 (`sapl/sessao/signals.py:38`); gravar um documento do sigad derruba só o fragmento. A virada do
 dia não derruba nada: até a próxima gravação, a capa pode mostrar a lista de um dia anterior.
-Com `DEBUG`, o cache é o nulo do Django (`cmj/settings/project.py:190`), e o filtro calcula a
+Com `DEBUG`, o cache é o nulo do Django (`cmj/settings/project.py:191`), e o filtro calcula a
 lista a cada chamada.
 
 Cada sessão mostra:

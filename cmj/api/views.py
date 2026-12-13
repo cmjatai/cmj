@@ -39,6 +39,7 @@ CmjApiViewSetConstrutor.import_modules(
         "cmj.api.views_agenda",
         "cmj.api.views_videos",
         "cmj.api.views_sigad",
+        "cmj.api.views_draft",
         "cmj.api.views_arq",
         "cmj.api.views_cerimonial",
         "cmj.api.views_diarios",

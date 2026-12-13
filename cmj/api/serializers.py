@@ -17,9 +17,10 @@ from rest_framework.relations import (
 )
 
 from autoapi.autoapi import AutoapiSerializerMixin
-from cmj.arq.models import ArqClasse, ArqDoc, Draft, DraftMidia
-from cmj.arq.services.s_limpeza_draft import PrazoDeGuarda
+from cmj.arq.models import ArqClasse, ArqDoc
 from cmj.core.models import Bi
+from cmj.draft.models import Draft, DraftMidia
+from cmj.draft.services.s_limpeza_draft import PrazoDeGuarda
 from cmj.sigad.models import (
     DOC_TEMPLATES_CHOICE,
     CMSMixin,

@@ -14,7 +14,7 @@ entregar os erros sempre no mesmo formato.
 - Frontend: `src/http/client.js` (o cliente), `src/http/errors.js` (`HttpError` e a normalização) e
   `src/http/sessao.js` (fluxo de sessão expirada).
 - Django: a resposta de erro de validação e a resposta 401 das views do v8.
-- Legado alcançado: `/api/version` e `/api/auth/session` (`cmj/api/views.py:52-179`), e a tela
+- Legado alcançado: `/api/version` e `/api/auth/session` (`cmj/api/views.py:53-180`), e a tela
   `/login/` (`cmj/core/views_auth.py`).
 
 ## Regras

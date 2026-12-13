@@ -20,8 +20,8 @@ app_name = AppConfig.name
 router = SaplApiViewSetConstrutor.router()
 router.register(r"documento", DocumentoViewSet)
 
-# endereços do Draft de quando ele era do arq, para as telas que ainda os usam
-# (docs/specs/arq/draft.md, ARQ-DFT-143)
+# endereços do Draft de quando ele era do arq, para a versão anterior das telas em cache
+# (docs/specs/draft/draft.md, ARQ-DFT-143)
 for model in apps.get_app_config("draft").get_models():
     router.register(
         f"arq/{model._meta.model_name}",

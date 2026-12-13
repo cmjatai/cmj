@@ -74,11 +74,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   e do zoneamento (`docs/specs/zoneamento/dados.md`, ZON-DAD-080), e nasce vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
   nas telas de usuário e de operador de área de trabalho, que só o grupo de administradores alcança. Quem sai deixa de emitir o cookie, mas o que já emitiu continua valendo até
   vencer, como o de qualquer emissor (V8-PORTAL-003, D3). Item da varredura: 1. Evidência:
-  `cmj/globalrules/map_rules.py:428-437`, `cmj/globalrules/__init__.py:64-65`.
+  `cmj/globalrules/map_rules.py:429-438`, `cmj/globalrules/__init__.py:64-65`.
 - V8-PORTAL-015 [implementado] O grupo "Zoneamento - Gestão", que opera telas que só existem no v8
   (`docs/specs/zoneamento/atualizacao.md`, ZON-ATU-080), também recebe a permissão de V8-PORTAL-004, para
   não depender de outro grupo, e nasce vazio. Item da varredura: 1. Evidência:
-  `cmj/globalrules/map_rules.py:449`.
+  `cmj/globalrules/map_rules.py:450`.
 
 ### Botões
 
@@ -109,7 +109,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
     403 do v8.
 
   Evidência: `cmj/v8/urls_raiz.py:60-61`, `cmj/v8/views.py:253-270`,
-  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:86`.
+  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:87`.
 
 ## Requisitos de segurança
 
@@ -134,7 +134,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-25, na revisão do código escrito. Nem em
 2026-12-03, na revisão do grupo de testadores (V8-PORTAL-014): a permissão só emite o cookie; o
 grupo é dado pelas telas de usuário e de operador de área de trabalho, que só o grupo de
-administradores alcança (`cmj/globalrules/map_rules.py:83-94`); e o model de usuário não tem rota
+administradores alcança (`cmj/globalrules/map_rules.py:84-95`); e o model de usuário não tem rota
 na API.
 
 ## Dúvidas

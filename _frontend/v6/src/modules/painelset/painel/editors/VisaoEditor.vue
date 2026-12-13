@@ -40,11 +40,20 @@
                     id="painel-config"
                     name="config"
                     class="form-control"
+                    :class="{ 'is-invalid': recusa }"
+                    :aria-describedby="recusa ? 'painel-config-recusa' : null"
                     v-model="yamlValues.config"
                     placeholder="Configurações da Visão do Painel em YAML"
                     rows="15"
                     @blur="changeYamlValues"
                   />
+                  <div
+                    v-if="recusa"
+                    id="painel-config-recusa"
+                    class="invalid-feedback"
+                  >
+                    Não gravado. {{ recusa }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -188,21 +197,32 @@ const yamlValues = ref({
   styles: yamlStyles.value
 })
 
-const changeYamlValues = () => {
+// motivo da última recusa dos campos YAML: o texto fica no campo, para ser corrigido
+const recusa = ref('')
+
+const changeYamlValues = async () => {
   if (!visaoSelected.value) {
     return
   }
   try {
     const parsedConfig = yamlValues.value.config ? YAML.load(yamlValues.value.config) : {}
     const parsedStyles = yamlValues.value.styles ? YAML.load(yamlValues.value.styles) : {}
-    visaoSelected.value.styles = parsedStyles
-    visaoSelected.value.config = parsedConfig
     yamlValues.value.config = YAML.dump(parsedConfig)
     yamlValues.value.styles = YAML.dump(parsedStyles)
-    patchModel({
+    const id = visaoSelected.value.id
+    const motivo = await patchModel({
       config: parsedConfig,
       styles: parsedStyles
     })
+    // a visão em edição pode ter mudado durante o pedido
+    if (visaoSelected.value?.id === id) {
+      recusa.value = motivo
+    }
+    const visao = syncStore.data_cache.painelset_visaodepainel?.[id]
+    if (!motivo && visao) {
+      visao.config = parsedConfig
+      visao.styles = parsedStyles
+    }
   } catch (e) {
     messageStore.addMessage({
       type: 'danger',
@@ -210,6 +230,7 @@ const changeYamlValues = () => {
       timeout: 10000
     })
     console.error('Erro ao atualizar os campos YAML:', e)
+    recusa.value = ''
     yamlValues.value.config = yamlConfig.value
     yamlValues.value.styles = yamlStyles.value
   }
@@ -219,12 +240,25 @@ const changeForm = (event) => {
   console.debug('VisaoEditor.vue: changeForm event:', event)
   const nnv = {...visaoSelected.value}
   delete nnv.id
+  // os campos YAML têm gravação própria (changeYamlValues), que pode estar em andamento
+  delete nnv.config
+  delete nnv.styles
 
   if (!['styles', 'config'].includes(event.target.name)) {
     patchModel(nnv)
   }
 }
 
+// A API recusa com 400 e os motivos por campo: { config: ['...'] }
+const motivoDaRecusa = (error) => {
+  const { status, data } = error?.response || {}
+  if (status !== 400 || !data || typeof data !== 'object') {
+    return ''
+  }
+  return Object.values(data).flat().filter((motivo) => typeof motivo === 'string').join(' ')
+}
+
+// Devolve o motivo de não ter gravado, ou vazio quando gravou.
 const patchModel = async (modelData) => {
   try {
     await Resource.Utils.patchModel({
@@ -239,20 +273,29 @@ const patchModel = async (modelData) => {
       timeout: 2000
     })
     console.debug('VisaoEditor.vue: patchModel updated successfully.')
+    return ''
   } catch (error) {
+    const erro = 'Erro ao salvar as alterações da Visão do Painel.'
+    const motivo = motivoDaRecusa(error)
     messageStore.addMessage({
       type: 'danger',
-      text: 'Erro ao salvar as alterações do Visão do Painel.',
-      timeout: 5000
+      text: motivo ? `${erro} ${motivo}` : erro,
+      timeout: motivo ? 10000 : 5000
     })
-    console.error('Erro ao salvar as alterações do Visão do Painel:', error)
+    console.error(erro, error)
+    return motivo || erro
   }
 }
 
 watch(
   () => visaoSelected.value,
-  (newVal) => {
+  (newVal, oldVal) => {
+    // a mesma visão foi atualizada: o texto recusado continua no campo
+    if (recusa.value && newVal?.id === oldVal?.id) {
+      return
+    }
     if (newVal) {
+      recusa.value = ''
       yamlValues.value.config = yamlConfig.value
       yamlValues.value.styles = yamlStyles.value
     }

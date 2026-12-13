@@ -13,7 +13,7 @@ from django.db.models.fields.files import FileField
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from cmj.arq.models import DraftMidia
+from cmj.draft.models import DraftMidia
 from cmj.utils import Manutencao
 from sapl.utils import hash_sha512
 

@@ -6,13 +6,13 @@ API-ACS-018, 019, 033 e 048 acordadas (2026-11-21 e 22)
 Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules/map_rules.py`,
 `cmj/globalrules/map_rules.py`, `sapl/api/urls.py`, `sapl/api/mixins.py`, `sapl/api/views_*.py`,
 `cmj/api/views_*.py`, `cmj/api/loa/views/`, `sapl/compilacao/services/s_visibilidade.py`,
-`cmj/search/services/s_chat.py`, `cmj/arq/services/s_draft.py`, `cmj/core/services/s_auditoria.py`,
+`cmj/search/services/s_chat.py`, `cmj/draft/services/s_draft.py`, `cmj/core/services/s_auditoria.py`,
 `cmj/core/services/s_areatrabalho.py`, `cmj/loa/services/s_visibilidade.py`,
 `cmj/painelset/signals_sync_refresh.py`, `cmj/painelset/consumers.py`
 Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py`,
 `cmj/painelset/tests/test_sync_refresh.py`, `cmj/painelset/tests/test_comandos_cronometro.py`,
 `sapl/compilacao/tests/test_visibilidade.py`, `cmj/search/tests/test_chat_service.py`,
-`cmj/arq/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
+`cmj/draft/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
 
 Quem alcança cada rota `/api/<app_label>/<model>/`, por qual método, e onde a visibilidade dos
 registros é decidida.
@@ -57,7 +57,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-005 [observado] O mapa público junta o terceiro elemento de cada regra de
   `sapl/rules/map_rules.py` e de `cmj/globalrules/map_rules.py`; o conjunto usado é
   `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py:70`,
-  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py:505-529`.
+  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py:506-530`.
 - API-ACS-006 [observado] Fora do mapa público, anônimo recebe 401 e autenticado sem a permissão
   recebe 403. Evidência: `sapl/api/permissions.py:59-63`.
 - API-ACS-007 [observado] `has_permission` chama `view.get_queryset()` antes de decidir. Um
@@ -215,7 +215,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 | `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py:61-67` |
 | 31 de `loa`, `loa/emendaloa` inclusive | leitura segue a visibilidade da LOA (API-ACS-051) | `cmj/api/loa/views/__init__.py:130-143` |
 | `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py:3-11` |
-| `draft/draft` e `draft/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:102-104`, `cmj/api/views_arq.py:187-189` |
+| `draft/draft` e `draft/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_draft.py:95-97`, `cmj/api/views_draft.py:180-182` |
 | `search/chatsession` e `search/chatmessage` | só os do usuário (API-ACS-036) | `cmj/api/views_search.py:18-32` |
 | `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159` |
 
@@ -263,8 +263,8 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   `get_queryset` do viewset: o de outro usuário responde 404. Anônimo recebe 401. A mídia não é
   criada nem alterada direto na rota, que responde 405 a POST, PUT e PATCH: ela entra pelo envio e
   muda pelas actions, que conferem o arquivo.
-  Evidência: `cmj/arq/services/s_draft.py:1-18`, `cmj/api/views_arq.py:102-104`,
-  `cmj/api/views_arq.py:187-189`, `cmj/api/views_arq.py:192-193`, `cmj/api/views_arq.py:195-196`.
+  Evidência: `cmj/draft/services/s_draft.py:1-18`, `cmj/api/views_draft.py:95-97`,
+  `cmj/api/views_draft.py:180-182`, `cmj/api/views_draft.py:185-186`, `cmj/api/views_draft.py:188-189`.
 - API-ACS-038 [retirada] Substituída por API-ACS-044 e API-ACS-046.
 - API-ACS-044 [implementado] Em `agenda/evento` e `protocoloadm/statustramitacaoadministrativo`, o
   usuário com a permissão do model alcança só os registros das áreas de trabalho em que opera,
@@ -334,7 +334,7 @@ Nenhuma dúvida em aberto.
 
 ## Fora do escopo
 
-- Regras de negócio dos viewsets da LOA, do `painelset`, do `arq` e de `DocumentoViewSet`.
+- Regras de negócio dos viewsets da LOA, do `painelset`, do `arq`, do `draft` e de `DocumentoViewSet`.
 - Login e token (`docs/specs/api/login.md`); `recria_token` exige `IsAdminUser`
   (`sapl/api/views.py:22-24`) e não foi analisado além disso.
 - Campos devolvidos e `expand`: [serializacao.md](./serializacao.md). Filtros:
