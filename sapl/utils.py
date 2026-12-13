@@ -885,36 +885,6 @@ class AnoNumeroOrderingFilter(django_filters.OrderingFilter):
         return super().filter(qs, _value)
 
 
-class DocumentoAdministrativoOrderingFilter(django_filters.OrderingFilter):
-
-    choices = (
-        ("dataPUBd", "Ordem Decrescente - Data de última atualização"),
-        ("dataDOCd", "Ordem Decrescente - Data, Tipo, Número"),
-        ("dataDOCc", "Ordem Crescente - Data, Tipo, Número"),
-        ("dataVENd", "Ordem Decrescente - Data de Vencimento, Tipo, Número"),
-        ("dataVENc", "Ordem Crescente - Data de Vencimento, Tipo, Número"),
-    )
-
-    order_by_mapping = {
-        "dataPUBd": ["-data_ultima_atualizacao", "-id"],
-        "dataDOCd": ["-data", "-tipo", "-numero", "-id"],
-        "dataDOCc": ["data", "tipo", "numero", "-id"],
-        "dataVENd": ["-data_vencimento", "-tipo", "-numero", "-id"],
-        "dataVENc": ["data_vencimento", "tipo", "numero", "-id"],
-    }
-
-    def __init__(self, *args, **kwargs):
-        kwargs["choices"] = self.choices
-        super(DocumentoAdministrativoOrderingFilter, self).__init__(*args, **kwargs)
-
-    def filter(self, qs, value):
-        if value:
-            _value = self.order_by_mapping[value[0]] if value else value
-        else:
-            _value = self.order_by_mapping["dataPUBd"]
-        return super().filter(qs, _value)
-
-
 def gerar_hash_arquivo(arquivo, pk, block_size=2**20, field_name=""):
 
     arquivo = arquivo.replace("media/sapl/", "media/original__sapl/")

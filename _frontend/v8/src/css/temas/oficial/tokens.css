@@ -3,36 +3,137 @@
  * oficial tem camadas e movimento. Os três blocos de cor definem as mesmas variáveis (V8-TEMA-013).
  */
 
+/*
+ * A Archivo (Omnibus-Type), variável no peso e na largura, no recorte latino, que cobre o português.
+ * Licença livre OFL, em assets/fonts/archivo-OFL.txt. Servida pelo portal: nada é pedido a terceiros
+ * (V8-TEMA-026).
+ */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
 
-  --cor-fundo: #f3f5f8;
+  /*
+   * Paleta da casa (V8-TEMA-018): as cores da foto da fachada, em fotos/foto_chao_camara_paisagem.jpg.
+   * Os tons marcados com "foto" foram medidos nela; os outros são o mesmo matiz, mais claro ou mais
+   * escuro. Nada fora deste arquivo usa a paleta direto: usa as cores semânticas, abaixo.
+   */
+  --paleta-ceu-50: #f5f8fc;
+  --paleta-ceu-100: #e8eff8;
+  --paleta-ceu-200: #d3dfed;
+  --paleta-ceu-300: #8fb8ec;
+  --paleta-ceu-500: #5b97e0; /* foto: o céu entre as palmeiras */
+  --paleta-ceu-600: #2c66ab;
+  --paleta-ceu-700: #1c4d8a;
+  --paleta-ceu-800: #143a69;
+  --paleta-ceu-900: #14233a;
+  --paleta-brise-100: #fdeadb;
+  --paleta-brise-300: #f7b07a;
+  --paleta-brise-500: #ea833e; /* foto: os brises da fachada */
+  --paleta-brise-600: #bd5312;
+  --paleta-brise-700: #a3440d;
+  --paleta-palmeira-100: #e9f2dc;
+  --paleta-palmeira-300: #9cc46a;
+  --paleta-palmeira-500: #5e9010; /* foto: o gramado na sombra */
+  --paleta-palmeira-700: #3d6a14;
+  --paleta-palmeira-900: #263119; /* foto: as folhas das palmeiras */
+  --paleta-areia-300: #e2bb90; /* foto: o piso claro do caminho */
+  --paleta-areia-500: #c79c70; /* foto: o piso claro, na sombra */
+  --paleta-ipe-100: #fdf1d3;
+  --paleta-ipe-300: #f3bd55;
+  --paleta-ipe-500: #f8a104; /* foto: os bancos da praça */
+  --paleta-ipe-700: #855400;
+  --paleta-aleta: #ffffff; /* as aletas verticais, entre os brises */
+
+  --cor-fundo: var(--paleta-ceu-50);
   --cor-superficie: #ffffff;
-  --cor-superficie-2: #e9edf2;
-  --cor-texto: #1a2330;
-  --cor-texto-suave: #566273;
-  --cor-borda: #d3dae3;
-  --cor-primaria: #114d81;
-  --cor-primaria-forte: #0b3a63;
+  --cor-superficie-2: var(--paleta-ceu-100);
+  --cor-texto: var(--paleta-ceu-900);
+  --cor-texto-suave: #4d5f78;
+  --cor-borda: var(--paleta-ceu-200);
+  --cor-primaria: var(--paleta-ceu-700);
+  --cor-primaria-forte: var(--paleta-ceu-800);
   --cor-sobre-primaria: #ffffff;
   --cor-perigo: #b3261e;
   --cor-sobre-perigo: #ffffff;
-  --cor-sucesso: #17754a;
-  --cor-aviso: #8a5a00;
-  --cor-info: #1b5fa6;
-  --cor-realce: #2f7fd1;
-  --cor-topo: #114d81;
-  --cor-sobre-topo: #ffffff;
+  --cor-sucesso: var(--paleta-palmeira-700);
+  --cor-aviso: var(--paleta-ipe-700);
+  --cor-info: var(--paleta-ceu-600);
+  --cor-realce: #2b74cf;
+  /* O acento marca o que está acontecendo: a página atual, o ao vivo, a próxima sessão (V8-TEMA-019). */
+  --cor-acento: var(--paleta-brise-600);
+  --cor-acento-forte: var(--paleta-brise-700);
+  --cor-acento-suave: var(--paleta-brise-100);
+  /* O link com o ponteiro ou o foco: muda de matiz, sem sublinhado; a segunda, sobre fundo escuro (V8-TEMA-030). */
+  --cor-link-ponteiro: var(--paleta-brise-700);
+  --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+  /* Grupos lado a lado, como as abas do Acesso Rápido: um matiz da foto para cada um (V8-TEMA-029). */
+  --cor-grupo-1: var(--paleta-ceu-700);
+  --cor-grupo-1-suave: var(--paleta-ceu-100);
+  --cor-sobre-grupo-1: #ffffff;
+  --cor-grupo-2: var(--paleta-palmeira-700);
+  --cor-grupo-2-suave: var(--paleta-palmeira-100);
+  --cor-sobre-grupo-2: #ffffff;
+  --cor-grupo-3: var(--paleta-ipe-500);
+  --cor-grupo-3-suave: var(--paleta-ipe-100);
+  --cor-sobre-grupo-3: var(--paleta-ceu-900);
+  /* O topo acompanha a superfície; a barra de serviço e o rodapé, a cor profunda (V8-SHELL-060 e 064). */
+  --cor-topo: var(--cor-superficie);
+  --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
+  --cor-sobre-topo: var(--cor-texto);
+  --cor-profunda: var(--paleta-ceu-800);
+  --cor-sobre-profunda: #ffffff;
+  --cor-realce-profunda: var(--paleta-ceu-300);
+  /* A zona da capa com a transmissão ao vivo e os destaques (docs/specs/cms/capa-destaques.md, D14). */
+  --cor-zona: var(--cor-profunda);
+  --cor-sobre-zona: var(--cor-sobre-profunda);
+  --cor-rodape-principal: var(--cor-profunda);
+  --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
+  --cor-barra-navegador: #143a69;
+  /* O fio embaixo do topo (V8-SHELL-065) e os brises que se abrem sobre a foto da capa. */
+  --cor-brise: var(--paleta-brise-500);
+  --cor-brise-sombra: var(--paleta-brise-700);
+  --cor-aleta: var(--paleta-aleta);
+  /* Fundo das marcas de terceiros, que só existem para papel branco: igual nos dois modos. */
+  --cor-papel: #ffffff;
+  --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+  --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
   --cor-scrim: rgb(12 22 36 / 0.5);
-  --cor-sombra: rgb(12 22 36 / 0.18);
-  --cor-barra-navegador: #114d81;
-  /* Derivadas da cor do topo, iguais nos três blocos (V8-SHELL-060, V8-TPL-025). */
-  --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
-  --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
-  --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
+  --cor-sombra: rgb(20 58 105 / 0.14);
   /* Faixa de capa do subsite da Procuradoria da Mulher (docs/specs/cms/subsite.md). */
   --cor-subsite-rosa-inicio: #ffd8f0;
   --cor-subsite-rosa-fim: #ffc0ed;
+  /* As zonas do mapa do zoneamento, uma cor por tipo (docs/specs/zoneamento/tela.md). */
+  --cor-zoneamento-zr-01: #7c5cd6;
+  --cor-zoneamento-zr-02: #0f9fb5;
+  --cor-zoneamento-zr-03: #d9774a;
+  --cor-zoneamento-zr-04: #3f9a57;
+  --cor-zoneamento-ze: #f08a00;
+  --cor-zoneamento-zi: #7a5547;
+  --cor-zoneamento-zia: #d4386f;
+  --cor-zoneamento-zeia: #8a1550;
+  --cor-zoneamento-zes: #1f6b3a;
+  --cor-zoneamento-ziup: #cfa800;
+  --cor-zoneamento-zeu: #a39a3c;
+  --cor-zoneamento-zit: #00836f;
+  --cor-zoneamento-zipq: #9333b0;
+  /* Livres, para os tipos que uma lei vier a criar (ZON-ATU-064). */
+  --cor-zoneamento-azul: #2563d9;
+  --cor-zoneamento-vermelho: #c62420;
+  --cor-zoneamento-cinza: #5f6b7a;
+  --cor-zoneamento-limao: #86ad00;
+  --cor-zoneamento-marinho: #1d2f78;
+  --cor-zoneamento-rosa: #d99bb0;
 
   /* Camadas (V8-OVL-001): todo z-index do v8 usa uma destas. */
   --z-base: 0;
@@ -41,16 +142,27 @@
   --z-modal: 300;
   --z-toast: 400;
   --z-popover: 500;
+  --z-rolagem: 600;
+
+  /* Vidro fosco (V8-SHELL-066): quanto se desfoca do que passa por baixo do topo preso. */
+  --desfoque: 14px;
 
   /* Movimento (V8-OVL-026). */
   --duracao: 180ms;
   --curva: cubic-bezier(0.2, 0, 0, 1);
+  --duracao-abertura: 900ms;
+  --duracao-pulso: 1600ms; /* uma batida do aviso de ao vivo, que são três */
+  --duracao-zoom: 400ms; /* a imagem de um link, que cresce devagar sob o ponteiro */
+  --duracao-espera: 4s; /* quanto se espera por uma ilha antes de mostrar o HTML inteiro */
 
   /* Layout. */
+  --altura-servico: 2.5rem;
   --altura-topbar: 3.5rem;
+  --altura-brise: 2px;
   --largura-sidebar: 16rem;
   --largura-sidebar-recolhida: 3.75rem;
   --largura-conteudo: 85rem;
+  --largura-leitura: 44rem; /* cerca de 80 letras por linha, no texto corrido das páginas */
   --largura-sm: 20rem;
   --largura-md: 28rem;
   --largura-lg: 42rem;
@@ -66,42 +178,90 @@
   --sombra-3: 0 8px 32px var(--cor-sombra);
   --sombra-lateral: 0 0 16px var(--cor-sombra);
 
-  /* Tipografia (V8-TEMA-017): pilhas de fontes do sistema, sem fonte web. */
-  --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /*
+   * Tipografia (V8-TEMA-017 e 026): uma família só, a Archivo, servida pelo próprio portal. Nos títulos
+   * ela fica mais larga, pela largura abaixo, e no texto, na largura normal.
+   */
+  --fonte-base: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fonte-titulo: var(--fonte-base);
+  --fonte-titulo-largura: 112%;
   --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  /* A da marca do rodapé, como no v2018 (V8-TPL-025): também do sistema, sem fonte web. */
-  --fonte-marca: "Roboto Condensed", Helvetica, sans-serif;
+  /* A da marca do rodapé (V8-TPL-025). */
+  --fonte-marca: var(--fonte-base);
 }
 
 :root[data-modo="escuro"] {
   color-scheme: dark;
 
-  --cor-fundo: #0e151f;
-  --cor-superficie: #17212e;
-  --cor-superficie-2: #202d3d;
-  --cor-texto: #e6ebf2;
-  --cor-texto-suave: #9eabbc;
-  --cor-borda: #2f3d50;
-  --cor-primaria: #6aaee8;
-  --cor-primaria-forte: #8fc4f1;
-  --cor-sobre-primaria: #0a1622;
+  --cor-fundo: #0b1524;
+  --cor-superficie: #122036;
+  --cor-superficie-2: #1b2d49;
+  --cor-texto: #e6edf7;
+  --cor-texto-suave: #a2b4cc;
+  --cor-borda: #2b4060;
+  --cor-primaria: var(--paleta-ceu-300);
+  --cor-primaria-forte: #b4d0f4;
+  --cor-sobre-primaria: #0a1a30;
   --cor-perigo: #f2867c;
   --cor-sobre-perigo: #2b0c09;
-  --cor-sucesso: #5cc48f;
-  --cor-aviso: #e3b659;
-  --cor-info: #77b6f0;
-  --cor-realce: #8fc4f1;
-  --cor-topo: #17212e;
-  --cor-sobre-topo: #e6ebf2;
+  --cor-sucesso: var(--paleta-palmeira-300);
+  --cor-aviso: var(--paleta-ipe-300);
+  --cor-info: #7cc4d8;
+  --cor-realce: #a9cbf5;
+  --cor-acento: #f0925a;
+  --cor-acento-forte: var(--paleta-brise-300);
+  --cor-acento-suave: #3a2112;
+  --cor-link-ponteiro: var(--paleta-brise-300);
+  --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+  --cor-grupo-1: var(--paleta-ceu-300);
+  --cor-grupo-1-suave: #182c4a;
+  --cor-sobre-grupo-1: #0a1a30;
+  --cor-grupo-2: var(--paleta-palmeira-300);
+  --cor-grupo-2-suave: #1c2c1d;
+  --cor-sobre-grupo-2: #0a1a30;
+  --cor-grupo-3: var(--paleta-ipe-300);
+  --cor-grupo-3-suave: #332a14;
+  --cor-sobre-grupo-3: #0a1a30;
+  --cor-topo: var(--cor-superficie);
+  --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
+  --cor-sobre-topo: var(--cor-texto);
+  --cor-profunda: #091322;
+  --cor-sobre-profunda: #e6edf7;
+  --cor-realce-profunda: var(--paleta-ceu-300);
+  --cor-zona: var(--paleta-ceu-800);
+  --cor-sobre-zona: #ffffff;
+  --cor-rodape-principal: var(--cor-profunda);
+  --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
+  --cor-barra-navegador: #091322;
+  --cor-brise: #c96a2c;
+  --cor-brise-sombra: #6b2f0f;
+  --cor-aleta: #c3cfdf;
+  --cor-papel: #ffffff;
+  --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+  --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
   --cor-scrim: rgb(0 0 0 / 0.6);
   --cor-sombra: rgb(0 0 0 / 0.5);
-  --cor-barra-navegador: #17212e;
-  --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
-  --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
-  --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
   --cor-subsite-rosa-inicio: #5a2a48;
   --cor-subsite-rosa-fim: #4a1f3c;
+  --cor-zoneamento-zr-01: #a48cf0;
+  --cor-zoneamento-zr-02: #4fc3d6;
+  --cor-zoneamento-zr-03: #eba17c;
+  --cor-zoneamento-zr-04: #74c487;
+  --cor-zoneamento-ze: #ffac40;
+  --cor-zoneamento-zi: #b08d7e;
+  --cor-zoneamento-zia: #f06f9b;
+  --cor-zoneamento-zeia: #c2588e;
+  --cor-zoneamento-zes: #4f9e6b;
+  --cor-zoneamento-ziup: #e8c93a;
+  --cor-zoneamento-zeu: #c2ba66;
+  --cor-zoneamento-zit: #3fb5a2;
+  --cor-zoneamento-zipq: #c77ddb;
+  --cor-zoneamento-azul: #78a5f7;
+  --cor-zoneamento-vermelho: #f28079;
+  --cor-zoneamento-cinza: #a3b0bf;
+  --cor-zoneamento-limao: #c3e04f;
+  --cor-zoneamento-marinho: #6474cf;
+  --cor-zoneamento-rosa: #f3c6d4;
 }
 
 /* Sem cookie de modo, vale a preferência do sistema, sem JavaScript (V8-SHELL-040). */
@@ -109,37 +269,84 @@
   :root:not([data-modo]) {
     color-scheme: dark;
 
-    --cor-fundo: #0e151f;
-    --cor-superficie: #17212e;
-    --cor-superficie-2: #202d3d;
-    --cor-texto: #e6ebf2;
-    --cor-texto-suave: #9eabbc;
-    --cor-borda: #2f3d50;
-    --cor-primaria: #6aaee8;
-    --cor-primaria-forte: #8fc4f1;
-    --cor-sobre-primaria: #0a1622;
+    --cor-fundo: #0b1524;
+    --cor-superficie: #122036;
+    --cor-superficie-2: #1b2d49;
+    --cor-texto: #e6edf7;
+    --cor-texto-suave: #a2b4cc;
+    --cor-borda: #2b4060;
+    --cor-primaria: var(--paleta-ceu-300);
+    --cor-primaria-forte: #b4d0f4;
+    --cor-sobre-primaria: #0a1a30;
     --cor-perigo: #f2867c;
     --cor-sobre-perigo: #2b0c09;
-    --cor-sucesso: #5cc48f;
-    --cor-aviso: #e3b659;
-    --cor-info: #77b6f0;
-    --cor-realce: #8fc4f1;
-    --cor-topo: #17212e;
-    --cor-sobre-topo: #e6ebf2;
+    --cor-sucesso: var(--paleta-palmeira-300);
+    --cor-aviso: var(--paleta-ipe-300);
+    --cor-info: #7cc4d8;
+    --cor-realce: #a9cbf5;
+    --cor-acento: #f0925a;
+    --cor-acento-forte: var(--paleta-brise-300);
+    --cor-acento-suave: #3a2112;
+    --cor-link-ponteiro: var(--paleta-brise-300);
+    --cor-link-ponteiro-profunda: var(--paleta-brise-300);
+    --cor-grupo-1: var(--paleta-ceu-300);
+    --cor-grupo-1-suave: #182c4a;
+    --cor-sobre-grupo-1: #0a1a30;
+    --cor-grupo-2: var(--paleta-palmeira-300);
+    --cor-grupo-2-suave: #1c2c1d;
+    --cor-sobre-grupo-2: #0a1a30;
+    --cor-grupo-3: var(--paleta-ipe-300);
+    --cor-grupo-3-suave: #332a14;
+    --cor-sobre-grupo-3: #0a1a30;
+    --cor-topo: var(--cor-superficie);
+    --cor-topo-vidro: color-mix(in srgb, var(--cor-topo) 82%, transparent);
+    --cor-sobre-topo: var(--cor-texto);
+    --cor-profunda: #091322;
+    --cor-sobre-profunda: #e6edf7;
+    --cor-realce-profunda: var(--paleta-ceu-300);
+    --cor-zona: var(--paleta-ceu-800);
+    --cor-sobre-zona: #ffffff;
+    --cor-rodape-principal: var(--cor-profunda);
+    --cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);
+    --cor-barra-navegador: #091322;
+    --cor-brise: #c96a2c;
+    --cor-brise-sombra: #6b2f0f;
+    --cor-aleta: #c3cfdf;
+    --cor-papel: #ffffff;
+    --cor-rolagem: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+    --cor-rolagem-forte: color-mix(in srgb, var(--cor-texto) 55%, transparent);
     --cor-scrim: rgb(0 0 0 / 0.6);
     --cor-sombra: rgb(0 0 0 / 0.5);
-    --cor-barra-navegador: #17212e;
-    --cor-faixa: color-mix(in srgb, var(--cor-topo) 95%, black);
-    --cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);
-    --cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);
     --cor-subsite-rosa-inicio: #5a2a48;
     --cor-subsite-rosa-fim: #4a1f3c;
+    --cor-zoneamento-zr-01: #a48cf0;
+    --cor-zoneamento-zr-02: #4fc3d6;
+    --cor-zoneamento-zr-03: #eba17c;
+    --cor-zoneamento-zr-04: #74c487;
+    --cor-zoneamento-ze: #ffac40;
+    --cor-zoneamento-zi: #b08d7e;
+    --cor-zoneamento-zia: #f06f9b;
+    --cor-zoneamento-zeia: #c2588e;
+    --cor-zoneamento-zes: #4f9e6b;
+    --cor-zoneamento-ziup: #e8c93a;
+    --cor-zoneamento-zeu: #c2ba66;
+    --cor-zoneamento-zit: #3fb5a2;
+    --cor-zoneamento-zipq: #c77ddb;
+    --cor-zoneamento-azul: #78a5f7;
+    --cor-zoneamento-vermelho: #f28079;
+    --cor-zoneamento-cinza: #a3b0bf;
+    --cor-zoneamento-limao: #c3e04f;
+    --cor-zoneamento-marinho: #6474cf;
+    --cor-zoneamento-rosa: #f3c6d4;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duracao: 0ms;
+    --duracao-abertura: 0ms;
+    --duracao-pulso: 0ms;
+    --duracao-zoom: 0ms;
   }
 }
 
@@ -164,6 +371,11 @@
   --color-aviso: var(--cor-aviso);
   --color-info: var(--cor-info);
   --color-realce: var(--cor-realce);
+  --color-acento: var(--cor-acento);
+  --color-acento-forte: var(--cor-acento-forte);
+  --color-acento-suave: var(--cor-acento-suave);
+  --color-profunda: var(--cor-profunda);
+  --color-sobre-profunda: var(--cor-sobre-profunda);
 
   --font-sans: var(--fonte-base);
   --font-titulo: var(--fonte-titulo);

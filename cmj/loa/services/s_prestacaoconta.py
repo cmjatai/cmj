@@ -17,6 +17,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.datastructures import MultiValueDict
 
 from cmj.loa.services.s_emendaloa import EmendaLoaService
+from cmj.loa.services.s_loa import LoaService
 
 ZERO = Decimal("0.00")
 CENTAVO = Decimal("0.01")
@@ -95,10 +96,11 @@ class PrestacaoContaService:
 
     def exercicios_disponiveis(self, user):
         """LOAs com prestação de contas para ``user`` (LOA-PCC-024): as que ele
-        vê, com norma, do ano inicial em diante."""
+        vê, sem emenda em elaboração (LOA-CRUD-073), do ano inicial em diante."""
         return (
-            EmendaLoaService.loas_visiveis(user)
-            .filter(ano__gte=self.ANO_INICIAL, materia__normajuridica__isnull=False)
+            LoaService()
+            .sem_emenda_em_elaboracao(EmendaLoaService.loas_visiveis(user))
+            .filter(ano__gte=self.ANO_INICIAL)
             .distinct()
             .order_by("-ano")
         )
@@ -118,7 +120,7 @@ class PrestacaoContaService:
                 {"loas": [f"No máximo {self.MAX_EXERCICIOS_EXTRAS} exercícios."]}
             )
         if any(pk not in por_id for pk in extras):
-            # LOA-PCC-060: sem distinguir inexistente, invisível e sem norma
+            # LOA-PCC-060: sem distinguir inexistente, invisível e em elaboração
             raise self.FiltroInvalido({"loas": ["Exercício indisponível."]})
         loas = sorted(
             {por_id[pk] for pk in [loa.pk, *extras]}, key=lambda loa_: -loa_.ano

@@ -52,7 +52,7 @@ fi
 
 
 rm /var/cmjatai/cmj/logs/celery/*.pid
-celery multi start 7 -A cmj -l INFO \
+celery multi start 8 -A cmj -l INFO \
     -Q:1 cq_arq \
     -Q:2 cq_core \
     -Q:3 cq_videos \
@@ -60,6 +60,7 @@ celery multi start 7 -A cmj -l INFO \
     -Q:5 cq_painelset \
     -Q:6 celery -c 2 \
     -Q:7 cq_cms -c 1 \
+    -Q:8 cq_ia \
     --hostname=cmjredis \
     --loglevel=DEBUG \
     --pidfile=./logs/celery/%n.pid \

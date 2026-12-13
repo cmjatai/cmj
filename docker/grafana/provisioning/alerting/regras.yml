@@ -46,11 +46,13 @@ groups:
             datasourceUid: prometheus
             model:
               # Só avalia com algum tráfego (mais de 0,1 req/s), para poucas
-              # requisições não virarem porcentagem alta.
+              # requisições não virarem porcentagem alta. Lê a contagem do
+              # primeiro middleware, que vê também o 500 gerado no meio da
+              # cadeia (INFRA-ERR-006).
               expr: >-
-                (sum(rate(django_http_responses_total_by_status_view_method_total{status=~"5.."}[5m]))
-                / sum(rate(django_http_responses_total_by_status_view_method_total[5m])))
-                and on() (sum(rate(django_http_responses_total_by_status_view_method_total[5m])) > 0.1)
+                (sum(rate(cmj_http_respostas_total{status=~"5.."}[5m]))
+                / sum(rate(cmj_http_respostas_total[5m])))
+                and on() (sum(rate(cmj_http_respostas_total[5m])) > 0.1)
               instant: true
               refId: A
           - refId: C
@@ -77,10 +79,15 @@ groups:
             datasourceUid: prometheus
             model:
               # Só discos locais: fora montagens de rede (fuse.*, como sshfs) e as
-              # do snap, que repetem o mesmo disco.
+              # do snap, que repetem o mesmo disco. O limite é 5% livre; no /storage,
+              # que só recebe o backup noturno das mídias (não tem log nem banco), 2%.
+              # A consulta devolve só os discos abaixo do limite deles.
               expr: >-
-                node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*"}
-                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*"}
+                ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*|/storage"}
+                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs|fuse.*",mountpoint!~"/(var/)?snap/.*|/storage"}) < 0.05)
+                or
+                ((node_filesystem_avail_bytes{mountpoint="/storage"}
+                / node_filesystem_size_bytes{mountpoint="/storage"}) < 0.02)
               instant: true
               refId: A
           - refId: C
@@ -95,7 +102,7 @@ groups:
         execErrState: Error
         labels: { severidade: critico }
         annotations:
-          summary: 'Menos de 5% livre em {{ .Labels.mountpoint }}.'
+          summary: 'Pouco espaço livre em {{ .Labels.mountpoint }} (limite de 5%; 2% no /storage).'
           description: Postgres, Solr, logs e backups param quando o disco enche.
 
       - uid: portalcmj-servico-fora
@@ -338,6 +345,37 @@ groups:
         annotations:
           summary: 'O worker {{ .Labels.hostname }} parou de responder.'
           description: As tarefas da fila dele deixam de ser processadas.
+
+      # Fila com tarefas e nenhuma iniciada nela em 10 min: o nó que a atende está no ar,
+      # mas parou de consumir (em 2026-12-08 o nó geral ficou assim por 90 min).
+      - uid: portalcmj-celery-fila-parada
+        title: Fila do Celery parada
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: >-
+                (max by (queue_name) (celery_queue_length) > 0)
+                unless on (queue_name)
+                (sum by (queue_name) (increase(celery_task_started_total[10m])) > 0)
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+              refId: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severidade: alto }
+        annotations:
+          summary: 'A fila {{ .Labels.queue_name }} tem tarefas e nenhuma começou em 10 min.'
+          description: O nó que atende a fila está no ar, mas parou de consumir. Veja o log do nó (Timed out waiting for UP, missed heartbeat) e reinicie a cor se preciso.
 
       - uid: portalcmj-lentidao
         title: Lentidão

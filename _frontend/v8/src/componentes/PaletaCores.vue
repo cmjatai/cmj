@@ -6,6 +6,7 @@
     :name="name || undefined"
     :disabled="disabled"
     :aria-label="rotulo || undefined"
+    keep-focus-on-value-change
   >
     <ColorSwatchPickerItem
       v-for="opcao in opcoes"
@@ -38,7 +39,8 @@
 <script setup>
 // Paleta de cores (docs/specs/v8/componentes.md), sobre o ColorSwatchPicker do Reka UI: escolha
 // entre cores prontas. Cada opção é `{ valor, rotulo }`, com `valor` em hexadecimal; o v-model é
-// a cor escolhida (ou a lista, com `multipla`).
+// a cor escolhida (ou a lista, com `multipla`). A cor trocada pelo código não leva o foco nem rola a
+// página até a paleta (V8-CMP-012): sem `keep-focus-on-value-change`, o Reka UI faria as duas coisas.
 //
 //   <PaletaCores v-model="cor" name="cor" rotulo="Cor" :opcoes="cores" />
 

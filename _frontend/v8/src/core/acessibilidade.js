@@ -3,8 +3,9 @@ import { gravarCookieV8 } from '~@/core/cookies'
 // Barra de acessibilidade (docs/specs/v8/barra-acessibilidade.md).
 //
 // O HTML chega pronto do Django: `<html data-tema data-fonte data-vlibras>` vêm dos cookies, e o
-// botão de contraste traz o tema escolhido antes dele. Aqui ficam as ações dos botões, que trocam os atributos e gravam os cookies sem
-// recarregar, e as teclas de atalho. Só valores das listas abaixo chegam ao atributo e ao cookie.
+// botão de contraste traz o tema escolhido antes dele. Aqui ficam as ações dos botões, que trocam os
+// atributos e gravam os cookies sem recarregar, e as teclas de atalho. O painel dos atalhos é um
+// <details>, que o shell.js fecha. Só valores das listas abaixo chegam ao atributo e ao cookie.
 
 export const FONTES = ['87', '100', '112', '125', '150']
 export const FONTE_PADRAO = '100'
@@ -21,7 +22,6 @@ const COOKIE_FONTE = 'v8_fonte'
 const COOKIE_VLIBRAS = 'v8_vlibras'
 const SELETOR_BARRA = '[data-v8-acessibilidade]'
 const SELETOR_GRUPO = '.v8-acess-grupo'
-const CONSULTA_TELA_ESTREITA = '(max-width: 63.999rem)'
 const CAMPOS_DE_TEXTO = ['INPUT', 'TEXTAREA', 'SELECT']
 const ACOES = ['contraste', 'vlibras', 'fonte-maior', 'fonte-menor', 'fonte-padrao']
 
@@ -176,6 +176,8 @@ export function iniciarAcessibilidade() {
   }
 
   function aoClicar(event) {
+    // O atalho para o conteúdo não sai da página: o painel fecha para não cobrir o destino (V8-ACE-009).
+    event.target?.closest?.(`${SELETOR_GRUPO} a[href^="#"]`)?.closest(SELETOR_GRUPO).removeAttribute('open')
     const botao = event.target?.closest?.('[data-v8-acao]')
     const acao = botao?.getAttribute('data-v8-acao')
     if (botao && ACOES.includes(acao) && !botao.disabled) {
@@ -199,19 +201,6 @@ export function iniciarAcessibilidade() {
 
   document.addEventListener('click', aoClicar)
   document.addEventListener('keydown', aoTeclar)
-  // Em tela estreita a barra fica recolhida no botão "Acessibilidade"; em tela larga, onde o
-  // botão não aparece, ela está sempre aberta. Vale ao carregar e ao redimensionar (V8-ACE-006).
-  const telaEstreita = window.matchMedia(CONSULTA_TELA_ESTREITA)
-  function acompanharLargura() {
-    const grupo = barra.querySelector(SELETOR_GRUPO)
-    if (telaEstreita.matches) {
-      grupo?.removeAttribute('open')
-    } else {
-      grupo?.setAttribute('open', '')
-    }
-  }
-  telaEstreita.addEventListener?.('change', acompanharLargura)
-  acompanharLargura()
   marcar('contraste', contrasteLigado())
   marcar('vlibras', vlibrasLigado())
   limitarBotoesDeFonte()
@@ -222,7 +211,6 @@ export function iniciarAcessibilidade() {
   return () => {
     document.removeEventListener('click', aoClicar)
     document.removeEventListener('keydown', aoTeclar)
-    telaEstreita.removeEventListener?.('change', acompanharLargura)
   }
 }
 

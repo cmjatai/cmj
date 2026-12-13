@@ -1,5 +1,7 @@
 #'reversion.middleware.RevisionMiddleware',
 MIDDLEWARE = (
+    # INFRA-ERR-005: primeiro da lista, para contar a resposta como ela sai do Django
+    "cmj.middleware.contagem_de_respostas.ContagemDeRespostasMiddleware",
     "cmj.middleware.disabled.DisabledMiddleware",
     "cmj.middleware.request_id.RequestIdMiddleware",
     "django_prometheus.middleware.PrometheusBeforeMiddleware",

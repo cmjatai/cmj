@@ -1,6 +1,6 @@
 {# Cartão de uma notícia vizinha (docs/specs/cms/noticia.md, CMS-NOT-023). #}
 <a href="{{ vizinha.url }}"{% if rel %} rel="{{ rel }}"{% endif %}>
-  {% if vizinha.imagem %}<img src="{{ vizinha.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+  {% if vizinha.imagem %}<span data-cms="miniatura"><img src="{{ vizinha.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>{% endif %}
   {% if rotulo %}<small>{{ rotulo }}</small>{% endif %}
   <strong>{{ vizinha.titulo }}</strong>
   {% if vizinha.publicada_em %}<small><time datetime="{{ vizinha.publicada_em|date:'c' }}">{{ vizinha.publicada_em|date:"d/m/Y" }}</time></small>{% endif %}

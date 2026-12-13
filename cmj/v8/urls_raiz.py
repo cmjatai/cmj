@@ -18,6 +18,10 @@ from cmj.cms.views.v_trilhas import ConferenciaDeTrilhasView
 from cmj.sigad.views import PathParlamentarView, PathView
 from cmj.transferegov.views import v_telas as transferegov
 from cmj.v8 import views
+from cmj.zoneamento.views import v_arquivos as zon_arquivos
+from cmj.zoneamento.views import v_cadastros  # noqa: F401 (registra o CRUD gerado)
+from cmj.zoneamento.views import v_conferencia as zon_conferencia
+from cmj.zoneamento.views import v_mapa as zoneamento
 
 # Com o cookie, todo 404 e todo 403 de uma navegação é a página de erro do v8, venha da
 # resolução de rotas, de uma view do portal atual ou de uma tela do cms; o 429 do limite de
@@ -26,6 +30,8 @@ from cmj.v8 import views
 _erros = views.ErrosDoPortal()
 handler404 = _erros.nao_encontrado
 handler403 = _erros.acesso_negado
+# o 500 é o mesmo do portal atual, com o código do erro (INFRA-ERR-007)
+handler500 = cmj.urls.handler500
 
 # Telas do CRUD gerado (docs/specs/crud/telas-v8.md): o prefixo de cada app, ou de cada
 # model, é escolhido aqui; com o cookie, o caminho igual ao de uma página do legado leva à
@@ -43,6 +49,11 @@ autocrud = [
     re_path(
         r"^admin/cms/",
         include((AutoCrudConstructor.get_urls("cms"), "cms")),
+    ),
+    # zoneamento: tipos e zonas (docs/specs/zoneamento/atualizacao.md, ZON-ATU-054)
+    re_path(
+        r"^admin/zoneamento/",
+        include((AutoCrudConstructor.get_urls("zoneamento"), "zoneamento")),
     ),
 ]
 
@@ -123,6 +134,104 @@ urlpatterns = [
         r"^admin/transferegov/coletas$",
         transferegov.ColetasView.as_view(),
         name="transferegov_coletas",
+    ),
+    # Zoneamento (docs/specs/zoneamento/tela.md, ZON-TEL-001 e 003)
+    re_path(r"^zoneamento$", zoneamento.MapaView.as_view(), name="zoneamento_mapa"),
+    re_path(
+        r"^v8/zoneamento/desenhos/$",
+        zoneamento.DesenhosJsonView.as_view(),
+        name="zoneamento_json_desenhos",
+    ),
+    # A conferência das zonas (docs/specs/zoneamento/atualizacao.md, ZON-ATU-050 a 057)
+    re_path(
+        r"^admin/zoneamento/conferencia$",
+        zon_conferencia.ConferenciasView.as_view(),
+        name="zoneamento_conferencias",
+    ),
+    re_path(
+        r"^admin/zoneamento/conferencia/(?P<slug>[-\w]+)$",
+        zon_conferencia.ConferenciaView.as_view(),
+        name="zoneamento_conferencia",
+    ),
+    # O arquivo da Prefeitura (docs/specs/zoneamento/atualizacao.md, ZON-ATU-060): as páginas
+    # na Administração e o JSON da revisão
+    re_path(
+        r"^admin/zoneamento/arquivos$",
+        zon_arquivos.ArquivosView.as_view(),
+        name="zoneamento_arquivos",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)$",
+        zon_arquivos.ArquivoView.as_view(),
+        name="zoneamento_arquivo",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)/original$",
+        zon_arquivos.OriginalView.as_view(),
+        name="zoneamento_arquivo_original",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)/ler-de-novo$",
+        zon_arquivos.AcaoNoArquivoView.as_view(
+            acao="ler_de_novo", feito="O arquivo voltou para a leitura."
+        ),
+        name="zoneamento_arquivo_ler_de_novo",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)/descartar$",
+        zon_arquivos.AcaoNoArquivoView.as_view(
+            acao="descartar", feito="Arquivo descartado. O mapa ficou como estava."
+        ),
+        name="zoneamento_arquivo_descartar",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)/corrigir$",
+        zon_arquivos.AcaoNoArquivoView.as_view(
+            acao="corrigir", feito="Título e data corrigidos."
+        ),
+        name="zoneamento_arquivo_corrigir",
+    ),
+    re_path(
+        r"^admin/zoneamento/arquivos/(?P<pk>\d+)/desfazer$",
+        zon_arquivos.AcaoNoArquivoView.as_view(
+            acao="desfazer", feito="A publicação está sendo desfeita."
+        ),
+        name="zoneamento_arquivo_desfazer",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/$",
+        zon_arquivos.RevisaoJsonView.as_view(),
+        name="zoneamento_json_arquivo",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/situacao/$",
+        zon_arquivos.SituacaoJsonView.as_view(),
+        name="zoneamento_json_situacao",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/escolhas/$",
+        zon_arquivos.EscolhasJsonView.as_view(),
+        name="zoneamento_json_escolhas",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/decisao/$",
+        zon_arquivos.DecisaoJsonView.as_view(),
+        name="zoneamento_json_decisao",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/grupo/$",
+        zon_arquivos.GrupoJsonView.as_view(),
+        name="zoneamento_json_grupo",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/zona/$",
+        zon_arquivos.ZonaJsonView.as_view(),
+        name="zoneamento_json_zona",
+    ),
+    re_path(
+        r"^v8/zoneamento/arquivos/(?P<pk>\d+)/publicar/$",
+        zon_arquivos.PublicarJsonView.as_view(),
+        name="zoneamento_json_publicar",
     ),
     re_path(r"", include((autocrud, "autocrud"))),
     re_path(r"", include(cmj.urls.urlpatterns_sem_cms)),

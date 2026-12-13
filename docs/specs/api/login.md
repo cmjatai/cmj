@@ -36,9 +36,9 @@ comportamento dessas rotas e da autenticação da API não tem spec.
   endereço local ou privado; em conexão vinda de outro endereço, o `X-Real-IP` recebido é ignorado
   e vale o endereço de quem conectou. Os containers de produção publicam a porta só no loopback do
   host. Evidência: `cmj/settings/project.py:244-246`, `docker/nginx/cmj_docker.conf:17-26`,
-  `docker/nginx/cmj_docker.conf:136`, `docker/nginx/cmj_docker.conf:153`,
-  `docker/nginx/cmj_docker.conf:183`, `docker/docker-compose.yaml:85`,
-  `docker/docker-compose.yaml:106`.
+  `docker/nginx/cmj_docker.conf:173`, `docker/nginx/cmj_docker.conf:190`,
+  `docker/nginx/cmj_docker.conf:220`, `docker/docker-compose.yaml:93`,
+  `docker/docker-compose.yaml:133`.
 - API-AUTH-010 [observado] (executado) Sem `X-Real-IP`, a aplicação usa o `X-Forwarded-For` e, sem
   ele, o endereço da conexão. Um `X-Forwarded-For` com mais de um endereço não é aceito como IP, e
   as rotas de login respondem 500. Com o nginx do container na frente o caso não ocorre, porque o

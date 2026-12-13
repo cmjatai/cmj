@@ -1,0 +1,33 @@
+{
+  "base": {
+    "titulo": "Desenho em CAD da Prefeitura (zoneamento de 2016 a 2018)",
+    "sha256": "e88dda16b69d9dcc3e7158b0169e04b5e88fa229f96376a4cef70a57555510aa",
+    "camada": "zoneamentos",
+    "camada_da_legenda": "PTONOTAVEL_TEXTO",
+    "legenda_a_partir_de": 431800
+  },
+  "mapa": {
+    "titulo": "Mapa de zoneamento da Prefeitura (2023)",
+    "endereco": "https://www.jatai.go.gov.br/download/zoneamento-2/",
+    "sha256": "5e0f5faff7c70c9f74431b73ed21c564b3a0dd1807b1ce392f8f6bbeb660f49d",
+    "camada": "zoneamentos",
+    "limite_da_legenda": 688,
+    "encaixe": {"escala": 42.1711, "rotacao": 90.0028, "leste": 404222.3, "norte": 8015109.4},
+    "cores": [
+      [[255, 127, 0], "ZE"],
+      [[255, 191, 0], "ZI"],
+      [[127, 0, 255], "ZR-01"],
+      [[0, 255, 255], "ZR-02"],
+      [[255, 191, 127], "ZR-03"],
+      [[0, 255, 0], "ZR-04"],
+      [[255, 127, 127], "ZIA"],
+      [[255, 255, 0], "ZEU"],
+      [[0, 201, 161], "ZIT"]
+    ],
+    "espacamentos": {"ZIA": 60}
+  },
+  "vias": {
+    "titulo": "OpenStreetMap",
+    "endereco": "https://www.openstreetmap.org/copyright"
+  }
+}

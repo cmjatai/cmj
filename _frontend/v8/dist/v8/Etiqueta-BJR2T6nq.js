@@ -1,0 +1,1 @@
+import{Qa as n,fo as r,ho as u,ko as c,no as l}from"./vendor-Dpm1dYn7.js";var m={__name:"Etiqueta",props:{tom:{type:String,default:"neutra"}},setup(e){const t=e,o=["neutra","sucesso","aviso","perigo","info"],a=n(()=>o.includes(t.tom)?t.tom:"neutra");return(s,i)=>(r(),l("span",{class:c(["v8-etiqueta",`v8-etiqueta-${a.value}`])},[u(s.$slots,"default")],2))}};export{m as t};

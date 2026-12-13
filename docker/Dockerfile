@@ -1,4 +1,4 @@
-FROM leandrojatai/portalcmj:base.0009
+FROM leandrojatai/portalcmj:base.0010
 
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
@@ -44,6 +44,7 @@ RUN DEBUG=False DATABASE_URL_PRD=sqlite://:memory: \
 RUN rm -rf /var/cmjatai/cmj/db.sqlite3
 
 COPY docker/start.sh $HOME
+COPY docker/start_celery.sh $HOME
 COPY docker/solr_cli.py $HOME
 COPY docker/wait-for-pg.sh $HOME
 COPY docker/wait-for-solr.sh $HOME
@@ -52,8 +53,11 @@ COPY docker/start_daphne.sh $HOME
 
 COPY docker/nginx/cmj_docker.conf /etc/nginx/conf.d/.
 COPY docker/nginx/nginx_docker.conf /etc/nginx/nginx.conf
+# Faixas que alcançam o arq e a auditoria: vazio na imagem (ninguém), refeito pelo start.sh
+RUN : > /etc/nginx/arq_rede_interna.conf
 
 RUN chmod +x /var/cmjatai/cmj/docker/start.sh && \
+    chmod +x /var/cmjatai/cmj/docker/start_celery.sh && \
     chmod +x /var/cmjatai/cmj/docker/start_gunicorn.sh && \
     chmod +x /var/cmjatai/cmj/docker/start_daphne.sh && \
     chmod +x /var/cmjatai/cmj/wait-for-solr.sh && \

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from django.urls import reverse
 
 from cmj.v8.services import s_global
+from cmj.v8.services.s_ds_amostras import AmostrasDaCapa, AmostrasDoConteudo
 
 PASTA_SECOES = "v8/partials/ds/"
 
@@ -40,8 +41,11 @@ class Secao:
 
 # Ordem do índice e da página. A parcial de cada seção sai só deste registro.
 SECOES = (
+    Secao("paleta", "Paleta da casa"),
     Secao("cores", "Cores"),
     Secao("tokens", "Fontes, raios e sombras"),
+    Secao("medidas", "Medidas, camadas e movimento"),
+    Secao("moldura", "Topo, menus e rodapé"),
     Secao("texto", "Títulos e texto"),
     Secao("listas", "Listas"),
     Secao("tabelas", "Tabelas"),
@@ -59,6 +63,9 @@ SECOES = (
     Secao("seletores-cor", "Seletores de cor"),
     Secao("dados", "Dados"),
     Secao("graficos", "Gráficos"),
+    Secao("mapas", "Mapas"),
+    Secao("capa", "Capa"),
+    Secao("conteudo", "Conteúdo do site"),
 )
 
 # Símbolos do sprite ``v8/shell/icones.html``, na ordem dele.
@@ -91,6 +98,14 @@ ICONES = (
     "paragrafo",
     "microfone",
     "maleta",
+    "lupa",
+    "acessibilidade",
+    "contraste",
+    "libras",
+    "voltar",
+    "ao-vivo",
+    "tocar",
+    "externo",
 )
 
 # Dados de amostra: nomes inventados e e-mails no domínio reservado ``.invalid``.
@@ -119,6 +134,8 @@ def amostras():
         "paginas": [1, 2, 3, 4, 5],
         "pagina_atual": 2,
         "icones": list(ICONES),
+        "capa": AmostrasDaCapa().montar(),
+        "conteudo": AmostrasDoConteudo().montar(),
     }
 
 

@@ -1,0 +1,93 @@
+[
+  {
+    "sigla": "ZR-01",
+    "nome": "Zona Residencial I",
+    "ordem": 1,
+    "cor": "zoneamento-zr-01",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZR-02",
+    "nome": "Zona Residencial II",
+    "ordem": 2,
+    "cor": "zoneamento-zr-02",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZR-03",
+    "nome": "Zona Residencial III",
+    "ordem": 3,
+    "cor": "zoneamento-zr-03",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZR-04",
+    "nome": "Zona Residencial IV",
+    "ordem": 4,
+    "cor": "zoneamento-zr-04",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZE",
+    "nome": "Zona Estrutural",
+    "ordem": 5,
+    "cor": "zoneamento-ze",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZI",
+    "nome": "Zona Industrial",
+    "ordem": 6,
+    "cor": "zoneamento-zi",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZIA",
+    "nome": "Zona de Interesse Ambiental",
+    "ordem": 7,
+    "cor": "zoneamento-zia",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZEIA",
+    "nome": "Zona Especial de Interesse Ambiental",
+    "ordem": 8,
+    "cor": "zoneamento-zeia",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZES",
+    "nome": "Zona Especial",
+    "ordem": 9,
+    "cor": "zoneamento-zes",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZIUP",
+    "nome": "Zona de Interesse Urbano e Paisagístico",
+    "ordem": 10,
+    "cor": "zoneamento-ziup",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZEU",
+    "nome": "Zona de Expansão Urbana",
+    "ordem": 11,
+    "cor": "zoneamento-zeu",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZIT",
+    "nome": "Zona de Interesse Turístico",
+    "ordem": 12,
+    "cor": "zoneamento-zit",
+    "grupo": "art5"
+  },
+  {
+    "sigla": "ZIPQ",
+    "nome": "Zona de Influência do Parque Linear do Queixada",
+    "ordem": 13,
+    "cor": "zoneamento-zipq",
+    "grupo": "outras"
+  }
+]

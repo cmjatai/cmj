@@ -85,7 +85,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 
 - TGV-COL-001 [implementado] O app `cmj.transferegov` existe, com rótulo `transferegov`, e está em
   `CMJ_APPS`. O código fica em classes com padrão de projeto declarado, sem funções soltas nos
-  módulos. Evidência: `cmj/transferegov/apps.py:5`, `cmj/settings/apps.py:76`.
+  módulos. Evidência: `cmj/transferegov/apps.py:5`, `cmj/settings/apps.py:77`.
 - TGV-COL-002 [implementado] A configuração vem de settings próprias do app, lidas por uma peça só.
   Valor ausente ou inválido vale o padrão:
 

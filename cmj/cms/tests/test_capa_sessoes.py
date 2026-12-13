@@ -393,13 +393,11 @@ def test_mesma_lista_para_qualquer_pessoa(
 
 
 @pytest.mark.spec("CMS-CSE-010")
-def test_bloco_entre_os_destaques_e_o_acesso_rapido(plenario, abrir, ligada):
+def test_bloco_logo_depois_dos_destaques(plenario, abrir, ligada):
     nomes = [bloco.NOME for bloco in BlocosDaCapa.padrao().blocos]
-    assert nomes[:3] == [
-        BlocoDeDestaquesPrincipais.NOME,
-        BlocoDeSessoes.NOME,
-        BlocoDeAcessoRapido.NOME,
-    ]
+    destaques = nomes.index(BlocoDeDestaquesPrincipais.NOME)
+    assert nomes[destaques + 1] == BlocoDeSessoes.NOME
+    assert nomes.index(BlocoDeAcessoRapido.NOME) < destaques
     plenario.sessao(timezone.localdate())
     capa = miolo(abrir().content.decode())
     assert '<h2 id="cms-capa-sessoes">Sessões em Destaque</h2>' in capa

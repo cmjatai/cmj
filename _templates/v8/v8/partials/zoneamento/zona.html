@@ -1,0 +1,13 @@
+{# Uma zona com o texto vigente (docs/specs/zoneamento/tela.md, ZON-TEL-002 e 083): tudo sai escapado. #}
+<details id="zona-{{ zona.slug }}" data-zon-zona="{{ zona.slug }}"{% if zona.slug == dados.escolhida %} open{% endif %}>
+  <summary>{{ zona.nome }}</summary>
+  <p>{{ zona.conferencia.rotulo }} · {{ zona.hectares|floatformat:"1g" }} ha</p>
+  {% if zona.desatualizada %}<p class="v8-alerta v8-alerta-aviso">A lei mudou depois deste desenho.</p>{% endif %}
+  {% for aviso in zona.avisos %}<p class="v8-alerta v8-alerta-aviso">{{ aviso }}</p>{% endfor %}
+  {% if zona.observacao %}<p>{{ zona.observacao }}</p>{% endif %}
+  {% for trecho in zona.trechos %}<blockquote>{{ trecho }}</blockquote>{% endfor %}
+  {% for item in zona.itens %}
+    <p>{{ item.texto }}</p>
+    <p><a href="{{ item.endereco }}">{% if item.redacao %}Redação dada pela {{ item.redacao }}{% else %}Redação original{% endif %}</a></p>
+  {% endfor %}
+</details>

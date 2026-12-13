@@ -23,7 +23,8 @@ from django.views.generic.base import RedirectView
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import FormMixin
 
-from cmj.mixins import BtnCertMixin, PluginSignMixin
+from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
+from cmj.mixins import BtnCertMixin
 from sapl.base.models import AppConfig as AppsAppConfig
 from sapl.crud.base import (
     RP_DETAIL,
@@ -439,11 +440,8 @@ def customize_link_materia(context, pk, has_permission, user=None):
                 <div class="d-none actions-signs">
                     <div class="preview"></div>
                     <div class="d-flex actions flex-column justify-content-center">
-                        <a class="btn btn-link" target="blank" href="{url_prot_mostrar}?recreate&compression=True">SPcc</a>
-                        <a class="btn btn-link" target="blank" href="{url_prot_mostrar}?recreate&compression=False">SPsc</a>
-
-                        <a class="btn btn-link" target="blank" href="{url_sessao_detail}&compression=True">SVcc</a>
-                        <a class="btn btn-link" target="blank" href="{url_sessao_detail}&compression=False">SVsc</a>
+                        <a class="btn btn-link" target="blank" href="{url_prot_mostrar}?recreate">SP</a>
+                        <a class="btn btn-link" target="blank" href="{url_sessao_detail}">SV</a>
                     </div>
                 </div>"""
 
@@ -1397,7 +1395,7 @@ class SessaoCrud(Crud):
             namespace = self.model._meta.app_config.name
             return reverse("%s:%s" % (namespace, "sessaoplenaria_list"))
 
-    class SeloVotacaoMixin(PluginSignMixin):
+    class SeloVotacaoMixin:
 
         def btn_selo_votacao(self):
 
@@ -1421,8 +1419,11 @@ class SessaoCrud(Crud):
             return btn
 
         def add_selo_votacao(self):
+            """Aplica os selos pendentes da sessão; devolve as falhas (CORE-ASS-010)."""
 
             item = self.object
+            assinador = AssinadorDePdf.from_settings()
+            falhas = []
 
             materia_unica = self.request.GET.get("materia_unica", None)
 
@@ -1485,8 +1486,6 @@ class SessaoCrud(Crud):
 
                     paths = m.texto_original.path
 
-                    compression = self.request.GET.get("compression", "False")
-
                     try:
                         x = m.metadata["selos"]["cert_protocolo"]["x"]
                         y = (
@@ -1498,14 +1497,7 @@ class SessaoCrud(Crud):
                         x = 190
                         y = 120
 
-                    cmd = self.cmd_mask
-
                     params = {
-                        "plugin": self.plugin_path,
-                        "comando": "deliberacao_plenario",
-                        "in_file": paths,
-                        "certificado": settings.CERT_PRIVATE_KEY_ID,
-                        "password": settings.CERT_PRIVATE_KEY_ACCESS,
                         "data_ocorrencia": formats.date_format(
                             timezone.localtime(v.data_hora), "d/m/Y"
                         ),
@@ -1530,22 +1522,15 @@ class SessaoCrud(Crud):
                             if v.tipo_resultado_votacao.natureza == "A"
                             else "150, 20, 0, 255"
                         ),
-                        "compression": compression,
-                        "debug": False,  # settings.DEBUG
                     }
 
-                    cmd = cmd.format(**params)
-
-                    # if not settings.DEBUG:
-                    self.run(cmd)
-                    # print(cmd)
-
-                    del params["plugin"]
-                    del params["in_file"]
-                    del params["certificado"]
-                    del params["password"]
-                    del params["debug"]
-                    del params["comando"]
+                    # CORE-ASS-001, 007 e 008: só registra o selo confirmado, e a
+                    # falha interrompe as votações seguintes da matéria
+                    resultado = assinador.assinar("deliberacao_plenario", paths, params)
+                    if not resultado.confirmada:
+                        falhas.append((m, resultado.motivo))
+                        break
+                    params["compression"] = resultado.compressao
 
                     if "selos" not in m.metadata:
                         m.metadata["selos"] = {}
@@ -1560,6 +1545,7 @@ class SessaoCrud(Crud):
                 # return
 
             # item.save()
+            return falhas
 
     class DetailView(SeloVotacaoMixin, BtnCertMixin, Crud.DetailView):
 
@@ -1618,10 +1604,17 @@ class SessaoCrud(Crud):
                 "sessao.add_sessaoplenaria"
             ):
                 if self.object.tipo.gera_selo_votacao:
-                    self.add_selo_votacao()
-                    messages.add_message(
-                        request, messages.SUCCESS, "Selos de Votação Adicionados."
-                    )
+                    falhas = self.add_selo_votacao()
+                    for materia, motivo in falhas:
+                        messages.add_message(
+                            request,
+                            messages.ERROR,
+                            f"Selo de votação não gravado em {materia}: {motivo}.",
+                        )
+                    if not falhas:
+                        messages.add_message(
+                            request, messages.SUCCESS, "Selos de Votação Adicionados."
+                        )
                 else:
                     messages.add_message(
                         request,

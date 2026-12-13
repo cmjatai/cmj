@@ -27,6 +27,7 @@
             label="Selecione um Draft"
             ordering="descricao"
             :height="8"
+            :value="draftselected?.id ?? null"
           />
           <div
             v-if="draftselected"
@@ -42,16 +43,24 @@
           </div>
           <div class="drop-area">
             <DropZone
-              :pk="draftselected.id"
+              v-show="draftselected"
+              :pk="draftselected?.id || 0"
               :multiple="true"
               @uploaded="uploadedFiles"
-              v-if="draftselected"
+              @interrompido="recarregarLista"
             />
           </div>
         </div>
       </div>
       <div class="col-9 container-manage-list">
         <div v-show="draftselected">
+          <div
+            v-if="avisoExclusao"
+            class="alert alert-warning"
+            role="alert"
+          >
+            {{ avisoExclusao }}
+          </div>
           <DraftManageList
             :draftselected="draftselected"
             @reload-drafts="reloadDrafts"
@@ -65,18 +74,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Resources from '~@/utils/resources'
 import { useSyncStore } from '~@/stores/SyncStore'
 import ModelSelect from '~@/components/selects/ModelSelect.vue'
 import DropZone from '~@/components/utils/DropZone.vue'
 import DraftManageList from './DraftManageList.vue'
 import DraftHelp from './DraftHelp.vue'
+import { useAcoesDoDraft } from './acoesDoDraft'
 
 const syncStore = useSyncStore()
+const { avisarErro, executar } = useAcoesDoDraft()
 
 const draftselected = ref(null)
 const listdraftRef = ref(null)
+
+const avisoExclusao = computed(() => {
+  const dias = draftselected.value?.dias_para_exclusao ?? null
+  if (dias === null) return ''
+  if (dias === 0) return 'Este draft passou do prazo e será excluído automaticamente na próxima limpeza.'
+  return `Este draft será excluído automaticamente em ${dias} ${dias === 1 ? 'dia' : 'dias'}.`
+})
 
 async function fetchDrafts () {
   await syncStore.fetchSync({
@@ -91,12 +109,14 @@ function handleDraftChange (id) {
     draftselected.value = null
     return
   }
+  if (id === draftselected.value?.id) return
   const cache = syncStore.data_cache['arq_draft'] || {}
   draftselected.value = cache[id] ? { ...cache[id] } : null
 }
 
-async function reloadDrafts () {
-  draftselected.value = null
+async function reloadDrafts (excluido) {
+  // outro draft pode ter sido escolhido enquanto este era excluído
+  if (draftselected.value?.id === excluido) draftselected.value = null
   syncStore.data_cache['arq_draft'] = {}
   await fetchDrafts()
 }
@@ -111,23 +131,42 @@ async function clickAdd () {
     syncStore.data_cache['arq_draft'] = {}
     await fetchDrafts()
   } catch (error) {
-    console.debug(error)
+    avisarErro(error)
   }
 }
 
-function uploadedFiles (response) {
-  if (response.status === 200) {
-    listdraftRef.value?.fetchMidias(draftselected.value, 1)
-  }
+function recarregarLista (id) {
+  if (draftselected.value?.id === id) listdraftRef.value?.fetchMidias(draftselected.value, 1)
+}
+
+async function uploadedFiles (response, id) {
+  recarregarLista(id)
+  if (await padronizarGrandes(response.data.grandes || [])) recarregarLista(id)
+}
+
+// página bem maior que A4, como a de uma planta: pergunta uma vez por envio
+async function padronizarGrandes (ids) {
+  if (ids.length === 0) return false
+  const quais = ids.length === 1 ? 'Um arquivo enviado tem' : `${ids.length} arquivos enviados têm`
+  const pergunta = `${quais} página maior que A4. Padronizar em A4? ` +
+    'A página é reduzida para caber na folha, e as imagens mantêm a resolução.'
+  if (!window.confirm(pergunta)) return false
+  for (const id of ids) await executar('draftmidia', id, 'padronizar_a4')
+  return true
 }
 
 async function changeDescricao (event) {
-  await Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draft',
-    id: draftselected.value.id,
-    form: { descricao: event }
-  })
+  try {
+    await Resources.Utils.patchModel({
+      app: 'arq',
+      model: 'draft',
+      id: draftselected.value.id,
+      form: { descricao: event }
+    })
+  } catch (error) {
+    avisarErro(error)
+    return
+  }
   syncStore.data_cache['arq_draft'] = {}
   await fetchDrafts()
 }

@@ -757,3 +757,100 @@
     }
   }
 }
+// Pesquisa de documentos administrativos (docs/specs/protocoloadm/pesquisa-documentos.md)
+.docadm-pesquisa {
+  .docadm-etiqueta,
+  .docadm-atalho {
+    font-size: 85%;
+    font-weight: normal;
+    margin: 0 4px 4px 0;
+    padding: 5px 10px;
+    white-space: normal;
+    text-align: left;
+  }
+  .docadm-atalho {
+    color: $color_text_title;
+    strong {
+      margin-left: 4px;
+    }
+    &:hover {
+      background-color: darken($bg_color_table_base, 5);
+      text-decoration: none;
+    }
+  }
+}
+
+.docadm-resultado {
+  .docadm-cartao {
+    // contém a margem de baixo dos filhos: sem isso ela sai do cartão, e o fundo do
+    // hover não chega à linha divisória do item seguinte
+    display: flow-root;
+    .item-raiz {
+      padding-bottom: 8px;
+    }
+    .docadm-identificacao {
+      font-size: 90%;
+      color: #0009;
+    }
+    .docadm-baixar {
+      // canto superior direito do cartão, abaixo da data do andamento
+      margin-top: 14px;
+      margin-right: 6px;
+      .btn {
+        margin-left: 4px;
+      }
+    }
+    .docadm-acoes {
+      margin-top: 6px;
+      .btn {
+        margin: 0 6px 4px 0;
+      }
+    }
+  }
+  .docadm-trecho {
+    font-size: 90%;
+    color: #0008;
+    mark {
+      padding: 0 2px;
+      background-color: #fff3a8;
+    }
+  }
+  .docadm-andamento {
+    margin: 0 10px 10px 10px;
+    padding: 6px 12px 8px;
+    border-left: 3px solid darken($bg_color_table_base, 12);
+    background-color: rgba(#fff, 0.45);
+    font-size: 92%;
+    .docadm-andamento-titulo {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .docadm-itens {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .docadm-item {
+      padding: 3px 0;
+      border-top: 1px solid rgba(#000, 0.06);
+      &:first-child {
+        border-top: 0;
+      }
+    }
+    .docadm-item-encontrado {
+      background-color: rgba(#fff3a8, 0.35);
+    }
+    .docadm-item-data {
+      display: inline-block;
+      min-width: 82px;
+      color: #0008;
+    }
+    .docadm-item-arquivo {
+      margin-right: 4px;
+    }
+    .docadm-restantes {
+      display: inline-block;
+      margin-top: 6px;
+    }
+  }
+}

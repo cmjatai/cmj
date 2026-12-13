@@ -1,3 +1,4 @@
+{% load docadm_tags %}
 {% for anexado in anexados %}
   {% if forloop.first %}
     <div>
@@ -48,7 +49,7 @@
           {% if d.epigrafe %}
            | {{d.tipo}} | {{d.tipo.sigla}} {{d.numero}}/{{d.ano}}
           {% endif %}
-          {% if d.paginas %}| <strong>Número de Página(s):</strong> {{d.paginas}}{% endif %}
+          {% if d.paginas_registradas %}| <strong>Número de Página(s):</strong> {{d.paginas_registradas}}{% endif %}
           {% if d.protocolo_gr.exists %}
             <strong>Protocolo:</strong> {{ d.protocolo_gr.first.epigrafe}}
           {% endif %}
@@ -65,7 +66,7 @@
         {% if d.assunto %}
           <div class="text-ementa">
             {% if d.visibilidade != d.STATUS_DOC_ADM_PRIVADO %}
-              {{ d.assunto|safe }}
+              {{ d.assunto|assunto_seguro }}
             {% else %}
               xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
             {% endif %}

@@ -1,3 +1,4 @@
+{% load docadm_tags %}
 {% load i18n %}
 {% load crispy_forms_tags %}
 {% load common_tags common_cmj_tags %}
@@ -69,7 +70,7 @@
     | <strong>Valor Efetivo/Estimado:</strong> {{d.valor_estimado|decimal2str}}
   {% endif %}
 
-  {% if d.paginas %}<br><strong>Número de Página(s):</strong> {{d.paginas}}{% endif %}
+  {% if d.paginas_registradas %}<br><strong>Número de Página(s):</strong> {{d.paginas_registradas}}{% endif %}
 
   {% if d.protocolo_gr.exists %}
     |
@@ -81,7 +82,7 @@
   {% endif %}
 
   {% if d.assunto %}
-    <div class="text-ementa">{{ d.assunto|safe }}</div>
+    <div class="text-ementa">{{ d.assunto|assunto_seguro }}</div>
   {% endif %}
 
   <small>

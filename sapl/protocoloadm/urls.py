@@ -22,6 +22,7 @@ from sapl.protocoloadm.views import (
     ProtocoloMostrarView,
     ProtocoloPesquisaView,
     ProtocoloRedirectConteudoView,
+    GrupoTipoDocumentoAdministrativoCrud,
     StatusTramitacaoAdministrativoCrud,
     TipoDocumentoAdministrativoCrud,
     TramitacaoAdmCrud,
@@ -168,6 +169,10 @@ urlpatterns_sistema = [
     re_path(
         r"^sistema/tipo-documento-adm",
         include(TipoDocumentoAdministrativoCrud.get_urls()),
+    ),
+    re_path(
+        r"^sistema/grupo-tipo-documento-adm",
+        include(GrupoTipoDocumentoAdministrativoCrud.get_urls()),
     ),
     re_path(
         r"^sistema/status-tramitacao-adm",

@@ -780,18 +780,18 @@ def test_task_fora_do_estado_de_somente_leitura_termina_sem_erro(sigad):
     "script, linha, total",
     [
         (
-            "docker/start.sh",
-            "    -Q:longas cq_videos,cq_base,cq_cms -c:longas 4 \\",
-            "celery multi start tempo_real geral longas ocr ",
+            "docker/start_celery.sh",
+            "    -Q:longas cq_videos,cq_cms -c:longas 3 \\",
+            "NOS_DO_CELERY=(tempo_real geral longas base ia ocr)",
         ),
-        ("docker/start-dev.sh", "    -Q:7 cq_cms -c 1 \\", "celery multi start 7 "),
+        ("docker/start-dev.sh", "    -Q:7 cq_cms -c 1 \\", "celery multi start 8 "),
     ],
 )
 def test_fila_do_cms_tem_trabalhador_nos_scripts(script, linha, total):
     texto = (Path(RAIZ) / script).read_text(encoding="utf-8")
     assert linha in texto.splitlines()
     assert total in texto
-    for fila in ("cq_arq", "cq_core", "cq_videos", "cq_base", "cq_painelset"):
+    for fila in ("cq_arq", "cq_core", "cq_videos", "cq_base", "cq_painelset", "cq_ia"):
         assert fila in texto
 
 

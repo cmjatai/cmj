@@ -265,7 +265,8 @@ def task_analise_similaridade_entre_materias_function(only_materia_id=None):
         gen.batch_run(analises, logger=logger)
 
 
-@cmj_celery_app.task(queue="cq_base", bind=True)
+# GENIA-SIM-010: as tasks de similaridade têm fila e nó próprios
+@cmj_celery_app.task(queue="cq_ia", bind=True)
 def task_analise_similaridade_entre_materias(self, *args, **kwargs):
     if settings.DEBUG:
         return
@@ -281,7 +282,7 @@ def task_analise_similaridade_entre_materias(self, *args, **kwargs):
         logger.error(f"Erro ao executar task_analise_similaridade_entre_materias: {e}")
 
 
-@cmj_celery_app.task(queue="cq_core", bind=True)
+@cmj_celery_app.task(queue="cq_ia", bind=True)
 def task_analise_similaridade_entre_materia_via_classificacao(self, *args, **kwargs):
     if settings.DEBUG:
         return

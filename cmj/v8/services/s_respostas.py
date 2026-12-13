@@ -26,6 +26,17 @@ def erro_validacao(form):
     return _corpo_validacao(campos, gerais)
 
 
+def erro_do_servico(erro):
+    """Corpo do erro (status 400) a partir do ``ValidationError`` de um serviço."""
+    if not hasattr(erro, "error_dict"):
+        return _corpo_validacao({}, [str(mensagem) for mensagem in erro.messages])
+    campos = {
+        campo: [str(mensagem) for mensagem in mensagens]
+        for campo, mensagens in erro.message_dict.items()
+    }
+    return _corpo_validacao(campos, campos.pop(NON_FIELD_ERRORS, []))
+
+
 def erro_corpo_invalido():
     """Corpo do erro (status 400) para requisição cujo corpo não é um objeto JSON."""
     return _corpo_validacao({}, ["O corpo da requisição não é um objeto JSON válido."])

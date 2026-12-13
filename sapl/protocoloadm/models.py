@@ -1,9 +1,7 @@
-import hashlib
-
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.contenttypes.models import ContentType
-from django.core import serializers
+from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.deletion import PROTECT
@@ -22,6 +20,9 @@ from sapl.materia.models import (
     TipoMateriaLegislativa,
     UnidadeTramitacao,
 )
+from sapl.protocoloadm.services.s_documentoadministrativo import (
+    DocumentoAdministrativoService,
+)
 from sapl.utils import (
     RANGE_ANOS,
     YES_NO_CHOICES,
@@ -34,11 +35,55 @@ from sapl.utils import (
 )
 
 
+class GrupoTipoDocumentoAdministrativo(models.Model):
+    """Grupo de tipos de documento de uma área de trabalho
+    (docs/specs/protocoloadm/grupos-de-tipos.md)."""
+
+    workspace = models.ForeignKey(
+        AreaTrabalho,
+        verbose_name=_("Área de Trabalho"),
+        related_name="grupotipodocumentoadministrativo_set",
+        on_delete=PROTECT,
+    )
+    nome = models.CharField(max_length=100, verbose_name=_("Nome"))
+    descricao = models.TextField(blank=True, default="", verbose_name=_("Descrição"))
+    ordem = models.PositiveIntegerField(default=0, verbose_name=_("Ordem"))
+
+    class Meta:
+        verbose_name = _("Grupo de Tipos de Documento Administrativo")
+        verbose_name_plural = _("Grupos de Tipos de Documento Administrativo")
+        ordering = ["ordem", "nome"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace", "nome"],
+                name="protocoloadm_grupotipo_nome_por_area",
+            )
+        ]
+
+    def __str__(self):
+        return self.nome
+
+    def clean(self):
+        # PADM-GRP-001: na mesma área o nome não se repete
+        if not self.workspace_id:
+            return
+        repetido = (
+            type(self)
+            .objects.filter(workspace_id=self.workspace_id, nome__iexact=self.nome)
+            .exclude(pk=self.pk)
+        )
+        if repetido.exists():
+            raise ValidationError(
+                {"nome": _("Já existe um grupo com este nome na área de trabalho.")}
+            )
+
+
 class TipoDocumentoAdministrativo(models.Model):
     sigla = models.CharField(max_length=5, verbose_name=_("Sigla"))
     descricao = models.CharField(max_length=100, verbose_name=_("Descrição"))
 
-    prioridade = models.BooleanField(default=False, verbose_name=_("Prioridade"))
+    # PADM-GRP-005: marca os tipos que funcionam como processo
+    prioridade = models.BooleanField(default=False, verbose_name=_("Tipo de processo"))
 
     workspace = models.ForeignKey(
         AreaTrabalho,
@@ -49,6 +94,15 @@ class TipoDocumentoAdministrativo(models.Model):
         on_delete=PROTECT,
     )
 
+    grupo = models.ForeignKey(
+        GrupoTipoDocumentoAdministrativo,
+        verbose_name=_("Grupo"),
+        related_name="tipos",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+
     class Meta:
         verbose_name = _("Tipo de Documento Administrativo")
         verbose_name_plural = _("Tipos de Documento Administrativo")
@@ -56,6 +110,17 @@ class TipoDocumentoAdministrativo(models.Model):
 
     def __str__(self):
         return self.descricao
+
+    def clean(self):
+        # PADM-GRP-002: o grupo é da mesma área de trabalho do tipo
+        if (
+            self.grupo_id
+            and self.workspace_id
+            and self.grupo.workspace_id != self.workspace_id
+        ):
+            raise ValidationError(
+                {"grupo": _("O grupo tem de ser da área de trabalho do tipo.")}
+            )
 
 
 """
@@ -348,6 +413,9 @@ class DocumentoAdministrativo(CommonMixin):
             ("link_share_create_documentoadministrativo", _("Gerar Link Público")),
         )
 
+    # regra de acesso e ZIP do processo (docs/specs/protocoloadm/acesso-documentos.md)
+    service = DocumentoAdministrativoService()
+
     metadata = JSONField(
         verbose_name=_("Metadados"),
         blank=True,
@@ -489,8 +557,6 @@ class DocumentoAdministrativo(CommonMixin):
         AreaTrabalho,
         verbose_name=_("Área de Trabalho"),
         related_name="documentoadministrativo_set",
-        blank=True,
-        null=True,
         on_delete=PROTECT,
     )
 
@@ -559,6 +625,22 @@ class DocumentoAdministrativo(CommonMixin):
     def __descr__(self):
         return self.assunto
 
+    @property
+    def identificacao_para_busca(self):
+        """Sigla, tipo, protocolo e interessado, para o índice de texto: a epígrafe não
+        os traz. O número do registro fica de fora: a numeração que vale para a busca é
+        a que está escrita na epígrafe (PADM-PSQ-057 e 077)."""
+        partes = [
+            self.tipo.sigla,
+            str(self.tipo),
+            self.interessado,
+        ]
+        if self.protocolo_id:
+            partes.append(
+                "protocolo %s/%s" % (self.protocolo.numero, self.protocolo.ano)
+            )
+        return " ".join(parte for parte in partes if parte)
+
     def __str__(self):
         if self.epigrafe:
             return "%s" % self.epigrafe
@@ -599,6 +681,9 @@ class DocumentoAdministrativo(CommonMixin):
         if self.visibilidade != self.STATUS_DOC_ADM_PUBLICO:
             self.link_share = ""
 
+        # PADM-PSQ-079: todo documento tem epígrafe, que é onde a pesquisa procura
+        update_fields = self.service.acertar_epigrafe(self, update_fields)
+
         r = models.Model.save(
             self,
             force_insert=force_insert,
@@ -607,15 +692,37 @@ class DocumentoAdministrativo(CommonMixin):
             update_fields=update_fields,
         )
 
+        self.registrar_paginas()
+
         return r
 
-    def link_share_create(self):
-        md5 = hashlib.md5()
-        data = "{}{}".format(
-            timezone.localtime(), serializers.serialize("json", [self])
+    @property
+    def paginas_registradas(self):
+        """Páginas do arquivo já contadas, para as telas: só lê (PADM-PSQ-078)."""
+        return self._paginas if self._paginas > 0 else 0
+
+    def registrar_paginas(self):
+        """Conta as páginas do arquivo na gravação, uma vez: quando ainda não há
+        contagem (PADM-PSQ-078)."""
+        if self._paginas != 0 or not self.texto_integral:
+            return
+        # uma gravação aninhada, disparada por signal, pode já ter contado
+        gravadas = (
+            type(self)
+            .objects.filter(pk=self.pk)
+            .values_list("_paginas", flat=True)
+            .first()
         )
-        md5.update(data.encode())
-        self.link_share = md5.hexdigest()
+        if gravadas:
+            self._paginas = gravadas
+            return
+        paginas = self.service.paginas_do_arquivo(self)
+        if paginas:
+            self._paginas = paginas
+            type(self).objects.filter(pk=self.pk).update(_paginas=paginas)
+
+    def link_share_create(self):
+        self.link_share = self.service.codigo_do_link().novo()
         self.visibilidade = self.STATUS_DOC_ADM_PUBLICO
         self.save()
 

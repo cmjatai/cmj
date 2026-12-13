@@ -1,3 +1,4 @@
+{% load docadm_tags %}
 {% load i18n %}
 {% load compilacao_filters %}
 {% load common_cmj_tags common_tags%}
@@ -39,7 +40,7 @@
     {% if render_ementa %}
       <div class="col{% if d.metadata.signs.texto_integral.signs %}-12{% endif %}">
         <div class="text-ementa">
-          {{d.assunto|safe}}
+          {{ d.assunto|assunto_seguro }}
         </div>
       </div>
     {% endif %}
@@ -49,7 +50,7 @@
       {% if render_ementa %}
         <div class="col{% if d.metadata.signs.texto_integral.signs %}-12{% endif %}">
           <div class="text-ementa">
-            {{d.assunto|safe}}
+            {{ d.assunto|assunto_seguro }}
           </div>
         </div>
       {% endif %}

@@ -44,6 +44,25 @@ Spec com risco Crítico ou Alto em aberto segue a seção `Publicação` de `doc
 (branch local, sem push, aviso imediato de Crítico). Isso vale também para quem escrever o teste da
 correção: esta skill não altera testes.
 
+## Com ultracode
+
+Esta seção vale só quando uma mensagem do sistema confirmar que o ultracode está ligado. Sem essa
+confirmação, ignore-a e não use workflow. Se o estado mudar no meio da tarefa, siga a confirmação
+mais recente. Pergunta ou conversa não abre workflow, mesmo com o ultracode ligado.
+
+- Se o pedido for amplo, o recorte é proposto ao usuário antes do primeiro workflow.
+- Passos 2 a 4: um workflow de levantamento, com agentes que procuram por caminhos diferentes (por
+  camada, pelo nome dos campos e choices, pelas permissões) e devolvem achados com `arquivo:linha`.
+- Passos 5 a 7: cada regra e cada risco candidato passa por agentes independentes que tentam
+  refutá-lo lendo o trecho com a indentação original. Fica o que a maioria não refuta.
+- A spec é escrita fora do workflow, num passo só, assim como os passos 8 e 9.
+- Risco Crítico confirmado dentro do workflow: o script o registra com `log()` no momento da
+  confirmação, e ele é o primeiro assunto com o usuário quando o workflow terminar.
+- Não conte com esta skill nem com as memórias nos agentes. O prompt de cada um diz: só leitura
+  (sem editar arquivo, `git add` ou commit); sem `pytest`; não ler `.env` nem credenciais; banco de
+  desenvolvimento só com `PGOPTIONS="-c default_transaction_read_only=on"`; nada contra produção;
+  não varrer o volume de mídia.
+
 ## Formato
 
 Cabeçalho conforme `docs/specs/README.md`, com `Status: observado`.

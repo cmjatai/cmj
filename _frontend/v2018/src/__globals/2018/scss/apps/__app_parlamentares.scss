@@ -108,7 +108,7 @@
       img {
         border: 1px solid #ddd;
       }
-      &:nth-child(2) {
+      &.presidente {
         flex-basis: 40%;
       }
     }
@@ -142,7 +142,7 @@
     .inner-parla {
       a {
         flex: 0 1 40%;
-        &:nth-child(2) {
+        &.presidente {
           flex-basis: 50%;
         }
       }

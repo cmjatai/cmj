@@ -1,7 +1,7 @@
 # CMS: painel de Acesso à Informação
 
 Status: implementado; aprovado pelo responsável em 2026-12-04
-Última verificação: 2026-12-04 (commit `2ad303946`)
+Última verificação: 2026-12-12 (branch `v8-capa-recorte`, sobre o commit `901eb9425`)
 Código principal: `cmj/cms/services/s_acesso_informacao.py`, `cmj/cms/migrador/navegacao.py`,
 `cmj/v8/services/s_menu.py`, `_templates/v8/v8/shell/acesso_informacao.html`,
 `_frontend/v8/src/core/shell.js`, `_frontend/v8/src/css/temas/oficial/shell.css`
@@ -182,19 +182,19 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
   vazio, e do erro fica só o nome da classe no registro de erros, como no menu (CMS-MEN-003).
   Evidência: `cmj/v8/services/s_menu.py:210`.
 - CMS-AIN-032 [implementado] Nos três layouts com shell, o painel fica na faixa da marca, à direita,
-  com o botão "Acesso à Informação", o link do Radar da Transparência Pública e o selo (D2; muda
-  V8-SHELL-060 e V8-TPL-021). O `minimal` não o tem, e o portal atual continua com o painel dele.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:14`, `_templates/v8/v8/shell/acesso_informacao.html:8`.
-- CMS-AIN-033 [implementado] Com o painel vazio, não aparece nenhum dos três: nem o botão, nem o
-  Radar, nem o selo. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:6`.
+  com o botão "Acesso à Informação" e o selo (D2; muda V8-SHELL-060 e V8-TPL-021). O `minimal` não o tem, e o portal atual continua com o painel dele.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:48`, `_templates/v8/v8/shell/acesso_informacao.html:8`.
+- CMS-AIN-033 [implementado] Com o painel vazio, não aparece nenhum dos dois: nem o botão, nem o selo. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:6`.
 - CMS-AIN-034 [implementado] O painel aparece em toda página do v8 com shell, com ou sem o cookie da
   troca de portal, como o menu principal: dentro de `/v8/` e nas telas que o cookie liga.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:14`.
-- CMS-AIN-035 [implementado] O link do Radar é fixo no template do painel e abre em outra aba (D5).
+  Evidência: `_templates/v8/v8/layouts/_shell.html:48`.
+- CMS-AIN-035 [implementado] O link do Radar da Transparência Pública fica no rodapé, à direita da
+  assinatura (D9), fixo no template, e abre em outra aba (D5). A marca dele só existe para papel
+  branco: vai numa plaquinha branca, nos dois modos.
   O selo e as marcas do SIC e do Radar são imagens do v8, que o CSS do tema põe no lugar: assim
   elas aparecem também no ambiente de desenvolvimento. O link do Radar e o selo têm nome para o
   leitor de tela, e o do selo diz o que ele é; a marca do SIC, ao lado do texto do botão, é
-  decorativa (D6). Evidência: `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:3`, `_frontend/v8/src/css/temas/oficial/shell.css:257`.
+  decorativa (D6). Evidência: `_templates/v8/v8/layouts/_shell.html:147`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`, `_frontend/v8/src/css/temas/oficial/shell.css:1650`.
 
 ### Abrir e fechar
 
@@ -210,10 +210,10 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
   - com ESC, que devolve o foco ao botão.
 
   Abrir o painel fecha os grupos abertos. A página sempre chega com o painel fechado.
-  Evidência: `_frontend/v8/src/core/shell.js:24`.
+  Evidência: `_frontend/v8/src/core/shell.js:26`.
 - CMS-AIN-042 [implementado] Em tela larga, o painel aberto cobre a página logo abaixo da faixa, na
   largura do conteúdo, com as colunas lado a lado. Em tela estreita, as colunas ficam uma abaixo
-  da outra, e o Radar e o selo passam para dentro do painel. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:306`, `_frontend/v8/src/css/temas/oficial/shell.css:399`.
+  da outra, e o selo passa para dentro do painel. Evidência: `_frontend/v8/src/css/temas/oficial/shell.css:590`, `_frontend/v8/src/css/temas/oficial/shell.css:670`.
 - CMS-AIN-043 [implementado] O conteúdo do painel é um `nav` com o rótulo "Acesso à Informação". O
   título de cada categoria rotula a lista dos itens dela e não entra na hierarquia de títulos da
   página. Cores, sombras, camadas e movimento vêm dos tokens do tema que já existem.
@@ -224,9 +224,9 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
 - CMS-AIN-050 [implementado] O HTML do painel fica em cache, numa entrada própria. A chave é formada
   pela versão do menu e pela parte que a fonte informa: a geração do conteúdo e o grupo de
   leitura do usuário (`menu-do-site.md`, CMS-MEN-020 e 021). Mudança copiada pelo migrador
-  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py:131`.
+  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py:132`.
 - CMS-AIN-051 [implementado] Com o cache preenchido, o painel não faz consulta: a parte da chave é
-  calculada uma vez por requisição e serve ao menu e ao painel. Evidência: `cmj/v8/templatetags/v8_tags.py:127`.
+  calculada uma vez por requisição e serve ao menu e ao painel. Evidência: `cmj/v8/templatetags/v8_tags.py:128`.
 - CMS-AIN-052 [implementado] Sem cache, montar o painel custa um número fixo de consultas, que não
   cresce com o número de itens. Evidência: `cmj/cms/services/s_acesso_informacao.py:55`.
 
@@ -265,7 +265,7 @@ itens da varredura de `docs/specs/README.md`.
   Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 - CMS-AIN-075 [implementado] O endereço do Radar e as imagens são fixos no código do v8. Nada no painel
   vem de configuração nem de arquivo apontado por valor de fora. Itens da varredura: 3 e 6.
-  Evidência: `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:147`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`.
 - CMS-AIN-076 [implementado] Abrir e fechar o painel não faz requisição ao servidor, e montá-lo custa
   um número fixo de consultas (CMS-AIN-052). Item da varredura: 7. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:8`, `cmj/cms/services/s_acesso_informacao.py:55`.
 
@@ -366,6 +366,9 @@ Nenhum: a parte só lê o legado (2026-12-04).
 
   Recomendação: (a): o painel é a lista dos atalhos, e a seção da categoria só tem tela no v8
   depois da D15. Decisão (2026-12-04): (a).
+- D9. **O lugar do Radar** (CMS-AIN-035). Ele ficava na faixa da marca, entre o botão e o selo (D2).
+  Decisão do responsável (2026-12-11), ao ver o topo novo: sai do topo e vai para o rodapé, à direita
+  da assinatura do portal, em toda largura de tela. O selo continua na faixa.
 
 ## Fora do escopo
 

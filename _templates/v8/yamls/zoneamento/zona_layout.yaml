@@ -1,0 +1,47 @@
+{% load i18n %}
+{% comment %}
+  Layout version 3 do CRUD gerado (autocrud) do model zoneamento.Zona; um arquivo por model.
+  Formato em docs/specs/crud/layout.md. O arquivo em que ela foi criada não aparece: o nome dele
+  é da Prefeitura (docs/specs/zoneamento/atualizacao.md, ZON-ATU-083).
+{% endcomment %}
+Zona:
+  version: 3
+  ListView:
+    busca:
+      12:
+        {% trans 'Pesquisar' %}:
+          12:
+          - nome__icontains:8 tipo:4
+    tabela:
+    - nome
+    - tipo
+    - faixa
+    - ordem
+    - no_mapa|no_mapa
+  DetailView:
+    12:
+      {% trans 'Zona' %}:
+        12:
+        - nome:8 tipo:4
+        - dispositivo
+        - faixa:3 citacao:9
+        - recortavel:3 ordem:3 slug:6
+      {% trans 'No mapa' %}:
+        12:
+        - no_mapa|no_mapa:3 conferencia|conferencia:9
+  CreateView:
+    12:
+      {% trans 'Zona' %}:
+        12:
+        - nome:8 tipo:4
+        - dispositivo
+        - faixa:3 citacao:9
+        - recortavel:3 ordem:3 slug:6
+  UpdateView:
+    12:
+      {% trans 'Zona' %}:
+        12:
+        - nome:8 tipo:4
+        - dispositivo
+        - faixa:3 citacao:9
+        - recortavel:6 ordem:6

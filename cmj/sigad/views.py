@@ -965,17 +965,24 @@ class PathParlamentarView(PathView):
                     if s == context["sessaolegislativa_selecionada"]:
                         sessao.update(
                             {
-                                "mesa": [
-                                    p
-                                    for p in pms.filter(
+                                "mesa": self._presidente_ao_centro(
+                                    pms.filter(
                                         mandato__legislatura=l,
                                         composicaomesa__sessao_legislativa=s,
                                     )
                                     .annotate(
-                                        cargo_mesa=F("composicaomesa__cargo__descricao")
+                                        cargo_mesa=F(
+                                            "composicaomesa__cargo__descricao"
+                                        ),
+                                        presidente_mesa=F(
+                                            "composicaomesa__cargo__presidente"
+                                        ),
                                     )
-                                    .order_by("composicaomesa__cargo__descricao")
-                                ],
+                                    .order_by(
+                                        "composicaomesa__cargo_id",
+                                        "composicaomesa__id",
+                                    )
+                                ),
                                 "parlamentares": [
                                     p
                                     for p in pms.filter(mandato__legislatura=l)
@@ -1087,6 +1094,17 @@ class PathParlamentarView(PathView):
             context["legislaturas"] = legislaturas
 
         return context
+
+    @staticmethod
+    def _presidente_ao_centro(membros):
+        """Quem ocupa cargo com a marca de presidente fica no meio; os demais se
+        dividem entre os dois lados, na ordem recebida."""
+        presidentes, demais = [], []
+        for membro in membros:
+            (presidentes if membro.presidente_mesa else demais).append(membro)
+
+        meio = (len(demais) + 1) // 2
+        return demais[:meio] + presidentes + demais[meio:]
 
 
 class ClasseParentMixin:

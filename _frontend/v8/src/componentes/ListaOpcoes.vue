@@ -5,6 +5,7 @@
     :multiple="multipla"
     :name="name || undefined"
     :disabled="disabled"
+    keep-focus-on-value-change
   >
     <ListboxContent
       class="v8-lista-opcoes-conteudo"
@@ -39,7 +40,8 @@
 
 <script setup>
 // Lista de opções sempre visível (docs/specs/v8/componentes.md), sobre o Listbox do Reka UI, com
-// uma escolha ou várias (`multipla`). Cada opção é `{ valor, rotulo, desabilitado }`.
+// uma escolha ou várias (`multipla`). Cada opção é `{ valor, rotulo, desabilitado }`. A escolha trocada
+// pelo código não leva o foco nem rola a página até a lista (V8-CMP-012).
 //
 //   <ListaOpcoes v-model="temas" name="temas" rotulo="Temas" multipla :opcoes="opcoes" />
 

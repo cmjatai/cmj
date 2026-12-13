@@ -115,11 +115,56 @@ describe('ilha do Acesso Rápido', () => {
     expect(svg.find('path').attributes('d')).toBe('M4 4z')
     expect(links[0].element.firstElementChild.tagName.toLowerCase()).toBe('svg')
     expect(links[0].text()).toBe('Ouvidoria')
-    expect(links[1].find('svg').exists()).toBe(false)
+  })
+
+  it('CMS-ARS-025: o atalho sem ícone leva o de documento, para o nome ficar alinhado', () => {
+    const links = montar({ titulo: 'Acesso Rápido', grupos: GRUPOS }).findAll('[role="tabpanel"] a')
+    links.forEach(link => {
+      expect(link.element.firstElementChild.matches('svg.v8-icone[aria-hidden="true"]')).toBe(true)
+      expect(link.element.firstElementChild.querySelector('use').getAttribute('href')).toBe('#v8-i-documento')
+    })
+  })
+
+  it('CMS-ARS-016: só o atalho que sai do portal tem a seta, com nome para o leitor de tela', () => {
+    const [interno, externo] = montar({ titulo: 'Acesso Rápido', grupos: GRUPOS }).findAll('[role="tabpanel"] a')
+    expect(interno.find('[data-cms="externo"]').exists()).toBe(false)
+    const seta = externo.find('[data-cms="externo"]')
+    expect([seta.attributes('role'), seta.attributes('aria-label')]).toEqual(['img', 'abre em outra aba'])
+    // a seta não entra no texto do link
+    expect(externo.text()).toBe('Webmail')
   })
 
   it('CMS-ARS-003: sem grupos, não há aba', () => {
     const ilha = montar({ titulo: 'Acesso Rápido', grupos: [] })
     expect(ilha.findAll('[role="tab"]')).toHaveLength(0)
+  })
+
+  it('CMS-ARS-014, CMS-ARS-015: um matiz por grupo e as colunas pela quantidade de atalhos', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../../src/css/temas/oficial/acesso-rapido.css'), 'utf8')
+    ;[1, 2, 3].forEach(n => {
+      // o mesmo matiz na aba, no grupo sem abas e no painel, que vem depois da lista
+      expect(css).toContain(`:nth-of-type(3n + ${n}),\n  [data-cms="acesso-rapido"] .v8-abas-painel:nth-child(3n + ${n + 1})`)
+      expect(css).toContain(`--v8-tom: var(--cor-grupo-${n});`)
+    })
+    expect(css).toMatch(/--v8-colunas: 2;/)
+    expect(css).toMatch(/:has\(> :nth-child\(9\)\) \{\s*--v8-colunas: 3;/)
+    expect(css).toMatch(/:has\(> :nth-child\(17\)\) \{\s*--v8-colunas: 4;/)
+  })
+
+  it('CMS-ARS-018: com título, os botões ficam na linha dele e o painel na largura toda', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../../src/css/temas/oficial/acesso-rapido.css'), 'utf8')
+    const inicio = css.indexOf('[data-cms="acesso-rapido"]:has(> h2) {')
+    const regra = css.slice(inicio, css.indexOf('@media (scripting: enabled)', inicio))
+    ;['flex-wrap: wrap;', 'justify-content: space-between;', 'display: contents;', 'flex: 0 0 100%;'].forEach(d =>
+      expect(regra).toContain(d)
+    )
+  })
+
+  it('CMS-ARS-017: antes das abas só o primeiro grupo aparece, e os outros voltam se a ilha falhar', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../../src/css/temas/oficial/acesso-rapido.css'), 'utf8')
+    const regra = /@media \(scripting: enabled\) \{\s*\[data-vue-island\] > \[data-cms="grupo-de-acesso"\]:not\(:first-of-type\) \{([^}]*)\}/.exec(css)[1]
+    expect(regra).toMatch(/max-height: 0;/)
+    expect(regra).toMatch(/animation-name: v8-acesso-mostra;\s*animation-delay: var\(--duracao-espera\);\s*animation-fill-mode: forwards;/)
+    expect(css).toMatch(/@keyframes v8-acesso-mostra \{\s*to \{\s*visibility: visible;\s*max-height: none;/)
   })
 })

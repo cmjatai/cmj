@@ -65,7 +65,8 @@ class MateriaFilterSet(FilterSet):
         required=False,
         field_name="ano",
         label=_("Anos das Matérias"),
-        choices=choice_anos_com_materias(),
+        # Calculadas ao montar o formulário, não ao importar (INFRA-GUN-004)
+        choices=choice_anos_com_materias,
         widget=forms.SelectMultiple(
             attrs={
                 "title": _("Filtrar por um ou mais anos de matéria?"),

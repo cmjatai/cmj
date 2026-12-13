@@ -52,11 +52,15 @@ LOGGING = {
         "require_debug_true": {
             "()": "django.utils.log.RequireDebugTrue",
         },
+        # INFRA-ERR-008: o id da requisição (X-Request-ID) em toda linha de log
+        "request_id": {
+            "()": "cmj.logging.filters.RequestIdFilter",
+        },
     },
     "formatters": {
         "verbose": {
             "class": "cmj.settings.logs.MyFormatter",
-            "format": "%(levelname)s %(asctime)s %(name)s:%(funcName)s:%(lineno)d %(message)s",
+            "format": "%(levelname)s %(asctime)s [%(request_id)s] %(name)s:%(funcName)s:%(lineno)d %(message)s",
         },
         "simple": {"format": "%(levelname)s %(asctime)s - %(message)s"},
     },
@@ -65,7 +69,7 @@ LOGGING = {
             "level": "DEBUG",
             "class": "logging.StreamHandler",
             "formatter": "verbose",
-            "filters": ["require_debug_true"],
+            "filters": ["require_debug_true", "request_id"],
         },
         "cmj_logger_file": {
             "level": "DEBUG",
@@ -74,7 +78,7 @@ LOGGING = {
             "maxBytes": 1024 * 1024 * 15,  # 15MB
             "backupCount": 10,
             "formatter": "verbose",
-            #'filters': ['require_debug_false'],
+            "filters": ["request_id"],
         },
         "x_accel_redirect_logger_file": {
             "level": "DEBUG",
@@ -83,7 +87,7 @@ LOGGING = {
             "maxBytes": 1024 * 1024 * 15,  # 15MB
             "backupCount": 10,
             "formatter": "verbose",
-            #'filters': ['require_debug_false'],
+            "filters": ["request_id"],
         },
     },
     "root": {

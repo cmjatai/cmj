@@ -63,7 +63,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   | JSON do dossiê | `/v8/transferegov/transferencias/<id>/` |
   | Página de operador | `/admin/transferegov/coletas` |
 
-  Evidência: `cmj/v8/urls_raiz.py:62`, `cmj/v8/urls_raiz.py:109`.
+  Evidência: `cmj/v8/urls_raiz.py:71`, `cmj/v8/urls_raiz.py:118`.
 - TGV-TEL-002 [implementado] Toda rota de `/transferencias-federais` e do JSON delas (explorador,
   dossiê, linha do tempo, painel, programas abertos e sala de situação) exige, na própria view,
   a permissão de leitura da transferência (`transferegov.list_transferencia`), além do cookie da
@@ -72,12 +72,13 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   V8-PORTAL-014), que recebe a leitura da transferência (`list_` e `detail_`) pelo
   `map_rules`; como são permissões comuns, também podem ser dadas a outro usuário ou grupo
   pelas telas de usuário. A página de operador das coletas continua só com o superusuário (D1).
-  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:433`.
+  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:435`.
 - TGV-TEL-003 [implementado] A leitura passa pelo serviço do model (`visiveis` e `pode`), com o
   usuário, que confere a permissão de leitura do model (`list_` ou `detail_`). A view não decide
   quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
 - TGV-TEL-004 [implementado] Abrir as telas ao público é decisão do responsável (TGV-ROT-025) e
-  muda o `exige` das views e o serviço, numa parte própria. Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  muda o `exige` das views e o serviço, numa parte própria; o cartão da capa do v8 acompanha
+  (`docs/specs/cms/capa-solucoes.md`, CMS-CSO-040). Evidência: `cmj/transferegov/views/v_telas.py:30`.
 
 ### Explorador
 

@@ -59,10 +59,7 @@
               </svg>
             </button>
           </header>
-          <div
-            v-rolagem-fina="kind === 'drawer'"
-            class="v8-overlay-corpo"
-          >
+          <div class="v8-overlay-corpo">
             <Encaixe :el="conteudoEl" />
           </div>
           <footer class="v8-overlay-rodape">
@@ -114,10 +111,7 @@
           </svg>
         </button>
       </header>
-      <div
-        v-rolagem-fina
-        class="v8-overlay-corpo"
-      >
+      <div class="v8-overlay-corpo">
         <Encaixe :el="conteudoEl" />
       </div>
       <footer class="v8-overlay-rodape">
@@ -137,14 +131,12 @@
 //
 // Em modo modal a moldura é um Dialog do Reka UI, que cuida de foco, fundo inerte, rolagem e
 // ARIA. Em `push` e `docked` é um <aside> comum (V8-OVL-032).
-// O corpo do drawer tem a rolagem fina, a mesma da sidebar (V8-OVL-035).
 
 // 1. Imports
 import { computed, onBeforeUnmount, provide, ref, watch, watchEffect } from 'vue'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import pinia from '~@/core/pinia'
 import { useTelaLarga } from '~@/core/media'
-import { vRolagemFina } from '~@/core/rolagem'
 import { useOverlayStore } from '~@/overlays/OverlayStore'
 import { CHAVE_OVERLAY } from '~@/overlays/useOverlay'
 import Encaixe from '~@/overlays/Encaixe.vue'

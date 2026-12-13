@@ -1,25 +1,39 @@
 {% load v8_tags %}
-{# Barra de acessibilidade (docs/specs/v8/barra-acessibilidade.md): igual para todos, sem dado de usuário. Os números são as teclas de atalho, com Alt Gr ou Ctrl e Alt. #}
+{# Barra de acessibilidade (docs/specs/v8/barra-acessibilidade.md): igual para todos, sem dado de usuário. Os atalhos ficam no painel, que abre sem JavaScript; os controles ficam sempre à vista, em qualquer largura, e sem JavaScript não aparecem. #}
 {% v8_preferencias as v8_pref %}
 <nav class="v8-acess" aria-label="Acessibilidade" data-v8-acessibilidade>
-  {# Chega aberta: em tela estreita o shell.js a recolhe; sem JavaScript ela fica aberta (V8-ACE-006). #}
-  <details class="v8-acess-grupo" open>
-    <summary class="v8-acess-titulo">Acessibilidade</summary>
-    <ul class="v8-acess-itens">
-      <li><a class="v8-acess-item" href="#conteudo" data-v8-tecla="1">Ir para o conteúdo <kbd>1</kbd></a></li>
-      <li><a class="v8-acess-item" href="/" data-v8-tecla="2">Página inicial <kbd>2</kbd></a></li>
-      <li><a class="v8-acess-item" href="/pesquisar/" data-v8-tecla="3">Pesquisa textual <kbd>3</kbd></a></li>
-      <li><a class="v8-acess-item" href="/mapa-do-site" data-v8-tecla="4">Mapa do site <kbd>4</kbd></a></li>
-      <li class="v8-acess-com-js"><button type="button" class="v8-acess-item" data-v8-acao="vlibras" data-v8-tecla="7" aria-pressed="{% if v8_pref.vlibras %}true{% else %}false{% endif %}">VLibras <kbd>7</kbd></button></li>
-      <li class="v8-acess-com-js"><button type="button" class="v8-acess-item" data-v8-acao="contraste" data-v8-tecla="8" data-v8-tema-base="{{ v8_pref.tema_base }}" aria-pressed="{% if v8_pref.contraste %}true{% else %}false{% endif %}">Alto contraste <kbd>8</kbd></button></li>
-      <li><a class="v8-acess-item" href="/fale-conosco" data-v8-tecla="9">Fale conosco <kbd>9</kbd></a></li>
-      <li><a class="v8-acess-item" href="/acessibilidade" data-v8-tecla="0">Acessibilidade <kbd>0</kbd></a></li>
-      <li class="v8-acess-com-js v8-acess-fonte" role="group" aria-label="Tamanho da letra">
-        <span aria-hidden="true">Fonte:</span>
-        <button type="button" class="v8-acess-item" data-v8-acao="fonte-maior" data-v8-tecla="6" aria-label="Aumentar a letra">A+ <kbd>6</kbd></button>
-        <button type="button" class="v8-acess-item" data-v8-acao="fonte-padrao" aria-label="Letra no tamanho padrão">A</button>
-        <button type="button" class="v8-acess-item" data-v8-acao="fonte-menor" data-v8-tecla="5" aria-label="Reduzir a letra">A- <kbd>5</kbd></button>
-      </li>
-    </ul>
+  <details class="v8-acess-grupo">
+    <summary class="v8-acess-item v8-acess-titulo"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-acessibilidade"></use></svg><span class="v8-acess-rotulo">Acessibilidade</span><svg class="v8-icone v8-acess-seta" aria-hidden="true"><use href="#v8-i-seta"></use></svg></summary>
+    <div class="v8-acess-painel">
+      <ul class="v8-acess-atalhos">
+        <li><a class="v8-acess-atalho" href="#conteudo" data-v8-tecla="1">Ir para o conteúdo <kbd>1</kbd></a></li>
+        <li><a class="v8-acess-atalho" href="/" data-v8-tecla="2">Página inicial <kbd>2</kbd></a></li>
+        <li><a class="v8-acess-atalho" href="/pesquisar/" data-v8-tecla="3">Pesquisa textual <kbd>3</kbd></a></li>
+        <li><a class="v8-acess-atalho" href="/mapa-do-site" data-v8-tecla="4">Mapa do site <kbd>4</kbd></a></li>
+        <li><a class="v8-acess-atalho" href="/fale-conosco" data-v8-tecla="9">Fale conosco <kbd>9</kbd></a></li>
+        <li><a class="v8-acess-atalho" href="/acessibilidade" data-v8-tecla="0">Sobre acessibilidade <kbd>0</kbd></a></li>
+      </ul>
+      <div class="v8-acess-teclas v8-acess-com-js">
+        <p>No teclado, segure Alt Gr, ou Ctrl e Alt, e tecle o número. Os controles da barra também têm tecla:</p>
+        <ul>
+          <li><kbd>5</kbd> reduz a letra</li>
+          <li><kbd>6</kbd> aumenta a letra</li>
+          <li><kbd>7</kbd> VLibras</li>
+          <li><kbd>8</kbd> alto contraste</li>
+        </ul>
+      </div>
+    </div>
   </details>
+  <ul class="v8-acess-itens">
+    <li class="v8-acess-com-js">
+      <div class="v8-acess-fonte" role="group" aria-label="Tamanho da letra">
+        <button type="button" class="v8-acess-item" data-v8-acao="fonte-menor" data-v8-tecla="5" aria-label="Reduzir a letra" title="Reduzir a letra">A-</button>
+        <button type="button" class="v8-acess-item" data-v8-acao="fonte-padrao" aria-label="Letra no tamanho padrão" title="Letra no tamanho padrão">A</button>
+        <button type="button" class="v8-acess-item" data-v8-acao="fonte-maior" data-v8-tecla="6" aria-label="Aumentar a letra" title="Aumentar a letra">A+</button>
+      </div>
+    </li>
+    <li class="v8-acess-com-js"><button type="button" class="v8-acess-item" data-v8-acao="contraste" data-v8-tecla="8" data-v8-tema-base="{{ v8_pref.tema_base }}" aria-pressed="{% if v8_pref.contraste %}true{% else %}false{% endif %}" title="Alto contraste"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-contraste"></use></svg><span class="v8-acess-rotulo">Alto contraste</span></button></li>
+    <li class="v8-acess-com-js"><button type="button" class="v8-acess-item" data-v8-acao="vlibras" data-v8-tecla="7" aria-pressed="{% if v8_pref.vlibras %}true{% else %}false{% endif %}" title="VLibras"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-libras"></use></svg><span class="v8-acess-rotulo">VLibras</span></button></li>
+    <li class="v8-acess-com-js"><button type="button" class="v8-acess-item" data-v8-acao="modo" aria-pressed="{% if v8_pref.modo == 'escuro' %}true{% else %}false{% endif %}" title="Modo escuro"><svg class="v8-icone v8-icone-sol" aria-hidden="true"><use href="#v8-i-sol"></use></svg><svg class="v8-icone v8-icone-lua" aria-hidden="true"><use href="#v8-i-lua"></use></svg><span class="v8-acess-rotulo">Modo escuro</span></button></li>
+  </ul>
 </nav>

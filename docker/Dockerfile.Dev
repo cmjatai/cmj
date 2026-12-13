@@ -1,4 +1,4 @@
-FROM leandrojatai/portalcmj:base.0009
+FROM leandrojatai/portalcmj:base.0010
 
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8

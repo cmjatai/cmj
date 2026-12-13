@@ -101,7 +101,7 @@ navegação aceita endereço externo.
 - CMS-MEN-020 [implementado] O HTML do menu principal continua em cache, e a chave ganha a parte
   que a fonte informa: a geração do conteúdo e o grupo de leitura do usuário. Mudança copiada
   pelo migrador aparece no menu na requisição seguinte.
-  Evidência: `_templates/v8/v8/shell/menu.html:6`, `cmj/v8/templatetags/v8_tags.py:131`, `cmj/cms/services/s_menu_do_site.py:53`.
+  Evidência: `_templates/v8/v8/shell/menu.html:6`, `cmj/v8/templatetags/v8_tags.py:132`, `cmj/cms/services/s_menu_do_site.py:53`.
 - CMS-MEN-021 [implementado] O grupo de leitura é um de três: quem lê só o público, quem lê os
   restritos, e o próprio usuário, quando ele tem regra de acesso em seção ou página.
   Evidência: `cmj/cms/services/s_menu_do_site.py:45`.

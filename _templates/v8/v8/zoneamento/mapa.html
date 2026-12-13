@@ -1,0 +1,24 @@
+{% extends "v8/layouts/minimal.html" %}
+{% load v8_tags %}
+{# O mapa do zoneamento em tela cheia (docs/specs/zoneamento/tela.md, ZON-TEL-001 e 002): a ilha Vue monta o mapa; sem JavaScript, ficam a lista das zonas e o texto vigente de cada uma. #}
+{% block content %}
+  <section class="v8-mapa-pagina" data-zon="mapa">
+    {% v8_island "zoneamento-mapa" props_mapa %}
+      <div class="v8-mapa-texto">
+        <header class="v8-pagina-cabecalho">
+          <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+          <a class="v8-btn" href="{{ dados.enderecos.portal }}">Voltar ao portal</a>
+        </header>
+        <p>As zonas urbanas do Art. 5º da Lei nº 3.068/2010, com o texto que vale hoje. O mapa é informativo: vale o texto da lei.</p>
+        {% for tipo in dados.tipos %}
+          <h2 id="tipo-{{ tipo.sigla|lower }}">{{ tipo.sigla }}: {{ tipo.nome }}</h2>
+          {% for zona in tipo.zonas %}
+            {% include "v8/partials/zoneamento/zona.html" %}
+          {% endfor %}
+        {% empty %}
+          <p>Nenhuma zona publicada.</p>
+        {% endfor %}
+      </div>
+    {% endv8_island %}
+  </section>
+{% endblock %}

@@ -38,6 +38,17 @@ O dev só tem Prometheus e Grafana, sem exporters, publicados em `127.0.0.1:9090
 - Daphne, Celery e `manage.py` não usam o diretório.
 - Os workers do Celery enviam eventos de tarefa (`CELERY_WORKER_SEND_TASK_EVENTS` e
   `CELERY_TASK_SEND_SENT_EVENT`).
+- O alerta "Erros 5xx" e o painel "Respostas 4xx e 5xx/s" leem `cmj_http_respostas_total`,
+  contada no primeiro middleware da lista, e não as contagens por status do `django_prometheus`,
+  que não veem o 500 gerado no meio da cadeia (`docs/specs/infra/erros-500.md`).
+- A página 500 mostra um código do erro, os 8 primeiros caracteres do `X-Request-ID`, e toda linha
+  de log da requisição traz o id completo entre colchetes. Para achar o erro que um usuário
+  informou, procure o código nos logs da cor ativa (o volume `cmj_logs`, com os arquivos já
+  rotacionados); o `-A` traz o traceback, que vem nas linhas seguintes:
+
+  ```bash
+  sudo docker exec <cor ativa> sh -c 'grep -a -A 40 <código> /var/cmjatai/cmj/logs/cmj_logger.log*'
+  ```
 
 ### Acesso aos endpoints de operação
 
@@ -103,12 +114,18 @@ sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e ex
 
 1. Descobre a cor ativa pela porta no arquivo de upstream do proxy do host (8001 é a blue, 8002 a
    green) e faz o build da outra.
-2. Confere a memória disponível (`MemAvailable`) e aborta, sem mexer em nada, se ela for menor
-   que o mínimo (seção "Memória das cores").
+2. Para na cor ativa os nós pesados do Celery (`geral`, `longas`, `base`, `ia` e `ocr`), com a
+   parada limpa: cada nó termina as tarefas em curso, e o que está na fila espera no Redis pela cor
+   nova. O `tempo_real` e o beat seguem até a cor parar (INFRA-CEL-006). Depois confere a memória
+   disponível (`MemAvailable`) e, se ela for menor que o mínimo, religa os nós e aborta (seção
+   "Memória das cores").
 3. Sobe a cor nova com `--no-deps` (Postgres, Redis e Solr não são recriados) e espera o
    `/ready/` por até 300 s. O `/ready/` confere banco, cache e broker do Celery, este pelo pool
-   do próprio worker (INFRA-OPS-010). Sem resposta 200, para a cor nova e aborta: a produção
-   segue na antiga.
+   do próprio worker (INFRA-OPS-010). Sem resposta 200, para a cor nova, religa os nós do Celery da
+   antiga e aborta: a produção segue na antiga. Se a nova já tinha rodado o `migrate`, as permissões
+   dos grupos ficaram com as regras dela: refaça as da antiga, com ela no ar, por
+   `sudo docker exec -w /var/cmjatai/cmj cmj-<cor antiga> python3 manage.py migrate`. O script mostra
+   o comando ao abortar.
 4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
    WebSocket ficam.
 5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor
@@ -119,7 +136,44 @@ Variáveis no `docker/.env` do servidor:
 | Variável | Uso |
 | --- | --- |
 | `DEPLOY_UPSTREAM_CONF` | Caminho do arquivo de upstream no nginx do host. Obrigatória. |
-| `DEPLOY_MEMORIA_MINIMA_GIB` | Memória disponível exigida antes de subir a cor nova. Padrão 6. |
+| `DEPLOY_MEMORIA_MINIMA_GIB` | Memória disponível exigida antes de subir a cor nova, já com os nós pesados da antiga parados. Padrão 10. |
+| `ARQ_REDE_INTERNA` | Faixas de rede que alcançam o arq e a auditoria; sem ela, as rotas respondem 403 a todos. Mudança vale no próximo `deploy.sh`, que recria o container; `docker restart` não a aplica (`docs/specs/infra/arq-rede-interna.md`). |
+
+### Arq e auditoria só na rede interna
+
+O nginx do container só entrega as telas e a API do arq (menos o Draft) e as telas de auditoria às
+faixas de `ARQ_REDE_INTERNA` (`docs/specs/infra/arq-rede-interna.md`). No primeiro deploy com essa
+regra, e sempre que a faixa mudar:
+
+1. **Antes** do deploy, definir a variável no `docker/.env` do servidor, com o endereço com que as
+   estações chegam ao proxy da frente. Se elas saem por um IP público, é ele, e não o IP interno de
+   cada uma. Sem a variável, ou com a faixa errada, o arq e a auditoria fecham também para elas, e
+   os 403 contam para o bloqueio de IP no proxy da frente: se todas saem por um IP só, o bloqueio
+   tiraria o portal inteiro da instituição. Conferir se esse IP está nas exceções do bloqueio.
+
+   ```bash
+   ARQ_REDE_INTERNA=<ip ou faixa CIDR>,<outra, se houver>
+   ```
+
+2. Depois do `git pull`, conferir que o compose a lê, sem mostrar o resto do arquivo:
+   `sudo docker compose -f docker/docker-compose.yaml --env-file docker/.env config | grep ARQ_REDE_INTERNA`.
+   Tem de sair uma linha por cor, **com as faixas**. `ARQ_REDE_INTERNA: ""` quer dizer que a
+   variável não foi lida: não seguir.
+3. `sudo docker/deploy.sh`.
+4. Logo em seguida, ver no log da cor nova quantas faixas valeram e se alguma foi recusada:
+   `sudo docker logs cmj-<cor> 2>&1 | grep ARQ_REDE_INTERNA`.
+5. De uma estação da rede interna, `curl -s -o /dev/null -w '%{http_code}\n' https://<portal>/arqadmin/classe`
+   responde 302 (vai ao login), e a API, em `/api/arq/arqdoc/`, 401. De fora, os dois respondem 403;
+   uma ou duas tentativas bastam.
+
+Se a estação recebeu 403, ela chega com outro endereço. Parar de tentar, ver no `nginx-access.log` do
+container com que IP a requisição entrou, corrigir a variável e repetir o deploy: um `docker restart`
+não aplica a mudança. Se a estação nem conecta, o IP foi bloqueado no proxy da frente, e é lá que se
+desbloqueia.
+
+Voltar à cor anterior não corrige faixa errada: cada cor guarda a regra e a faixa com que foi criada, e
+a anterior ao primeiro deploy não tem a restrição. Com ela no ar, o arq e a auditoria respondem de
+fora, com login.
 
 ### Memória das cores
 
@@ -133,18 +187,19 @@ O que limita a memória de cada cor:
 
 | Onde | O quê |
 | --- | --- |
-| `docker/start.sh` | 4 nós do Celery (`tempo_real`, `geral`, `longas`, `ocr`), 12 processos filhos ao todo, e `--max-memory-per-child` de 768 MiB |
+| `docker/start_celery.sh` | 6 nós do Celery (`tempo_real`, `geral`, `longas`, `base`, `ia`, `ocr`), 15 processos filhos ao todo, e `--max-memory-per-child` de 512 MiB (INFRA-CEL-007). Cada nó se chama `<nó>@<nó>.cmjredis`: o celery-exporter guarda só a parte depois do `@` no rótulo `hostname` |
 | `docker/start_gunicorn.sh` | 12 workers, `--preload` e `--max-requests 500` |
-| `docker/gunicorn.conf.py` | `when_ready` fecha no mestre as conexões do Django e do Celery abertas na carga, antes do fork dos workers |
-| `docker/docker-compose.yaml` | `mem_limit` e `memswap_limit` de 10g por cor: se passar, o kernel mata processos da cor, sem usar swap nem travar o servidor |
+| `docker/gunicorn.conf.py` | `when_ready` monta as rotas no mestre e fecha as conexões do Django e do Celery abertas na carga, antes do fork dos workers; `pre_fork` congela os objetos do mestre (`gc.freeze()`) antes de cada fork, para que os workers continuem compartilhando a memória da carga (`docs/specs/infra/gunicorn.md`) |
+| `docker/docker-compose.yaml` | `mem_limit` e `memswap_limit` de 13g por cor: se passar, o kernel mata processos da cor, sem usar swap nem travar o servidor |
 | `docker/docker-compose.yaml` | `restart: unless-stopped`: ao religar o servidor, volta só a cor que estava no ar |
 
 A política de restart e os limites valem quando o container é recriado, o que o deploy faz com a
 cor nova. Para aplicar a política à cor ativa sem recriá-la:
 `sudo docker update --restart unless-stopped cmj-blue cmj-green`.
 
-Uma cor recém-iniciada ocupa ~3,8 GiB (medido na produção simulada), e o `migrate` e a carga
-inicial pedem margem: por isso o `deploy.sh` exige 6 GiB disponíveis. No Grafana, o
+Uma cor recém-iniciada ocupa ~8,5 GiB (medido na produção em 2026-12-08, com 6 nós do Celery e
+todos os filhos recebendo tarefas), e o `migrate` e a carga inicial pedem margem: por isso o
+`deploy.sh` exige 10 GiB disponíveis, medidos depois de parar os nós pesados da cor antiga. No Grafana, o
 painel "Memória por container" da visão geral mostra o consumo de cada cor, e o Node Exporter
 Full mostra a swap, a pressão de memória e o OOM Killer.
 
@@ -209,13 +264,14 @@ um alerta ativo é lembrado a cada 4 horas, e outra mensagem avisa quando normal
 | --- | --- | --- |
 | Site fora | nenhuma cor da aplicação responde há 2 min | crítico |
 | Erros 5xx | mais de 5% das respostas são 5xx há 5 min (com tráfego acima de 0,1 req/s) | crítico |
-| Disco quase cheio | menos de 5% livre num sistema de arquivos há 10 min | crítico |
+| Disco quase cheio | menos de 5% livre num sistema de arquivos há 10 min; no `/storage`, que só recebe o backup noturno das mídias, menos de 2% | crítico |
 | Serviço fora | exporter, Redis ou Postgres sem responder há 5 min | alto |
 | Conexões do Postgres | acima de 80% de `max_connections` há 5 min | alto |
 | Transação ociosa aberta no Postgres | conexão `idle in transaction` há mais de 5 min, por 5 min | alto |
 | Wraparound de transações no Postgres | idade do `datfrozenxid` acima de 1 bilhão há 10 min | alto |
 | Fila do Celery acumulando | mais de 200 tarefas numa fila há 15 min | alto |
 | Worker do Celery fora | um worker sem responder há 5 min | alto |
+| Fila do Celery parada | tarefas numa fila e nenhuma iniciada nela em 10 min, por 5 min | alto |
 | Lentidão | p95 acima de 3 s há 10 min (com tráfego acima de 0,1 req/s) | médio |
 | Memória do servidor | acima de 90% há 10 min | médio |
 | Transação longa no Postgres | transação em execução há mais de 30 min, por 5 min (inclui autovacuum) | médio |
@@ -309,7 +365,8 @@ vazio; o script mostra o comando de reindexação.
 
 O `smoke.sh` confere: home, estático, API e WebSocket pelo front; o 444; `/metrics`, `/health`,
 `/ready`, `/version` e `/nginx_status` negados para IP público, mesmo com `X-Forwarded-For`
-forjado; o contador de requisições que não diminui entre coletas (modo multiprocess); nenhuma
+forjado; o arq e a auditoria negados de fora da faixa fictícia do `compose.env` e entregues a quem
+está nela, com o Draft e o resto da administração abertos; o contador de requisições que não diminui entre coletas (modo multiprocess); nenhuma
 resposta 1xx, 2xx ou 3xx no log do fail2ban; Grafana e Prometheus no ar e todos os alvos `UP`
 (os do green só contam com `--green`).
 

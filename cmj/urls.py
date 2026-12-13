@@ -58,6 +58,7 @@ import sapl.redireciona_urls.urls
 import sapl.relatorios.urls
 import sapl.sessao.urls
 from cmj.api.views_health import AppzVersionView, HealthzView, ReadyzView
+from cmj.core.views_erro_interno import PaginaDeErroInterno
 from cmj.core.views_short import ShortRedirectView
 from cmj.dashboard.registry import dashboard
 
@@ -152,3 +153,5 @@ def custom_permission_denied_view(request, exception=None):
 
 
 handler403 = custom_permission_denied_view
+# INFRA-ERR-007: o 500.html com o código do erro, sem request nem banco
+handler500 = PaginaDeErroInterno()

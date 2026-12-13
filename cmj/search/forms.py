@@ -10,7 +10,6 @@ from django.utils.translation import gettext_lazy as _
 from haystack.forms import ModelSearchForm, SearchForm
 from haystack.utils.app_loading import haystack_get_model
 
-from cmj.core.models import AreaTrabalho
 from sapl.crispy_layout_mixin import to_row
 from sapl.materia.forms import (
     CHOICE_TRAMITACAO,
@@ -113,18 +112,6 @@ class CmjSearchForm(ModelSearchForm):
                 if not self.workspaces:
                     choices[i] = (None, None)
                 else:
-                    if (
-                        not self.user.is_anonymous
-                        and self.user.areatrabalho_set.exists()
-                        and not self.user.has_perm(
-                            "protocoloadm.list_documentoadministrativo"
-                        )
-                    ):
-
-                        self.workspaces = AreaTrabalho.objects.areatrabalho_publica()
-                        # choices[i] = (None, None)
-                        # continue
-
                     choices[i] = (
                         v[0],
                         "%s (%s)" % (v[1], ", ".join(map(str, self.workspaces))),
@@ -212,7 +199,8 @@ class MateriaSearchForm(SearchForm):
     ano_i = forms.MultipleChoiceField(
         required=False,
         label=_("Anos das Matérias"),
-        choices=choice_anos_com_materias(),
+        # Calculadas ao montar o formulário, não ao importar (INFRA-GUN-004)
+        choices=choice_anos_com_materias,
         widget=forms.SelectMultiple(
             attrs={
                 "title": _("Filtrar por um ou mais anos de matéria?"),
@@ -682,13 +670,10 @@ class NormaSearchForm(SearchForm):
 
     _errors = []
 
+    # Escolhas definidas no __init__, não ao importar (INFRA-GUN-004)
     ano_i = forms.ChoiceField(
         required=False,
         label=_("Ano da Norma"),
-        choices=[
-            (None, _("---------")),
-        ]
-        + choice_anos_com_normas(),
     )
 
     numero_s = forms.CharField(
@@ -765,6 +750,9 @@ class NormaSearchForm(SearchForm):
 
         super().__init__(*args, **kwargs)
 
+        self.fields["ano_i"].choices = [
+            (None, _("---------"))
+        ] + choice_anos_com_normas()
         self.fields["q"].label = ""
         # self.fields['models'].widget = forms.MultipleHiddenInput()
 

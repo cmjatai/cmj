@@ -1,7 +1,7 @@
-{# Cartão de vídeo (docs/specs/cms/videos.md, CMS-VID-021, 022, 024 e 032): a miniatura é a imagem da página ou a do registro do vídeo, de host da lista fechada. Recebe video e, opcional, nivel_do_titulo, o nível do título, 2 por padrão (docs/specs/cms/capa-videos.md, CMS-CVI-021). #}
+{# Cartão de vídeo (docs/specs/cms/videos.md, CMS-VID-021, 022, 024 e 032): a miniatura é a imagem da página ou a do registro do vídeo, de host da lista fechada, com o sinal de tocar no canto, como na transmissão ao vivo. Recebe video e, opcional, nivel_do_titulo, o nível do título, 2 por padrão (docs/specs/cms/capa-videos.md, CMS-CVI-021). #}
 {% with nivel=nivel_do_titulo|default:2 %}
 <article data-cms="cartao-de-video"{% if video.restrita %} data-restrita{% endif %}>
-  {% if video.imagem %}<a href="{{ video.url }}" tabindex="-1" aria-hidden="true"><img src="{{ video.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>{% endif %}
+  {% if video.imagem %}<a href="{{ video.url }}" tabindex="-1" aria-hidden="true"><img src="{{ video.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer"><svg class="v8-icone v8-tocar"><use href="#v8-i-tocar"></use></svg></a>{% endif %}
   <div>
     <h{{ nivel }}><a href="{{ video.url }}">{{ video.titulo|default:"..." }}</a></h{{ nivel }}>
     <p data-cms="dados-do-video"><small>{% if video.publicada_em %}<time datetime="{{ video.publicada_em|date:'c' }}">{{ video.publicada_em|date:"d \d\e F \d\e Y" }}</time>{% endif %}{% include "v8/partials/cms/dados_do_video.html" with dados=video.dados %}{% if video.restrita %} <span data-cms="restrita">Restrita</span>{% endif %}</small></p>

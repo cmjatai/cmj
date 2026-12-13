@@ -1,10 +1,10 @@
-{# TV Câmara, na capa (docs/specs/cms/capa-videos.md, CMS-CVI-021 a 024 e 044): os cartões da lista de vídeos, com título de terceiro nível, e o link para a seção do canal, quando o usuário a lê. Recebe dados. #}
+{# TV Câmara, na capa (docs/specs/cms/capa-videos.md, CMS-CVI-021 a 024 e 044): os cartões da lista de vídeos, com título de terceiro nível, e, na linha do título, o link para a seção do canal, quando o usuário a lê. Recebe dados. #}
 <section data-cms="capa-tv-camara" aria-labelledby="cms-capa-tv-camara">
   <h2 id="cms-capa-tv-camara">{{ dados.titulo }}</h2>
+  {% if dados.mais %}<p data-cms="veja-mais"><a href="{{ dados.mais }}">Veja mais vídeos</a></p>{% endif %}
   <ol data-cms="cartoes-de-video">
     {% for video in dados.cartoes %}
       <li>{% include "v8/partials/cms/cartao_de_video.html" with nivel_do_titulo=3 %}</li>
     {% endfor %}
   </ol>
-  {% if dados.mais %}<p data-cms="veja-mais"><a href="{{ dados.mais }}">Veja mais vídeos</a></p>{% endif %}
 </section>

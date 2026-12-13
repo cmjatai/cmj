@@ -394,15 +394,16 @@ def test_painel_na_faixa_da_marca_em_html_sem_vue(painel, fonte_do_cms, superusu
     # o título da categoria rotula a lista e não é título da página
     assert '<p class="v8-acesso-categoria-titulo" id="v8-acesso-' in trecho
     assert "<h2" not in trecho and "<h3" not in trecho
-    # o Radar e o selo, fixos no v8, com nome para leitor de tela
+    # o selo, fixo no v8, com nome para leitor de tela: ao lado do botão e, em tela
+    # estreita, dentro do painel
+    assert faixa.count('aria-label="Selo Diamante 2026 do Programa Nacional') == 2
+    # o Radar, também fixo, fica uma vez só, no rodapé (D9)
+    assert "radardatransparencia" not in faixa
+    assert html.count("radardatransparencia") == 1
     assert (
-        faixa.count(
-            'href="https://radardatransparencia.atricon.org.br" target="_blank" '
-            'rel="noopener noreferrer" aria-label="Radar da Transparência Pública"'
-        )
-        == 2
-    )
-    assert 'role="img" aria-label="Selo Diamante 2026 do Programa Nacional' in faixa
+        'href="https://radardatransparencia.atricon.org.br" target="_blank" '
+        'rel="noopener noreferrer" aria-label="Radar da Transparência Pública"'
+    ) in html[html.index('<footer class="v8-rodape">') :]
     # nos três layouts com shell, e não no minimal
     for layout, tem in (
         ("landing", True),
@@ -417,7 +418,7 @@ def test_painel_na_faixa_da_marca_em_html_sem_vue(painel, fonte_do_cms, superusu
 @pytest.mark.spec("CMS-AIN-030")
 @pytest.mark.spec("CMS-AIN-031")
 @pytest.mark.spec("CMS-AIN-033")
-def test_sem_fonte_ou_na_falha_o_painel_some_com_radar_e_selo(painel):
+def test_sem_fonte_ou_na_falha_o_painel_some_com_o_selo(painel):
     class FonteQueFalha(FonteDeMenuPadrao):
         def painel(self, usuario):
             raise RuntimeError("segredo do erro")
@@ -427,7 +428,7 @@ def test_sem_fonte_ou_na_falha_o_painel_some_com_radar_e_selo(painel):
         PortaDeMenu.registrar(FonteDeMenuPadrao())
         assert not PortaDeMenu.painel(AnonymousUser())
         html = abrir()
-        assert "v8-acesso" not in html and "radardatransparencia" not in html
+        assert "v8-acesso" not in html and "Selo Diamante" not in html
         PortaDeMenu.registrar(FonteQueFalha())
         with mock.patch.object(s_menu.logger, "error") as log:
             assert PortaDeMenu.painel(AnonymousUser()) == PainelDeAcesso()

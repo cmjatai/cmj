@@ -27,6 +27,7 @@ from cmj.cms.migrador.destaques import ChavesDeDestaque
 from cmj.cms.models import ItemDeDestaque, Pagina
 from cmj.cms.services.s_capa import (
     BlocoDeDestaquesPrincipais,
+    BlocoDeNoticiasDosParlamentares,
     ItensDoDestaque,
     NoticiasDosParlamentares,
 )
@@ -258,7 +259,9 @@ class ConferidorDaCapa:
                 "destaques",
                 f"{len(esperados)} esperados, {len(vistos)} na tela",
             )
-        esperados = [pagina.titulo for pagina in self.parlamentares.de(AnonymousUser())]
+        # na tela, os da Mesa vêm primeiro (CMS-CPL-014)
+        do_bloco = BlocoDeNoticiasDosParlamentares(noticias=self.parlamentares)
+        esperados = [c.titulo for c in do_bloco.dados(AnonymousUser()).cartoes]
         bloco = self.PARLAMENTARES.search(resposta.text)
         vistos = (
             [unescape(t).strip() for t in self.TITULO.findall(bloco.group(0))]
