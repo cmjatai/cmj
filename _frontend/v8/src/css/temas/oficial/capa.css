@@ -36,6 +36,10 @@
 
 @layer components {
   .v8-abertura {
+    container: abertura / inline-size;
+  }
+
+  .v8-abertura-miolo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     background: var(--cor-superficie);
@@ -172,19 +176,57 @@
     pointer-events: none;
   }
 
+  /*
+   * Em tela larga (D20), o texto alinha com o brasão, e a foto para na borda do conteúdo, se dissolve dos
+   * dois lados e continua até as bordas da janela, espelhada e fora de foco. O fundo é um ladrilho já
+   * desfocado, o espelho da foto e a foto, alinhado a ela: repetido, não tem emenda. Por cima, um véu da
+   * cor da superfície, mais denso atrás do texto.
+   */
   @media (width >= 64rem) {
-    /* A margem do topo fica na seção, que tem a largura da página: o texto alinha com o brasão. */
-    .v8-abertura {
-      grid-template-columns: minmax(0, 1fr) min(66%, 80rem);
-      padding-left: var(--v8-margem);
+    .v8-abertura-miolo {
+      --v8-margem: max(1.25rem, calc((100cqi - var(--largura-conteudo)) / 2 + 1.25rem));
+      --v8-foto: calc((100cqi - 2 * var(--v8-margem)) * 0.66);
+      --v8-foto-inicio: calc(100cqi - var(--v8-margem) - var(--v8-foto));
+      --v8-veu: color-mix(in srgb, var(--cor-superficie) 50%, transparent);
+      --v8-veu-do-texto: color-mix(in srgb, var(--cor-superficie) 65%, transparent);
+
+      grid-template-columns: minmax(0, 1fr) var(--v8-foto);
+      padding-inline: var(--v8-margem);
+      background:
+        linear-gradient(
+          90deg,
+          var(--v8-veu) calc(var(--v8-margem) - 16rem),
+          var(--v8-veu-do-texto) var(--v8-margem) calc(var(--v8-foto-inicio) - 2rem),
+          var(--v8-veu) calc(var(--v8-foto-inicio) + var(--v8-foto) / 2)
+        ),
+        url("/imgs/capa/fachada-fundo.webp") right var(--v8-margem) top / calc(2 * var(--v8-foto)) 100% repeat-x,
+        var(--cor-superficie);
     }
 
     .v8-abertura-texto {
       padding: 1rem clamp(1.5rem, 3vw, 3rem) 1rem 0;
     }
 
+    /* Sobre a foto, o tom suave do rótulo não alcança o contraste de 4,5 para 1. */
+    .v8-pesquisa-rotulo {
+      color: var(--cor-texto);
+    }
+
+    /* Na máscara só conta a opacidade da cor. */
     .v8-fachada {
       order: 0;
+      mask-image: linear-gradient(90deg, transparent, var(--cor-texto) 10rem calc(100% - 10rem), transparent);
+    }
+
+    /* Quem pediu mais contraste ou menos transparência lê sobre a cor lisa. */
+    :root[data-tema="contraste"] .v8-abertura-miolo {
+      background: var(--cor-superficie);
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+      .v8-abertura-miolo {
+        background: var(--cor-superficie);
+      }
     }
   }
 

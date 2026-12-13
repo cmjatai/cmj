@@ -210,7 +210,7 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   A miniatura da transmissão e a de todo cartão de vídeo, na capa e na lista, têm o sinal de tocar no
   canto de baixo, à esquerda, com 70% de opacidade, e opaco com o ponteiro sobre a miniatura (D11).
 
-  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:329`, `_frontend/v8/src/css/temas/oficial/capa.css:291`, `_frontend/v8/src/css/temas/oficial/capa.css:362-453`, `_frontend/v8/src/css/temas/oficial/elementos.css:802`, `_frontend/v8/src/css/temas/oficial/elementos.css:388`, `_frontend/v8/src/css/temas/oficial/capa.css:583`, `_frontend/v8/src/css/temas/oficial/capa.css:590`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:371`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:404-495`, `_frontend/v8/src/css/temas/oficial/elementos.css:802`, `_frontend/v8/src/css/temas/oficial/elementos.css:388`, `_frontend/v8/src/css/temas/oficial/capa.css:625`, `_frontend/v8/src/css/temas/oficial/capa.css:632`.
 
 ### Conferência
 

@@ -139,7 +139,7 @@ O `cms` não tem model de destaque ainda.
   largura, o texto da principal é 20% maior que o tamanho de base (D16). Em tela estreita, um
   fio a separa das demais.
 
-  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:291`, `_frontend/v8/src/css/temas/oficial/capa.css:319`, `_frontend/v8/src/css/temas/oficial/capa.css:604`, `_frontend/v8/src/css/temas/oficial/capa.css:617`, `_frontend/v8/src/css/temas/oficial/capa.css:641`.
+  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:361`, `_frontend/v8/src/css/temas/oficial/capa.css:646`, `_frontend/v8/src/css/temas/oficial/capa.css:659`, `_frontend/v8/src/css/temas/oficial/capa.css:683`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como
@@ -158,12 +158,12 @@ O `cms` não tem model de destaque ainda.
   zona azul e, nos outros blocos, numa cor da foto para cada um; o Acesso Rápido, com os botões na linha do título, não tem fio, e o
   aviso de ao vivo fica dentro da tarja dele (D16). A capa usa o layout de capa do v8 (`landing`),
   que não tem trilha. O nome da casa está na faixa da marca e no título da página (CMS-CAP-037).
-  Evidência: `_templates/v8/v8/cms/capa.html:5`, `_templates/v8/v8/partials/cms/capa/abertura.html:5`.
+  Evidência: `_templates/v8/v8/cms/capa.html:5`, `_templates/v8/v8/partials/cms/capa/abertura.html:6`.
 - CMS-CAP-048 [implementado] O desenho dos blocos responde à largura da tela e também à letra
   aumentada (`docs/specs/v8/barra-acessibilidade.md`, V8-ACE-020): com a letra grande, a capa usa
   menos colunas, como se a tela fosse menor, e nenhum texto sai da caixa nem da tela, de 320 px para
   cima e com a letra em até 150%. Com a letra normal, só a largura da tela decide (D19).
-  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:197`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:239`.
 - CMS-CAP-036 [implementado] A capa registra o bloco de Acesso Rápido da D17 (`acesso-rapido.md`,
   CMS-ARS-021), na ordem dele, antes dos destaques principais (D11): o mesmo bloco, em abas, da
   página do Acesso Rápido. Em tela estreita, os atalhos ficam em duas colunas. Evidência: `cmj/cms/services/s_capa.py:418`, `_templates/v8/v8/partials/cms/capa/acesso-rapido.html:1`.
@@ -178,7 +178,7 @@ O `cms` não tem model de destaque ainda.
   contorno do campo e o botão são na cor de acento, a única exceção da regra dela (`temas.md`,
   V8-TEMA-019). A
   abertura fica no `hero` do layout, na largura da página, antes dos blocos, e aparece mesmo sem
-  bloco nenhum (D11). Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:3`, `_templates/v8/v8/partials/cms/capa/abertura.html:6`.
+  bloco nenhum (D11). Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:3`, `_templates/v8/v8/partials/cms/capa/abertura.html:7`.
 - CMS-CAP-039 [implementado] Ao lado do título, em tela larga, ou acima dele, em tela estreita, a
   abertura mostra a foto da fachada da Câmara, vista entre as aletas brancas do prédio. Ao carregar
   a página, as lâminas laranja do brise, fechadas sobre a foto, se abrem uma vez, em menos de um
@@ -188,7 +188,16 @@ O `cms` não tem model de destaque ainda.
   foto original sem os dois carros que apareciam na entrada, retirados por retoque, e recortada num
   panorama de 1280 por 563 (D12). O quadro tem a proporção do panorama, que aparece inteiro, e três
   aletas o dividem em quatro vãos, com o letreiro da Câmara inteiro num deles. Só quando o texto ao
-  lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`, `_frontend/v8/src/css/temas/oficial/capa.css:171`, `_frontend/v8/src/css/temas/oficial/tokens.css:153`.
+  lado é mais alto, com a letra aumentada, o quadro o acompanha e a foto perde as bordas. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:15`, `_frontend/v8/src/css/temas/oficial/capa.css:175`, `_frontend/v8/src/css/temas/oficial/tokens.css:153`.
+- CMS-CAP-049 [implementado] Em tela larga, de 64rem (1024px) para cima, a foto termina na borda
+  direita do conteúdo, alinhada ao Acesso Rápido. Os dois lados dela se dissolvem, em 10rem, numa
+  continuação espelhada e fora de foco, que vai até as bordas da janela. Por cima da continuação há um
+  véu da cor da superfície, de 50%, e de 65% atrás do texto, onde o rótulo da pesquisa usa a cor do
+  texto para manter o contraste de 4,5 para 1 (D20). A continuação é uma imagem de fundo, de poucos
+  KB, já desfocada, com o espelho da foto e a foto lado a lado: repetida, não tem emenda. No tema de
+  alto contraste, e para quem pediu ao sistema mais contraste ou menos transparência, o fundo é liso.
+  Em tela estreita, a foto fica inteira e nítida, acima do texto.
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:202`, `_frontend/v8/src/css/temas/oficial/capa.css:218`, `_templates/v8/v8/partials/cms/capa/abertura.html:4`.
 
 ## Requisitos de segurança
 
@@ -379,6 +388,13 @@ Nenhum: a parte só lê o legado (2026-11-30).
   grades continuavam com as colunas da tela larga, e os textos estouravam: o `rem` da consulta de
   mídia não cresce com a letra. A capa virou um contêiner, cuja consulta cresce, e as duas valem
   juntas.
+- D20. A abertura em monitor grande (CMS-CAP-049). Pedido do responsável (2026-12-13): com a janela
+  maior que o site, o texto ficava na margem do conteúdo e a foto, na borda da janela, e a abertura
+  parecia torta. Formas testadas na tela: a foto contida, com a sobra em branco, na cor do fundo, em
+  areia ou em azul; contida, com a própria foto desfocada ao fundo; contida, dissolvida no branco; e de
+  ponta a ponta, com o texto num vidro fosco. Decisão: a mistura da desfocada com a dissolvida, com
+  desfoque de 15px, véu de 50% e de 65% atrás do texto e borda de 10rem, valores escolhidos por ele na
+  prévia. O efeito nasceu para a janela maior que o site e, a pedido dele, vale em toda tela larga.
 
 ## Fora do escopo
 

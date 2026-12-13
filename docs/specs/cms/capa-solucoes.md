@@ -111,10 +111,10 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   - as medidas contam em letras, e o desenho responde também à letra aumentada
     (`capa-destaques.md`, CMS-CAP-048).
 
-  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:955`, `_frontend/v8/src/css/temas/oficial/capa.css:1017`, `_frontend/v8/src/css/temas/oficial/capa.css:1106`, `_frontend/v8/src/css/temas/oficial/capa.css:1114`, `_frontend/v8/src/css/temas/oficial/capa.css:986`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:997`, `_frontend/v8/src/css/temas/oficial/capa.css:1059`, `_frontend/v8/src/css/temas/oficial/capa.css:1148`, `_frontend/v8/src/css/temas/oficial/capa.css:1156`, `_frontend/v8/src/css/temas/oficial/capa.css:1028`.
 - CMS-CSO-016 [implementado] O logotipo feito para fundo branco, como os do AssinaLegis e do
   Transferegov, vai numa plaquinha branca (`--cor-papel`), nos dois modos, como o do Radar no
-  rodapé (`acesso-informacao.md`, CMS-AIN-035; D8). Evidência: `cmj/cms/services/s_capa_solucoes.py:32`, `_frontend/v8/src/css/temas/oficial/capa.css:1066`.
+  rodapé (`acesso-informacao.md`, CMS-AIN-035; D8). Evidência: `cmj/cms/services/s_capa_solucoes.py:32`, `_frontend/v8/src/css/temas/oficial/capa.css:1108`.
 
 ## Requisitos de segurança
 

@@ -122,7 +122,7 @@ um parlamentar, 2 dos 10 cartões mudariam.
   - fora do presidente, o cartão estreito tem o retrato, deitado, em cima do texto, e o largo, ao
     lado, que preenche a altura.
 
-  Evidência: `cmj/cms/services/s_capa.py:362`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:4`, `_frontend/v8/src/css/temas/oficial/capa.css:719`.
+  Evidência: `cmj/cms/services/s_capa.py:362`, `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html:4`, `_frontend/v8/src/css/temas/oficial/capa.css:761`.
 
 ### Conferência
 

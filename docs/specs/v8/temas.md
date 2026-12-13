@@ -139,7 +139,7 @@ Regras de outras specs que mudam com esta (D2):
   `dist/`, passa de 2 MiB: acima disso o plugin do service worker interrompe o build. A exceção é
   `src/assets/mapas/`, que ele não guarda (`componentes.md`, V8-CMP-077). A foto
   original fica em `_frontend/v8/fotos/`, fora do que é publicado, e o site usa as versões
-  reduzidas de `assets/imgs/`. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:14`.
+  reduzidas de `assets/imgs/`. Evidência: `_templates/v8/v8/partials/cms/capa/abertura.html:15`.
 - V8-TEMA-029 [implementado] Grupos que aparecem lado a lado e trocam entre si, como os do Acesso
   Rápido, têm um matiz cada um: `--cor-grupo-1` (céu), `-2` (palmeira) e `-3` (ipê), com o tom suave
   para o fundo (`-suave`) e a cor do texto sobre ele (`--cor-sobre-grupo-*`). O laranja do brise não

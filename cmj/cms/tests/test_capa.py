@@ -538,6 +538,38 @@ def test_abertura_tem_a_pesquisa_sem_javascript_e_a_foto_da_camara(
     assert "http" not in foto
 
 
+@pytest.mark.spec("CMS-CAP-049")
+def test_abertura_em_tela_larga_contem_a_foto_e_a_continua_desfocada():
+    css = css_da_capa()
+    assert "container: abertura / inline-size;" in css
+    # a primeira consulta de tela larga é a da abertura
+    inicio = css.index("@media (width >= 64rem) {")
+    grande = css[inicio : css.index("\n  }\n", inicio)]
+    # a foto para na margem do conteúdo, e o ladrilho fica alinhado a ela
+    assert "padding-inline: var(--v8-margem);" in grande
+    assert (
+        'url("/imgs/capa/fachada-fundo.webp") right var(--v8-margem) top'
+        " / calc(2 * var(--v8-foto)) 100% repeat-x" in grande
+    )
+    assert "mask-image: linear-gradient(" in grande
+    # sobre a foto, o rótulo da pesquisa usa a cor do texto
+    assert re.search(r"\.v8-pesquisa-rotulo \{\s*color: var\(--cor-texto\);", grande)
+    # sem foto atrás do texto para quem precisa de contraste
+    lisos = re.findall(
+        r"v8-abertura-miolo \{\s*background: var\(--cor-superficie\);", grande
+    )
+    assert len(lisos) == 2
+    assert ':root[data-tema="contraste"] .v8-abertura-miolo' in grande
+    for preferencia in (
+        "prefers-reduced-transparency: reduce",
+        "prefers-contrast: more",
+        "forced-colors: active",
+    ):
+        assert preferencia in grande, preferencia
+    # em tela estreita, a foto fica inteira, sem ladrilho
+    assert css.count("fachada-fundo.webp") == 1
+
+
 @pytest.mark.spec("CMS-CAP-037")
 def test_capa_emite_os_metadados_da_capa_de_hoje(redacao, abrir, ligada, settings):
     settings.BASE_URL = "https://portal.exemplo.invalid"

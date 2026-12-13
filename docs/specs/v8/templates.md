@@ -220,7 +220,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-035 [implementado] Template que mostra uma imagem fixa do frontend, de `src/assets/imgs/`,
   usa a tag `{% v8_imagem 'caminho' %}`, com o caminho escrito no template. Ela dá o endereço do
   build em produção e o da pasta de origem em desenvolvimento. Imagem que é só enfeite continua no
-  CSS. Evidência: `cmj/v8/services/s_imagens.py:25`, `cmj/v8/templatetags/v8_tags.py:316`, `_templates/v8/v8/partials/cms/capa/abertura.html:14`.
+  CSS. Evidência: `cmj/v8/services/s_imagens.py:25`, `cmj/v8/templatetags/v8_tags.py:316`, `_templates/v8/v8/partials/cms/capa/abertura.html:15`.
 
 ### Includes
 
