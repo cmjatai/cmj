@@ -1,6 +1,6 @@
 # API: acesso às rotas geradas
 
-Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 051 implementadas e
+Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 052 implementadas e
 API-ACS-018, 019, 033 e 048 acordadas (2026-11-21 e 22)
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
 Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules/map_rules.py`,
@@ -8,9 +8,9 @@ Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules
 `cmj/api/views_*.py`, `cmj/api/loa/views/`, `sapl/compilacao/services/s_visibilidade.py`,
 `cmj/search/services/s_chat.py`, `cmj/arq/services/s_draft.py`, `cmj/core/services/s_auditoria.py`,
 `cmj/core/services/s_areatrabalho.py`, `cmj/loa/services/s_visibilidade.py`,
-`cmj/painelset/signals_sync_refresh.py`
+`cmj/painelset/signals_sync_refresh.py`, `cmj/painelset/consumers.py`
 Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py`,
-`cmj/painelset/tests/test_sync_refresh.py`,
+`cmj/painelset/tests/test_sync_refresh.py`, `cmj/painelset/tests/test_comandos_cronometro.py`,
 `sapl/compilacao/tests/test_visibilidade.py`, `cmj/search/tests/test_chat_service.py`,
 `cmj/arq/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
 
@@ -303,8 +303,13 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   visibilidade (API-ACS-033). (executado) Dos 93 models desses apps, só `materia/proposicao` está
   nessa condição; o v6 e o v8 já buscam pela API quando o aviso chega sem o registro. Evidência:
   `cmj/painelset/signals_sync_refresh.py:14-33`, `cmj/painelset/signals_sync_refresh.py:66-78`,
-  `autoapi/autoapi.py:378-389`, `cmj/painelset/consumers.py:165-199`,
+  `autoapi/autoapi.py:378-389`, `cmj/painelset/consumers.py:164-198`,
   `_frontend/v6/src/stores/SyncStore.js:213-235`.
+- API-ACS-052 [implementado] O canal de sincronização é a única rota de WebSocket do painel. Por ele
+  também chegam os comandos de cronômetro (iniciar, pausar, retomar, parar e acrescentar tempo), que
+  exigem `painelset.change_cronometro`: anônimo e conta sem a permissão recebem um erro, e nada é
+  executado. A permissão conferida é a da conta como foi carregada na conexão. Evidência:
+  `cmj/painelset/routing.py:6-8`, `cmj/painelset/consumers.py:84-97`.
 - API-ACS-048 [acordado] O nginx do container responde em `/api` com
   `Access-Control-Allow-Origin: *`, sem `Access-Control-Allow-Credentials`: a API é legível por
   script de qualquer origem, sem os cookies do visitante. O cabeçalho `Authorization` está entre

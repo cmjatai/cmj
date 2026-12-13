@@ -410,6 +410,9 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `parlamentares/lista-por-legislatura.md`: tela `/parlamentar` (`PathParlamentarView`, em
   `cmj/sigad/views.py`). No portal atual só vale o presidente no meio da Mesa Diretora, pela marca
   do cargo (PARL-LEG-040); o resto descreve a tela nova, adiada. Antes de mexer na Mesa dessa tela.
+- `painelset/ativacao.md`: regra `activates` das visões de painel e o catálogo fechado do que ela pode
+  consultar (`cmj/painelset/services/s_ativacao.py`). Antes de criar condição nova para uma visão ou
+  mexer na tarefa que troca a visão no ar.
 - `protocoloadm/pesquisa-documentos.md`: pesquisa de documentos administrativos em `/doc`, por
   processo (`sapl/protocoloadm/services/s_pesquisa.py`).
 - `protocoloadm/acesso-documentos.md`: regra única de quem alcança um documento administrativo

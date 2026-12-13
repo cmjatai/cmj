@@ -1,11 +1,9 @@
 # logger = logging.getLogger(__name__)
 from celery.utils.log import get_task_logger
-from django.apps import apps
-from django.db.models import F, Q
+from django.db.models import F
 
-from cmj.painelset.models import Evento, Painel, VisaoDePainel
-from sapl import sessao
-from sapl.sessao.models import SessaoPlenaria
+from cmj.painelset.models import VisaoDePainel
+from cmj.painelset.services.s_ativacao import ContextoDaVisao, InterpretadorDeAtivacao
 
 logger = get_task_logger(__name__)
 
@@ -15,6 +13,8 @@ def task_refresh_states_from_visaodepainel_function(*args, **kwargs):
     # todos os eventos não finalizados
 
     # logger.info("Iniciando atualização dos estados das visões de painel")
+
+    interpretador = InterpretadorDeAtivacao()
 
     visoes_changed = {"deactivated": [], "activated": []}
 
@@ -56,90 +56,21 @@ def task_refresh_states_from_visaodepainel_function(*args, **kwargs):
                 # print( '------------------------------------------------')
                 # print(visao.name)
 
-                activates = visao.config.get("activates", []) or []
+                regra = interpretador.ler(visao.config)
+                if regra.vazia:
+                    continue
 
-                for activate in activates:
-                    # logger.info(f"Avaliando ativação {activate}")
-                    filter_match = []
-                    for key, lookups in activate.items():
-                        # print(key, lookups)
-                        if key != "activate" or not lookups:
-                            continue
-                        try:
-                            for key_lookup, condition in lookups.items():
-                                filter_maps = {}
-                                app_label, model_name, field_name = key_lookup.split(
-                                    "__", 2
-                                )
-                                filter_maps.setdefault((app_label, model_name), {})[
-                                    field_name
-                                ] = condition["value"]
-
-                                for (
-                                    app_label,
-                                    model_name,
-                                ), filter_fields in filter_maps.items():
-                                    Model = apps.get_model(app_label, model_name)
-                                    fields_relations = dict(
-                                        [
-                                            (field.name, field.related_model)
-                                            for field in Model._meta.get_fields()
-                                            if field.is_relation
-                                            and hasattr(field, "related_model")
-                                        ]
-                                    )
-                                    for (
-                                        field_name,
-                                        related_model,
-                                    ) in fields_relations.items():
-                                        if related_model == Evento:
-                                            filter_fields[f"{field_name}"] = evento_id
-                                        elif related_model == Painel:
-                                            filter_fields[f"{field_name}"] = painel_id
-                                        elif related_model == VisaoDePainel:
-                                            filter_fields[f"{field_name}"] = visao.id
-                                        elif (
-                                            visao.sessao_id
-                                            and related_model == SessaoPlenaria
-                                        ):
-                                            filter_fields[f"{field_name}"] = (
-                                                visao.sessao_id
-                                            )
-
-                                    qs = Model.objects.filter(**filter_fields)
-
-                                    functions = condition.get("func_exec", {})
-                                    for func_name, func_value in functions.items():
-                                        if func_name == "count":
-                                            if qs.count() == func_value:
-                                                filter_match.append(True)
-                                            else:
-                                                filter_match.append(False)
-                                        elif func_name == "exists":
-                                            filter_match.append(
-                                                qs.exists()
-                                                if func_value
-                                                else not qs.exists()
-                                            )
-                            if not all(filter_match):
-                                break
-                        except Exception as e:
-                            logger.error(
-                                f"Erro ao avaliar condição de ativação da visão de painel {visao.id}: {e}"
-                            )
-                            filter_match.append(False)
-
-                        if not all(filter_match):
-                            break
-
-                    if filter_match and all(filter_match):
-                        visoes_changed["activated"].append(visao)
-                        visao_ja_ativada = True
-                    else:
-                        visoes_changed["deactivated"].append(visao)
-
-                    if visao_ja_ativada:
-                        break
+                contexto = ContextoDaVisao(
+                    evento_id=evento_id,
+                    painel_id=painel_id,
+                    visao_id=visao.id,
+                    sessao_id=visao.sessao_id,
+                )
+                if interpretador.atendida(regra, contexto):
+                    visoes_changed["activated"].append(visao)
+                    visao_ja_ativada = True
+                else:
+                    visoes_changed["deactivated"].append(visao)
 
             # se nenhuma visao foi ativada, ativar a ultima visao
             if not visao_ja_ativada and visao:
