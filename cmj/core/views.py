@@ -52,6 +52,7 @@ from cmj.core.models import (
 )
 from cmj.core.serializers import TrechoSearchSerializer, TrechoSerializer
 from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
+from cmj.core.services.s_midia_publica import CaminhoDeMidia
 from cmj.core.views_estatisticas import get_numeros
 from cmj.mixins import BuscaTextual
 from cmj.utils import make_pagination, normalize
@@ -973,7 +974,8 @@ class MediaPublicView(View):
 
         path = kwargs["path"]
 
-        if "private" in path:
+        caminho = CaminhoDeMidia(path)
+        if not caminho.e_publico:
             raise Http404
 
         if settings.DEBUG:
@@ -996,7 +998,7 @@ class MediaPublicView(View):
         response["Pragma"] = "no-cache"
         response["Expires"] = 0
 
-        response["X-Accel-Redirect"] = "/mediaredirect/{0}".format(path)
+        response["X-Accel-Redirect"] = caminho.endereco_interno
 
         return response
 

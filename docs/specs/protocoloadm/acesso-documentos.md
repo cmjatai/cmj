@@ -76,7 +76,7 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   uma área diferente da atual, apaga os vínculos anteriores e cria o novo. O cadastro de
   operadores de uma área recusa repetir o usuário na mesma área, mas não confere se ele já opera
   outra, e o banco não tem restrição que o impeça. Evidência: `cmj/core/forms_auth.py:375-386`,
-  `cmj/core/views.py:276-286`, `cmj/core/models.py:824-853`; um usuário, inativo, está em duas
+  `cmj/core/views.py:277-287`, `cmj/core/models.py:824-853`; um usuário, inativo, está em duas
   áreas, nenhuma delas com documentos (executado).
 - PADM-ACS-037 [acordado] Um usuário opera uma única área de trabalho. Confirmado pelo
   responsável em 2026-12-09. Onde o código fala em "primeira área" ou em "áreas do usuário"

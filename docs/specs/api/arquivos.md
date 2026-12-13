@@ -189,4 +189,4 @@ arquivo vem do campo do model, nunca da requisição).
 - Upload de arquivos pela API e as actions de `arq/draft` e `arq/draftmidia` que convertem,
   giram e unem PDFs: são restritas e do app `arq`.
 - Extração de assinaturas, OCR e os campos de arquivo dos models (`cmj/core/signals_functions.py`).
-- Acesso direto a `/media/` fora da API.
+- Acesso direto a `/media/` fora da API (`docs/specs/core/midia-publica.md`).

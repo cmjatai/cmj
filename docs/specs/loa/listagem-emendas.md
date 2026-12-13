@@ -418,7 +418,7 @@ mesma view, entram só no que afeta esta tela.
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
   `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:758`, `cmj/mixins.py:1078`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:738`.
+  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:739`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -481,7 +481,7 @@ mesma view, entram só no que afeta esta tela.
   `sapl/materia/models.py` também tem a restrição, mas fica num trecho que hoje não executa (depois
   de um `continue`). Nenhum template de PDF busca recurso fora do portal. Evidência:
   `cmj/utils/utils_report.py:12-52`, `cmj/utils/utils_report.py:64-70`,
-  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:754-759`,
+  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:755-760`,
   `sapl/materia/models.py:1136-1142`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,

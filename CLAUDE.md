@@ -358,6 +358,8 @@ alterar):
 - `core/extracao-assinaturas.md`: quais saves marcam e enfileiram a extração das assinaturas dos
   arquivos (o save parcial sem arquivo nem `metadata`, como o do login, não). Antes de mexer nos
   signals de extração ou num save com `update_fields` em model com arquivo.
+- `core/midia-publica.md`: rota pública `/media/`, que caminhos ela aceita e como eles chegam ao
+  nginx (`CaminhoDeMidia`). Antes de mexer nessa rota ou no `X-Accel-Redirect`.
 - `core/assinatura-pdf.md`: selos assinados pelo plugin java (protocolo, votação, certidão),
   compressão pelo tipo das seções do arquivo e conferência do que o plugin grava. Antes de mexer
   em qualquer selo ou no plugin.
