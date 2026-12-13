@@ -443,18 +443,21 @@ class CrispyLayoutFormMixin:
         return verbose_name, display
 
     def markdown(self, obj, fieldname):
+        # O markdown repassa o HTML que o texto traz, e o texto de fora das marcas é
+        # HTML do registro: tudo sai pela política rich do sanitizador.
         field = obj._meta.get_field(fieldname)
         value = getattr(obj, fieldname)
         match = markdown_regex.match(value)
 
         if not match:
-            return field.verbose_name, md.markdown(
+            mv = md.markdown(
                 value,
                 extensions=[
                     "markdown.extensions.fenced_code",
                     "markdown.extensions.codehilite",
                 ],
             )
+            return field.verbose_name, sanitize_html(mv, rich=True)
 
         groups = match.groups()
         value = groups[1]
@@ -467,7 +470,9 @@ class CrispyLayoutFormMixin:
             ],
         )
 
-        return field.verbose_name, "{}{}{}".format(groups[0], mv, groups[2])
+        return field.verbose_name, sanitize_html(
+            "{}{}{}".format(groups[0], mv, groups[2]), rich=True
+        )
 
     @property
     def layout_display(self):
