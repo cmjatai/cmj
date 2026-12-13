@@ -6,7 +6,7 @@ import re
 from django.conf import settings
 from django.db.models.fields.json import JSONField
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import models
+from django.db import models, transaction
 from django.db.models.deletion import CASCADE, PROTECT
 from django.utils.translation import gettext_lazy as _
 from unipath import Path
@@ -19,14 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class Draft(models.Model):
-
-    metadata = JSONField(
-        verbose_name=_("Metadados"),
-        blank=True,
-        null=True,
-        default=None,
-        encoder=DjangoJSONEncoder,
-    )
 
     owner = models.ForeignKey(
         get_settings_auth_user_model(),
@@ -50,14 +42,21 @@ class Draft(models.Model):
         verbose_name_plural = _("Draft")
 
     def __str__(self):
-        return self.descricao
+        return self.descricao or f"Draft {self.pk}"
 
     def delete(self, using=None, keep_parents=False):
         root_path = Path(
             settings.MEDIA_ROOT, f"cmj/private/draftmidia/{self.owner.id}/{self.id}/"
         )
-        remove_files_and_folders(os.path.dirname(root_path))
-        return models.Model.delete(self, using=using, keep_parents=keep_parents)
+        # os arquivos só saem com o registro já fora do banco
+        with transaction.atomic(using=using):
+            Draft.objects.using(using).select_for_update().filter(pk=self.pk).first()
+            apagados = models.Model.delete(self, using=using, keep_parents=keep_parents)
+            transaction.on_commit(
+                lambda: remove_files_and_folders(os.path.dirname(root_path)),
+                using=using,
+            )
+        return apagados
 
 
 def remove_files_and_folders(directory):
@@ -152,11 +151,16 @@ class DraftMidia(models.Model):
         verbose_name_plural = _("Mídias")
 
     def delete(self, using=None, keep_parents=False):
-        if self.arquivo:
-            self.clear_cache()
-            self.arquivo.delete()
+        # os arquivos só saem com o registro já fora do banco
+        with transaction.atomic(using=using):
+            apagados = models.Model.delete(self, using=using, keep_parents=keep_parents)
+            if self.arquivo:
+                transaction.on_commit(self._apagar_arquivo, using=using)
+        return apagados
 
-        return models.Model.delete(self, using=using, keep_parents=keep_parents)
+    def _apagar_arquivo(self):
+        self.clear_cache()
+        self.arquivo.delete(save=False)
 
     def save(
         self, force_insert=False, force_update=False, using=None, update_fields=None

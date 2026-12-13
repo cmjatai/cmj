@@ -278,20 +278,18 @@ def test_mensagem_so_e_gravada_em_sessao_do_usuario(dois_usuarios_com_registros)
 
 @pytest.mark.django_db
 @pytest.mark.spec("API-ACS-037")
-def test_midia_so_e_gravada_em_draft_do_usuario(dois_usuarios_com_registros):
-    ana, bia = (dois_usuarios_com_registros[n] for n in ("ana", "bia"))
+@pytest.mark.parametrize("metodo", ["post", "put", "patch"])
+def test_midia_nao_e_gravada_direto_na_rota(dois_usuarios_com_registros, metodo):
+    ana = dois_usuarios_com_registros["ana"]
     rota = "/api/arq/draftmidia/"
     midia = ana[rota]
+    dados = {"draft": midia.draft_id, "sequencia": 9, "metadata": {"a": 1}}
 
-    mover = {"draft": bia["/api/arq/draft/"].id}
-    resposta = ana["client"].patch(f"{rota}{midia.id}/", mover, format="json")
-    assert resposta.status_code == 403
-    midia.refresh_from_db()
-    assert midia.draft_id == ana["/api/arq/draft/"].id
+    caminho = rota if metodo == "post" else f"{rota}{midia.id}/"
+    resposta = getattr(ana["client"], metodo)(caminho, dados, format="json")
 
-    manter = {"draft": ana["/api/arq/draft/"].id}
-    resposta = ana["client"].patch(f"{rota}{midia.id}/", manter, format="json")
-    assert resposta.status_code == 200
+    assert resposta.status_code == 405
+    assert midia.draft.draftmidia_set.get().sequencia == midia.sequencia
 
 
 ACTIONS_DO_DRAFT = [

@@ -40,7 +40,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   portal (`cmj/v8/urls_raiz.py`), nos prefixos que o responsável desenha (D1).
 - **Legado e v8 tocados:**
   - o `BreadCrumbMiddleware`, que reescrevia o contexto de toda `TemplateResponse` fora de `/api/`
-    e fazia até seis consultas por página (`cmj/utils/__init__.py:571-616`), passa a ignorar as
+    e fazia até seis consultas por página (`cmj/utils/__init__.py:574-619`), passa a ignorar as
     páginas do v8 (CRUD-TEL-006); o comentário de `cmj/v8/views.py:6-7` foi atualizado;
   - os nomes padrão das views genéricas colidem com templates do v2018, como
     `_templates/v2018/core/trecho_filter.html`; o CRUD gerado não os usa (CRUD-TEL-005);

@@ -398,6 +398,10 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `sessao/selo-votacao.md`: selo de votação no PDF da matéria (espera de 10 minutos, substituição
   do pendente, cancelamento, posição, trava por matéria, log do plugin java). Antes de mexer no
   registro de votação ou no selo.
+- `arq/draft.md`: Draft, a oficina de PDFs em `/v6/arq/draft`: envio e conversão, edição de páginas,
+  PDF/A pela fila `cq_arq`, prazo de 30 dias (`draft_clear`) e o processo isolado que roda o
+  LibreOffice (`cmj/utils/processo_isolado.py`). Antes de mexer em `Draft`, `DraftMidia` ou em
+  conversão de documento. As outras partes do arq ainda não têm spec.
 - `parlamentares/lista-por-legislatura.md`: tela `/parlamentar` (`PathParlamentarView`, em
   `cmj/sigad/views.py`). No portal atual só vale o presidente no meio da Mesa Diretora, pela marca
   do cargo (PARL-LEG-040); o resto descreve a tela nova, adiada. Antes de mexer na Mesa dessa tela.

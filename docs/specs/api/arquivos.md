@@ -46,13 +46,13 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
 - API-ARQ-005 [observado] As actions de arquivo devolvem um `HttpResponse` pronto, que não passa
   pelos renderers: os renderers de arquivo existem para a URL com sufixo ser aceita. (executado) Um
   PDF pedido com sufixo `.abc.png` é entregue como `application/pdf`. Evidência:
-  `sapl/api/mixins.py:394-418`.
+  `sapl/api/mixins.py:398-422`.
 - API-ARQ-030 [retirada] Substituída por API-ARQ-031.
 - API-ARQ-031 [implementado] Numa URL com sufixo de arquivo, a resposta de erro de uma action chega
   em JSON, com o status dela: 401 para a página além da primeira sem autenticação (API-ARQ-027),
   403 para o arquivo original pedido por quem não é superusuário (API-ARQ-011), 400 para valor
   inválido (API-ARQ-029) e 404 para registro que não existe. Evidência:
-  `autoapi/__init__.py:21-31`, `sapl/api/mixins.py:280-286`.
+  `autoapi/__init__.py:21-31`, `sapl/api/mixins.py:284-290`.
 
 ### Entrega do arquivo
 
@@ -61,29 +61,29 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   rotas que anônimo alcança (texto de matéria, proposição e norma; anexos de norma; documentos
   acessórios; ata, pauta e anexo de sessão; diário oficial; três da LOA; documentos
   administrativos; fotografia de parlamentar e de indivíduo de painel) e 5 em rotas restritas.
-  Evidência: `sapl/api/mixins.py:333-340`, `sapl/api/views_materia.py:149-151`.
+  Evidência: `sapl/api/mixins.py:337-344`, `sapl/api/views_materia.py:149-151`.
 - API-ARQ-007 [observado] O registro é buscado em `get_queryset()` filtrado pelo id, sem
   `get_object` e sem os filtros da requisição. O mixin não confere permissão: quem decide o acesso
   é a permissão e o `get_queryset` do viewset. Evidência: `sapl/api/mixins.py:33-37`,
-  `sapl/api/mixins.py:290`.
+  `sapl/api/mixins.py:294`.
 - API-ARQ-008 [observado] Sem registro, sem o campo ou com o campo vazio, a resposta é 404.
-  Evidência: `sapl/api/mixins.py:329-340`.
+  Evidência: `sapl/api/mixins.py:333-344`.
 - API-ARQ-009 [observado] Em produção a resposta não leva o conteúdo: leva o cabeçalho
   `X-Accel-Redirect` para `/mediaredirect/<caminho do arquivo>`, e o nginx entrega o arquivo por
   uma localização interna. Com `DEBUG`, o Django lê e devolve o arquivo. Nos dois casos vai
-  `Cache-Control: no-cache`. Evidência: `sapl/api/mixins.py:388-414`,
+  `Cache-Control: no-cache`. Evidência: `sapl/api/mixins.py:392-418`,
   `docker/nginx/cmj_docker.conf:73-88`.
 - API-ARQ-010 [observado] O nome do arquivo na resposta vem de `custom_filename` do viewset,
-  quando existe, ou do nome gravado. Evidência: `sapl/api/mixins.py:372-374`,
+  quando existe, ou do nome gravado. Evidência: `sapl/api/mixins.py:376-378`,
   `sapl/api/views_materia.py:139-147`.
 - API-ARQ-011 [observado] O parâmetro `original` pede o arquivo original guardado ao lado
   (`original__`); só superusuário recebe, e os demais recebem 403 (executado). Evidência:
-  `sapl/api/mixins.py:380-386`.
+  `sapl/api/mixins.py:384-390`.
 - API-ARQ-012 [acordado] Cada entrega é registrada no log `XAccelRedirect` com o IP, o id do
   usuário, o arquivo, o navegador e a página de origem. O log vai para a saída do processo e para
   `logs/x_accel_redirect.log`, com guarda por tamanho (15 MB por arquivo e dez cópias antigas),
   no volume de logs do servidor, junto dos logs de acesso; quem o lê é quem administra o
-  servidor. Mantido assim por decisão de 2026-11-22. Evidência: `sapl/api/mixins.py:433-441`,
+  servidor. Mantido assim por decisão de 2026-11-22. Evidência: `sapl/api/mixins.py:437-445`,
   `cmj/settings/logs.py:79-87`, `cmj/settings/logs.py:119-123`, `docker/docker-compose.yaml:72`.
 
 ### Conversões a pedido do cliente
@@ -92,51 +92,52 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
 - API-ARQ-014 [observado] Em arquivo PDF, o parâmetro `page` devolve a página como PNG, na
   resolução `dpi`, ajustada a uma de cinco opções entre 72 e 300. A imagem é gravada ao lado do
   arquivo, com o nome `<arquivo>-p<página>-d<dpi>.png`. Renderizar a primeira página de um PDF de
-  13 MB levou de 0,3 a 3,4 s (medido fora da rota). Evidência: `sapl/api/mixins.py:81-117`,
-  `sapl/api/mixins.py:315-327`, `sapl/api/mixins.py:355-361`.
+  13 MB levou de 0,3 a 3,4 s (medido fora da rota). Evidência: `sapl/api/mixins.py:81-121`,
+  `sapl/api/mixins.py:319-331`, `sapl/api/mixins.py:359-365`.
 - API-ARQ-015 [retirada] Substituída por API-ARQ-021.
 - API-ARQ-027 [implementado] Sem autenticação, só a primeira página de um PDF é entregue como
   imagem. Pedir outra página responde 401, sem renderizar nem gravar nada; quem está autenticado
-  recebe qualquer página. Evidência: `sapl/api/mixins.py:355-361`.
+  recebe qualquer página. Evidência: `sapl/api/mixins.py:359-365`.
 - API-ARQ-028 [acordado] As imagens de página e as miniaturas são geradas a pedido de quem alcança
   o arquivo, inclusive anônimo, e ficam gravadas ao lado do arquivo original, no volume de mídia.
   O texto extraído fica no cache da aplicação (API-ARQ-022). Decisão de 2026-11-22, a rever (D4).
-  Evidência: `sapl/api/mixins.py:81-117`, `sapl/api/mixins.py:443-483`.
+  Evidência: `sapl/api/mixins.py:81-121`, `sapl/api/mixins.py:447-487`.
 - API-ARQ-020 [implementado] A imagem de página gravada só é reaproveitada enquanto for mais nova
   que o arquivo PDF. Se o arquivo mudou depois dela, a página é renderizada de novo e a imagem
-  gravada é substituída. Evidência: `sapl/api/mixins.py:81-95`.
+  gravada é substituída. A imagem desenhada de um arquivo que mudou nesse meio-tempo é entregue, mas
+  não é guardada. Evidência: `sapl/api/mixins.py:39-123`.
 - API-ARQ-021 [implementado] `nocache` (renderizar de novo e apagar a imagem gravada) e `grade`
   (desenhar uma grade sobre a página, sem gravar) só valem para superusuário. Para os demais,
   inclusive anônimo, são ignorados, e a resposta vem pelo caminho normal do cache. Evidência:
-  `sapl/api/mixins.py:41-44`, `sapl/api/mixins.py:304-306`.
+  `sapl/api/mixins.py:41-44`, `sapl/api/mixins.py:308-310`.
 - API-ARQ-022 [implementado] Em arquivo PDF, o parâmetro `text` devolve o texto extraído do
   documento inteiro. O texto fica no cache da aplicação por sete dias, por versão do arquivo
   (caminho, data de modificação e tamanho): só a primeira requisição de cada versão extrai.
-  Evidência: `sapl/api/mixins.py:243-259`, `sapl/api/mixins.py:352-353`.
+  Evidência: `sapl/api/mixins.py:247-263`, `sapl/api/mixins.py:356-357`.
 - API-ARQ-023 [observado] (executado) Num PDF de 13 MB e 33 páginas, `text` levou 14 s na primeira
   requisição e de 0,03 a 0,12 s nas seguintes, com cache em memória. Em `DEBUG` o cache é
-  `DummyCache`, e o texto é extraído a cada requisição. Evidência: `sapl/api/mixins.py:254-259`.
+  `DummyCache`, e o texto é extraído a cada requisição. Evidência: `sapl/api/mixins.py:258-263`.
 - API-ARQ-016 [observado] Em arquivo de imagem, o sufixo `<n>.<ext>` devolve uma miniatura de até
   `n` pixels, e `c<n>.<ext>` uma miniatura recortada conforme o recorte salvo no registro. O
   tamanho é qualquer inteiro de 1 a 99.999 informado na URL, e cada tamanho novo gera um arquivo.
   O sufixo só com a extensão (`.png`) entrega o arquivo como está. Evidência:
-  `sapl/api/mixins.py:376-378`, `sapl/api/mixins.py:443-483`.
+  `sapl/api/mixins.py:380-382`, `sapl/api/mixins.py:447-487`.
 - API-ARQ-017 [observado] O parâmetro `anon`, só para superusuário e só em PDF, cobre com tarjas
   os trechos de texto informados e as imagens da área indicada, e grava o resultado no lugar do
   arquivo. A alteração acontece numa requisição `GET`, nas condições de API-ARQ-025. Para quem não
-  é superusuário o parâmetro é ignorado. Evidência: `sapl/api/mixins.py:121-237`,
-  `sapl/api/mixins.py:344-350`.
+  é superusuário o parâmetro é ignorado. Evidência: `sapl/api/mixins.py:125-241`,
+  `sapl/api/mixins.py:348-354`.
 - API-ARQ-025 [implementado] A anonimização só é executada quando a requisição é uma navegação
   direta do navegador, isto é, URL digitada ou aberta de favorito: `Sec-Fetch-Site: none`,
   `Sec-Fetch-Mode: navigate` e `Sec-Fetch-Dest: document`. Vinda de link de outra página, de imagem
   embutida, de script ou sem esses cabeçalhos, a requisição de superusuário com `anon` recebe 403 e
   o arquivo não muda. A alteração continua numa requisição `GET`, sem etapa de confirmação, e a
   proteção depende desses cabeçalhos do navegador do superusuário: aceito na decisão de
-  2026-11-22. Evidência: `sapl/api/mixins.py:344-350`, `sapl/api/mixins.py:420-431`.
+  2026-11-22. Evidência: `sapl/api/mixins.py:348-354`, `sapl/api/mixins.py:424-435`.
 - API-ARQ-026 [acordado] Um erro durante a anonimização vai só para o log `XAccelRedirect`: a
   requisição segue e devolve o arquivo como se nada tivesse falhado, e o superusuário confere o
   resultado no PDF devolvido. Mantido assim por decisão de 2026-11-22, até existir uma tela de
-  gerenciamento da anonimização (D9). Evidência: `sapl/api/mixins.py:239-241`.
+  gerenciamento da anonimização (D9). Evidência: `sapl/api/mixins.py:243-245`.
 - API-ARQ-029 [implementado] Valor inválido num pedido de conversão responde 400, em JSON com a
   mensagem em `detail`, antes de renderizar, gerar ou gravar qualquer coisa, com ou sem sufixo de
   arquivo na URL. Vale para: `page` que não é um inteiro sem sinal, em qualquer tipo de arquivo;
@@ -144,7 +145,7 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
   de miniatura fora das formas `<n>.<ext>` e `c<n>.<ext>` com `n` de 1 a 99.999; e miniatura
   recortada (`c<n>`) de arquivo cujo registro não tem recorte. `page` e `grade` vazios contam como
   não informados, `dpi` inválido continua valendo 72 e página que o documento não tem continua
-  respondendo 404. Evidência: `sapl/api/mixins.py:266-313`, `sapl/api/mixins.py:453-474`.
+  respondendo 404. Evidência: `sapl/api/mixins.py:270-317`, `sapl/api/mixins.py:457-478`.
 
 ### Documentos administrativos
 

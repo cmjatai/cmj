@@ -9,6 +9,7 @@ from cmj.arq.models import (
     ARQCLASSE_FISICA,
     ARQCLASSE_LOGICA,
     ArqClasse,
+    ArqDoc,
     Draft,
     DraftMidia,
 )
@@ -132,3 +133,21 @@ def test_cadastro_em_lote_abre_sem_midia_pronta(admin_client, classes):
 
     assert resposta.status_code == 200
     assert "Draft a Importar:" in resposta.content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("descricao", [None, "", "Título " * 40])
+def test_cadastro_em_lote_monta_o_titulo_com_o_nome_do_draft(
+    classes, nova_midia, draft, descricao
+):
+    Draft.objects.filter(pk=draft.pk).update(descricao=descricao)
+    midia = nova_midia(estado=DraftMidia.METADATA_PDFA_PDFA)
+    form = _form(ArqDocBulkCreateForm, draft.owner, classes, [midia.id])
+
+    assert form.is_valid(), form.errors
+    form.save()
+
+    titulo = ArqDoc.objects.get().titulo
+    inicio = (descricao or f"Draft {draft.pk} - m1.pdf")[:200]
+    assert titulo.startswith(inicio)
+    assert len(titulo) <= 250

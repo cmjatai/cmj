@@ -132,7 +132,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   operador com as permissões exigidas, os das áreas em que opera. Em `protocoloadm` ele decide o
   recorte do tipo de documento e do grupo de tipos; documento administrativo, documento
   acessório, tramitação e anexação seguem a regra única dos documentos (PADM-ACS-042).
-  Evidência: `sapl/api/mixins.py:488-510`.
+  Evidência: `sapl/api/mixins.py:492-514`.
 - API-ACS-016 [retirada] Substituída por API-ACS-031.
 - API-ACS-017 [observado] (executado, sonda) Nenhum `POST`, `PUT`, `PATCH` ou `DELETE` padrão passa
   para anônimo nem para autenticado sem vínculo, em nenhuma das 215 rotas. Evidência:
@@ -210,11 +210,11 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 | --- | --- | --- |
 | `materia/proposicao` | anônimo vê só as recebidas; autor vê as suas | `sapl/api/views_materia.py:95-115` |
 | 5 de `compilacao` | visibilidade do texto articulado e da nota (API-ACS-034, 035) | `sapl/api/views_compilacao.py:22-58` |
-| 6 de `protocoloadm` | área de trabalho pública ativa ou do operador (PADM-ACS-042; tipo e grupo, pelo mixin da API-ACS-015) | `sapl/api/mixins.py:488-510`, `sapl/protocoloadm/services/s_documentoadministrativo.py:231-243` |
+| 6 de `protocoloadm` | área de trabalho pública ativa ou do operador (PADM-ACS-042; tipo e grupo, pelo mixin da API-ACS-015) | `sapl/api/mixins.py:492-514`, `sapl/protocoloadm/services/s_documentoadministrativo.py:231-243` |
 | `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py:61-67` |
 | 31 de `loa`, `loa/emendaloa` inclusive | leitura segue a visibilidade da LOA (API-ACS-051) | `cmj/api/loa/views/__init__.py:130-143` |
 | `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py:3-11` |
-| `arq/draft` e `arq/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:49-51`, `cmj/api/views_arq.py:390-392` |
+| `arq/draft` e `arq/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:100-102`, `cmj/api/views_arq.py:185-187` |
 | `search/chatsession` e `search/chatmessage` | só os do usuário (API-ACS-036) | `cmj/api/views_search.py:18-32` |
 | `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159` |
 
@@ -237,7 +237,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-033 [acordado] A visibilidade dos registros de um model na API fica no `get_queryset`
   do seu viewset, e a regra de negócio fica numa classe de serviço do app do model, que recebe o
   usuário e o queryset. É esse o ponto que o `expand` e as actions de arquivo consultam. Evidência:
-  `autoapi/autoapi.py:1120-1138`, `sapl/api/mixins.py:290`,
+  `autoapi/autoapi.py:1120-1138`, `sapl/api/mixins.py:294`,
   `sapl/compilacao/services/s_visibilidade.py:15-22`.
 - API-ACS-034 [implementado] Um texto articulado só é consultado por quem o vê nas telas: texto
   "Público" ou "Imutável Público", por todos; os demais, pelo dono ou por quem tem a permissão do
@@ -258,13 +258,11 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   `cmj/search/services/s_chat.py:1-23`, `cmj/api/views_search.py:15-47`.
 - API-ACS-037 [implementado] Em `arq/draft` e `arq/draftmidia`, cada usuário alcança só os próprios
   drafts e as mídias deles, qualquer que seja a permissão que tenha, inclusive superusuário. Vale
-  também nas actions: as do draft (`uploadfiles`, `zipfile`, `unirmidias`, `cancela_pdf2pdfa` e
-  `pdf2pdfa`) buscam o registro no `get_queryset` do viewset e respondem 404 para o de outro
-  usuário, e as da mídia, de arquivo e de conversão, só alcançam mídia de draft próprio. Anônimo
-  recebe 401. Uma mídia só é criada ou movida para um draft do próprio usuário; para o de outro, a
-  resposta é 403. Evidência: `cmj/arq/services/s_draft.py:1-23`, `cmj/api/views_arq.py:49-51`,
-  `cmj/api/views_arq.py:78`, `cmj/api/views_arq.py:257`, `cmj/api/views_arq.py:278`,
-  `cmj/api/views_arq.py:330`, `cmj/api/views_arq.py:346`, `cmj/api/views_arq.py:390-405`.
+  também nas actions, que buscam o registro no `get_queryset` do viewset: o de outro usuário
+  responde 404. Anônimo recebe 401. A mídia não é criada nem alterada direto na rota, que responde
+  405 a POST, PUT e PATCH: ela entra pelo envio e muda pelas actions, que conferem o arquivo.
+  Evidência: `cmj/arq/services/s_draft.py:1-18`, `cmj/api/views_arq.py:100-102`,
+  `cmj/api/views_arq.py:185-187`, `cmj/api/views_arq.py:190-191`, `cmj/api/views_arq.py:193-194`.
 - API-ACS-038 [retirada] Substituída por API-ACS-044 e API-ACS-046.
 - API-ACS-044 [implementado] Em `agenda/evento` e `protocoloadm/statustramitacaoadministrativo`, o
   usuário com a permissão do model alcança só os registros das áreas de trabalho em que opera,
@@ -274,7 +272,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   fica em `AreaTrabalhoService`, no app do model de área de trabalho, por valer para models de
   apps diferentes. (executado) Na base local os 498 eventos são da área pública e os 6 status se
   dividem entre a área pública e um setor administrativo. Evidência:
-  `cmj/core/services/s_areatrabalho.py:4-26`, `sapl/api/mixins.py:513-541`,
+  `cmj/core/services/s_areatrabalho.py:4-26`, `sapl/api/mixins.py:517-545`,
   `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159`,
   `cmj/agenda/views.py:15-19`, `sapl/protocoloadm/views.py:255-258`.
 - API-ACS-051 [implementado] Todo registro que pertence a uma LOA segue a visibilidade dela na

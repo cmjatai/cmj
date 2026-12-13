@@ -16,8 +16,3 @@ class DraftService:
         if not user or user.is_anonymous:
             return queryset.none()
         return queryset.filter(draft__owner=user)
-
-    @staticmethod
-    def e_dono_do_draft(user, draft):
-        """Só o dono grava mídia no draft."""
-        return bool(user and not user.is_anonymous and draft.owner_id == user.id)

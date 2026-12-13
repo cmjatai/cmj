@@ -88,9 +88,9 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
   pauta de sessão e pauta de comissão. Evidência: `cmj/sigad/models.py:872`.
 - SIGAD-DAD-031 [observado] A trilha de uma tela de fora do CMS é achada procurando a classe
   pública cujo `url_redirect` começa pelo endereço da tela ou pelo nome da rota dela. Evidência:
-  `cmj/utils/__init__.py:590`, `cmj/utils/__init__.py:612`.
+  `cmj/utils/__init__.py:593`, `cmj/utils/__init__.py:615`.
 - SIGAD-DAD-032 [observado] Duas das cinco classes de redirecionamento por view são restritas, e
-  a busca da trilha só olha classes públicas. Evidência: `cmj/utils/__init__.py:612`.
+  a busca da trilha só olha classes públicas. Evidência: `cmj/utils/__init__.py:615`.
 - SIGAD-DAD-033 [observado] Nenhuma dessas classes termina o valor em `,list`, que é a única forma
   em que a página da classe redireciona para a rota. Evidência: `cmj/sigad/views.py:353`.
 - SIGAD-DAD-034 [observado] Na trilha, as classes de redirecionamento por view somem das posições
@@ -169,7 +169,7 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
   (1.441), `banco-de-imagens` (769) e `institucional` (99); as demais classes somam 57.
   Evidência: `cmj/sigad/models.py:1279`.
 - SIGAD-DAD-072 [observado] Em 206 raízes o tipo difere do tipo padrão da classe, que só é
-  aplicado na criação pela API. Evidência: `cmj/api/serializers.py:432`.
+  aplicado na criação pela API. Evidência: `cmj/api/serializers.py:433`.
 - SIGAD-DAD-073 [observado] `old_path` está em 41.497 registros, 7.840 deles raízes, e é por ele
   que o endereço do portal anterior é redirecionado. Evidência: `cmj/sigad/views.py:629`.
 - SIGAD-DAD-074 [observado] `extra_data` só existe nas 2.590 páginas de vídeo da classe 233 e nas

@@ -410,9 +410,8 @@ class ArqDocBulkCreateForm(ModelForm):
                 draft = dm.draft
                 inst.id = None
                 inst.codigo = codigo_init
-                inst.titulo = (
-                    f'{dm.draft.descricao} - {dm.metadata["uploadedfile"]["name"]}'
-                )
+                titulo = f'{dm.draft} - {dm.metadata["uploadedfile"]["name"]}'
+                inst.titulo = titulo[: ArqDoc._meta.get_field("titulo").max_length]
                 inst.descricao = "Documento digitalizado, aplicado OCR, transformado em PDF/A e incluído automaticamente para indexação e pesquisas."
 
                 inst.save()
@@ -423,7 +422,7 @@ class ArqDocBulkCreateForm(ModelForm):
                 dm.delete()
                 codigo_init += 1
             except Exception as e:
-                logger.ERROR(e)
+                logger.exception(e)
 
         if not draft.draftmidia_set.exists():
             draft.delete()

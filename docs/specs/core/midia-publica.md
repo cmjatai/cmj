@@ -27,7 +27,7 @@ cms, em `docs/specs/cms/midia.md`.
 - CORE-MID-002 [implementado] Caminho que contém `private` responde 404, sem indicar arquivo. É a
   pasta dos arquivos que só saem pela API ou pela tela do registro, depois da permissão. Evidência:
   `cmj/core/services/s_midia_publica.py:41-47`, `cmj/core/views.py:977-979`, `sapl/utils.py:1020`,
-  `cmj/arq/models.py:92`.
+  `cmj/arq/models.py:91`.
 - CORE-MID-003 [implementado] A rota só aceita caminho de leitura única, e responde 404 aos demais:
   o que ainda muda ao ser decodificado, o que tem `..` como trecho inteiro e o que tem barra
   invertida ou caractere de controle. Vale também com `DEBUG`. Nome com `..` no meio, como

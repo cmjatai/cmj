@@ -15,14 +15,21 @@
     >
       <span
         class="inner"
-        v-if="multiple"
+        v-if="enviando"
+      >
+        Enviando e convertendo...<br>
+        <small>aguarde o fim para enviar outros arquivos</small>
+      </span>
+      <span
+        class="inner"
+        v-else-if="multiple"
       >
         Arraste seus arquivos e solte aqui,<br>
         <small>ou clique para selecionar</small>
       </span>
       <span
         class="inner"
-        v-if="!multiple"
+        v-else
       >
         Arraste seu arquivo e solte aqui,<br>
         <small>ou clique para selecionar</small>
@@ -32,6 +39,7 @@
         type="file"
         name="file"
         id="input_file_dropzone"
+        :disabled="enviando"
         @change="selectFiles"
       >
     </label>
@@ -57,10 +65,11 @@ const props = defineProps({
   pk: { type: [Number, String], required: true }
 })
 
-const emit = defineEmits(['uploaded'])
+const emit = defineEmits(['uploaded', 'interrompido'])
 
 const srcLocal = ref(props.src)
 const progress = ref('0%')
+const enviando = ref(false)
 
 watch(() => props.src, (nv) => {
   srcLocal.value = nv
@@ -68,20 +77,28 @@ watch(() => props.src, (nv) => {
 
 function selectFiles (ev) {
   const files = ev.currentTarget.files
-  if (files.length === 0) return
   sendFiles(files)
+  // sem limpar, escolher de novo o mesmo arquivo não dispara outro envio
+  ev.currentTarget.value = ''
+}
+
+function avisar (type, text) {
+  messageStore.addMessage({ type, text, timeout: type === 'success' ? 5000 : 20000 })
 }
 
 function sendFiles (files) {
+  if (files.length === 0 || enviando.value) return
   const form = new FormData()
   for (let i = 0; i < files.length; i++) {
     form.append('arquivos', files[i])
-    form.append('lastmodified', files[i].lastModified)
   }
+  enviando.value = true
+  // o destino pode mudar na tela durante o envio
+  const destino = props.pk
   Resources.Utils.postModel({
     app: 'arq',
     model: 'draft',
-    action: `${props.pk}/uploadfiles`,
+    action: `${destino}/uploadfiles`,
     form,
     progress: {
       onUploadProgress: (event) => {
@@ -91,17 +108,25 @@ function sendFiles (files) {
     }
   })
     .then((response) => {
-      progress.value = '0%'
       srcLocal.value = props.src + '?' + Date.now()
-      emit('uploaded', response)
-      messageStore.addMessage({ type: 'success', text: 'Envio de Arquivos concluído...', timeout: 5000 })
+      emit('uploaded', response, destino)
+      const falhas = response.data.falhas || []
+      falhas.forEach((falha) => avisar('danger', falha))
+      avisar('success', falhas.length ? 'Os demais arquivos foram incluídos.' : 'Envio de Arquivos concluído...')
     })
-    .catch((response) => {
-      messageStore.addMessage({
-        type: 'danger',
-        text: response.response?.data?.[0] || response.response?.data?.detail || 'Não foi possível enviar os arquivos...',
-        timeout: 10000
-      })
+    .catch((error) => {
+      const data = error.response?.data
+      if (Array.isArray(data) || data?.detail) {
+        [].concat(Array.isArray(data) ? data : data.detail).forEach((falha) => avisar('danger', falha))
+        return
+      }
+      // cortado no meio: cada arquivo já convertido entrou no draft
+      avisar('danger', 'O envio foi interrompido, e parte dos arquivos pode ter sido incluída. Confira a lista antes de enviar de novo.')
+      emit('interrompido', destino)
+    })
+    .finally(() => {
+      progress.value = '0%'
+      enviando.value = false
     })
 }
 
