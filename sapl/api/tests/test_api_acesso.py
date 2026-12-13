@@ -294,6 +294,45 @@ def test_midia_so_e_gravada_em_draft_do_usuario(dois_usuarios_com_registros):
     assert resposta.status_code == 200
 
 
+ACTIONS_DO_DRAFT = [
+    ("post", "uploadfiles"),
+    ("get", "zipfile"),
+    ("patch", "unirmidias"),
+    ("patch", "cancela_pdf2pdfa"),
+    ("patch", "pdf2pdfa"),
+]
+
+
+@pytest.mark.django_db
+@pytest.mark.spec("API-ACS-037")
+@pytest.mark.parametrize("metodo, action", ACTIONS_DO_DRAFT)
+def test_actions_do_draft_alcancam_so_os_drafts_do_usuario(
+    metodo, action, dois_usuarios_com_registros
+):
+    ana, bia = (dois_usuarios_com_registros[n] for n in ("ana", "bia"))
+    draft_da_bia = bia["/api/arq/draft/"]
+    metadata = {"ocrmypdf": {"pdfa": DraftMidia.METADATA_PDFA_AGND}}
+    midia = baker.make(DraftMidia, draft=draft_da_bia, metadata=metadata)
+    # sem mídia: a action responde sem ler arquivo nem converter nada
+    draft_da_ana = baker.make(
+        Draft, owner=ana["/api/arq/draft/"].owner, descricao="Draft vazio"
+    )
+
+    def chama(draft):
+        return getattr(ana["client"], metodo)(
+            f"/api/arq/draft/{draft.id}/{action}/?t=1"
+        )
+
+    with mock.patch("cmj.api.views_arq.tasks") as tasks:
+        assert chama(draft_da_bia).status_code == 404
+        assert tasks.mock_calls == []
+        assert chama(draft_da_ana).status_code == 200
+
+    midia.refresh_from_db()
+    assert midia.metadata == metadata
+    assert draft_da_bia.draftmidia_set.count() == 2
+
+
 ROTAS_DE_CORE_FORA_DA_API = ["user", "auditlog"]
 
 

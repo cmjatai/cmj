@@ -214,7 +214,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 | `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py:61-67` |
 | 31 de `loa`, `loa/emendaloa` inclusive | leitura segue a visibilidade da LOA (API-ACS-051) | `cmj/api/loa/views/__init__.py:130-143` |
 | `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py:3-11` |
-| `arq/draft` e `arq/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:49-51`, `cmj/api/views_arq.py:399-401` |
+| `arq/draft` e `arq/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_arq.py:49-51`, `cmj/api/views_arq.py:390-392` |
 | `search/chatsession` e `search/chatmessage` | só os do usuário (API-ACS-036) | `cmj/api/views_search.py:18-32` |
 | `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159` |
 
@@ -257,10 +257,14 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   próprio usuário; para a de outro, a resposta é 403. Evidência:
   `cmj/search/services/s_chat.py:1-23`, `cmj/api/views_search.py:15-47`.
 - API-ACS-037 [implementado] Em `arq/draft` e `arq/draftmidia`, cada usuário alcança só os próprios
-  drafts e as mídias deles, inclusive nas actions de arquivo e de conversão da mídia; anônimo
+  drafts e as mídias deles, qualquer que seja a permissão que tenha, inclusive superusuário. Vale
+  também nas actions: as do draft (`uploadfiles`, `zipfile`, `unirmidias`, `cancela_pdf2pdfa` e
+  `pdf2pdfa`) buscam o registro no `get_queryset` do viewset e respondem 404 para o de outro
+  usuário, e as da mídia, de arquivo e de conversão, só alcançam mídia de draft próprio. Anônimo
   recebe 401. Uma mídia só é criada ou movida para um draft do próprio usuário; para o de outro, a
   resposta é 403. Evidência: `cmj/arq/services/s_draft.py:1-23`, `cmj/api/views_arq.py:49-51`,
-  `cmj/api/views_arq.py:399-414`.
+  `cmj/api/views_arq.py:78`, `cmj/api/views_arq.py:257`, `cmj/api/views_arq.py:278`,
+  `cmj/api/views_arq.py:330`, `cmj/api/views_arq.py:346`, `cmj/api/views_arq.py:390-405`.
 - API-ACS-038 [retirada] Substituída por API-ACS-044 e API-ACS-046.
 - API-ACS-044 [implementado] Em `agenda/evento` e `protocoloadm/statustramitacaoadministrativo`, o
   usuário com a permissão do model alcança só os registros das áreas de trabalho em que opera,

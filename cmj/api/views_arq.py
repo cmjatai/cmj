@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageSequence
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from autoapi.autoapi import ApiViewSetConstrutor, customize
@@ -75,7 +75,7 @@ class _Draft:
     @action(detail=True, methods=["POST"])
     def uploadfiles(self, request, *args, **kwargs):
 
-        draft = Draft.objects.get(pk=kwargs["pk"])
+        draft = self.get_object()
 
         smax = (
             DraftMidia.objects.filter(draft=draft)
@@ -254,7 +254,7 @@ class _Draft:
 
             with zipfile.ZipFile(tmp, "w") as file:
 
-                draft = Draft.objects.get(pk=kwargs["pk"])
+                draft = self.get_object()
 
                 for dm in draft.draftmidia_set.all():
                     file.write(dm.arquivo.path, dm.metadata["uploadedfile"]["name"])
@@ -275,10 +275,7 @@ class _Draft:
     @action(detail=True, methods=["PATCH"])
     def unirmidias(self, request, *args, **kwargs):
 
-        try:
-            draft = Draft.objects.get(pk=kwargs["pk"])
-        except:
-            raise NotFound("Draft não encontrado!")
+        draft = self.get_object()
 
         dm_draft = list(draft.draftmidia_set.all())
 
@@ -330,10 +327,7 @@ class _Draft:
     @action(detail=True, methods=["PATCH"])
     def cancela_pdf2pdfa(self, request, *args, **kwargs):
 
-        try:
-            draft = Draft.objects.get(pk=kwargs["pk"])
-        except:
-            raise NotFound("Draft não encontrado!")
+        draft = self.get_object()
 
         dms = draft.draftmidia_set.filter(
             metadata__ocrmypdf__pdfa=DraftMidia.METADATA_PDFA_AGND
@@ -349,10 +343,7 @@ class _Draft:
     @action(detail=True, methods=["PATCH"])
     def pdf2pdfa(self, request, *args, **kwargs):
 
-        try:
-            draft = Draft.objects.get(pk=kwargs["pk"])
-        except:
-            raise NotFound("Draft não encontrado!")
+        draft = self.get_object()
 
         dms = draft.draftmidia_set.filter(
             metadata__ocrmypdf__pdfa=DraftMidia.METADATA_PDFA_NONE
