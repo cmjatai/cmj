@@ -6,6 +6,7 @@ import unicodedata
 
 import numpy
 from shapely import make_valid, set_precision, transform
+from shapely.errors import GEOSException
 from shapely.geometry import MultiPolygon, Polygon, mapping, shape
 from shapely.ops import unary_union
 
@@ -36,6 +37,12 @@ class Poligonos:
         return [
             p for parte in getattr(geometria, "geoms", ()) for p in cls.partes(parte)
         ]
+
+    @classmethod
+    def comum(cls, uma, outra):
+        """Só a área em comum. Duas que encostam têm também linha e ponto em comum, e essa
+        mistura quebra a operação seguinte."""
+        return cls.de(uma.intersection(outra), area_minima=0)
 
     @classmethod
     def unir(cls, geometrias):
@@ -114,16 +121,26 @@ class ConversorGeoJson:
 
     def para_geojson(self, geometria):
         geografica = transform(Poligonos.de(geometria), self.geografica)
-        geografica = Poligonos.de(
-            make_valid(set_precision(geografica, 10**-self.CASAS)), area_minima=0
+        bruto = mapping(
+            Poligonos.de(make_valid(self.arredondada(geografica)), area_minima=0)
         )
-        bruto = mapping(geografica)
         return self.conferir(
             {"type": "MultiPolygon", "coordinates": self.listas(bruto["coordinates"])}
         )
 
+    def arredondada(self, geometria):
+        try:
+            return set_precision(geometria, 10**-self.CASAS)
+        except GEOSException:
+            # a lasca de um centímetro, válida em metros, pode cruzar a si mesma em graus. Só
+            # ela é acertada antes: o acerto muda a ordem dos pontos
+            return set_precision(make_valid(geometria), 10**-self.CASAS)
+
     def para_utm(self, geojson):
-        return transform(shape(geojson), self.plana)
+        return self.para_utm_de(shape(geojson))
+
+    def para_utm_de(self, geometria):
+        return transform(geometria, self.plana)
 
     def geografica(self, pontos):
         return numpy.array([self.utm.para_geografica(x, y) for x, y in pontos])
@@ -153,6 +170,13 @@ class ConversorGeoJson:
                     raise GeometriaRecusada("Há contorno aberto.")
         if not geometria.is_valid:
             raise GeometriaRecusada("O contorno cruza a si mesmo.")
+        cls.conferir_limites(geometria)
+        return geojson
+
+    @classmethod
+    def conferir_limites(cls, geometria):
+        if geometria.is_empty:
+            raise GeometriaRecusada("A geometria está vazia.")
         oeste, sul, leste, norte = geometria.bounds
         if (
             oeste < cls.LIMITES[0]
@@ -161,4 +185,3 @@ class ConversorGeoJson:
             or norte > cls.LIMITES[3]
         ):
             raise GeometriaRecusada("A geometria está fora do município.")
-        return geojson

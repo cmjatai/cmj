@@ -115,7 +115,7 @@ O `cms` não tem model de destaque ainda.
 - CMS-CAP-030 [implementado] Com a troca de portal ligada e o tipo da capa ligado, a raiz do portal
   abre a capa do `cms` no v8. Com o tipo desligado, ou se a capa falhar, responde a página
   "Início" de hoje. A rota e o nome dela não mudam, e a raiz sem a troca de portal continua
-  sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:63`.
+  sendo a capa do portal atual. Evidência: `cmj/cms/views/v_capa.py:29`, `cmj/v8/urls_raiz.py:64`.
 - CMS-CAP-031 [implementado] O bloco dos destaques principais vem do destaque `noticias_destaque`: de
   cada um, a primeira imagem da página, a data da publicação, o título, que é o link para a página, o
   crédito da imagem e a descrição, sem marcação. Em tela larga, o primeiro ocupa a largura toda, e os demais ficam numa
@@ -201,7 +201,7 @@ Modelagem feita em 2026-11-30 sobre a raiz, a cópia e a API, pelos sete itens d
   do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:66`.
 - CMS-CAP-041 [implementado] Na API, o destaque e o item não são públicos: seguem a regra dos
   demais registros do `cms`, e o item só sai para quem lê a página dele (`api-acesso.md`).
-  Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:412`.
+  Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:413`.
 - CMS-CAP-042 [implementado] A capa não mostra quem criou ou alterou a página nem o destaque, nem o
   caminho do arquivo da imagem. Do destaque não sai a chave. Item da varredura: 2.
   Evidência: `cmj/cms/services/s_capa.py:85`.

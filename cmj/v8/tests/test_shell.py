@@ -1071,15 +1071,21 @@ class FontesDoV2018:
 def test_arvore_da_administracao_e_a_juncao_das_duas_fontes_do_v2018():
     completa = s_menu.MENUS[s_global.CONTEXTO_ADMINISTRACAO]
     # Depois das tabelas auxiliares vêm os grupos próprios do v8, cada um com a
-    # permissão dele: hoje, o do CMS, com as trilhas de rota.
-    arvore = [grupo for grupo in completa if not grupo.id.startswith("cms-")]
+    # permissão dele: o do CMS, com as trilhas de rota, e o do zoneamento.
+    arvore = [
+        grupo for grupo in completa if not grupo.id.startswith(("cms-", "zoneamento"))
+    ]
     proprios = completa[len(arvore) :]
     assert [(g.id, g.permissao) for g in proprios] == [
-        ("cms-estrutura", "cms.list_trilhaderota")
+        ("cms-estrutura", "cms.list_trilhaderota"),
+        ("zoneamento", "zoneamento.list_arquivodezoneamento"),
     ]
     assert [(f.id, f.rota) for f in proprios[0].filhos] == [
         ("cms-trilhaderota", "autocrud:cms:trilhaderota_list"),
         ("cms-trilhas-conferencia", "cms_trilhas_conferencia"),
+    ]
+    assert [(f.id, f.rota) for f in proprios[1].filhos] == [
+        ("zoneamento-arquivos", "zoneamento_arquivos")
     ]
     # A tela migrada troca a rota do legado pela nova; LexML não tem rota no projeto.
     migradas = {"cmj.core:trecho_list": "autocrud:core:trecho_list"}

@@ -1,0 +1,91 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{% load v8_tags %}
+{# Um arquivo da Prefeitura (docs/specs/zoneamento/atualizacao.md, ZON-ATU-018, 027, 030 e 045): a leitura, as mudanças e as publicações saem do Django; a decisão é da ilha. #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+    <a class="v8-btn" href="{{ original }}">Baixar o original</a>
+  </div>
+  <p data-zon="situacao">{{ arquivo.get_formato_display }} de {{ arquivo.data|date:"d/m/Y" }}. Situação: <strong>{{ arquivo.get_situacao_display }}</strong>.{% if arquivo.anterior %} Comparado com {{ arquivo.anterior.titulo }}, de {{ arquivo.anterior.data|date:"d/m/Y" }}.{% endif %}</p>
+  {% if arquivo.mensagem %}<p class="v8-alerta v8-alerta-aviso" data-zon="mensagem">{{ arquivo.mensagem }}</p>{% endif %}
+  {% if mais_novo %}<p class="v8-alerta v8-alerta-info" data-zon="mais-novo">Este desenho fica só para leitura: há um mais novo{% if mudancas %}, e as mudanças que ficaram sem publicar passaram para ele{% endif %}. <a href="{{ endereco_do_mais_novo }}">Abrir {{ mais_novo.titulo }}</a>.</p>{% endif %}
+  {% if arquivo.situacao == "referencia" %}<p class="v8-alerta v8-alerta-info">Este é o ponto de partida. O próximo desenho será comparado com ele.</p>{% endif %}
+  {% if arquivo.situacao == "sem_mudancas" %}<p class="v8-alerta v8-alerta-sucesso">{% if not arquivo.completo %}Nenhuma área do arquivo muda o mapa.{% else %}O desenho não traz mudança em relação ao anterior{% if leitura.no_mapa %} que o mapa já não tenha{% endif %}.{% endif %}</p>{% endif %}
+
+  {% v8_island "zoneamento-revisao" props_revisao %}
+    {% if mudancas %}
+      <h2>Mudanças</h2>
+      <p class="v8-alerta v8-alerta-aviso">Para decidir as mudanças e publicar, ative o JavaScript.</p>
+      <div class="v8-tabela-rolagem">
+        <table class="v8-tabela" data-zon="mudancas">
+          <thead><tr><th scope="col">Nº</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Hectares</th><th scope="col">Decisão</th><th scope="col">Destino</th></tr></thead>
+          <tbody>
+            {% for mudanca in mudancas %}
+              <tr><td>{{ mudanca.ordem }}</td><td>{{ mudanca.de|default:"sem zona" }}</td><td>{{ mudanca.para|default:"sem zona" }}</td><td>{{ mudanca.hectares }}</td><td>{% if mudanca.publicacao_id %}Publicada{% else %}{{ mudanca.get_decisao_display }}{% endif %}</td><td>{{ mudanca.destino|default:"" }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endv8_island %}
+
+  {% if leitura.combinacoes or leitura.areas %}
+    <h2>O que foi lido</h2>
+    {% if leitura.tipos_que_sumiram %}<p class="v8-alerta v8-alerta-aviso">Nenhuma área deste desenho é {{ leitura.tipos_que_sumiram|join:", " }}, que o anterior tinha. Confira se a camada e os tipos estão certos antes de aceitar.</p>{% endif %}
+    {% if leitura.areas %}<p>{{ leitura.areas }} área{{ leitura.areas|pluralize }} no arquivo, comparada{{ leitura.areas|pluralize }} com o mapa de hoje.</p>{% endif %}
+    {% if leitura.no_mapa %}<p>{{ leitura.no_mapa }} área{{ leitura.no_mapa|pluralize }} que {{ leitura.no_mapa|pluralize:"mudou no desenho já está,mudaram no desenho já estão" }} no mapa.</p>{% endif %}
+    {% if leitura.descartadas %}<p>{{ leitura.descartadas }} diferença{{ leitura.descartadas|pluralize }} de traço, com menos de 12 metros de largura ou de 1.000 m², {{ leitura.descartadas|pluralize:"ficou,ficaram" }} de fora.</p>{% endif %}
+  {% endif %}
+  {% if leitura.combinacoes %}
+    <p>Camada do zoneamento: {{ leitura.usadas|join:", " }}. {% if leitura.com_legenda %}Os tipos vieram da legenda do desenho.{% else %}O desenho não tem legenda que o sistema reconheça.{% endif %}</p>
+    <div class="v8-tabela-rolagem">
+      <table class="v8-tabela" data-zon="leitura">
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Áreas</th><th scope="col">Hectares</th><th scope="col">De onde veio o tipo</th><th scope="col">Hachura</th></tr></thead>
+        <tbody>
+          {% for combinacao in leitura.combinacoes %}
+            <tr><td>{% if combinacao.tipo %}{{ combinacao.tipo }}{% elif combinacao.origem %}ignorado{% else %}sem tipo{% endif %}</td><td>{{ combinacao.areas }}</td><td>{{ combinacao.hectares }}</td><td>{% if combinacao.origem == "legenda" %}legenda{% elif combinacao.origem == "pessoa" %}escolha de quem revisou{% elif combinacao.origem == "anterior" %}desenho anterior{% else %}falta dizer{% endif %}</td><td><code>{{ combinacao.combinacao }}</code></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  {% if leitura.outras %}<details><summary>Outras camadas do desenho com hachura ({{ leitura.outras|length }})</summary><p>{{ leitura.outras|join:", " }}</p></details>{% endif %}
+
+  {% if publicacoes %}
+    <h2>Publicações</h2>
+    <ul data-zon="publicacoes">
+      {% for publicacao in publicacoes %}
+        <li>
+          {{ publicacao.publicada_em|date:"d/m/Y H:i" }}{% if publicacao.publicada_por %}, por {{ publicacao.publicada_por.get_full_name|default:publicacao.publicada_por }}{% endif %}{% if publicacao.desfeita_em %}. Desfeita em {{ publicacao.desfeita_em|date:"d/m/Y H:i" }}{% endif %}.
+          {% if publicacao == desfazivel %}
+            <form method="post" action="{% url 'zoneamento_arquivo_desfazer' arquivo.pk %}" data-confirm="O mapa volta a ser o de antes desta publicação. {% if a_reler %}{% for outro in a_reler %}{% if not forloop.first %}{% if forloop.last %} e {% else %}, {% endif %}{% endif %}{{ outro.titulo }}{% endfor %} {{ a_reler|length|pluralize:"contava com ela e terá de ser lido de novo. As decisões já tomadas nele serão apagadas,contavam com ela e terão de ser lidos de novo. As decisões já tomadas neles serão apagadas" }}.{% else %}As decisões ficam guardadas, e você pode publicar de novo.{% endif %}" data-confirm-title="Desfazer a publicação" data-confirm-ok="Desfazer" data-confirm-variant="perigo">{% csrf_token %}<input type="hidden" name="publicacao" value="{{ publicacao.pk }}"><button class="v8-btn" type="submit">Desfazer</button></form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if pode_ler_de_novo or pode_descartar or pode_corrigir %}
+    <h2>Outras ações</h2>
+    {% if interrompida %}<p class="v8-alerta v8-alerta-aviso" data-zon="interrompida">A atualização do mapa foi interrompida. O mapa ficou como estava, e as decisões continuam guardadas.</p>{% endif %}
+    <div class="flex flex-wrap gap-2">
+      {% if interrompida %}
+        <form method="post" action="{% url 'zoneamento_arquivo_ler_de_novo' arquivo.pk %}">{% csrf_token %}<button class="v8-btn v8-btn-primario" type="submit">Voltar à revisão</button></form>
+      {% elif pode_ler_de_novo %}
+        <form method="post" action="{% url 'zoneamento_arquivo_ler_de_novo' arquivo.pk %}"{% if mudancas %} data-confirm="As decisões já tomadas neste arquivo serão apagadas." data-confirm-title="Ler o arquivo de novo" data-confirm-ok="Ler de novo"{% endif %}>{% csrf_token %}<button class="v8-btn" type="submit">Ler de novo</button></form>
+      {% endif %}
+      {% if pode_descartar %}<form method="post" action="{% url 'zoneamento_arquivo_descartar' arquivo.pk %}" data-confirm="O mapa não muda. O arquivo continua guardado e pode ser lido de novo." data-confirm-title="Descartar o arquivo" data-confirm-ok="Descartar" data-confirm-variant="perigo">{% csrf_token %}<button class="v8-btn v8-btn-perigo" type="submit">Descartar</button></form>{% endif %}
+    </div>
+    {% if pode_corrigir %}
+      <details class="mt-4" data-zon="corrigir">
+        <summary>Corrigir o título ou a data</summary>
+        <form class="max-w-2xl" method="post" action="{% url 'zoneamento_arquivo_corrigir' arquivo.pk %}">
+          {% csrf_token %}
+          <div class="v8-campo"><label class="v8-rotulo" for="zon-titulo">Título</label><input id="zon-titulo" class="v8-entrada" name="titulo" value="{{ arquivo.titulo }}" maxlength="160" required></div>
+          <div class="v8-campo"><label class="v8-rotulo" for="zon-data">Data do desenho</label><input id="zon-data" class="v8-entrada" type="date" name="data" value="{{ arquivo.data|date:"Y-m-d" }}" required></div>
+          <button class="v8-btn" type="submit">Guardar</button>
+        </form>
+      </details>
+    {% endif %}
+  {% endif %}
+{% endblock %}

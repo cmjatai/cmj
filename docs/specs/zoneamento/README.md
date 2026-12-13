@@ -12,6 +12,7 @@ Marcadores, IDs, ligação com testes e varredura de segurança seguem
 | [roteiro.md](./roteiro.md) | `ZON-ROT` | Decisões que valem para todo o app, regras comuns às partes e a lista das partes com o estado de cada uma |
 | [dados.md](./dados.md) | `ZON-DAD` | Parte 1: o app sem tela; os models; a leitura do texto vigente na compilação; a importação do desenho em CAD; os ajustes das leis posteriores; a carga e a conferência |
 | [tela.md](./tela.md) | `ZON-TEL` | Parte 2: a página do mapa no v8, o menu lateral, a ficha da zona, o mapa de fundo e o acesso |
+| [atualizacao.md](./atualizacao.md) | `ZON-ATU` | Parte 3: o envio do arquivo da Prefeitura na Administração, a comparação com o anterior, a revisão, a publicação com volta e a conferência das zonas |
 
 ## Limites que valem para todas as specs
 

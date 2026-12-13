@@ -49,26 +49,39 @@ export function colecoesDaEscolhida(area, estilo) {
   }
 }
 
-// Com uma área escolhida, as outras recuam: a cor dela é a que aparece.
-export function opacidades(pintar, temEscolhida = false) {
+// Com uma área escolhida, as outras recuam: a cor dela é a que aparece. Sobre outras áreas
+// (`sobre`), a cor é mais forte, para não se misturar com a de baixo.
+export function opacidades(pintar, temEscolhida = false, sobre = false) {
   if (!pintar) {
     return { pintura: 0, contorno: 0 }
+  }
+  if (sobre) {
+    return { pintura: temEscolhida ? 0.45 : 0.75, contorno: 0.9 }
   }
   return temEscolhida ? { pintura: 0.2, contorno: 0.45 } : { pintura: 0.42, contorno: 0.8 }
 }
 
+// As áreas de baixo aparecem de leve, ou com a cor normal na prévia.
+export function opacidadesDeBaixo(previa) {
+  return previa ? { pintura: 0.42, contorno: 0.8 } : { pintura: 0.14, contorno: 0.45 }
+}
+
 // `camadasDoFundo`: as camadas do estilo do fundo. Os nomes ficam por cima das áreas.
-export function montarEstilo({ camadasDoFundo, endereco, simbolos, areas, escolhida, pintar, estilo }) {
+export function montarEstilo({ camadasDoFundo, endereco, simbolos, areas, abaixo = [], previa = false, escolhida, pintar, estilo }) {
   const cores = coresDoMapa(estilo)
+  const deBaixo = colecoesDasAreas(abaixo, estilo)
+  const opacidadeDeBaixo = opacidadesDeBaixo(previa)
   const { contornos, pinturas } = colecoesDasAreas(areas, estilo)
   const daEscolhida = colecoesDaEscolhida(escolhida, estilo)
-  const { pintura, contorno } = opacidades(pintar, Boolean(escolhida))
+  const { pintura, contorno } = opacidades(pintar, Boolean(escolhida), abaixo.length > 0)
   const geojson = data => ({ type: 'geojson', data })
   return {
     version: 8,
     sprite: simbolos,
     sources: {
       fundo: { type: 'vector', url: `pmtiles://${endereco}` },
+      'abaixo-pinturas': geojson(deBaixo.pinturas),
+      'abaixo-contornos': geojson(deBaixo.contornos),
       pinturas: geojson(pinturas),
       contornos: geojson(contornos),
       sombra: geojson(daEscolhida.sombra),
@@ -76,6 +89,8 @@ export function montarEstilo({ camadasDoFundo, endereco, simbolos, areas, escolh
     },
     layers: [
       ...camadasDoFundo.filter(camada => camada.type !== 'symbol'),
+      { id: 'abaixo-pintura', type: 'fill', source: 'abaixo-pinturas', paint: { 'fill-color': ['get', 'cor'], 'fill-opacity': opacidadeDeBaixo.pintura, 'fill-antialias': false } },
+      { id: 'abaixo-contorno', type: 'line', source: 'abaixo-contornos', paint: { 'line-color': ['get', 'cor'], 'line-width': 1, 'line-opacity': opacidadeDeBaixo.contorno } },
       { id: 'areas-pintura', type: 'fill', source: 'pinturas', paint: { 'fill-color': ['get', 'cor'], 'fill-opacity': pintura, 'fill-antialias': false } },
       { id: 'areas-contorno', type: 'line', source: 'contornos', filter: ['!', ['get', 'parcial']], paint: { 'line-color': ['get', 'cor'], 'line-width': 1.2, 'line-opacity': contorno } },
       {

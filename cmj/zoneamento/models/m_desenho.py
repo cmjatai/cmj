@@ -46,6 +46,15 @@ class DesenhoDaZona(models.Model):
             "A parte que pinta por cima das outras zonas; vazio é a geometria inteira."
         ),
     )
+    prevalece = models.JSONField(
+        verbose_name=_("área dada por arquivo"),
+        blank=True,
+        null=True,
+        help_text=_(
+            "Ali a zona pinta desde a publicação, mesmo onde a redação de outra é mais "
+            "nova que a dela (ZON-ATU-039)."
+        ),
+    )
     hectares = models.DecimalField(
         verbose_name=_("área em hectares"), max_digits=10, decimal_places=1, default=0
     )

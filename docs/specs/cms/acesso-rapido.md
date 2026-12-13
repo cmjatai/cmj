@@ -154,7 +154,7 @@ Nenhum outro template ou serviço lê essas navegações.
 - CMS-ARS-011 [implementado] Com JavaScript, uma ilha mostra os grupos em abas, com o componente
   `Abas` do design system. O componente preserva os papéis ARIA e o teclado das abas
   (`docs/specs/v8/componentes.md`, V8-CMP-005). A primeira aba vem aberta, como hoje (D2).
-  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:50`, `_frontend/v8/src/core/ilhas.js:21`.
+  Evidência: `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:50`, `_frontend/v8/src/core/ilhas.js:23`.
 - CMS-ARS-012 [implementado] A ilha recebe os dados em propriedades escritas na própria página: o
   rótulo de cada grupo e de cada cartão, o link, a marca de externo e, se houver, o ícone. São os
   mesmos dados do HTML, nada a mais. A ilha não chama a API (CMS-ROT-016) e não monta HTML de

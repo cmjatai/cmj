@@ -1,4 +1,4 @@
-// Componente de mapa (docs/specs/v8/componentes.md, grupo "Mapas", V8-CMP-070 a 077, e
+// Componente de mapa (docs/specs/v8/componentes.md, grupo "Mapas", V8-CMP-070 a 078, e
 // docs/specs/v8/ds.md, V8-DS-026). A peça que fala com a MapLibre é trocada por um dublê: o que se
 // confere aqui é o estilo montado, as cores lidas dos tokens e o ciclo de vida.
 import fs from 'fs'
@@ -6,7 +6,7 @@ import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import Mapa from '~@/componentes/Mapa.vue'
-import { colecoesDasAreas, colecoesDaEscolhida, coresDosNomes, montarEstilo, opacidades } from '~@/componentes/mapas/estilo'
+import { colecoesDasAreas, colecoesDaEscolhida, coresDosNomes, montarEstilo, opacidades, opacidadesDeBaixo } from '~@/componentes/mapas/estilo'
 import { creditoDoFundo, enderecoDoArquivo, FUNDO } from '~@/componentes/mapas/fundo'
 import { areasNoPonto, contem, foraDe, limitesDe, prender } from '~@/componentes/mapas/geometria'
 import * as motor from '~@/componentes/mapas/motor'
@@ -69,6 +69,9 @@ class MapaFalso {
   }
 
   getSource(nome) {
+    if (this.semEstilo) {
+      return undefined
+    }
     return { setData: dados => { this.fontes[nome] = dados } }
   }
 
@@ -90,6 +93,11 @@ describe('geometria das áreas', () => {
     expect(areasNoPonto([B, A], [5, 5]).map(area => area.id)).toEqual(['b', 'a'])
     expect(areasNoPonto([B, A], [1, 1]).map(area => area.id)).toEqual(['a'])
     expect(areasNoPonto([B, A], [20, 1])).toEqual([])
+    // a que aparece pintada vem primeiro, mesmo que outra tenha mais precedência
+    const porBaixo = { ...B, pintura: { type: 'MultiPolygon', coordinates: [] } }
+    expect(areasNoPonto([porBaixo, { ...A, pintura: undefined }], [5, 5]).map(area => area.id)).toEqual(['a', 'b'])
+    // nenhuma pinta ali: fica a ordem em que vieram
+    expect(areasNoPonto([porBaixo, A], [5, 5]).map(area => area.id)).toEqual(['b', 'a'])
     expect(contem(A.pintura, [5, 5])).toBe(false)
     expect(contem(A.pintura, [1, 5])).toBe(true)
   })
@@ -143,6 +151,18 @@ describe('estilo do mapa', () => {
     expect(opacidades(true, true).pintura).toBeLessThan(opacidades(true).pintura)
     expect(opacidades(false, true)).toEqual({ pintura: 0, contorno: 0 })
     expect(colecoesDaEscolhida(null, ESTILO).sombra.features).toEqual([])
+  })
+
+  it('V8-CMP-078: as áreas de baixo ficam de leve, e com a cor normal na prévia', () => {
+    const pintura = (camadas, id) => camadas.find(camada => camada.id === id).paint['fill-opacity']
+    const leve = montar({ areas: [B], abaixo: [A] }).layers
+    const previa = montar({ areas: [B], abaixo: [A], previa: true }).layers
+    const ids = leve.map(camada => camada.id)
+    expect(ids.indexOf('abaixo-pintura')).toBeLessThan(ids.indexOf('areas-pintura'))
+    expect(pintura(leve, 'abaixo-pintura')).toBeLessThan(pintura(previa, 'abaixo-pintura'))
+    // por cima de outras, a cor da área não pode se misturar com a de baixo
+    expect(pintura(leve, 'areas-pintura')).toBeGreaterThan(opacidades(true).pintura)
+    expect(opacidadesDeBaixo(true)).toEqual(opacidades(true))
   })
 
   it('V8-CMP-074, ZON-TEL-032: as cores vêm dos tokens, inclusive as dos nomes', () => {
@@ -277,6 +297,24 @@ describe('componente Mapa', () => {
     mapa.ouvintes['mouseleave:areas-pintura']()
     expect(flutuante.remove).toHaveBeenCalled()
     PECAS.forEach(peca => expect(ler(peca), peca).not.toMatch(/v-html|innerHTML|setHTML/))
+  })
+
+  it('V8-CMP-078: o que chega antes de o estilo carregar é aplicado quando ele carrega', async () => {
+    // com a aba escondida, as fontes só existem quando a pessoa volta a ela
+    mapa.semEstilo = true
+    const wrapper = await montar({ areas: [], abaixo: [] })
+    await wrapper.setProps({ areas: [B], abaixo: [A], escolhida: 'b' })
+    expect(mapa.fontes).toEqual({})
+    mapa.semEstilo = false
+    mapa.fitBounds.mockClear()
+    mapa.ouvintes['style.load']()
+    const ids = fonte => mapa.fontes[fonte].features.map(f => f.properties.id)
+    expect([ids('pinturas'), ids('abaixo-pinturas')]).toEqual([['b'], ['a']])
+    expect(mapa.fontes.escolhida.features).toHaveLength(1)
+    // a câmera já estava no lugar
+    expect(mapa.fitBounds).not.toHaveBeenCalled()
+    await wrapper.setProps({ previa: true })
+    expect(mapa.pinturas['abaixo-pintura:fill-opacity']).toBe(opacidadesDeBaixo(true).pintura)
   })
 
   it('V8-CMP-074, ZON-TEL-032: o mapa é refeito quando o modo da página muda', async () => {

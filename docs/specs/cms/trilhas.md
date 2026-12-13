@@ -131,7 +131,7 @@ em somente leitura.
 
 - CMS-TRI-040 [implementado] A tela administrativa de trilhas é o CRUD gerado do registro, com a
   troca de portal ligada, e tem item no menu da Administração.
-  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:37`, `cmj/v8/services/s_menu_administracao.py:463`.
+  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:38`, `cmj/v8/services/s_menu_administracao.py:463`.
 - CMS-TRI-041 [implementado] A tela de conferência lista as rotas de página do portal, com a trilha
   que cada uma recebe e de onde ela veio: registro da rota, registro do namespace ou nenhum. Ela
   filtra as rotas sem registro e mostra os registros cujo nome não existe mais nas rotas e os
@@ -141,7 +141,7 @@ em somente leitura.
   `CMS - Estrutura`, recebe em `map_rules.py`. O grupo nasce vazio e recebe também a leitura dos
   registros de estrutura: navegação, item, atalho, regra de acesso, execução e divergência do
   migrador. Ter a permissão de listar um desses registros é o que dá a leitura dele.
-  Evidência: `cmj/globalrules/map_rules.py:401`, `cmj/cms/views/v_trilhas.py:127`.
+  Evidência: `cmj/globalrules/map_rules.py:402`, `cmj/cms/views/v_trilhas.py:127`.
 - CMS-TRI-043 [implementado] Na tela de conferência, o nome de cada rota é link: leva à edição do
   registro que decide a trilha dela, à lista dos registros da rota, quando são vários só com
   parâmetros, ou ao cadastro já com a rota preenchida, quando não há nenhum. A rota coberta só
@@ -195,7 +195,7 @@ sete itens da varredura de `docs/specs/README.md`.
   Evidência: `cmj/cms/views/v_trilhas.py:123`, `cmj/cms/services/s_trilha_registro.py:90`.
 - CMS-TRI-072 [implementado] O registro de trilha não é público na API, e a tela de conferência só
   responde a quem tem a permissão. Item da varredura: 2.
-  Evidência: `cmj/globalrules/map_rules.py:401`, `cmj/cms/views/v_trilhas.py:127`.
+  Evidência: `cmj/globalrules/map_rules.py:402`, `cmj/cms/views/v_trilhas.py:127`.
 - CMS-TRI-073 [implementado] O rótulo é texto puro, exibido com escape. O registro não guarda
   endereço: todo link da trilha vem do alvo de um atalho ou do nome de uma rota.
   Item da varredura: 4.

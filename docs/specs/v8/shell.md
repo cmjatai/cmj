@@ -101,8 +101,10 @@ quando a faixa sai da tela.
     não muda;
   - o grupo LexML fica de fora, porque as rotas dele não existem: o app não está instalado;
   - depois das tabelas auxiliares vêm os grupos próprios do v8, cada um com a permissão dele:
-    hoje, o do CMS, com as trilhas de rota e a conferência delas, que exige
-    `cms.list_trilhaderota` (`docs/specs/cms/trilhas.md`, CMS-TRI-040);
+    o do CMS, com as trilhas de rota e a conferência delas, que exige
+    `cms.list_trilhaderota` (`docs/specs/cms/trilhas.md`, CMS-TRI-040), e o do zoneamento, com os
+    arquivos da Prefeitura, que exige `zoneamento.list_arquivodezoneamento`
+    (`docs/specs/zoneamento/atualizacao.md`, ZON-ATU-060);
   - cada grupo tem um ícone próprio do sprite, para aparecer na sidebar recolhida (D2);
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
 

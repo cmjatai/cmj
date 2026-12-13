@@ -39,16 +39,16 @@ implementadas, com teste. As regras gerais da convivência estão em `roteiro.md
   rotas do CMS com as duas de conteúdo trocadas: cada uma mantém o padrão, lido da rota
   original e não redigitado, e o nome, e aponta para o despachante. As demais rotas do CMS
   passam sem mudança.
-  Evidência: `cmj/v8/urls_raiz.py:44-48`, `cmj/cms/services/s_despacho.py:235`.
+  Evidência: `cmj/v8/urls_raiz.py:45-49`, `cmj/cms/services/s_despacho.py:235`.
 - CMS-DSP-003 [implementado] O `reverse` de todo nome de rota dá o mesmo caminho nos dois conjuntos
   de rotas, e todo caminho resolve para o mesmo nome de rota nos dois.
-  Evidência: `cmj/v8/urls_raiz.py:115-116`.
+  Evidência: `cmj/v8/urls_raiz.py:116-117`.
 - CMS-DSP-004 [implementado] Sem o cookie da troca de portal, as rotas de conteúdo resolvem para as
   mesmas views de hoje: o despachante não está no caminho.
   Evidência: `cmj/urls.py:139`.
 - CMS-DSP-005 [implementado] O `cms` não importa o sigad para montar as rotas: quem monta recebe a
   lista de rotas e as views a trocar, e é o módulo das rotas da troca de portal que as informa.
-  Evidência: `cmj/cms/services/s_despacho.py:216`, `cmj/v8/urls_raiz.py:44-48`.
+  Evidência: `cmj/cms/services/s_despacho.py:216`, `cmj/v8/urls_raiz.py:45-49`.
 
 ### Decisão
 

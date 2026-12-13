@@ -1,0 +1,22 @@
+# A imagem base.0010: a base.0009 com o LibreDWG, sem refazer o resto, para não atualizar os outros
+# pacotes do sistema junto (docs/specs/zoneamento/atualizacao.md, D6). A receita inteira está em
+# Dockerfile.Pre, que já traz este passo para a próxima vez que a base for refeita.
+#
+#   sudo docker build -f docker/Dockerfile.Pre.0010 -t leandrojatai/portalcmj:base.0010 .
+#   sudo docker push leandrojatai/portalcmj:base.0010
+FROM leandrojatai/portalcmj:base.0009
+
+# Compilação do LibreDWG (dwg2dxf), que lê o desenho em DWG enviado na Administração do
+# zoneamento (docs/specs/zoneamento/atualizacao.md, D6). O resumo é o do arquivo do servidor do GNU,
+# assinado pelo mantenedor; o do GitHub é outro pacote da mesma versão.
+RUN cd /tmp && \
+    wget https://ftp.gnu.org/gnu/libredwg/libredwg-0.15.tar.xz && \
+    echo "0be320387464f1ef272cd0fdfe89ef3cebe2f9e01de53371a98e4baf6e7784ac  libredwg-0.15.tar.xz" | sha256sum -c - && \
+    tar xf libredwg-0.15.tar.xz && \
+    cd libredwg-0.15 && \
+    ./configure --disable-bindings --disable-static && \
+    make && \
+    make install-strip && \
+    ldconfig && \
+    cd / && rm -rf /tmp/libredwg-0.15* && \
+    dwg2dxf --version

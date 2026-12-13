@@ -70,6 +70,22 @@ class Zona(models.Model):
         null=True,
         on_delete=models.SET_NULL,
     )
+    recortavel = models.BooleanField(
+        verbose_name=_("reparte a cidade"),
+        default=True,
+        help_text=_(
+            "Perde a área que outra zona ganha; desmarcada, é desenhada por cima das "
+            "outras."
+        ),
+    )
+    criada_em = models.ForeignKey(
+        "zoneamento.ArquivoDeZoneamento",
+        verbose_name=_("criada na revisão do arquivo"),
+        related_name="zonas_criadas",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
 
     service = ServicoDeRegistroDoZoneamento()
 

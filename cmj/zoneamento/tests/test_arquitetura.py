@@ -30,6 +30,14 @@ def test_app_registrado_com_o_rotulo():
     assert "cmj.zoneamento" in settings.INSTALLED_APPS
 
 
+def e_tarefa(relativo, no):
+    """Função de ``tasks/`` registrada no Celery, que exige função."""
+    return relativo.parts[0] == "tasks" and any(
+        ast.unparse(decorador).startswith("app.task(")
+        for decorador in no.decorator_list
+    )
+
+
 @pytest.mark.spec("ZON-ROT-020")
 def test_nenhuma_funcao_solta_nem_montada_dentro_de_outra():
     soltas = []
@@ -38,6 +46,7 @@ def test_nenhuma_funcao_solta_nem_montada_dentro_de_outra():
             f"{relativo}:{no.lineno}"
             for no in arvore.body
             if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not e_tarefa(relativo, no)
         ]
         for funcao in ast.walk(arvore):
             if not isinstance(funcao, ast.FunctionDef):

@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-// Mapa do design system (docs/specs/v8/componentes.md, V8-CMP-070 a 077): áreas coloridas sobre um
+// Mapa do design system (docs/specs/v8/componentes.md, V8-CMP-070 a 078): áreas coloridas sobre um
 // mapa de fundo servido pelo portal. A área escolhida ganha contorno forte, o resto escurece e a
 // câmera a enquadra. Não faz requisição de dados: recebe as geometrias por props.
 //
@@ -18,7 +18,7 @@
 
 // 1. Imports
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { colecoesDaEscolhida, colecoesDasAreas, coresDosNomes, montarEstilo, opacidades } from '~@/componentes/mapas/estilo'
+import { colecoesDaEscolhida, colecoesDasAreas, coresDosNomes, montarEstilo, opacidades, opacidadesDeBaixo } from '~@/componentes/mapas/estilo'
 import { creditoDoFundo, enderecoDoArquivo, FUNDO } from '~@/componentes/mapas/fundo'
 import { areasNoPonto, limitesDe } from '~@/componentes/mapas/geometria'
 
@@ -33,6 +33,16 @@ const props = defineProps({
   areas: {
     type: Array,
     default: () => []
+  },
+  // Áreas mostradas de leve por baixo, sem clique: o que havia antes. Mesmo formato de `areas`.
+  abaixo: {
+    type: Array,
+    default: () => []
+  },
+  // As de baixo com a cor normal: como o conjunto fica depois.
+  previa: {
+    type: Boolean,
+    default: false
   },
   // Esconde as cores de todas e deixa só a escolhida.
   pintar: {
@@ -72,7 +82,8 @@ let desmontado = false
 // 5. Computed Properties
 // 6. Watchers
 watch(() => props.areas, trocarAreas)
-watch(() => props.pintar, aplicarOpacidades)
+watch(() => props.abaixo, trocarAbaixo)
+watch(() => [props.pintar, props.previa], aplicarOpacidades)
 watch(escolhida, () => {
   desenharEscolhida()
   enquadrar()
@@ -98,6 +109,9 @@ onMounted(async () => {
     emit('falha')
     return
   }
+  // as fontes só existem depois do primeiro quadro, que não vem com a aba escondida: o que mudou até lá
+  // é aplicado aqui, e de novo quando o estilo é refeito
+  mapa.on('style.load', preencher)
   flutuante = motor.rotuloFlutuante()
   mapa.on('click', aoClicar)
   mapa.on('mousemove', 'areas-pintura', aoPassar)
@@ -148,6 +162,8 @@ function estilo() {
     endereco: enderecoDoArquivo(FUNDO.arquivo),
     simbolos: enderecoDoArquivo(escuro() ? FUNDO.simbolos.escuro : FUNDO.simbolos.claro),
     areas: props.areas,
+    abaixo: props.abaixo,
+    previa: props.previa,
     escolhida: areaEscolhida(),
     pintar: props.pintar,
     estilo: calculado()
@@ -163,14 +179,30 @@ function trocar(fonte, dados) {
   mapa?.getSource(fonte)?.setData(dados)
 }
 
-function trocarAreas() {
+function desenharAreas() {
   const { contornos, pinturas } = colecoesDasAreas(props.areas, calculado())
   trocar('contornos', contornos)
   trocar('pinturas', pinturas)
   desenharEscolhida()
+}
+
+function preencher() {
+  desenharAreas()
+  trocarAbaixo()
+}
+
+function trocarAreas() {
+  desenharAreas()
   if (escolhida.value) {
     enquadrar()
   }
+}
+
+function trocarAbaixo() {
+  const { contornos, pinturas } = colecoesDasAreas(props.abaixo, calculado())
+  trocar('abaixo-contornos', contornos)
+  trocar('abaixo-pinturas', pinturas)
+  aplicarOpacidades()
 }
 
 function desenharEscolhida() {
@@ -184,7 +216,10 @@ function aplicarOpacidades() {
   if (!mapa?.getLayer('areas-pintura')) {
     return
   }
-  const { pintura, contorno } = opacidades(props.pintar, Boolean(areaEscolhida()))
+  const { pintura, contorno } = opacidades(props.pintar, Boolean(areaEscolhida()), props.abaixo.length > 0)
+  const deBaixo = opacidadesDeBaixo(props.previa)
+  mapa.setPaintProperty('abaixo-pintura', 'fill-opacity', deBaixo.pintura)
+  mapa.setPaintProperty('abaixo-contorno', 'line-opacity', deBaixo.contorno)
   mapa.setPaintProperty('areas-pintura', 'fill-opacity', pintura)
   mapa.setPaintProperty('areas-contorno', 'line-opacity', contorno)
   mapa.setPaintProperty('areas-tracejado', 'line-opacity', contorno)

@@ -23,6 +23,7 @@ class Command(BaseCommand):
             ("Alterados", resultado.alterados),
             ("Desenhos publicados", resultado.publicados),
             ("Áreas pintadas refeitas", resultado.pintados),
+            ("Trilhas criadas", resultado.trilhas),
         ):
             self.stdout.write(f"{titulo}: {len(itens)}")
             for item in itens:

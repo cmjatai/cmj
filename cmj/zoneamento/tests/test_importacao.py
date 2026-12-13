@@ -13,6 +13,7 @@ from cmj.zoneamento.importacao.cad import (
     ConversorDeDwg,
     FalhaDoCad,
     LeitorDeDxf,
+    LimitesDoProcesso,
 )
 from cmj.zoneamento.importacao.coordenadas import (
     ConferenteDePerimetro,
@@ -119,6 +120,41 @@ def test_conversor_que_falha_ou_demora_e_recusado(tmp_path, corpo, limite, motiv
             pass
 
 
+@pytest.mark.spec("ZON-ATU-086")
+def test_conversor_roda_com_limites_e_sem_o_ambiente_da_aplicacao(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("SEGREDO_DE_TESTE", "x")
+    corpo = '{ ulimit -t; ulimit -v; ulimit -f; ulimit -c; pwd; env; } > "$4"'
+    falso = ConversorFalso(tmp_path, corpo)
+    conversor = ConversorDeDwg(programa=str(falso.programa), limite=7)
+    with conversor.dxf(falso.dwg) as caminho:
+        processador, memoria, saida, despejo, pasta, *ambiente = (
+            caminho.read_text().splitlines()
+        )
+        assert pasta == str(caminho.parent)
+    assert (processador, despejo) == ("7", "0")
+    assert int(memoria) * 1024 == LimitesDoProcesso.MEMORIA
+    # o ``sh`` conta a saída em blocos de 512 bytes
+    assert int(saida) * 512 == LimitesDoProcesso.SAIDA
+    assert "SEGREDO_DE_TESTE" not in "\n".join(ambiente)
+    assert "DATABASE" not in "\n".join(ambiente)
+
+
+@pytest.mark.spec("ZON-ATU-017", "ZON-ATU-086")
+def test_conversor_que_estoura_a_saida_deixa_um_desenho_recusado(tmp_path, monkeypatch):
+    monkeypatch.setattr(LimitesDoProcesso.__init__, "__defaults__", (2 * 1024**3, 4096))
+    inteiro = DxfDeTeste()
+    for posicao in range(200):
+        inteiro.hachura("ANSI31", 1, quadrado(200 * posicao, 0))
+    caminho = inteiro.gravar(tmp_path / "inteiro.dxf")
+    falso = ConversorFalso(tmp_path, f'cat "{caminho}" > "$4"')
+    with ConversorDeDwg(programa=str(falso.programa)).dxf(falso.dwg) as dxf:
+        assert dxf.stat().st_size == 4096
+        with pytest.raises(FalhaDoCad, match="foi cortado"):
+            list(LeitorDeDxf(dxf).entidades({"HATCH"}, {"zoneamentos"}))
+
+
 @pytest.mark.spec("ZON-DAD-082")
 def test_sem_conversor_ou_sem_arquivo_a_mensagem_e_clara(tmp_path):
     falso = ConversorFalso(tmp_path, "exit 0")
@@ -193,6 +229,17 @@ def test_tipo_vem_da_legenda_pelo_padrao_e_pela_cor(tmp_path):
 
 
 # GeoJSON
+
+
+@pytest.mark.spec("ZON-DAD-008")
+def test_lasca_valida_em_metros_e_torta_em_graus_nao_quebra():
+    # um vazio a um milímetro da borda: em graus, a borda passa por cima dele
+    furo = [(LESTE + x, NORTE + y) for x, y in ((440, 0.001), (560, 0.001), (500, 60))]
+    forma = Polygon(quadrado(0, 0, 1000), [furo])
+    assert forma.is_valid
+    geojson = ConversorGeoJson.from_settings()
+    voltou = geojson.para_utm(geojson.para_geojson(forma))
+    assert voltou.is_valid and voltou.area == pytest.approx(forma.area, abs=20)
 
 
 @pytest.mark.spec("ZON-DAD-008")

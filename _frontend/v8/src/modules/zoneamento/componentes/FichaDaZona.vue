@@ -116,9 +116,7 @@
     </section>
 
     <footer class="mt-5 border-t border-borda pt-3 text-sm text-texto-suave">
-      Desenho: {{ zona.fonte }}<template v-if="zona.leis.length">
-        , com {{ zona.leis.join(' e ') }}
-      </template>.
+      {{ origem }}
     </footer>
   </article>
 </template>
@@ -157,6 +155,8 @@ const doTrecho = computed(() => {
   const trecho = props.zona.trechos[0]
   return props.zona.itens.find(item => trecho && item.texto.includes(trecho)) || props.zona.itens[0] || null
 })
+
+const origem = computed(() => `Desenho: ${props.zona.fonte}${props.zona.leis.length ? `, com ${props.zona.leis.join(' e ')}` : ''}.`)
 
 // 6. Watchers
 // O leitor de tela é levado ao nome da zona quando ela muda.

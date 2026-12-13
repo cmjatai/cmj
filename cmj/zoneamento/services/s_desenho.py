@@ -30,6 +30,12 @@ class ServicoDoDesenho(ServicoDeRegistroDoZoneamento):
             desenho.save()
         return desenho
 
+    def retirar(self, desenho):
+        """Tira o desenho do mapa sem pôr outro no lugar (ZON-ATU-048)."""
+        desenho.situacao = self.model.Situacao.SUBSTITUIDO
+        desenho.save(update_fields=["situacao", "modificado_em"])
+        return desenho
+
     @classmethod
     def desatualizado(cls, desenho, texto):
         """O texto vigente já não é o do desenho (ZON-DAD-026)."""

@@ -478,4 +478,18 @@ MENU_ADMINISTRACAO = (
             ),
         ),
     ),
+    # docs/specs/zoneamento/atualizacao.md, ZON-ATU-060
+    ItemMenu(
+        "zoneamento",
+        "Zoneamento",
+        icone="paleta",
+        permissao="zoneamento.list_arquivodezoneamento",
+        filhos=(
+            ItemMenu(
+                "zoneamento-arquivos",
+                "Arquivos da Prefeitura",
+                rota="zoneamento_arquivos",
+            ),
+        ),
+    ),
 )

@@ -19,9 +19,12 @@ export function contem(geometria, [x, y]) {
   return dentro
 }
 
-// As áreas que contêm o ponto, na ordem em que vieram: a primeira é a de maior precedência.
+// As áreas que contêm o ponto: primeiro a que aparece pintada ali, e as outras na ordem em que vieram,
+// da maior precedência para a menor.
 export function areasNoPonto(areas, ponto) {
-  return areas.filter(area => contem(area.geometria, ponto))
+  const ali = areas.filter(area => contem(area.geometria, ponto))
+  const pintada = ali.find(area => !area.pintura || contem(area.pintura, ponto))
+  return pintada ? [pintada, ...ali.filter(area => area !== pintada)] : ali
 }
 
 // [oeste, sul, leste, norte], ou null sem geometria.

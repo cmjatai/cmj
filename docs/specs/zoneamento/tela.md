@@ -1,7 +1,7 @@
 # Zoneamento: tela
 
 Status: implementado; dúvidas D1 e D2 decididas pelo responsável em 2026-12-12
-Última verificação: 2026-12-12 (branch `zoneamento`, sobre o commit `edf7c4198`)
+Última verificação: 2026-12-12 (branch `zoneamento-arquivo`, sobre o commit `e2bce9e3d`)
 Código principal: `cmj/zoneamento/services/s_telas.py`, `cmj/zoneamento/views/v_mapa.py`,
 `cmj/zoneamento/importacao/pintura.py`, `_templates/v8/v8/zoneamento/mapa.html`,
 `_templates/v8/v8/partials/zoneamento/zona.html`, `_frontend/v8/src/modules/zoneamento/`
@@ -32,7 +32,7 @@ com o resto escurecido.
 
 - ZON-TEL-001 [implementado] `/zoneamento` é uma página do v8 no layout `minimal`, com o mapa na janela
   inteira, sem rolagem da página.
-  Evidência: `_frontend/v8/src/css/temas/oficial/mapa.css:60`, {_frontend/v8/src/css/temas/oficial/mapa.css#.v8-mapa-tela {}, `_templates/v8/v8/zoneamento/mapa.html:1`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/mapa.css:60`, `_frontend/v8/src/css/temas/oficial/mapa.css:82`, `_templates/v8/v8/zoneamento/mapa.html:1`.
 - ZON-TEL-002 [implementado] O HTML do Django já traz, sem JavaScript, o título, a explicação, a lista das
   zonas por tipo e o texto vigente de cada uma, com o link para o dispositivo na lei. A ilha monta o
   mapa sobre isso. Com JavaScript, esse texto só aparece se a ilha não vier no tempo de espera
@@ -57,25 +57,26 @@ com o resto escurecido.
   esconde as cores e deixa só a zona escolhida.
   Evidência: `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:121`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:79`.
 - ZON-TEL-011 [implementado] Onde a lei põe mais de uma zona, pinta por cima a de redação mais recente
-  (ZON-DAD-009), e as outras aparecem pelo contorno tracejado.
-  Evidência: `cmj/zoneamento/importacao/pintura.py:32`, `cmj/zoneamento/services/s_carga.py:158`, `_frontend/v8/src/componentes/mapas/estilo.js:82`.
+  (ZON-DAD-009) ou a que recebeu a área num arquivo publicado depois (ZON-ATU-039), e as outras aparecem
+  pelo contorno tracejado.
+  Evidência: `cmj/zoneamento/importacao/pintura.py:54`, `cmj/zoneamento/services/s_pintura.py:26`, `_frontend/v8/src/componentes/mapas/estilo.js:97`.
 - ZON-TEL-012 [implementado] A zona escolhida ganha contorno forte, o resto do mapa escurece e a câmera a
   enquadra, descontando o espaço do menu, e as cores das outras zonas recuam. Quem pede menos movimento não vê a câmera viajar.
-  Evidência: `_frontend/v8/src/componentes/Mapa.vue:194`, `_frontend/v8/src/componentes/mapas/estilo.js:91`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:183`.
-- ZON-TEL-013 [implementado] Clicar num ponto com mais de uma zona escolhe a de redação mais recente, e a
+  Evidência: `_frontend/v8/src/componentes/Mapa.vue:229`, `_frontend/v8/src/componentes/mapas/estilo.js:106`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:183`.
+- ZON-TEL-013 [implementado] Clicar num ponto com mais de uma zona escolhe a que aparece pintada ali, e a
   ficha diz quais outras a lei põe ali, cada uma clicável.
-  Evidência: `cmj/zoneamento/services/s_telas.py:81`, `_frontend/v8/src/componentes/Mapa.vue:203`, `_frontend/v8/src/modules/zoneamento/componentes/FichaDaZona.vue:63`.
+  Evidência: `cmj/zoneamento/services/s_telas.py:81`, `_frontend/v8/src/componentes/Mapa.vue:238`, `_frontend/v8/src/modules/zoneamento/componentes/FichaDaZona.vue:63`.
 - ZON-TEL-014 [implementado] Clicar fora das zonas, ou fechar a ficha, desfaz a escolha.
-  Evidência: `_frontend/v8/src/componentes/Mapa.vue:203`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:72`.
+  Evidência: `_frontend/v8/src/componentes/Mapa.vue:238`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:72`.
 - ZON-TEL-015 [implementado] Com o ponteiro sobre uma zona, o nome dela aparece.
-  Evidência: `_frontend/v8/src/componentes/Mapa.vue:209`.
+  Evidência: `_frontend/v8/src/componentes/Mapa.vue:244`.
 - ZON-TEL-016 [implementado] Tudo o que se faz no mapa se faz também pela lista, com o teclado. O mapa tem
   rótulo acessível, e a cor nunca é o único sinal. Ao abrir a ficha, o foco vai para o nome da zona; ao
   fechar, volta para ela na lista.
   Evidência: `_frontend/v8/src/modules/zoneamento/componentes/MenuDasZonas.vue:44`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:198`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:10`.
 - ZON-TEL-017 [implementado] Sem suporte gráfico no navegador, ou se o mapa falhar, a lista e as fichas
   continuam funcionando, com uma mensagem.
-  Evidência: `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:63`, `_frontend/v8/src/componentes/Mapa.vue:98`.
+  Evidência: `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:63`, `_frontend/v8/src/componentes/Mapa.vue:109`.
 
 ### Menu lateral e ficha
 
@@ -84,7 +85,7 @@ com o resto escurecido.
   Evidência: `_frontend/v8/src/modules/zoneamento/componentes/MenuDasZonas.vue:32`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:40`.
 - ZON-TEL-021 [implementado] Em tela estreita, o menu vira uma gaveta na parte de baixo, que abre com o
   toque e deixa o mapa à vista.
-  Evidência: {_frontend/v8/src/css/temas/oficial/mapa.css#.v8-mapa-painel {}, `_frontend/v8/src/css/temas/oficial/mapa.css:164`.
+  Evidência: `_frontend/v8/src/css/temas/oficial/mapa.css:90`, `_frontend/v8/src/css/temas/oficial/mapa.css:199`.
 - ZON-TEL-022 [implementado] A busca filtra as zonas pelo nome e pelo que o texto delas cita, como uma rua,
   sem diferenciar acento nem caixa. A faixa responde pelo trecho que a criou, e não pelo texto inteiro
   da zona de onde saiu.
@@ -97,7 +98,7 @@ com o resto escurecido.
   e já abre com ela escolhida. Zona que não existe é ignorada.
   Evidência: `_frontend/v8/src/modules/zoneamento/zonas.js:60`, `_frontend/v8/src/modules/zoneamento/ilhas/MapaDoZoneamento.vue:208`, `cmj/zoneamento/services/s_telas.py:76`.
 - ZON-TEL-025 [implementado] Zona desatualizada (ZON-DAD-026) diz que a lei mudou depois do desenho.
-  Evidência: `_frontend/v8/src/modules/zoneamento/componentes/FichaDaZona.vue:37`, `cmj/zoneamento/services/s_desenho.py:34`.
+  Evidência: `_frontend/v8/src/modules/zoneamento/componentes/FichaDaZona.vue:37`, `cmj/zoneamento/services/s_desenho.py:40`.
 
 ### Mapa de fundo
 
@@ -110,7 +111,7 @@ com o resto escurecido.
   Evidência: `_frontend/v8/src/componentes/mapas/fundo.js:17`, `_frontend/v8/src/componentes/mapas/motor.js:44`.
 - ZON-TEL-032 [implementado] O fundo tem a versão clara e a escura, conforme o modo da página, e os nomes
   saem em português, na fonte do tema.
-  Evidência: `_frontend/v8/src/componentes/mapas/motor.js:49`, `_frontend/v8/src/componentes/Mapa.vue:107`.
+  Evidência: `_frontend/v8/src/componentes/mapas/motor.js:49`, `_frontend/v8/src/componentes/Mapa.vue:121`.
 - ZON-TEL-033 [implementado] A biblioteca do mapa e o fundo ficam em pedaços próprios do build, fora do que
   toda página carrega e fora do que o service worker guarda de antemão.
   Evidência: `_frontend/v8/vite.config.js:191`, `_frontend/v8/vite.config.js:65`.
@@ -120,7 +121,7 @@ com o resto escurecido.
 - ZON-TEL-080 [implementado] A página e o JSON exigem a permissão de leitura da zona
   (`zoneamento.list_zona`), além do cookie da troca de portal: anônimo vai ao login, autenticado sem
   permissão recebe 403, e o JSON responde 401 e 403. Item da varredura: 1.
-  Evidência: `cmj/zoneamento/views/v_mapa.py:22`, `cmj/v8/urls_raiz.py:131`.
+  Evidência: `cmj/zoneamento/views/v_mapa.py:22`, `cmj/v8/urls_raiz.py:132`.
 - ZON-TEL-081 [implementado] O serviço lê pelo contrato dos models (`visiveis`), então quem não tem a
   permissão não recebe nada nem por outra entrada. Item 1.
   Evidência: `cmj/zoneamento/services/s_telas.py:51`.

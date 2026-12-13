@@ -161,6 +161,41 @@
     border-radius: var(--raio-sm);
   }
 
+  /* A revisão de um arquivo do zoneamento (docs/specs/zoneamento/atualizacao.md, ZON-ATU-030): o
+     mapa ao lado do painel, ou em cima dele na tela estreita. */
+  .zon-revisao {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+
+  .zon-revisao-mapa {
+    height: 45dvh;
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+  }
+
+  .zon-revisao-painel {
+    padding-inline: 0.25rem;
+  }
+
+  @media (width >= 64rem) {
+    .zon-revisao {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+    }
+
+    .zon-revisao-mapa,
+    .zon-revisao-painel {
+      height: 75dvh;
+    }
+
+    .zon-revisao-painel {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
   @media (width >= 48rem) {
     .v8-mapa-seta {
       rotate: 0deg;

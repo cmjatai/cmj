@@ -17,6 +17,14 @@ class DadosVersionados:
     def from_settings(cls):
         return cls()
 
+    @classmethod
+    def reparte(cls, zona):
+        """A zona do manifesto que reparte a cidade com as outras: a do mosaico ou a que é um
+        polígono do desenho em CAD. As demais são desenhadas por cima."""
+        return zona.get("mosaico", True) or any(
+            parte["fonte"] == "base" for parte in zona.get("partes", ())
+        )
+
     def ler(self, nome):
         return json.loads((self.pasta / nome).read_text("utf-8"))
 

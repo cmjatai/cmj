@@ -57,6 +57,10 @@ GROUP_CMS_ESTRUTURA = _("CMS - Estrutura")
 
 GROUP_CMS_ACERVO = _("CMS - Acervo")
 
+# Quem envia o desenho da Prefeitura, revisa e publica (docs/specs/zoneamento/atualizacao.md,
+# ZON-ATU-080)
+GROUP_ZONEAMENTO_GESTAO = _("Zoneamento - Gestão")
+
 # Quem pode ligar o v8 nas rotas do portal (docs/specs/v8/portal.md, V8-PORTAL-014)
 GROUP_V8_TESTADORES = _("Testadores do V8")
 
@@ -81,6 +85,7 @@ CMJ_GROUPS = [
     GROUP_CMS_ESTRUTURA,
     GROUP_CMS_ACERVO,
     GROUP_V8_TESTADORES,
+    GROUP_ZONEAMENTO_GESTAO,
 ]
 
 WORKSPACE_GROUPS = [

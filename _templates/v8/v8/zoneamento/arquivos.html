@@ -1,0 +1,61 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{# Os arquivos da Prefeitura: o envio e a lista (docs/specs/zoneamento/atualizacao.md, ZON-ATU-001 e 007). #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+    <a class="v8-btn" href="{% url 'zoneamento_mapa' %}">Ver o mapa</a>
+  </div>
+
+  <section class="v8-cartao" data-zon="envio">
+    <h2 class="mt-0">Enviar o desenho da Prefeitura</h2>
+    {% if primeiro %}
+      <p class="v8-alerta v8-alerta-info">Ainda não há nenhum desenho aqui. O primeiro serve só de ponto de partida e tem de ser o de 2018, com que o mapa foi montado. A partir do segundo, o sistema mostra o que mudou.</p>
+    {% else %}
+      <p>O sistema compara o desenho com o anterior e mostra o que mudou. Nada vai ao mapa antes de você decidir.</p>
+    {% endif %}
+    {% if repetido %}<p class="v8-alerta v8-alerta-aviso">Este arquivo já foi enviado. <a href="{{ repetido }}">Abrir o envio que existe</a>.</p>{% endif %}
+    <form class="max-w-2xl" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% for erro in form.non_field_errors %}<p class="v8-alerta v8-alerta-erro" role="alert">{{ erro }}</p>{% endfor %}
+      {% for campo in form %}
+        {% if campo.name != "confirma" %}
+          <div class="v8-campo">
+            <label class="v8-rotulo" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% if campo.help_text %}<p class="text-sm text-texto-suave">{{ campo.help_text }}</p>{% endif %}
+            {% for erro in campo.errors %}<p class="v8-erro-campo" role="alert">{{ erro }}</p>{% endfor %}
+          </div>
+        {% elif campo.errors or campo.value %}
+          {# a confirmação só aparece quando o primeiro desenho não é o da base #}
+          <div class="v8-alerta v8-alerta-aviso" data-zon="confirma">
+            {% for erro in campo.errors %}<p role="alert">{{ erro }}</p>{% endfor %}
+            <label>{{ campo }} {{ campo.label }}</label>
+            <p>Escolha o arquivo de novo antes de enviar.</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button class="v8-btn v8-btn-primario" type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <h2>Enviados</h2>
+  <div class="v8-tabela-rolagem">
+    <table class="v8-tabela" data-zon="arquivos">
+      <thead><tr><th scope="col">Desenho</th><th scope="col">Data do desenho</th><th scope="col">Situação</th><th scope="col">Sem decisão</th><th scope="col">Enviado</th></tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr>
+            <td><a href="{{ linha.endereco }}">{{ linha.arquivo.titulo }}</a> <span class="text-texto-suave">{{ linha.arquivo.get_formato_display }}</span></td>
+            <td>{{ linha.arquivo.data|date:"d/m/Y" }}</td>
+            <td>{{ linha.arquivo.get_situacao_display }}{% if linha.parado %} (parado){% endif %}</td>
+            <td>{{ linha.sem_decisao|default:"" }}</td>
+            <td>{{ linha.arquivo.enviado_em|date:"d/m/Y H:i" }}{% if linha.arquivo.enviado_por %}, por {{ linha.arquivo.enviado_por.get_full_name|default:linha.arquivo.enviado_por }}{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Nenhum arquivo enviado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "v8/partials/autocrud/paginacao.html" %}
+{% endblock %}

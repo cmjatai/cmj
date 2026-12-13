@@ -64,7 +64,7 @@ class ServicoDoMapa:
         endereço, se existir."""
         desenhos = list(
             self.publicados(usuario)
-            .defer("geometria", "pintura")
+            .defer("geometria", "pintura", "prevalece")
             .select_related("zona__tipo", "zona__dispositivo")
         )
         textos = self.leitor.das_zonas([desenho.zona for desenho in desenhos])

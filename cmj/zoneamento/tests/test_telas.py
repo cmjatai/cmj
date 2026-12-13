@@ -204,6 +204,16 @@ def test_pinta_por_cima_a_redacao_mais_recente():
     assert pinturas[2] == {"type": "MultiPolygon", "coordinates": []}
 
 
+@pytest.mark.spec("ZON-ATU-039", "ZON-ATU-047")
+def test_a_carga_mantem_o_que_um_arquivo_deu_a_zona(cenario):
+    dada = ConversorGeoJson.from_settings().para_geojson(Polygon(quadrado(0, 0, 50)))
+    publicados = DesenhoDaZona.objects.filter(situacao="publicado")
+    publicados.filter(zona__slug="zr1").update(prevalece=dada)
+    cenario.areas["zr1"] = quadrado(0, 0, 420)
+    assert "zr1" in cenario.carregar().publicados
+    assert publicados.get(zona__slug="zr1").prevalece == dada
+
+
 @pytest.mark.spec("ZON-TEL-011")
 def test_carga_grava_a_pintura_e_a_segunda_nao_muda_nada(cenario):
     pinturas = dict(

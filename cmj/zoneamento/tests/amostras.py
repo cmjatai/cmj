@@ -22,8 +22,11 @@ def quadrado(x, y, lado=100.0):
 class DxfDeTeste:
     """Escreve um DXF mínimo, com a quebra de linha dentro de texto que o conversor deixa."""
 
+    COMECO = ["  0", "SECTION", "  2", "ENTITIES"]
+
     def __init__(self):
-        self.linhas = ["  0", "SECTION", "  2", "ENTITIES"]
+        self.linhas = [*self.COMECO]
+        self.blocos = []
 
     def par(self, codigo, valor):
         self.linhas += [f"{codigo:>3}", str(valor)]
@@ -33,10 +36,27 @@ class DxfDeTeste:
         self.par(0, "TEXT").par(8, camada).par(10, x).par(20, y).par(1, texto)
         return self
 
-    def hachura(self, padrao, cor, *aneis, camada="zoneamentos"):
+    def bloco(self, nome, conteudo):
+        """Define um bloco com as entidades de outro ``DxfDeTeste``."""
+        self.blocos += ["  0", "BLOCK", "  8", "0", "  2", nome]
+        self.blocos += [*conteudo.linhas[len(self.COMECO) :], "  0", "ENDBLK"]
+        return self
+
+    def inserir(self, nome, camada="0"):
+        return self.par(0, "INSERT").par(8, camada).par(2, nome).par(10, 0).par(20, 0)
+
+    def hachura(
+        self, padrao, cor, *aneis, camada="zoneamentos", exata=None, prancha=False
+    ):
         """Cada anel: lista de pontos (linhas) ou ``{"polilinha": [(x, y, curva)]}`` ou
-        ``{"circulo": (x, y, raio)}``."""
-        self.par(0, "HATCH").par(8, camada).par(62, cor).par(2, padrao)
+        ``{"circulo": (x, y, raio)}``. ``exata``: a cor sem arredondar."""
+        self.par(0, "HATCH")
+        if prancha:
+            self.par(67, 1)
+        self.par(8, camada).par(62, cor)
+        if exata is not None:
+            self.par(420, exata)
+        self.par(2, padrao)
         self.par(91, len(aneis))
         for anel in aneis:
             if isinstance(anel, list):
@@ -55,10 +75,42 @@ class DxfDeTeste:
         return self
 
     def gravar(self, caminho):
-        linhas = [*self.linhas, "  0", "MTEXT", "  1", "texto", "partido em linhas"]
+        blocos = ["  0", "SECTION", "  2", "BLOCKS", *self.blocos, "  0", "ENDSEC"]
+        linhas = [
+            *blocos,
+            *self.linhas,
+            "  0",
+            "MTEXT",
+            "  1",
+            "texto",
+            "partido em linhas",
+        ]
         linhas += ["  0", "ENDSEC", "  0", "EOF"]
         caminho.write_text("\n".join(linhas) + "\n", "utf-8")
         return caminho
+
+
+class CidadeEmDxf(DxfDeTeste):
+    """Um desenho da Prefeitura: as áreas de cada tipo e a legenda, com uma hachura por tipo.
+    ``fora_da_legenda``: os tipos que a legenda não explica."""
+
+    LEGENDA = ("ZR-01", "ZR-02", "ZR-03", "ZE", "ZI")
+
+    def __init__(self, areas, fora_da_legenda=(), camada="zoneamentos", legenda=True):
+        super().__init__()
+        self.camada = camada
+        for tipo, cantos in areas:
+            self.hachura("ANSI31", self.cor(tipo), cantos, camada=camada)
+        for linha, tipo in enumerate(self.LEGENDA if legenda else ()):
+            if tipo in fora_da_legenda:
+                continue
+            y = 5000 + 200 * linha
+            self.hachura("ANSI31", self.cor(tipo), quadrado(-900, y), camada=camada)
+            self.texto(tipo, LESTE - 780, NORTE + y + 40, camada="LEGENDA")
+
+    @classmethod
+    def cor(cls, tipo):
+        return cls.LEGENDA.index(tipo) + 1
 
 
 class MapaDeTeste:

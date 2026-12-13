@@ -217,9 +217,9 @@ couber no prazo.
   alias `~@/` e `<script setup>`. Drawers, modals e toasts vêm de `~@/overlays/`, e toda
   requisição passa por `~@/http/client`. Não tem Bootstrap, jQuery nem axios. As rotas ficam em
   `cmj/v8/urls.py`, sob `^v8/`, e tudo o que o v8 cria responde em `/v8/...`. A exceção são as
-  páginas migradas: com a troca de portal (cookie `v8_portal`, que só o superusuário e o grupo
-  "Testadores do V8" emitem), elas respondem nos caminhos do portal, por `cmj/v8/urls_raiz.py`
-  (`docs/specs/v8/portal.md`). Assim já respondem as telas do cms, do transferegov, do zoneamento e do
+  páginas migradas: com a troca de portal (cookie `v8_portal`, que só o superusuário e os
+  grupos "Testadores do V8" e "Zoneamento - Gestão" emitem), elas respondem nos caminhos do portal,
+  por `cmj/v8/urls_raiz.py` (`docs/specs/v8/portal.md`). Assim já respondem as telas do cms, do transferegov, do zoneamento e do
   CRUD gerado, além da demonstração e do design system (`/v8/ds/`, com temas nomeados e componentes base
   sobre o Reka UI).
 - Componente **novo** no v6 e no v8 segue a ordem de seções em `<script setup>`: `// 1. Imports`,
@@ -379,7 +379,9 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
   Antes de criar ou mexer em `cmj/transferegov`.
 - `zoneamento/README.md`: índice do `zoneamento`, o mapa das zonas urbanas. O `roteiro.md` diz a
   próxima parte, e o `dados.md`, de onde vem cada desenho, a carga (`zoneamento_carregar`) e a
-  conferência. Antes de mexer em `cmj/zoneamento` ou mudar um perímetro.
+  conferência. O `atualizacao.md` é o envio do desenho da Prefeitura pela Administração, da leitura à
+  publicação e à volta. Antes de mexer em `cmj/zoneamento`, mudar um perímetro ou tirar o conversor de
+  DWG (LibreDWG) da imagem base.
 - `loa/fases-emenda.md` (fases da emenda), `loa/edicao-emenda.md` (criação e edição da emenda, API
   e autosave), `loa/edicao-agrupamento.md` (agrupamento, registros contábeis, emendas coletivas e
   autosave).

@@ -56,7 +56,9 @@ class DesenhoBase:
             for entidade in LeitorDeDxf(dxf).entidades(
                 {"TEXT"}, {self.camada_da_legenda}
             )
-            if entidade.texto and self.na_legenda(entidade.ponto[0])
+            if entidade.texto
+            and entidade.ponto is not None
+            and self.na_legenda(entidade.ponto[0])
         ]
         legenda = {}
         for assinatura, geometria in hachuras:

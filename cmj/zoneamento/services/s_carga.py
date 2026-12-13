@@ -1,16 +1,18 @@
-"""Carga dos dados versionados no banco (docs/specs/zoneamento/dados.md, ZON-DAD-061 a
-064)."""
+"""Carga dos dados versionados no banco (docs/specs/zoneamento/dados.md, ZON-DAD-061 a 064;
+docs/specs/zoneamento/atualizacao.md, ZON-ATU-046 e 047)."""
 
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from django.apps import apps
 from django.db import transaction
 
 from cmj.zoneamento.importacao.geometria import ConversorGeoJson
-from cmj.zoneamento.importacao.pintura import CalculadorDePintura, Camada
 from cmj.zoneamento.models import DesenhoDaZona, TipoDeZona, Zona
 from cmj.zoneamento.services.s_dados import DadosVersionados
 from cmj.zoneamento.services.s_lei import LeitorDaLei
+from cmj.zoneamento.services.s_pintura import PintorDoMapa
+from cmj.zoneamento.services.s_trava import TravaDoMapa
 from sapl.compilacao.models import Dispositivo
 
 
@@ -22,11 +24,20 @@ class ResultadoDaCarga:
     alterados: list = field(default_factory=list)
     publicados: list = field(default_factory=list)
     pintados: list = field(default_factory=list)
+    trilhas: list = field(default_factory=list)
     avisos: list = field(default_factory=list)
 
     @property
     def mudou(self):
-        return bool(self.criados or self.alterados or self.publicados or self.pintados)
+        return any(
+            (
+                self.criados,
+                self.alterados,
+                self.publicados,
+                self.pintados,
+                self.trilhas,
+            )
+        )
 
 
 class ServicoDeCarga:
@@ -43,11 +54,13 @@ class ServicoDeCarga:
         "observacao",
     )
 
-    def __init__(self, dados, leitor, geojson, pintura=None):
+    def __init__(self, dados, leitor, geojson, pintor=None, trava=None):
         self.dados = dados
         self.leitor = leitor
         self.geojson = geojson
-        self.pintura = pintura or CalculadorDePintura(geojson)
+        self.pintor = pintor or PintorDoMapa.from_settings()
+        self.trava = trava or TravaDoMapa()
+        self.veio_de_arquivo = False
 
     @classmethod
     def from_settings(cls):
@@ -60,6 +73,12 @@ class ServicoDeCarga:
     def carregar(self, simular=False):
         resultado = ResultadoDaCarga()
         with transaction.atomic():
+            self.trava.esperar()
+            self.veio_de_arquivo = DesenhoDaZona.objects.filter(
+                situacao=DesenhoDaZona.Situacao.PUBLICADO,
+                origem=DesenhoDaZona.Origem.ARQUIVO,
+                zona__recortavel=True,
+            ).exists()
             tipos = self.tipos(resultado)
             feicoes = {
                 f["properties"]["slug"]: f for f in self.dados.desenhos["features"]
@@ -68,7 +87,8 @@ class ServicoDeCarga:
                 zona = self.zona(dados, tipos, resultado)
                 self.desenho(zona, dados, feicoes[zona.slug], resultado)
             self.sobras(resultado)
-            self.pintar(resultado)
+            self.trilhas(resultado)
+            resultado.pintados = self.pintor.pintar()
             if simular:
                 transaction.set_rollback(True)
         return resultado
@@ -106,6 +126,7 @@ class ServicoDeCarga:
             "faixa": dados.get("faixa", False),
             "citacao": dados.get("citacao", ""),
             "dispositivo": self.dispositivo(dados, resultado),
+            "recortavel": self.dados.reparte(dados),
         }
         return self.gravar(Zona, {"slug": dados["slug"]}, campos, resultado)
 
@@ -146,32 +167,35 @@ class ServicoDeCarga:
         atual = DesenhoDaZona.service.publicado(zona)
         if atual is not None and not self.substitui(atual, novo):
             return
+        motivo = self.recusa(zona, atual)
+        if motivo:
+            resultado.avisos.append(f"{zona.slug}: {motivo}")
+            return
+        if atual is not None:
+            # o que um arquivo publicado deu à zona continua valendo (ZON-ATU-039)
+            novo.prevalece = atual.prevalece
         DesenhoDaZona.service.publicar(novo)
         resultado.publicados.append(zona.slug)
+
+    def recusa(self, zona, atual):
+        """Por que o desenho dos dados não entra: o mapa já foi atualizado por arquivo
+        (ZON-ATU-047)."""
+        if atual is None and zona.desenhos.exists():
+            return (
+                "saiu do mapa numa publicação por arquivo; a carga não a traz de volta."
+            )
+        if zona.recortavel and self.veio_de_arquivo:
+            return (
+                "o desenho dos dados mudou, mas o mapa já foi atualizado por arquivo; "
+                "envie a mudança pela Administração."
+            )
+        return ""
 
     def substitui(self, atual, novo):
         """Só troca o que veio de outra carga e mudou (ZON-DAD-062)."""
         if atual.origem == DesenhoDaZona.Origem.ARQUIVO:
             return False
         return any(getattr(atual, c) != getattr(novo, c) for c in self.COMPARADOS)
-
-    def pintar(self, resultado):
-        """Refaz a área pintada dos desenhos publicados (ZON-TEL-011)."""
-        desenhos = list(
-            DesenhoDaZona.objects.filter(situacao=DesenhoDaZona.Situacao.PUBLICADO)
-            .select_related("zona__dispositivo")
-            .order_by("zona__ordem")
-        )
-        textos = self.leitor.das_zonas([d.zona for d in desenhos])
-        camadas = [
-            Camada(d.geometria, textos[d.zona_id].redacao_mais_recente, d.zona.faixa)
-            for d in desenhos
-        ]
-        for desenho, pintura in zip(desenhos, self.pintura.calcular(camadas)):
-            if desenho.pintura != pintura:
-                desenho.pintura = pintura
-                desenho.save(update_fields=["pintura", "modificado_em"])
-                resultado.pintados.append(desenho.zona.slug)
 
     def fonte(self, origem):
         fontes = self.dados.fontes
@@ -183,6 +207,26 @@ class ServicoDeCarga:
                 f"Vias citadas no texto da lei, sobre o {fontes['vias']['titulo']}"
             ),
         }[origem]
+
+    # o nome de cada tela na trilha; vazio é o título dela
+    TRILHAS = {
+        "zoneamento_arquivos": "",
+        "zoneamento_arquivo": "",
+    }
+
+    def trilhas(self, resultado):
+        """Cria o registro de trilha que faltar. O que existe é de quem mantém as trilhas
+        (ZON-ATU-061)."""
+        registros = apps.get_model("cms", "TrilhaDeRota")
+        existentes = set(
+            registros.objects.filter(nome__in=self.TRILHAS).values_list(
+                "nome", flat=True
+            )
+        )
+        for nome, rotulo in self.TRILHAS.items():
+            if nome not in existentes:
+                registros.objects.create(nome=nome, rotulo=rotulo)
+                resultado.trilhas.append(nome)
 
     def sobras(self, resultado):
         slugs = [dados["slug"] for dados in self.dados.zonas]
