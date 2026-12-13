@@ -7,6 +7,7 @@ from unittest import mock
 import pytest
 from django.contrib.messages import get_messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.urls import reverse
 from model_mommy import mommy
 
 from cmj.loa.models import (
@@ -603,13 +604,14 @@ def test_cancelar_sem_coletivas_devolve_a_17_para_15(
 
 
 @pytest.mark.spec("LOA-AGR-072")
+@pytest.mark.parametrize("perfil", ["editor_contabil", "operador_loa"])
 def test_cancelar_recusa_com_coletiva_em_tramitacao_e_nada_muda(
-    api, editor_contabil, cancelavel
+    request, api, cancelavel, perfil
 ):
     agrupamento, juntas, na_17, _, _, coletivas = cancelavel
     EmendaLoa.objects.filter(pk=coletivas[0].pk).update(fase=EmendaLoa.EM_TRAMITACAO)
 
-    r = cancelar(api(editor_contabil), agrupamento)
+    r = cancelar(api(request.getfixturevalue(perfil)), agrupamento)
 
     assert r.status_code == 400
     assert "tramitação" in r.json()["error"]
@@ -1367,3 +1369,394 @@ def test_campo_do_percentual_fica_fora_da_mascara_de_2_casas(
     assert 'value="100.0000000"' in campo
     assert "percentualinput" in campo
     assert "decimalinput" not in campo
+
+
+# ------------------------------- agrupamento em tramitação (LOA-AGR-102 a 104)
+
+TR = EmendaLoa.EM_TRAMITACAO  # 20
+EM_TRAMITACAO = "O agrupamento tem emenda em tramitação"
+
+
+@pytest.fixture(params=["emenda", "coletiva"])
+def tramitando(request, agrupamento_liberavel, make_emenda, parlamentar):
+    """Agrupamento em tramitação por uma emenda dele ou pela coletiva gerada (D18), com
+    outra emenda ainda em edição contábil."""
+    em_edicao = make_emenda(fase=EC, parlamentar=parlamentar)
+    AgrupamentoEmendaLoa.objects.create(
+        agrupamento=agrupamento_liberavel, emendaloa=em_edicao
+    )
+    if request.param == "emenda":
+        AgrupamentoEmendaLoa.objects.create(
+            agrupamento=agrupamento_liberavel,
+            emendaloa=make_emenda(fase=TR, parlamentar=parlamentar),
+        )
+    else:
+        make_emenda(fase=TR, agrupamento_de_origem=agrupamento_liberavel)
+    return agrupamento_liberavel, recarregar(em_edicao)
+
+
+def estado(agrupamento, emenda):
+    """O que as rotas de alteração mudariam no agrupamento e na emenda em edição."""
+    emenda = recarregar(emenda)
+    return (
+        Agrupamento.objects.filter(pk=agrupamento.pk)
+        .values_list("nome", "finalidade")
+        .first(),
+        sorted(
+            agrupamento.agrupamentoregistrocontabil_set.values_list(
+                "despesa_id", "percentual"
+            )
+        ),
+        sorted(
+            AgrupamentoEmendaLoa.objects.filter(agrupamento=agrupamento).values_list(
+                "emendaloa_id", flat=True
+            )
+        ),
+        agrupamento.emendas_coletivas_geradas(manager="all_objects").count(),
+        (emenda.fase, emenda.finalidade),
+    )
+
+
+@pytest.mark.spec("LOA-AGR-102")
+@pytest.mark.parametrize(
+    "fase", [TR, EmendaLoa.APROVACAO_LEGAL, EmendaLoa.EMENDA_FINALIZADA]
+)
+def test_emenda_na_fase_20_ou_acima_poe_o_agrupamento_em_tramitacao(
+    agrupamento, make_emenda, fase
+):
+    AgrupamentoEmendaLoa.objects.create(
+        agrupamento=agrupamento, emendaloa=make_emenda(fase=fase)
+    )
+
+    assert Agrupamento.service.em_tramitacao(agrupamento)
+
+
+@pytest.mark.spec("LOA-AGR-102")
+def test_coletiva_na_fase_20_poe_o_agrupamento_em_tramitacao(agrupamento, make_emenda):
+    make_emenda(fase=TR, agrupamento_de_origem=agrupamento)
+
+    assert Agrupamento.service.em_tramitacao(agrupamento)
+
+
+@pytest.mark.spec("LOA-AGR-102")
+def test_agrupamento_sem_emenda_na_fase_20_nao_esta_em_tramitacao(
+    agrupamento, make_emenda, loa
+):
+    for fase in (EC, LC, EmendaLoa.TRANSFORMADA_EM_COLETIVA):
+        AgrupamentoEmendaLoa.objects.create(
+            agrupamento=agrupamento, emendaloa=make_emenda(fase=fase)
+        )
+    make_emenda(fase=LC, agrupamento_de_origem=agrupamento)
+    # a emenda em tramitação de outro agrupamento não conta
+    outro = mommy.make(Agrupamento, loa=loa, nome="Outro")
+    AgrupamentoEmendaLoa.objects.create(
+        agrupamento=outro, emendaloa=make_emenda(fase=TR)
+    )
+    make_emenda(fase=TR, agrupamento_de_origem=outro)
+
+    assert not Agrupamento.service.em_tramitacao(agrupamento)
+
+
+@pytest.mark.spec("LOA-AGR-103")
+@pytest.mark.parametrize(
+    "perfil, pode",
+    [("editor_contabil", False), ("operador_loa", True), ("superuser", True)],
+)
+def test_so_operador_e_superusuario_alteram_o_agrupamento_em_tramitacao(
+    request, tramitando, perfil, pode
+):
+    agrupamento, _ = tramitando
+
+    assert (
+        Agrupamento.service.pode_alterar(request.getfixturevalue(perfil), agrupamento)
+        is pode
+    )
+
+
+@pytest.mark.spec("LOA-AGR-103")
+def test_editor_contabil_altera_o_agrupamento_fora_da_tramitacao(
+    editor_contabil, agrupamento, make_emenda
+):
+    AgrupamentoEmendaLoa.objects.create(
+        agrupamento=agrupamento, emendaloa=make_emenda(fase=LC)
+    )
+
+    assert Agrupamento.service.pode_alterar(editor_contabil, agrupamento)
+
+
+def url_do_agrupamento(acao, agrupamento):
+    return reverse(f"cmj.loa:agrupamento_{acao}", kwargs={"pk": agrupamento.pk})
+
+
+@pytest.mark.spec("LOA-AGR-103")
+def test_edicao_do_agrupamento_em_tramitacao_volta_ao_detalhe(
+    client, editor_contabil, tramitando
+):
+    agrupamento, _ = tramitando
+    client.force_login(editor_contabil)
+
+    r = client.get(url_do_agrupamento("update", agrupamento))
+
+    assert r.status_code == 302
+    assert r.url == url_do_agrupamento("detail", agrupamento)
+    assert any(
+        nivel == "warning" and EM_TRAMITACAO in texto for nivel, texto in mensagens(r)
+    )
+
+
+@pytest.mark.spec("LOA-AGR-103")
+def test_liberar_o_agrupamento_em_tramitacao_e_recusado(
+    client, editor_contabil, tramitando
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+    client.force_login(editor_contabil)
+
+    r = liberar(client, agrupamento)
+
+    assert r.status_code == 302
+    assert r.url == url_do_agrupamento("detail", agrupamento)
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-103")
+@pytest.mark.parametrize("perfil", ["operador_loa", "superuser"])
+def test_operador_e_superusuario_liberam_o_agrupamento_em_tramitacao(
+    request, client, tramitando, perfil
+):
+    agrupamento, em_edicao = tramitando
+    client.force_login(request.getfixturevalue(perfil))
+
+    r = liberar(client, agrupamento)
+
+    assert r.status_code == 302
+    assert recarregar(em_edicao).fase == LC
+
+
+@pytest.mark.spec("LOA-AGR-103")
+@pytest.mark.parametrize("metodo", ["post", "delete"])
+def test_exclusao_do_agrupamento_em_tramitacao_pela_tela_e_recusada(
+    client, editor_contabil, tramitando, metodo
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+    client.force_login(editor_contabil)
+
+    r = getattr(client, metodo)(url_do_agrupamento("delete", agrupamento))
+
+    assert r.status_code == 302
+    assert any(EM_TRAMITACAO in texto for _, texto in mensagens(r))
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-103")
+@pytest.mark.parametrize(
+    "perfil, mostra", [("editor_contabil", False), ("operador_loa", True)]
+)
+def test_detalhe_do_agrupamento_em_tramitacao_so_liga_a_edicao_para_quem_altera(
+    request, client, tramitando, perfil, mostra
+):
+    agrupamento, _ = tramitando
+    client.force_login(request.getfixturevalue(perfil))
+
+    with mock.patch.object(Despesa, "__str__", lambda self: f"Despesa {self.pk}"):
+        r = client.get(url_do_agrupamento("detail", agrupamento))
+
+    assert r.status_code == 200
+    html = r.content.decode()
+    assert (url_do_agrupamento("update", agrupamento) in html) is mostra
+    assert (url_do_agrupamento("delete", agrupamento) in html) is mostra
+
+
+def vinculo(emenda):
+    return AgrupamentoEmendaLoa.objects.get(emendaloa=emenda).pk
+
+
+ROTAS_DO_AGRUPAMENTO = {
+    "autosave": lambda c, a, e: c.patch(
+        f"/api/loa/agrupamento/{a.pk}/", {"nome": "Outro nome"}, format="json"
+    ),
+    "exclusao": lambda c, a, e: c.delete(f"/api/loa/agrupamento/{a.pk}/"),
+    "devolver_emenda": lambda c, a, e: devolver(c, a, e),
+    "forcar_finalidade": lambda c, a, e: forcar(c, a),
+    "finalidade_por_ia": lambda c, a, e: c.patch(
+        f"/api/loa/agrupamento/{a.pk}/generate_finalidade_global/"
+    ),
+    "gerar_coletivas": lambda c, a, e: c.post(
+        f"/api/loa/agrupamento/{a.pk}/gerar_emenda_coletiva/"
+    ),
+    "cancelar_coletivas": lambda c, a, e: cancelar(c, a),
+    "remover_emenda": lambda c, a, e: c.post(
+        "/api/loa/agrupamentoemendaloa/delete/",
+        {"agrupamento": a.pk, "emendaloa": e.pk},
+        format="json",
+    ),
+    "excluir_vinculo": lambda c, a, e: c.delete(
+        f"/api/loa/agrupamentoemendaloa/{vinculo(e)}/"
+    ),
+}
+
+
+@pytest.mark.spec("LOA-AGR-103", "LOA-AGR-104")
+@pytest.mark.parametrize("rota", sorted(ROTAS_DO_AGRUPAMENTO))
+def test_api_recusa_ao_editor_contabil_alterar_o_agrupamento_em_tramitacao(
+    api, editor_contabil, responsavel_coletivas, tramitando, rota
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+
+    r = ROTAS_DO_AGRUPAMENTO[rota](api(editor_contabil), agrupamento, em_edicao)
+
+    assert r.status_code == 400, r.content
+    assert EM_TRAMITACAO in str(r.json())
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-103", "LOA-AGR-104")
+def test_inclusao_de_emenda_no_agrupamento_em_tramitacao_e_recusada(
+    api, editor_contabil, tramitando, make_emenda
+):
+    agrupamento, _ = tramitando
+    nova = make_emenda(fase=EC)
+
+    r = incluir(api(editor_contabil), agrupamento, nova)
+
+    assert r.status_code == 400
+    assert EM_TRAMITACAO in str(r.json())
+    assert not AgrupamentoEmendaLoa.objects.filter(emendaloa=nova).exists()
+
+
+@pytest.mark.spec("LOA-AGR-103", "LOA-AGR-104")
+@pytest.mark.parametrize("sentido", ["para_o_em_tramitacao", "do_em_tramitacao"])
+def test_vinculo_nao_troca_de_agrupamento_quando_um_deles_esta_em_tramitacao(
+    api, editor_contabil, tramitando, make_emenda, loa, sentido
+):
+    agrupamento, em_edicao = tramitando
+    aberto = mommy.make(Agrupamento, loa=loa, nome="Aberto")
+    if sentido == "para_o_em_tramitacao":
+        emenda = make_emenda(fase=EC)
+        AgrupamentoEmendaLoa.objects.create(agrupamento=aberto, emendaloa=emenda)
+        destino, origem = agrupamento, aberto
+    else:
+        emenda, destino, origem = em_edicao, aberto, agrupamento
+
+    r = api(editor_contabil).patch(
+        f"/api/loa/agrupamentoemendaloa/{vinculo(emenda)}/",
+        {"agrupamento": destino.pk},
+        format="json",
+    )
+
+    assert r.status_code == 400, r.content
+    assert EM_TRAMITACAO in str(r.json())
+    assert AgrupamentoEmendaLoa.objects.get(emendaloa=emenda).agrupamento == origem
+
+
+@pytest.mark.spec("LOA-AGR-103", "LOA-AGR-104")
+@pytest.mark.parametrize("rota", ["tela", "gerada"])
+def test_inclusao_de_registro_no_agrupamento_em_tramitacao_e_recusada(
+    api, editor_contabil, tramitando, despesa_estruturada, rota
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+    despesa = despesa_estruturada()
+    client = api(editor_contabil)
+
+    if rota == "tela":
+        r = incluir_registro(client, dados_do_registro(agrupamento, despesa, "10,00"))
+    else:
+        r = client.post(
+            "/api/loa/agrupamentoregistrocontabil/",
+            {
+                "agrupamento": agrupamento.pk,
+                "despesa": despesa.pk,
+                "percentual": "10.00",
+            },
+            format="json",
+        )
+
+    assert r.status_code == 400, r.content
+    assert EM_TRAMITACAO in str(r.json())
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-103", "LOA-AGR-104")
+@pytest.mark.parametrize("metodo", ["patch", "delete"])
+def test_alteracao_e_exclusao_de_registro_do_agrupamento_em_tramitacao_sao_recusadas(
+    api, editor_contabil, tramitando, metodo
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+    registro = agrupamento.agrupamentoregistrocontabil_set.first()
+    url = f"/api/loa/agrupamentoregistrocontabil/{registro.pk}/"
+    client = api(editor_contabil)
+
+    if metodo == "patch":
+        r = client.patch(url, {"percentual": "50.00"}, format="json")
+    else:
+        r = client.delete(url)
+
+    assert r.status_code == 400, r.content
+    assert EM_TRAMITACAO in str(r.json())
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-104")
+@pytest.mark.parametrize("perfil", ["operador_loa", "superuser"])
+def test_operador_e_superusuario_alteram_o_agrupamento_em_tramitacao_pela_api(
+    request, api, tramitando, make_emenda, perfil
+):
+    agrupamento, _ = tramitando
+    client = api(request.getfixturevalue(perfil))
+
+    r = client.patch(
+        f"/api/loa/agrupamento/{agrupamento.pk}/", {"nome": "Renomeado"}, format="json"
+    )
+    assert r.status_code == 200, r.content
+    assert Agrupamento.objects.get(pk=agrupamento.pk).nome == "Renomeado"
+
+    nova = make_emenda(fase=EC)
+    assert incluir(client, agrupamento, nova).status_code == 201
+
+    registro = agrupamento.agrupamentoregistrocontabil_set.first()
+    r = client.delete(f"/api/loa/agrupamentoregistrocontabil/{registro.pk}/")
+    assert r.status_code == 204
+    assert not AgrupamentoRegistroContabil.objects.filter(pk=registro.pk).exists()
+
+
+@pytest.mark.spec("LOA-AGR-104")
+@pytest.mark.parametrize("perfil", ["anonimo", "autor"])
+def test_anonimo_e_autor_continuam_recusados_no_agrupamento_em_tramitacao(
+    request, client, tramitando, perfil
+):
+    agrupamento, em_edicao = tramitando
+    antes = estado(agrupamento, em_edicao)
+    if perfil == "autor":
+        client.force_login(request.getfixturevalue("autor"))
+
+    r = client.patch(
+        f"/api/loa/agrupamento/{agrupamento.pk}/",
+        {"nome": "Outro nome"},
+        content_type="application/json",
+    )
+
+    assert r.status_code in (401, 403)
+    assert estado(agrupamento, em_edicao) == antes
+
+
+@pytest.mark.spec("LOA-AGR-103")
+def test_copia_e_previa_continuam_no_agrupamento_em_tramitacao(
+    client, api, editor_contabil, tramitando
+):
+    agrupamento, _ = tramitando
+
+    r = api(editor_contabil).post(
+        f"/api/loa/agrupamento/{agrupamento.pk}/create_copia/"
+    )
+
+    assert r.status_code == 200
+    copia = Agrupamento.objects.get(pk=r.json()["pk"])
+    assert copia.agrupamentoregistrocontabil_set.count() == (
+        agrupamento.agrupamentoregistrocontabil_set.count()
+    )
+    client.force_login(editor_contabil)
+    assert get_previa(client, agrupamento).status_code == 200

@@ -1,9 +1,10 @@
 import { createApp } from 'vue'
 import App from '~@/App.vue'
 import pinia from '~@/core/pinia'
-import { iniciarRolagens } from '~@/core/rolagem'
+import { iniciarRolagemFina } from '~@/core/rolagem'
 import { criarRouter } from '~@/core/router'
 import { iniciarAcessibilidade } from '~@/core/acessibilidade'
+import { iniciarBotaoAoTopo } from '~@/core/ao_topo'
 import { iniciarShell } from '~@/core/shell'
 import { abrirElemento, iniciarGatilhos } from '~@/core/triggers'
 import { toastsDasMensagens } from '~@/overlays/mensagens'
@@ -51,7 +52,8 @@ async function montar() {
 
   iniciarShell({ abrirMenuEstreito })
   iniciarAcessibilidade()
-  iniciarRolagens()
+  iniciarRolagemFina()
+  iniciarBotaoAoTopo()
   iniciarGatilhos()
   toastsDasMensagens()
   return app

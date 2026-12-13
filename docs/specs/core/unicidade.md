@@ -6,7 +6,7 @@ Código principal: `sapl/base/models.py`, `cmj/diarios/models.py`, `cmj/mixins.p
 Testes: `cmj/core/tests/test_unicidade.py`
 
 O `unique_together` do Django e o índice único do PostgreSQL tratam dois valores nulos como
-diferentes. O `CmjCleanMixin` (`cmj/mixins.py:321-352`) tratava como iguais, numa consulta no
+diferentes. O `CmjCleanMixin` (`cmj/mixins.py:286-317`) tratava como iguais, numa consulta no
 `clean()`. Desde o Django 5.0, a `UniqueConstraint` com `nulls_distinct=False` faz o mesmo no
 banco (`UNIQUE NULLS NOT DISTINCT`, PostgreSQL 15 ou mais novo) e na validação do Django e do
 DRF. Esta spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE-015

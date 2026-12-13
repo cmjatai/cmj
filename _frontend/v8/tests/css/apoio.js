@@ -110,3 +110,39 @@ export function partesDoSeletor(seletor) {
   partes.push(atual.trim())
   return partes.filter(Boolean)
 }
+
+// Função que resolve uma `--cor-*` até o hexadecimal, num tema e num modo: o valor do tema vale sobre
+// o do oficial, e `var()` é seguida.
+export function resolvedor(nome, modo) {
+  const valores = {}
+  const juntar = corpo =>
+    [...declaracoes(corpo).matchAll(/(--(?:cor|paleta)-[a-z0-9-]+)\s*:\s*([^;]+);/g)].forEach(
+      ([, variavel, valor]) => {
+        valores[variavel] = valor.trim()
+      }
+    )
+  ;['oficial', nome].forEach(tema => {
+    const raiz = tema === 'oficial' ? ':root' : `:root[data-tema="${tema}"]`
+    const { claro, escuro } = blocosDeCor(ler(path.join(PASTA_TEMAS, tema, 'tokens.css')), raiz)
+    juntar(claro.corpo)
+    if (modo === 'escuro') {
+      juntar(escuro.corpo)
+    }
+  })
+  return function resolver(variavel) {
+    const referencia = /^var\((--[a-z0-9-]+)\)$/.exec(valores[variavel])
+    return referencia ? resolver(referencia[1]) : valores[variavel]
+  }
+}
+
+function luminancia(hex) {
+  const canais = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const [r, g, b] = canais.map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+// Razão de contraste da WCAG entre duas cores em hexadecimal.
+export function contraste(a, b) {
+  const [maior, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x)
+  return (maior + 0.05) / (menor + 0.05)
+}

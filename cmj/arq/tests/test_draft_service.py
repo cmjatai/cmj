@@ -1,6 +1,7 @@
 """Quem consulta os drafts e as mídias deles (docs/specs/api/acesso.md)."""
 
 import pytest
+from django.contrib import admin
 from django.contrib.auth.models import AnonymousUser
 from model_bakery import baker
 
@@ -44,11 +45,7 @@ def test_sem_usuario_autenticado_nenhum_draft_e_consultado(drafts, user):
 
 
 @pytest.mark.django_db
-@pytest.mark.spec("API-ACS-037")
-def test_so_o_dono_grava_midia_no_draft(drafts):
-    ana, draft_da_ana, _ = drafts["ana"]
-    bia, _, _ = drafts["bia"]
-
-    assert DraftService.e_dono_do_draft(ana, draft_da_ana)
-    assert not DraftService.e_dono_do_draft(bia, draft_da_ana)
-    assert not DraftService.e_dono_do_draft(AnonymousUser(), draft_da_ana)
+@pytest.mark.spec("ARQ-DFT-005")
+def test_admin_do_django_nao_mostra_drafts():
+    registrados = {model.__name__ for model in admin.site._registry}
+    assert not {"Draft", "DraftMidia"} & registrados

@@ -1375,37 +1375,6 @@ def get_pauta_sessao(sessao, casa):
     return (lst_expediente_materia, lst_votacao, inf_basicas_dic, expedientes)
 
 
-def relatorio_doc_administrativos(request, context):
-    base_url = settings.MEDIA_ROOT if settings.DEBUG else pdf_base_url(request)
-    casa = CasaLegislativa.objects.first()
-    rodape = " ".join(get_rodape(casa))
-
-    context.update({"data": dt.today().strftime("%d/%m/%Y")})
-    context.update({"rodape": rodape})
-
-    header_context = {
-        "casa": casa,
-        "logotipo": casa.logotipo,
-        "MEDIA_URL": MEDIA_URL if not settings.DEBUG else "",
-    }
-
-    html_template = render_to_string(
-        "relatorios/relatorio_doc_administrativos.html", context
-    )
-    html_header = render_to_string("relatorios/header.html", header_context)
-
-    pdf_file = make_pdf(
-        base_url=base_url, main_template=html_template, header_template=html_header
-    )
-
-    response = HttpResponse(content_type="application/pdf;")
-    response["Content-Disposition"] = "inline; filename=relatorio.pdf"
-    response["Content-Transfer-Encoding"] = "binary"
-    response.write(pdf_file)
-
-    return response
-
-
 def relatorio_sessao_plenaria_pdf(request, pk):
     base_url = settings.MEDIA_ROOT if settings.DEBUG else pdf_base_url(request)
     # base_url = request.build_absolute_uri()

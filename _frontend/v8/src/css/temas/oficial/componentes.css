@@ -4,6 +4,7 @@
   .v8-pagina-titulo {
     margin: 0 0 1rem;
     font-family: var(--fonte-titulo);
+    font-stretch: var(--fonte-titulo-largura);
     font-size: 1.5rem;
     font-weight: 650;
     line-height: 1.25;
@@ -96,6 +97,11 @@
     flex-direction: column;
     gap: 0.25rem;
     margin-bottom: 0.875rem;
+  }
+
+  /* A caixa de marcação não ocupa a largura: sem isto, ela vai para o meio do campo. */
+  .v8-campo > input[type='checkbox'] {
+    align-self: flex-start;
   }
 
   .v8-rotulo {
@@ -376,5 +382,23 @@
     font-size: 5rem;
     font-weight: 700;
     line-height: 1;
+  }
+
+  /*
+   * O zoom da imagem que é link (V8-TEMA-031); o corte da sobra fica no elementos.css. Só com ponteiro
+   * que paira, e nunca para quem pediu menos movimento.
+   */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="galeria"] > li, figure[data-alinhamento]) > a:not([class]) > img,
+    [data-cms="miniatura"]:not([class]) > img,
+    a[data-cms="retrato"] > img {
+      transition: scale var(--duracao-zoom) var(--curva);
+    }
+
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="galeria"] > li, figure[data-alinhamento]) > a:not([class]):hover > img,
+    :is(a:hover > [data-cms="miniatura"], a[data-cms="miniatura"]:hover):not([class]) > img,
+    a[data-cms="retrato"]:hover > img {
+      scale: 1.05;
+    }
   }
 }

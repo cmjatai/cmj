@@ -132,7 +132,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
 - SRV-CTR-014 [implementado] Em model com `owner` e `modifier` apontando para o usuário, o
   `salvar` da camada do projeto preenche `owner` na criação e `modifier` em toda gravação, com o
   usuário recebido. Um `owner` vindo do cliente não vale: na alteração, fica o gravado. Na API, o
-  serializer ainda mantém os dois só de leitura (`cmj/api/serializers.py:59-63`). Evidência:
+  serializer ainda mantém os dois só de leitura (`cmj/api/serializers.py:60-64`). Evidência:
   `cmj/core/services/s_model.py:17-47`.
 
 ### Onde mora
@@ -195,9 +195,9 @@ Regras da etapa 2:
   `create` e do `update` do `ModelSerializer`, em todos os models cujo serializer deriva do
   `AutoapiSerializerMixin`, inclusive os sem serviço próprio, pelo serviço nulo. A auditoria
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
-  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:83-89`.
+  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:84-90`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
-  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:382-383`), responde 400 com o campo, e
+  (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:347-348`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
   (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
   Evidência: `autoapi/autoapi.py:772-778`.
@@ -260,7 +260,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27), no código que a etapa 1 t
   Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
 - D5. O que o `validar` recebe, quando roda e como o form e o serializer chegam ao usuário.
   Como cada camada recebe o usuário:
-  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:91-93`), e o DRF
+  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:92-94`), e o DRF
     converte em 400, com os campos, o `ValidationError` do Django levantado dentro do
     `validate`;
   - o form recebe o usuário da view por `get_form_kwargs`, como os forms da LOA

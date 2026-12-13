@@ -1,4 +1,5 @@
 {% extends "crud/detail.html" %}
+{% load docadm_tags %}
 {% load i18n %}
 {% load crispy_forms_tags %}
 {% block actions %} {% endblock %}
@@ -18,7 +19,7 @@
 
 </div>
 <div class="row">
-  <div class="col-md-12"><b>Assunto:</b> {{documento.assunto|safe}}</div>
+  <div class="col-md-12"><b>Assunto:</b> {{ documento.assunto|assunto_seguro }}</div>
 </div>
 
 {% crispy form %}

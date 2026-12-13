@@ -72,6 +72,7 @@ def signal_materia_materialegislativa_disable_cache(sender, **kwargs):
                 cache.delete(key)
 
                 inst = kwargs.get("instance", {})
+                inst_original = inst
                 if inst:
                     if hasattr(inst, "materia_id") and inst.materia_id:
                         inst = inst.materia_id
@@ -101,6 +102,11 @@ def signal_materia_materialegislativa_disable_cache(sender, **kwargs):
                     if inst:
                         key = make_template_fragment_key("m.ml.l", [inst])
                         cache.delete(key)
+
+                    # Anexada afeta o cartão das duas pontas da relação
+                    anexada_id = getattr(inst_original, "materia_anexada_id", None)
+                    if anexada_id and anexada_id != inst:
+                        cache.delete(make_template_fragment_key("m.ml.l", [anexada_id]))
 
             except Exception as e:
                 # logger.error(

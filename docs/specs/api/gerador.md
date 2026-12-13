@@ -40,26 +40,28 @@ aparece só como inventário em [acesso.md](./acesso.md).
   isso, o mesmo registro. Evidência: `autoapi/autoapi.py:357`, `sapl/api/views.py:144`,
   `cmj/api/views.py:33`.
 - API-GER-003 [observado] Só entra no registro o model cujo módulo é importado por
-  `import_modules`: dez módulos `sapl.api.views_*` e dez de `cmj.api`. Cada módulo chama
-  `build_class` ao ser importado. (executado) O resultado são 21 apps e 215 models. Evidência:
+  `import_modules`: dez módulos `sapl.api.views_*` e onze de `cmj.api`. Cada módulo chama
+  `build_class` ao ser importado. (executado) O resultado são 23 apps e 234 models. Evidência:
   `sapl/api/views.py:147-160`, `cmj/api/views.py:35-49`.
 - API-GER-004 [observado] `contenttypes` entra junto com `base`, `cerimonial` entra só com
   `Visitante` e `Visita`, e `core` entra sem o model de usuário e sem o registro de auditoria
   (API-ACS-039, 041); os demais apps entram com todos os models. (executado) Apps instalados
   com models e fora da API: `ouvidoria`, `auth`, `admin`, `sessions`, `authtoken`, `social_django`,
-  `easy_thumbnails`, `django_celery_results` e `django_celery_beat`. Evidência:
+  `easy_thumbnails`, `django_celery_results`, `django_celery_beat`, `transferegov` e `zoneamento`.
+  Evidência:
   `sapl/api/views_base.py:18-20`, `cmj/api/views_cerimonial.py:16-22`,
   `cmj/api/views_core.py:19-30`.
 
 | App | Models | App | Models | App | Models |
 | --- | --- | --- | --- | --- | --- |
 | `agenda` | 3 | `core` | 17 | `painelset` | 7 |
-| `arq` | 4 | `diarios` | 3 | `parlamentares` | 24 |
-| `audiencia` | 3 | `loa` | 35 | `protocoloadm` | 9 |
+| `arq` | 2 | `diarios` | 3 | `parlamentares` | 24 |
+| `audiencia` | 3 | `loa` | 35 | `protocoloadm` | 10 |
 | `base` | 6 | `materia` | 25 | `search` | 3 |
 | `cerimonial` | 2 | `norma` | 9 | `sessao` | 22 |
 | `comissoes` | 8 | `painel` | 2 | `sigad` | 13 |
 | `compilacao` | 15 | `contenttypes` | 1 | `videos` | 4 |
+| `cms` | 18 | `draft` | 2 | | |
 
 ### Rotas
 
@@ -82,8 +84,10 @@ aparece só como inventário em [acesso.md](./acesso.md).
 - API-GER-046 [observado] Um segundo `build_class` para um model já registrado troca a entrada do
   registro, e o `@customize` aplicado antes se perde. Evidência: `autoapi/autoapi.py:632-647`.
 - API-GER-043 [implementado] `sapl/api/urls.py` monta um router só a partir do registro e inclui
-  nele `documento` (`DocumentoViewSet`, escrito à mão). (executado) São 1.072 padrões para 536
-  nomes, cada um registrado uma vez. Evidência: `sapl/api/urls.py:16-21`.
+  nele `documento` (`DocumentoViewSet`, escrito à mão). (executado) São 1.200 padrões para 600
+  nomes, cada um registrado uma vez. Entram também, com o viewset do app `draft`, os dois endereços
+  anteriores do Draft, `arq/draft` e `arq/draftmidia` (ARQ-DFT-143). Evidência:
+  `sapl/api/urls.py:18-32`.
 - API-GER-007 [observado] Lista e detalhe aceitam sufixo de formato (`.json`, `.c128.png`), com o
   padrão `[a-zA-Z.0-9]+`. Evidência: `autoapi/autoapi.py:296-297`.
 - API-GER-008 [observado] (executado) `GET /api/` devolve a anônimo a raiz do router, com a lista de
@@ -139,7 +143,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
 - API-GER-018 [observado] Se a classe decorada tem o método `build`, o que vai para o registro é o
   retorno dele. O viewset de autor usa isso para criar uma action por tipo de autor. Evidência:
   `autoapi/autoapi.py:712-713`, `sapl/api/views_base.py:71-93`.
-- API-GER-019 [observado] (executado) 52 dos 215 viewsets passam por `@customize`; os outros 163
+- API-GER-019 [observado] (executado) 78 dos 234 viewsets passam por `@customize`; os outros 156
   são só o que o gerador produz. Evidência: `autoapi/autoapi.py:715-717`.
 - API-GER-020 [observado] `wrapper_queryset_response_for_drf_action(model)` faz uma action devolver
   registros de outro model: troca o queryset, o serializer e o filterset da instância pelos

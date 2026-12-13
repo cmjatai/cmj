@@ -162,7 +162,8 @@
     </script>
   {% endif %}
 
-  {% if not DEBUG and not perms.materia and not perms.norma and not perms.sessao %}
+  {% block analytics %}
+  {% if not DEBUG and user.is_anonymous %}
 
     {% comment %}
     <script>
@@ -197,7 +198,11 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-0E9S41BRSL');
+      // página anterior do próprio portal: só o endereço do site, sem caminho nem parâmetros
+      gtag('config', 'G-0E9S41BRSL', {
+        page_referrer: document.referrer.indexOf(location.origin + '/') === 0
+          ? location.origin + '/' : document.referrer
+      });
     </script>
 
     {% comment %}
@@ -208,6 +213,7 @@
     gtag('config', 'UA-2431536-7');
     {% endcomment %}
   {% endif %}
+  {% endblock analytics %}
   </body>
 </html>
 

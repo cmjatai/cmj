@@ -50,30 +50,17 @@ else
     echo "Solr support is not initialized."
 fi
 
-rm /var/cmjatai/cmj/logs/celery/*.pid
-# Quatro nós, cada um com o Django carregado no pai e nos filhos:
-#   tempo_real  cq_painelset           tarefa do painel a cada segundo, isolada
-#   geral       celery, cq_core        tarefas curtas, com picos de fila
-#   longas      cq_videos, cq_base     tarefas de dezenas de segundos a minutos
-#   ocr         cq_arq                 cada OCR já usa de 4 a 8 núcleos (-j do ocrmypdf)
-# O longas atende também o cq_cms (migrador e miniaturas do cms), sem nó próprio: a trava
-# do migrador é do PostgreSQL e não depende de processo único (CMS-OPE-075).
-# O -c de cada nó vai com :nome. Um -c sem :nome vale para todos, e o último ganha.
-# --max-memory-per-child (KiB): o filho que passar de 768 MiB ao fim de uma tarefa é
-# substituído, para que a memória não cresça até a próxima subida do container.
-celery multi start tempo_real geral longas ocr -A cmj -l INFO \
-    -Q:tempo_real cq_painelset -c:tempo_real 2 \
-    -Q:geral celery,cq_core -c:geral 4 \
-    -Q:longas cq_videos,cq_base,cq_cms -c:longas 4 \
-    -Q:ocr cq_arq -c:ocr 2 \
-    --max-memory-per-child=786432 \
-    --hostname=cmjredis \
-    --pidfile=./logs/celery/%n.pid \
-    --logfile=./logs/celery/%n%I.log
+# Nós do Celery: quais são, com que filas e quantos processos, em start_celery.sh
+# (docs/specs/infra/celery.md). O deploy.sh usa o mesmo script para religar nós.
+/bin/bash start_celery.sh
 
 celery -A cmj beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler &
 
 #celery multi start 1 -A cmj -l INFO -Q:1 celery -c:1 1 --hostname=cmjredis --pidfile=./logs/celery/%n.pid --logfile=./logs/celery/%n%I.log
+
+# Faixas de rede que alcançam o arq e a auditoria (docs/specs/infra/arq-rede-interna.md).
+# Se falhar, as rotas ficam fechadas e o portal sobe assim mesmo.
+python3 cmj/core/services/s_arq_rede_interna.py
 
 /bin/sh start_daphne.sh &
 /bin/sh start_gunicorn.sh &

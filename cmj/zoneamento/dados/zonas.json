@@ -1,0 +1,1562 @@
+[
+ {
+  "slug": "zr1-parte-1",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte I (§ 1º)",
+  "dispositivo": 44849,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423996.7,
+     8023856.6
+    ]
+   }
+  ],
+  "ordem": 1
+ },
+ {
+  "slug": "zr1-parte-2",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte II (§ 2º)",
+  "dispositivo": 44852,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     424615.8,
+     8021551.1
+    ]
+   }
+  ],
+  "ordem": 2
+ },
+ {
+  "slug": "zr1-parte-3",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte III (§ 3º)",
+  "dispositivo": 44855,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     424079.9,
+     8020300.4
+    ]
+   }
+  ],
+  "ordem": 3
+ },
+ {
+  "slug": "zr1-parte-4",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte IV (§ 4º)",
+  "dispositivo": 44858,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421786.1,
+     8019761.3
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421212.2,
+     8018856.2
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421093.3,
+     8019236.8
+    ]
+   }
+  ],
+  "ordem": 4
+ },
+ {
+  "slug": "zr1-parte-5",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte V (§ 5º)",
+  "dispositivo": 44861,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421932.8,
+     8022768.9
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421702.7,
+     8022091.3
+    ]
+   }
+  ],
+  "ordem": 5
+ },
+ {
+  "slug": "zr1-parte-6",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte VI (§ 6º)",
+  "dispositivo": 44864,
+  "mosaico": false,
+  "observacao": "Traçado pelas vias do memorial. A Rua Maria V. Cunha do texto é a atual Av. Presidente Juscelino Kubitschek, e a Av. Presidente Tancredo Neves, a Alameda Fernando Costa. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "memorial",
+    "vias": [
+     "Rua Tocantins",
+     "Avenida Presidente Juscelino Kubitschek|Avenida Presidente Juscelino Kubticheck",
+     "Rua José de Carvalho",
+     "Alameda Fernando Costa",
+     "Rua Paranaíba",
+     [
+      422397,
+      8023202
+     ],
+     [
+      422405,
+      8023084
+     ]
+    ]
+   }
+  ],
+  "ordem": 6
+ },
+ {
+  "slug": "zr1-parte-7",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte VII (§ 7º)",
+  "dispositivo": 44867,
+  "mosaico": false,
+  "observacao": "Traçado pelas vias do memorial, lendo a Rua A do texto como a Rua 1-A. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "memorial",
+    "vias": [
+     "Avenida W4",
+     "Rua 1A",
+     "Rua W7",
+     "Rua 8",
+     "Avenida W5|Rua W5",
+     "Rua 19"
+    ]
+   }
+  ],
+  "ordem": 7
+ },
+ {
+  "slug": "zr1-parte-7-paraiso",
+  "tipo": "ZR-01",
+  "nome": "ZR I, Parte VII (§ 8º)",
+  "dispositivo": 44870,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422574.4,
+     8026195.0
+    ]
+   }
+  ],
+  "ordem": 8
+ },
+ {
+  "slug": "zr2-parte-1",
+  "tipo": "ZR-02",
+  "nome": "ZR II, Parte I (§ 9º)",
+  "dispositivo": 44873,
+  "mosaico": false,
+  "observacao": "Traçado pelas vias do memorial. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "memorial",
+    "vias": [
+     "Rua Antônio Cândido",
+     "Rua Mineiros",
+     "Rua Deputado Manoel da Costa Lima",
+     "Rua Palestina"
+    ]
+   }
+  ],
+  "ordem": 9
+ },
+ {
+  "slug": "zr2-parte-2",
+  "tipo": "ZR-02",
+  "nome": "ZR II, Parte II (§ 10)",
+  "dispositivo": 44876,
+  "mosaico": false,
+  "observacao": "Contorno do mapa da Prefeitura de 2023, que pinta a área como ZE. Está dentro da área da ZE, Parte I (§ 17), e contém a ZE, Parte III (§ 19).",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422356,
+     8021847
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422610,
+     8021799
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422953,
+     8021684
+    ]
+   }
+  ],
+  "ordem": 10
+ },
+ {
+  "slug": "zr2-parte-3",
+  "tipo": "ZR-02",
+  "nome": "ZR II, Parte III (§ 11)",
+  "dispositivo": 44879,
+  "mosaico": false,
+  "observacao": "Contorno do mapa da Prefeitura de 2023, que pinta a área como ZE. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     423256,
+     8022585
+    ]
+   }
+  ],
+  "ordem": 11
+ },
+ {
+  "slug": "zr2-parte-4",
+  "tipo": "ZR-02",
+  "nome": "ZR II, Parte IV (§ 12)",
+  "dispositivo": 44882,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423397.0,
+     8023374.0
+    ]
+   }
+  ],
+  "ordem": 12
+ },
+ {
+  "slug": "zr2-parte-5",
+  "tipo": "ZR-02",
+  "nome": "ZR II, Parte V (§ 13)",
+  "dispositivo": 44885,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422914.2,
+     8019067.1
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422991.7,
+     8019715.7
+    ]
+   }
+  ],
+  "ordem": 13
+ },
+ {
+  "slug": "zr3-sul",
+  "tipo": "ZR-03",
+  "nome": "ZR III (§ 14)",
+  "dispositivo": 44888,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423624.7,
+     8025666.7
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421778.2,
+     8023357.4
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     423093.8,
+     8018391.0
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421269.3,
+     8022768.3
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     426162.1,
+     8023920.7
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422281.8,
+     8025188.8
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422872.4,
+     8025507.9
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     424010.2,
+     8018931.0
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     424055.9,
+     8024273.3
+    ]
+   }
+  ],
+  "ordem": 14
+ },
+ {
+  "slug": "zr3-norte",
+  "tipo": "ZR-03",
+  "nome": "ZR III (§ 15)",
+  "dispositivo": 44891,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421156.1,
+     8021387.0
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422576.9,
+     8027697.9
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     423397.2,
+     8024454.4
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422248.5,
+     8027185.9
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     420972.3,
+     8020428.0
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     423745.6,
+     8025032.3
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421914.9,
+     8027171.2
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422213.1,
+     8026733.3
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     421855.1,
+     8026805.8
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422479.4,
+     8026864.5
+    ]
+   }
+  ],
+  "ordem": 15
+ },
+ {
+  "slug": "zr4",
+  "tipo": "ZR-04",
+  "nome": "ZR IV (§ 16)",
+  "dispositivo": 44894,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421721.0,
+     8020847.7
+    ]
+   }
+  ],
+  "ordem": 16
+ },
+ {
+  "slug": "ze-parte-1",
+  "tipo": "ZE",
+  "nome": "ZE, Parte I (§ 17)",
+  "dispositivo": 44897,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423704.7,
+     8022150.6
+    ]
+   }
+  ],
+  "ordem": 17
+ },
+ {
+  "slug": "ze-parte-2",
+  "tipo": "ZE",
+  "nome": "ZE, Parte II (§ 18)",
+  "dispositivo": 44900,
+  "mosaico": false,
+  "observacao": "Traçado pelas vias do memorial. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "memorial",
+    "vias": [
+     "Rua Valeriano do Prado|Rua Valeriano Prado",
+     "Rua Jeronimo Silva|Rua Jerônimo da Silva",
+     "Rua Benjamim Constant",
+     [
+      424268,
+      8022699
+     ],
+     [
+      424083,
+      8022809
+     ],
+     [
+      424043,
+      8022743
+     ],
+     "Rua José de Carvalho",
+     "Rua Vista Alegre",
+     "Rua Professor Samuel Graham",
+     "Rua Bento Peniago",
+     "Rua Dom Pedro II",
+     "Rua Capitão Francisco Joaquim Vilela",
+     "Rua Benjamim Constant",
+     "Rua Anhanguera",
+     "Rua Castro Alves",
+     [
+      423674,
+      8022430
+     ],
+     "Avenida Herculano Carneiro|Rua Herculano Carneiro",
+     "Rua Capitão Serafim de Barros",
+     "Rua Pio XII|Avenida Pio XII",
+     "Rua Leopoldo de Bulhões",
+     "Rua Itarumã",
+     [
+      422919,
+      8022343
+     ],
+     [
+      422803,
+      8022310
+     ],
+     "Rua Itarumã",
+     "Rua Joaquim Caetano",
+     "Rua Mineiros",
+     "Rua Antônio Cândido",
+     "Rua Palestina",
+     [
+      423466,
+      8020325
+     ],
+     "Rua Miguel de Assis",
+     "Rua Mineiros",
+     "Avenida Castelo Branco",
+     "Rua Zeca de Melo",
+     [
+      424469,
+      8021276
+     ],
+     [
+      424400,
+      8021318
+     ],
+     [
+      424415,
+      8021371
+     ],
+     "Rua Engenheiro Bonfim",
+     [
+      424130,
+      8021559
+     ],
+     "Rua José Pereira Rezende|Rua José Pereira Resende",
+     [
+      424911,
+      8022525
+     ]
+    ]
+   }
+  ],
+  "ordem": 18
+ },
+ {
+  "slug": "ze-parte-3",
+  "tipo": "ZE",
+  "nome": "ZE, Parte III (§ 19)",
+  "dispositivo": 44903,
+  "mosaico": false,
+  "observacao": "Contorno do mapa da Prefeitura de 2023. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422610,
+     8021799
+    ]
+   }
+  ],
+  "ordem": 19
+ },
+ {
+  "slug": "zi-1",
+  "tipo": "ZI",
+  "nome": "ZI I (§ 20)",
+  "dispositivo": 44906,
+  "leis": [
+   "Lei Ordinária nº 3984/2018"
+  ],
+  "prioridade": 0,
+  "substitui": [
+   [
+    422441.5,
+    8019699.8
+   ]
+  ],
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422445,
+     8019738
+    ]
+   }
+  ],
+  "ordem": 20
+ },
+ {
+  "slug": "zi-2",
+  "tipo": "ZI",
+  "nome": "ZI II (§ 21)",
+  "dispositivo": 44909,
+  "observacao": "O texto diz \"todo Distrito Agroindustrial\", sem perímetro: a área é a do mapa da Prefeitura de 2023.",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     427413.8,
+     8018224.8
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     427175,
+     8018858
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     427288,
+     8018710
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     427571,
+     8018060
+    ]
+   }
+  ],
+  "ordem": 21
+ },
+ {
+  "slug": "zia",
+  "tipo": "ZIA",
+  "nome": "ZIA (§ 22)",
+  "dispositivo": 44912,
+  "mosaico": false,
+  "observacao": "Área do mapa da Prefeitura de 2023, refeita pela hachura, porque o mapa não traz o contorno. O texto a define por distâncias do Rio Claro e do Córrego Queixada.",
+  "partes": [
+   {
+    "fonte": "hachura",
+    "tipo": "ZIA"
+   }
+  ],
+  "ordem": 22
+ },
+ {
+  "slug": "zes-1",
+  "tipo": "ZES",
+  "nome": "ZES I (§ 23)",
+  "dispositivo": 44915,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     425055.5,
+     8024898.1
+    ]
+   }
+  ],
+  "ordem": 23
+ },
+ {
+  "slug": "zes-2",
+  "tipo": "ZES",
+  "nome": "ZES II (§ 24)",
+  "dispositivo": 44918,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422939.7,
+     8024870.3
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     423034.8,
+     8024312.6
+    ]
+   }
+  ],
+  "ordem": 24
+ },
+ {
+  "slug": "ziup-1",
+  "tipo": "ZIUP",
+  "nome": "ZIUP I (§ 25)",
+  "dispositivo": 44921,
+  "mosaico": false,
+  "observacao": "Contorno do mapa da Prefeitura de 2023, que pinta a área como ZE. Está dentro da área da ZE, Parte I (§ 17).",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422814,
+     8021317
+    ]
+   }
+  ],
+  "ordem": 25
+ },
+ {
+  "slug": "ziup-2",
+  "tipo": "ZIUP",
+  "nome": "ZIUP II (§ 26)",
+  "dispositivo": 44924,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     425328.4,
+     8022660.8
+    ]
+   }
+  ],
+  "ordem": 26
+ },
+ {
+  "slug": "zeu-1",
+  "tipo": "ZEU",
+  "nome": "ZEU I (§ 27)",
+  "dispositivo": 44927,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423809.9,
+     8024731.5
+    ]
+   }
+  ],
+  "ordem": 27
+ },
+ {
+  "slug": "zeu-2",
+  "tipo": "ZEU",
+  "nome": "ZEU II (§ 28)",
+  "dispositivo": 44930,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     427873.8,
+     8025020.8
+    ]
+   }
+  ],
+  "ordem": 28
+ },
+ {
+  "slug": "zeu-3",
+  "tipo": "ZEU",
+  "nome": "ZEU III (§ 29)",
+  "dispositivo": 44933,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     420846.5,
+     8021851.6
+    ]
+   }
+  ],
+  "ordem": 29
+ },
+ {
+  "slug": "zit-1",
+  "tipo": "ZIT",
+  "nome": "ZIT I (§ 30)",
+  "dispositivo": 44936,
+  "mosaico": false,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     415749,
+     8032872
+    ]
+   }
+  ],
+  "ordem": 30
+ },
+ {
+  "slug": "zit-2",
+  "tipo": "ZIT",
+  "nome": "ZIT II (§ 31)",
+  "dispositivo": 44939,
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421982.7,
+     8026136.4
+    ]
+   }
+  ],
+  "ordem": 31
+ },
+ {
+  "slug": "zeia",
+  "tipo": "ZEIA",
+  "nome": "ZEIA (§ 32)",
+  "dispositivo": 64911,
+  "mosaico": false,
+  "observacao": "As coordenadas saem da redação de 2014 (Lei 3542). A vigente (Lei 4149/2019) repete as mesmas seis áreas e retira a Área 2, mas tem vértices com erro de digitalização.",
+  "partes": [
+   {
+    "fonte": "coordenadas",
+    "dispositivo": 64911,
+    "perimetros": [
+     "Área 1",
+     "Área 3",
+     "Área 4",
+     "Área 5",
+     "Área 6",
+     "Área 7"
+    ]
+   }
+  ],
+  "ordem": 32
+ },
+ {
+  "slug": "zipq",
+  "tipo": "ZIPQ",
+  "nome": "Zona de influência do Parque Linear do Queixada (Lei 4149/2019)",
+  "dispositivo": 167667,
+  "mosaico": false,
+  "partes": [
+   {
+    "fonte": "coordenadas",
+    "dispositivo": 167667,
+    "perimetros": [
+     "Perímetro"
+    ]
+   }
+  ],
+  "ordem": 33
+ },
+ {
+  "slug": "ze-portal-do-sol",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. Portal do Sol (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Avenida Portal do Sol",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422040.4,
+     8026892.9
+    ]
+   }
+  ],
+  "ordem": 34
+ },
+ {
+  "slug": "ze-anel-viario",
+  "tipo": "ZE",
+  "nome": "Área entre a Rua PS-18 e a BR-158 (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "alinhamento do anel viário",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421943.6,
+     8027332.9
+    ]
+   }
+  ],
+  "ordem": 35
+ },
+ {
+  "slug": "ze-avenida-x",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. X, Recanto da Mata (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Avenida X",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     423596.1,
+     8025136.0
+    ]
+   }
+  ],
+  "ordem": 36
+ },
+ {
+  "slug": "ze-albina-mosconi",
+  "tipo": "ZE",
+  "nome": "Lotes da Rua Profª Albina Mosconi (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Albina Bartolini Mosconi",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421180.8,
+     8020773.8
+    ]
+   }
+  ],
+  "ordem": 37
+ },
+ {
+  "slug": "ze-epaminondas-cunha",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. Epaminondas Vieira Cunha (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "Avenida Epaminondas Vieira Cunha",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422120.6,
+     8024254.1
+    ]
+   }
+  ],
+  "ordem": 38
+ },
+ {
+  "slug": "ze-flamboyant",
+  "tipo": "ZE",
+  "nome": "Lotes da Al. Flamboyant (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "Alameda Flamboyant",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421835.1,
+     8023718.1
+    ]
+   }
+  ],
+  "ordem": 39
+ },
+ {
+  "slug": "ze-honorato",
+  "tipo": "ZE",
+  "nome": "Lotes da Rua Dep. Honorato de Carvalho (§ 4º)",
+  "dispositivo": 44858,
+  "faixa": true,
+  "citacao": "Rua Deputado Honorato de Carvalho",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421429.9,
+     8019452.0
+    ]
+   }
+  ],
+  "ordem": 40
+ },
+ {
+  "slug": "ze-joao-inacio",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. João Inácio da Silva (§ 4º)",
+  "dispositivo": 44858,
+  "faixa": true,
+  "citacao": "Avenida João Inácio da Silva",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421184.8,
+     8019355.6
+    ]
+   }
+  ],
+  "ordem": 41
+ },
+ {
+  "slug": "zr2-avenida-norte",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Av. Norte e quadra 33 (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Avenida Norte",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422465.6,
+     8027145.8
+    ]
+   }
+  ],
+  "ordem": 42
+ },
+ {
+  "slug": "zr2-nova-jatai",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Av. Nova Jataí (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Avenida Nova Jataí",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422045.8,
+     8027186.7
+    ]
+   },
+   {
+    "fonte": "base",
+    "ponto": [
+     422000.2,
+     8026764.0
+    ]
+   }
+  ],
+  "ordem": 43
+ },
+ {
+  "slug": "zr2-ipes",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Al. dos Ipês (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Alameda dos Ipês",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     420773.6,
+     8020653.0
+    ]
+   }
+  ],
+  "ordem": 44
+ },
+ {
+  "slug": "zr2-marechal-rondon",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Al. Marechal Rondon (§ 5º)",
+  "dispositivo": 44863,
+  "faixa": true,
+  "citacao": "Alameda Marechal Rondon",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422039.5,
+     8023013.8
+    ]
+   }
+  ],
+  "ordem": 45
+ },
+ {
+  "slug": "zr2-marechal-rondon-primavera",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Al. Marechal Rondon, Setor Primavera (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "Alameda Marechal Rondon",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421417.8,
+     8023066.9
+    ]
+   }
+  ],
+  "ordem": 46
+ },
+ {
+  "slug": "zr2-protestantes",
+  "tipo": "ZR-02",
+  "nome": "Lotes do Corredor dos Protestantes (§ 5º)",
+  "dispositivo": 44863,
+  "faixa": true,
+  "citacao": "Corredor dos Protestantes",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421672.7,
+     8022573.9
+    ]
+   }
+  ],
+  "ordem": 47
+ },
+ {
+  "slug": "zr2-protestantes-primavera",
+  "tipo": "ZR-02",
+  "nome": "Lotes do Corredor dos Protestantes, Setor Primavera (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "Corredor dos Protestantes",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421262.9,
+     8022613.2
+    ]
+   }
+  ],
+  "ordem": 48
+ },
+ {
+  "slug": "zr2-sete-de-setembro",
+  "tipo": "ZR-02",
+  "nome": "Lotes da Av. 7 de Setembro (§ 4º)",
+  "dispositivo": 44858,
+  "faixa": true,
+  "citacao": "Avenida 7 de Setembro",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421181.9,
+     8019062.9
+    ]
+   }
+  ],
+  "ordem": 49
+ },
+ {
+  "slug": "ze-ribas-marques",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. Ribas Marques (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "Ribas Marques",
+  "leis": [
+   "Lei Ordinária nº 3996/2018"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     423899,
+     8025452
+    ]
+   }
+  ],
+  "ordem": 50
+ },
+ {
+  "slug": "ze-francisco-antonio",
+  "tipo": "ZE",
+  "nome": "Quadras dos Setores Francisco Antônio e Estrela Dalva (§ 14)",
+  "dispositivo": 44890,
+  "faixa": true,
+  "citacao": "quadras 06 e 07",
+  "leis": [
+   "Lei Ordinária nº 3336/2012"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     423031,
+     8018532
+    ]
+   }
+  ],
+  "ordem": 51
+ },
+ {
+  "slug": "ze-leomar-rua-4",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. Leomar Ferreira de Melo e da Rua 4 (§ 1º)",
+  "dispositivo": 44851,
+  "faixa": true,
+  "citacao": "Leomar Ferreira de Melo",
+  "leis": [
+   "Lei Ordinária nº 3996/2018",
+   "Lei Ordinária nº 4509/2023"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     425786,
+     8023293
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     426135,
+     8023498
+    ]
+   }
+  ],
+  "ordem": 52
+ },
+ {
+  "slug": "ze-coronel-belmiro",
+  "tipo": "ZE",
+  "nome": "Lotes da Av. Cel. Belmiro Nogueira Silva (§ 1º)",
+  "dispositivo": 44851,
+  "faixa": true,
+  "citacao": "Belmiro Nogueira",
+  "leis": [
+   "Lei Ordinária nº 4024/2018"
+  ],
+  "prioridade": 0,
+  "observacao": "O mapa da Prefeitura de 2023 traz o contorno desta faixa sem a pintar.",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     424472,
+     8024064
+    ]
+   }
+  ],
+  "ordem": 53
+ },
+ {
+  "slug": "ze-carangolas",
+  "tipo": "ZE",
+  "nome": "Perímetro das ruas José Pereira Rezende e Carangolas (§ 1º)",
+  "dispositivo": 183886,
+  "faixa": true,
+  "citacao": "Carangolas",
+  "leis": [
+   "Lei Ordinária nº 4492/2022"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     424906,
+     8023251
+    ]
+   }
+  ],
+  "ordem": 54
+ },
+ {
+  "slug": "ze-corrego-jatai",
+  "tipo": "ZE",
+  "nome": "Lotes da canalização do Córrego Jataí (§ 2º)",
+  "dispositivo": 195753,
+  "faixa": true,
+  "citacao": "canalização do Córrego Jataí",
+  "leis": [
+   "Lei Ordinária nº 4691/2024"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     424577,
+     8021650
+    ]
+   }
+  ],
+  "ordem": 55
+ },
+ {
+  "slug": "ze-veriano",
+  "tipo": "ZE",
+  "nome": "Perímetro da Av. Veriano de Oliveira Lima à Rua 106 (§ 3º)",
+  "dispositivo": 44857,
+  "faixa": true,
+  "citacao": "Rua 106",
+  "leis": [
+   "Lei Ordinária nº 4414/2022"
+  ],
+  "mosaico": false,
+  "conferencia": "divergente",
+  "observacao": "O texto tira do § 3º o perímetro entre a Rua Veriano de Oliveira Lima, a Rua 106, a Av. Castelo Branco e a Rua Miguel de Assis. A Rua 106 não está nos mapas disponíveis, e o da Prefeitura de 2023 passa a zona quase inteira para ZE: o desenho é o dele.",
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     424009,
+     8020243
+    ]
+   }
+  ],
+  "ordem": 56
+ },
+ {
+  "slug": "ze-vila-sofia",
+  "tipo": "ZE",
+  "nome": "Lotes das ruas 10, 11, 12, 14, 16, J, K e Waldemar Vicente Ferreira (§ 3º)",
+  "dispositivo": 178161,
+  "faixa": true,
+  "citacao": "Waldemar Vicente Ferreira",
+  "leis": [
+   "Lei Ordinária nº 4414/2022"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422979,
+     8019180
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422892,
+     8018933
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     423263,
+     8018768
+    ]
+   },
+   {
+    "fonte": "mapa",
+    "ponto": [
+     423078,
+     8019246
+    ]
+   }
+  ],
+  "ordem": 57
+ },
+ {
+  "slug": "ze-ney-braga",
+  "tipo": "ZE",
+  "nome": "Lotes da Al. Ministro Ney Braga (§ 5º)",
+  "dispositivo": 44863,
+  "faixa": true,
+  "citacao": "Ministro Ney Braga",
+  "leis": [
+   "Lei Ordinária nº 4155/2019"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     421789,
+     8022794
+    ]
+   }
+  ],
+  "ordem": 58
+ },
+ {
+  "slug": "ze-salgado-filho",
+  "tipo": "ZE",
+  "nome": "Perímetro das ruas Salgado Filho e Izaltino Gonçalves Guimarães (§ 12)",
+  "dispositivo": 183888,
+  "faixa": true,
+  "citacao": "Salgado Filho",
+  "dentro_de": "zr2-parte-4",
+  "leis": [
+   "Lei Ordinária nº 4492/2022"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     424142,
+     8022042
+    ]
+   }
+  ],
+  "ordem": 59
+ },
+ {
+  "slug": "ze-marginal",
+  "tipo": "ZE",
+  "nome": "Lotes da Al. Marginal (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "Alameda Marginal",
+  "dentro_de": "zr3-norte",
+  "leis": [
+   "Lei Ordinária nº 4366/2021"
+  ],
+  "prioridade": 0,
+  "observacao": "O texto passa para ZE a Alameda Marginal em toda a extensão, sem falar em lotes, e o mapa da Prefeitura de 2023 não a mostra. O desenho é uma faixa de 38 metros a partir do eixo da via, dentro da área do § 15.",
+  "partes": [
+   {
+    "fonte": "via",
+    "vias": [
+     "Marginal BR-158"
+    ],
+    "distancia": 38
+   }
+  ],
+  "ordem": 60
+ },
+ {
+  "slug": "ze-ps-18",
+  "tipo": "ZE",
+  "nome": "Quadras 15 e 52 e lotes da Rua PS-18 (§ 15)",
+  "dispositivo": 44893,
+  "faixa": true,
+  "citacao": "quadras 15 e 52",
+  "leis": [
+   "Lei Ordinária nº 4630/2023"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422559,
+     8027930
+    ]
+   }
+  ],
+  "ordem": 61
+ },
+ {
+  "slug": "zi-petrobras",
+  "tipo": "ZI",
+  "nome": "Lotes da Av. Petrobrás (§ 21)",
+  "dispositivo": 44911,
+  "faixa": true,
+  "citacao": "Avenida Petrobrás",
+  "leis": [
+   "Lei Ordinária nº 4413/2022"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     422413,
+     8025992
+    ]
+   }
+  ],
+  "ordem": 62
+ },
+ {
+  "slug": "ze-lucelia",
+  "tipo": "ZE",
+  "nome": "Quadra 4 do Cidade Jardim II, Rua Profª Lucélia (§ 28)",
+  "dispositivo": 44932,
+  "faixa": true,
+  "citacao": "Lucélia Rodrigues",
+  "leis": [
+   "Lei Ordinária nº 4509/2023"
+  ],
+  "prioridade": 0,
+  "partes": [
+   {
+    "fonte": "mapa",
+    "ponto": [
+     427846,
+     8023290
+    ]
+   }
+  ],
+  "ordem": 63
+ },
+ {
+  "slug": "sem-texto-petrobras",
+  "tipo": "ZE",
+  "nome": "Área entre a Av. Petrobrás e o Jardim Paraíso",
+  "dispositivo": null,
+  "menos": [
+   "zi-petrobras"
+  ],
+  "mosaico": false,
+  "conferencia": "divergente",
+  "observacao": "O desenho da Prefeitura a traz como ZE, mas o texto vigente não a descreve em parágrafo nenhum.",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     422419.7,
+     8026007.0
+    ]
+   }
+  ],
+  "ordem": 64
+ },
+ {
+  "slug": "sem-texto-flamboyant",
+  "tipo": "ZR-03",
+  "nome": "Residencial Flamboyant",
+  "dispositivo": null,
+  "mosaico": false,
+  "conferencia": "divergente",
+  "observacao": "O desenho da Prefeitura o traz como ZR III, mas os §§ 14 e 15 não citam o setor.",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421929.0,
+     8024332.8
+    ]
+   }
+  ],
+  "ordem": 65
+ },
+ {
+  "slug": "sem-texto-cohacol-5",
+  "tipo": "ZR-03",
+  "nome": "Cohacol 5",
+  "dispositivo": null,
+  "mosaico": false,
+  "conferencia": "divergente",
+  "observacao": "O desenho da Prefeitura a traz como ZR III, mas os §§ 14 e 15 não citam o setor.",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     421107.4,
+     8019584.4
+    ]
+   }
+  ],
+  "ordem": 66
+ },
+ {
+  "slug": "sem-texto-dona-filhinha",
+  "tipo": "ZR-03",
+  "nome": "Área junto à Av. Dona Filhinha",
+  "dispositivo": null,
+  "mosaico": false,
+  "conferencia": "divergente",
+  "observacao": "O desenho da Prefeitura a traz como ZR III dentro da ZR I, Parte I, sem parágrafo que a descreva.",
+  "partes": [
+   {
+    "fonte": "base",
+    "ponto": [
+     424807.5,
+     8024362.4
+    ]
+   }
+  ],
+  "ordem": 67
+ }
+]

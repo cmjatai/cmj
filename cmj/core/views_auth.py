@@ -1,5 +1,6 @@
 from braces.views import FormMessagesMixin
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import (
     LoginView,
@@ -8,8 +9,10 @@ from django.contrib.auth.views import (
     PasswordResetView,
 )
 from django.db.models import Q
+from django.http.response import HttpResponseRedirect
 from django.urls.base import reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect
 from django.views.generic.edit import UpdateView
@@ -22,6 +25,7 @@ from cmj.core.forms_auth import (
     NovaSenhaForm,
     RecuperarSenhaForm,
 )
+from cmj.core.services.s_exclusao_usuario import ExclusaoDeUsuario, ExclusaoImpedida
 from sapl.crud.base import ACTION_UPDATE, FORM_MESSAGES, Crud, ListWithSearchForm
 from sapl.utils import ratelimit_ip
 
@@ -120,6 +124,37 @@ class UserCrud(Crud):
 
     class DetailView(Crud.DetailView):
         layout_key = "UserDetail"
+
+    class DeleteView(Crud.DeleteView):
+
+        def delete(self, request, *args, **kwargs):
+            """O método HTTP DELETE segue o mesmo caminho do POST da confirmação."""
+            self.object = self.get_object()
+            return self.form_valid(None)
+
+        def form_valid(self, form):
+            """Usuário com registros protegidos não é excluído, e a tela diz quantos são,
+            sem mostrar nenhum (INFRA-ARQ-022)."""
+            destino = self.get_success_url()
+            try:
+                ExclusaoDeUsuario().excluir(self.object, self.request.user)
+            except ExclusaoImpedida as impedida:
+                messages.error(
+                    self.request,
+                    format_html(
+                        "O usuário não pode ser excluído, pois há registros ligados a "
+                        "ele:<ul>{}</ul>",
+                        format_html_join(
+                            "",
+                            "<li>{}</li>",
+                            ((linha,) for linha in impedida.registros.linhas),
+                        ),
+                    ),
+                )
+                # 303: com 302, o navegador repetiria o DELETE em vez de abrir a tela
+                return HttpResponseRedirect(self.request.path, status=303)
+            messages.success(self.request, self.get_form_valid_message())
+            return HttpResponseRedirect(destino)
 
     class ListView(Crud.ListView):
         form_search_class = ListWithSearchForm

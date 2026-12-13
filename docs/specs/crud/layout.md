@@ -28,18 +28,18 @@ agrupamento, e o filterset padrão não tinha filtro nenhum (commit `0387c7b3b`)
 ### Versões 1 e 2 do legado, por leitura do código e levantamento local (2026-11-27)
 
 - **Version 1:** cada chave tem fieldsets (legenda → linhas), e cada linha tem células
-  `campo:largura` (`sapl/crispy_layout_mixin.py:537-567`).
+  `campo:largura` (`sapl/crispy_layout_mixin.py:542-572`).
 - **Version 2:** grupos de colunas → fieldsets → colunas → linhas. Grupo e coluna são chaves com
   classes CSS do Bootstrap; um número no fim da chave diferencia chaves repetidas (`col-12 1`,
-  `col-12 2`) (`sapl/crispy_layout_mixin.py:568-593`, `_templates/v2018/loa/layouts.yaml:111-140`).
+  `col-12 2`) (`sapl/crispy_layout_mixin.py:573-598`, `_templates/v2018/loa/layouts.yaml:111-140`).
 - **Chaves por tela:** 227 chaves; 168 são nomes de model, e as outras são variações por tela
   (`<Model>Detail`, `<Model>Create`, `<Model>Update`).
 - **Nomes que não são campo editável:** 36 chaves de model citam nomes assim. São campos extras de
   forms próprios, relações reversas (`despesa_set`), exibição com função
   (`campo|fk_urlize_for_detail`), caminhos (`rel__campo`) e campos não editáveis (`created`).
 - **Leitura:** pelo carregador de templates, com `yaml.full_load`
-  (`sapl/crispy_layout_mixin.py:528-534`). Qualquer erro vira layout vazio, sem aviso
-  (`sapl/crispy_layout_mixin.py:594-595`).
+  (`sapl/crispy_layout_mixin.py:533-539`). Qualquer erro vira layout vazio, sem aviso
+  (`sapl/crispy_layout_mixin.py:599-600`).
 
 ## Formato version 3
 
@@ -229,7 +229,7 @@ Itens 3, 5, 6 e 7 da varredura:
 ## Riscos de segurança
 
 Nenhum risco encontrado nos itens 1 a 7 (2026-11-27). O leitor do legado usa `yaml.full_load`
-(`sapl/crispy_layout_mixin.py:534`), mas lê só arquivos do repositório. O `autocrud` usa o
+(`sapl/crispy_layout_mixin.py:539`), mas lê só arquivos do repositório. O `autocrud` usa o
 carregador seguro (CRUD-LAY-023).
 
 ## Desenho

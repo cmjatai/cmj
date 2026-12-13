@@ -1,16 +1,19 @@
 # V8: componentes base
 
 Status: implementado
-Última verificação: 2026-12-04 (branch `transferegov`, sobre o commit `018ab47c2`)
+Última verificação: 2026-12-12 (branch `zoneamento-conferencia`, sobre o commit `49414695e`)
 Código principal: `_frontend/v8/src/componentes/`, `_frontend/v8/src/css/temas/oficial/primitivos.css`,
 `_frontend/v8/src/css/temas/oficial/campos.css`, `_frontend/v8/src/css/temas/oficial/estrutura.css`,
 `_frontend/v8/src/css/temas/oficial/datas.css`, `_frontend/v8/src/css/temas/oficial/cor.css`,
-`_frontend/v8/src/css/temas/oficial/dados.css`, `_frontend/v8/src/componentes/graficos/`
+`_frontend/v8/src/css/temas/oficial/dados.css`, `_frontend/v8/src/componentes/graficos/`,
+`_frontend/v8/src/css/temas/oficial/mapa.css`, `_frontend/v8/src/componentes/mapas/`
 Testes: `_frontend/v8/tests/componentes/componentes.spec.js`,
 `_frontend/v8/tests/componentes/campos.spec.js`,
 `_frontend/v8/tests/componentes/estrutura.spec.js`, `_frontend/v8/tests/componentes/datas.spec.js`,
 `_frontend/v8/tests/componentes/cor.spec.js`, `_frontend/v8/tests/componentes/textos.spec.js`,
-`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`
+`_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`,
+`_frontend/v8/tests/componentes/mapa.spec.js`, `_frontend/v8/tests/build/mapa.spec.js`,
+`_frontend/v8/tests/zoneamento/conferencia.spec.js`
 
 Componentes Vue de uso geral, construídos sobre as primitivas do Reka UI e vestidos pelo tema em
 vigor. São a base das telas do v8 e aparecem na vitrine do design system (`ds.md`). Cobrem todas
@@ -64,7 +67,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
 | `Etapas` | Stepper | Passos de um processo |
 | `Arvore` | Tree | Itens hierárquicos que abrem e fecham |
 | `Divisor` | Splitter | Painéis com divisória arrastável |
-| `AreaRolagem` | ScrollArea | Rolagem com barra própria |
+| `AreaRolagem` | ScrollArea | Rolagem com barra própria, para mantê-la sempre à vista; nas outras áreas, a rolagem fina já vem (`shell.md`, V8-SHELL-037) |
 | `Separador` | Separator | Linha entre conteúdos |
 | `Avatar` | Avatar | Imagem de pessoa, com iniciais na falta dela; tamanhos `sm` a `xl`, contorno e modo decorativo; o par do Django é a tag `v8_avatar` (`avatar.md`) |
 | `Progresso` | Progress | Barra de progresso |
@@ -134,7 +137,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   dos atributos que o Reka UI põe nos elementos (`data-state`, `data-disabled`, `data-highlighted`,
   `data-placeholder`), sem estado visual próprio em JavaScript. Evidência:
   `_frontend/v8/src/css/temas/oficial/primitivos.css:7`,
-  `_frontend/v8/src/css/temas/oficial/primitivos.css:294`.
+  `_frontend/v8/src/css/temas/oficial/primitivos.css:295`.
 - V8-CMP-004 [implementado] O conteúdo flutuante de `Dica`, `Popover`, `MenuSuspenso` e `Selecao`
   vai para o `body` e usa a camada `--z-popover`, que fica acima de drawers, modals e toasts. Aberto
   dentro de um modal, ESC fecha só o flutuante. `SelecaoBusca` e `Autocompletar` usam a lista de
@@ -156,7 +159,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   quando não cabe, e o texto inteiro vai no `title` do gatilho: um rótulo longo não aumenta a
   altura do campo nem desalinha a linha de uma barra de filtros. O `GrupoAlternadores` não quebra
   o texto de um botão; na tela estreita, os botões passam para a linha de baixo. Evidência:
-  `_frontend/v8/src/componentes/Selecao.vue:13`, `_frontend/v8/src/css/temas/oficial/primitivos.css:224`,
+  `_frontend/v8/src/componentes/Selecao.vue:13`, `_frontend/v8/src/css/temas/oficial/primitivos.css:225`,
   `_frontend/v8/src/css/temas/oficial/campos.css:15`.
 
 ### Grupos
@@ -170,6 +173,10 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   `_frontend/v8/src/componentes/SelecaoBusca.vue:6`, `_frontend/v8/src/componentes/Alternador.vue:11`.
 - V8-CMP-011 [implementado] `CampoNumero` formata e lê o número no idioma pt-BR, e no formulário vai o
   número sem formatação. Evidência: `_frontend/v8/src/componentes/CampoNumero.vue:10`.
+- V8-CMP-012 [implementado] Na `PaletaCores` e na `ListaOpcoes`, a escolha trocada pelo código não leva
+  o foco nem rola a página até o componente; a da pessoa continua movendo o foco. Sem isso, a
+  página que preenche a escolha depois de abrir, como a vitrine, saltava até ela. Evidência:
+  `_frontend/v8/src/componentes/PaletaCores.vue:9`, `_frontend/v8/src/componentes/ListaOpcoes.vue:8`.
 - V8-CMP-020 [implementado] Os componentes da tabela "Navegação e estrutura" ficam em
   `src/componentes/`, cada um sobre a primitiva indicada. O conteúdo flutuante de `BarraMenus`,
   `MenuContexto` e `CartaoFlutuante` vai para o `body`, na camada `--z-popover`, e o painel do
@@ -218,7 +225,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   como `neutra`. Os modificadores ficam em `componentes.css`, para servir também às páginas Django,
   e usam só as cores semânticas que o tema já tem; `-ok` continua como sinônimo de `-sucesso`. O
   texto diz o significado: a cor nunca é o único sinal. Evidência:
-  `_frontend/v8/src/componentes/Etiqueta.vue:31`, `_frontend/v8/src/css/temas/oficial/componentes.css:220`.
+  `_frontend/v8/src/componentes/Etiqueta.vue:31`, `_frontend/v8/src/css/temas/oficial/componentes.css:226`.
 - V8-CMP-048 [implementado] `BarraDeFiltros` põe os controles do slot numa área própria e, abaixo,
   os filtros de `ativos` (`{ chave, rotulo, valor }`) como fichas, cada uma com um botão de remover
   com nome acessível ("Remover o filtro UF: GO"), mais o botão "Limpar filtros". Emite
@@ -342,6 +349,51 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
   `_frontend/v8/src/componentes/graficos/opcao.js:292`,
   `_frontend/v8/src/componentes/graficos/opcao.js:330`, `_frontend/v8/src/componentes/Grafico.vue:74`.
 
+### Mapas
+
+Um mapa com áreas coloridas sobre o mapa de fundo do portal. Nasceu na tela do zoneamento
+(`docs/specs/zoneamento/tela.md`, ZON-TEL-010 a 033), que decidiu o fundo e as bibliotecas, e não sabe
+nada dela: recebe as áreas por props.
+
+- V8-CMP-070 [implementado] `Mapa` fica em `src/componentes/Mapa.vue`. A MapLibre GL, o leitor de PMTiles e
+  o estilo do Protomaps entram só pela peça `mapas/motor.js`, importada quando o mapa é montado e que os
+  testes podem trocar. Evidência: `_frontend/v8/src/componentes/Mapa.vue:100`, `_frontend/v8/src/componentes/mapas/motor.js:4`.
+- V8-CMP-071 [implementado] O fundo é um arquivo só, em `src/assets/mapas/`, baixado em pedaços. O mapa abre
+  na área escolhida, na `vista` pedida ou no recorte inteiro, e o centro não sai do recorte, lido do
+  próprio arquivo. O crédito ao OpenStreetMap, com a data dos dados, fica sempre à vista.
+  Evidência: `_frontend/v8/src/componentes/mapas/fundo.js:4`, `_frontend/v8/src/componentes/mapas/motor.js:72`, `_frontend/v8/src/componentes/mapas/geometria.js:58`, `_frontend/v8/src/componentes/Mapa.vue:108`.
+- V8-CMP-072 [implementado] `areas` (`[{ id, nome, cor, geometria, pintura? }]`, `MultiPolygon` em longitude e
+  latitude) vem com a de maior precedência primeiro, que fica por cima. `pintura` é a parte que a área
+  pinta, quando não é toda: nesse caso o contorno sai tracejado. A `escolhida` (`v-model`) ganha contorno
+  forte, o resto do mapa escurece, as cores das outras recuam e a câmera a enquadra, descontando a
+  `folga` e sem viagem para quem pede menos movimento. `pintar` falso esconde as cores das outras.
+  Evidência: `_frontend/v8/src/componentes/mapas/estilo.js:30`, `_frontend/v8/src/componentes/mapas/estilo.js:54`, `_frontend/v8/src/componentes/Mapa.vue:234`.
+- V8-CMP-073 [implementado] O clique escolhe a área que aparece pintada no ponto e avisa todas as que estão
+  ali, as outras por ordem de precedência (`ponto`); fora das áreas, desfaz a escolha. O nome da área sob o ponteiro aparece como texto,
+  nunca como HTML. Evidência: `_frontend/v8/src/componentes/Mapa.vue:243`, `_frontend/v8/src/componentes/Mapa.vue:251`, `_frontend/v8/src/componentes/mapas/geometria.js:24`.
+- V8-CMP-074 [implementado] As cores das áreas, do destaque, da sombra e dos nomes saem dos tokens do tema, e o
+  mapa é refeito quando o tema ou o modo da página mudam. As ruas e a água são as do estilo do
+  Protomaps, claro ou escuro. Cada tipo de zona tem um token próprio, `--cor-zoneamento-*`.
+  Evidência: `_frontend/v8/src/componentes/mapas/estilo.js:6`, `_frontend/v8/src/componentes/Mapa.vue:179`, `_frontend/v8/src/css/temas/oficial/tokens.css:117`.
+- V8-CMP-075 [implementado] O componente não pede nada a servidor de terceiros nem faz requisição de dados. Sem
+  suporte gráfico ou sem o arquivo do fundo, emite `falha`, e quem o usa mostra o conteúdo de outro
+  jeito. É descartado ao desmontar. Evidência: `_frontend/v8/src/componentes/Mapa.vue:114`, `_frontend/v8/src/componentes/Mapa.vue:137`, `_frontend/v8/src/componentes/mapas/fundo.js:12`.
+- V8-CMP-076 [implementado] `Mapa` aparece na vitrine pela ilha `ds-mapas`, na seção "Mapas" (`ds.md`,
+  V8-DS-026), com áreas fictícias, o painel suspenso e o aviso. `embutido` é para o mapa dentro de uma
+  página que rola: a roda do mouse só aproxima com Ctrl, e o toque, com dois dedos.
+  Evidência: `_frontend/v8/src/modules/ds/ilhas/DsMapas.vue:8`, `_frontend/v8/src/componentes/mapas/motor.js:80`.
+- V8-CMP-077 [implementado] No build, as bibliotecas do mapa ficam num pedaço próprio (314 KB comprimidos, medido
+  em 2026-12-12), baixado só na tela que tem mapa. O processo de apoio da MapLibre sai como `.js`, porque
+  o nginx não entrega `.mjs` como JavaScript. Nada disso, nem o arquivo do fundo, é guardado de antemão
+  pelo service worker. Evidência: `_frontend/v8/vite.config.js:191`, `_frontend/v8/vite.config.js:198`, `_frontend/v8/vite.config.js:65`.
+- V8-CMP-078 [implementado] `abaixo`, no formato de `areas`, desenha de leve o que havia antes, por baixo e sem
+  clique; com `previa`, na cor normal, para ver como o conjunto fica. Por cima de outras, a cor da área é
+  mais forte, para não se misturar com a de baixo. O que muda nas props antes do primeiro quadro, como numa
+  aba escondida, é aplicado quando o estilo carrega. Evidência: `_frontend/v8/src/componentes/mapas/estilo.js:65`, `_frontend/v8/src/componentes/Mapa.vue:119`.
+- V8-CMP-079 [implementado] Com `fixa`, o clique não troca a área escolhida: só avisa as que estão no ponto
+  (`ponto`). É para a página em que a área escolhida é o assunto, e há um formulário sobre ela ao lado.
+  Evidência: `_frontend/v8/src/componentes/Mapa.vue:245`.
+
 ## Requisitos de segurança
 
 - V8-CMP-040 [implementado] Os componentes não renderizam HTML recebido por prop: rótulos e textos
@@ -353,7 +405,8 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-22, na revisão do código escrito, nem em
 2026-12-03, na do grupo "Dados" (sem requisição, sem HTML recebido, só dados por props), nem em
 2026-12-04, na do grupo "Gráficos" (sem requisição, sem HTML recebido nem formatador de dica com
-HTML).
+HTML), nem em 2026-12-12, na do grupo "Mapas" (nada de servidor de terceiros, nomes como texto; o único
+HTML é o crédito, fixo no código).
 
 ## Dúvidas
 

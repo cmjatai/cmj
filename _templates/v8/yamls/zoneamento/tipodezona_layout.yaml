@@ -1,0 +1,37 @@
+{% load i18n %}
+{% comment %}
+  Layout version 3 do CRUD gerado (autocrud) do model zoneamento.TipoDeZona; um arquivo por
+  model. Formato em docs/specs/crud/layout.md.
+{% endcomment %}
+TipoDeZona:
+  version: 3
+  ListView:
+    busca:
+      12:
+        {% trans 'Pesquisar' %}:
+          12:
+          - nome__icontains:8 grupo:4
+    tabela:
+    - sigla
+    - nome
+    - cor|cor
+    - grupo
+    - ordem
+  DetailView:
+    12:
+      {% trans 'Tipo de zona' %}:
+        12:
+        - sigla:3 nome:9
+        - cor|cor:6 grupo:4 ordem:2
+  CreateView:
+    12:
+      {% trans 'Tipo de zona' %}:
+        12:
+        - sigla:3 nome:9
+        - cor:6 grupo:4 ordem:2
+  UpdateView:
+    12:
+      {% trans 'Tipo de zona' %}:
+        12:
+        - nome
+        - cor:6 grupo:4 ordem:2

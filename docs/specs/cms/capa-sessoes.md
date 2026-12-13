@@ -2,7 +2,7 @@
 
 Status: implementado; aprovado pelo responsável em 2026-12-05. As dúvidas foram decididas no
 mesmo dia por delegação do responsável, todas na recomendação
-Última verificação: 2026-12-05 (commit `01228ca7a`)
+Última verificação: 2026-12-11 (branch `v8-tema-oficial`, sobre o commit `d7c718280`)
 Código principal: `cmj/cms/services/s_capa_sessoes.py`, `cmj/cms/services/s_capa.py`,
 `cmj/cms/conferencia/capa.py`, `_templates/v8/v8/partials/cms/capa/sessoes.html`
 Testes: `cmj/cms/tests/test_capa_sessoes.py`
@@ -80,10 +80,10 @@ e `14`). Sem sessão, a coluna some e o carrossel ocupa a largura toda. Em tela 
 quadro fica abaixo do carrossel.
 
 Quem lê: o cadastro de sessões é público. Na API gerada, a sessão sai para qualquer pessoa
-(`sapl/rules/map_rules.py:215`). O resumo da sessão não filtra nada (`sapl/sessao/views/resumos.py:535`)
+(`sapl/rules/map_rules.py:216`). O resumo da sessão não filtra nada (`sapl/sessao/views/resumos.py:535`)
 e, com a pauta em elaboração, mostra só a identificação e um aviso
 (`_templates/v2018/sessao/resumos/index.html:65`). A marca de pauta publicada esconde de quem
-não opera o cadastro a tela de detalhe da sessão (`sapl/sessao/views/__init__.py:1607`). Ela
+não opera o cadastro a tela de detalhe da sessão (`sapl/sessao/views/__init__.py:1593`). Ela
 também tira a sessão da pesquisa de pauta, para qualquer pessoa (`sapl/sessao/forms.py:960` e
 `975`), e, no resumo, os links de pauta e de ata e o PDF (`resumos/index.html:21` e `52`). A
 pesquisa pública de sessões lista também as de pauta em elaboração, mas, para quem não opera o
@@ -166,7 +166,7 @@ janela de 46 dias.
   "14:42". A lista tem no máximo 12 registros: passando disso, ficam de fora os mais antigos
   (D6). Evidência: `cmj/cms/services/s_capa_sessoes.py:109`, `cmj/cms/services/s_capa_sessoes.py:120`.
 - CMS-CSE-006 [implementado] Sem registro na lista, o bloco não aparece, nem como espaço vazio
-  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:346`.
+  (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_sessoes.py:261`, `cmj/cms/services/s_capa.py:471`.
 - CMS-CSE-007 [implementado] As sessões são lidas do cadastro do sistema legislativo a cada
   requisição, numa consulta só, sobre a janela que vai do primeiro dia da quinzena atual ao
   último da seguinte, com no máximo 31 dias. O `cms` não guarda cópia delas e não usa o cache
@@ -177,8 +177,8 @@ janela de 46 dias.
 ### Bloco na capa
 
 - CMS-CSE-010 [implementado] O bloco "Sessões em Destaque" é registrado entre os blocos da capa logo
-  depois dos destaques principais e antes do Acesso Rápido (`capa-destaques.md`, CMS-CAP-034),
-  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:302`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
+  depois dos destaques principais (`capa-destaques.md`, CMS-CAP-034 e D11),
+  com título de segundo nível. Evidência: `cmj/cms/services/s_capa.py:417`, `cmj/cms/services/s_capa_sessoes.py:278`, `_templates/v8/v8/partials/cms/capa/sessoes.html:3`.
 - CMS-CSE-011 [implementado] Cada registro mostra o nome curto que o cadastro monta, como título de
   terceiro nível e link para o resumo da sessão; a data de abertura por extenso, com o dia da
   semana, e a hora como foi cadastrada; o nome do tipo; e a legislatura e a sessão legislativa
@@ -194,7 +194,7 @@ janela de 46 dias.
   valor conta como não marcado. A cor não distingue nada sozinha. Evidência: `cmj/cms/services/s_capa_sessoes.py:179`, `_templates/v8/v8/partials/cms/capa/sessoes.html:15`.
 - CMS-CSE-013 [implementado] O bloco ocupa a largura toda da capa, abaixo dos destaques principais.
   Os registros ficam em cartões lado a lado, quantos couberem na largura, sem consulta de
-  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:442`.
+  mídia; em tela estreita, um sob o outro. Não há rolagem interna (D3). Evidência: `_frontend/v8/src/css/temas/oficial/elementos.css:406`.
 - CMS-CSE-014 [implementado] O registro cujo nome o cadastro não consegue montar, como uma reunião sem
   comissão, aparece com o número e o nome do tipo, e o bloco não cai. Evidência: `cmj/cms/services/s_capa_sessoes.py:295`.
 
@@ -206,7 +206,7 @@ janela de 46 dias.
   montado com um relógio fixo na data local do momento, a mesma que o filtro lê. A conferência
   roda só no ambiente de desenvolvimento (`conferencia.md`, CMS-CNF-070), em que o cache é o
   nulo do Django: ali o filtro calcula a lista a cada chamada e não guarda nada, e a
-  conferência não apaga nem grava chave de cache. Evidência: `cmj/cms/conferencia/capa.py:109`, `cmj/cms/conferencia/capa.py:290`.
+  conferência não apaga nem grava chave de cache. Evidência: `cmj/cms/conferencia/capa.py:110`, `cmj/cms/conferencia/capa.py:293`.
 - CMS-CSE-021 [implementado] Um teste compara a escolha do bloco com a do filtro do portal atual numa
   série de datas que cobre: as duas quinzenas; de 1 a 15 e de 16 a 20 de dezembro, com sessão
   nos dois trechos; a virada do ano; a passagem para a quinzena seguinte, inclusive a de
@@ -215,7 +215,7 @@ janela de 46 dias.
   horário, como "9:00" e "14:42". O relógio do filtro é trocado por `mock.patch` do
   `timezone.localdate` que ele usa, já que o projeto não tem biblioteca de relógio; o serviço do
   `cms` recebe o relógio no construtor. O cache dos testes é o nulo, e o filtro calcula a lista
-  a cada chamada. Evidência: `cmj/cms/tests/test_capa_sessoes.py:657`.
+  a cada chamada. Evidência: `cmj/cms/tests/test_capa_sessoes.py:655`.
 
 ## Requisitos de segurança
 

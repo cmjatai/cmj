@@ -116,6 +116,40 @@ fora do serviço.
    sem achados.
 5. Não rode `npm run build` nem faça push.
 
+## Com ultracode
+
+Esta seção vale só quando uma mensagem do sistema confirmar que o ultracode está ligado. Sem essa
+confirmação, ignore-a e não use workflow. Se o estado mudar no meio da tarefa, siga a confirmação
+mais recente. Pergunta ou conversa não abre workflow, mesmo com o ultracode ligado.
+
+Um workflow por fase, nunca um só da spec ao código: entre as fases ficam as decisões do usuário.
+
+- **1. Recorte e leitura**: se o pedido for amplo, o recorte é proposto ao usuário antes do
+  primeiro workflow. Depois, um workflow só de leitura cobre a documentação da área, o que será
+  reaproveitado e o legado tocado.
+- **2. Spec `[desejado]`**: pode haver um workflow de modelagem de ameaças, com um agente por ponto
+  de entrada planejado respondendo aos 7 itens da varredura. A spec é escrita fora do workflow,
+  num passo só.
+- **3. Dúvidas**: sem workflow. Ficam com o usuário, e a fase 4 não começa antes de as dúvidas que
+  afetam a implementação estarem resolvidas.
+- **4. Implementação**: fora de workflow, ou num workflow com um único agente que edita. Sem
+  `isolation: 'worktree'`: o worktree não recebe `cmj/.env` nem `logs/`, e o Django não sobe.
+  Nunca dois agentes com `pytest` no mesmo checkout: o banco de teste é por pasta, e o
+  `--create-db` de um apaga o do outro.
+- **5. Revisão de segurança**: um workflow sobre o diff, com lentes diferentes (acesso e IDOR,
+  campos expostos pelo `autoapi`, `@action` sem permissão própria, regra fora do serviço) e cada
+  achado verificado por agentes independentes que tentam refutá-lo.
+- **6. Fechamento**: fora de workflow.
+
+Risco Crítico confirmado dentro de um workflow: o script o registra com `log()` no momento da
+confirmação, e ele é o primeiro assunto com o usuário quando o workflow terminar.
+
+Não conte com esta skill nem com as memórias nos agentes. O prompt de cada um diz o que vale na
+fase: só leitura nas fases 1, 2 e 5 (sem editar arquivo, `git add` ou commit); só os testes do que
+mudou; não ler `.env` nem credenciais; banco de desenvolvimento só com
+`PGOPTIONS="-c default_transaction_read_only=on"`; nada contra produção; não varrer o volume de
+mídia.
+
 ## Formato
 
 ```markdown

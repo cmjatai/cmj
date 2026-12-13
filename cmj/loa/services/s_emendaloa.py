@@ -137,8 +137,8 @@ class EmendaLoaService:
         """Permissão de edição da emenda pela API (LOA-EMD-005, LOA-EMD-076, LOA-EMD-085).
 
         Com ``change_emendaloa``, edita sempre. Sem ela, exige emenda sem matéria e,
-        além disso, ``emendaloa_full_editor`` ou ser o autor do dono com a emenda até
-        a fase 12 ou na fase 17.
+        além disso, ``emendaloa_full_editor`` com a emenda antes da fase 20
+        (LOA-FASE-073) ou ser o autor do dono com a emenda até a fase 12 ou na fase 17.
         """
         from cmj.loa.models import EmendaLoa
 
@@ -148,6 +148,8 @@ class EmendaLoaService:
             return True
         if emenda.materia_id:
             return False
+        if self.travada_na_tramitacao(user, emenda):  # LOA-FASE-073
+            return False
         if user.has_perm("loa.emendaloa_full_editor"):
             return True
         fase = (
@@ -155,6 +157,44 @@ class EmendaLoaService:
             or emenda.fase == EmendaLoa.LIBERACAO_CONTABIL
         )
         return fase and self.e_autor_da_emenda(user, emenda)
+
+    # ------------------------------------------------- emenda em tramitação
+
+    MENSAGEM_EM_TRAMITACAO = (
+        'A Emenda está na fase "{fase}". Só o Operador da LOA a altera.'
+    )
+
+    @staticmethod
+    def em_tramitacao(emenda):
+        """A emenda está na fase 20 ou acima (LOA-FASE-073, D16)."""
+        from cmj.loa.models import EmendaLoa
+
+        return emenda.fase >= EmendaLoa.EM_TRAMITACAO
+
+    def travada_na_tramitacao(self, user, emenda):
+        """O editor contábil não altera a emenda em tramitação (LOA-FASE-073, D17).
+
+        Editor contábil é quem tem ``emendaloa_full_editor`` sem as permissões do
+        Operador da LOA; o Operador da LOA e o superusuário seguem LOA-FASE-065. O autor
+        tem as próprias regras de fase.
+        """
+        from cmj.loa.models import EmendaLoa
+
+        if not user or user.is_anonymous:
+            return False
+        return (
+            self.em_tramitacao(emenda)
+            and user.has_perm("loa.emendaloa_full_editor")
+            and not EmendaLoa.edita_em_qualquer_fase(user)
+        )
+
+    def validar_fora_da_tramitacao(self, user, emenda):
+        """Recusa com ``ValidationError`` a alteração da emenda em tramitação pelo editor
+        contábil (LOA-FASE-073)."""
+        if self.travada_na_tramitacao(user, emenda):
+            raise ValidationError(
+                self.MENSAGEM_EM_TRAMITACAO.format(fase=emenda.get_fase_display())
+            )
 
     def ve_campos_internos(self, user, emenda):
         """Vê ``owner``, ``metadata`` e ``search`` da emenda na API (LOA-LST-091).
@@ -417,6 +457,64 @@ class EmendaLoaService:
             return queryset
         loas = EmendaLoaService.loas_visiveis(user)
         return queryset.filter(loa__in=loas.values("id"))
+
+    # ------------------------------------------------ ZIP das emendas liberadas
+
+    @staticmethod
+    def e_responsavel_coletivas(user, loa):
+        """O usuário é o responsável pelas Emendas Coletivas da LOA (LOA-FASE-071)."""
+        return bool(
+            user and not user.is_anonymous and loa.responsavel_coletivas_id == user.id
+        )
+
+    def baixa_zip(self, user, loa):
+        """Pode pedir o ZIP da LOA (LOA-LST-018): superusuário, operador de
+        autor ou o responsável pelas Emendas Coletivas da LOA (LOA-LST-096)."""
+        if not user or user.is_anonymous:
+            return False
+        return (
+            user.is_superuser
+            or user.operadorautor_set.exists()
+            or self.e_responsavel_coletivas(user, loa)
+        )
+
+    def liberadas_para_zip(self, user, loa, queryset):
+        """Emendas da LOA que o usuário baixa no ZIP, da fase 17 em diante.
+
+        O operador de autor leva as dos operadores do seu autor (LOA-LST-015);
+        o responsável pelas Emendas Coletivas da LOA, as que têm ele como dono
+        (LOA-LST-096).
+        """
+        from django.db.models import Q
+
+        from cmj.loa.models import EmendaLoa
+
+        if not user or user.is_anonymous:
+            return queryset.none()
+
+        donos = Q()
+        operador = user.operadorautor_set.first()
+        if operador:
+            donos |= Q(
+                owner__in=type(operador)
+                .objects.filter(autor=operador.autor_id)
+                .values("user")
+            )
+        if self.e_responsavel_coletivas(user, loa):
+            donos |= Q(owner=user)
+        if not donos:
+            return queryset.none()
+
+        return queryset.filter(donos, loa=loa, fase__gte=EmendaLoa.LIBERACAO_CONTABIL)
+
+    def nome_do_zip(self, user, loa):
+        """Nome do arquivo ZIP: pelo autor operado ou, sem ele, das coletivas."""
+        autor_id = user.operadorautor_set.values_list("autor", flat=True).first()
+        if autor_id:
+            return f"emendaloa_{loa.ano}_autor_{autor_id}.zip"
+        if self.e_responsavel_coletivas(user, loa):
+            return f"emendaloa_{loa.ano}_coletivas.zip"
+        return f"emendaloa_{loa.ano}.zip"
 
     # ---------------------------------------------------------------- documento
 

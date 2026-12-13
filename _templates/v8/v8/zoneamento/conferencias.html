@@ -1,0 +1,36 @@
+{% extends "v8/layouts/app_sidebar.html" %}
+{# As zonas que faltam conferir e os filtros de consulta (docs/specs/zoneamento/atualizacao.md, ZON-ATU-050). #}
+{% block content %}
+  <div class="v8-pagina-cabecalho">
+    <h1 class="v8-pagina-titulo">{{ v8.titulo }}</h1>
+    <a class="v8-btn" href="{% url 'zoneamento_mapa' %}">Ver o mapa</a>
+  </div>
+  <p>Conferir é comparar o desenho da zona com o texto da lei que vale hoje. {{ conferidas }} de {{ total }} zonas já foram conferidas.</p>
+
+  <nav aria-label="Filtros" class="my-4 flex flex-wrap gap-2" data-zon="filtros">
+    {% for opcao in filtros %}
+      <a class="v8-btn{% if opcao.ativo %} v8-btn-primario{% endif %}" href="{{ opcao.endereco }}"{% if opcao.ativo %} aria-current="true"{% endif %}>{{ opcao.rotulo }} ({{ opcao.quantas }})</a>
+    {% endfor %}
+  </nav>
+
+  <div class="v8-tabela-rolagem">
+    <table class="v8-tabela" data-zon="conferencias">
+      <thead><tr><th scope="col">Zona</th><th scope="col">Tipo</th><th scope="col">Área</th><th scope="col">Conferência</th><th scope="col">Avisos</th></tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+          {% with item=linha.dados %}
+            <tr>
+              <td><a href="{{ linha.endereco }}">{{ item.zona.nome }}</a></td>
+              <td class="whitespace-nowrap">{{ item.zona.tipo.sigla }}</td>
+              <td class="whitespace-nowrap">{% if item.desenho %}{{ item.desenho.hectares|floatformat:"1g" }} ha{% else %}—{% endif %}</td>
+              <td class="min-w-40">{% include "v8/partials/zoneamento/conferencia.html" %}</td>
+              <td>{% if item.desatualizada %}A lei mudou depois deste desenho.{% endif %}{% for aviso in item.texto.avisos %}{% if item.desatualizada or not forloop.first %}<br>{% endif %}{{ aviso }}{% endfor %}</td>
+            </tr>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="5">{% if filtro == "a-conferir" %}Nenhuma zona falta conferir.{% else %}Nenhuma zona neste filtro.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

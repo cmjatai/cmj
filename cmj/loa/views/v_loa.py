@@ -60,8 +60,9 @@ class LoaCrud(Crud):
                 "root_pk": pk,
                 "title": f"Espelho das Despesas <small>({loa})</small>",
                 "path": " container-loa despesas-espelho",
-                "subnav_template_name": "loa/subnav_loa_em_tramitacao.yaml",
             }
+            if Loa.service.tem_emenda_em_elaboracao(loa):  # LOA-CRUD-073
+                context["subnav_template_name"] = "loa/subnav_loa_em_tramitacao.yaml"
             return HttpResponse(template.render(context, request))
 
         urls = [
@@ -556,13 +557,14 @@ class LoaCrud(Crud):
         def dispatch(self, request, *args, **kwargs):
             # a tela, o gate do reCAPTCHA e o relatório conferem a LOA antes
             # de qualquer outra coisa: a que o usuário não vê responde como
-            # inexistente, e a que não virou norma leva ao detalhe da LOA
+            # inexistente, e a que ainda tem emenda em elaboração leva ao
+            # detalhe da LOA, como o subnav (LOA-PCT-064, LOA-CRUD-073)
             loa = Loa.objects.filter(pk=self.kwargs["pk"]).first()
             if loa is None or not VisibilidadeLoaService().loa_visivel(
                 request.user, loa
             ):
                 raise Http404
-            if not loa.materia or not loa.materia.normajuridica():
+            if Loa.service.tem_emenda_em_elaboracao(loa):
                 return redirect("cmj.loa:loa_detail", pk=loa.pk)
             self.loa = self.object = loa
             return super().dispatch(request, *args, **kwargs)

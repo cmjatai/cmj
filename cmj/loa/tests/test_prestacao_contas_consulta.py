@@ -68,7 +68,8 @@ def _loa(ano, publicado=True, com_norma=True):
 
 @pytest.fixture
 def loa(legislatura_atual):
-    """LOA publicada e com norma: a prestação de contas só vale para ela."""
+    """LOA publicada e com norma, sem emenda em elaboração: a prestação de
+    contas vale para ela."""
     return _loa(2027)
 
 
@@ -208,15 +209,28 @@ def test_editor_da_contabilidade_consulta_loa_nao_publicada(
 
 
 @pytest.mark.spec("LOA-PCC-005")
+@pytest.mark.spec("LOA-PCC-024")
 @pytest.mark.parametrize("consulta", CONSULTAS)
-def test_loa_sem_norma_ou_anterior_ao_ano_inicial_responde_404(
-    legislatura_atual, consulta
+def test_loa_com_emenda_em_elaboracao_ou_anterior_ao_ano_inicial_responde_404(
+    legislatura_atual, make_emenda, consulta
 ):
-    sem_norma = _loa(2029, com_norma=False)
+    em_elaboracao = _loa(2029)
+    make_emenda(loa=em_elaboracao, fase=EmendaLoa.EM_TRAMITACAO)
     antiga = _loa(2022)
 
-    assert APIClient().get(_rota(sem_norma, consulta)).status_code == 404
+    assert APIClient().get(_rota(em_elaboracao, consulta)).status_code == 404
     assert APIClient().get(_rota(antiga, consulta)).status_code == 404
+
+
+@pytest.mark.spec("LOA-PCC-024")
+@pytest.mark.parametrize("consulta", CONSULTAS)
+def test_loa_sem_norma_e_sem_emenda_em_elaboracao_tem_prestacao_de_contas(
+    legislatura_atual, make_emenda, consulta
+):
+    sem_norma = _loa(2029, com_norma=False)
+    make_emenda(loa=sem_norma, fase=EmendaLoa.APROVACAO_LEGISLATIVA)
+
+    assert APIClient().get(_rota(sem_norma, consulta)).status_code == 200
 
 
 @pytest.mark.spec("LOA-PCC-060")
@@ -225,12 +239,19 @@ def test_exercicio_extra_indisponivel_responde_400_sem_dizer_o_motivo(
     cenario, consulta
 ):
     nao_publicada = _loa(2028, publicado=False)
-    sem_norma = _loa(2029, com_norma=False)
+    em_elaboracao = _loa(2029)
+    EmendaLoa(
+        loa=em_elaboracao,
+        fase=EmendaLoa.PROPOSTA,
+        tipo=EmendaLoa.DIVERSOS,
+        valor=Decimal("1.00"),
+        finalidade="Finalidade de teste",
+    ).save()
     rota = _rota(cenario["loa"], consulta)
 
     respostas = [
         APIClient().get(rota, {"loas": str(pk)})
-        for pk in (nao_publicada.pk, sem_norma.pk, 999999)
+        for pk in (nao_publicada.pk, em_elaboracao.pk, 999999)
     ]
 
     assert [r.status_code for r in respostas] == [400, 400, 400]
@@ -428,14 +449,25 @@ def test_execucao_conta_cada_empenho_uma_vez(cenario):
 def test_exercicios_extras_entram_na_mesma_conta(cenario, parlamentar):
     anterior = _loa(2025)
     _loa(2028, publicado=False)
-    _loa(2029, com_norma=False)
+    em_elaboracao = _loa(2029)
+    sem_norma = _loa(2026, com_norma=False)
     _loa(2022)
     _ajuste(anterior, 9, 10, 60, [(parlamentar, "40.00")])
+    for loa, fase in ((em_elaboracao, 10), (sem_norma, 25)):
+        EmendaLoa(
+            loa=loa,
+            fase=fase,
+            tipo=EmendaLoa.DIVERSOS,
+            valor=Decimal("1.00"),
+            finalidade="Finalidade de teste",
+        ).save()
 
     so_a_da_rota = _resumo(cenario)
     assert so_a_da_rota["execucao"]["vale"] is True
+    # LOA-CRUD-073: a de 2029 tem emenda em elaboração; a de 2026 entra sem norma
     assert so_a_da_rota["exercicios"] == [
         {"id": cenario["loa"].pk, "ano": 2027, "selecionado": True},
+        {"id": sem_norma.pk, "ano": 2026, "selecionado": False},
         {"id": anterior.pk, "ano": 2025, "selecionado": False},
     ]
 
@@ -444,7 +476,7 @@ def test_exercicios_extras_entram_na_mesma_conta(cenario, parlamentar):
     assert _grupo(com_extra, "saude") == ("640.00", 3)
     # 2025 é anterior ao ano inicial da execução
     assert com_extra["execucao"]["vale"] is False
-    assert [e["selecionado"] for e in com_extra["exercicios"]] == [True, True]
+    assert [e["selecionado"] for e in com_extra["exercicios"]] == [True, False, True]
 
 
 @pytest.mark.spec("LOA-PCC-001")

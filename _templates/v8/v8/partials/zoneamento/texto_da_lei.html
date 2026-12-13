@@ -1,0 +1,13 @@
+{# O texto vigente de uma zona, com a lei que deu cada redação (docs/specs/zoneamento/atualizacao.md, ZON-ATU-051): tudo sai escapado. #}
+<section data-zon="texto">
+  <h2 id="zon-texto" class="m-0 text-base font-semibold">O que a lei diz hoje</h2>
+  {% for aviso in atual.texto.avisos %}<p class="v8-alerta v8-alerta-aviso">{{ aviso }}</p>{% endfor %}
+  {% for trecho in atual.texto.trechos %}<blockquote>{{ trecho }}</blockquote>{% endfor %}
+  {% if atual.texto.titulo %}<p class="font-semibold">{{ atual.texto.titulo }}</p>{% endif %}
+  {% for item in itens %}
+    <p>{{ item.texto }}</p>
+    <p class="text-sm"><a href="{{ item.endereco }}" target="_blank" rel="noopener noreferrer">{% if item.redacao %}Redação dada pela {{ item.redacao }}{% else %}Redação original{% endif %}<svg class="v8-icone ms-1 inline" role="img" aria-label="abre em outra aba"><use href="#v8-i-externo"></use></svg></a></p>
+  {% empty %}
+    <p>Nenhum texto vigente.</p>
+  {% endfor %}
+</section>

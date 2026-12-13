@@ -123,7 +123,7 @@
 
           {% dash_grid 'materiaparlamentardashboard' dashboard.dash_grids autoria_is=object.parlamentar.autor.first.id %}
 
-          {{object.parlamentar.equipe|markdown|safe}}
+          {{object.parlamentar.equipe|markdown|sanitize}}
           <hr>
           {% if object.parlamentar.composicaomesa_set.exists %}
             {% with object.parlamentar as parlamentar %}

@@ -1,17 +1,21 @@
 <template>
   <div
     :class="['draft-midia', 'p-2']"
+    :style="{ maxWidth: `${100 / cols}%`, flex: `0 0 ${100 / cols}%` }"
+    :aria-busy="ocupada"
     :id="`dm${elemento.id}`"
   >
     <div
       class="inner"
       @mouseenter="enterInner"
+      @focusin="enterInner"
       @mouseleave="leaveInner"
     >
       <div
         :class="['inner-status', statusClass]"
-        v-html="statusText"
-      />
+      >
+        {{ statusText }}
+      </div>
       <div
         class="inner-action"
         ref="inneractionRef"
@@ -19,11 +23,12 @@
         <div
           class="dropstart"
           ref="dropleftRef"
-          v-show="elemento.metadata.ocrmypdf.pdfa !== 10"
+          v-show="!emConversao && !ocupada"
         >
           <button
             class="btn btn-sm"
             type="button"
+            aria-label="Opções do arquivo"
             data-bs-toggle="dropdown"
             aria-expanded="false"
             ref="btnDropDownActionsRef"
@@ -34,48 +39,71 @@
             class="dropdown-menu"
             ref="dropdownRef"
           >
-            <a
+            <button
+              type="button"
               class="dropdown-item"
               title="PDF -> PDF/A-2b - Conversão rápida, pode não ser feita devido a erros no arquivo."
               @click="clickDraftmidiaAction('pdf2pdfa_rapida')"
             >
               PDF -> PDF/A-2b (Conversão Rápida)
-            </a>
-            <a
+            </button>
+            <button
+              type="button"
               class="dropdown-item"
               title="PDF -> PDF/A-2b - Conversão básica, pode demorar um pouco mais que a rápida por aplicar correção de possíveis erros no arquivo. Utilize caso a rápida tenha falhado."
               @click="clickDraftmidiaAction('pdf2pdfa_basica')"
             >
               PDF -> PDF/A-2b (Conversão Básica)
-            </a>
-            <a
+            </button>
+            <button
+              type="button"
               class="dropdown-item"
               title="PDF -> PDF/A-2b - Conversão forçada, faz OCR e é mais lenta que a básica. (útil para arquivos digitalizados.)"
               @click="clickDraftmidiaAction('pdf2pdfa_forcada')"
             >
               PDF -> PDF/A-2b (Conversão Forçada)
-            </a>
-            <a
+            </button>
+            <button
+              type="button"
               class="dropdown-item"
               title="PDF -> PDF/A-2b - Conversão Compacta, faz OCR, converte para preto e branco e aplica alta compactação no arquivo (ultra lenta e útil para arquivos digitalizados)."
               @click="clickDraftmidiaAction('pdf2pdfa_compacta')"
             >
               PDF -> PDF/A-2b (Conversão de Alta Compactação)
-            </a>
-            <a
+            </button>
+            <button
+              type="button"
+              class="dropdown-item"
+              title="Põe cada página numa folha A4. A página maior é reduzida inteira; a menor fica centralizada. As imagens mantêm a resolução."
+              @click="clickDraftmidiaAction('padronizar_a4')"
+            >
+              Padronizar em A4 <FontAwesomeIcon icon="compress" />
+            </button>
+            <button
+              v-if="elemento.metadata.uploadedfile.paginas > 1"
+              type="button"
+              class="dropdown-item"
+              title="Tira do arquivo a página mostrada no cartão"
+              @click="clickExcluirPagina"
+            >
+              Excluir a página {{ page }} <FontAwesomeIcon icon="trash-alt" />
+            </button>
+            <button
+              type="button"
               class="dropdown-item"
               title="Gerar um PDF para cada página"
               @click="clickDraftmidiaAction('decompor')"
             >
               Decompor <FontAwesomeIcon icon="expand" />
-            </a>
-            <a
+            </button>
+            <button
+              type="button"
               class="dropdown-item"
               title="Apagar Mídia"
               @click="clickDel"
             >
               Apagar <FontAwesomeIcon icon="trash-alt" />
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -85,14 +113,13 @@
           target="_blank"
         >
           <img
-            :src="`${elemento.arquivo}?page=${page}&dpi=48&nocache=${nocache}`"
-            ref="imgViewRef"
+            :src="`${elemento.arquivo}?page=${page}&dpi=48&versao=${elemento.arquivo_versao}`"
           >
         </a>
         <div class="img-actions">
           <div v-show="elemento.metadata.uploadedfile.paginas > 1">
             <BFormSpinbutton
-              id="spinpages"
+              :id="`spinpages${elemento.id}`"
               v-model="page"
               min="1"
               :max="elemento.metadata.uploadedfile.paginas"
@@ -100,12 +127,20 @@
           </div>
           <button
             class="btn btn-sm btn-outline-primary"
+            type="button"
+            title="Girar para a esquerda"
+            aria-label="Girar para a esquerda"
+            :disabled="emConversao || ocupada"
             @click="clickRotate(-90)"
           >
             <FontAwesomeIcon icon="undo" />
           </button>
           <button
             class="btn btn-sm btn-outline-primary"
+            type="button"
+            title="Girar para a direita"
+            aria-label="Girar para a direita"
+            :disabled="emConversao || ocupada"
             @click="clickRotate(90)"
           >
             <FontAwesomeIcon icon="redo" />
@@ -113,85 +148,69 @@
         </div>
       </div>
       <div class="innerdesc">
-        <strong v-html="elemento.metadata.uploadedfile.name" />
-        <small v-html="`${elemento.arquivo_size[1]} MB`" />
-        <small v-show="elemento.metadata.ocrmypdf.pdfa === 99">PDF/A-2b com OCR</small>
+        <small
+          v-if="ocupada"
+          role="status"
+        >Aguarde...</small>
+        <strong>{{ elemento.metadata.uploadedfile.name }}</strong>
+        <small>{{ elemento.arquivo_size[1] }} MB</small>
+        <small v-if="elemento.metadata.ocrmypdf.pdfa === 99">{{ textoPdfa }}</small>
+        <small
+          v-if="elemento.metadata.ocrmypdf.motivo"
+          class="text-danger"
+        >
+          {{ elemento.metadata.ocrmypdf.motivo }}
+        </small>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Dropdown } from 'bootstrap'
-import Resources from '~@/utils/resources'
-import { useMessageStore } from '~@/modules/messages/store/MessageStore'
-
-const messageStore = useMessageStore()
 
 const props = defineProps({
   elemento: { type: Object, required: true },
-  cols: { type: Number, default: 4 }
+  cols: { type: Number, default: 4 },
+  ocupada: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['redrawDraftMidia', 'updateElement'])
+// quem executa é a lista, que continua na tela quando os cartões são refeitos
+const emit = defineEmits(['acao'])
 
 const page = ref(1)
-const data = ref(Date.now())
-const nocache = ref('')
 
 const inneractionRef = ref(null)
 const dropleftRef = ref(null)
 const btnDropDownActionsRef = ref(null)
 const dropdownRef = ref(null)
-const imgViewRef = ref(null)
+
+watch(() => props.elemento.metadata.uploadedfile.paginas, (paginas) => {
+  page.value = Math.max(1, Math.min(page.value, paginas))
+})
+
+const pdfa = computed(() => props.elemento.metadata.ocrmypdf.pdfa)
+const emConversao = computed(() => pdfa.value === 10 || pdfa.value === 20)
 
 const statusClass = computed(() => {
-  const pdfa = props.elemento.metadata.ocrmypdf.pdfa
-  if (pdfa === 99) return 'border-green'
-  if (pdfa >= 10) return 'border-yellow'
-  return 'border-red'
+  if (pdfa.value === 99) return 'border-green'
+  return emConversao.value ? 'border-yellow' : 'border-red'
 })
 
 const statusText = computed(() => {
-  const pdfa = props.elemento.metadata.ocrmypdf.pdfa
-  if (pdfa === 99) return 'PDF/A-2b'
-  if (pdfa >= 10) return 'Conversão Agendada'
+  if (pdfa.value === 99) return 'PDF/A-2b'
+  if (pdfa.value === 20) return 'Convertendo'
+  if (pdfa.value === 10) return 'Conversão Agendada'
   return 'Não PDF/A-2b'
 })
 
-watch(() => props.elemento, () => {
-  const estagio = props.elemento.metadata.ocrmypdf.pdfa
-  if (estagio >= 10 && estagio <= 20) {
-    timeoutUpdate()
-  }
+// o modo só é guardado desde 2026-12: sem ele, não dá para afirmar que há OCR
+const textoPdfa = computed(() => {
+  const modo = props.elemento.metadata.ocrmypdf.modo
+  if (!modo) return 'PDF/A-2b'
+  return modo === 'pdf2pdfa_rapida' ? 'PDF/A-2b sem OCR' : 'PDF/A-2b com OCR'
 })
-
-onMounted(() => {
-  nocache.value = ''
-  const estagio = props.elemento.metadata.ocrmypdf.pdfa
-  if (estagio >= 10 && estagio <= 20) {
-    timeoutUpdate()
-  }
-})
-
-function timeoutUpdate () {
-  setTimeout(() => {
-    Resources.Utils.fetch({
-      app: 'arq',
-      model: 'draftmidia',
-      id: props.elemento.id
-    })
-      .then((response) => {
-        const estagio = response.data.metadata.ocrmypdf.pdfa
-        if (estagio >= 10 && estagio <= 20) {
-          timeoutUpdate()
-        } else {
-          emit('updateElement', response.data)
-        }
-      })
-  }, 5000)
-}
 
 function enterInner (ev) {
   const inneraction = inneractionRef.value
@@ -209,55 +228,26 @@ function leaveInner () {
   }
 }
 
+function pedir (action, params = {}, pergunta = '') {
+  emit('acao', { id: props.elemento.id, action, params, pergunta })
+}
+
 function clickDel () {
-  Resources.Utils.deleteModel({
-    app: 'arq',
-    model: 'draftmidia',
-    id: props.elemento.id
-  })
-    .then(() => emit('redrawDraftMidia'))
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  pedir('excluir', {}, 'Apagar este arquivo do draft? Não há como desfazer.')
 }
 
 function clickDraftmidiaAction (action) {
-  Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draftmidia',
-    id: props.elemento.id,
-    action
-  })
-    .then(() => {
-      data.value = Date.now()
-      nocache.value = Date.now()
-      nextTick(() => {
-        if (imgViewRef.value) {
-          imgViewRef.value.src = `${props.elemento.arquivo}?page=${page.value}&dpi=48&nocache=${nocache.value}`
-        }
-        emit('redrawDraftMidia')
-      })
-    })
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  pedir(action)
+}
+
+function clickExcluirPagina () {
+  const { name } = props.elemento.metadata.uploadedfile
+  if (!window.confirm(`Excluir a página ${page.value} de "${name}"? Não há como desfazer.`)) return
+  pedir('delete_page', { page: page.value })
 }
 
 function clickRotate (angulo) {
-  Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draftmidia',
-    id: props.elemento.id,
-    action: 'rotate',
-    progress: { params: { page: page.value, angulo } }
-  })
-    .then((response) => {
-      data.value = Date.now()
-      emit('updateElement', response.data)
-    })
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  pedir('rotate', { page: page.value, angulo })
 }
 </script>
 
@@ -372,7 +362,7 @@ function clickRotate (angulo) {
           padding: 2px 4px;
         }
       }
-      &:hover {
+      &:hover, &:focus-within {
         .img-actions {
           opacity: 0.8;
         }
@@ -384,7 +374,7 @@ function clickRotate (angulo) {
       display: flex;
       flex-direction: column;
     }
-    &:hover {
+    &:hover, &:focus-within {
       .inner-action {
         opacity: 1;
       }

@@ -31,12 +31,12 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
 
 - API-SER-001 [observado] O serializer gerado herda de `CmjSerializerMixin` e devolve todos os
   campos do model (`fields = "__all__"`). (executado) 200 das 215 rotas usam o mixin global sem
-  serializer próprio. Evidência: `cmj/api/serializers.py:30-57`,
+  serializer próprio. Evidência: `cmj/api/serializers.py:31-58`,
   `autoapi/autoapi.py:596-597`.
 - API-SER-002 [observado] Todo item ganha três campos calculados: `__str__` (`str(obj)`),
   `__label__` (nome da tabela no banco) e `link_detail_backend` (URL da tela de detalhe do model,
   ou vazio se não houver). Evidência: `autoapi/autoapi.py:854-866`,
-  `cmj/api/serializers.py:54`, `cmj/api/serializers.py:165-172`.
+  `cmj/api/serializers.py:55`, `cmj/api/serializers.py:166-173`.
 - API-SER-003 [observado] Chave estrangeira sai como id e relação muitos-para-muitos como lista de
   ids, salvo `expand`. Evidência: `autoapi/autoapi.py:1000-1036`.
 - API-SER-004 [observado] O mesmo serializer serve à escrita: todo campo do model é gravável por
@@ -115,31 +115,31 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   padrão e vale na rota, no `expand`, nas actions que devolvem o model, no canal de sincronização
   por WebSocket e na escrita: quem não recebe os campos também não os grava. Sem requisição no
   contexto, os campos não saem. O campo `user` de um model que não tem `ip` não é afetado.
-  Evidência: `cmj/api/serializers.py:65-70`, `cmj/api/serializers.py:109-118`,
+  Evidência: `cmj/api/serializers.py:66-71`, `cmj/api/serializers.py:110-119`,
   `_templates/v2018/materia/materialegislativa_detail.html:230-261`.
 - API-SER-029 [implementado] Dentro de `metadata`, as chaves que descrevem o armazenamento dos
   arquivos do registro (`s3_aws`, `s3_cmj` e `locaweb`: caminho, hash e tamanho) só saem para
   superusuário. As demais chaves saem como estão. A regra fica no serializer padrão e vale na
   rota, no `expand` e no canal de sincronização por WebSocket; sem requisição no contexto, essas
   chaves não saem. O `metadata` gravado no registro não muda. Evidência:
-  `cmj/api/serializers.py:52`, `cmj/api/serializers.py:75-97`.
+  `cmj/api/serializers.py:53`, `cmj/api/serializers.py:76-98`.
 - API-SER-032 [implementado] Uma relação com o model de usuário, fora do par de API-SER-028, só sai
   para quem tem a permissão de listagem do próprio model (`list_<model>`). Quem lê a rota pelo
   mapa público, sem essa permissão, não recebe o campo: hoje `operadores` em `base/autor`, `owner`
   em `compilacao/nota` e `owners` em `compilacao/textoarticulado`. Nas rotas restritas nada muda,
   porque quem as lê tem a permissão. A regra fica no serializer padrão e vale na rota, no `expand`
   e no canal de sincronização; sem requisição no contexto, o campo não sai. Evidência:
-  `cmj/api/serializers.py:65-73`, `cmj/api/serializers.py:99-131`.
+  `cmj/api/serializers.py:66-74`, `cmj/api/serializers.py:100-132`.
 - API-SER-033 [implementado] Nas gravações pela API, `owner` e `modifier` são preenchidos pelo
   servidor com o usuário da requisição: `owner` na criação e `modifier` em toda gravação. Os dois
   são somente leitura para o cliente, e o valor enviado neles é ignorado, para qualquer usuário.
   Quem os preenche é o serviço do model, na gravação (SRV-CTR-014 e 029). Evidência:
-  `cmj/api/serializers.py:59-63`, `cmj/api/serializers.py:133-136`,
+  `cmj/api/serializers.py:60-64`, `cmj/api/serializers.py:134-137`,
   `autoapi/autoapi.py:772-778`, `cmj/core/services/s_model.py:17-47`.
 - API-SER-034 [implementado] Na gravação de `metadata` por quem não é superusuário, as chaves de
   armazenamento (API-SER-029) ficam como estão no registro: o cliente não as cria, não as altera
   e, ao devolver um `metadata` sem elas, não as apaga. As demais chaves são gravadas como
-  enviadas. Evidência: `cmj/api/serializers.py:145-163`.
+  enviadas. Evidência: `cmj/api/serializers.py:146-164`.
 - API-SER-036 [implementado] `protocoloadm/documentoadministrativo` segue o que a tela mostra. Saem
   para todos os que alcançam o documento, inclusive anônimo na área de trabalho pública, os campos
   que a tela pública exibe, entre eles `interessado`, `email` e `observacao`. O código de
@@ -148,7 +148,7 @@ campos, em [filtros.md](./filtros.md) (`API-FIL`); o custo do `expand`, em
   `list_documentoadministrativo`. (executado) Na área pública da base local, 2 documentos têm
   `interessado`, nenhum tem `email` ou `link_share`, e 1.610 têm os campos de importação.
   Evidência: `sapl/api/serializers.py:76-96`,
-  `_templates/v2018/protocoloadm/documentoadministrativo_item_filter.html:88-91`.
+  `_templates/v2018/protocoloadm/documentoadministrativo_item_filter.html:89-92`.
 
 ### Campos internos e pessoais nas rotas públicas
 

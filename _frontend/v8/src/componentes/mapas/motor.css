@@ -1,0 +1,3 @@
+/* O estilo da biblioteca do mapa, numa camada abaixo da dos componentes: assim as regras do tema
+   (css/temas/oficial/mapa.css) valem sobre as dela. */
+@import "maplibre-gl/dist/maplibre-gl.css" layer(base);

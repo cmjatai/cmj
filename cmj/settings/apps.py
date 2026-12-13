@@ -63,6 +63,7 @@ CMJ_APPS = (
     "cmj.loa",
     "cmj.cerimonial",
     "cmj.ouvidoria",
+    "cmj.draft",
     "cmj.arq",
     "cmj.agenda",
     "cmj.videos",
@@ -74,6 +75,7 @@ CMJ_APPS = (
     "cmj.v8",
     "cmj.cms",
     "cmj.transferegov",
+    "cmj.zoneamento",
 )
 
 RULES_APPS = (

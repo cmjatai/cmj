@@ -833,6 +833,21 @@ class EmendaLoa(CmjSearchMixin):
         }
 
     def retrieve_file_bytes(self):
+        arq_bytes, arq_name, _, ajustou = self.ajustar_documento()
+        # LOA-LST-098: a emenda é gravada uma vez, no fim do ajuste
+        if ajustou:
+            self.save()
+        return arq_bytes, arq_name
+
+    def ajustar_documento(self):
+        """Ajusta o espaçamento das linhas até o documento caber (LOA-LST-098).
+
+        Muda o estilo só em ``self.metadata``, sem gravar a emenda. Devolve o PDF da
+        última renderização, o nome do documento, o espaçamento usado nessa
+        renderização (``None`` sem PDF válido) e se o estilo mudou. O estilo final pode
+        ficar 1 abaixo do espaçamento do PDF devolvido, quando o texto de fechamento já
+        está na última página.
+        """
 
         base_url = settings.BASE_URL.rstrip("/")
         import io
@@ -841,6 +856,8 @@ class EmendaLoa(CmjSearchMixin):
 
         pra_frente = True
         arq_bytes, arq_name = None, ""
+        altura_do_documento = None
+        ajustou = False
         while True:
             # LOA-LST-017: o PDF é gerado no processo, sem requisição HTTP
             try:
@@ -855,6 +872,7 @@ class EmendaLoa(CmjSearchMixin):
 
             arq_bytes = io.BytesIO(conteudo)
             pdf = pymupdf.open(stream=arq_bytes, filetype="pdf")
+            altura_do_documento = None
 
             if pdf.page_count == 0:
                 break
@@ -872,6 +890,7 @@ class EmendaLoa(CmjSearchMixin):
             )
             md["style"]["espacoAssinatura"] = md["style"].get("espacoAssinatura", 0)
             lineHeight = md["style"]["lineHeight"]
+            altura_do_documento = lineHeight
 
             if lineHeight < 110:
                 break
@@ -889,7 +908,7 @@ class EmendaLoa(CmjSearchMixin):
 
             md["style"]["lineHeight"] = lineHeight
             self.metadata = md
-            self.save()
+            ajustou = True
 
             if pra_frente:
                 continue
@@ -900,9 +919,11 @@ class EmendaLoa(CmjSearchMixin):
             if "A presente emenda fará parte" in text:
                 break
 
-        return arq_bytes, arq_name
+        return arq_bytes, arq_name, altura_do_documento, ajustou
 
-    def registrar_proposicao(self):
+    def registrar_proposicao(self, arquivo=None):
+        """``arquivo``: o PDF e o nome já gerados pelo registro em lote (LOA-LST-097);
+        sem ele, o documento é ajustado aqui."""
         try:
             # LOA-FASE-070: dono sem autor não gera proposição, nem o PDF
             if not self.service.vira_proposicao(self):
@@ -912,7 +933,10 @@ class EmendaLoa(CmjSearchMixin):
                     "da LOA."
                 )
 
-            arq_bytes, arq_name = self.retrieve_file_bytes()
+            if arquivo is None:
+                arq_bytes, arq_name = self.retrieve_file_bytes()
+            else:
+                arq_bytes, arq_name = arquivo
 
             autor = self.service.autor_da_emenda(self)
 

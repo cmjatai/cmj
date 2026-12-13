@@ -94,6 +94,7 @@ class ResponseFileMixin:
             elif os.path.exists(fcache_path):
                 os.remove(fcache_path)
 
+        versao = os.path.getmtime(arquivo.path)
         doc = pymupdf.open(arquivo.file)
         for index, page in enumerate(doc, 1):
             if index == _page:
@@ -102,7 +103,10 @@ class ResponseFileMixin:
                 png = page.get_pixmap(dpi=int(_dpi) if _dpi else 300)
                 bpng = png.tobytes()
 
-                if not nocache and _grade < 10:
+                # se o arquivo mudou enquanto a página era desenhada, não guarda
+                if versao != os.path.getmtime(arquivo.path):
+                    pass
+                elif not nocache and _grade < 10:
                     with open(fcache_path, "wb") as f:
                         f.write(bpng)
                 elif os.path.exists(fcache_path):

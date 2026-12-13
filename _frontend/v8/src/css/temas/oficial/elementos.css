@@ -8,6 +8,7 @@
     :where(h1, h2, h3, h4, h5, h6):not([class]) {
       margin: 1.5rem 0 0.75rem;
       font-family: var(--fonte-titulo);
+      font-stretch: var(--fonte-titulo-largura);
       font-weight: 650;
       line-height: 1.25;
     }
@@ -152,6 +153,12 @@
       font-size: 0.85rem;
     }
 
+    /* Texto corrido das páginas do site: a linha para em cerca de 80 letras. Imagens, tabelas e galerias
+       continuam na largura da página (V8-TEMA-027). */
+    [data-cms="pagina"]:not([class]) :where(p, ul, ol, dl, blockquote):not([class], [data-cms]) {
+      max-width: var(--largura-leitura);
+    }
+
     /* Figura de conteúdo com alinhamento (docs/specs/cms/pagina-institucional.md, CMS-PIN-042). */
     figure[data-alinhamento]:not([class]) {
       margin: 0 0 1rem;
@@ -215,6 +222,7 @@
       padding: 0.75rem 1rem;
       border: 1px solid var(--cor-borda);
       border-radius: var(--raio);
+      background: var(--cor-superficie);
     }
 
     [data-cms="arquivo"]:not([class]) > small {
@@ -274,6 +282,7 @@
       padding: 0.75rem 1rem;
       border: 1px solid var(--cor-borda);
       border-radius: var(--raio);
+      background: var(--cor-superficie);
     }
 
     /* Sem consulta de mídia: as colunas se ajustam à largura disponível. */
@@ -291,6 +300,7 @@
       padding: 0.75rem;
       border: 1px solid var(--cor-borda);
       border-radius: var(--raio);
+      background: var(--cor-superficie);
       color: inherit;
       text-decoration: none;
     }
@@ -302,10 +312,27 @@
       object-fit: cover;
     }
 
+    /*
+     * A imagem que é link cresce um pouco sob o ponteiro, sem a caixa mudar de tamanho: quem corta a
+     * sobra é o link, ou a miniatura, quando o link é o cartão inteiro. O zoom fica no componentes.css
+     * (V8-TEMA-031).
+     */
+    :is([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"]) > a:not([class]):has(> img),
+    [data-cms="galeria"] > li > a:not([class]):has(> img),
+    [data-cms="miniatura"]:not([class]) {
+      display: block;
+      overflow: hidden;
+      border-radius: var(--raio);
+    }
+
+    figure[data-alinhamento]:not([class]) > a:not([class]):has(> img) {
+      display: block;
+      overflow: hidden;
+      width: fit-content;
+    }
+
     /* Listagem de seção (docs/specs/cms/listagem.md, CMS-LIS-020 a 024). */
     [data-cms="cartoes"]:not([class]) {
-      display: grid;
-      gap: 1rem;
       margin: 1rem 0;
       padding: 0;
       list-style: none;
@@ -314,10 +341,15 @@
     [data-cms="cartao"]:not([class]) {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
-      padding: 0.75rem;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio);
+      gap: 0.75rem 1.25rem;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--cor-borda);
+    }
+
+    /* Nos cartões, o título é texto da página: a cor de link só chega com o ponteiro ou o foco (V8-TEMA-030). */
+    :where([data-cms="cartao"], [data-cms="destaque"], [data-cms="cartao-de-video"], [data-cms="cartao-de-album"], [data-cms="cartao-de-sessao"], [data-cms="cartao-do-parlamentar"]):not([class]) :is(h2, h3) > a {
+      color: var(--cor-texto);
+      text-decoration: none;
     }
 
     [data-cms="cartao"]:not([class]) > a {
@@ -350,89 +382,21 @@
       font-size: 1.15rem;
     }
 
-    /* Capa (docs/specs/cms/capa-destaques.md, CMS-CAP-031 a 035). Os destaques principais
-       numa faixa que rola de lado, sem script, com encaixe por destaque e o seguinte à
-       vista na borda (D3). */
-    [data-cms="capa"]:not([class]) > h1[data-so-leitor],
-    [data-cms="capa"]:not([class]) h2[data-so-leitor] {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    /* Os blocos uns sob os outros, na largura toda; as Notícias Institucionais e as dos
-       parlamentares lado a lado quando as duas cabem, sem consulta de mídia
-       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013 e D5). No máximo duas colunas. */
-    [data-cms="capa"]:not([class]) {
+    /* Capa (docs/specs/cms/capa-destaques.md, CMS-CAP-035; a abertura e os destaques ficam no
+       capa.css). Os blocos uns sob os outros, na largura toda
+       (docs/specs/cms/capa-parlamentares.md, CMS-CPL-013). */
+    div[data-cms="capa"]:not([class]) {
       display: grid;
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, max(26rem, calc((100% - 2rem) / 2))), 1fr)
-      );
-      gap: 1.5rem 2rem;
-      align-items: start;
-      margin: 1.5rem 0;
-    }
+      grid-template-columns: minmax(0, 1fr);
+      --v8-entre-blocos: 3.5rem;
 
-    [data-cms="capa"]:not([class]) > * {
-      grid-column: 1 / -1;
-      min-width: 0;
+      gap: var(--v8-entre-blocos);
+      align-items: start;
+      margin: 2rem 0 3rem;
     }
 
     [data-cms="capa"]:not([class]) > section {
       margin: 0;
-    }
-
-    [data-cms="capa"]:not([class])
-      > [data-cms="capa-institucionais"]:has(+ [data-cms="capa-parlamentares"]) {
-      grid-column: auto;
-    }
-
-    [data-cms="capa"]:not([class])
-      > [data-cms="capa-institucionais"]
-      + [data-cms="capa-parlamentares"] {
-      grid-column: auto;
-    }
-
-    [data-cms="faixa-de-destaques"]:not([class]) {
-      display: grid;
-      grid-auto-columns: min(90%, 52rem);
-      grid-auto-flow: column;
-      gap: 1rem;
-      margin: 0;
-      padding: 0 0 0.75rem;
-      list-style: none;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-    }
-
-    [data-cms="faixa-de-destaques"]:not([class]) > li {
-      scroll-snap-align: start;
-    }
-
-    [data-cms="destaque"]:not([class]) {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    [data-cms="destaque"]:not([class]) img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: var(--raio);
-      object-fit: cover;
-    }
-
-    [data-cms="destaque"]:not([class]) h3 {
-      margin: 0;
-      font-size: 1.4rem;
-    }
-
-    [data-cms="destaque"]:not([class]) p {
-      margin: 0.25rem 0 0;
     }
 
     /* Capa: as sessões da quinzena em cartões lado a lado, quantos couberem na largura,
@@ -453,6 +417,7 @@
       padding: 0.75rem;
       border: 1px solid var(--cor-borda);
       border-radius: var(--raio);
+      background: var(--cor-superficie);
     }
 
     [data-cms="cartao-de-sessao"]:not([class]) h3 {
@@ -572,9 +537,10 @@
     [data-cms="subsite"][data-tema="parlamentar"]:not([class]) > [data-cms="faixa"] {
       overflow: hidden;
       padding: 0;
-      background: var(--cor-topo);
-      color: var(--cor-sobre-topo);
+      background: var(--cor-profunda);
+      color: var(--cor-sobre-profunda);
       text-align: left;
+      --v8-link-ponteiro: var(--cor-link-ponteiro-profunda);
     }
 
     [data-tema="parlamentar"] > [data-cms="faixa"] > img[data-cms="capa"]:not([class]) {
@@ -759,6 +725,7 @@
       padding: 0.75rem;
       border: 1px solid var(--cor-borda);
       border-radius: var(--raio);
+      background: var(--cor-superficie);
     }
 
     [data-cms="cartao-da-transparencia"]:not([class]) > p {
@@ -794,48 +761,6 @@
       font-size: 0.875rem;
     }
 
-    /* Bloco de Acesso Rápido (docs/specs/cms/acesso-rapido.md, CMS-ARS-002 a 011): os
-       grupos em sequência sem JavaScript, ou um por aba na ilha; os cartões em colunas que
-       se ajustam à largura, com o ícone do atalho antes do rótulo (V8-FA-010). */
-    [data-cms="grupo-de-acesso"]:not([class]) + [data-cms="grupo-de-acesso"]:not([class]) {
-      margin-top: 1.5rem;
-    }
-
-    [data-cms="grupo-de-acesso"]:not([class]) > :is(h2, h3, h4) {
-      margin: 0 0 0.75rem;
-      font-size: 1.125rem;
-    }
-
-    [data-cms="cartoes-de-acesso"]:not([class]) {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-      gap: 0.75rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .v8-abas-painel > [data-cms="cartoes-de-acesso"]:not([class]) {
-      margin-top: 1rem;
-    }
-
-    [data-cms="cartao-de-acesso"]:not([class]) > a {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      height: 100%;
-      min-height: 3.5rem;
-      padding: 0.75rem;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    [data-cms="cartao-de-acesso"]:not([class]) > a:hover {
-      background: var(--cor-superficie-2);
-    }
-
     /* Lista de álbuns (docs/specs/cms/albuns.md, CMS-ALB-022): os cartões em colunas que
        se ajustam à largura, sem consulta de mídia. */
     [data-cms="cartoes-de-album"]:not([class]) {
@@ -849,20 +774,18 @@
 
     [data-cms="cartao-de-album"]:not([class]) {
       height: 100%;
-      overflow: hidden;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio);
     }
 
     [data-cms="cartao-de-album"]:not([class]) > a > img {
       display: block;
       width: 100%;
       aspect-ratio: 4 / 3;
+      border-radius: var(--raio);
       object-fit: cover;
     }
 
     [data-cms="cartao-de-album"]:not([class]) > div {
-      padding: 0.75rem;
+      padding: 0.75rem 0 0;
     }
 
     [data-cms="cartao-de-album"]:not([class]) h2 {
@@ -887,20 +810,18 @@
 
     [data-cms="cartao-de-video"]:not([class]) {
       height: 100%;
-      overflow: hidden;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio);
     }
 
     [data-cms="cartao-de-video"]:not([class]) > a > img {
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
+      border-radius: var(--raio);
       object-fit: cover;
     }
 
     [data-cms="cartao-de-video"]:not([class]) > div {
-      padding: 0.75rem;
+      padding: 0.75rem 0 0;
     }
 
     /* O título tem o mesmo tamanho e as mesmas margens em qualquer nível: segundo na
@@ -908,20 +829,6 @@
     [data-cms="cartao-de-video"]:not([class]) :is(h2, h3) {
       margin: 0 0 0.25rem;
       font-size: 1rem;
-    }
-
-    /* Capa: o cartão da transmissão ao vivo centrado, mais largo que um cartão da lista
-       e sem passar de dois terços da largura em tela larga, sem consulta de mídia; o
-       link "Veja mais vídeos" abaixo dos cartões (docs/specs/cms/capa-videos.md,
-       CMS-CVI-022 e 024). */
-    [data-cms="capa-ao-vivo"]:not([class]) > [data-cms="cartao-de-video"]:not([class]) {
-      width: min(100%, max(26rem, calc(200% / 3)));
-      margin-inline: auto;
-    }
-
-    [data-cms="veja-mais"]:not([class]) {
-      margin: 0;
-      text-align: end;
     }
 
     [data-cms="dados-do-video"]:not([class]) {
@@ -940,7 +847,8 @@
 
     [data-cms="ao-vivo"]:not([class]),
     [data-cms="estreia"]:not([class]) {
-      font-weight: 600;
+      color: var(--cor-acento-forte);
+      font-weight: 650;
     }
 
     [data-cms="descricao-do-video"]:not([class]) {

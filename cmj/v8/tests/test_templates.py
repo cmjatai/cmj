@@ -19,6 +19,7 @@ from django.template.loader_tags import BlockNode, ExtendsNode, IncludeNode
 import cmj.v8.urls
 from cmj.v8 import views
 from cmj.v8.services import s_casa, s_global, s_menu
+from cmj.v8.services.s_imagens import ImagensDoV8
 from cmj.v8.tests.conftest import (
     COM_SIDEBAR,
     DIR_CSS_OFICIAL,
@@ -60,14 +61,16 @@ BLOCOS_DO_SHELL = [
     "sprite",
     "skiplink",
     "layout_name",
+    "servico",
     "acessibilidade",
+    "portal",
+    "user",
     "faixa",
     "header",
     "header_start",
     "brand",
     "header_nav",
     "header_actions",
-    "user",
     "aside",
     "breadcrumbs",
     "hero",
@@ -82,12 +85,13 @@ BLOCOS_DO_RODAPE = ["footer", "footer_nav", "footer_info", "footer_base"]
 # Regiões que uma página pode preencher, na ordem em que saem no HTML.
 REGIOES = [
     "acessibilidade",
+    "portal",
+    "user",
     "faixa",
     "header_start",
     "brand",
     "header_nav",
     "header_actions",
-    "user",
     "aside",
     "breadcrumbs",
     "hero",
@@ -364,13 +368,16 @@ def test_shell_abstrato_define_as_regioes_em_blocks_e_em_ordem():
     html = renderizar(f'{{% extends "{SHELL}" %}}' + marcas(REGIOES))
     posicoes = [html.index(f"[{regiao}]") for regiao in REGIOES]
     assert posicoes == sorted(posicoes)
-    # A faixa vem antes do cabeçalho, que envolve as cinco regiões seguintes, e o <main>,
-    # as quatro do miolo.
+    # A barra de serviço envolve as três primeiras regiões; a faixa vem antes do cabeçalho,
+    # que envolve as quatro seguintes, e o <main>, as quatro do miolo.
     assert (
-        html.index("[faixa]")
+        html.index('<div class="v8-servico">')
+        < html.index("[acessibilidade]")
+        < html.index("[user]")
+        < html.index("[faixa]")
         < html.index('<header class="v8-topbar">')
         < html.index("[header_start]")
-        < html.index("[user]")
+        < html.index("[header_actions]")
         < html.index("</header>")
         < html.index("[aside]")
         < html.index('<main id="conteudo"')
@@ -390,7 +397,9 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
     for padrao in (
         '<svg class="v8-icones"',
         '<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>',
+        '<div class="v8-servico">',
         '<div class="v8-faixa" data-v8-faixa>',
+        '<a class="v8-topbar-pesquisa" href="/pesquisar/">',
         '<a class="v8-topbar-marca" href="/">'
         '<span class="v8-topbar-marca-nome">PortalCMJ</span></a>',
         'data-v8-acao="modo"',
@@ -416,18 +425,18 @@ def test_conteudo_padrao_do_shell_e_escrito_uma_unica_vez():
         r'<div class="v8-conteudo">\s*<noscript>.*?</noscript>\s*</div>', html, re.S
     )
 
-    # Cada parte comum está num arquivo só.
-    for marca in (
-        "v8-pular",
-        "v8-faixa",
-        "v8-topbar-marca",
-        'data-v8-acao="modo"',
-        'class="v8-usuario"',
-        "v8-trilha",
-        '<footer class="v8-rodape">',
+    # Cada parte comum está num arquivo só; a vitrine mostra amostras das peças (V8-DS-023).
+    for marca, dono in (
+        ("v8-pular", SHELL),
+        ("data-v8-faixa", SHELL),
+        ('<a class="v8-topbar-marca" href="/">', SHELL),
+        ('data-v8-acao="modo"', "v8/shell/acessibilidade.html"),
+        ('<div class="v8-usuario">\n', SHELL),
+        ("data-v8-trilha", SHELL),
+        ('<footer class="v8-rodape">', SHELL),
     ):
         donos = [nome for nome in nomes() if marca in fonte_de(nome)]
-        assert donos == [SHELL], marca
+        assert donos == [dono], marca
 
 
 @pytest.mark.spec("V8-TPL-022")
@@ -508,8 +517,10 @@ def test_rodape_do_site_sai_nos_tres_layouts_com_shell(layout):
     assert re.search(
         r'<div class="v8-rodape-base">\s*<div class="v8-rodape-miolo">\s*'
         r'<div class="v8-rodape-base-itens">\[footer_base\]</div>\s*'
+        r'<div class="v8-rodape-fim">\s*'
         r'<div class="v8-rodape-assinatura">\s*<strong>PortalCMJ</strong>\s*'
         r"<p>Portal da Câmara Municipal de Jataí</p>\s*</div>\s*"
+        r'<a class="v8-rodape-radar"[^>]*></a>\s*</div>\s*'
         r"</div>\s*</div>\s*</footer>",
         rodape,
     )
@@ -553,13 +564,12 @@ def test_rodape_do_site_sai_nos_tres_layouts_com_shell(layout):
 
 
 @pytest.mark.spec("V8-TPL-025")
-def test_rodape_tem_as_cores_da_topbar_sem_posicao_fixa_e_com_a_largura_do_conteudo():
+def test_rodape_tem_a_cor_profunda_sem_posicao_fixa_e_com_a_largura_do_conteudo():
     css = (DIR_CSS_OFICIAL / "shell.css").read_text(encoding="utf-8")
     assert "position" not in regra_css(css, ".v8-rodape")
-    assert "color: var(--cor-sobre-topo);" in regra_css(css, ".v8-rodape")
-    # As duas partes têm a textura da topbar; a primeira é 5% mais clara que ela, a
-    # segunda, 10% mais escura, em tokens derivados da cor do topo, iguais nos três
-    # blocos de cor.
+    assert "color: var(--cor-sobre-profunda);" in regra_css(css, ".v8-rodape")
+    # As duas partes têm a textura; a primeira é a cor profunda, a segunda, 15% mais
+    # escura, em tokens derivados dela, iguais nos três blocos de cor.
     textura = regra_css(css, ".v8-rodape-principal,\n  .v8-rodape-base")
     assert 'background-image: url("/imgs/bg.png");' in textura
     assert "background-blend-mode: multiply;" in textura
@@ -571,27 +581,34 @@ def test_rodape_tem_as_cores_da_topbar_sem_posicao_fixa_e_com_a_largura_do_conte
     )
     tokens = (DIR_CSS_OFICIAL / "tokens.css").read_text(encoding="utf-8")
     for token in (
-        "--cor-rodape-principal: color-mix(in srgb, var(--cor-topo) 95%, white);",
-        "--cor-rodape-base: color-mix(in srgb, var(--cor-topo) 90%, black);",
+        "--cor-rodape-principal: var(--cor-profunda);",
+        "--cor-rodape-base: color-mix(in srgb, var(--cor-profunda) 85%, black);",
     ):
         assert tokens.count(token) == 3, token
     # A segunda parte some com o miolo vazio, e o link não usa a cor primária.
     assert "display: none;" in regra_css(
         css, ".v8-rodape-base:has(.v8-rodape-base-itens:empty)"
     )
-    assert "color: inherit;" in regra_css(css, ".v8-body .v8-rodape a")
-    # A assinatura fica no canto direito da segunda parte.
-    assert "margin-inline-start: auto;" in regra_css(css, ".v8-rodape-assinatura")
+    assert "color: inherit;" in regra_css(
+        css, ".v8-body .v8-rodape a:not(:hover, :focus-visible)"
+    )
+    # sob o ponteiro, a cor de link para fundo escuro (V8-TEMA-030)
+    assert "--v8-link-ponteiro: var(--cor-link-ponteiro-profunda);" in regra_css(
+        css, ".v8-rodape"
+    )
+    # A assinatura e o Radar ficam no canto direito da segunda parte.
+    assert "margin-inline-start: auto;" in regra_css(css, ".v8-rodape-fim")
+    assert "var(--cor-papel)" in regra_css(css, ".v8-rodape-radar")
     # A marca tem o desenho da do cabeçalho do v2018: o brasão da faixa, na largura da
     # miniatura (V8-SHELL-062), e o nome ao lado, em branco, com a cidade grande.
     brasao = regra_css(css, ".v8-rodape-brasao")
     assert "width: 128px;" in brasao and "height: auto;" in brasao
     marca = regra_css(css, ".v8-body .v8-rodape .v8-rodape-marca")
-    assert "display: flex;" in marca and "color: var(--cor-sobre-topo);" in marca
+    assert "display: flex;" in marca and "color: var(--cor-sobre-profunda);" in marca
     assert "font-family: var(--fonte-marca);" in regra_css(css, ".v8-rodape-marca-nome")
     cidade = regra_css(css, ".v8-rodape-marca-cidade")
     assert "font-size: 380%;" in cidade and "text-transform: uppercase;" in cidade
-    assert '--fonte-marca: "Roboto Condensed", Helvetica, sans-serif;' in tokens
+    assert "--fonte-marca: var(--fonte-base);" in tokens
 
     # O miolo é centralizado com a largura do conteúdo, sem depender do layout.
     grupo = re.search(r"\n  ([^{}]*\.v8-rodape-miolo,?[^{}]*)\{([^}]*)\}", css)
@@ -791,14 +808,12 @@ def test_app_sidebar_tem_barra_lateral_botao_e_data_sidebar():
         "app_sidebar", contexto=COM_SIDEBAR, cookies={"v8_sidebar": "recolhida"}
     )
     assert '<html lang="pt-br" data-tema="oficial" data-sidebar="recolhida">' in html
-    lateral = trecho(
-        html, '<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>', "</aside>"
-    )
+    lateral = trecho(html, '<aside id="v8-sidebar" class="v8-sidebar">', "</aside>")
     assert '<nav id="v8-menu-lateral" class="v8-menu"' in lateral
 
     # A primeira linha da sidebar é o botão que a recolhe, com o título do contexto.
     assert re.search(
-        r'<aside id="v8-sidebar" class="v8-sidebar" data-v8-rolagem>\s*'
+        r'<aside id="v8-sidebar" class="v8-sidebar">\s*'
         r'<button type="button" class="v8-sidebar-titulo" data-v8-acao="sidebar" '
         r'aria-controls="v8-sidebar" aria-expanded="false">\s*'
         r'<span class="v8-menu-rotulo">Seção de teste</span>',
@@ -1269,3 +1284,27 @@ def test_paginas_de_demonstracao_dos_layouts_exigem_superusuario(comum, superusu
         assert cliente.head(url).status_code == 200
         for metodo in (cliente.post, cliente.put, cliente.delete):
             assert metodo(url).status_code == 405
+
+
+@pytest.mark.spec("V8-TPL-035")
+def test_imagem_do_frontend_tem_o_endereco_do_build_ou_o_do_desenvolvimento(settings):
+    settings.DEBUG = False
+    assert (
+        ImagensDoV8.from_settings()
+        .endereco("capa/a.webp")
+        .endswith("/v8/imgs/capa/a.webp")
+    )
+    settings.DEBUG = True
+    assert (
+        ImagensDoV8.from_settings()
+        .endereco("capa/a.webp")
+        .endswith("static/imgs/capa/a.webp")
+    )
+    # toda imagem pedida num template existe nos assets do frontend
+    pasta = DIR_CSS_OFICIAL.parents[2] / "assets" / "imgs"
+    pedidas = {
+        caminho
+        for nome in nomes()
+        for caminho in re.findall(r"\{% v8_imagem '([^']+)' %\}", fonte_de(nome))
+    }
+    assert pedidas and all((pasta / caminho).is_file() for caminho in pedidas)

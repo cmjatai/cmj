@@ -85,19 +85,18 @@ function montarCabecalho({ aberto = true } = {}) {
     <main><p id="fora">fora</p></main>`
 }
 
-// O cabeçalho com o menu do usuário, como o Django o renderiza, ao lado de um grupo do menu.
+// A barra de serviço com o painel dos atalhos e o menu do usuário, como o Django a renderiza, acima de um
+// grupo do menu.
 function montarMenuDoUsuario() {
   html.removeAttribute('data-modo')
   html.removeAttribute('data-sidebar')
   document.body.innerHTML = `
-    <header class="v8-topbar">
-      <nav class="v8-menu">
-        <ul><li>
-          <details id="grupo-1" class="v8-menu-grupo">
-            <summary id="rotulo-1" tabindex="0">Grupo 1</summary>
-            <ul><li><button id="dentro-1" type="button">Filho 1</button></li></ul>
-          </details>
-        </li></ul>
+    <div class="v8-servico">
+      <nav class="v8-acess">
+        <details id="atalhos" class="v8-acess-grupo">
+          <summary id="gatilho-atalhos" tabindex="0">Acessibilidade</summary>
+          <a id="atalho" href="#mapa">Mapa do site</a>
+        </details>
       </nav>
       <div class="v8-usuario">
         <details id="usuario" class="v8-usuario-menu">
@@ -116,6 +115,16 @@ function montarMenuDoUsuario() {
           </div>
         </details>
       </div>
+    </div>
+    <header class="v8-topbar">
+      <nav class="v8-menu">
+        <ul><li>
+          <details id="grupo-1" class="v8-menu-grupo">
+            <summary id="rotulo-1" tabindex="0">Grupo 1</summary>
+            <ul><li><button id="dentro-1" type="button">Filho 1</button></li></ul>
+          </details>
+        </li></ul>
+      </nav>
     </header>
     <main><p id="fora">fora</p></main>`
 }
@@ -526,6 +535,26 @@ describe('shell', () => {
 
       expect(grupo('usuario').open).toBe(false)
       expect(document.activeElement).toBe(document.getElementById('gatilho-usuario'))
+    })
+
+    it('V8-ACE-009: o painel dos atalhos fecha como o menu do usuário, e um fecha o outro', () => {
+      ambiente({ telaLarga: true })
+      montarMenuDoUsuario()
+      iniciar()
+      grupo('atalhos').open = true
+      grupo('usuario').open = true
+      clicar('gatilho-usuario')
+      expect(grupo('atalhos').open).toBe(false)
+
+      grupo('atalhos').open = true
+      clicar('fora')
+      expect(grupo('atalhos').open).toBe(false)
+
+      grupo('atalhos').open = true
+      document.getElementById('gatilho-atalhos').focus()
+      teclar('Escape')
+      expect(grupo('atalhos').open).toBe(false)
+      expect(document.activeElement).toBe(document.getElementById('gatilho-atalhos'))
     })
 
     it('V8-SHELL-025: o submenu abre dentro do menu do usuário, sem fechá-lo', () => {

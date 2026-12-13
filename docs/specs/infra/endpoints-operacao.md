@@ -36,7 +36,7 @@ repositório e fora desta spec.
 - INFRA-OPS-005 [observado] O nginx do container repete a restrição com `allow` para as mesmas
   faixas de `ALLOWED_IPS` e `deny all` em `/metrics`, em `/health`, `/ready` e `/version` (com ou
   sem barra final) e em `/nginx_status`, sem `access_log`. Evidência:
-  `docker/nginx/cmj_docker.conf:94-104`, `docker/nginx/cmj_docker.conf:106-116`.
+  `docker/nginx/cmj_docker.conf:102-112`, `docker/nginx/cmj_docker.conf:114-124`.
 - INFRA-OPS-006 [implementado] As rotas reais, `/metrics`, `/health/`, `/ready/` e `/version/`,
   respondem 403 a IP público. Evidência: `cmj/urls.py:100-103`,
   `cmj/middleware/endpoint_restriction.py:19-27`.

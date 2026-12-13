@@ -30,6 +30,22 @@ class AgrupamentoViewSet:
         def has_permission_get(self, request, view):
             return self.has_permission_post(request, view)
 
+    def recusa_em_tramitacao(self, request, agrupamento):
+        """Resposta 400 quando o usuário não pode alterar o agrupamento em tramitação
+        (LOA-AGR-103), ou None."""
+        try:
+            Agrupamento.service.validar_pode_alterar(request.user, agrupamento)
+        except ValidationError as e:
+            return JsonResponse({"error": " ".join(e.messages)}, status=400)
+        return None
+
+    def perform_destroy(self, instance):
+        # LOA-AGR-103: a exclusão passa pelo serviço do model
+        try:
+            Agrupamento.service.excluir(self.request.user, instance)
+        except ValidationError as e:
+            raise DRFValidationError(e.messages)
+
     def perform_update(self, serializer):
         # LOA-AGR-053: finalidade enviada pelo autosave é digitada; vazia volta ao
         # modo automático
@@ -154,6 +170,9 @@ class AgrupamentoViewSet:
     )
     def generate_finalidade_global(self, request, *args, **kwargs):
         agrupamento = self.get_queryset().filter(id=kwargs["pk"]).first()
+        recusa = self.recusa_em_tramitacao(request, agrupamento)
+        if recusa:
+            return recusa
         finalidade_global = ""
         try:
             if agrupamento:
@@ -175,6 +194,9 @@ class AgrupamentoViewSet:
         agrupamento = self.get_queryset().filter(id=kwargs["pk"]).first()
         if not agrupamento:
             return JsonResponse({"error": "Agrupamento not found"}, status=404)
+        recusa = self.recusa_em_tramitacao(request, agrupamento)
+        if recusa:
+            return recusa
 
         try:
             emendas_criadas = agrupamento.gerar_emendas_coletivas(user=request.user)
@@ -199,6 +221,9 @@ class AgrupamentoViewSet:
         agrupamento = self.get_queryset().filter(id=kwargs["pk"]).first()
         if not agrupamento:
             return JsonResponse({"error": "Agrupamento not found"}, status=404)
+        recusa = self.recusa_em_tramitacao(request, agrupamento)
+        if recusa:
+            return recusa
 
         try:
             # LOA-AGR-072: exclui as coletivas e devolve -10 e 17 para 15 (no model)

@@ -1,10 +1,12 @@
 # Parlamentares: lista por legislatura
 
 Status: desejado; adiada pelo responsável em 2026-11-30, para a reformulação futura de
-`sapl/parlamentares`. Nada desta spec é implementado agora, e as dúvidas ficam sem decisão
-Última verificação: 2026-11-30 (commit `cffd3833e`)
-Código principal: a criar
-Testes: a criar
+`sapl/parlamentares`. Da tela nova nada é implementado agora, e as dúvidas ficam sem decisão. A
+exceção é PARL-LEG-040, implementada na tela do portal atual
+Última verificação: 2026-11-30 (commit `cffd3833e`); PARL-LEG-040 em 2026-12-12 (commit
+`e5b99b63d`)
+Código principal: `cmj/sigad/views.py` (só a tela do portal atual); o da tela nova, a criar
+Testes: `cmj/sigad/tests/test_mesa_diretora.py` (só a tela do portal atual); os da tela nova, a criar
 
 No portal atual, `/parlamentar` mostra os parlamentares de uma legislatura: o seletor das
 legislaturas, as sessões legislativas da escolhida, a Mesa Diretora da sessão escolhida, os
@@ -43,8 +45,8 @@ A tela de hoje:
   legislativa. Sem eles, vale a legislatura atual e a sessão legislativa atual dela ou, se
   nenhuma é a atual, a primeira. Com `sl`, a legislatura é a da sessão;
 - mostra o seletor com as 20 legislaturas e, da escolhida, as sessões legislativas;
-- da sessão escolhida, mostra a Mesa Diretora, com o cargo de cada membro, em ordem de nome do
-  cargo; os demais parlamentares da legislatura, em ordem de nome, separados em titulares,
+- da sessão escolhida, mostra a Mesa Diretora, com o cargo de cada membro e o presidente no meio
+  (PARL-LEG-040); os demais parlamentares da legislatura, em ordem de nome, separados em titulares,
   suplentes e inativos; e as comissões que têm composição no período da sessão, com os membros
   e o cargo de cada um;
 - só na legislatura atual separa os inativos: quem tem mandato fora da data de hoje. Nas
@@ -111,7 +113,8 @@ filtro por legislatura e em forma de tabela: é outra tela, pública, que contin
   da escolhida, na ordem do número, com a escolhida marcada. Cada item é um link com o
   parâmetro dele. Evidência: a criar.
 - PARL-LEG-011 [desejado] A Mesa Diretora da sessão escolhida mostra cada membro com o cargo, na
-  ordem do nome do cargo. A sessão sem composição de Mesa sai sem o bloco. Evidência: a criar.
+  ordem e com o destaque de PARL-LEG-040. A sessão sem composição de Mesa sai sem o bloco.
+  Evidência: a criar.
 - PARL-LEG-012 [desejado] Os demais parlamentares com mandato na legislatura saem em ordem de
   nome parlamentar, em três grupos: titulares, suplentes e inativos. Quem está na Mesa não se
   repete nos grupos. O grupo vazio não aparece. Evidência: a criar.
@@ -137,6 +140,18 @@ filtro por legislatura e em forma de tabela: é outra tela, pública, que contin
   a chama informa: a tela não tem endereço fixo nem trilha própria. Evidência: a criar.
 - PARL-LEG-019 [desejado] A tela é HTML do Django, sem Vue: trocar de legislatura ou de sessão
   é seguir um link. Evidência: a criar.
+
+### Portal atual
+
+- PARL-LEG-040 [implementado] Em `/parlamentar`, quem ocupa na sessão escolhida um cargo com a
+  marca de presidente (`CargoMesa.presidente`) fica no meio da Mesa Diretora e em destaque,
+  qualquer que seja o nome do cargo. Os demais membros se dividem entre os dois lados, na ordem do
+  cadastro dos cargos. A sessão com duas Mesas no mesmo período deixa os dois presidentes no meio,
+  e a Mesa sem presidente não destaca ninguém. Pedido do responsável em 2026-12-12: a ordem pelo
+  nome do cargo punha o secretário no meio, e o destaque era da posição. Evidência:
+  `cmj/sigad/views.py:968`, `cmj/sigad/views.py:1099`,
+  `_templates/v2018/path/path_parlamentares.html:72`,
+  `_frontend/v2018/src/__globals/2018/scss/apps/__app_parlamentares.scss:111`.
 
 ## Requisitos de segurança
 

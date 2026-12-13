@@ -30,7 +30,7 @@ implementadas, com teste.
 
 - CMS-FUN-001 [implementado] O app `cmj.cms` existe, com rótulo `cms`, e está em `CMJ_APPS`. Nesta
   parte ele não tem models, migrations nem rotas.
-  Evidência: `cmj/cms/apps.py:8`, `cmj/settings/apps.py:75`.
+  Evidência: `cmj/cms/apps.py:8`, `cmj/settings/apps.py:76`.
 - CMS-FUN-002 [implementado] O código do app fica em pacotes por papel: serviços, tags de template e
   testes. O migrador e a conferência terão cada um o seu pacote, criados nas partes deles.
   Evidência: `cmj/cms/services/s_base.py:9`, `cmj/cms/templatetags/cms_tags.py:7`.

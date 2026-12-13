@@ -3,11 +3,18 @@ import logging
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
+from cmj.core.services.s_model import CmjServicoDoModel
+
 logger = logging.getLogger(__name__)
 
 
-class AgrupamentoService:
-    """Regras da tela de edição do agrupamento (docs/specs/loa/edicao-agrupamento.md)."""
+class AgrupamentoService(CmjServicoDoModel):
+    """Regras da tela de edição do agrupamento (docs/specs/loa/edicao-agrupamento.md).
+
+    Adere ao contrato do serviço do model (Template Method sobre ``CmjServicoDoModel``,
+    docs/specs/servico/contrato.md): o ``validar`` roda no autosave e nas demais gravações
+    pela API, e o ``excluir``, na exclusão pela API.
+    """
 
     _instance = None
 
@@ -15,6 +22,69 @@ class AgrupamentoService:
         if cls._instance is None:
             cls._instance = super(AgrupamentoService, cls).__new__(cls)
         return cls._instance
+
+    # ------------------------------------------------- emenda em tramitação
+
+    MENSAGEM_EM_TRAMITACAO = (
+        "O agrupamento tem emenda em tramitação (fase 20 ou acima): só o Operador da "
+        "LOA pode alterá-lo."
+    )
+
+    @staticmethod
+    def em_tramitacao(agrupamento):
+        """Alguma emenda do agrupamento ou coletiva gerada por ele está na fase 20 ou
+        acima (LOA-AGR-102). As emendas da fase -10 contam pela coletiva."""
+        from cmj.loa.models import EmendaLoa
+
+        if agrupamento is None or not agrupamento.pk:
+            return False
+        tramitando = EmendaLoa._base_manager.filter(fase__gte=EmendaLoa.EM_TRAMITACAO)
+        return (
+            tramitando.filter(agrupamentoemendaloa__agrupamento=agrupamento).exists()
+            or tramitando.filter(agrupamento_de_origem=agrupamento).exists()
+        )
+
+    def pode_alterar(self, usuario, agrupamento):
+        """O editor contábil não altera o agrupamento em tramitação; o Operador da LOA e
+        o superusuário alteram (LOA-AGR-103, D17)."""
+        from cmj.loa.models import EmendaLoa
+
+        if usuario is not None and EmendaLoa.edita_em_qualquer_fase(usuario):
+            return True
+        return not self.em_tramitacao(agrupamento)
+
+    def validar_pode_alterar(self, usuario, agrupamento):
+        """Recusa com ``ValidationError`` a alteração do agrupamento em tramitação por
+        quem não pode fazê-la (LOA-AGR-103)."""
+        if not self.pode_alterar(usuario, agrupamento):
+            raise ValidationError(self.MENSAGEM_EM_TRAMITACAO)
+
+    def validar_pode_alterar_pelo_vinculo(self, usuario, obj, criando):
+        """Confere o agrupamento de um registro ligado a ele (registro contábil, vínculo
+        da emenda): o de destino e, na alteração e na exclusão, o gravado (LOA-AGR-103).
+        """
+        from cmj.loa.models import Agrupamento
+
+        ids = {obj.agrupamento_id}
+        if not criando and obj.pk:
+            ids.add(
+                type(obj)
+                ._base_manager.filter(pk=obj.pk)
+                .values_list("agrupamento_id", flat=True)
+                .first()
+            )
+        for agrupamento in Agrupamento.objects.filter(pk__in=ids - {None}):
+            self.validar_pode_alterar(usuario, agrupamento)
+
+    # ------------------------------------------------- contrato do serviço do model
+
+    def validar(self, usuario, obj, relacoes, criando):
+        if not criando:
+            self.validar_pode_alterar(usuario, obj)  # LOA-AGR-103
+
+    def excluir(self, usuario, obj):
+        self.validar_pode_alterar(usuario, obj)  # LOA-AGR-103
+        super().excluir(usuario, obj)
 
     # ------------------------------------------------- prévia
 
@@ -82,6 +152,7 @@ class AgrupamentoService:
             raise PermissionDenied(
                 "Você não tem permissão para alterar a finalidade das Emendas."
             )
+        self.validar_pode_alterar(user, agrupamento)  # LOA-AGR-103
 
         finalidade = (agrupamento.finalidade or "").strip()
         if not finalidade:
@@ -146,6 +217,7 @@ class AgrupamentoService:
             raise PermissionDenied(
                 "Você não tem permissão para devolver Emendas para correção."
             )
+        self.validar_pode_alterar(user, agrupamento)  # LOA-AGR-103
 
         if emenda.loa_id != agrupamento.loa_id:
             raise ValidationError("A Emenda não é da LOA deste agrupamento.")

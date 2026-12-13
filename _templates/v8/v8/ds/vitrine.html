@@ -14,7 +14,7 @@
   </nav>
   {% for secao in secoes %}
     <section id="{{ secao.ancora }}" class="mb-12 scroll-mt-20" aria-labelledby="{{ secao.ancora }}-titulo">
-      <h2 id="{{ secao.ancora }}-titulo" class="mb-4 border-b border-borda pb-2 font-titulo text-xl font-semibold">{{ secao.rotulo }}</h2>
+      <h2 id="{{ secao.ancora }}-titulo" class="mb-4 border-b border-borda pb-2 font-titulo text-xl font-semibold [font-stretch:var(--fonte-titulo-largura)]">{{ secao.rotulo }}</h2>
       {% include secao.parcial %}
     </section>
   {% endfor %}

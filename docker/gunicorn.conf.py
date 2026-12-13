@@ -8,10 +8,14 @@
 # Com --preload (start_gunicorn.sh), o mestre carrega o Django antes de criar os
 # workers por fork, e os workers herdariam os sockets que a carga abriu: dois
 # processos no mesmo socket misturam as respostas. O when_ready fecha essas
-# conexões no mestre, depois da carga e antes do primeiro fork; cada worker abre as
-# suas. O Celery não faz isso sozinho: ele só refaz o pool depois do fork do
+# conexões no mestre, depois da carga e antes do primeiro fork, pool do banco
+# incluído; cada worker abre as suas. O Celery não faz isso sozinho: ele só refaz o pool depois do fork do
 # multiprocessing, e o gunicorn usa os.fork. O cache no Redis (redis-py) refaz a
 # conexão quando o pid muda.
+#
+# Para que os workers continuem compartilhando com o mestre a memória da carga, o
+# mestre monta as rotas antes do primeiro fork e congela os objetos antes de cada
+# fork (MestreDoGunicorn, docs/specs/infra/gunicorn.md).
 #
 # Os hooks são funções porque o gunicorn os procura por nome neste módulo.
 import os
@@ -21,12 +25,16 @@ def when_ready(server):
     if not server.cfg.preload_app:
         return
 
-    from django.db import connections
     from kombu import pools
 
     from cmj.celery import app as celery_app
+    from cmj.core.services.s_gunicorn import MestreDoGunicorn
 
-    connections.close_all()
+    mestre = MestreDoGunicorn.do_processo()
+    # Antes de fechar as conexões: a montagem das rotas abre a do banco e, com o
+    # pool do psycopg, o próprio pool
+    mestre.montar_rotas()
+    mestre.fechar_conexoes_do_banco()
 
     # Os pools de conexão e de producers do Celery ficam num registro global do
     # kombu, indexado pela conexão. Fechar só o pool deixaria o objeto fechado no
@@ -35,6 +43,15 @@ def when_ready(server):
     # referências que o app guarda. Tudo se recria no primeiro uso, já no worker.
     pools.reset()
     celery_app._after_fork()
+
+
+def pre_fork(server, worker):
+    if not server.cfg.preload_app:
+        return
+
+    from cmj.core.services.s_gunicorn import MestreDoGunicorn
+
+    MestreDoGunicorn.do_processo().congelar_objetos()
 
 
 def child_exit(server, worker):

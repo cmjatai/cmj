@@ -1,14 +1,15 @@
 # V8: troca de portal
 
 Status: implementado
-Última verificação: 2026-12-03 (branch `v8-testadores`, sobre o commit `5be60b71f`)
+Última verificação: 2026-12-12 (branch `zoneamento-arquivo`, sobre o commit `e2bce9e3d`)
 Código principal: `cmj/v8/services/s_portal.py`, `cmj/v8/middleware.py`, `cmj/v8/urls_raiz.py`,
 `cmj/v8/views.py`, `_templates/v8/v8/partials/portal/`, `_templates/v8/v8/paginas/admin.html`,
 `_frontend/v8/src/core/cookies.js`, `cmj/globalrules/map_rules.py`
-Testes: `cmj/v8/tests/test_portal.py`, `_frontend/v8/tests/core/cookies.spec.js`
+Testes: `cmj/v8/tests/test_portal.py`, `cmj/zoneamento/tests/test_telas_arquivos.py`,
+`_frontend/v8/tests/core/cookies.spec.js`
 
 O v8 vai substituir o v2018 com as mesmas URLs do portal. Esta capacidade monta só a troca: quem tem
-a permissão de ligar o v8 (o superusuário e o grupo "Testadores do V8") o liga no próprio navegador
+a permissão de ligar o v8 (o superusuário e os grupos de V8-PORTAL-014 e 015) o liga no próprio navegador
 por um cookie assinado e, com ele, o Django resolve as rotas com outro conjunto, em que as páginas já migradas para o v8 vêm antes do portal inteiro. Com
 o cookie, `/` abre a página inicial do v8, `/admin` a página de administração (V8-PORTAL-013), e as
 telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
@@ -20,7 +21,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - Pontos de entrada: `POST /v8/portal/ativar/`, `POST /v8/portal/desativar/` e o próprio middleware,
   que vale para toda requisição.
 - Botões: `_templates/v8/v8/partials/portal/ativar_v2018.html`, incluído pela página inicial do
-  v2018, e o formulário de voltar, escrito no block `header_actions` de `_shell.html` (as parciais
+  v2018, e o formulário de voltar, escrito no block `portal` de `_shell.html` (as parciais
   do shell são só as de V8-TPL-041).
 - Legado tocado: `cmj/settings/middleware.py` (uma linha) e `_templates/v2018/path/pagina_inicial.html`
   (um `include`). As duas mudanças estão no Escopo de `arquitetura.md`.
@@ -43,7 +44,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   (V8-PORTAL-013); e as duas rotas de conteúdo do CMS, que mantêm o padrão e o nome e passam pelo
   despachante do `cms`, que as entrega à view do portal (`docs/specs/cms/despachante.md`,
   CMS-DSP-002). O `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos.
-  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:50`, `cmj/v8/urls_raiz.py:114-115`.
+  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:59`, `cmj/v8/urls_raiz.py:123-124`.
 
 ### Cookie
 
@@ -57,11 +58,11 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 
 - V8-PORTAL-004 [implementado] `POST /v8/portal/ativar/` grava o cookie e só atende quem tem a
   permissão `core.ativar_portal_v8` ("Ativar o novo portal (v8) no navegador", do model de
-  usuário): o superusuário, que tem todas, e quem a recebe, como o grupo de V8-PORTAL-014 (D2).
+  usuário): o superusuário, que tem todas, e quem a recebe, como os grupos de V8-PORTAL-014 e 015 (D2).
   Conta inativa não emite. Anônimo vai para o login e quem não tem a permissão recebe o 403 do v8,
   os dois sem cookie. Depois volta para o destino de V8-PORTAL-006. Evidência:
   `cmj/v8/views.py:693-700`, `cmj/v8/services/s_portal.py:20`, `cmj/v8/services/s_portal.py:28-37`,
-  `cmj/globalrules/__init__.py:126`.
+  `cmj/globalrules/__init__.py:131`.
 - V8-PORTAL-005 [implementado] `POST /v8/portal/desativar/` apaga o cookie para qualquer pessoa,
   inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:711`,
   `cmj/v8/services/s_portal.py:59`.
@@ -69,22 +70,26 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   começa por `/`, não por `//`, não tem `\` e passa em `url_has_allowed_host_and_scheme`. Senão, o
   destino é `/`. Evidência: `cmj/v8/services/s_portal.py:75`.
 - V8-PORTAL-014 [implementado] O grupo "Testadores do V8" recebe a permissão de V8-PORTAL-004 e a
-  leitura das telas das transferências federais (`docs/specs/transferegov/telas.md`, TGV-TEL-002),
-  e nasce vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
+  leitura das telas das transferências federais (`docs/specs/transferegov/telas.md`, TGV-TEL-002)
+  e do zoneamento (`docs/specs/zoneamento/dados.md`, ZON-DAD-080), e nasce vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
   nas telas de usuário e de operador de área de trabalho, que só o grupo de administradores alcança. Quem sai deixa de emitir o cookie, mas o que já emitiu continua valendo até
   vencer, como o de qualquer emissor (V8-PORTAL-003, D3). Item da varredura: 1. Evidência:
-  `cmj/globalrules/map_rules.py:426-435`, `cmj/globalrules/__init__.py:60-61`.
+  `cmj/globalrules/map_rules.py:428-437`, `cmj/globalrules/__init__.py:64-65`.
+- V8-PORTAL-015 [implementado] O grupo "Zoneamento - Gestão", que opera telas que só existem no v8
+  (`docs/specs/zoneamento/atualizacao.md`, ZON-ATU-080), também recebe a permissão de V8-PORTAL-004, para
+  não depender de outro grupo, e nasce vazio. Item da varredura: 1. Evidência:
+  `cmj/globalrules/map_rules.py:449`.
 
 ### Botões
 
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para quem pode ligar o v8 (V8-PORTAL-004). O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:274`.
-- V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece no cabeçalho das páginas do
-  v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
-  caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:23`,
-  `cmj/v8/templatetags/v8_tags.py:280`.
+  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:275`.
+- V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece na barra de serviço, à
+  direita, antes da área do usuário (`shell.md`, V8-SHELL-064), nas páginas do v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
+  caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:13`,
+  `cmj/v8/templatetags/v8_tags.py:281`.
 
 ### Rotas da raiz
 
@@ -103,8 +108,8 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   - anônimo vai ao login, com retorno para `/admin`, e quem não tem a permissão recebe a página
     403 do v8.
 
-  Evidência: `cmj/v8/urls_raiz.py:51-52`, `cmj/v8/views.py:362-379`,
-  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:84`.
+  Evidência: `cmj/v8/urls_raiz.py:60-61`, `cmj/v8/views.py:362-379`,
+  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:86`.
 
 ## Requisitos de segurança
 
@@ -129,7 +134,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-25, na revisão do código escrito. Nem em
 2026-12-03, na revisão do grupo de testadores (V8-PORTAL-014): a permissão só emite o cookie; o
 grupo é dado pelas telas de usuário e de operador de área de trabalho, que só o grupo de
-administradores alcança (`cmj/globalrules/map_rules.py:81-92`); e o model de usuário não tem rota
+administradores alcança (`cmj/globalrules/map_rules.py:83-94`); e o model de usuário não tem rota
 na API.
 
 ## Dúvidas

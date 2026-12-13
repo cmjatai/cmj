@@ -17,7 +17,8 @@ from rest_framework.relations import (
 )
 
 from autoapi.autoapi import AutoapiSerializerMixin
-from cmj.arq.models import ArqClasse, ArqDoc, DraftMidia
+from cmj.arq.models import ArqClasse, ArqDoc, Draft, DraftMidia
+from cmj.arq.services.s_limpeza_draft import PrazoDeGuarda
 from cmj.core.models import Bi
 from cmj.sigad.models import (
     DOC_TEMPLATES_CHOICE,
@@ -465,8 +466,27 @@ class DocumentoUserAnonymousSerializer(DocumentoSerializer):
         exclude = ("old_json", "old_path", "owner")
 
 
+class DraftSerializer(CmjSerializerMixin):
+    dias_para_exclusao = serializers.SerializerMethodField()
+
+    def get_dias_para_exclusao(self, obj) -> int | None:
+        """Só nos últimos dias do prazo, para o aviso da tela (ARQ-DFT-130)."""
+        return PrazoDeGuarda().dias_para_exclusao(obj)
+
+    class Meta(CmjSerializerMixin.Meta):
+        model = Draft
+
+
 class DraftMidiaSerializer(CmjSerializerMixin):
     arquivo_size = serializers.SerializerMethodField()
+    arquivo_versao = serializers.SerializerMethodField()
+
+    def get_arquivo_versao(self, obj) -> int:
+        """Muda quando o arquivo é regravado, e só então (ARQ-DFT-110)."""
+        try:
+            return os.stat(obj.arquivo.path).st_mtime_ns // 1_000_000
+        except (OSError, ValueError):
+            return 0
 
     def get_arquivo_size(self, obj):
         try:

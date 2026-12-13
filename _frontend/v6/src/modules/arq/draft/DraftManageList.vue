@@ -6,7 +6,8 @@
           <button
             class="btn"
             title="Atualizar lista"
-            @click="drawList(0)"
+            aria-label="Atualizar lista"
+            @click="recarregar()"
           >
             <FontAwesomeIcon icon="sync-alt" />
           </button>
@@ -40,56 +41,67 @@
           role="toolbar"
           aria-label="Toolbar with button groups"
         >
-          <a
+          <button
+            type="button"
             class="btn btn-danger"
             title="Excluir Draft Atual"
+            aria-label="Excluir Draft Atual"
+            :disabled="barraOcupada"
             @click="clickDel"
-            :disabled="draftselected === null"
           >
             <FontAwesomeIcon icon="trash-alt" />
-          </a>
-          <a
+          </button>
+          <button
+            type="button"
             class="btn btn-warning text-white ms-2"
+            title="Cancela as conversões para PDF/A-2b agendadas e em andamento"
+            aria-label="Cancelar conversões"
+            :disabled="barraOcupada"
             @click="clickSupendeConversao"
-            title="Cancela agendamentos de conversão de PDF -> PDF/A-2b"
           >
             <FontAwesomeIcon icon="stop-circle" />
-          </a>
-          <a
+          </button>
+          <button
+            type="button"
             class="btn btn-primary ms-2 btn-pdf2pdfa"
-            @click="clickPdf2Pdfa"
             title="Iniciar conversão Básica para PDF/A-2b de todos os arquivos do Draft selecionado."
+            :disabled="barraOcupada"
+            @click="clickPdf2Pdfa"
           >
             <span>PDF -><br>PDF/A-2b</span>
-          </a>
+          </button>
           <a
             class="btn btn-primary ms-2"
             :href="`/api/arq/draft/${draftselected.id}/zipfile/?t=${Date.now()}`"
             target="_blank"
             rel="noopener noreferrer"
             title="Baixar todos os arquivos individualmente dentro de um arquivo compactado."
+            aria-label="Baixar arquivo compactado"
           >
             <FontAwesomeIcon icon="file-archive" />
           </a>
-          <a
+          <button
+            type="button"
             class="btn btn-primary ms-2"
-            @click="clickUnir"
             title="Unir PDFs do Draft em apenas um PDF"
+            aria-label="Unir PDFs"
+            :disabled="barraOcupada"
+            @click="clickUnir"
           >
             <FontAwesomeIcon icon="layer-group" />
-          </a>
+          </button>
         </div>
       </div>
     </div>
     <div class="container">
       <div class="row">
         <DraftMidia
+          v-for="item in draftmidialistOrdered"
+          :key="item.id"
           :elemento="item"
           :cols="cols"
-          v-for="(item, k) in draftmidialistOrdered"
-          :key="`dm${k}`"
-          @redraw-draft-midia="drawList(-1)"
-          @update-element="updateElement"
+          :ocupada="ocupadas[item.id] > 0"
+          @acao="executarNaMidia"
         />
       </div>
     </div>
@@ -97,13 +109,15 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import Resources from '~@/utils/resources'
 import { useMessageStore } from '~@/modules/messages/store/MessageStore'
 import DraftMidia from './DraftMidia.vue'
+import { useAcoesDoDraft } from './acoesDoDraft'
 import Pagination from '~@/components/atoms/Pagination.vue'
 
 const messageStore = useMessageStore()
+const { executar, excluir } = useAcoesDoDraft()
 
 const props = defineProps({
   draftselected: { type: Object, default: null }
@@ -111,103 +125,147 @@ const props = defineProps({
 
 const emit = defineEmits(['reloadDrafts'])
 
+const INTERVALO = 5000
+const INTERVALO_MAXIMO = 60000
+
 const pagination = ref({})
 const draftmidialist = ref({})
 const cols = ref(4)
 const rows = ref(3)
+// ações pedidas e ainda sem resposta, por mídia
+const ocupadas = ref({})
+const barraOcupada = ref(false)
+
+// só a resposta do último pedido vale: o draft ou a página podem ter mudado
+let ultimoPedido = 0
+let consulta = null
+let falhas = 0
 
 const draftmidialistOrdered = computed(() => {
   return [...Object.values(draftmidialist.value)].sort((a, b) => a.sequencia - b.sequencia)
 })
 
-watch(() => props.draftselected, (nw) => {
-  fetchMidias(nw)
-})
-
-watch(rows, () => {
+watch(() => props.draftselected?.id, () => {
+  draftmidialist.value = {}
+  pagination.value = {}
   fetchMidias(props.draftselected)
 })
 
-watch(cols, () => {
-  fetchMidias(props.draftselected)
+watch([rows, cols], () => fetchMidias(props.draftselected))
+
+onUnmounted(() => {
+  ultimoPedido++
+  clearTimeout(consulta)
 })
+
+function avisar (text) {
+  messageStore.addMessage({ type: 'danger', text, timeout: 10000 })
+}
+
+// silencioso: a consulta periódica, que não avisa falha passageira
+async function fetchMidias (draft, page = 1, silencioso = false) {
+  const pedido = ++ultimoPedido
+  clearTimeout(consulta)
+  if (!(draft?.id > 0)) return
+  let response = null
+  try {
+    response = await Resources.Utils.fetch({
+      app: 'arq',
+      model: 'draftmidia',
+      query_string: `o=sequencia&page=${page}&draft=${draft.id}&page_size=${rows.value * cols.value}`
+    })
+  } catch (error) {
+    if (pedido === ultimoPedido) tratarFalha(error, draft, page, silencioso)
+    return
+  }
+  if (pedido !== ultimoPedido) return
+  falhas = 0
+  pagination.value = response.data.pagination
+  const results = response.data.results || response.data
+  draftmidialist.value = Object.fromEntries(results.map((item) => [item.id, item]))
+  acompanhar(draft, page, INTERVALO)
+}
+
+function tratarFalha (error, draft, page, silencioso) {
+  const status = error?.response?.status
+  if (status === 404 && page > 1) {
+    // a última página deixou de existir
+    fetchMidias(draft, page - 1, silencioso)
+  } else if (status === 401 || status === 403) {
+    avisar('Sua sessão terminou ou você não tem acesso ao Draft. Entre de novo para continuar.')
+  } else if (silencioso) {
+    falhas++
+    acompanhar(draft, page, Math.min(INTERVALO * 2 ** falhas, INTERVALO_MAXIMO))
+  } else {
+    avisar('Não foi possível recuperar a lista...')
+  }
+}
+
+// enquanto houver conversão na página, consulta a lista de tempos em tempos
+function acompanhar (draft, page, espera) {
+  const emConversao = Object.values(draftmidialist.value).some(
+    (item) => [10, 20].includes(item.metadata?.ocrmypdf?.pdfa)
+  )
+  if (emConversao) consulta = setTimeout(() => fetchMidias(draft, page, true), espera)
+}
+
+function recarregar () {
+  return fetchMidias(props.draftselected, pagination.value.page || 1)
+}
+
+async function executarNaMidia ({ id, action, params, pergunta }) {
+  const draft = props.draftselected
+  ocupadas.value[id] = (ocupadas.value[id] || 0) + 1
+  let feita = null
+  try {
+    feita = action === 'excluir'
+      ? await excluir('draftmidia', id, pergunta)
+      : await executar('draftmidia', id, action, params)
+  } finally {
+    ocupadas.value[id]--
+  }
+  if (feita && props.draftselected?.id === draft.id) recarregar()
+}
+
+async function executarNoDraft (action) {
+  const draft = props.draftselected
+  barraOcupada.value = true
+  let feita = null
+  try {
+    feita = await executar('draft', draft.id, action)
+  } finally {
+    barraOcupada.value = false
+  }
+  if (feita && props.draftselected?.id === draft.id) fetchMidias(draft)
+}
 
 function clickUnir () {
-  Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draft',
-    id: props.draftselected.id,
-    action: 'unirmidias'
-  })
-    .then(() => fetchMidias(props.draftselected))
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  executarNoDraft('unirmidias')
 }
 
 function clickSupendeConversao () {
-  Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draft',
-    id: props.draftselected.id,
-    action: 'cancela_pdf2pdfa'
-  })
-    .then(() => fetchMidias(props.draftselected))
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  executarNoDraft('cancela_pdf2pdfa')
 }
 
 function clickPdf2Pdfa () {
-  Resources.Utils.patchModel({
-    app: 'arq',
-    model: 'draft',
-    id: props.draftselected.id,
-    action: 'pdf2pdfa'
-  })
-    .then(() => fetchMidias(props.draftselected))
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
+  executarNoDraft('pdf2pdfa')
 }
 
-function clickDel () {
-  Resources.Utils.deleteModel({
-    app: 'arq',
-    model: 'draft',
-    id: props.draftselected.id
-  })
-    .then(() => emit('reloadDrafts'))
-    .catch((error) => {
-      messageStore.addMessage({ type: 'danger', text: error.response.data.message, timeout: 10000 })
-    })
-}
-
-function drawList (value) {
-  const l = Object.keys(draftmidialist.value).length
-  if (value === -1) {
-    fetchMidias(props.draftselected, l > 1 ? pagination.value.page : (pagination.value.previous_page || 1))
-  } else {
-    fetchMidias(props.draftselected, l > 0 ? pagination.value.page : (pagination.value.previous_page || 1))
+async function clickDel () {
+  const id = props.draftselected.id
+  const pergunta = 'Excluir este draft e todos os arquivos dele? Não há como desfazer.'
+  barraOcupada.value = true
+  try {
+    if (await excluir('draft', id, pergunta)) emit('reloadDrafts', id)
+  } finally {
+    barraOcupada.value = false
   }
-}
-
-function changeMatriz () {
-  const dm = document.getElementsByClassName('draft-midia')
-  Array.from(dm).forEach((item) => {
-    item.style.maxWidth = `${100 / cols.value}%`
-    item.style.flex = `0 0 ${100 / cols.value}%`
-  })
 }
 
 function currentPage (value) {
-  if (value !== null && value >= 0) {
+  if (value > 0 && value !== pagination.value.page) {
     fetchMidias(props.draftselected, value)
   }
-}
-
-function updateElement (el) {
-  draftmidialist.value[el.id] = el
 }
 
 function nextPage () {
@@ -217,36 +275,6 @@ function nextPage () {
 function previousPage () {
   fetchMidias(props.draftselected, pagination.value.previous_page)
 }
-
-function fetchMidias (draft, page = 1) {
-  if (draft !== null && draft?.id > 0) {
-    draftmidialist.value = {}
-    nextTick(() => {
-      Resources.Utils.fetch({
-        app: 'arq',
-        model: 'draftmidia',
-        query_string: `o=sequencia&page=${page}&draft=${draft.id}&page_size=${rows.value * cols.value}`
-      })
-        .then((response) => {
-          pagination.value = response.data.pagination
-          const results = response.data.results || response.data
-          results.forEach((item) => {
-            draftmidialist.value[item.id] = item
-          })
-        })
-        .then(() => changeMatriz())
-        .catch(() => {
-          messageStore.addMessage({ type: 'danger', text: 'Não foi possível recuperar a lista...', timeout: 5000 })
-        })
-    })
-  } else {
-    draftmidialist.value = {}
-  }
-}
-
-onMounted(() => {
-  changeMatriz()
-})
 
 defineExpose({ fetchMidias })
 </script>

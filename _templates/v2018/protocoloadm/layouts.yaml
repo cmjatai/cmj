@@ -2,6 +2,12 @@
 TipoDocumentoAdministrativo:
   {% trans 'Tipo Documento Administrativo' %}:
   -  prioridade:3 sigla:3 descricao
+  -  grupo
+
+GrupoTipoDocumentoAdministrativo:
+  {% trans 'Grupo de Tipos de Documento Administrativo' %}:
+  -  nome:8 ordem:4
+  -  descricao
 
 DocumentoAdministrativo:
   {% trans 'Identificação Básica' %}:

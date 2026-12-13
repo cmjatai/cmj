@@ -74,6 +74,8 @@ export const PRIMITIVAS = {
 export const DADOS = ['Tabela', 'Etiqueta', 'BarraDeFiltros', 'LinhaDoTempo', 'IntervaloDeAnos']
 // Grupo "Gráficos" (V8-CMP-060 a 065): sem primitiva do Reka UI, sobre o ECharts.
 export const GRAFICOS = ['Grafico']
+// Grupo "Mapas" (V8-CMP-070 a 077): sem primitiva do Reka UI, sobre a MapLibre.
+export const MAPAS = ['Mapa']
 
 // Componentes que só exibem: não têm valor a devolver por v-model nem evento.
 export const SO_EXIBICAO = ['Dica', 'Rotulo', 'Divisor', 'AreaRolagem', 'Separador', 'Avatar', 'Proporcao', 'AmostraCor']

@@ -19,7 +19,20 @@
             :href="cartao.url"
             :target="cartao.externo ? '_blank' : undefined"
             :rel="cartao.externo ? 'noopener noreferrer' : undefined"
-          ><IconeFa :icone="cartao.icone" />{{ cartao.rotulo }}</a>
+          ><IconeFa
+            v-if="cartao.icone"
+            :icone="cartao.icone"
+          /><svg
+            v-else
+            class="v8-icone"
+            aria-hidden="true"
+          ><use href="#v8-i-documento" /></svg><span>{{ cartao.rotulo }}<svg
+            v-if="cartao.externo"
+            class="v8-icone"
+            data-cms="externo"
+            role="img"
+            aria-label="abre em outra aba"
+          ><use href="#v8-i-externo" /></svg></span></a>
         </li>
       </ul>
     </template>

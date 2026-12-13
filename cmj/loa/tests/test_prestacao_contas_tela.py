@@ -2,16 +2,17 @@
 da LOA na tela, no gate do reCAPTCHA e no relatório."""
 
 import datetime
+from decimal import Decimal
 from unittest import mock
 
 import pytest
 from django.test import override_settings
 from model_bakery import baker as mommy
 
-from cmj.loa.models import Loa
+from cmj.loa.models import EmendaLoa, Loa
 from cmj.mixins import GoogleRecapthaViewMixin
 from sapl.materia.models import MateriaLegislativa
-from sapl.norma.models import NormaJuridica
+from sapl.norma.models import NormaJuridica, TipoNormaJuridica
 from sapl.parlamentares.models import Legislatura
 
 pytestmark = [pytest.mark.django_db]
@@ -35,8 +36,22 @@ def _loa(ano, publicado, com_norma):
         data_apresentacao=datetime.date(ano - 1, 9, 1),
     )
     if com_norma:
-        mommy.make(NormaJuridica, materia=materia)
+        tipo = mommy.make(TipoNormaJuridica)
+        if tipo.pk == 27:
+            # o tipo 27 é o de autógrafo, que normajuridica() não conta como norma
+            tipo = mommy.make(TipoNormaJuridica)
+        mommy.make(NormaJuridica, materia=materia, tipo=tipo)
     return mommy.make(Loa, ano=ano, publicado=publicado, materia=materia)
+
+
+def _emenda(loa, fase):
+    EmendaLoa(
+        loa=loa,
+        fase=fase,
+        tipo=EmendaLoa.DIVERSOS,
+        valor=Decimal("100.00"),
+        finalidade="Finalidade de teste",
+    ).save()
 
 
 def _acessos(client, pk):
@@ -88,13 +103,35 @@ def test_loa_inexistente_responde_404_em_tela_gate_e_relatorio(client):
 
 
 @pytest.mark.spec("LOA-PCT-064")
-def test_loa_sem_norma_leva_ao_detalhe_da_loa_em_tela_gate_e_relatorio(client):
-    loa = _loa(2093, publicado=True, com_norma=False)
+@pytest.mark.parametrize("fase", [EmendaLoa.PROPOSTA, EmendaLoa.EM_TRAMITACAO])
+def test_loa_com_emenda_ate_a_tramitacao_leva_ao_detalhe_mesmo_com_norma(client, fase):
+    loa = _loa(2093, publicado=True, com_norma=True)
+    _emenda(loa, EmendaLoa.APROVACAO_LEGAL)
+    _emenda(loa, fase)
 
     respostas = _acessos(client, loa.pk)
 
     assert _status(respostas) == [302, 302, 302]
     assert {r["Location"] for r in respostas} == {f"/loa/{loa.pk}"}
+
+
+@pytest.mark.spec("LOA-PCT-064")
+@pytest.mark.parametrize(
+    "fases",
+    [
+        [EmendaLoa.APROVACAO_LEGISLATIVA],
+        [EmendaLoa.TRANSFORMADA_EM_COLETIVA, EmendaLoa.APROVACAO_LEGISLATIVA],
+        [],
+    ],
+)
+def test_loa_sem_norma_e_sem_emenda_ate_a_tramitacao_abre_tela_gate_e_relatorio(
+    client, fases
+):
+    loa = _loa(2093, publicado=True, com_norma=False)
+    for fase in fases:
+        _emenda(loa, fase)
+
+    assert _status(_acessos(client, loa.pk)) == [200, 200, 200]
 
 
 @pytest.mark.spec("LOA-PCT-064")
@@ -108,9 +145,11 @@ def test_editor_da_contabilidade_ve_loa_nao_publicada(client, editor_contabil):
 @pytest.mark.spec("LOA-PCT-064")
 def test_operador_de_autor_segue_a_visibilidade_da_loa(client, autor):
     # a LOA não publicada cuja matéria virou norma some para ele; a que ainda
-    # não virou norma ele vê, mas a prestação de contas leva ao detalhe da LOA
+    # não virou norma ele vê, e com emenda em elaboração a prestação de contas
+    # leva ao detalhe da LOA
     virou_norma = _loa(2095, publicado=False, com_norma=True)
     sem_norma = _loa(2096, publicado=False, com_norma=False)
+    _emenda(sem_norma, EmendaLoa.PROPOSTA)
     client.force_login(autor)
 
     assert _status(_acessos(client, virou_norma.pk)) == [404, 404, 404]
@@ -157,7 +196,8 @@ def test_loa_atual_leva_a_loa_publicada_mais_recente_com_emendas(
     assert resposta.status_code == 302
     assert resposta["Location"] == f"/loa/{loa.pk}/prestacaoconta"
 
-    # a LOA do atalho ainda não virou norma: a prestação de contas leva ao detalhe dela
+    # a LOA do atalho ainda tem emenda em elaboração: a prestação de contas leva
+    # ao detalhe dela
     seguinte = client.get(resposta["Location"])
     assert (seguinte.status_code, seguinte["Location"]) == (302, f"/loa/{loa.pk}")
 

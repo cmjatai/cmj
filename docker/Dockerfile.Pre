@@ -67,13 +67,28 @@ RUN cd /tmp && \
     ldconfig && \
     cd / && rm -rf /tmp/jbig2enc
 
-# 5. Configurações gerais e atualização do PIP
+# 5. Compilação do LibreDWG (dwg2dxf), que lê o desenho em DWG enviado na Administração do
+# zoneamento (docs/specs/zoneamento/atualizacao.md, D6). O resumo é o do arquivo do servidor do GNU,
+# assinado pelo mantenedor; o do GitHub é outro pacote da mesma versão.
+RUN cd /tmp && \
+    wget https://ftp.gnu.org/gnu/libredwg/libredwg-0.15.tar.xz && \
+    echo "0be320387464f1ef272cd0fdfe89ef3cebe2f9e01de53371a98e4baf6e7784ac  libredwg-0.15.tar.xz" | sha256sum -c - && \
+    tar xf libredwg-0.15.tar.xz && \
+    cd libredwg-0.15 && \
+    ./configure --disable-bindings --disable-static && \
+    make && \
+    make install-strip && \
+    ldconfig && \
+    cd / && rm -rf /tmp/libredwg-0.15* && \
+    dwg2dxf --version
+
+# 6. Configurações gerais e atualização do PIP
 RUN fc-cache -fv && \
     pip install --no-cache-dir --upgrade pip setuptools && \
     rm -f /etc/nginx/conf.d/* && \
     rm -f /etc/nginx/sites-enabled/*
 
-# 6. Cópia dos requirements e instalação (Atenção ao --no-cache-dir)
+# 7. Cópia dos requirements e instalação (Atenção ao --no-cache-dir)
 COPY requirements/requirements.txt requirements/ia-requirements.txt ${HOME}/
 RUN pip install --no-cache-dir -r requirements.txt && \
     pip install --no-cache-dir -r ia-requirements.txt

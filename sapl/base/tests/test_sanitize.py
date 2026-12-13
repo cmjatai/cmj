@@ -1,12 +1,13 @@
 import pytest
 from django.db.models.signals import pre_save
 from django.template import Context, Template
+from django.urls import reverse
 from model_bakery import baker
 
-from cmj.sigad.models import Documento
+from cmj.sigad.models import CLASSE_TEMPLATES_CHOICE, Classe, Documento
 from sapl.compilacao.forms import TipoDispositivoForm
 from sapl.compilacao.models import TipoDispositivo, TipoTextoArticulado
-from sapl.crispy_layout_mixin import get_field_display
+from sapl.crispy_layout_mixin import CrispyLayoutFormMixin, get_field_display
 from sapl.lexml.models import LexmlProvedor
 from sapl.parlamentares.models import Parlamentar
 from sapl.protocoloadm.models import TramitacaoAdministrativo
@@ -492,3 +493,91 @@ def test_politica_de_incorporacao_nao_se_aplica_sem_registro():
     assert (
         EMBED_POLICY.applies_to(_parte(Documento.TPD_VIDEO, ""), "descricao") is False
     )
+
+
+# Função markdown dos layouts (células campo|markdown)
+
+
+@pytest.mark.django_db
+def test_markdown_do_layout_nao_devolve_script():
+    """O markdown repassa o HTML que o texto traz: a saída passa pela política rich."""
+    parlamentar = Parlamentar(equipe="<script>alert(1)</script> **a**")
+
+    __, display = CrispyLayoutFormMixin().markdown(parlamentar, "equipe")
+    assert "script" not in display
+    assert "alert(1)" not in display
+    assert "<strong>a</strong>" in display
+
+
+@pytest.mark.django_db
+def test_markdown_do_layout_sanitiza_o_html_de_fora_das_marcas():
+    """Entre [[[[ e ]]]] vai o markdown; o que fica fora é HTML do registro."""
+    parlamentar = Parlamentar(
+        equipe=(
+            "<style>.equipe h2 { margin: 0 }</style>"
+            '<div class="equipe" onclick="alert(1)">[[[[\n## Gabinete\n]]]]'
+            "<script>alert(1)</script></div>"
+        )
+    )
+
+    rotulo, display = CrispyLayoutFormMixin().markdown(parlamentar, "equipe")
+    assert rotulo == Parlamentar._meta.get_field("equipe").verbose_name
+    assert display == '<div class="equipe"><h2>Gabinete</h2></div>'
+
+
+@pytest.mark.django_db
+def test_detalhe_do_parlamentar_nao_mostra_script_do_campo_equipe(client):
+    """Linhas gravadas antes do pre_save não passam pela camada de entrada."""
+    parlamentar = baker.make(Parlamentar, nome_parlamentar="Fulano", ativo=True)
+    Parlamentar.objects.filter(pk=parlamentar.pk).update(
+        equipe="<script>alert('equipe')</script>[[[[\n## Gabinete\n\n* Beltrano\n]]]]"
+    )
+
+    resposta = client.get(
+        reverse("sapl.parlamentares:parlamentar_detail", kwargs={"pk": parlamentar.pk})
+    )
+    assert resposta.status_code == 200
+    html = resposta.content.decode()
+    assert "alert('equipe')" not in html
+    assert "<h2>Gabinete</h2>" in html
+    assert "<li>Beltrano</li>" in html
+
+
+@pytest.mark.django_db
+def test_pagina_publica_do_parlamentar_nao_mostra_script_do_campo_equipe(
+    client, django_user_model
+):
+    """A página do portal usa outro conversor, o filtro markdown dos templates."""
+    parlamentar = baker.make(Parlamentar, nome_parlamentar="Fulano", ativo=True)
+    Parlamentar.objects.filter(pk=parlamentar.pk).update(
+        equipe=(
+            "<style>.a { margin: 0 }</style><script>alert('equipe')</script>"
+            "[[[[\n## Gabinete\n\n* Beltrano\n]]]]<img src=x onerror=\"alert('img')\">"
+        )
+    )
+    redacao = django_user_model.objects.create_user(
+        email="redacao@exemplo.invalid", password="senha-de-teste-123"
+    )
+    comum = {
+        "owner": redacao,
+        "visibilidade": Classe.STATUS_PUBLIC,
+        "perfil": Classe.CLASSE_MISTA,
+    }
+    raiz = Classe.objects.create(titulo="Parlamentar", **comum)
+    Classe.objects.create(
+        titulo="Fulano",
+        parent=raiz,
+        parlamentar=parlamentar,
+        template_classe=CLASSE_TEMPLATES_CHOICE.parlamentar,
+        **comum,
+    )
+
+    resposta = client.get("/parlamentar/fulano")
+    assert resposta.status_code == 200
+    assert "path/path_parlamentar.html" in [t.name for t in resposta.templates]
+    html = resposta.content.decode()
+    assert "alert('equipe')" not in html
+    assert "alert('img')" not in html
+    assert ".a { margin: 0 }" not in html
+    assert "<h2>Gabinete</h2>" in html
+    assert "<li>Beltrano</li>" in html

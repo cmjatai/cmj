@@ -237,6 +237,26 @@ class LoaService:
             loa._tem_norma = bool(loa.materia and loa.materia.normajuridica())
         return loa._tem_norma
 
+    @staticmethod
+    def _emendas_em_elaboracao():
+        """Emendas até a fase "Matéria protocolada, em tramitação". O manager
+        padrão de EmendaLoa já deixa de fora a emenda transformada em coletiva
+        (fase -10, LOA-CRUD-065)."""
+        from cmj.loa.models import EmendaLoa
+
+        return EmendaLoa.objects.filter(fase__lte=EmendaLoa.EM_TRAMITACAO)
+
+    def tem_emenda_em_elaboracao(self, loa):
+        """A LOA tem ao menos uma emenda em elaboração (LOA-CRUD-073)."""
+        return self._emendas_em_elaboracao().filter(loa=loa).exists()
+
+    def sem_emenda_em_elaboracao(self, loas):
+        """As LOAs de ``loas`` sem emenda em elaboração (LOA-CRUD-073), numa
+        consulta só, sem trazer as emendas."""
+        return loas.filter(
+            ~Exists(self._emendas_em_elaboracao().filter(loa=OuterRef("pk")))
+        )
+
     def resumo_parlamentares(self, loa):
         """Resumo por parlamentar do detalhe da LOA (LOA-CRUD-040 a 049).
 

@@ -29,6 +29,7 @@ from cmj.globalrules import (
     GROUP_SIGAD_VIEW_STATUS_RESTRITOS,
     GROUP_SOCIAL_USERS,
     GROUP_V8_TESTADORES,
+    GROUP_ZONEAMENTO_GESTAO,
     RP_ADD,
     RP_CHANGE,
     RP_DELETE,
@@ -52,6 +53,7 @@ from cmj.painelset import models as painelset_models
 from cmj.search import models as search_models
 from cmj.sigad import models as sigad_models
 from cmj.transferegov import models as transferegov_models
+from cmj.zoneamento import models as zoneamento_models
 from sapl.parlamentares import models as parlamentares_models
 from sapl.rules import SAPL_GROUP_GERAL
 from sapl.rules.map_rules import __base__
@@ -434,6 +436,48 @@ rules_v8_testadores = {
     "rules": [
         (get_user_model(), [ativar_portal_v8], set()),
         (transferegov_models.Transferencia, [RP_LIST, RP_DETAIL], set()),
+        # o zoneamento (docs/specs/zoneamento/dados.md, ZON-DAD-080)
+        (zoneamento_models.TipoDeZona, [RP_LIST, RP_DETAIL], set()),
+        (zoneamento_models.Zona, [RP_LIST, RP_DETAIL], set()),
+        (zoneamento_models.DesenhoDaZona, [RP_LIST, RP_DETAIL], set()),
+    ],
+}
+
+# zoneamento: quem envia o desenho da Prefeitura, decide as mudanças e publica. O grupo nasce
+# vazio e basta sozinho: liga o v8, abre a Administração e lê o mapa
+# (docs/specs/zoneamento/atualizacao.md, ZON-ATU-080)
+rules_zoneamento_gestao = {
+    "group": GROUP_ZONEAMENTO_GESTAO,
+    "rules": [
+        (get_user_model(), [ativar_portal_v8, menu_administracao], set()),
+        (
+            zoneamento_models.TipoDeZona,
+            [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE, RP_DELETE],
+            set(),
+        ),
+        (
+            zoneamento_models.Zona,
+            [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE, RP_DELETE],
+            set(),
+        ),
+        # alterar o desenho é conferi-lo (ZON-ATU-089)
+        (zoneamento_models.DesenhoDaZona, [RP_LIST, RP_DETAIL, RP_CHANGE], set()),
+        (
+            zoneamento_models.ArquivoDeZoneamento,
+            [RP_LIST, RP_DETAIL, RP_ADD, RP_CHANGE],
+            set(),
+        ),
+        (
+            zoneamento_models.MudancaDoArquivo,
+            [RP_LIST, RP_DETAIL, RP_CHANGE],
+            set(),
+        ),
+        (
+            zoneamento_models.PublicacaoDoZoneamento,
+            [RP_LIST, RP_DETAIL, RP_ADD],
+            set(),
+        ),
+        (zoneamento_models.TrocaDeDesenho, [RP_LIST, RP_DETAIL], set()),
     ],
 }
 
@@ -466,6 +510,7 @@ rules_patterns = [
     rules_cms_estrutura,
     rules_cms_acervo,
     rules_v8_testadores,
+    rules_zoneamento_gestao,
     rules_ouvidoria_visualizacao_respostas,
     rules_painelset_group_operador,
     rules_ia_group_operador,

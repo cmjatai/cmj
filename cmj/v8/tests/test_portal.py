@@ -384,6 +384,13 @@ def test_botao_de_voltar_so_aparece_com_o_v8_ligado(superusuario):
         assert 'data-v8-portal="voltar"' in html, caminho
         assert f'action="{URL_DESATIVAR}"' in html, caminho
         assert f'name="next" value="{caminho}"' in html, caminho
+        # na barra de serviço, antes da área do usuário, com o nome inteiro
+        assert (
+            html.index('<div class="v8-servico-conta">')
+            < html.index('data-v8-portal="voltar"')
+            < html.index("<span>Voltar ao portal antigo</span>")
+            < html.index('<div class="v8-usuario">')
+        ), caminho
 
 
 # --- Rotas da raiz -----------------------------------------------------------
@@ -480,13 +487,20 @@ def test_administracao_em_admin_so_com_a_troca_de_portal_e_com_a_permissao(
 def test_grupo_de_testadores_liga_o_v8_le_as_transferencias_e_nasce_vazio():
     grupo = grupo_de_testadores()
     # a de ligar o v8 e a leitura das telas do transferegov (docs/specs/transferegov/
-    # telas.md, TGV-TEL-002)
+    # telas.md, TGV-TEL-002) e a do zoneamento (docs/specs/zoneamento/dados.md,
+    # ZON-DAD-080)
     assert {
         f"{p.content_type.app_label}.{p.codename}" for p in grupo.permissions.all()
     } == {
         s_portal.PERMISSAO_ATIVAR,
         "transferegov.list_transferencia",
         "transferegov.detail_transferencia",
+        "zoneamento.list_tipodezona",
+        "zoneamento.detail_tipodezona",
+        "zoneamento.list_zona",
+        "zoneamento.detail_zona",
+        "zoneamento.list_desenhodazona",
+        "zoneamento.detail_desenhodazona",
     }
     assert grupo.user_set.count() == 0
 

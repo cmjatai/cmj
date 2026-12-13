@@ -8,6 +8,7 @@ from django.dispatch.dispatcher import receiver
 
 from sapl.sessao import tasks
 from sapl.sessao.models import RegistroVotacao, SessaoPlenaria
+from sapl.sessao.services.s_selo_votacao import SeloDeVotacao
 
 logger = logging.getLogger(__name__)
 
@@ -19,14 +20,8 @@ def signal_sessao_registrovotacao(sender, instance, **kwargs):
     if not settings.DEBUG or (
         settings.DEBUG and settings.FOLDER_DEBUG_CONTAINER == settings.PROJECT_DIR
     ):
-        tasks.task_add_selo_votacao.apply_async(
-            (
-                [
-                    instance.pk,
-                ],
-            ),
-            countdown=5,
-        )
+        # SESSAO-SELO-001: o selo espera 10 minutos pelo operador
+        SeloDeVotacao.from_settings().acionar(instance.pk)
     else:
         tasks.task_add_selo_votacao_function(
             [

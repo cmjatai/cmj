@@ -17,6 +17,7 @@ from cmj.arq.models import (
     ArqDoc,
     DraftMidia,
 )
+from cmj.arq.services.s_draft import DraftService
 from cmj.utils import YES_NO_CHOICES
 from sapl.crispy_layout_mixin import SaplFormLayout, to_row
 
@@ -112,7 +113,7 @@ class ArqDocForm(ModelForm):
     )
 
     draftmidia = forms.ModelChoiceField(
-        queryset=DraftMidia.objects.all(),
+        queryset=DraftMidia.objects.none(),
         label=_("Arquivo do Draft a ser utilizado"),
         required=False,
     )
@@ -207,6 +208,11 @@ class ArqDocForm(ModelForm):
 
         super(ArqDocForm, self).__init__(*args, **kwargs)
 
+        # antes das choices: trocar o queryset do campo refaz as opções dele
+        self.fields["draftmidia"].queryset = DraftService.midias_do_usuario(
+            self._request_user, DraftMidia.objects.all()
+        )
+
         pc = {100: [], 200: []}
 
         def get_pc_order_by(perfil, nd=None, only_opened=None):
@@ -275,7 +281,7 @@ class ArqDocBulkCreateForm(ModelForm):
     )
 
     draftmidia = forms.ModelMultipleChoiceField(
-        queryset=DraftMidia.objects.all(),
+        queryset=DraftMidia.objects.none(),
         label=_("Arquivos do Draft a serem utilizados"),
         required=False,
         widget=forms.CheckboxSelectMultiple,
@@ -301,6 +307,9 @@ class ArqDocBulkCreateForm(ModelForm):
 
         draft = dm.draft if dm else None
 
+        # o HTML do crispy é compilado como template: o valor vai pelo contexto
+        self.draft_a_importar = draft
+
         for dm in DraftMidia.objects.filter(
             draft=draft,
             draft__owner=self._request_user,
@@ -320,12 +329,12 @@ class ArqDocBulkCreateForm(ModelForm):
         row3 = to_row(
             [
                 (
-                    HTML(f"""
+                    HTML("""
                 <div class="controls">
                     <div class="checkbox">
                         <label for="id_check_all">
                             <input type="checkbox" id="id_check_all" onchange="checkAll(this)" /> Marcar/Desmarcar Todos
-                            // <em>Draft a Importar: {draft}</em>
+                            // <em>Draft a Importar: {{ form.draft_a_importar }}</em>
                         </label>
                     </div>
                 </div>
@@ -350,6 +359,11 @@ class ArqDocBulkCreateForm(ModelForm):
         )
 
         super(ArqDocBulkCreateForm, self).__init__(*args, **kwargs)
+
+        # antes das choices: trocar o queryset do campo refaz as opções dele
+        self.fields["draftmidia"].queryset = DraftService.midias_do_usuario(
+            self._request_user, DraftMidia.objects.all()
+        )
 
         pc = {100: [], 200: []}
 
@@ -396,9 +410,8 @@ class ArqDocBulkCreateForm(ModelForm):
                 draft = dm.draft
                 inst.id = None
                 inst.codigo = codigo_init
-                inst.titulo = (
-                    f'{dm.draft.descricao} - {dm.metadata["uploadedfile"]["name"]}'
-                )
+                titulo = f'{dm.draft} - {dm.metadata["uploadedfile"]["name"]}'
+                inst.titulo = titulo[: ArqDoc._meta.get_field("titulo").max_length]
                 inst.descricao = "Documento digitalizado, aplicado OCR, transformado em PDF/A e incluído automaticamente para indexação e pesquisas."
 
                 inst.save()
@@ -409,7 +422,7 @@ class ArqDocBulkCreateForm(ModelForm):
                 dm.delete()
                 codigo_init += 1
             except Exception as e:
-                logger.ERROR(e)
+                logger.exception(e)
 
         if not draft.draftmidia_set.exists():
             draft.delete()

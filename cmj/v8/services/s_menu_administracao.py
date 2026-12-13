@@ -448,6 +448,11 @@ MENU_ADMINISTRACAO = (
                 rota="sapl.protocoloadm:tipodocumentoadministrativo_list",
             ),
             ItemMenu(
+                "protocoloadm-grupotipodocumentoadministrativo",
+                "Grupo de Tipos de Documento",
+                rota="sapl.protocoloadm:grupotipodocumentoadministrativo_list",
+            ),
+            ItemMenu(
                 "protocoloadm-statustramitacaoadministrativo",
                 "Status de Tramitação",
                 rota="sapl.protocoloadm:statustramitacaoadministrativo_list",
@@ -470,6 +475,35 @@ MENU_ADMINISTRACAO = (
                 "cms-trilhas-conferencia",
                 "Conferência de trilhas",
                 rota="cms_trilhas_conferencia",
+            ),
+        ),
+    ),
+    # docs/specs/zoneamento/atualizacao.md, ZON-ATU-060
+    ItemMenu(
+        "zoneamento",
+        "Zoneamento",
+        icone="paleta",
+        permissao="zoneamento.list_arquivodezoneamento",
+        filhos=(
+            ItemMenu(
+                "zoneamento-arquivos",
+                "Arquivos da Prefeitura",
+                rota="zoneamento_arquivos",
+            ),
+            ItemMenu(
+                "zoneamento-conferencias",
+                "Conferência das zonas",
+                rota="zoneamento_conferencias",
+            ),
+            ItemMenu(
+                "zoneamento-zona",
+                "Zonas",
+                rota="autocrud:zoneamento:zona_list",
+            ),
+            ItemMenu(
+                "zoneamento-tipodezona",
+                "Tipos de zona",
+                rota="autocrud:zoneamento:tipodezona_list",
             ),
         ),
     ),

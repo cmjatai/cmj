@@ -5,29 +5,13 @@
   {% block sprite %}{% include "v8/shell/icones.html" %}{% endblock %}
   {% block skiplink %}<a class="v8-pular" href="#conteudo">Ir para o conteúdo</a>{% endblock %}
   <div class="v8-shell" data-v8-layout="{% block layout_name %}{% endblock %}">
-    {% block acessibilidade %}{% include "v8/shell/acessibilidade.html" %}{% endblock %}
-    {% block faixa %}
-      {# Faixa da marca (V8-SHELL-060): sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
-      {% v8_identidade as v8_casa %}
-      <div class="v8-faixa" data-v8-faixa>
-        <a class="v8-faixa-marca" href="/">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
-        {% include "v8/shell/acesso_informacao.html" %}
-      </div>
-    {% endblock %}
-    {% block header %}
-      <header class="v8-topbar">
-        {% block header_start %}{% endblock %}
-        {% block brand %}{% v8_identidade as v8_casa %}<a class="v8-topbar-marca" href="/">{% if v8_casa.brasao %}<img class="v8-topbar-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-topbar-marca-nome">{{ v8_casa.nome_curto }}</span></a>{% endblock %}
-        {% block header_nav %}{% endblock %}
-        {% block header_actions %}
-          {% v8_portal_ativo as v8_portal %}{% if v8_portal %}<form method="post" action="{% url 'cmj.v8:portal_desativar' %}" data-v8-portal="voltar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="v8-btn v8-btn-fantasma">Voltar ao portal antigo</button></form>{% endif %}
-          {% v8_preferencias as v8_pref %}
-          <button type="button" class="v8-btn v8-btn-icone" data-v8-acao="modo" aria-pressed="{% if v8_pref.modo == 'escuro' %}true{% else %}false{% endif %}" aria-label="Modo escuro">
-            <svg class="v8-icone v8-icone-sol" aria-hidden="true"><use href="#v8-i-sol"></use></svg>
-            <svg class="v8-icone v8-icone-lua" aria-hidden="true"><use href="#v8-i-lua"></use></svg>
-          </button>
-        {% endblock %}
-        {% block user %}
+    {% block servico %}
+      {# Barra de serviço (V8-SHELL-064): à esquerda, como a pessoa vê o portal; à direita, a troca de portal e quem ela é. #}
+      <div class="v8-servico">
+        {% block acessibilidade %}{% include "v8/shell/acessibilidade.html" %}{% endblock %}
+        <div class="v8-servico-conta">
+          {% block portal %}{% v8_portal_ativo as v8_portal %}{% if v8_portal %}<form method="post" action="{% url 'cmj.v8:portal_desativar' %}" data-v8-portal="voltar">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="v8-btn v8-btn-fantasma v8-servico-portal"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-voltar"></use></svg><span>Voltar ao portal antigo</span></button></form>{% endif %}{% endblock %}
+          {% block user %}
           {% v8_usuario as v8_usuario %}
           <div class="v8-usuario">
             {% if v8_usuario %}
@@ -49,10 +33,27 @@
                 </div>
               </details>
             {% else %}
-              <a class="v8-btn v8-btn-fantasma" href="{% url 'cmj.core:login' %}?next={{ request.get_full_path|urlencode:'' }}">Entrar</a>
+              <a class="v8-btn v8-btn-fantasma v8-servico-entrar" href="{% url 'cmj.core:login' %}?next={{ request.get_full_path|urlencode:'' }}"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-entrar"></use></svg>Entrar</a>
             {% endif %}
           </div>
-        {% endblock %}
+          {% endblock %}
+        </div>
+      </div>
+    {% endblock %}
+    {% block faixa %}
+      {# Faixa da marca (V8-SHELL-060), sobre a cor da superfície: sai da tela com a rolagem, e a marca compacta da topbar entra no lugar dela. #}
+      {% v8_identidade as v8_casa %}
+      <div class="v8-faixa" data-v8-faixa>
+        <a class="v8-faixa-marca" href="/">{% if v8_casa.brasao %}<img class="v8-faixa-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-faixa-textos"><span class="v8-faixa-nome">{{ v8_casa.nome }}</span>{% if v8_casa.subtitulo %}<span class="v8-faixa-subtitulo">{{ v8_casa.subtitulo }}</span>{% endif %}</span></a>
+        {% include "v8/shell/acesso_informacao.html" %}
+      </div>
+    {% endblock %}
+    {% block header %}
+      <header class="v8-topbar">
+        {% block header_start %}{% endblock %}
+        {% block brand %}{% v8_identidade as v8_casa %}<a class="v8-topbar-marca" href="/">{% if v8_casa.brasao %}<img class="v8-topbar-brasao" src="{{ v8_casa.brasao }}" alt="">{% endif %}<span class="v8-topbar-marca-nome">{{ v8_casa.nome_curto }}</span></a>{% endblock %}
+        {% block header_nav %}{% endblock %}
+        {% block header_actions %}<a class="v8-topbar-pesquisa" href="/pesquisar/"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-lupa"></use></svg><span>Pesquisar</span></a>{% endblock %}
       </header>
     {% endblock %}
     <div class="v8-corpo">
@@ -81,6 +82,8 @@
           {% block messages %}{% include "v8/shell/mensagens.html" %}{% endblock %}
           {% block content %}{% endblock %}
         </div>
+        {# Voltar ao topo (V8-SHELL-067): escondido até o ao_topo.js dizer que a página já rolou; sem JavaScript, não aparece. Dentro do main, para acompanhar a doca e o drawer que empurra a página. #}
+        <button type="button" class="v8-ao-topo" data-v8-ao-topo aria-label="Voltar ao topo" title="Voltar ao topo"><svg class="v8-icone" aria-hidden="true"><use href="#v8-i-seta"></use></svg></button>
       </main>
       <div class="v8-doca" data-v8-doca="right"></div>
     </div>
@@ -123,7 +126,7 @@
             {% endblock %}
           </div>
         </div>
-        {# Segunda parte: as redes sociais (V8-TPL-026) e, à direita, a assinatura, fora do block. A página que esvazia o block esconde a parte: por isso nada fica entre os itens e o block. #}
+        {# Segunda parte: as redes sociais (V8-TPL-026) e, à direita, a assinatura e o Radar da Transparência Pública, fora do block. A página que esvazia o block esconde a parte: por isso nada fica entre os itens e o block. #}
         <div class="v8-rodape-base">
           <div class="v8-rodape-miolo">
             <div class="v8-rodape-base-itens">{% block footer_base %}
@@ -135,9 +138,13 @@
               <a class="v8-rede v8-rede-telegram" href="https://t.me/cmjatai"><span>Telegram</span></a>
             </nav>
             {% endblock %}</div>
-            <div class="v8-rodape-assinatura">
-              <strong>PortalCMJ</strong>
-              <p>Portal da Câmara Municipal de Jataí</p>
+            <div class="v8-rodape-fim">
+              <div class="v8-rodape-assinatura">
+                <strong>PortalCMJ</strong>
+                <p>Portal da Câmara Municipal de Jataí</p>
+              </div>
+              {# O link do Radar, fixo no v8 (docs/specs/cms/acesso-informacao.md, CMS-AIN-035): a marca vem do CSS do tema, e o nome, do rótulo. #}
+              <a class="v8-rodape-radar" href="https://radardatransparencia.atricon.org.br" target="_blank" rel="noopener noreferrer" aria-label="Radar da Transparência Pública"></a>
             </div>
           </div>
         </div>

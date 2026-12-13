@@ -269,12 +269,15 @@ def get_settings_auth_user_model():
     return getattr(settings, "AUTH_USER_MODEL", "auth.User")
 
 
-def register_all_models_in_admin(module_name):
+def register_all_models_in_admin(module_name, exceto=()):
+    """``exceto``: nomes dos models que não vão para o admin do Django."""
     appname = module_name.split(".")
     appname = appname[1] if appname[0] == "cmj" else appname[0]
     app = apps.get_app_config(appname)
 
     for model in app.get_models():
+        if model.__name__ in exceto:
+            continue
         if not admin.site.is_registered(model):
             admin.site.register(model)
 
