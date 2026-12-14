@@ -1,5 +1,6 @@
 """Que contas cada um administra (docs/specs/core/contas.md)."""
 
+import re
 from unittest import mock
 
 import pytest
@@ -10,6 +11,7 @@ from django.utils.http import urlsafe_base64_encode
 
 from cmj.core.models import AreaTrabalho, OperadorAreaTrabalho
 from sapl.base.models import OperadorAutor
+from sapl.comissoes.models import TipoComissao
 
 pytestmark = pytest.mark.django_db
 
@@ -313,6 +315,66 @@ def test_titulo_do_meu_perfil(client, nome_antigo):
     html = client.get("/user/edit/").content.decode()
 
     assert f"{LIMPO} i <small>(antigo@exemplo.invalid)</small>" in html
+
+
+# um atributo a mais, se as aspas do texto fecharem o do endereço
+INJETADO = '" a="1" '
+ATRIBUTO_CRIADO = re.compile(r'="[^"<>]*" a="1"')
+ENDERECOS = {
+    "audio": f"https://a.b/{INJETADO}.mp3",
+    "video": f"https://a.b/{INJETADO}.mp4",
+    "youtube": f"https://youtu.be/{INJETADO}",
+    "facebook": f"facebook.com/videos/{INJETADO}",
+    "link": f"https://a.b/{INJETADO}",
+}
+
+
+@pytest.mark.spec("CORE-CTA-011")
+@pytest.mark.parametrize(
+    "tipo, elemento",
+    [
+        ("audio", '<source src="https://a.b/&quot; a=&quot;1&quot; .mp3"'),
+        ("video", '<source src="https://a.b/&quot; a=&quot;1&quot; .mp4"'),
+        ("youtube", 'src="https://www.youtube.com/embed/&quot; a='),
+        ("facebook", 'data-href="facebook.com/videos/&quot; a='),
+        ("link", '<a href="https://a.b/&quot; a=&quot;1&quot;'),
+    ],
+)
+def test_nome_com_cara_de_endereco_nao_cria_atributo(
+    client, superusuario, conta, tipo, elemento
+):
+    alvo = conta("alvo", first_name=ENDERECOS[tipo])
+    client.force_login(superusuario)
+
+    html = client.get(_url("detail", alvo)).content.decode()
+
+    assert elemento in html
+    assert not ATRIBUTO_CRIADO.search(html)
+
+
+@pytest.mark.spec("CORE-CTA-011")
+def test_endereco_comum_continua_link_no_detalhe(client, superusuario, conta):
+    alvo = conta("alvo", first_name="https://a.b/?c=1&d=2")
+    client.force_login(superusuario)
+
+    html = client.get(_url("detail", alvo)).content.decode()
+
+    endereco = "https://a.b/?c=1&amp;d=2"
+    assert f'<a href="{endereco}"> {endereco} </a>' in html
+
+
+@pytest.mark.spec("CORE-CTA-011")
+def test_endereco_na_lista_do_crud_nao_cria_atributo(client, superusuario):
+    TipoComissao.objects.create(
+        sigla="T", natureza="T", nome=f"{ENDERECOS['link']}<b>n</b>"
+    )
+    client.force_login(superusuario)
+
+    html = client.get(reverse("sapl.comissoes:tipocomissao_list")).content.decode()
+
+    assert '<a href="https://a.b/&quot; a=&quot;1&quot;' in html
+    assert not ATRIBUTO_CRIADO.search(html)
+    assert "<b>n</b>" not in html
 
 
 @pytest.mark.spec("CORE-CTA-008")

@@ -1,7 +1,7 @@
 # Core: administração das contas de usuário
 
 Status: implementado
-Última verificação: 2026-12-14 (branch `core-login-admin-token`, sobre o commit `601e379cb`)
+Última verificação: 2026-12-14 (branch `crud-endereco-escapado`, sobre o commit `70f57b0b6`)
 Código principal: `cmj/core/services/s_alcance_conta.py`, `cmj/core/services/s_nome_conta.py`,
 `cmj/core/models.py`, `cmj/core/views_auth.py`, `cmj/core/views.py`, `cmj/core/forms_auth.py`, `cmj/core/admin.py`
 Testes: `cmj/core/tests/test_contas.py`
@@ -51,6 +51,10 @@ cada ponto, antes desta regra.
   e-mail. Evidência: `cmj/core/views_auth.py:46-50`, `cmj/core/views_auth.py:192-200`,
   `cmj/core/views_auth.py:208-220`, `cmj/core/views.py:225-232`, `cmj/core/views.py:249-255`,
   `sapl/crispy_layout_mixin.py:228`.
+- CORE-CTA-011 [implementado] O detalhe do CRUD troca o texto que parece endereço por áudio, vídeo,
+  YouTube, Facebook ou link, e a lista do CRUD, por link. Nos dois o texto entra escapado no elemento:
+  as aspas do nome de uma conta, ou de qualquer outro campo, não criam atributo. Evidência:
+  `_templates/v2018/crud/detail_column_widget.html:7-39`, `_templates/v2018/crud/list.html:75-76`.
 - CORE-CTA-010 [implementado] O e-mail da conta, que é o login, não aceita os sinais `<` e `>`: a
   tela de usuários e o admin do Django recusam a gravação com uma mensagem. Evidência:
   `cmj/core/models.py:201-203`, `cmj/core/services/s_nome_conta.py:23-27`.
