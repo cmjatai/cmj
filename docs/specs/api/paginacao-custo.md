@@ -32,7 +32,7 @@ comparação.
 - API-CUS-001 [observado] As listas usam `StandardPagination`: 10 itens por página, tamanho
   ajustável pelo parâmetro `page_size` até o teto de 100. (executado) `page_size=1000` devolve 100
   itens, e página inexistente responde 404. Evidência: `sapl/api/pagination.py:8-11`,
-  `cmj/settings/drf.py:23`.
+  `cmj/settings/drf.py:24`.
 - API-CUS-002 [observado] A resposta paginada tem `pagination` (links, página anterior e seguinte,
   índices, `total_entries`, `total_pages` e `page`) e `results`. Evidência:
   `sapl/api/pagination.py:115-139`.
@@ -44,7 +44,7 @@ comparação.
   disso a resposta é 400, com a chave `get_all` pedindo filtro ou paginação. Fica sem teto quem
   tem a permissão `list_` do model listado; anônimo e conta sem essa permissão, inclusive a criada
   por login social, ficam com o teto. A contagem para até o teto, sem percorrer a tabela. Evidência:
-  `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:37-39`.
+  `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:38-40`.
 - API-CUS-021 [observado] (executado) Os maiores pedidos de `get_all` dos frontends hoje: 819 itens
   no dashboard da LOA (emendas de todas as LOAs com orçamento impositivo de uma vez) e 415 na ordem
   do dia de uma sessão, em telas públicas. O maior de todos, 21.232 documentos de uma classe em
@@ -57,12 +57,12 @@ comparação.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
-  `cmj/settings/drf.py:3-32`, `cmj/api/views.py:119-122`, `docker/nginx/cmj_docker.conf:159-161`.
+  `cmj/settings/drf.py:4-33`, `cmj/api/views.py:123-126`, `docker/nginx/cmj_docker.conf:159-161`.
 - API-CUS-024 [acordado] O limite de requisições por IP das rotas `/api` fica no proxy da frente, o
   nginx do host, e não na aplicação: ele vê o IP do cliente, atua antes de a requisição chegar aos
   containers e vale para todos eles. A aplicação não usa o throttling do DRF. A taxa é escolhida a
   partir do tráfego medido, para não atingir as telas que fazem muitas requisições por página,
-  como a da sessão plenária e o painel. Evidência: `cmj/settings/drf.py:3-32`,
+  como a da sessão plenária e o painel. Evidência: `cmj/settings/drf.py:4-33`,
   `docker/nginx/cmj_docker.conf:17-26`.
 
 ### Custo por requisição e por item
@@ -156,10 +156,10 @@ comparação.
   `autoapi/autoapi.py:188-233`.
 - API-CUS-015 [retirada] Substituída por API-CUS-022.
 - API-CUS-022 [implementado] `GET /api/schema/` guarda no cache, por uma hora, a resposta já
-  convertida, uma por formato e idioma. Enquanto ela está no cache, o esquema não é gerado nem
-  convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang` com valor que não muda
-  o esquema não criam outra cópia. Evidência: `sapl/api/views_schema.py:7-56`,
-  `sapl/api/urls.py:45`.
+  convertida, uma por versão, perfil de implantação, formato e idioma. Enquanto ela está no cache, o
+  esquema não é gerado nem convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang`
+  com valor que não muda o esquema não criam outra cópia. Evidência:
+  `sapl/api/views_schema.py:7-57`, `sapl/api/urls.py:35`.
 - API-CUS-023 [observado] (executado) Sem cache, o esquema custa 10 s e 10,4 MB em YAML, o formato
   padrão: 2,1 s para gerar e 8,0 s para converter; em JSON, 1,7 s e 22,1 MB. Com cache, a resposta
   seguinte sai em menos de 0,01 s. Em `DEBUG` o cache é `DummyCache`, e o esquema é gerado a cada

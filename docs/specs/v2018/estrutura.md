@@ -71,8 +71,8 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
 
 - V2018-EST-020 [observado] O Django lê os chunks pelo `webpack_loader`. Com `DEBUG`, usa
   `dev-webpack-stats.json` se o arquivo existir, e `webpack-stats.json` se não existir. Sem
-  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:111-121`,
-  `cmj/settings/frontend.py:164-168`.
+  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:117-127`,
+  `cmj/settings/frontend.py:170-174`.
 - V2018-EST-021 [observado] `base.html` carrega a entrada `app` em toda página que o estende, e a
   entrada `libsuserauth` só quando o usuário está autenticado. Evidência:
   `_templates/v2018/base.html:20-23`, `_templates/v2018/base.html:145-148`.
@@ -80,7 +80,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Templates filhos esvaziam o bloco ou trocam o conteúdo de `#app`. Evidência:
   `_templates/v2018/base.html:119-121`, `_templates/v2018/path/path_pntp.html:27-34`.
 - V2018-EST-023 [observado] `/app/<slug>` entrega `app_vue_v2018.html`, que só tem o `#app` e a
-  entrada `app`. Evidência: `cmj/core/urls.py:115`, `cmj/core/views.py:106-107`.
+  entrada `app`. Evidência: `cmj/core/urls.py:115`, `cmj/core/views.py:119-120`.
 - V2018-EST-024 [observado] Os templates de CRUD carregam a entrada cujo nome está em
   `view.crud.frontend`. O padrão é vazio, e só views de `cmj/loa` o definem, com `loa`. Evidência:
   `sapl/crud/base.py:1091`, `_templates/v2018/crud/form.html:8`.
@@ -100,7 +100,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Sem `DEBUG`, nenhum dev server é consultado. Vale para v2018, v6 e v8. Evidência:
   `cmj/globalrules/views.py:46-55`.
 - V2018-EST-028 [observado] Sem `DEBUG`, `dist/` do v2018 entra em `STATICFILES_DIRS`, e os arquivos
-  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:156-161`.
+  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:162-167`.
 
 - V2018-EST-029 [observado] Todo bundle pedido por nome literal num template é uma entrada do
   build. Um nome que não é entrada faz o `webpack_loader` falhar com `WebpackBundleLookupError`

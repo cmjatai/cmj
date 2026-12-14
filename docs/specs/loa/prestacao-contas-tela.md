@@ -143,7 +143,7 @@ Não foi executado:
   (LOA-PCT-064) roda antes. Evidência: `cmj/mixins.py:679-682`, `cmj/loa/views/v_loa.py:543`.
 - LOA-PCT-022 [observado] As chaves vêm de `GOOGLE_RECAPTCHA_SITE_KEY` e
   `GOOGLE_RECAPTCHA_SECRET_KEY`, com default vazio. Com a chave secreta vazia a validação depende da
-  resposta do Google (não executado). Evidência: `cmj/settings/auth.py:37-40`,
+  resposta do Google (não executado). Evidência: `cmj/settings/auth.py:38-41`,
   `cmj/mixins.py:531-542`.
 - LOA-PCT-023 [observado] Cada relatório exige um reCAPTCHA novo: a validação não fica guardada em
   sessão nem em cookie. Evidência: `cmj/mixins.py:663-683`.

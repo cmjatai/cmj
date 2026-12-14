@@ -5,7 +5,8 @@ Status: implementado
 Código principal: `docker/nginx/cmj_docker.conf`, `docker/start.sh`,
 `cmj/core/services/s_arq_rede_interna.py`, `cmj/core/services/s_exclusao_usuario.py`,
 `cmj/arq/admin.py`, `cmj/core/admin.py`, `cmj/core/views_auth.py`, `_templates/v2018/base.html`
-Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`
+Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`,
+`cmj/arq/tests/test_exclusao_usuario.py`
 
 O `cmj/arq` guarda documentos administrativos que só interessam a quem trabalha na Câmara. O nginx do
 container só entrega as telas e a API dele, e as telas de auditoria, a quem chega de uma lista de
@@ -26,9 +27,8 @@ container, sem Django.
 
 - INFRA-ARQ-001 [implementado] As telas do arq, tudo o que começa por `/arqadmin/`, só respondem a
   cliente de uma faixa da lista. Evidência: `docker/nginx/cmj_docker.conf:131-135`.
-- INFRA-ARQ-002 [implementado] Na API, tudo o que começa por `/api/arq/` segue a mesma restrição,
-  exceto `draft` e `draftmidia`, endereços anteriores do Draft, que hoje é um app próprio
-  (ARQ-DFT-143): rota nova do arq nasce restrita. Evidência:
+- INFRA-ARQ-002 [implementado] Na API, tudo o que começa por `/api/arq/` segue a mesma restrição: rota
+  nova do arq nasce restrita. O Draft, que é público, fica em `/api/draft/` (ARQ-DFT-148). Evidência:
   `docker/nginx/cmj_docker.conf:137-141`.
 - INFRA-ARQ-003 [implementado] As telas de auditoria, `/sistema/auditlog/` e
   `/django-admin/core/auditlog/`, seguem a mesma restrição. O resto de `/sistema/` e do
@@ -131,8 +131,8 @@ resto de `/sistema/` e do `/django-admin/` aberto; arq fora do admin; Analytics 
 
 ## Fora do escopo
 
-- O Draft (`/v6/draft`, o endereço anterior `/v6/arq/draft`, `/api/draft/` e as rotas `draft` e
-  `draftmidia` de `/api/arq/`), que continua público, com login ([draft.md](../draft/draft.md)).
+- O Draft (`/v6/draft`, o endereço anterior `/v6/arq/draft` e `/api/draft/`), que continua público, com
+  login ([draft.md](../draft/draft.md)).
 - O proxy da frente da produção e o fail2ban.
 - O tratamento do `ProtectedError` nas outras telas do CRUD genérico (`sapl/crud/base.py`).
 - O ambiente de desenvolvimento, em que o `runserver` responde sem o nginx do container.

@@ -70,9 +70,9 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
     migrada (D3).
 
   Evidência: `cmj/mixins.py:489-509`, `cmj/core/forms.py:183-207`,
-  `cmj/core/models.py:620-625`, `cmj/settings/drf.py:64`.
+  `cmj/core/models.py:620-625`, `cmj/settings/drf.py:72`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
-  Evidência: `cmj/core/views.py:183`.
+  Evidência: `cmj/core/views.py:184`.
 
 ### Telas
 
@@ -89,7 +89,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado e as do `CrudAux` bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e
   `UpdateView` dos FIXME.
-  Evidência: `cmj/core/views.py:122-141`.
+  Evidência: `cmj/core/views.py:123-142`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
   lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o

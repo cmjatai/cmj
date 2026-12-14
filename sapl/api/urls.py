@@ -1,4 +1,3 @@
-from django.apps import apps
 from django.urls.conf import include, re_path
 from drf_spectacular.views import SpectacularRedocView, SpectacularSwaggerView
 
@@ -19,15 +18,6 @@ app_name = AppConfig.name
 # mesma classe, com o mesmo registro de viewsets
 router = SaplApiViewSetConstrutor.router()
 router.register(r"documento", DocumentoViewSet)
-
-# endereços do Draft de quando ele era do arq, para a versão anterior das telas em cache
-# (docs/specs/draft/draft.md, ARQ-DFT-143)
-for model in apps.get_app_config("draft").get_models():
-    router.register(
-        f"arq/{model._meta.model_name}",
-        SaplApiViewSetConstrutor.get_viewset_for_model(model),
-        basename=f"arq_{model._meta.model_name}",
-    )
 
 urlpatterns_router = router.urls
 

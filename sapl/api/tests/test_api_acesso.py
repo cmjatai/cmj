@@ -211,9 +211,6 @@ ROTAS_DE_REGISTRO_PESSOAL = [
     "/api/search/chatmessage/",
     "/api/draft/draft/",
     "/api/draft/draftmidia/",
-    # endereços anteriores, para a versão anterior das telas em cache (ARQ-DFT-143)
-    "/api/arq/draft/",
-    "/api/arq/draftmidia/",
 ]
 
 
@@ -239,8 +236,6 @@ def dois_usuarios_com_registros(django_user_model):
             ),
             "/api/draft/draft/": draft,
             "/api/draft/draftmidia/": midia,
-            "/api/arq/draft/": draft,
-            "/api/arq/draftmidia/": midia,
         }
     return feitos
 

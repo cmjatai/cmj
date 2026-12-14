@@ -15,6 +15,7 @@ from .languages import *
 from .logs import *
 from .medias import *
 from .middleware import *
+from .perfil import PERFIL
 from .transferegov import *
 from .zenv import DEBUG, config
 
@@ -53,7 +54,8 @@ INITIAL_VALUE_FORMS_CEP = config("INITIAL_VALUE_FORMS_CEP", default="")
 
 SESSION_SERIALIZER = "django.contrib.sessions.serializers.JSONSerializer"
 
-ROOT_URLCONF = "cmj.urls"
+# Um por perfil de implantação (docs/specs/infra/perfis.md)
+ROOT_URLCONF = PERFIL.urlconf
 
 WSGI_APPLICATION = "cmj.wsgi.application"
 ASGI_APPLICATION = "cmj.asgi.application"
@@ -91,12 +93,15 @@ if DEBUG and FOLDER_DEBUG_CONTAINER != PROJECT_DIR:
 
 # Banco de teste por checkout: o principal (pasta "cmj") usa test_cmj e cada worktree em
 # cmj.worktrees/<nome> usa test_cmj_<nome>, para que execuções paralelas não apaguem o banco
-# umas das outras. DATABASE_TEST_NAME no .env sobrescreve.
+# umas das outras. DATABASE_TEST_NAME no .env sobrescreve. O perfil que não é o completo
+# acrescenta o nome dele, também ao do .env.
 _checkout = re.sub(r"\W+", "_", PROJECT_DIR.name.lower()).strip("_")
 DATABASES["default"]["TEST"] = {
-    "NAME": config(
-        "DATABASE_TEST_NAME",
-        default="test_cmj" if _checkout == "cmj" else f"test_cmj_{_checkout}",
+    "NAME": PERFIL.banco_de_teste(
+        config(
+            "DATABASE_TEST_NAME",
+            default="test_cmj" if _checkout == "cmj" else f"test_cmj_{_checkout}",
+        )
     )
 }
 
@@ -156,6 +161,8 @@ HAYSTACK_CONNECTIONS = {
         ],
     },
 }
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+HAYSTACK_CONNECTIONS = PERFIL.conexoes_do_solr.aplicar(HAYSTACK_CONNECTIONS)
 
 CHANNEL_LAYERS = {
     "default": {

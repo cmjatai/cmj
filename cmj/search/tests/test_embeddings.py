@@ -12,7 +12,8 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
-def ia():
+def ia(settings):
+    settings.GEMINI_API_KEY = "chave-de-teste"
     with mock.patch("cmj.utils.genia.base.genai.Client") as client_cls, mock.patch(
         "cmj.utils.genia.embeddings.time.sleep"
     ):

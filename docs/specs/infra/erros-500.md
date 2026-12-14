@@ -24,7 +24,7 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   resposta 500 do Django, que volta por todos os middlewares (o `RequestIdMiddleware` põe nela o
   `X-Request-ID`) e entra uma vez, com status 500, na contagem do projeto (INFRA-ERR-005) e nas
   duas contagens por status do `django_prometheus` (`django_http_responses_total_by_status` e
-  `django_http_responses_total_by_status_view_method`). Evidência: `cmj/settings/middleware.py:20`,
+  `django_http_responses_total_by_status_view_method`). Evidência: `cmj/settings/middleware.py:22`,
   `cmj/urls.py:157`, `cmj/middleware/contagem_de_respostas.py:53`.
 - INFRA-ERR-002 [implementado] O `500.html` é independente: HTML e CSS embutidos, sem `extends`,
   `include`, tag carregada nem consulta ao banco. O `handler500` o renderiza só com o código do
@@ -43,13 +43,13 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   troca de portal ou de outro) chega ao cliente, mas só entra em
   `django_http_responses_before_middlewares_total`, que não tem status. Por isso o alerta e o
   painel leem a contagem do projeto (INFRA-ERR-006). Verificado localmente, com um middleware que
-  levanta exceção logo depois do `SessionMiddleware`. Evidência: `cmj/settings/middleware.py:7`,
-  `cmj/settings/middleware.py:20`.
+  levanta exceção logo depois do `SessionMiddleware`. Evidência: `cmj/settings/middleware.py:9`,
+  `cmj/settings/middleware.py:22`.
 - INFRA-ERR-005 [implementado] O `ContagemDeRespostasMiddleware` é o primeiro da lista e conta
   cada resposta que sai do Django em `cmj_http_respostas_total`, pelo status, inclusive o 500
   gerado num middleware do meio da cadeia. A exceção que atravessa a cadeia inteira, quando nem a
   página 500 sai, conta como 500 e segue para o servidor. O contador fica no `MedidorDeRespostas`,
-  que o middleware recebe no construtor. Evidência: `cmj/settings/middleware.py:4`,
+  que o middleware recebe no construtor. Evidência: `cmj/settings/middleware.py:6`,
   `cmj/middleware/contagem_de_respostas.py:47-53`.
 - INFRA-ERR-006 [implementado] O alerta "Erros 5xx" (mais de 5% de respostas 5xx há 5 min, com
   mais de 0,1 req/s) e o painel "Respostas 4xx e 5xx/s" leem `cmj_http_respostas_total`.

@@ -1,3 +1,4 @@
+from .perfil import PERFIL
 from .zenv import DEBUG, config
 
 AUTH_USER_MODEL = "core.User"
@@ -50,6 +51,8 @@ AUTHENTICATION_BACKENDS = (
     "django.contrib.auth.backends.ModelBackend",
     "social_core.backends.google.GoogleOAuth2",
 )
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+AUTHENTICATION_BACKENDS = PERFIL.backends_de_login.aplicar(AUTHENTICATION_BACKENDS)
 
 """ 'social.backends.twitter.TwitterOAuth' """
 

@@ -31,7 +31,6 @@ from django.urls.conf import include, re_path
 from django.views.generic.base import RedirectView, TemplateView
 
 import cmj.agenda.urls
-import cmj.arq.urls
 import cmj.cerimonial.urls
 import cmj.core.urls
 import cmj.diarios.urls
@@ -79,7 +78,8 @@ urlpatterns_all = [
     re_path(r"", include(cmj.cerimonial.urls)),
     re_path(r"", include(cmj.diarios.urls)),
     re_path(r"", include(cmj.loa.urls)),
-    re_path(r"", include(cmj.arq.urls)),
+    # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+    *(re_path(r"", include(modulo.urls)) for modulo in settings.MODULOS_ATIVOS),
     re_path(r"", include(cmj.ouvidoria.urls)),
     re_path(r"", include(cmj.agenda.urls)),
     re_path(r"", include(cmj.videos.urls)),

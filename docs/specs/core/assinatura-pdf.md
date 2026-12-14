@@ -41,7 +41,7 @@ selos em modo incremental, um depois do outro, sem defeito.
 
 - CORE-ASS-001 [implementado] Todo selo do plugin passa pelo serviço: a task e o link manual do selo
   de votação, o protocolo pela tela de homologação e pela matéria, e a certidão de publicação
-  (D1). Evidência: `sapl/sessao/tasks.py:129`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:762`, `cmj/core/views.py:431`.
+  (D1). Evidência: `sapl/sessao/tasks.py:129`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:762`, `cmj/core/views.py:432`.
 - CORE-ASS-002 [implementado] A compressão é decidida pelo arquivo que o plugin vai ler: o serviço
   segue as seções de referências cruzadas a partir do último `startxref`; todas tabelas, sem
   compressão; todas streams, com compressão. O parâmetro `compression` das URLs e o
@@ -60,7 +60,7 @@ selos em modo incremental, um depois do outro, sem defeito.
   devolve ao arquivo do registro o conteúdo que ele tinha. Evidência: `cmj/core/services/s_assinatura_pdf.py:336`, `cmj/core/services/s_assinatura_pdf.py:337`.
 - CORE-ASS-007 [implementado] Quem chama só grava o selo no `metadata` (e, na votação, o
   `selo_votacao`) com a assinatura confirmada, e o `compression` registrado é o usado.
-  Evidência: `sapl/sessao/tasks.py:130`, `sapl/sessao/tasks.py:138`, `sapl/sessao/views/__init__.py:1533`, `sapl/protocoloadm/views.py:1854`, `sapl/materia/models.py:771`, `cmj/core/views.py:441`.
+  Evidência: `sapl/sessao/tasks.py:130`, `sapl/sessao/tasks.py:138`, `sapl/sessao/views/__init__.py:1533`, `sapl/protocoloadm/views.py:1854`, `sapl/materia/models.py:771`, `cmj/core/views.py:442`.
 - CORE-ASS-008 [implementado] Na task do selo de votação, a falha numa votação interrompe as votações
   seguintes da mesma matéria, porque a posição de cada selo depende da ordem; elas ficam sem selo,
   para reenvio. Evidência: `sapl/sessao/tasks.py:40`, `sapl/sessao/tasks.py:131`.
@@ -68,7 +68,7 @@ selos em modo incremental, um depois do outro, sem defeito.
   `metadata['selos']` depois de confirmado, e o `homologar` da matéria só reaplica os selos de
   votação depois de confirmado (D5). Evidência: `sapl/protocoloadm/views.py:1858`, `sapl/materia/models.py:774`, `sapl/materia/models.py:780`.
 - CORE-ASS-010 [implementado] Nas telas (link manual do selo, protocolo e certidão), a falha aparece ao
-  operador como mensagem de erro; na task, só no log (D6). Evidência: `sapl/sessao/views/__init__.py:1612`, `sapl/protocoloadm/views.py:1877`, `sapl/materia/views.py:3013`, `cmj/core/views.py:727`.
+  operador como mensagem de erro; na task, só no log (D6). Evidência: `sapl/sessao/views/__init__.py:1612`, `sapl/protocoloadm/views.py:1877`, `sapl/materia/views.py:3013`, `cmj/core/views.py:728`.
 
 ## Requisitos de segurança
 

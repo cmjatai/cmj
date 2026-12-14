@@ -44,7 +44,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 ### Permissão padrão
 
 - API-ACS-001 [observado] A permissão padrão é `SaplModelPermissions`, e a autenticação aceita
-  token e sessão. Evidência: `cmj/settings/drf.py:17-21`.
+  token e sessão. Evidência: `cmj/settings/drf.py:18-22`.
 - API-ACS-002 [observado] `GET`, `HEAD` e `OPTIONS` exigem as duas permissões `list_<model>` e
   `detail_<model>`; `POST` exige `add_`, `PUT` e `PATCH` exigem `change_`, e `DELETE` exige
   `delete_`. Evidência: `sapl/api/permissions.py:12-29`.
@@ -55,9 +55,10 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   públicas do model, a requisição passa sem autenticação. Evidência:
   `sapl/api/permissions.py:47-57`.
 - API-ACS-005 [observado] O mapa público junta o terceiro elemento de cada regra de
-  `sapl/rules/map_rules.py` e de `cmj/globalrules/map_rules.py`; o conjunto usado é
-  `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py:70`,
-  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py:506-530`.
+  `sapl/rules/map_rules.py` e de `cmj/globalrules/map_rules.py`, que soma as regras dos módulos
+  opcionais do servidor (INFRA-PRF-007); o conjunto usado é `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py:70`,
+  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py:471-476`,
+  `cmj/globalrules/map_rules.py:490-513`.
 - API-ACS-006 [observado] Fora do mapa público, anônimo recebe 401 e autenticado sem a permissão
   recebe 403. Evidência: `sapl/api/permissions.py:59-63`.
 - API-ACS-007 [observado] `has_permission` chama `view.get_queryset()` antes de decidir. Um
@@ -97,8 +98,8 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   as 215 rotas, inclusive as restritas, com campos e filtros; traz só estrutura, nenhum dado
   (conferido em 2026-11-22 no esquema gerado). Fica público por decisão de 2026-11-22: é a
   documentação da API de dados abertos, não revela nada além do código, que é público, e quem
-  protege as rotas restritas é a permissão de cada uma. Evidência: `sapl/api/urls.py:34-46`,
-  `cmj/settings/drf.py:48-52`.
+  protege as rotas restritas é a permissão de cada uma. Evidência: `sapl/api/urls.py:24-36`,
+  `cmj/settings/drf.py:77-81`.
 - API-ACS-012 [retirada] Substituída por API-ACS-050.
 - API-ACS-050 [implementado] Requisição anônima com o parâmetro `u` na URL é recusada com status
   444, sem corpo, antes de a view rodar, em qualquer rota do portal. O parâmetro era o carimbo de
@@ -173,7 +174,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A
   auditoria é consultada só pela tela de pesquisa, que exige `base.list_appconfig`. Em
   `sigad/midia`, a relação com o registro de auditoria sai como id, sem `expand`. Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:994-999`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1020-1025`.
 - API-ACS-042 [implementado] O registro de auditoria guarda o objeto serializado por inteiro, menos
   o campo `password`, que não é gravado para model nenhum. Os registros gravados antes dessa regra
   são limpos pelo command `auditlog_limpa_credenciais`, que retira só esse campo e mantém os
@@ -257,8 +258,8 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   inclusive superusuário; anônimo recebe 401. Uma mensagem só é criada ou movida para uma sessão do
   próprio usuário; para a de outro, a resposta é 403. Evidência:
   `cmj/search/services/s_chat.py:1-23`, `cmj/api/views_search.py:15-47`.
-- API-ACS-037 [implementado] Em `draft/draft` e `draft/draftmidia`, e nos endereços anteriores
-  (ARQ-DFT-143), cada usuário alcança só os próprios drafts e as mídias deles, qualquer que seja a
+- API-ACS-037 [implementado] Em `draft/draft` e `draft/draftmidia`, cada usuário alcança só os próprios
+  drafts e as mídias deles, qualquer que seja a
   permissão que tenha, inclusive superusuário. Vale também nas actions, que buscam o registro no
   `get_queryset` do viewset: o de outro usuário responde 404. Anônimo recebe 401. A mídia não é
   criada nem alterada direto na rota, que responde 405 a POST, PUT e PATCH: ela entra pelo envio e

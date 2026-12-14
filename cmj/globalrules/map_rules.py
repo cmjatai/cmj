@@ -1,8 +1,10 @@
+from importlib import import_module
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 
 from cmj import loa
 from cmj.agenda import models as agenda_models
-from cmj.arq import models as arq_models
 from cmj.cerimonial import models as cerimonial_models
 from cmj.cms import models as cms_models
 from cmj.core import models as core_models
@@ -12,7 +14,6 @@ from cmj.globalrules import (
     GROUP_ADMIN,
     GROUP_AGENDA_WORKSPACE,
     GROUP_ANONYMOUS,
-    GROUP_ARQ_OPERADOR,
     GROUP_CMS_ACERVO,
     GROUP_CMS_ESTRUTURA,
     GROUP_DIARIOS_OPERADOR,
@@ -316,44 +317,6 @@ rules_ia_group_operador = {
 }
 
 
-rules_arq_group_operador = {
-    "group": GROUP_ARQ_OPERADOR,
-    "rules": [
-        (
-            draft_models.Draft,
-            __base__
-            + [
-                "view_draft",
-            ],
-            set(),
-        ),
-        (
-            draft_models.DraftMidia,
-            __base__
-            + [
-                "view_draftmidia",
-            ],
-            set(),
-        ),
-        (
-            arq_models.ArqClasse,
-            __base__
-            + [
-                "view_arqclasse",
-            ],
-            set(),
-        ),
-        (
-            arq_models.ArqDoc,
-            __base__
-            + [
-                "view_arqdoc",
-            ],
-            set(),
-        ),
-    ],
-}
-
 rules_painelset_group_operador = {
     "group": GROUP_PAINELSET_OPERADOR,
     "rules": [
@@ -505,7 +468,12 @@ rules_patterns = [
     rules_materia_group_workspace,
     rules_diarios_group_operador,
     rules_draft_group_operador,
-    rules_arq_group_operador,
+    # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+    *(
+        regra
+        for modulo in settings.MODULOS_ATIVOS
+        for regra in import_module(modulo.regras).rules_patterns
+    ),
     rules_loa_group_operador,
     rules_sigad_view_status_restritos,
     rules_cms_estrutura,

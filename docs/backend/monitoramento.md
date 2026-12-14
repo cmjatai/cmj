@@ -141,7 +141,7 @@ Variáveis no `docker/.env` do servidor:
 
 ### Arq e auditoria só na rede interna
 
-O nginx do container só entrega as telas e a API do arq (menos o Draft) e as telas de auditoria às
+O nginx do container só entrega as telas e a API do arq e as telas de auditoria às
 faixas de `ARQ_REDE_INTERNA` (`docs/specs/infra/arq-rede-interna.md`). No primeiro deploy com essa
 regra, e sempre que a faixa mudar:
 

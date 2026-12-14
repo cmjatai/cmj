@@ -96,7 +96,7 @@ def test_telas_do_arq_so_para_a_lista():
 
 
 @pytest.mark.spec("INFRA-ARQ-002")
-def test_api_do_arq_so_para_a_lista_menos_o_draft():
+def test_api_do_arq_so_para_a_lista_e_a_do_draft_aberta():
     confere_rotas(
         restritas=(
             "/api/arq/",
@@ -105,13 +105,12 @@ def test_api_do_arq_so_para_a_lista_menos_o_draft():
             "/api/arq/arqdoc.json",
             "/api/arq/arqdoc/1/arquivo/",
             "/api/arq/modelonovo/",
-            "/api/arq/draftoutro/",
-        ),
-        abertas=(
             "/api/arq/draft/",
             "/api/arq/draft.json",
             "/api/arq/draft/1/uploadfiles/",
             "/api/arq/draftmidia/1/arquivo/",
+        ),
+        abertas=(
             "/api/draft/draft/",
             "/api/draft/draftmidia/1/arquivo/",
             "/api/materia/materialegislativa/",

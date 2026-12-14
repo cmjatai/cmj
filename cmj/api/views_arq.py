@@ -2,7 +2,7 @@ from django.apps.registry import apps
 from rest_framework.decorators import action
 
 from autoapi.autoapi import ApiViewSetConstrutor, customize
-from cmj.api.serializers import ArqClasseSerializer, ArqDocSerializer
+from cmj.api.serializers_arq import ArqClasseSerializer, ArqDocSerializer
 from cmj.arq.models import ArqClasse, ArqDoc
 from sapl.api.mixins import ResponseFileMixin
 

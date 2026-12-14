@@ -42,7 +42,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
 - API-GER-003 [observado] Só entra no registro o model cujo módulo é importado por
   `import_modules`: dez módulos `sapl.api.views_*` e doze de `cmj.api`. Cada módulo chama
   `build_class` ao ser importado. (executado) O resultado são 23 apps e 234 models. Evidência:
-  `sapl/api/views.py:147-160`, `cmj/api/views.py:35-50`.
+  `sapl/api/views.py:147-160`, `cmj/api/views.py:35-51`.
 - API-GER-004 [observado] `contenttypes` entra junto com `base`, `cerimonial` entra só com
   `Visitante` e `Visita`, e `core` entra sem o model de usuário e sem o registro de auditoria
   (API-ACS-039, 041); os demais apps entram com todos os models. (executado) Apps instalados
@@ -84,10 +84,9 @@ aparece só como inventário em [acesso.md](./acesso.md).
 - API-GER-046 [observado] Um segundo `build_class` para um model já registrado troca a entrada do
   registro, e o `@customize` aplicado antes se perde. Evidência: `autoapi/autoapi.py:632-647`.
 - API-GER-043 [implementado] `sapl/api/urls.py` monta um router só a partir do registro e inclui
-  nele `documento` (`DocumentoViewSet`, escrito à mão). (executado) São 1.200 padrões para 600
-  nomes, cada um registrado uma vez. Entram também, com o viewset do app `draft`, os dois endereços
-  anteriores do Draft, `arq/draft` e `arq/draftmidia` (ARQ-DFT-143). Evidência:
-  `sapl/api/urls.py:18-32`.
+  nele `documento` (`DocumentoViewSet`, escrito à mão). (executado) São 1.162 padrões para 581
+  nomes, cada um registrado uma vez. Evidência:
+  `sapl/api/urls.py:17-22`.
 - API-GER-007 [observado] Lista e detalhe aceitam sufixo de formato (`.json`, `.c128.png`), com o
   padrão `[a-zA-Z.0-9]+`. Evidência: `autoapi/autoapi.py:296-297`.
 - API-GER-008 [observado] (executado) `GET /api/` devolve a anônimo a raiz do router, com a lista de
@@ -100,12 +99,13 @@ aparece só como inventário em [acesso.md](./acesso.md).
   Evidência: `autoapi/autoapi.py:620-626`.
 - API-GER-010 [observado] O único backend de filtro do viewset gerado é o `DjangoFilterBackend`. O
   `SearchFilter` declarado em `DEFAULT_FILTER_BACKENDS` não vale para ele. Evidência:
-  `autoapi/autoapi.py:359-360`, `cmj/settings/drf.py:24-27`.
+  `autoapi/autoapi.py:359-360`, `cmj/settings/drf.py:25-28`.
 - API-GER-011 [observado] O serializer é procurado pelo nome `<Model>Serializer` nos módulos de
-  `DEFAULT_SERIALIZER_MODULE` (`cmj.api.serializers` e `sapl.api.serializers`). Sem classe com esse
-  nome, vale o `GLOBAL_SERIALIZER_MIXIN` (`CmjSerializerMixin`). A busca usa só o nome da classe do
-  model, sem o app. Evidência: `autoapi/autoapi.py:512-529`,
-  `autoapi/autoapi.py:561-564`, `cmj/settings/drf.py:41-46`.
+  `DEFAULT_SERIALIZER_MODULE` (`cmj.api.serializers`, os dos módulos opcionais do servidor, como
+  `cmj.api.serializers_arq`, e `sapl.api.serializers`). Sem classe com esse nome, vale o
+  `GLOBAL_SERIALIZER_MIXIN` (`CmjSerializerMixin`). A busca usa só o nome da classe do model, sem o
+  app. Evidência: `autoapi/autoapi.py:512-529`,
+  `autoapi/autoapi.py:561-564`, `cmj/settings/drf.py:42-54`.
 - API-GER-012 [observado] O filterset segue a mesma busca, pelo nome `<Model>FilterSet` em
   `cmj.api.forms` e `sapl.api.forms`, com `CmjFilterSetMixin` como padrão. Evidência:
   `autoapi/autoapi.py:531-548`, `autoapi/autoapi.py:566-567`.

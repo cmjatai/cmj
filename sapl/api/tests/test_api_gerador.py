@@ -240,6 +240,4 @@ def test_raiz_da_api_lista_as_rotas_geradas_e_a_de_documento():
     assert "documento" in rotas
     assert "materia/materialegislativa" in rotas
     geradas = sum(len(m) for m in ApiViewSetConstrutor._built_sets.values())
-    antigas_do_draft = {"arq/draft", "arq/draftmidia"}  # ARQ-DFT-143
-    assert antigas_do_draft < set(rotas)
-    assert len(rotas) == geradas + 1 + len(antigas_do_draft)
+    assert len(rotas) == geradas + 1

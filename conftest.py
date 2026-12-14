@@ -8,6 +8,8 @@ from urllib.parse import urlparse
 import pytest
 from django_webtest import DjangoTestApp, WebTestMixin
 
+from cmj.settings.perfil import PERFIL
+
 logger = logging.getLogger(__name__)
 
 # Testes que dependem de módulos removidos (scripts.lista_urls, etc.)
@@ -17,6 +19,8 @@ collect_ignore_glob = [
     "sapl/rules/tests/test_rules.py",
     "cmj/globalrules/tests/test_rules.py",
     "sapl/sessao/tests/test_sessao_view.py",
+    # os testes do módulo que este perfil não tem (docs/specs/infra/perfis.md)
+    *(f"{modulo.app.replace('.', '/')}/*" for modulo in PERFIL.modulos_ausentes),
 ]
 
 

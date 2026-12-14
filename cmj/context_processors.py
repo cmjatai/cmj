@@ -17,3 +17,8 @@ def debug(request):
 def base_url(request):
     return {"base_url": settings.BASE_URL}
 
+
+def modulos(request):
+    """``modulos.<nome>`` só existe com o módulo opcional neste servidor: a permissão não
+    basta, porque o superusuário tem toda permissão (docs/specs/infra/perfis.md)."""
+    return {"modulos": {modulo.nome: True for modulo in settings.MODULOS_ATIVOS}}

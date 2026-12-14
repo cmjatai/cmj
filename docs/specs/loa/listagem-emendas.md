@@ -379,7 +379,7 @@ mesma view, entram só no que afeta esta tela.
   emenda 435 apagou as duas versões do cartão (executado, sem gravar no banco).
 - LOA-LST-042 [observado] Em desenvolvimento o cache é `DummyCache` e nada disso é exercitado.
   Evidência: `CACHES["default"]["BACKEND"]` e `DEBUG == True` (executado no ambiente local).
-  Evidência: `cmj/settings/project.py:190-197`.
+  Evidência: `cmj/settings/project.py:198-205`.
 
 ### PDF da listagem
 
@@ -418,7 +418,7 @@ mesma view, entram só no que afeta esta tela.
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
   `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:758`, `cmj/mixins.py:1078`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:739`.
+  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:740`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -481,7 +481,7 @@ mesma view, entram só no que afeta esta tela.
   `sapl/materia/models.py` também tem a restrição, mas fica num trecho que hoje não executa (depois
   de um `continue`). Nenhum template de PDF busca recurso fora do portal. Evidência:
   `cmj/utils/utils_report.py:12-52`, `cmj/utils/utils_report.py:64-70`,
-  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:755-760`,
+  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:756-761`,
   `sapl/materia/models.py:1136-1142`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,
@@ -765,8 +765,8 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-078 [observado] Mudanças no JavaScript ou no SCSS da listagem só chegam à produção depois do
   rebuild do `dist/` do v2018, que é versionado e feito à parte. Evidência: `CLAUDE.md` (seção
   "Armadilhas do legado").
-  Evidência: `CLAUDE.md:171-172`, `_frontend/v2018/vue.config.js:22-23`,
-  `cmj/settings/frontend.py:111-117`.
+  Evidência: `CLAUDE.md:172-173`, `_frontend/v2018/vue.config.js:22-23`,
+  `cmj/settings/frontend.py:117-123`.
 
 ## Riscos de segurança
 

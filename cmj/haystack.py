@@ -1,12 +1,13 @@
 import logging
 
 from celery_haystack.signals import CelerySignalProcessor
+from django.apps import apps
+from django.conf import settings
 from django.core import serializers
 from django.db.models.base import Model
 from haystack.constants import DEFAULT_ALIAS
 from haystack.routers import DefaultRouter
 
-from cmj.arq.models import ArqDoc
 from cmj.diarios.models import DiarioOficial
 from cmj.sigad.models import Documento
 from sapl.materia.models import DocumentoAcessorio, MateriaLegislativa
@@ -15,8 +16,6 @@ from sapl.protocoloadm.models import DocumentoAdministrativo
 from sapl.sessao.models import SessaoPlenaria
 
 logger = logging.getLogger(__name__)
-
-CMJARQ_ALIAS = "cmjarq"
 
 MODELS_SOLR_DEFAULT = (
     DiarioOficial,
@@ -28,14 +27,25 @@ MODELS_SOLR_DEFAULT = (
     SessaoPlenaria,
 )
 
-MODELS_SOLR_CMJARQ = (ArqDoc,)
+# Os dos módulos opcionais deste servidor, cada um na conexão do módulo
+# (docs/specs/infra/perfis.md)
+MODELS_SOLR_DOS_MODULOS = tuple(
+    (apps.get_model(nome), modulo.conexao_do_solr)
+    for modulo in settings.MODULOS_ATIVOS
+    for nome in modulo.models_no_solr
+)
+
+CONEXAO_DO_MODEL = (
+    *((model, DEFAULT_ALIAS) for model in MODELS_SOLR_DEFAULT),
+    *MODELS_SOLR_DOS_MODULOS,
+)
 
 
 class CelerySignalProcessor(CelerySignalProcessor):
 
     def enqueue_save(self, sender, instance, **kwargs):
 
-        if sender not in (MODELS_SOLR_CMJARQ + MODELS_SOLR_DEFAULT):
+        if not any(sender == model for model, conexao in CONEXAO_DO_MODEL):
             return
 
         action = "update"
@@ -67,23 +77,19 @@ class CmjDefaultRouter(DefaultRouter):
             return DEFAULT_ALIAS
 
         if "instance" in hints:
-            m = hints["instance"]._meta.model
-            if m in MODELS_SOLR_CMJARQ:
-                return CMJARQ_ALIAS
-            elif m not in MODELS_SOLR_DEFAULT:
-                return None
+            return self.conexao_do_model(hints["instance"]._meta.model)
         elif "index" in hints:
-            m = hints["index"].model
-            if m in MODELS_SOLR_CMJARQ:
-                return CMJARQ_ALIAS
-            elif m not in MODELS_SOLR_DEFAULT:
-                return None
+            return self.conexao_do_model(hints["index"].model)
         elif "models" in hints:
             m = hints["models"]
             if m and not isinstance(m, Model):
                 m = m[0]
-            if m in MODELS_SOLR_CMJARQ:
-                return CMJARQ_ALIAS
-            elif m not in MODELS_SOLR_DEFAULT:
-                return None
+            return self.conexao_do_model(m)
         return DEFAULT_ALIAS
+
+    @staticmethod
+    def conexao_do_model(m):
+        for model, conexao in CONEXAO_DO_MODEL:
+            if m == model:
+                return conexao
+        return None

@@ -182,7 +182,8 @@ rules_arq_group_operador = {
 
 - `__base__` reúne os cinco radicais `RP_*`, e `__perms_publicas__` é `{RP_LIST, RP_DETAIL}`.
 - Grupos do CMJ: constante em `cmj/globalrules/__init__.py`, regra em
-  `cmj/globalrules/map_rules.py` e inclusão em `rules_patterns`.
+  `cmj/globalrules/map_rules.py` e inclusão em `rules_patterns`. As do arq, que é módulo opcional,
+  ficam em `cmj/globalrules/map_rules_arq.py`.
 - Grupos do SAPL: `sapl/rules/__init__.py` e `sapl/rules/map_rules.py`.
 - As regras são aplicadas no `post_migrate`, portanto só valem depois de `migrate`.
 - Em views fora do CRUD, use `django.contrib.auth.mixins.PermissionRequiredMixin` com a permissão
@@ -222,7 +223,8 @@ Passos para indexar um model novo:
 
 1. Crie a classe `CelerySearchIndex, Indexable` em `cmj/search/search_indexes.py` (ou
    `cmj/arq/search_indexes.py`, para o acervo `cmjarq`).
-2. Inclua o model em `MODELS_SOLR_DEFAULT` ou `MODELS_SOLR_CMJARQ`, em `cmj/haystack.py`.
+2. Inclua o model em `MODELS_SOLR_DEFAULT`, em `cmj/haystack.py`; o do arq, que é módulo opcional, vai
+   em `models_no_solr` do catálogo, em `cmj/settings/perfil.py` (`docs/specs/infra/perfis.md`).
 3. Ajuste `EXCLUDED_INDEXES` em `cmj/settings/project.py`, para o índice valer só na conexão certa.
 
 ## Testes
@@ -249,6 +251,27 @@ def test_incluir_norma(admin_client):
 - O Celery roda de forma síncrona nos testes.
 - O PostgreSQL do compose precisa estar no ar, com `DATABASE_URL_DEV` diferente de
   `DATABASE_URL_BLOCK`.
+
+### Testes por perfil de implantação
+
+O perfil é escolhido na carga do Django, e por isso cada um pede a própria execução do pytest
+(`docs/specs/infra/perfis.md`):
+
+```bash
+python -m pytest cmj/arq cmj/core/tests/test_perfil.py cmj/core/tests/test_arquitetura_modulos.py
+PERFIL_DE_IMPLANTACAO=publico python manage.py check
+PERFIL_DE_IMPLANTACAO=publico python -m pytest cmj/core/tests/test_perfil_publico.py cmj/draft
+```
+
+- Rode as três ao mexer em `cmj/settings/perfil.py`, no que percorre `settings.MODULOS_ATIVOS` ou no que
+  o arq divide com o resto do portal. O CI não roda nenhuma delas.
+- Cada perfil tem o próprio banco de teste (`test_cmj` e `test_cmj__publico`).
+- No `publico`, a pasta `cmj/arq` fica fora da coleta. Teste que importa `cmj.arq` mora nela: em outro
+  lugar, quebraria a coleta do perfil. O que depende do arq sem importá-lo é pulado quando
+  `apps.is_installed("cmj.arq")` é falso (exemplo: `cmj/draft/tests/test_app_proprio.py`).
+- `cmj/core/tests/test_arquitetura_modulos.py` lê o código todo e reprova o arquivo comum que alcança um
+  módulo opcional sem passar pelo catálogo, inclusive dentro de função ou pelo nome em texto, e o template
+  comum que usa rota ou tag do arq.
 
 ## Checklist de app novo
 

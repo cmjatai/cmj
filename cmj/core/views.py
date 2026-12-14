@@ -4,6 +4,7 @@ import re
 from builtins import property
 
 from django import template
+from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -872,6 +873,19 @@ class BiView(ListView):
     @property
     def title(self):
         return "B"
+
+    def get_queryset(self):
+        # o banco pode guardar a contagem de um módulo que este servidor não tem
+        # (docs/specs/infra/perfis.md)
+        return (
+            super()
+            .get_queryset()
+            .filter(
+                content_type__app_label__in=[
+                    app.label for app in apps.get_app_configs()
+                ]
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = ListView.get_context_data(self, **kwargs)

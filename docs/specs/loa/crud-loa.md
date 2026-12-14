@@ -52,7 +52,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   `sapl/crud/base.py:1113-1123`.
 - LOA-CRUD-002 [observado] O grupo de operador da LOA recebe as cinco permissões de `Loa`, e o
   terceiro elemento da regra torna lista e detalhe públicos também na API e no WebSocket.
-  Evidência: `cmj/globalrules/map_rules.py:248-251`, `cmj/globalrules/map_rules.py:60-63`.
+  Evidência: `cmj/globalrules/map_rules.py:249-252`, `cmj/globalrules/map_rules.py:61-64`.
 - LOA-CRUD-003 [observado] As rotas `/loa/atual`, `/loa/<pk>/despesas` e `/loa/<pk>/prestacaoconta`
   são registradas antes das rotas do CRUD. Evidência: `cmj/loa/views/v_loa.py:73-81`.
 - LOA-CRUD-004 [observado] `/loa/atual` redireciona para a prestação de contas da LOA publicada de

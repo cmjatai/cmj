@@ -1,5 +1,5 @@
 """O Draft como app próprio: tabelas, migrations, permissões, rotas e menus
-(docs/specs/draft/draft.md, ARQ-DFT-140 a 144)."""
+(docs/specs/draft/draft.md, ARQ-DFT-140 a 149)."""
 
 import importlib
 
@@ -13,7 +13,7 @@ from django.core.files.base import ContentFile
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
 from django.test import Client
-from django.urls import resolve, reverse
+from django.urls import NoReverseMatch, reverse
 from model_bakery import baker
 from rest_framework.test import APIClient
 
@@ -27,7 +27,13 @@ pytestmark = [pytest.mark.django_db]
 MODELS = ("draft", "draftmidia")
 BASICAS = ("list", "detail", "add", "change", "delete")
 
+# o arq é módulo opcional (docs/specs/infra/perfis.md)
+com_o_arq = pytest.mark.skipif(
+    not apps.is_installed("cmj.arq"), reason="o perfil de implantação não tem o arq"
+)
+
 migration = importlib.import_module("cmj.draft.migrations.0001_initial")
+limpeza = importlib.import_module("cmj.draft.migrations.0002_limpeza_da_troca_de_app")
 
 
 @pytest.fixture(autouse=True)
@@ -63,9 +69,14 @@ def permissoes_de_draft(**filtro):
 
 
 @pytest.mark.spec("ARQ-DFT-140")
-def test_draft_e_midia_sao_do_app_proprio_instalado_antes_do_arq():
+def test_draft_e_midia_sao_do_app_proprio():
     assert Draft._meta.label == "draft.Draft"
     assert DraftMidia._meta.label == "draft.DraftMidia"
+
+
+@com_o_arq
+@pytest.mark.spec("ARQ-DFT-140")
+def test_o_draft_e_instalado_antes_do_arq():
     assert {m._meta.model_name for m in apps.get_app_config("arq").get_models()} == {
         "arqclasse",
         "arqdoc",
@@ -106,6 +117,7 @@ def test_migration_cria_as_tabelas_so_se_faltarem(django_user_model):
     assert baker.make(DraftMidia, draft=baker.make(Draft, owner=dono)).pk
 
 
+@com_o_arq
 @pytest.mark.spec("ARQ-DFT-141")
 def test_migrations_da_troca_nao_alteram_tabela(settings):
     settings.MIGRATION_MODULES = {}
@@ -244,7 +256,10 @@ def navegador():
 @pytest.mark.spec("ARQ-DFT-001", "ARQ-DFT-140")
 @pytest.mark.parametrize(
     "grupo, acoes",
-    [(GROUP_DRAFT_OPERADOR, BASICAS), (GROUP_ARQ_OPERADOR, (*BASICAS, "view"))],
+    [
+        (GROUP_DRAFT_OPERADOR, BASICAS),
+        pytest.param(GROUP_ARQ_OPERADOR, (*BASICAS, "view"), marks=com_o_arq),
+    ],
 )
 def test_grupos_recebem_as_permissoes_do_app_proprio(usuario_do_grupo, grupo, acoes):
     esperadas = {("draft", f"{acao}_{model}") for acao in acoes for model in MODELS}
@@ -257,7 +272,8 @@ def test_grupos_recebem_as_permissoes_do_app_proprio(usuario_do_grupo, grupo, ac
 
 @pytest.mark.spec("ARQ-DFT-004")
 @pytest.mark.parametrize(
-    "grupo, links", [(GROUP_DRAFT_OPERADOR, 1), (GROUP_ARQ_OPERADOR, 2)]
+    "grupo, links",
+    [(GROUP_DRAFT_OPERADOR, 1), pytest.param(GROUP_ARQ_OPERADOR, 2, marks=com_o_arq)],
 )
 def test_menus_levam_ao_draft(navegador, usuario_do_grupo, grupo, links):
     navegador.force_login(usuario_do_grupo(grupo))
@@ -298,34 +314,29 @@ def cliente_do_draft(usuario_do_grupo):
     return cliente
 
 
-@pytest.mark.spec("ARQ-DFT-143")
-@pytest.mark.parametrize("rota", ["/api/draft/", "/api/arq/"])
-def test_rotas_novas_e_antigas_atendem_o_usuario_do_draft(cliente_do_draft, rota):
+@pytest.mark.spec("ARQ-DFT-140", "ARQ-DFT-148")
+def test_rotas_atendem_o_usuario_do_draft(cliente_do_draft):
     criado = cliente_do_draft.post(
-        f"{rota}draft/", {"descricao": "Um"}, format="json"
+        "/api/draft/draft/", {"descricao": "Um"}, format="json"
     ).json()
     draft = Draft.objects.get(owner=cliente_do_draft.user)
     midia = baker.make(DraftMidia, draft=draft, arquivo="nao-existe.pdf")
 
     assert criado["id"] == draft.pk
-    lista = cliente_do_draft.get(f"{rota}draft/").json()["results"]
+    lista = cliente_do_draft.get("/api/draft/draft/").json()["results"]
     assert [item["id"] for item in lista] == [draft.pk]
-    midias = cliente_do_draft.get(f"{rota}draftmidia/?draft={draft.pk}").json()
+    midias = cliente_do_draft.get(f"/api/draft/draftmidia/?draft={draft.pk}").json()
     assert [item["id"] for item in midias["results"]] == [midia.pk]
-    # o arquivo é pedido sempre no endereço novo
     assert midias["results"][0]["arquivo"].endswith(
         f"/api/draft/draftmidia/{midia.pk}/arquivo/"
     )
-    resposta = cliente_do_draft.patch(f"{rota}draft/{draft.pk}/cancela_pdf2pdfa/")
+    resposta = cliente_do_draft.patch(f"/api/draft/draft/{draft.pk}/cancela_pdf2pdfa/")
     assert resposta.status_code == 200
-    assert cliente_do_draft.delete(f"{rota}draft/{draft.pk}/").status_code == 204
+    assert cliente_do_draft.delete(f"/api/draft/draft/{draft.pk}/").status_code == 204
 
 
-@pytest.mark.spec("ARQ-DFT-143")
-@pytest.mark.parametrize("rota", ["/api/draft/", "/api/arq/"])
-def test_rotas_novas_e_antigas_entregam_a_imagem_da_pagina(
-    cliente_do_draft, settings, tmp_path, rota
-):
+@pytest.mark.spec("ARQ-DFT-140")
+def test_rota_entrega_a_imagem_da_pagina(cliente_do_draft, settings, tmp_path):
     settings.MEDIA_ROOT = str(tmp_path)
     doc = pymupdf.open()
     doc.new_page()
@@ -336,27 +347,91 @@ def test_rotas_novas_e_antigas_entregam_a_imagem_da_pagina(
     midia.save()
 
     resposta = cliente_do_draft.get(
-        f"{rota}draftmidia/{midia.pk}/arquivo/?page=1&dpi=48"
+        f"/api/draft/draftmidia/{midia.pk}/arquivo/?page=1&dpi=48"
     )
     assert resposta.status_code == 200
     assert resposta["Content-Type"] == "image/png"
 
 
-@pytest.mark.spec("ARQ-DFT-140", "ARQ-DFT-143")
+@pytest.mark.spec("ARQ-DFT-148")
 @pytest.mark.parametrize("model", MODELS)
-def test_rota_antiga_usa_o_mesmo_viewset(model):
-    nova, antiga = (reverse(f"sapl.api:{app}_{model}-list") for app in ("draft", "arq"))
-    assert (nova, antiga) == (f"/api/draft/{model}/", f"/api/arq/{model}/")
-    assert resolve(nova).func.cls is resolve(antiga).func.cls
+def test_os_enderecos_de_quando_era_do_arq_nao_existem(admin_user, model):
+    midia = baker.make(DraftMidia, draft=baker.make(Draft, owner=admin_user))
+    pk = midia.pk if model == "draftmidia" else midia.draft_id
+    cliente = APIClient()
+    cliente.force_authenticate(admin_user)
+
+    assert cliente.get(f"/api/draft/{model}/{pk}/").status_code == 200
+    for endereco in ("", f"{pk}/", f"{pk}/arquivo/"):
+        assert cliente.get(f"/api/arq/{model}/{endereco}").status_code == 404
+    with pytest.raises(NoReverseMatch):
+        reverse(f"sapl.api:arq_{model}-list")
 
 
-@pytest.mark.spec("ARQ-DFT-140", "ARQ-DFT-143")
-@pytest.mark.parametrize("app", ["draft", "arq"])
+@pytest.mark.spec("ARQ-DFT-140")
 @pytest.mark.parametrize("model", MODELS)
-def test_permissao_do_arq_nao_abre_o_draft(django_user_model, app, model):
+def test_permissao_do_arq_nao_abre_o_draft(django_user_model, model):
     user = baker.make(django_user_model, is_active=True)
     user.user_permissions.add(*Permission.objects.filter(content_type__app_label="arq"))
     cliente = APIClient()
     cliente.force_authenticate(user)
-    assert cliente.get(f"/api/{app}/{model}/").status_code == 403
-    assert APIClient().get(f"/api/{app}/{model}/").status_code == 401
+    assert cliente.get(f"/api/draft/{model}/").status_code == 403
+    assert APIClient().get(f"/api/draft/{model}/").status_code == 401
+
+
+# Limpeza depois da troca
+
+
+def colunas_do_draft():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema = current_schema() AND table_name = 'arq_draft'"
+        )
+        return {nome for (nome,) in cursor.fetchall()}
+
+
+@pytest.mark.spec("ARQ-DFT-024")
+def test_limpeza_tira_a_coluna_metadata_e_a_volta_a_recria(django_user_model):
+    coluna = limpeza.Migration.operations[0]
+    draft = baker.make(Draft, owner=baker.make(django_user_model))
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+    with connection.schema_editor() as editor:
+        coluna.database_backwards("draft", editor, None, None)
+    assert "metadata" in colunas_do_draft()
+    assert Draft.objects.get() == draft
+
+    # a segunda vez é a da base nova, em que a coluna pode não existir
+    for _vez in range(2):
+        with connection.schema_editor() as editor:
+            coluna.database_forwards("draft", editor, None, None)
+        assert "metadata" not in colunas_do_draft()
+    assert Draft.objects.get() == draft
+
+
+@pytest.mark.spec("ARQ-DFT-149")
+def test_limpeza_junta_o_tipo_que_a_versao_anterior_recriou(base_anterior):
+    troca(migration.tipos_para_o_draft)
+    repetido, registro = base_anterior.repete_tipo("arq")
+
+    troca(limpeza.junta_os_tipos_repetidos)
+
+    assert base_anterior.tipos_em("arq") == {}
+    assert base_anterior.tipos_em("draft") == base_anterior.tipos
+    registro.refresh_from_db()
+    assert registro.content_type_id == base_anterior.tipos["draft"]
+    assert registro.app_name == "arq"
+    assert not Permission.objects.filter(content_type_id=repetido.pk).exists()
+    # a permissão dada direto ao usuário é a do tipo que fica
+    assert base_anterior.tem_permissao("draft.list_draft")
+
+
+@pytest.mark.spec("ARQ-DFT-149")
+def test_limpeza_sem_tipo_repetido_nao_muda_nada():
+    antes = list(ContentType.objects.order_by("pk").values_list())
+
+    troca(limpeza.junta_os_tipos_repetidos)
+
+    assert list(ContentType.objects.order_by("pk").values_list()) == antes

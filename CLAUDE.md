@@ -30,9 +30,10 @@ python manage.py specs_check                        # consistência das specs co
 # Testes (config em pyproject.toml: --no-migrations --reuse-db)
 python -m pytest caminho/do/teste.py
 python -m pytest caminho/do/teste.py::test_nome
-python -m pytest caminho --create-db                # após mudar models
+python -m pytest caminho --create-db                # se mudou model e a última execução foi interrompida
 python -m pytest caminho -n auto                    # em paralelo (pytest-xdist)
 python -m pytest -m "not slow"
+PERFIL_DE_IMPLANTACAO=publico python -m pytest cmj/core/tests/test_perfil_publico.py  # sem o arq
 
 # Formatação Python: só nos arquivos alterados
 python -m black <arquivos>
@@ -65,7 +66,7 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `cmj/settings/` | Settings por tema; `project.py` agrega, `apps.py` tem `SAPL_APPS` e `CMJ_APPS` |
+| `cmj/settings/` | Settings por tema; `project.py` agrega, `apps.py` tem `SAPL_APPS` e `CMJ_APPS`, `perfil.py` escolhe o que vale no servidor |
 | `cmj/urls.py` | `ROOT_URLCONF` (`sapl/urls.py` não é usado). Com a troca de portal, as rotas saem de `cmj/v8/urls_raiz.py`, que inclui este |
 | `cmj/mixins.py`, `cmj/utils/` | Mixins de models e views, relatórios (`utils_report.py`), PDF, IA (`genia`) |
 | `cmj/middleware/` | Middlewares próprios, entre eles o `EndpointRestrictionMiddleware` |
@@ -173,7 +174,8 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   Django (`ready()`) não faz `inspect` nem `ping` no processo principal de um worker: isso deixa
   um só filho do pool recebendo tarefas (`docs/specs/infra/celery.md`).
 - **Solr**: índices só em `cmj/search/search_indexes.py` e `cmj/arq/search_indexes.py`. Model novo
-  entra também em `MODELS_SOLR_*` de `cmj/haystack.py`.
+  entra também em `MODELS_SOLR_DEFAULT` de `cmj/haystack.py`; o do arq, em `models_no_solr` do
+  catálogo de `cmj/settings/perfil.py`.
 - **WebSocket**: `consumers.py` e `routing.py` em `core`, `painelset` e `search`, somados em `cmj/asgi.py`.
 - **Camadas**: no legado, a lógica fica em views, models, forms e signals; não a mova sem pedido.
   Funcionalidade nova concentra a regra de negócio em `<app>/services/s_*.py`, no app mais
@@ -250,9 +252,10 @@ couber no prazo.
   `django_db` termina com `Database access not allowed`.
 - **Views SQL não existem nos testes**: `--no-migrations` ignora `RunSQL`, o que afeta os models
   `managed = False` em `sapl/materia/models.py` e `cmj/loa/models/m_financeiro_orcamento.py`.
-- **`--reuse-db`**: mudança de model exige `--create-db`. O banco de teste é por checkout: `test_cmj`
-  no principal e `test_cmj_<nome>` em cada worktree de `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME`
-  sobrescreve).
+- **Banco de teste**: o `conftest.py` o apaga no fim de toda execução, apesar do `--reuse-db`. Só a
+  execução interrompida o deixa para trás, e a seguinte o reaproveita: se um model mudou, use
+  `--create-db`. Ele é por checkout: `test_cmj` no principal e `test_cmj_<nome>` em cada worktree de
+  `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME` sobrescreve). Fora do perfil `completo`, o nome ganha o do perfil (`test_cmj__publico`).
 - **Testes ignorados**: veja `collect_ignore_glob` em `conftest.py`.
 - **Cache em DEBUG é `DummyCache`**: locks com `cache.add` sempre passam e nada fica em cache.
 - **Host x container**: fora do container, alguns fluxos executam a função da task de forma
@@ -334,6 +337,14 @@ alterar):
   de usuário ou nos `location` do `cmj_docker.conf`.
 - `infra/celery.md`: nós, filas e processos do Celery na produção e no dev, nomes do exporter,
   `ready()` no worker, alerta de fila parada. Antes de mexer nos `docker/start*.sh` ou criar fila.
+- `infra/perfis.md`: perfis de implantação (`PERFIL_DE_IMPLANTACAO`: `completo`, `publico`,
+  `isolado`), o que cada um entrega na carga e módulo opcional. As listas das settings, do
+  `cmj/celery.py` e do `cmj/asgi.py` seguem inteiras, e o perfil entrega o recorte. O arq é módulo
+  opcional: código comum não importa `cmj.arq`, percorre `settings.MODULOS_ATIVOS` (nos templates,
+  `modulos.arq`), e o que é dele fica em módulo próprio, citado no catálogo; teste que o importa fica em
+  `cmj/arq/tests`. O `cmj/core/tests/test_arquitetura_modulos.py` reprova o contrário. Antes de mexer em
+  `cmj/settings/perfil.py`, de usar algo do arq fora dele ou de renomear middleware, backend de login
+  ou rota de WebSocket.
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código
   importado pelas rotas não consulta o banco. Antes de mexer em `docker/gunicorn.conf.py` ou criar
   formulário com escolhas vindas do banco.

@@ -40,7 +40,8 @@ CmjApiViewSetConstrutor.import_modules(
         "cmj.api.views_videos",
         "cmj.api.views_sigad",
         "cmj.api.views_draft",
-        "cmj.api.views_arq",
+        # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+        *(modulo.views_da_api for modulo in settings.MODULOS_ATIVOS),
         "cmj.api.views_cerimonial",
         "cmj.api.views_diarios",
         "cmj.api.views_painelset",
@@ -62,6 +63,9 @@ class AppVersionView(APIView):
             "name": "PortalCMJ",
             "description": "PortalCMJ",
             "version": settings.PORTALCMJ_VERSION,
+            # o que este servidor tem (docs/specs/infra/perfis.md)
+            "perfil": settings.NOME_DO_PERFIL,
+            "modulos": [modulo.nome for modulo in settings.MODULOS_ATIVOS],
         }
 
         if request.user.is_authenticated:

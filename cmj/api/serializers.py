@@ -17,7 +17,6 @@ from rest_framework.relations import (
 )
 
 from autoapi.autoapi import AutoapiSerializerMixin
-from cmj.arq.models import ArqClasse, ArqDoc
 from cmj.core.models import Bi
 from cmj.draft.models import Draft, DraftMidia
 from cmj.draft.services.s_limpeza_draft import PrazoDeGuarda
@@ -501,38 +500,3 @@ class DraftMidiaSerializer(CmjSerializerMixin):
 
     class Meta(CmjSerializerMixin.Meta):
         model = DraftMidia
-
-
-class ArqClasseSerializer(CmjSerializerMixin):
-
-    parents = serializers.SerializerMethodField()
-    conta = serializers.SerializerMethodField()
-
-    count_childs = serializers.SerializerMethodField()
-
-    def get_parents(self, obj):
-        return map(lambda x: {"id": x.id, "titulo": x.titulo}, obj.parents)
-
-    def get_conta(self, obj):
-        return obj.conta
-
-    def get_count_childs(self, obj):
-        return obj.childs.count()
-
-    class Meta(CmjSerializerMixin.Meta):
-        model = ArqClasse
-
-
-class ArqDocSerializer(CmjSerializerMixin):
-
-    def get_link_detail_backend(self, obj) -> str:
-        try:
-            return reverse(
-                f"{self.Meta.model._meta.app_config.name}:{self.Meta.model._meta.model_name}_detail",
-                kwargs={"classe_id": obj.classe_estrutural_id, "pk": obj.pk},
-            )
-        except:
-            return ""
-
-    class Meta(CmjSerializerMixin.Meta):
-        model = ArqDoc

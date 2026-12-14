@@ -153,7 +153,7 @@ def test_cadastro_em_lote_monta_o_titulo_com_o_nome_do_draft(
 
 
 @pytest.mark.django_db
-@pytest.mark.spec("ARQ-DFT-143")
+@pytest.mark.spec("ARQ-DFT-148")
 @pytest.mark.parametrize("tela", ["create", "bulk_create"])
 def test_cadastro_pede_a_imagem_da_midia_na_rota_do_draft(admin_client, classes, tela):
     html = admin_client.get(

@@ -132,7 +132,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
 - SRV-CTR-014 [implementado] Em model com `owner` e `modifier` apontando para o usuário, o
   `salvar` da camada do projeto preenche `owner` na criação e `modifier` em toda gravação, com o
   usuário recebido. Um `owner` vindo do cliente não vale: na alteração, fica o gravado. Na API, o
-  serializer ainda mantém os dois só de leitura (`cmj/api/serializers.py:61-65`). Evidência:
+  serializer ainda mantém os dois só de leitura (`cmj/api/serializers.py:60-64`). Evidência:
   `cmj/core/services/s_model.py:17-47`.
 
 ### Onde mora
@@ -141,7 +141,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   e pelo `autocrud` (`autobase/`), sem importar nada de `sapl` nem de `cmj`. A camada do
   projeto fica em `cmj/core/services/s_model.py`, herda da base genérica e acrescenta o que é do
   projeto, como a auditoria (SRV-CTR-014). Os geradores a recebem pelo caminho em
-  `settings.AUTOBASE["GLOBAL_SERVICE"]`. Evidência: `cmj/settings/drf.py:48-52`,
+  `settings.AUTOBASE["GLOBAL_SERVICE"]`. Evidência: `cmj/settings/drf.py:56-60`,
   `autobase/services.py:99-105`.
 - SRV-CTR-016 [implementado] Os métodos do contrato têm nomes em português, como os serviços do
   domínio. Evidência: `autobase/services.py:42-78`.
@@ -195,7 +195,7 @@ Regras da etapa 2:
   `create` e do `update` do `ModelSerializer`, em todos os models cujo serializer deriva do
   `AutoapiSerializerMixin`, inclusive os sem serviço próprio, pelo serviço nulo. A auditoria
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
-  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:85-91`.
+  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:84-90`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
   (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:347-348`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
@@ -260,7 +260,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27), no código que a etapa 1 t
   Recomendação: (a). Decisão: (a) (responsável, 2026-11-27).
 - D5. O que o `validar` recebe, quando roda e como o form e o serializer chegam ao usuário.
   Como cada camada recebe o usuário:
-  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:93-95`), e o DRF
+  - o serializer tem a requisição no contexto (`cmj/api/serializers.py:92-94`), e o DRF
     converte em 400, com os campos, o `ValidationError` do Django levantado dentro do
     `validate`;
   - o form recebe o usuário da view por `get_form_kwargs`, como os forms da LOA

@@ -179,7 +179,9 @@ def test_tag_criada_e_enviada_para_o_ultimo_commit(repo, com_remoto):
 def test_tag_existente_em_outro_commit_e_erro(repo, com_remoto):
     commit(repo, "2026-11-01T10:00:00-03:00")
     criar_tag(repo=repo)
-    git(repo, "commit", "--amend", "--allow-empty", "-q", "-m", "outro")
+    # com a data do primeiro: num mês diferente, a versão também seria outra
+    emenda = ("commit", "--amend", "--allow-empty", "-q", "-m", "outro")
+    git(repo, *emenda, data="2026-11-01T10:00:00-03:00")
     with pytest.raises(VersaoError, match="já existe"):
         criar_tag(repo=repo)
 

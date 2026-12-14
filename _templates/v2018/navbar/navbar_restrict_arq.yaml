@@ -1,5 +1,5 @@
 {% load i18n %}
-{% if perms.arq.view_arqclasse %}
+{% if modulos.arq and perms.arq.view_arqclasse %}
 - title: {% trans "ARQ" %}
   url: ''
   check_permission: arq.view_arqclasse

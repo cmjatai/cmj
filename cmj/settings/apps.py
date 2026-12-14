@@ -1,5 +1,7 @@
 import sys
 
+from .perfil import PERFIL
+
 PYTHON_VERSION = sys.version_info[0:3]
 PYTHON_VERSION_MIN_FOR_JWT = 3, 7, 0
 
@@ -77,6 +79,11 @@ CMJ_APPS = (
     "cmj.transferegov",
     "cmj.zoneamento",
 )
+
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+CMJ_APPS = PERFIL.apps.aplicar(CMJ_APPS)
+MODULOS_ATIVOS = PERFIL.modulos_ativos
+NOME_DO_PERFIL = PERFIL.nome
 
 RULES_APPS = (
     "sapl.rules",

@@ -48,7 +48,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-001 [observado] Dois grupos têm listar, detalhar, criar, alterar e excluir em `Draft` e
   `DraftMidia`: "Usuário do Draft" (66 usuários ativos, executado) e "Operador do Modulo Arq" (3),
   que tem ainda `view_`. Nenhum dos dois models é público. Evidência:
-  `cmj/globalrules/map_rules.py:301-307`, `cmj/globalrules/map_rules.py:319-337`.
+  `cmj/globalrules/map_rules.py:302-308`, `cmj/globalrules/map_rules_arq.py:8-27`.
 - ARQ-DFT-002 [observado] A permissão de cada operação vem só do método HTTP e do model da rota: GET
   pede `list_` e `detail_`, POST `add_`, PATCH `change_` e DELETE `delete_`. As operações compostas
   não conferem o que criam ou apagam: enviar cria mídias só com `add_draft`, unir apaga mídias só
@@ -59,12 +59,12 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   permissão. O endereço anterior, `/v6/arq/draft`, leva a ela, e a troca é feita pelo roteador do v6.
   Quem barra os dados é a API. Sem acesso, a tela mostra o botão "+", o seletor vazio e a ajuda, sem
   aviso. Evidência: `_frontend/v6/src/routers/index.js:75-88`,
-  `cmj/core/urls.py:108`, `cmj/core/views.py:114-115`,
+  `cmj/core/urls.py:108`, `cmj/core/views.py:115-116`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:101-107`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:126-138`.
 - ARQ-DFT-004 [observado] Os links para a tela estão só no v2018: o do menu direito, para quem tem
-  `draft.list_draft`, e o do menu ARQ, que exige também `arq.view_arqclasse`. O operador do arquivo vê
-  os dois; o usuário do draft, só o primeiro. Evidência:
+  `draft.list_draft`, e o do menu ARQ, que exige também `arq.view_arqclasse` e só existe no servidor
+  que tem o arq (INFRA-PRF-022). O operador do arquivo vê os dois; o usuário do draft, só o primeiro. Evidência:
   `_templates/v2018/base_menu_right.html:7-9`,
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:2-5`,
   `_templates/v2018/navbar/navbar_restrict_arq.yaml:20-22`.
@@ -76,8 +76,8 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-140 [implementado] `Draft` e `DraftMidia` são do app `cmj.draft`, de rótulo `draft`,
   instalado antes do `cmj.arq`. As permissões são `draft.<ação>_draft` e `draft.<ação>_draftmidia`:
   ter permissão no arq não abre o Draft. As rotas são `/api/draft/draft/` e `/api/draft/draftmidia/`.
-  Evidência: `cmj/draft/apps.py:5-11`, `cmj/settings/apps.py:66-67`,
-  `cmj/globalrules/map_rules.py:301-307`, `cmj/api/views_draft.py:37`.
+  Evidência: `cmj/draft/apps.py:5-11`, `cmj/settings/apps.py:68-69`,
+  `cmj/globalrules/map_rules.py:302-308`, `cmj/api/views_draft.py:37`.
 - ARQ-DFT-141 [implementado] As tabelas conservam os nomes de quando os models eram do arq,
   `arq_draft` e `arq_draftmidia`, e a pasta dos arquivos também não muda. A passagem de um app ao
   outro não altera tabela. Numa base nova, as tabelas vêm das migrations do arq ou, sem ele, da
@@ -91,12 +91,17 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   repetido são apagadas: as dos grupos do projeto o `post_migrate` refaz, e a que tiver sido dada
   direto a um usuário nesse intervalo precisa ser dada de novo. Vale também ao desfazer. Evidência:
   `cmj/draft/migrations/0001_initial.py:23-55`.
-- ARQ-DFT-143 [implementado] As rotas anteriores, `/api/arq/draft/` e `/api/arq/draftmidia/`,
-  respondem como as novas, com as mesmas actions, permissões e visibilidade. Nenhuma tela do projeto
-  as pede mais: ficam por um ciclo de deploy, para a versão anterior do v6 que ainda estiver aberta
-  ou em cache. O endereço do arquivo que a API informa é sempre o novo. Evidência:
-  `sapl/api/urls.py:23-30`, `_templates/v2018/arq/arqdoc_form.html:13-14`,
+- ARQ-DFT-143 [retirada] Substituída por ARQ-DFT-148.
+- ARQ-DFT-148 [implementado] A API do Draft só responde em `/api/draft/`. Os endereços de quando ele era
+  do arq, `/api/arq/draft/` e `/api/arq/draftmidia/`, existiram por um ciclo de deploy e respondem 404; de
+  fora da rede interna, o nginx os nega como a tudo em `/api/arq/` (INFRA-ARQ-002). Nenhuma tela os pede,
+  e o endereço do arquivo que a API informa é o de `/api/draft/`. Evidência: `sapl/api/urls.py:18-21`,
+  `cmj/api/views_draft.py:37`, `_templates/v2018/arq/arqdoc_form.html:13-14`,
   `_templates/v2018/arq/arqdoc_bulkform.html:33-34`.
+- ARQ-DFT-149 [implementado] A segunda migration do `cmj.draft` tira os tipos de conteúdo `arq.draft` e
+  `arq.draftmidia`, que só existem se a versão anterior gravou ou migrou depois da passagem. O que aponta
+  para eles, como a auditoria, vai para os do app `draft`, que ficam, com as permissões em uso. Evidência:
+  `cmj/draft/migrations/0002_limpeza_da_troca_de_app.py:8-31`.
 - ARQ-DFT-144 [implementado] A auditoria grava as alterações com o app `draft`. Os registros
   anteriores à passagem ficam com `arq`, por decisão do responsável em 2026-12-13: são cerca de 120
   mil linhas (executado), e a tela de auditoria filtra pelo model, que não mudou. Evidência:
@@ -109,14 +114,15 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
     versão nova passa então a precisar do seu. Permissão dada direto a um usuário não acompanha.
   - Para desfazer a passagem, `migrate arq 0003` com a versão nova e, em seguida, `migrate` com a
     anterior.
+    As duas migrations do `cmj.draft` são desfeitas junto, e a coluna `metadata` volta vazia.
   - Nenhum dos caminhos perde draft, arquivo ou auditoria. Evidência: `cmj/globalrules/apps.py:54-66`,
     `cmj/draft/migrations/0001_initial.py:50-55`, `docker/start.sh:7`.
 - ARQ-DFT-146 [implementado] O arq depende do Draft, nunca o contrário: nenhum módulo do `cmj.draft`,
   nem o viewset dele, importa o `cmj.arq`, inclusive dentro de função. O arq usa o model da mídia, a
   consulta das mídias do usuário e o caminho dos arquivos, que uma migration antiga dele cita. O
-  viewset ainda alcança o arq por um módulo comum aos dois, o dos serializers. Evidência:
+  módulo dos serializers, que o viewset importa, também não alcança o arq (INFRA-PRF-007). Evidência:
   `cmj/arq/forms.py:19-20`,
-  `cmj/arq/models.py:11`, `cmj/api/views_draft.py:17-35`, `cmj/api/serializers.py:20-23`.
+  `cmj/arq/models.py:11`, `cmj/api/views_draft.py:17-35`, `cmj/api/serializers.py:21-22`.
 - ARQ-DFT-147 [implementado] A task de conversão conserva o nome de quando era do arq,
   `cmj.arq.tasks.task_ocrmypdf`, e a fila `cq_arq`, e é registrada uma vez só. No deploy, a versão
   que sai e a que entra trocam mensagens por esse nome, e o worker descarta a que traz um nome que
@@ -161,9 +167,11 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   `sapl/sanitize.py:279-288`.
 - ARQ-DFT-023 [implementado] Draft sem descrição é aceito e aparece como "Draft <id>" onde o
   registro é mostrado em texto. Evidência: `cmj/draft/models.py:46-47`.
-- ARQ-DFT-024 [acordado] O `Draft` não tem mais o campo `metadata`, que não tinha uso. A coluna
-  fica no banco até um deploy posterior, porque a versão anterior ainda a consulta enquanto as duas
-  rodam. Evidência: `cmj/arq/migrations/0003_draft_sem_metadata.py:1-24`, `cmj/draft/models.py:20-61`.
+- ARQ-DFT-024 [implementado] O `Draft` não tem mais o campo `metadata`, que não tinha uso. A coluna ficou
+  no banco por um deploy, porque a versão anterior ainda a consultava, e sai na segunda migration do
+  `cmj.draft`. Desfazer essa migration a recria vazia. Evidência:
+  `cmj/arq/migrations/0003_draft_sem_metadata.py:1-24`, `cmj/draft/models.py:20-61`,
+  `cmj/draft/migrations/0002_limpeza_da_troca_de_app.py:39-44`.
 - ARQ-DFT-025 [implementado] Excluir um draft tira o registro, com as mídias em cascata, tenha ou
   não mídias, e só depois de confirmado no banco apaga a pasta inteira dele. Evidência:
   `cmj/draft/models.py:49-61`.
@@ -506,7 +514,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   unir e converter regravam o arquivo, e a tela pede a imagem nova; enquanto ele não muda, o
   endereço é o mesmo. O servidor não lê o parâmetro. Não se usa hora corrente no endereço, nem o
   parâmetro `u`, que o portal recusa (API-ACS-050). A imagem desenhada de um arquivo que mudou nesse
-  meio-tempo não é guardada. Evidência: `cmj/api/serializers.py:485-490`,
+  meio-tempo não é guardada. Evidência: `cmj/api/serializers.py:484-489`,
   `_frontend/v6/src/modules/draft/DraftMidia.vue:116-116`,
   `cmj/draft/services/s_edicao_draft.py:73-77`, `sapl/api/mixins.py:39-123`.
 - ARQ-DFT-111 [acordado] A ajuda da tela descreve os formatos aceitos, as três cores do círculo, o
@@ -551,7 +559,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   entradas. Evidência: `cmj/core/signals_functions.py:30-101`, `cmj/draft/models.py:170-193`,
   `cmj/draft/services/s_paginas_draft.py:391-403`.
 - ARQ-DFT-124 [observado] As mídias não vão para a busca, a extração de assinaturas nem a rede
-  social. Evidência: `cmj/haystack.py:21-39`, `cmj/core/services/s_extracao_assinaturas.py:24-38`,
+  social. Evidência: `cmj/haystack.py:20-49`, `cmj/core/services/s_extracao_assinaturas.py:24-38`,
   `cmj/core/signals_functions.py:186-202`.
 - ARQ-DFT-125 [observado] O texto de uma mídia pedido com `?text=` fica 7 dias no cache da
   aplicação, e excluir a mídia ou o draft não o remove. O pedido continua passando pela regra do
@@ -576,7 +584,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   draft será excluído automaticamente em N dias." Com o prazo vencido, avisa que ele sai na próxima
   limpeza. Antes disso não há aviso. A conta é do servidor: a API informa `dias_para_exclusao`, nulo
   fora do período de aviso e 0 depois do prazo. Evidência:
-  `cmj/draft/services/s_limpeza_draft.py:30-36`, `cmj/api/serializers.py:470-478`,
+  `cmj/draft/services/s_limpeza_draft.py:30-36`, `cmj/api/serializers.py:469-477`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:59-65`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:94-99`.
 

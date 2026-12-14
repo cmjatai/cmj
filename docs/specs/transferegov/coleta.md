@@ -85,7 +85,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 
 - TGV-COL-001 [implementado] O app `cmj.transferegov` existe, com rótulo `transferegov`, e está em
   `CMJ_APPS`. O código fica em classes com padrão de projeto declarado, sem funções soltas nos
-  módulos. Evidência: `cmj/transferegov/apps.py:5`, `cmj/settings/apps.py:77`.
+  módulos. Evidência: `cmj/transferegov/apps.py:5`, `cmj/settings/apps.py:79`.
 - TGV-COL-002 [implementado] A configuração vem de settings próprias do app, lidas por uma peça só.
   Valor ausente ou inválido vale o padrão:
 
@@ -298,7 +298,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 - TGV-COL-091 [implementado] Um teste de contrato fala com a API real: confere que cada consulta do
   catálogo para Jataí continua filtrando (total abaixo do teto) e que o envelope não mudou. Ele só
   roda quando o `-m` do pytest pede o marcador `transferegov_api_real`; fora disso, é pulado.
-  Evidência: `cmj/transferegov/tests/test_contrato_api.py:28`, `conftest.py:411`.
+  Evidência: `cmj/transferegov/tests/test_contrato_api.py:28`, `conftest.py:415`.
 
 ## Requisitos de segurança
 
@@ -327,7 +327,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
   varredura: 5. Evidência: `cmj/transferegov/coleta/aplicador.py:88`.
 - TGV-COL-108 [implementado] A exceção do vigia de rede vale só para o teste marcado e só para o host
   da API e os endereços que esse nome resolve; os outros testes e os outros destinos continuam
-  barrados. Item da varredura: 6. Evidência: `conftest.py:233`, `conftest.py:387`.
+  barrados. Item da varredura: 6. Evidência: `conftest.py:237`, `conftest.py:391`.
 
 ## Desenho
 

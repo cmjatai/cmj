@@ -1,3 +1,4 @@
+from .perfil import PERFIL
 from .zenv import DEBUG, PROJECT_DIR, config
 
 if DEBUG:
@@ -20,6 +21,10 @@ def front_version():
         [
             str(PROJECT_DIR.child("_templates").child(Fv6)),
             str(PROJECT_DIR.child("_templates").child(Fv8)),
+        ]
+        + [
+            str(PROJECT_DIR.child("_templates").child(pasta))
+            for pasta in PERFIL.pastas_de_templates
         ]
         + (
             [str(PROJECT_DIR.child("_templates").child(TEMPLATE_MODE))]
@@ -53,6 +58,7 @@ TEMPLATES = [
                 "cmj.context_processors.areatrabalho",
                 "cmj.context_processors.debug",
                 "cmj.context_processors.base_url",
+                "cmj.context_processors.modulos",
                 "sapl.context_processors.parliament_info",
                 "sapl.context_processors.mail_service_configured",
                 "cmj.dashboard.context_processors.dashboard",

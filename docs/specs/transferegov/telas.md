@@ -72,7 +72,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   V8-PORTAL-014), que recebe a leitura da transferência (`list_` e `detail_`) pelo
   `map_rules`; como são permissões comuns, também podem ser dadas a outro usuário ou grupo
   pelas telas de usuário. A página de operador das coletas continua só com o superusuário (D1).
-  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:436`.
+  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:399`.
 - TGV-TEL-003 [implementado] A leitura passa pelo serviço do model (`visiveis` e `pode`), com o
   usuário, que confere a permissão de leitura do model (`list_` ou `detail_`). A view não decide
   quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
