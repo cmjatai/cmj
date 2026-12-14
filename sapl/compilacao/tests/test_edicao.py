@@ -69,11 +69,14 @@ def usuarios(django_user_model):
 
 @pytest.fixture
 def texto(usuarios):
+    tipo = baker.make(TipoTextoArticulado, sigla="TST", content_type=None)
+
     def cria(
         privacidade=STATUS_TA_PUBLIC, bloqueado=False, so_donos=False, dono="autor"
     ):
         feito = baker.make(
             TextoArticulado,
+            tipo_ta=tipo,
             privacidade=privacidade,
             editing_locked=bloqueado,
             editable_only_by_owners=so_donos,
@@ -502,6 +505,52 @@ def test_operador_de_normas_compila_a_partir_do_texto_aberto(
         norma, "json_add_next_registra_inclusao", pk_bloco=norma.pk, tipo_pk=1
     )
     assert resposta.status_code == 403
+
+
+@pytest.mark.spec("API-ACS-057")
+def test_no_dispositivo_alterado_so_o_que_a_tela_oferece(
+    client, usuarios, texto, dispositivo, norma
+):
+    """O texto aberto altera um dispositivo de uma norma bloqueada: nada alcança o resto
+    dela, nem com todas as permissões da compilação."""
+    usuario = usuarios["materia"]
+    usuario.user_permissions.add(
+        *Permission.objects.filter(
+            codename__in=(
+                "change_dispositivo_registros_compilacao",
+                "change_dispositivo_de_vigencia_global",
+            )
+        )
+    )
+    bloco = dispositivo(texto())
+    alterado = dispositivo(
+        norma.ta, ta_publicado=bloco.ta, dispositivo_atualizador=bloco
+    )
+    client.force_login(usuario)
+    editor = Editor(client, bloco.ta)
+    antes = list(norma.ta.dispositivos_set.order_by("pk").values())
+
+    for acao in (
+        "json_add_next",
+        "json_add_in",
+        "json_delete_bloco_dispositivo",
+        "json_set_dvt",
+    ):
+        resposta = editor.agir(alterado, acao, tipo_pk=1, variacao=0)
+        assert resposta.status_code == 403, acao
+    for formtype in ("get_form_alteracao", "get_form_revogacao"):
+        assert editor.gravar(alterado, formtype).status_code == 403
+    assert list(norma.ta.dispositivos_set.order_by("pk").values()) == antes
+
+    for acao in ("get_actions", "get_form_base"):
+        assert editor.agir(alterado, acao).status_code == 200, acao
+    assert editor.gravar(alterado).status_code == 200
+    arrastar = editor.agir(
+        alterado, "json_drag_move_dpt_alterado", bloco_pk=bloco.pk, index=0
+    )
+    assert arrastar.status_code == 200
+    excluir = editor.agir(alterado, "json_delete_item_dispositivo")
+    assert excluir.status_code == 200
 
 
 @pytest.mark.spec("API-ACS-057")

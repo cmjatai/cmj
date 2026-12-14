@@ -260,25 +260,27 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   edição dinâmica; o "Público" e o "Em Edição", por quem tem `change_dispositivo_edicao_dinamica`, com o
   texto desbloqueado ou com a permissão de desbloquear, e só pelos donos se o texto for só deles; o
   imutável, por ninguém. Fora disso a resposta é 403. A leitura segue API-ACS-034. Evidência:
-  `sapl/compilacao/services/s_edicao.py:25-46`, `sapl/compilacao/services/s_edicao.py:125-128`,
+  `sapl/compilacao/services/s_edicao.py:25-46`, `sapl/compilacao/services/s_edicao.py:135-138`,
   `sapl/compilacao/models.py:405-462`.
 - API-ACS-054 [implementado] Um dispositivo só é criado num texto que a pessoa edita, e só se liga a
   texto, publicação ou dispositivo de texto que ela edita. O dispositivo e o superior dele são do
   mesmo texto. A recusa responde 400, com o campo. A ligação que já estava no registro não é conferida
   de novo. Registrar ou corrigir a alteração que uma norma faz em outra, já bloqueada, fica no editor
-  das telas (API-ACS-057). Evidência: `sapl/compilacao/services/s_edicao.py:106-170`.
+  das telas (API-ACS-057). Evidência: `sapl/compilacao/services/s_edicao.py:116-180`.
 - API-ACS-055 [implementado] Só superusuário exclui um texto articulado em
   `compilacao/textoarticulado`, como na tela: a exclusão leva todos os dispositivos. Evidência:
-  `sapl/compilacao/services/s_edicao.py:85-87`.
+  `sapl/compilacao/services/s_edicao.py:95-97`.
 - API-ACS-058 [implementado] Desbloquear um texto em `compilacao/textoarticulado` exige
   `unlock_textoarticulado`, além de `change_textoarticulado`. Sem ela a resposta é 400. Evidência:
-  `sapl/compilacao/services/s_edicao.py:89-97`.
-- API-ACS-057 [implementado] O editor das telas (`/ta/<texto>/text/<dispositivo>/refresh`) só age em
-  dispositivo do texto aberto ou alterado por ele. Alcançar dispositivo de outro texto faz parte só do
+  `sapl/compilacao/services/s_edicao.py:99-107`.
+- API-ACS-057 [implementado] O editor das telas (`/ta/<texto>/text/<dispositivo>/refresh`) age no texto
+  aberto. No dispositivo de outro texto que o aberto altera, só faz o que a tela oferece nele: abrir,
+  editar, excluir o próprio dispositivo e movê-lo entre os blocos. Alcançar os demais faz parte só do
   registro de compilação (alteração, revogação e inclusão), que exige
   `change_dispositivo_registros_compilacao` e parte de um bloco do texto aberto. Definir a vigência do
-  texto inteiro exige `change_dispositivo_de_vigencia_global`. Fora disso a resposta é 403. Evidência:
-  `sapl/compilacao/services/s_edicao.py:49-80`, `sapl/compilacao/views.py:3785-3810`.
+  texto inteiro exige `change_dispositivo_de_vigencia_global` e vale só para o texto aberto. Fora disso
+  a resposta é 403. Evidência: `sapl/compilacao/services/s_edicao.py:49-90`,
+  `sapl/compilacao/views.py:3785-3810`.
 - API-ACS-056 [implementado] O autor cria e edita o texto articulado da própria proposição, nas telas
   e na API: é requisito do sistema, mesmo onde o módulo está desligado
   (`texto_articulado_proposicao`). O texto nasce pela proposição, privado e com a conta que o abriu

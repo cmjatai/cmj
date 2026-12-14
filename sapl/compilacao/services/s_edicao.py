@@ -49,8 +49,9 @@ class EdicaoDoTexto:
 class AcaoDoEditor:
     """Uma ação do editor das telas sobre um dispositivo, com o texto que está aberto.
 
-    O editor age no texto aberto e nos dispositivos que ele altera em outros textos. Alcançar
-    os demais faz parte só do registro de compilação, que tem permissão própria."""
+    O editor age no texto aberto. No dispositivo de outro texto que o aberto altera, só faz o
+    que a tela oferece nele, e nada que mexa no resto daquele texto. Alcançar os demais faz
+    parte só do registro de compilação, que tem permissão própria."""
 
     COMPILAR = "compilacao.change_dispositivo_registros_compilacao"
     VIGENCIA_GLOBAL = "compilacao.change_dispositivo_de_vigencia_global"
@@ -58,6 +59,12 @@ class AcaoDoEditor:
         "get_form_alteracao",
         "get_form_revogacao",
         "get_form_inclusao",
+    )
+    NO_DISPOSITIVO_ALTERADO = (
+        "get_actions",
+        "get_form_base",
+        "json_delete_item_dispositivo",
+        "json_drag_move_dpt_alterado",
     )
 
     def __init__(self, nome):
@@ -69,15 +76,18 @@ class AcaoDoEditor:
         return self.nome in self.FORMS_DE_REGISTRO or "_registr" in self.nome
 
     def permite(self, usuario, texto_id, dispositivo):
-        do_texto = texto_id in (dispositivo.ta_id, dispositivo.ta_publicado_id)
+        do_texto = dispositivo.ta_id == texto_id
         if self.nome in self.FORMS_DE_REGISTRO:
             # o dispositivo é o bloco de alteração; os alterados vão no formulário
             return do_texto and usuario.has_perm(self.COMPILAR)
         if self.registra:
             return usuario.has_perm(self.COMPILAR)
-        if self.nome == "json_set_dvt" and not usuario.has_perm(self.VIGENCIA_GLOBAL):
-            return False
-        return do_texto
+        if self.nome == "json_set_dvt":
+            return do_texto and usuario.has_perm(self.VIGENCIA_GLOBAL)
+        return do_texto or (
+            dispositivo.ta_publicado_id == texto_id
+            and self.nome in self.NO_DISPOSITIVO_ALTERADO
+        )
 
 
 class ServicoDoTextoArticulado(CmjServicoDoModel):
