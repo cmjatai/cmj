@@ -41,7 +41,7 @@ selos em modo incremental, um depois do outro, sem defeito.
 
 - CORE-ASS-001 [implementado] Todo selo do plugin passa pelo serviço: a task e o link manual do selo
   de votação, o protocolo pela tela de homologação e pela matéria, e a certidão de publicação
-  (D1). Evidência: `sapl/sessao/tasks.py:129`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:762`, `cmj/core/views.py:433`.
+  (D1). Evidência: `sapl/sessao/tasks.py:129`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:762`, `cmj/core/views.py:443`.
 - CORE-ASS-002 [implementado] A compressão é decidida pelo arquivo que o plugin vai ler: o serviço
   segue as seções de referências cruzadas a partir do último `startxref`; todas tabelas, sem
   compressão; todas streams, com compressão. O parâmetro `compression` das URLs e o
@@ -54,7 +54,7 @@ selos em modo incremental, um depois do outro, sem defeito.
   outras, e abre com o mesmo número de páginas, maior que zero. Evidência: `cmj/core/services/s_assinatura_pdf.py:131`, `cmj/core/services/s_assinatura_pdf.py:136`.
 - CORE-ASS-005 [implementado] Assinatura não confirmada: o arquivo gravado volta ao conteúdo que tinha
   antes, por troca atômica na mesma pasta, a sobra `<arquivo>.new` é apagada, e o log registra,
-  em nível de erro, o motivo e a saída do plugin (D4). Evidência: `cmj/core/services/s_assinatura_pdf.py:168`, `cmj/core/services/s_assinatura_pdf.py:176`, `cmj/core/services/s_assinatura_pdf.py:343`, `cmj/core/services/s_assinatura_pdf.py:346`, `cmj/core/services/s_assinatura_pdf.py:351`.
+  em nível de erro, o motivo e a saída do plugin (D4). Evidência: `cmj/core/services/s_assinatura_pdf.py:168`, `cmj/core/services/s_assinatura_pdf.py:176`, `cmj/core/services/s_assinatura_pdf.py:343`, `cmj/core/services/s_assinatura_pdf.py:351`, `cmj/core/services/s_assinatura_pdf.py:351`.
 - CORE-ASS-006 [implementado] No protocolo refeito a partir do original (`recreate`), o plugin lê o
   original e grava no arquivo do registro: a conferência compara com o original, e a restauração
   devolve ao arquivo do registro o conteúdo que ele tinha. Evidência: `cmj/core/services/s_assinatura_pdf.py:336`, `cmj/core/services/s_assinatura_pdf.py:337`.

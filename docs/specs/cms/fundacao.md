@@ -61,7 +61,7 @@ implementadas, com teste.
 - CMS-FUN-020 [implementado] O estado de somente leitura do `cms` vem da configuração
   `CMS_SOMENTE_LEITURA`, lida do ambiente num módulo de settings do `cms`. Sem a variável, o
   valor é verdadeiro.
-  Evidência: `cmj/settings/cms.py:8`, `cmj/settings/project.py:9`.
+  Evidência: `cmj/settings/cms.py:8`, `cmj/settings/project.py:10`.
 - CMS-FUN-021 [implementado] Uma peça só lê essa configuração e responde se o `cms` aceita gravação.
   Os serviços a recebem no construtor e não leem settings.
   Evidência: `cmj/cms/services/s_virada.py:19`, `cmj/cms/services/s_base.py:26`.

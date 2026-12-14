@@ -44,7 +44,8 @@ def task_send_rede_social(self, rede, app_label, model_name, pk):
     # print(kwargs)
     # return
 
-    if "www" not in settings.BASE_URL:
+    # INFRA-PRF-048
+    if rede not in settings.REDES_SOCIAIS:
         return
 
     send_func = f"send_{rede}_{app_label}_{model_name}"

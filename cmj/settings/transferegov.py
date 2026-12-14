@@ -4,6 +4,7 @@ Quem valida e aplica o padrão é ConfiguracaoDaColeta: valor ausente, que não 
 que é negativo vale o padrão, e endereço que não seja HTTPS com host volta ao oficial.
 """
 
+from .perfil import PERFIL
 from .zenv import config
 
 # Endereço base da API de dados abertos do Transferegov.
@@ -27,7 +28,8 @@ TRANSFEREGOV_TETO_REGISTROS_POR_CONSULTA = config(
 TRANSFEREGOV_TETO_CHAMADAS = config(
     "TRANSFEREGOV_TETO_CHAMADAS", default="500", cast=str
 )
-# Intervalo da task periódica, em segundos; zero desliga.
-TRANSFEREGOV_COLETA_INTERVALO = config(
-    "TRANSFEREGOV_COLETA_INTERVALO", default="3600", cast=str
+# Intervalo da task periódica, em segundos; zero desliga. Zero também no perfil sem saída
+# externa (docs/specs/infra/perfis.md, INFRA-PRF-051).
+TRANSFEREGOV_COLETA_INTERVALO = PERFIL.saidas_externas.intervalo(
+    "TRANSFEREGOV_COLETA_INTERVALO", default="3600"
 )

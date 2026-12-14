@@ -5,7 +5,7 @@ Status: implementado
 Código principal: `cmj/api/views.py`, `sapl/api/views.py`, `sapl/api/urls.py`, `cmj/urls.py`,
 `cmj/core/services/s_limite_de_login.py`, `cmj/core/services/s_token_api.py`,
 `cmj/core/admin_site.py`, `cmj/core/admin.py`, `cmj/core/views_auth.py`, `cmj/core/forms_auth.py`,
-`cmj/core/views.py`, `cmj/ouvidoria/views.py`,
+`cmj/core/views.py`, `cmj/core/views_acesso_negado.py`, `cmj/ouvidoria/views.py`,
 `docker/nginx/cmj_docker.conf`, `docker/docker-compose.yaml`
 Testes: `cmj/api/tests/test_login.py`, `cmj/core/tests/test_limite_de_login.py`,
 `cmj/core/tests/test_token_api.py`
@@ -33,7 +33,7 @@ O restante do comportamento dessas rotas e da autenticação da API não tem spe
 - API-AUTH-001 [implementado] `POST /api/auth/session` e `POST /api/auth/token` contam as tentativas
   por IP. Passado o limite de `RATE_LIMITER_RATE`, o mesmo das telas de login, a resposta é 429 com
   `Retry-After`, e a credencial enviada não é avaliada. Evidência:
-  `cmj/core/services/s_limite_de_login.py:38`, `cmj/api/views.py:117`, `cmj/urls.py:146`.
+  `cmj/core/services/s_limite_de_login.py:38`, `cmj/api/views.py:117`, `cmj/core/views_acesso_negado.py:12-16`.
 - API-AUTH-002 [implementado] As duas rotas compartilham uma única contagem, a do grupo
   `cmj.api.login`. Evidência: `cmj/core/services/s_limite_de_login.py:38`.
 - API-AUTH-003 [implementado] Só `POST` entra na contagem. Consultar a sessão (`GET`, `OPTIONS`) e
@@ -58,18 +58,18 @@ O restante do comportamento dessas rotas e da autenticação da API não tem spe
   O nginx do container aceita o endereço informado pelo proxy da frente só quando a conexão vem de
   endereço local ou privado; em conexão vinda de outro endereço, o `X-Real-IP` recebido é ignorado
   e vale o endereço de quem conectou. Os containers de produção publicam a porta só no loopback do
-  host. Evidência: `cmj/settings/project.py:253-255`, `docker/nginx/cmj_docker.conf:17-26`,
+  host. Evidência: `cmj/settings/project.py:271-273`, `docker/nginx/cmj_docker.conf:17-26`,
   `docker/nginx/cmj_docker.conf:173`, `docker/nginx/cmj_docker.conf:190`,
   `docker/nginx/cmj_docker.conf:220`, `docker/docker-compose.yaml:93`,
   `docker/docker-compose.yaml:133`.
 - API-AUTH-010 [observado] (executado) Sem `X-Real-IP`, a aplicação usa o `X-Forwarded-For` e, sem
   ele, o endereço da conexão. Um `X-Forwarded-For` com mais de um endereço não é aceito como IP, e
   as rotas de login respondem 500. Com o nginx do container na frente o caso não ocorre, porque o
-  `X-Real-IP` está sempre presente. Evidência: `cmj/settings/project.py:253-255`,
+  `X-Real-IP` está sempre presente. Evidência: `cmj/settings/project.py:271-273`,
   `sapl/utils.py:542-550`.
 - API-AUTH-005 [observado] A contagem fica no cache `default`. Com `DummyCache`, que é o cache em
   `DEBUG`, nada é guardado e o limite não atua, na API e nas telas. Evidência:
-  `cmj/settings/project.py:191-205`, `cmj/settings/project.py:251-252`. Por leitura do código.
+  `cmj/settings/project.py:209-223`, `cmj/settings/project.py:269-270`. Por leitura do código.
 
 ### Token CSRF
 
@@ -99,12 +99,12 @@ O restante do comportamento dessas rotas e da autenticação da API não tem spe
   permissão a resposta é 403, sem autenticação é 401, e o token fica como estava. Conta que não
   existe responde 404. O log diz quem renovou o token de quem, sem a chave. Evidência:
   `sapl/api/views.py:23-27`, `sapl/api/views.py:30-44`, `cmj/core/services/s_token_api.py:26-28`,
-  `cmj/core/services/s_token_api.py:55-68`.
+  `cmj/core/services/s_token_api.py:55-64`.
 - API-AUTH-013 [implementado] O token de um superusuário só é renovado por superusuário, pela regra
   das contas (CORE-CTA-001). Evidência: `cmj/core/services/s_token_api.py:30-32`.
 - API-AUTH-014 [implementado] A tela de edição de usuário mostra o token atual pela mesma regra de
   API-AUTH-012 e 013. A conta sem token abre com o campo vazio. Evidência:
-  `cmj/core/forms_auth.py:331-333`, `cmj/core/services/s_token_api.py:34-39`.
+  `cmj/core/forms_auth.py:327-329`, `cmj/core/services/s_token_api.py:34-39`.
 - API-AUTH-015 [implementado] No admin do Django, a lista de tokens só abre para superusuário, mesmo
   que outra conta receba a permissão do model. A lista de contas não aceita filtro pelo token
   (resposta 400), e a página de excluir usuário diz que o token sai junto sem mostrar a chave.

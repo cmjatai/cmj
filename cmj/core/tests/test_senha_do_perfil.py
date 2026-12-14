@@ -1,7 +1,12 @@
 """Definição de senha em "Meu perfil" (/user/edit/)."""
 
+import re
+
 import pytest
 from django.urls import reverse
+
+from cmj.core.forms_auth import CmjUserAdminForm, CmjUserChangeForm
+from cmj.core.tests.processo_com_perfil import RAIZ
 
 pytestmark = pytest.mark.django_db
 
@@ -90,3 +95,64 @@ def test_o_campo_da_senha_atual_so_aparece_a_quem_tem_uma(client, conta, senha, 
     form = client.get(reverse("cmj.core:cmj_user_change")).context["form"]
 
     assert form.fields["old_password"].widget.input_type == tipo
+
+
+# longa, com espaço nas pontas
+LONGA = f" {'senha-Longa-123 ' * 4}"
+
+
+@pytest.mark.spec("CORE-CTA-012")
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/login/",
+        pytest.param("/fale-conosco/ouvidoria_disabled", marks=pytest.mark.portal),
+    ],
+)
+@pytest.mark.parametrize("senha", [LONGA, LONGA[:50], f" {ATUAL} "])
+def test_a_senha_definida_entra_nas_telas_de_login(client, conta, url, senha):
+    usuario = conta(senha)
+
+    for errada in (senha.strip(), senha[:-1]):
+        client.post(url, {"username": usuario.email, "password": errada})
+        assert "_auth_user_id" not in client.session
+    client.post(url, {"username": usuario.email, "password": senha})
+
+    assert client.session["_auth_user_id"] == str(usuario.pk)
+
+
+@pytest.mark.spec("CORE-CTA-012")
+def test_a_tela_de_login_nao_corta_a_senha(client):
+    form = client.get("/login/").context["form"]
+
+    assert "maxlength" not in form["password"].as_widget()
+    assert "maxlength" in form["username"].as_widget()
+
+
+@pytest.mark.spec("CORE-CTA-012")
+def test_o_login_do_v6_nao_corta_a_senha():
+    tela = RAIZ / "_frontend/v6/src/components/PortalCmjConnect.vue"
+    (campo,) = re.findall(r'<input type="password"[^>]*>', tela.read_text("utf-8"))
+
+    assert "maxlength" not in campo
+
+
+@pytest.mark.spec("CORE-CTA-012")
+def test_a_senha_longa_e_aceita_na_troca(conta, envia):
+    usuario = conta(LONGA)
+    outra = f"{LONGA}outra"
+
+    assert envia(usuario, atual=LONGA, nova=outra).status_code == 302
+    assert usuario.check_password(outra)
+
+
+@pytest.mark.spec("CORE-CTA-012")
+@pytest.mark.parametrize("form", [CmjUserChangeForm, CmjUserAdminForm])
+def test_os_campos_de_senha_nao_cortam_no_navegador(form):
+    campos = [n for n in form.base_fields if n.endswith(("password", "1", "2"))]
+
+    assert {"new_password1", "new_password2"} <= set(campos)
+    for nome in campos:
+        campo = form.base_fields[nome]
+        assert "maxlength" not in campo.widget_attrs(campo.widget), nome
+        assert campo.strip is False

@@ -76,7 +76,7 @@ e está registrada na seção Dúvidas.
   dois por linha, e um no celular (D13). Os gráficos vão dois por linha, e o último, quando fica
   sozinho, ocupa a linha inteira (decisão do responsável, 2026-12-04). Evidência: `cmj/transferegov/services/s_paineis.py:176`,
   `_frontend/v8/src/modules/transferegov/componentes/PainelDeTransferencias.vue:11`,
-  `cmj/transferegov/services/s_paineis.py:261`, `cmj/transferegov/services/s_paineis.py:304`, `cmj/transferegov/services/s_paineis.py:344`, `cmj/transferegov/services/s_paineis.py:355`, `cmj/transferegov/services/s_paineis.py:372`.
+  `cmj/transferegov/services/s_paineis.py:261`, `cmj/transferegov/services/s_paineis.py:304`, `cmj/transferegov/services/s_paineis.py:344`, `cmj/transferegov/services/s_paineis.py:372`, `cmj/transferegov/services/s_paineis.py:372`.
 - TGV-PAI-004 [implementado] A taxa de aprovação é a parte das decididas que foi aprovada: as dos
   grupos aprovada, em execução e concluída, sobre essas mais as do grupo rejeitada ou cancelada.
   Ela é rotulada como calculada (TGV-TEL-071) (D7). Evidência: `cmj/transferegov/services/s_paineis.py:150`.

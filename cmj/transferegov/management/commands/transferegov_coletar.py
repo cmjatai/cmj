@@ -2,8 +2,9 @@
 071)."""
 
 from django.core.exceptions import ValidationError
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import CommandError
 
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
 from cmj.transferegov.coleta.catalogo import CatalogoDeFontes, Modulo
 from cmj.transferegov.coleta.cliente import ClienteTransferegov, FalhaDaFonte
 from cmj.transferegov.coleta.configuracao import ConfiguracaoDaColeta, UnidadesDoTed
@@ -15,7 +16,7 @@ from cmj.transferegov.services.s_coleta import PedidoDaColeta, ServicoDeColeta
 from cmj.transferegov.services.s_unificado import ServicoDoRegistroUnificado
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
     help = (
         "Coleta do Transferegov as fontes principais dos cinco módulos para os municípios "
         "da abrangência (docs/specs/transferegov/coleta.md). Sem opção, faz a mesma "

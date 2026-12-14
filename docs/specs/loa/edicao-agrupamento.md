@@ -318,7 +318,7 @@ a uma.
   - Evidência: `cmj/loa/services/s_agrupamento.py:127-188`,
     `cmj/api/loa/views/agrupamento.py:110-137`, `cmj/loa/forms/f_agrupamento.py:130-136`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:158`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:548-566`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:193-196`.
 
 Requisitos de segurança (varredura de `docs/specs/README.md`):
 

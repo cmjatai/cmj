@@ -360,6 +360,7 @@ class TestAnalytics:
         )
         return user
 
+    @pytest.mark.portal
     @pytest.mark.spec("INFRA-ARQ-030")
     def test_so_o_visitante_anonimo_carrega(self, client, operador):
         assert self.MARCA in client.get("/message").content.decode()
@@ -377,6 +378,7 @@ class TestAnalytics:
         assert resposta.status_code == 200
         assert "googletagmanager" not in resposta.content.decode()
 
+    @pytest.mark.portal
     @pytest.mark.spec("INFRA-ARQ-032")
     def test_pagina_anterior_do_portal_vai_sem_caminho(self, client):
         html = " ".join(client.get("/message").content.decode().split())

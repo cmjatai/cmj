@@ -281,6 +281,7 @@ def test_gravacao_parcial_nao_grava_o_nome(django_user_model, gravado, nome_anti
     assert gravado(nome_antigo) == LIMPO
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-CTA-006", "CORE-CTA-007")
 def test_telas_mostram_o_nome_como_texto(client, superusuario, nome_antigo):
     area = AreaTrabalho.objects.create(
@@ -329,6 +330,7 @@ ENDERECOS = {
 }
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-CTA-011")
 @pytest.mark.parametrize(
     "tipo, elemento",
@@ -352,6 +354,7 @@ def test_nome_com_cara_de_endereco_nao_cria_atributo(
     assert not ATRIBUTO_CRIADO.search(html)
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-CTA-011")
 def test_endereco_comum_continua_link_no_detalhe(client, superusuario, conta):
     alvo = conta("alvo", first_name="https://a.b/?c=1&d=2")
@@ -363,6 +366,7 @@ def test_endereco_comum_continua_link_no_detalhe(client, superusuario, conta):
     assert f'<a href="{endereco}"> {endereco} </a>' in html
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-CTA-011")
 def test_endereco_na_lista_do_crud_nao_cria_atributo(client, superusuario):
     TipoComissao.objects.create(
@@ -389,6 +393,7 @@ def test_endereco_de_confirmacao_de_email_nao_existe(client, conta):
     assert desligada.is_active is False
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-CTA-009")
 def test_email_de_recuperacao_leva_ao_endereco_do_portal(
     client, conta, settings, mailoutbox

@@ -1,6 +1,7 @@
 import re
 import socket
 
+from decouple import Csv
 from dj_database_url import parse as db_url
 from unipath import Path
 
@@ -32,10 +33,15 @@ FOLDER_DEBUG_CONTAINER = Path(
 )
 
 ALLOWED_HOSTS = ["localhost:5173", "localhost:5174", "*"]
+# O que vale neste servidor e os hosts do ambiente (docs/specs/infra/perfis.md, INFRA-PRF-038)
+ALLOWED_HOSTS = PERFIL.hosts_aceitos.aplicar(ALLOWED_HOSTS) + config(
+    "ALLOWED_HOSTS", default="", cast=Csv()
+)
 
 # BASE_URL = 'http://localhost'
 BASE_URL = config("BASE_URL", default="https://www.jatai.go.leg.br", cast=str)
 CSRF_TRUSTED_ORIGINS = [BASE_URL, "https://cmjatai.1doc.com.br"]
+CSRF_TRUSTED_ORIGINS = PERFIL.origens_confiaveis.aplicar(CSRF_TRUSTED_ORIGINS)
 
 # Teto de linhas do PDF exportado por quem não tem a permissão list_ do model
 # (docs/specs/core/saida-multiformato.md, CORE-MFO-029)
@@ -46,6 +52,7 @@ SESSION_COOKIE_SECURE = not DEBUG
 # https, colocar no nginx-> proxy_set_header X-Forwarded-Proto $scheme;
 
 LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = PERFIL.depois_de_sair
 LOGIN_URL = "/login/?next="
 
 INITIAL_VALUE_FORMS_UF = config("INITIAL_VALUE_FORMS_UF", default="")
@@ -186,6 +193,17 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 # Eventos de tarefa para o celery-exporter (docker/docker-compose-monitoring.yaml)
 CELERY_WORKER_SEND_TASK_EVENTS = True
 CELERY_TASK_SEND_SENT_EVENT = True
+# Tarefas que o portal agenda sozinho ao subir, fora do beat (cmj/videos/apps.py;
+# docs/specs/infra/perfis.md, INFRA-PRF-043)
+TAREFAS_DA_SUBIDA = PERFIL.tarefas_da_subida.aplicar(
+    ("cmj.videos.tasks.task_pull_youtube",)
+)
+# Se este servidor alcança serviços de fora dele; os commands que os usam a consultam
+# (cmj/core/services/s_saidas_externas.py; docs/specs/infra/perfis.md, INFRA-PRF-050)
+SAIDAS_EXTERNAS = PERFIL.saidas_externas.ligadas
+# Se o command conta_habilitar roda neste servidor (cmj/core/services/s_habilitacao_conta.py;
+# docs/specs/infra/perfis.md, INFRA-PRF-070)
+CONTAS_POR_COMANDO = PERFIL.contas_por_comando
 
 
 CACHES = {

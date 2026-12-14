@@ -22,3 +22,8 @@ def modulos(request):
     """``modulos.<nome>`` só existe com o módulo opcional neste servidor: a permissão não
     basta, porque o superusuário tem toda permissão (docs/specs/infra/perfis.md)."""
     return {"modulos": {modulo.nome: True for modulo in settings.MODULOS_ATIVOS}}
+
+
+def nome_do_perfil(request):
+    """O perfil de implantação, que o v6 lê na página (docs/specs/infra/perfis.md)."""
+    return {"nome_do_perfil": settings.NOME_DO_PERFIL}

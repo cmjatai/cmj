@@ -241,3 +241,24 @@ def test_raiz_da_api_lista_as_rotas_geradas_e_a_de_documento():
     assert "materia/materialegislativa" in rotas
     geradas = sum(len(m) for m in ApiViewSetConstrutor._built_sets.values())
     assert len(rotas) == geradas + 1
+
+
+@pytest.mark.spec("API-GER-047")
+def test_router_limitado_aos_apps_citados():
+    # na ordem pedida, que aqui é a contrária à do registro
+    router = ApiViewSetConstrutor.router(app_names=("cmj.draft", "sapl.norma"))
+
+    prefixos = [prefixo for prefixo, _viewset, _basename in router.registry]
+    assert prefixos[0].startswith("draft/")
+    assert prefixos == [
+        prefixo
+        for app in ("draft", "norma")
+        for prefixo, _viewset, _basename in ApiViewSetConstrutor.router().registry
+        if prefixo.startswith(f"{app}/")
+    ]
+
+
+@pytest.mark.spec("API-GER-047")
+def test_app_citado_sem_viewset_interrompe_a_inicializacao():
+    with pytest.raises(ImproperlyConfigured, match="cmj.inexistente"):
+        ApiViewSetConstrutor.router(app_names=("cmj.draft", "cmj.inexistente"))

@@ -58,7 +58,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-003 [observado] A rota `/v6/draft` entrega a página a qualquer visitante, sem login nem
   permissão. O endereço anterior, `/v6/arq/draft`, leva a ela, e a troca é feita pelo roteador do v6.
   Quem barra os dados é a API. Sem acesso, a tela mostra o botão "+", o seletor vazio e a ajuda, sem
-  aviso. Evidência: `_frontend/v6/src/routers/index.js:75-88`,
+  aviso. Evidência: `_frontend/v6/src/routers/index.js:76-90`,
   `cmj/core/urls.py:108`, `cmj/core/views.py:116-117`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:101-107`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:126-138`.
@@ -293,7 +293,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   os demais metadados do PDF. Unir junta os sumários e põe o título do draft. Decompor não leva
   sumário. Um sumário malformado é descartado sem impedir a operação. Evidência:
   `cmj/draft/services/s_paginas_draft.py:110-118`, `cmj/draft/services/s_paginas_draft.py:121-132`,
-  `cmj/draft/services/s_paginas_draft.py:135-153`, `cmj/draft/services/s_paginas_draft.py:198-341`,
+  `cmj/draft/services/s_paginas_draft.py:135-153`, `cmj/draft/services/s_paginas_draft.py:344-433`,
   `cmj/draft/services/s_paginas_draft.py:344-433`.
 - ARQ-DFT-059 [implementado] As edições de um draft entram em fila: cada uma trava o draft e relê as
   mídias, e uma falha no meio desfaz o que ela gravou no banco. O PDF novo é gravado ao lado, com
@@ -374,8 +374,8 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   pixels, cerca de 1,7 vez a área do A2. As páginas em imagem são gravadas em disco de poucas em
   poucas, e a memória não cresce com o documento. Evidência:
   `cmj/draft/services/s_conversao_pdfa.py:29-74`, `cmj/draft/services/s_conversao_pdfa.py:77-87`,
-  `cmj/draft/services/s_conversao_pdfa.py:90-132`, `cmj/draft/services/s_conversao_pdfa.py:135-141`,
-  `cmj/draft/services/s_conversao_pdfa.py:144-172`, `cmj/draft/services/s_conversao_pdfa.py:175-184`,
+  `cmj/draft/services/s_conversao_pdfa.py:90-132`, `cmj/draft/services/s_conversao_pdfa.py:187-229`,
+  `cmj/draft/services/s_conversao_pdfa.py:187-229`, `cmj/draft/services/s_conversao_pdfa.py:187-229`,
   `cmj/draft/services/s_conversao_pdfa.py:187-229`.
 - ARQ-DFT-076 [implementado] Todos os modos invalidam assinatura digital, com confirmação
   (ARQ-DFT-062), e descartam anexos e campos de formulário, cujo valor fica só como texto da página.
@@ -470,7 +470,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   mas a API entrega no máximo 100 por página. A escolha não é guardada. Evidência:
   `_frontend/v6/src/modules/draft/DraftManageList.vue:17-36`,
   `_frontend/v6/src/modules/draft/DraftManageList.vue:133-134`,
-  `_frontend/v6/src/modules/draft/DraftManageList.vue:166-187`, `sapl/api/pagination.py:11`.
+  `_frontend/v6/src/modules/draft/DraftManageList.vue:205-210`, `sapl/api/pagination.py:11`.
 - ARQ-DFT-104 [acordado] O cartão mostra a imagem da página escolhida, o nome, o tamanho e um
   círculo: verde (99), amarelo, "Conversão Agendada" (10) ou "Convertendo" (20), ou vermelho (0).
   Quando a última conversão falhou, mostra o motivo. Conferido no navegador, com a API simulada; o
@@ -595,7 +595,7 @@ Tudo o que grava `Draft` ou `DraftMidia`.
 | Entrada | Evidência | O que grava | Quem chama |
 | --- | --- | --- | --- |
 | `POST draft/` | `cmj/api/views_draft.py:88-170` | Draft | botão "+" |
-| `PATCH draft/<id>/` (e PUT) | `autoapi/autoapi.py:765-770` | descrição | campo do título; PUT, nenhuma tela |
+| `PATCH draft/<id>/` (e PUT) | `autoapi/autoapi.py:782-787` | descrição | campo do título; PUT, nenhuma tela |
 | `DELETE draft/<id>/` | `cmj/draft/models.py:49-61` | apaga pasta, draft e mídias | lixeira da barra |
 | `POST draft/<id>/uploadfiles/` | `cmj/api/views_draft.py:99-118` | mídias, já em PDF | zona de envio |
 | `PATCH draft/<id>/unirmidias/` | `cmj/api/views_draft.py:137-147` | primeira mídia; apaga as demais | botão de unir |

@@ -5,11 +5,11 @@ from datetime import timedelta
 import boto3
 from django.apps import apps
 from django.conf import settings
-from django.core.management.base import BaseCommand
 from django.db.models import Q
 from django.db.models.signals import post_save
 from django.utils import timezone
 
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
 from cmj.utils import Manutencao
 
 
@@ -17,7 +17,7 @@ def _get_registration_key(model):
     return "%s_%s" % (model._meta.app_label, model._meta.model_name)
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
 
     s3c = None
     s3r = None

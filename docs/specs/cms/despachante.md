@@ -34,7 +34,7 @@ implementadas, com teste. As regras gerais da convivência estão em `roteiro.md
 - CMS-DSP-001 [implementado] `cmj/urls.py` expõe duas listas: a de todas as rotas do portal menos as
   do CMS, e a completa, que é a primeira seguida das rotas do CMS. A lista completa continua
   igual à de hoje, na mesma ordem.
-  Evidência: `cmj/urls.py:138-139`.
+  Evidência: `cmj/urls.py:139-140`.
 - CMS-DSP-002 [implementado] As rotas da troca de portal usam a lista sem o CMS e, depois dela, as
   rotas do CMS com as duas de conteúdo trocadas: cada uma mantém o padrão, lido da rota
   original e não redigitado, e o nome, e aponta para o despachante. As demais rotas do CMS
@@ -45,7 +45,7 @@ implementadas, com teste. As regras gerais da convivência estão em `roteiro.md
   Evidência: `cmj/v8/urls_raiz.py:123-124`.
 - CMS-DSP-004 [implementado] Sem o cookie da troca de portal, as rotas de conteúdo resolvem para as
   mesmas views de hoje: o despachante não está no caminho.
-  Evidência: `cmj/urls.py:139`.
+  Evidência: `cmj/urls.py:140`.
 - CMS-DSP-005 [implementado] O `cms` não importa o sigad para montar as rotas: quem monta recebe a
   lista de rotas e as views a trocar, e é o módulo das rotas da troca de portal que as informa.
   Evidência: `cmj/cms/services/s_despacho.py:216`, `cmj/v8/urls_raiz.py:47-51`.

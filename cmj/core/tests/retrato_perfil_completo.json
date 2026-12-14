@@ -170,5 +170,53 @@
     "cmj.api.serializers",
     "sapl.api.serializers"
   ],
-  "BANCO_DE_TESTE": "test_do_perfil"
+  "BANCO_DE_TESTE": "test_do_perfil",
+  "ALLOWED_HOSTS": [
+    "localhost:5173",
+    "localhost:5174",
+    "*"
+  ],
+  "BASE_URL": "https://portal.exemplo.invalid",
+  "CSRF_TRUSTED_ORIGINS": [
+    "https://portal.exemplo.invalid",
+    "https://cmjatai.1doc.com.br"
+  ],
+  "TAREFAS_DA_SUBIDA": [
+    "cmj.videos.tasks.task_pull_youtube"
+  ],
+  "LOGOUT_REDIRECT_URL": null,
+  "EMAIL_BACKEND": "cmj.utils.CmjEmailBackend",
+  "REDES_SOCIAIS": [
+    "telegram"
+  ],
+  "SAIDAS_EXTERNAS": true,
+  "CONTAS_POR_COMANDO": false,
+  "AWS_ACCESS_KEY_ID": "aws_access_key_id.exemplo.invalid",
+  "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key.exemplo.invalid",
+  "EMAIL_HOST": "email_host.exemplo.invalid",
+  "EMAIL_HOST_PASSWORD": "email_host_password.exemplo.invalid",
+  "EMAIL_HOST_USER": "email_host_user.exemplo.invalid",
+  "GEMINI_API_KEY": "gemini_api_key.exemplo.invalid",
+  "GOOGLE_RECAPTCHA_SECRET_KEY": "google_recaptcha_secret_key.exemplo.invalid",
+  "GOOGLE_RECAPTCHA_SITE_KEY": "google_recaptcha_site_key.exemplo.invalid",
+  "GOOGLE_URL_API_KEY": "google_url_api_key.exemplo.invalid",
+  "GOOGLE_URL_API_NEW_KEY": "google_url_api_new_key.exemplo.invalid",
+  "GOOGLE_URL_SHORTENER_KEY": "google_url_shortener_key.exemplo.invalid",
+  "HUGGINGFACEHUB_API_TOKEN": "huggingfacehub_api_token.exemplo.invalid",
+  "S3_CMJ_ACCESS_KEY_ID": "s3_cmj_access_key_id.exemplo.invalid",
+  "S3_CMJ_ENDPOINT_URL": "s3_cmj_endpoint_url.exemplo.invalid",
+  "S3_CMJ_SECRET_ACCESS_KEY": "s3_cmj_secret_access_key.exemplo.invalid",
+  "SOCIAL_AUTH_FACEBOOK_KEY": "social_auth_facebook_key.exemplo.invalid",
+  "SOCIAL_AUTH_FACEBOOK_SECRET": "social_auth_facebook_secret.exemplo.invalid",
+  "SOCIAL_AUTH_GOOGLE_OAUTH2_KEY": "social_auth_google_oauth2_key.exemplo.invalid",
+  "SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET": "social_auth_google_oauth2_secret.exemplo.invalid",
+  "SOCIAL_AUTH_TWITTER_KEY": "social_auth_twitter_key.exemplo.invalid",
+  "SOCIAL_AUTH_TWITTER_SECRET": "social_auth_twitter_secret.exemplo.invalid",
+  "TELEGRAM_API_HASH": "telegram_api_hash.exemplo.invalid",
+  "TELEGRAM_API_ID": "telegram_api_id.exemplo.invalid",
+  "TELEGRAM_CHAT_DEV_ID": "telegram_chat_dev_id.exemplo.invalid",
+  "TELEGRAM_CHAT_ID": "telegram_chat_id.exemplo.invalid",
+  "TELEGRAM_CMJATAI_BOT_KEY": "telegram_cmjatai_bot_key.exemplo.invalid",
+  "TELEGRAM_SESSION_STRING": "telegram_session_string.exemplo.invalid",
+  "TRANSFEREGOV_COLETA_INTERVALO": "3600"
 }

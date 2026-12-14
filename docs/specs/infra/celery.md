@@ -29,7 +29,7 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   `cmj.videos`, que agenda o `task_pull_youtube` com `inspect()`, retorna antes da chamada quando
   o processo é um worker; o agendamento continua no gunicorn e no daphne. `ProcessoAtual`
   reconhece o worker pela linha de comando (`celery ... worker` ou `python -m celery ... worker`,
-  como o `celery multi` o sobe). Evidência: `cmj/videos/apps.py:39`, `cmj/videos/apps.py:43`,
+  como o `celery multi` o sobe). Evidência: `cmj/videos/apps.py:43`, `cmj/videos/apps.py:47`,
   `cmj/core/services/s_processo.py:23`.
 - INFRA-CEL-002 [implementado] Na produção, seis nós: `tempo_real` (`cq_painelset`, 2 processos),
   `geral` (`celery` e `cq_core`, 4), `longas` (`cq_videos` e `cq_cms`, 3), `base` (`cq_base`, 3),

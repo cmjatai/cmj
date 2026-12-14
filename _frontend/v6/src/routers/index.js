@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '~@/stores/AuthStore'
 
 export const routes = [
   {
@@ -78,7 +79,8 @@ export const routes = [
             component: () => import('~@/modules/draft/DraftManage.vue'),
             meta: {
               title: 'Draft',
-              description: 'Oficina de PDFs'
+              description: 'Oficina de PDFs',
+              noIsolado: true
             }
           },
           {
@@ -140,7 +142,8 @@ export const routes = [
         component: () => import('~@/views/Error404.vue'),
         meta: {
           title: '404 - Not Found',
-          description: 'Page not found'
+          description: 'Page not found',
+          noIsolado: true
         }
       }
     ]
@@ -150,6 +153,13 @@ export const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// O perfil `isolado` só abre as rotas com `noIsolado` no meta; as demais levam ao Draft
+router.beforeEach((to) => {
+  if (!useAuthStore().temPortal && !to.meta.noIsolado) {
+    return { name: 'draft_manage' }
+  }
 })
 
 export default router

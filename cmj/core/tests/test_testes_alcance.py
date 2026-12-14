@@ -17,6 +17,7 @@ from django.core.management import call_command
 
 from cmj.core.services import s_testes_alcance
 from cmj.core.services.s_testes_alcance import (
+    Ambiente,
     ConfiguracaoDoAlcance,
     DiffDoBranch,
     ErroDeAlcance,
@@ -26,8 +27,12 @@ from cmj.core.services.s_testes_alcance import (
     Sentinela,
     ServicoDeAlcance,
 )
+from cmj.settings.perfil import PERFIS, EscolhaDoPerfil
 
 pytestmark = pytest.mark.django_db
+
+PUBLICO = Ambiente("PERFIL_DE_IMPLANTACAO=publico")
+ISOLADO = Ambiente("PERFIL_DE_IMPLANTACAO=isolado")
 
 CONFIGURACAO = ConfiguracaoDoAlcance(
     gatilhos=(
@@ -35,12 +40,12 @@ CONFIGURACAO = ConfiguracaoDoAlcance(
         Gatilho(
             "perfil de implantação",
             ("app/perfil.py",),
-            ("PERFIL_DE_IMPLANTACAO=publico", "PERFIL_DE_IMPLANTACAO=isolado"),
+            (PUBLICO, ISOLADO),
         ),
     ),
     ignorados=("_frontend/*/dist/*",),
     documentos=("docs/*", "*.md"),
-    ambiente_do_teste={"app/tests/test_so_publico.py": "PERFIL_DE_IMPLANTACAO=publico"},
+    ambiente_do_teste={"app/tests/test_so_publico.py": PUBLICO},
     paralelo_a_partir_de=3,
 )
 
@@ -306,6 +311,22 @@ def test_conftest_de_pasta_roda_a_pasta_e_nao_repete_arquivo_dela(repo):
     p = plano(repo, "mod/tests/conftest.py", "mod/tests/test_a.py")
 
     assert comandos(p) == ["python -m pytest mod/tests -n auto -rfE"]
+
+
+@pytest.mark.spec("INFRA-TST-014", "INFRA-TST-015")
+@pytest.mark.parametrize("arquivo", ["mod/tests/test_a.py", "mod/codigo.py"])
+def test_arquivo_com_ambiente_sai_a_parte_ainda_que_a_pasta_rode(repo, arquivo):
+    configuracao = dataclasses.replace(
+        CONFIGURACAO, ambiente_do_teste={"mod/tests/test_a.py": ISOLADO}
+    )
+
+    p = plano(repo, "mod/tests/conftest.py", arquivo, configuracao=configuracao)
+
+    pasta, a_parte = sorted(comandos(p), reverse=True)
+    assert pasta == "python -m pytest mod/tests -n auto -rfE"
+    assert a_parte.startswith(
+        "PERFIL_DE_IMPLANTACAO=isolado python -m pytest mod/tests/test_a.py"
+    )
 
 
 @pytest.mark.spec("INFRA-TST-011")
@@ -584,6 +605,22 @@ def test_gatilho_com_perfis_repete_a_suite_em_cada_perfil(repo):
     assert publico == "PERFIL_DE_IMPLANTACAO=publico " + sem_perfil
 
 
+@pytest.mark.spec("INFRA-TST-019")
+def test_ambiente_com_suite_propria_roda_so_a_parte_dele(repo):
+    so_a_pasta = dataclasses.replace(ISOLADO, suite=("mod/tests/*",))
+    nenhum = dataclasses.replace(PUBLICO, suite=("outra/tests/*",))
+    gatilho = Gatilho("perfil", ("app/perfil.py",), (so_a_pasta, nenhum))
+    configuracao = dataclasses.replace(CONFIGURACAO, gatilhos=(gatilho,))
+
+    p = plano(repo, "app/perfil.py", configuracao=configuracao)
+
+    inteira, isolado = comandos(p, degrau=3)
+    assert "app/tests/test_cap.py" in inteira
+    assert isolado == (
+        "PERFIL_DE_IMPLANTACAO=isolado python -m pytest mod/tests -n auto -rfE"
+    )
+
+
 @pytest.mark.spec("INFRA-TST-020")
 def test_arquivo_de_teste_ou_de_pasta_de_testes_nao_e_gatilho(repo):
     p = plano(repo, "base/tests/test_x.py", "base/tests/apoio.py")
@@ -816,19 +853,63 @@ def test_configuracao_do_projeto_e_lida_do_arquivo():
     assert configuracao.ignorado("_frontend/v8/dist/assets/a.js")
     assert any(g.dispara("conftest.py") for g in configuracao.gatilhos)
     assert not any(g.dispara("cmj/v8/views.py") for g in configuracao.gatilhos)
-    assert configuracao.ambiente_do_teste == {
-        "cmj/core/tests/test_perfil_publico.py": "PERFIL_DE_IMPLANTACAO=publico"
+    assert {
+        teste: ambiente.variaveis.split()[0]
+        for teste, ambiente in configuracao.ambiente_do_teste.items()
+    } == {
+        "cmj/arq/tests/test_fumaca_isolado.py": "PERFIL_DE_IMPLANTACAO=isolado",
+        "cmj/core/tests/test_perfil_publico.py": "PERFIL_DE_IMPLANTACAO=publico",
     }
 
 
+@pytest.mark.spec("INFRA-TST-015", "INFRA-TST-019")
+def test_os_ambientes_do_projeto_carregam_o_perfil_que_citam():
+    """O perfil que passa a exigir outra variável deixaria o comando impresso sem subir."""
+    gatilhos = ConfiguracaoDoAlcance.from_arquivo().gatilhos
+    ambientes = {ambiente for g in gatilhos for ambiente in g.ambientes}
+    carregados = set()
+
+    for ambiente in ambientes:
+        variaveis = dict(parte.split("=", 1) for parte in ambiente.variaveis.split())
+
+        def leitor(nome, default, cast):
+            return variaveis.get(nome, default)
+
+        carregados.add(EscolhaDoPerfil(leitor, PERFIS).perfil().nome)
+
+    assert carregados == {"publico", "isolado"}
+
+
+@pytest.mark.spec("INFRA-TST-015")
+def test_ambiente_que_a_configuracao_nao_define_e_recusado(tmp_path):
+    arquivo = tmp_path / "alcance.toml"
+    arquivo.write_text('[ambiente_do_teste]\n"a/tests/test_x.py" = "outro"\n')
+
+    with pytest.raises(ErroDeAlcance, match="não define: 'outro'"):
+        ConfiguracaoDoAlcance.from_arquivo(arquivo)
+
+
 @pytest.mark.spec("INFRA-TST-015", "INFRA-TST-042")
-@pytest.mark.parametrize("ambiente", ["A=b; rm -rf x", "a b", "$(x)=1", "SEM_VALOR="])
+@pytest.mark.parametrize(
+    "ambiente",
+    [
+        "A=b; rm -rf x",
+        "A=b rm",
+        "A=b  C=d",
+        "A=b\nrm",
+        "A=b\n",
+        "a b",
+        "$(x)=1",
+        "A=$(x)",
+        "SEM_VALOR=",
+    ],
+)
 def test_configuracao_recusa_ambiente_que_nao_e_nome_e_valor_simples(
     tmp_path, ambiente
 ):
     arquivo = tmp_path / "alcance.toml"
     arquivo.write_text(
-        f'[ambiente_do_teste]\n"app/tests/test_x.py" = {json.dumps(ambiente)}\n',
+        f"[ambientes.x]\nvariaveis = {json.dumps(ambiente)}\n",
         encoding="utf-8",
     )
 

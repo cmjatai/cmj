@@ -523,11 +523,15 @@ def recaptcha_confirmado(
     A chave e a resposta vão no corpo da requisição, não na URL, com tempo
     limite e sem novas tentativas, para o worker não ficar preso. Qualquer
     falha (rede, tempo esgotado, resposta fora do formato) conta como não
-    confirmado.
+    confirmado. Sem a chave, o Google recusaria: nem é consultado
+    (INFRA-PRF-049).
     """
     import json
 
     import urllib3
+
+    if not settings.GOOGLE_RECAPTCHA_SECRET_KEY:
+        return False
 
     http = urllib3.PoolManager()
     try:

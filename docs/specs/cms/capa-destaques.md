@@ -139,7 +139,7 @@ O `cms` não tem model de destaque ainda.
   largura, o texto da principal é 20% maior que o tamanho de base (D16). Em tela estreita, um
   fio a separa das demais.
 
-  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:361`, `_frontend/v8/src/css/temas/oficial/capa.css:646`, `_frontend/v8/src/css/temas/oficial/capa.css:659`, `_frontend/v8/src/css/temas/oficial/capa.css:683`.
+  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:361`, `_frontend/v8/src/css/temas/oficial/capa.css:646`, `_frontend/v8/src/css/temas/oficial/capa.css:683`, `_frontend/v8/src/css/temas/oficial/capa.css:683`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como

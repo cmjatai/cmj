@@ -11,7 +11,7 @@ from rest_framework.authentication import BasicAuthentication
 from cmj.core.admin_site import AdminDoPortal
 
 TELA, ADMIN = "/login/", "/django-admin/login/"
-OUVIDORIA = "/fale-conosco/ouvidoria_disabled"
+OUVIDORIA = pytest.param("/fale-conosco/ouvidoria_disabled", marks=pytest.mark.portal)
 SENHA = "senha-de-teste-123"
 LIMITE = 3
 
@@ -74,7 +74,12 @@ def test_telas_de_login_respeitam_o_limite(client, entrar, limite, equipe, url):
 
 @pytest.mark.spec("API-AUTH-011")
 @pytest.mark.parametrize(
-    "primeira, outra", [(TELA, ADMIN), (ADMIN, TELA), (OUVIDORIA, TELA)]
+    "primeira, outra",
+    [
+        (TELA, ADMIN),
+        (ADMIN, TELA),
+        pytest.param(*OUVIDORIA.values, TELA, marks=OUVIDORIA.marks),
+    ],
 )
 def test_as_telas_dividem_a_contagem(entrar, limite, equipe, primeira, outra):
     for _ in range(limite):
@@ -144,10 +149,12 @@ def test_nenhuma_rota_recebe_usuario_e_senha_no_cabecalho():
         if issubclass(classe, BasicAuthentication)
     }
 
-    assert len(views) > 100
+    # o portal tem centenas; o perfil isolado, umas trinta
+    assert len(views) > 20
     assert com_senha == set()
 
 
+@pytest.mark.portal
 @pytest.mark.spec("API-AUTH-016")
 @pytest.mark.parametrize("url", ["/api/enderecos.json", "/api/trecho.json/1"])
 def test_enderecos_abrem_com_a_sessao(client, equipe, url):

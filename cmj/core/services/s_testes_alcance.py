@@ -17,6 +17,7 @@ import tomllib
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 if __package__:
     from . import s_specs_check as specs
@@ -32,6 +33,36 @@ class ErroDeAlcance(Exception):
 
 
 # --- Configuração ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Ambiente:
+    """Value Object: as variáveis que vão à frente do comando e, se o ambiente só roda parte
+    da suíte de referência, os padrões dessa parte (INFRA-TST-015 e 019)."""
+
+    variaveis: str = ""
+    suite: tuple = ()
+
+    # o valor não aceita nada que o shell interprete
+    FORMATO: ClassVar = re.compile(
+        r"[A-Z_][A-Z0-9_]*=[\w.:/-]+(?: [A-Z_][A-Z0-9_]*=[\w.:/-]+)*", re.ASCII
+    )
+
+    @classmethod
+    def from_dados(cls, dados):
+        variaveis = dados["variaveis"]
+        if not cls.FORMATO.fullmatch(variaveis):
+            raise ErroDeAlcance(f"ambiente inválido na configuração: {variaveis!r}")
+        return cls(variaveis, tuple(dados.get("suite", ())))
+
+    def parte_da(self, suite):
+        if not self.suite:
+            return suite
+        return [
+            caminho
+            for caminho in suite
+            if any(fnmatch.fnmatchcase(caminho, padrao) for padrao in self.suite)
+        ]
 
 
 @dataclass(frozen=True)
@@ -70,17 +101,22 @@ class ConfiguracaoDoAlcance:
     ambiente_do_teste: dict = field(default_factory=dict)
     paralelo_a_partir_de: int = 8
 
-    RE_AMBIENTE = re.compile(r"^[A-Z_][A-Z0-9_]*=[\w.-]+$")
-
     @classmethod
     def from_arquivo(cls, caminho=ARQUIVO_DE_CONFIGURACAO):
         dados = tomllib.loads(Path(caminho).read_text(encoding="utf-8"))
+        ambientes = {
+            nome: Ambiente.from_dados(ambiente)
+            for nome, ambiente in dados.get("ambientes", {}).items()
+        }
         return cls(
             gatilhos=tuple(
                 Gatilho(
                     motivo=g["motivo"],
                     caminhos=tuple(g["caminhos"]),
-                    ambientes=tuple(cls._ambiente(a) for a in g.get("ambientes", ())),
+                    ambientes=tuple(
+                        cls._ambiente(ambientes, nome)
+                        for nome in g.get("ambientes", ())
+                    ),
                 )
                 for g in dados.get("gatilhos", ())
             ),
@@ -95,18 +131,17 @@ class ConfiguracaoDoAlcance:
             ignorados=tuple(dados.get("ignorados", ())),
             documentos=tuple(dados.get("documentos", ())),
             ambiente_do_teste={
-                teste: cls._ambiente(ambiente)
-                for teste, ambiente in dados.get("ambiente_do_teste", {}).items()
+                teste: cls._ambiente(ambientes, nome)
+                for teste, nome in dados.get("ambiente_do_teste", {}).items()
             },
             paralelo_a_partir_de=int(dados.get("paralelo_a_partir_de", 8)),
         )
 
     @classmethod
-    def _ambiente(cls, valor):
-        """Só ``NOME=valor`` simples: o texto vai à frente do comando impresso."""
-        if not cls.RE_AMBIENTE.match(valor):
-            raise ErroDeAlcance(f"ambiente inválido na configuração: {valor!r}")
-        return valor
+    def _ambiente(cls, ambientes, nome):
+        if nome not in ambientes:
+            raise ErroDeAlcance(f"ambiente que a configuração não define: {nome!r}")
+        return ambientes[nome]
 
     def ignorado(self, arquivo):
         return self._casa(arquivo, self.ignorados)
@@ -734,11 +769,19 @@ class MontadorDoPlano:
     def regras_tocadas(self, alvos):
         """Os comandos do degrau 2 (INFRA-TST-014 a 016)."""
         inteiros = {a.caminho for a in alvos if a.tipo == Alvo.PYTEST and not a.ids}
-        inteiros = {c for c in inteiros if not self._coberto(c, inteiros - {c})}
+        # o que tem ambiente próprio sai à parte, ainda que a pasta dele rode inteira
+        inteiros = {
+            c
+            for c in inteiros
+            if self._ambiente(c) or not self._coberto(c, inteiros - {c})
+        }
         cortados = defaultdict(set)
         for alvo in alvos:
             if alvo.tipo == Alvo.PYTEST and alvo.ids:
-                if alvo.caminho in inteiros or self._dentro_de(alvo.caminho, inteiros):
+                if alvo.caminho in inteiros or (
+                    not self._ambiente(alvo.caminho)
+                    and self._dentro_de(alvo.caminho, inteiros)
+                ):
                     continue
                 cortados[alvo.caminho] |= alvo.ids
 
@@ -766,7 +809,8 @@ class MontadorDoPlano:
         return passos
 
     def _ambiente(self, caminho):
-        return self.configuracao.ambiente_do_teste.get(Alvo.arquivo_de(caminho), "")
+        ambiente = self.configuracao.ambiente_do_teste.get(Alvo.arquivo_de(caminho))
+        return ambiente.variaveis if ambiente else ""
 
     @staticmethod
     def _dentro_de(caminho, pastas):
@@ -827,20 +871,27 @@ class MontadorDoPlano:
 
     def largo(self, disparados, pedido):
         """A suíte de referência, uma vez no ambiente corrente e uma em cada
-        ambiente que o gatilho declara (INFRA-TST-017 a 019)."""
+        ambiente que o gatilho declara, com a parte dela que vale nele
+        (INFRA-TST-017 a 019)."""
         if not disparados and not pedido:
             return []
-        suite = self._compactada(self.grafo.suite_de_referencia())
-        if not suite:
-            return []
+        suite = self.grafo.suite_de_referencia()
         porque = tuple(f"{a} ({g.motivo})" for a, g in disparados)
         if pedido:
             porque += ("pedido na linha de comando (--largo)",)
-        ambientes = sorted({a for _arq, g in disparados for a in g.ambientes})
-        return [
-            Passo(3, self._pytest(suite, ambiente=ambiente, paralelo=True), porque)
-            for ambiente in ["", *ambientes]
-        ]
+        ambientes = sorted(
+            {a for _arq, g in disparados for a in g.ambientes},
+            key=lambda ambiente: ambiente.variaveis,
+        )
+        passos = []
+        for ambiente in [Ambiente(), *ambientes]:
+            caminhos = self._compactada(ambiente.parte_da(suite))
+            if caminhos:
+                comando = self._pytest(
+                    caminhos, ambiente=ambiente.variaveis, paralelo=True
+                )
+                passos.append(Passo(3, comando, porque))
+        return passos
 
     def _compactada(self, caminhos):
         """Troca os arquivos de uma pasta pela pasta quando todos os testes dela

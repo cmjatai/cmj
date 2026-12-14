@@ -416,10 +416,27 @@ class ApiViewSetConstrutor:
             importlib.import_module(m)
 
     @classmethod
-    def router(cls, router_class=AutoapiRouter):
+    def built_sets_for(cls, app_names):
+        """O registro só dos apps citados, pelo ``name`` do ``AppConfig``. App sem viewset
+        registrado interrompe a inicialização: a rota sumiria em silêncio."""
+        by_name = {app.name: app for app in cls._built_sets}
+        missing = [name for name in app_names if name not in by_name]
+        if missing:
+            raise ImproperlyConfigured(
+                f"autoapi: não há viewset registrado para {', '.join(missing)}."
+            )
+        return {by_name[name]: cls._built_sets[by_name[name]] for name in app_names}
+
+    @classmethod
+    def router(cls, router_class=AutoapiRouter, app_names=None):
+        """As rotas dos viewsets registrados. ``app_names`` limita aos apps citados; sem
+        ele, entram todos."""
         cls.check_service_contract()
         router = router_class()
-        for app, built_sets in cls._built_sets.items():
+        registry = (
+            cls._built_sets if app_names is None else cls.built_sets_for(app_names)
+        )
+        for app, built_sets in registry.items():
             for model, viewset in built_sets.items():
                 router.register(
                     f"{app.label}/{model._meta.model_name}",

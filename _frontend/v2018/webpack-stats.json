@@ -73,15 +73,15 @@
       "path": "css/792.2657d7a9.css.gz",
       "publicPath": "/static/v2018/css/792.2657d7a9.css.gz"
     },
-    "css/app.6cc9ee4e.css": {
-      "name": "css/app.6cc9ee4e.css",
-      "path": "css/app.6cc9ee4e.css",
-      "publicPath": "/static/v2018/css/app.6cc9ee4e.css"
+    "css/app.364bda6c.css": {
+      "name": "css/app.364bda6c.css",
+      "path": "css/app.364bda6c.css",
+      "publicPath": "/static/v2018/css/app.364bda6c.css"
     },
-    "css/app.6cc9ee4e.css.gz": {
-      "name": "css/app.6cc9ee4e.css.gz",
-      "path": "css/app.6cc9ee4e.css.gz",
-      "publicPath": "/static/v2018/css/app.6cc9ee4e.css.gz"
+    "css/app.364bda6c.css.gz": {
+      "name": "css/app.364bda6c.css.gz",
+      "path": "css/app.364bda6c.css.gz",
+      "publicPath": "/static/v2018/css/app.364bda6c.css.gz"
     },
     "css/compilacao.37a8c069.css": {
       "name": "css/compilacao.37a8c069.css",
@@ -218,6 +218,24 @@
       "path": "fonts/Phosphor-Light.cc40d449.woff.gz",
       "publicPath": "/static/v2018/fonts/Phosphor-Light.cc40d449.woff.gz"
     },
+    "fonts/barlow-latin-400-normal.691b6fb3.woff2": {
+      "name": "fonts/barlow-latin-400-normal.691b6fb3.woff2",
+      "path": "fonts/barlow-latin-400-normal.691b6fb3.woff2",
+      "publicPath": "/static/v2018/fonts/barlow-latin-400-normal.691b6fb3.woff2",
+      "sourceFilename": "node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2"
+    },
+    "fonts/barlow-latin-ext-400-normal.388b2f91.woff2": {
+      "name": "fonts/barlow-latin-ext-400-normal.388b2f91.woff2",
+      "path": "fonts/barlow-latin-ext-400-normal.388b2f91.woff2",
+      "publicPath": "/static/v2018/fonts/barlow-latin-ext-400-normal.388b2f91.woff2",
+      "sourceFilename": "node_modules/@fontsource/barlow/files/barlow-latin-ext-400-normal.woff2"
+    },
+    "fonts/bootstrap-icons.e0a66dbc.woff2": {
+      "name": "fonts/bootstrap-icons.e0a66dbc.woff2",
+      "path": "fonts/bootstrap-icons.e0a66dbc.woff2",
+      "publicPath": "/static/v2018/fonts/bootstrap-icons.e0a66dbc.woff2",
+      "sourceFilename": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
+    },
     "fonts/fa-brands-400.583d10b7.woff2": {
       "name": "fonts/fa-brands-400.583d10b7.woff2",
       "path": "fonts/fa-brands-400.583d10b7.woff2",
@@ -235,6 +253,78 @@
       "path": "fonts/fa-solid-900.215131d6.woff2",
       "publicPath": "/static/v2018/fonts/fa-solid-900.215131d6.woff2",
       "sourceFilename": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2"
+    },
+    "fonts/fira-sans-latin-400-normal.763137b0.woff2": {
+      "name": "fonts/fira-sans-latin-400-normal.763137b0.woff2",
+      "path": "fonts/fira-sans-latin-400-normal.763137b0.woff2",
+      "publicPath": "/static/v2018/fonts/fira-sans-latin-400-normal.763137b0.woff2",
+      "sourceFilename": "node_modules/@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2"
+    },
+    "fonts/fira-sans-latin-ext-400-normal.7028fdd9.woff2": {
+      "name": "fonts/fira-sans-latin-ext-400-normal.7028fdd9.woff2",
+      "path": "fonts/fira-sans-latin-ext-400-normal.7028fdd9.woff2",
+      "publicPath": "/static/v2018/fonts/fira-sans-latin-ext-400-normal.7028fdd9.woff2",
+      "sourceFilename": "node_modules/@fontsource/fira-sans/files/fira-sans-latin-ext-400-normal.woff2"
+    },
+    "fonts/lato-latin-100-normal.5a773cf2.woff2": {
+      "name": "fonts/lato-latin-100-normal.5a773cf2.woff2",
+      "path": "fonts/lato-latin-100-normal.5a773cf2.woff2",
+      "publicPath": "/static/v2018/fonts/lato-latin-100-normal.5a773cf2.woff2",
+      "sourceFilename": "node_modules/@fontsource/lato/files/lato-latin-100-normal.woff2"
+    },
+    "fonts/lato-latin-300-normal.c5195215.woff2": {
+      "name": "fonts/lato-latin-300-normal.c5195215.woff2",
+      "path": "fonts/lato-latin-300-normal.c5195215.woff2",
+      "publicPath": "/static/v2018/fonts/lato-latin-300-normal.c5195215.woff2",
+      "sourceFilename": "node_modules/@fontsource/lato/files/lato-latin-300-normal.woff2"
+    },
+    "fonts/roboto-condensed-latin-ext-wght-italic.915ea045.woff2": {
+      "name": "fonts/roboto-condensed-latin-ext-wght-italic.915ea045.woff2",
+      "path": "fonts/roboto-condensed-latin-ext-wght-italic.915ea045.woff2",
+      "publicPath": "/static/v2018/fonts/roboto-condensed-latin-ext-wght-italic.915ea045.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-ext-wght-italic.woff2"
+    },
+    "fonts/roboto-condensed-latin-ext-wght-normal.9a30bc5d.woff2": {
+      "name": "fonts/roboto-condensed-latin-ext-wght-normal.9a30bc5d.woff2",
+      "path": "fonts/roboto-condensed-latin-ext-wght-normal.9a30bc5d.woff2",
+      "publicPath": "/static/v2018/fonts/roboto-condensed-latin-ext-wght-normal.9a30bc5d.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-ext-wght-normal.woff2"
+    },
+    "fonts/roboto-condensed-latin-wght-italic.2e86000c.woff2": {
+      "name": "fonts/roboto-condensed-latin-wght-italic.2e86000c.woff2",
+      "path": "fonts/roboto-condensed-latin-wght-italic.2e86000c.woff2",
+      "publicPath": "/static/v2018/fonts/roboto-condensed-latin-wght-italic.2e86000c.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-italic.woff2"
+    },
+    "fonts/roboto-condensed-latin-wght-normal.29db61fc.woff2": {
+      "name": "fonts/roboto-condensed-latin-wght-normal.29db61fc.woff2",
+      "path": "fonts/roboto-condensed-latin-wght-normal.29db61fc.woff2",
+      "publicPath": "/static/v2018/fonts/roboto-condensed-latin-wght-normal.29db61fc.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2"
+    },
+    "fonts/rubik-latin-ext-wght-italic.5b9c7609.woff2": {
+      "name": "fonts/rubik-latin-ext-wght-italic.5b9c7609.woff2",
+      "path": "fonts/rubik-latin-ext-wght-italic.5b9c7609.woff2",
+      "publicPath": "/static/v2018/fonts/rubik-latin-ext-wght-italic.5b9c7609.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/rubik/files/rubik-latin-ext-wght-italic.woff2"
+    },
+    "fonts/rubik-latin-ext-wght-normal.86979194.woff2": {
+      "name": "fonts/rubik-latin-ext-wght-normal.86979194.woff2",
+      "path": "fonts/rubik-latin-ext-wght-normal.86979194.woff2",
+      "publicPath": "/static/v2018/fonts/rubik-latin-ext-wght-normal.86979194.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/rubik/files/rubik-latin-ext-wght-normal.woff2"
+    },
+    "fonts/rubik-latin-wght-italic.61205b5a.woff2": {
+      "name": "fonts/rubik-latin-wght-italic.61205b5a.woff2",
+      "path": "fonts/rubik-latin-wght-italic.61205b5a.woff2",
+      "publicPath": "/static/v2018/fonts/rubik-latin-wght-italic.61205b5a.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-italic.woff2"
+    },
+    "fonts/rubik-latin-wght-normal.7b9378a5.woff2": {
+      "name": "fonts/rubik-latin-wght-normal.7b9378a5.woff2",
+      "path": "fonts/rubik-latin-wght-normal.7b9378a5.woff2",
+      "publicPath": "/static/v2018/fonts/rubik-latin-wght-normal.7b9378a5.woff2",
+      "sourceFilename": "node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2"
     },
     "img/Phosphor-Bold.503c4d01.svg": {
       "name": "img/Phosphor-Bold.503c4d01.svg",
@@ -2215,7 +2305,7 @@
       "js/npm.jquery-mask-plugin.3c7de68f.js",
       "js/npm.bootstrap-select.35ae2159.js",
       "js/774.99ebe57e.js",
-      "css/app.6cc9ee4e.css",
+      "css/app.364bda6c.css",
       "js/app.176ab0fd.js"
     ],
     "compilacao": [

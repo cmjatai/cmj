@@ -130,7 +130,9 @@
 // 1. Imports
 import { onMounted, ref, computed } from 'vue'
 import * as bootstrap from 'bootstrap'
+import { useAuthStore } from '~@/stores/AuthStore'
 // 2. Composables
+const authStore = useAuthStore()
 
 // 3. Props & Emits
 
@@ -195,9 +197,23 @@ const links = ref([
     texto: 'LegisBee'
   }
 ])
+// o menu do perfil `isolado`: a raiz do servidor leva cada um para onde ele trabalha
+const LINKS_DO_ISOLADO = [
+  {
+    icon: 'home',
+    link: '/',
+    texto: 'Início'
+  },
+  {
+    icon: 'file-pdf',
+    route: 'draft_manage',
+    texto: 'Draft'
+  }
+]
 
 // 5. Computed Properties
 const linksAtivos = computed(() => {
+  if (!authStore.temPortal) return LINKS_DO_ISOLADO
   return links.value.filter(link => link.route !== '' || link.link !== '')
 })
 

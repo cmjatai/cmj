@@ -65,7 +65,7 @@ Não foi executado:
   exercícios, se falhar, deixa a lista de exercícios vazia. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:3`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:589-597`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:618-620`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-004 [observado] Com as respostas, a LOA da rota vira o exercício principal e o único
   selecionado. Se a URL traz `loas=<ids>`, entram na seleção os ids que estão na lista de exercícios
   e são diferentes do principal. Em seguida o painel pede as opções dos filtros para a seleção
@@ -136,8 +136,8 @@ Não foi executado:
   resposta 404 das consultas, que é a de LOA sem prestação de contas (LOA-PCL-102), não é tratada
   como falha. Evidência: `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:25-32`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:75-82`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:290-296`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:618-620`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-105 [implementado] Falha na requisição do conteúdo de uma aba marca só aquela aba, que
   mostra "Não foi possível carregar." com o link "Tentar novamente" no lugar de "Carregando..."; as
   outras abas do cartão carregam normalmente. Tentar de novo refaz a carga das abas do cartão.
@@ -152,7 +152,7 @@ Não foi executado:
   v2018 nem as rotas `loa/entidade` e `loa/unidadeorcamentaria`. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:158-176`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:189-224`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:487-510`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`,
   `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:59-78`.
 - LOA-PCL-018 [observado] O tamanho da página da lista vem de `portalcmj_page_size` no
   `localStorage`, com padrão 10, e é gravado a cada troca. A chave não é exclusiva deste painel.

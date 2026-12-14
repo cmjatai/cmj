@@ -33,7 +33,7 @@ do app de vídeos está em transmissão. O registro é lido direto, sem passar p
 (`transmissao_ao_vivo`, `cmj/core/templatetags/common_cmj_tags.py:114`), e, com mais de um, vale
 o criado por último (`cmj/videos/models.py:41`). A data de criação do registro é a de publicação
 que a busca do canal devolve quando o acha, em geral o momento do agendamento, e não muda mais
-(`cmj/videos/functions.py:255`). O título do quadro é "TV Câmara - Ao Vivo". O player é um
+(`cmj/videos/functions.py:263`). O título do quadro é "TV Câmara - Ao Vivo". O player é um
 `iframe` do YouTube (`youtube.com/embed`), sem isolamento, carregado ao abrir a capa, com
 reprodução automática permitida.
 
@@ -63,9 +63,9 @@ registro e, na mesma execução, o documento da galeria (`cmj/videos/tasks.py:15
 depois revisita os que estão ao vivo a cada 5 minutos e os agendados na hora da estreia mais
 próxima, se ela cair na próxima hora, e, passada a estreia, a cada minuto
 (`cmj/videos/tasks.py:70` e `108` a `128`). A cada revisita, a publicação do documento passa a
-ser o início real da transmissão, quando há (`cmj/videos/functions.py:116`). O registro guarda o
+ser o início real da transmissão, quando há (`cmj/videos/functions.py:120`). O registro guarda o
 início e o fim reais da transmissão, mas não quando a coleta mudou o estado. A coleta só
-regrava o registro quando o serviço responde com sucesso (`cmj/videos/functions.py:54` a `56`):
+regrava o registro quando o serviço responde com sucesso (`cmj/videos/functions.py:58` a `56`):
 numa falha, como a cota esgotada, o registro fica com o estado anterior, e o que estava ao vivo
 continua a ser revisitado a cada 5 minutos (`cmj/videos/tasks.py:54` a `72`). Com `DEBUG`
 ligado a coleta não roda (`cmj/videos/functions.py:18`).
@@ -465,7 +465,7 @@ continua, com carregamento adiado e sem o endereço da página (CMS-CVI-044, D8)
   candidata para eles e tiraria da capa a sessão mais nova. Recomendação: (a).
   Decisão (2026-12-05, por delegação do responsável, na recomendação): (a).
 - D7. O registro preso em transmissão (CMS-CVI-011 e 012). A coleta só regrava o registro quando
-  o serviço responde com sucesso (`cmj/videos/functions.py:54` a `56`): numa falha, como a cota
+  o serviço responde com sucesso (`cmj/videos/functions.py:58` a `56`): numa falha, como a cota
   esgotada, o registro continua "ao vivo" até uma coleta dar certo (`cmj/videos/tasks.py:54` a
   `72`). Hoje esse registro aparece na capa, sem limite, como "TV Câmara - Ao Vivo". No
   histórico, a transmissão mais longa durou 13,1 horas, e 99,9% delas, até 10,6 horas. Opções:

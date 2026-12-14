@@ -75,13 +75,13 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
 - PADM-ACS-036 [observado] O cadastro de usuário mantém o usuário em uma área só: ao gravar com
   uma área diferente da atual, apaga os vínculos anteriores e cria o novo. O cadastro de
   operadores de uma área recusa repetir o usuário na mesma área, mas não confere se ele já opera
-  outra, e o banco não tem restrição que o impeça. Evidência: `cmj/core/forms_auth.py:382-393`,
+  outra, e o banco não tem restrição que o impeça. Evidência: `cmj/core/forms_auth.py:378-389`,
   `cmj/core/views.py:279-289`, `cmj/core/models.py:839-868`; um usuário, inativo, está em duas
   áreas, nenhuma delas com documentos (executado).
 - PADM-ACS-037 [acordado] Um usuário opera uma única área de trabalho. Confirmado pelo
   responsável em 2026-12-09. Onde o código fala em "primeira área" ou em "áreas do usuário"
   (PADM-ACS-009 e 017, PADM-PSQ-003), trata-se da mesma área. Evidência:
-  `cmj/core/forms_auth.py:382-393`.
+  `cmj/core/forms_auth.py:378-389`.
 
 ### Telas ligadas ao documento
 

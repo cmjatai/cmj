@@ -55,14 +55,18 @@ class TokenDaApi:
     def renovar(self, operador, conta):
         if not self.alcanca(operador, conta):
             raise PermissionDenied
-        with transaction.atomic():
-            # duas renovações ao mesmo tempo passam uma por vez
-            get_user_model().objects.select_for_update().get(pk=conta.pk)
-            self.tokens.filter(user=conta).delete()
-            token = self.tokens.create(user=conta)
+        token = self.trocar(conta)
         logger.info(
             "Token da API do usuário %s renovado pelo usuário %s.",
             conta.pk,
             operador.pk,
         )
         return token.key
+
+    def trocar(self, conta):
+        """Troca o token sem conferir quem pede: isso é de quem chama."""
+        with transaction.atomic():
+            # duas trocas ao mesmo tempo passam uma por vez
+            get_user_model().objects.select_for_update().get(pk=conta.pk)
+            self.tokens.filter(user=conta).delete()
+            return self.tokens.create(user=conta)

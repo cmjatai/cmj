@@ -10,10 +10,10 @@ from datetime import date
 
 import requests
 from django.conf import settings
-from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.utils.text import slugify
 
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
 from cmj.loa import models as LoaModels
 from cmj.utils import Manutencao, str2decimal
 
@@ -86,7 +86,7 @@ def sanitize_json_content(texto):
     return padrao.sub(sanitize_content, texto)
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
 
     def add_arguments(self, parser):
         parser.add_argument("--outfile", action="store_true", default=False)

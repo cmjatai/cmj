@@ -8,7 +8,12 @@ from pathlib import Path
 import pytest
 from decouple import Config, RepositoryEmpty
 
-from cmj.core.tests.processo_com_perfil import RAIZ, VARIAVEL, ProcessoComPerfil
+from cmj.core.tests.processo_com_perfil import (
+    CHAVES_EXTERNAS,
+    RAIZ,
+    VARIAVEL,
+    ProcessoComPerfil,
+)
 from cmj.settings.perfil import (
     MODULOS,
     PERFIS,
@@ -33,6 +38,7 @@ sys.path.insert(0, os.getcwd())
 os.environ["DJANGO_SETTINGS_MODULE"] = "cmj.settings"
 from cmj import settings
 from cmj.celery import app
+from cmj.core.tests.processo_com_perfil import CHAVES_EXTERNAS
 
 conexoes = {
     nome: {**conexao, "URL": conexao["URL"].rsplit("/", 1)[-1]}
@@ -51,6 +57,18 @@ carga = {
     "HAYSTACK_CONNECTIONS": conexoes,
     "DEFAULT_SERIALIZER_MODULE": settings.AUTOAPI["DEFAULT_SERIALIZER_MODULE"].split(","),
     "beat_schedule": app.conf.beat_schedule,
+    "ALLOWED_HOSTS": settings.ALLOWED_HOSTS,
+    "BASE_URL": settings.BASE_URL,
+    "CSRF_TRUSTED_ORIGINS": settings.CSRF_TRUSTED_ORIGINS,
+    "TAREFAS_DA_SUBIDA": settings.TAREFAS_DA_SUBIDA,
+    "LOGOUT_REDIRECT_URL": settings.LOGOUT_REDIRECT_URL,
+    "EMAIL_BACKEND": settings.EMAIL_BACKEND,
+    "REDES_SOCIAIS": settings.REDES_SOCIAIS,
+    "SAIDAS_EXTERNAS": settings.SAIDAS_EXTERNAS,
+    "CONTAS_POR_COMANDO": settings.CONTAS_POR_COMANDO,
+    "SESSION_COOKIE_SECURE": settings.SESSION_COOKIE_SECURE,
+    "TRANSFEREGOV_COLETA_INTERVALO": settings.TRANSFEREGOV_COLETA_INTERVALO,
+    **{nome: getattr(settings, nome) for nome in CHAVES_EXTERNAS},
     "BANCO_DE_TESTE": settings.DATABASES["default"]["TEST"]["NAME"],
 }
 modulos = [modulo.nome for modulo in settings.MODULOS_ATIVOS]
@@ -59,6 +77,12 @@ nome = settings.NOME_DO_PERFIL
 
 SCRIPT_DA_CARGA = SCRIPT_DAS_SETTINGS + """
 print(json.dumps({"carga": carga, "modulos": modulos, "nome": nome}))
+"""
+
+# Lê só as variáveis do processo, sem o .env do desenvolvimento
+SEM_DOTENV = """
+from decouple import AutoConfig
+AutoConfig._find_file = lambda self, pasta: ""
 """
 
 SCRIPT_DO_ASGI = SCRIPT_DAS_SETTINGS + """
@@ -124,6 +148,9 @@ def cargas():
     }
 
 
+CHAVE = "chave-de-teste-" * 4
+
+
 def modulo(nome, **campos):
     """Um módulo opcional de teste, com cada campo derivado do nome."""
     textos = {
@@ -151,6 +178,9 @@ class TestChave:
     @pytest.mark.parametrize("nome", ["completo", "publico", "isolado"])
     def test_a_variavel_escolhe_o_perfil(self, monkeypatch, nome):
         monkeypatch.setenv(VARIAVEL, nome)
+        monkeypatch.setenv("BASE_URL", "https://isolado.exemplo.invalid")
+        monkeypatch.setenv("SECRET_KEY", CHAVE)
+        monkeypatch.setenv("ALLOWED_HOSTS", "isolado.exemplo.invalid")
 
         assert self._escolher() is PERFIS[nome]
 
@@ -172,6 +202,118 @@ class TestChave:
 
         assert "completo, publico, isolado" in str(erro.value)
         assert repr(valor) in str(erro.value)
+
+    @pytest.mark.spec("INFRA-PRF-038")
+    @pytest.mark.parametrize(
+        "valor", [None, "", "  "], ids=["ausente", "vazia", "branco"]
+    )
+    def test_o_isolado_exige_o_endereco_e_os_hosts(self, monkeypatch, valor):
+        monkeypatch.setenv(VARIAVEL, "isolado")
+        monkeypatch.setenv("BASE_URL", "https://isolado.exemplo.invalid")
+        monkeypatch.setenv("SECRET_KEY", CHAVE)
+        monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
+        if valor is not None:
+            monkeypatch.setenv("ALLOWED_HOSTS", valor)
+
+        with pytest.raises(PerfilInvalido, match="exige no ambiente: ALLOWED_HOSTS "):
+            self._escolher()
+
+        monkeypatch.setenv("ALLOWED_HOSTS", "isolado.exemplo.invalid")
+        assert self._escolher() is PERFIS["isolado"]
+
+    @pytest.mark.spec("INFRA-PRF-038", "INFRA-PRF-072")
+    @pytest.mark.parametrize(
+        "variavel, valor, aceito",
+        [
+            ("BASE_URL", "https://isolado.exemplo.invalid", True),
+            ("BASE_URL", "https://isolado.exemplo.invalid:8443", True),
+            ("BASE_URL", "https://10.0.0.1", True),
+            # sem https, o navegador não devolve o cookie da sessão (INFRA-PRF-072)
+            ("BASE_URL", "http://10.0.0.1", False),
+            ("BASE_URL", "https://[::1]:8443", True),
+            # a origem que o navegador manda não tem barra no fim: ninguém entraria
+            ("BASE_URL", "https://isolado.exemplo.invalid/", False),
+            ("BASE_URL", "https://isolado.exemplo.invalid/portal", False),
+            ("BASE_URL", "isolado.exemplo.invalid", False),
+            ("BASE_URL", "https://", False),
+            ("BASE_URL", " https://isolado.exemplo.invalid", False),
+            ("ALLOWED_HOSTS", "isolado.exemplo.invalid,127.0.0.1", True),
+            (
+                "ALLOWED_HOSTS",
+                "isolado.exemplo.invalid, [::1] , .exemplo.invalid",
+                True,
+            ),
+            ("ALLOWED_HOSTS", "*", False),
+            ("ALLOWED_HOSTS", "isolado.exemplo.invalid,*", False),
+            ("ALLOWED_HOSTS", ",", False),
+            ("ALLOWED_HOSTS", "https://isolado.exemplo.invalid", False),
+        ],
+    )
+    def test_o_isolado_recusa_endereco_mal_formado(
+        self, monkeypatch, variavel, valor, aceito
+    ):
+        monkeypatch.setenv(VARIAVEL, "isolado")
+        monkeypatch.setenv("BASE_URL", "https://isolado.exemplo.invalid")
+        monkeypatch.setenv("SECRET_KEY", CHAVE)
+        monkeypatch.setenv("ALLOWED_HOSTS", "isolado.exemplo.invalid")
+        monkeypatch.setenv(variavel, valor)
+
+        if aceito:
+            assert self._escolher() is PERFIS["isolado"]
+        else:
+            with pytest.raises(PerfilInvalido, match=f"exige no ambiente: {variavel} "):
+                self._escolher()
+
+    @pytest.mark.spec("INFRA-PRF-071")
+    @pytest.mark.parametrize(
+        "valor, aceito",
+        [
+            (None, False),
+            ("", False),
+            # o padrão das settings e o prefixo das chaves que o startproject gera
+            ("insecure-secret-key", False),
+            (f"django-insecure-{CHAVE}", False),
+            (CHAVE[:49], False),
+            (CHAVE[:50], True),
+            ("x" * 60, False),
+            ("abcd" * 15, False),
+            ("abcde" * 12, True),
+            (f"{CHAVE} ", False),
+            (f"{CHAVE[:30]} {CHAVE[:30]}", False),
+            ("!@#$%^&*(-_=+)" * 4, True),
+        ],
+    )
+    def test_o_isolado_exige_uma_chave_propria(self, monkeypatch, valor, aceito):
+        monkeypatch.setenv(VARIAVEL, "isolado")
+        monkeypatch.setenv("BASE_URL", "https://isolado.exemplo.invalid")
+        monkeypatch.setenv("ALLOWED_HOSTS", "isolado.exemplo.invalid")
+        monkeypatch.delenv("SECRET_KEY", raising=False)
+        if valor is not None:
+            monkeypatch.setenv("SECRET_KEY", valor)
+
+        if aceito:
+            assert self._escolher() is PERFIS["isolado"]
+            return
+        with pytest.raises(PerfilInvalido, match="exige no ambiente: SECRET_KEY ") as e:
+            self._escolher()
+        assert not valor or valor not in str(e.value)
+
+    @pytest.mark.spec("INFRA-PRF-038", "INFRA-PRF-071")
+    @pytest.mark.parametrize("nome", ["completo", "publico"])
+    def test_os_outros_perfis_nao_exigem_variavel(self, monkeypatch, nome):
+        monkeypatch.setenv(VARIAVEL, nome)
+        monkeypatch.delenv("SECRET_KEY", raising=False)
+        monkeypatch.delenv("BASE_URL", raising=False)
+        monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
+
+        assert self._escolher() is PERFIS[nome]
+
+    @pytest.mark.spec("INFRA-PRF-038")
+    def test_o_isolado_sem_endereco_nao_sobe(self):
+        saida = ProcessoComPerfil("isolado", BASE_URL="").executar("manage.py", "check")
+
+        assert saida.returncode != 0
+        assert "exige no ambiente: BASE_URL (" in saida.stderr
 
     @pytest.mark.spec("INFRA-PRF-002")
     @pytest.mark.parametrize(
@@ -297,12 +439,58 @@ class TestCompleto:
             perfil.backends_de_login,
             perfil.conexoes_do_solr,
             perfil.agenda_do_beat,
+            perfil.tarefas_da_subida,
             perfil.rotas_de_websocket,
+            perfil.hosts_aceitos,
+            perfil.origens_confiaveis,
+            perfil.processadores_de_contexto,
         )
 
         for recorte in recortes:
             assert recorte.aplicar(("a", "b")) == ("a", "b")
         assert perfil.pastas_de_templates == ()
+        assert perfil.variaveis_exigidas == ()
+
+    @pytest.mark.spec("INFRA-PRF-038")
+    def test_os_hosts_do_ambiente_so_acrescentam(self, cargas):
+        hosts = ["localhost:5173", "localhost:5174", "*", "portal.exemplo.invalid"]
+
+        assert cargas["completo"]["carga"]["ALLOWED_HOSTS"] == hosts
+        assert cargas["publico"]["carga"]["ALLOWED_HOSTS"] == hosts
+
+    @pytest.mark.spec("INFRA-PRF-010", "INFRA-PRF-038")
+    def test_sem_o_ambiente_o_endereco_e_o_do_portal(self, settings):
+        processo = ProcessoComPerfil(DATABASE_URL_DEV=settings.DATABASE_URL_DEV)
+        for variavel in ("BASE_URL", "ALLOWED_HOSTS"):
+            processo.ambiente.pop(variavel)
+
+        carga = processo.ler(SEM_DOTENV + SCRIPT_DA_CARGA)["carga"]
+
+        assert carga["BASE_URL"] == "https://www.jatai.go.leg.br"
+        assert carga["ALLOWED_HOSTS"] == ["localhost:5173", "localhost:5174", "*"]
+        assert carga["CSRF_TRUSTED_ORIGINS"] == [
+            "https://www.jatai.go.leg.br",
+            "https://cmjatai.1doc.com.br",
+        ]
+
+    @pytest.mark.spec("INFRA-PRF-010", "INFRA-PRF-048")
+    def test_sem_o_ambiente_as_chaves_sao_vazias_e_o_email_e_o_do_portal(
+        self, settings
+    ):
+        processo = ProcessoComPerfil(DATABASE_URL_DEV=settings.DATABASE_URL_DEV)
+        for variavel in CHAVES_EXTERNAS:
+            processo.ambiente.pop(variavel)
+            processo.ambiente.pop(f"{variavel}_TEST", None)
+
+        carga = processo.ler(SEM_DOTENV + SCRIPT_DA_CARGA)["carga"]
+
+        assert {nome: carga[nome] for nome in CHAVES_EXTERNAS if carga[nome]} == {
+            "EMAIL_HOST": "smtp.jatai.go.leg.br",
+            "EMAIL_HOST_USER": "noreply@jatai.go.leg.br",
+        }
+        assert carga["EMAIL_BACKEND"] == "cmj.utils.CmjEmailBackend"
+        assert carga["SAIDAS_EXTERNAS"] is True
+        assert carga["REDES_SOCIAIS"] == []
 
     @pytest.mark.spec("INFRA-PRF-010")
     def test_o_retrato_acusa_o_que_sumiu_ou_mudou(self):
@@ -392,7 +580,17 @@ class TestIsolado:
         "AUTHENTICATION_BACKENDS",
         "TEMPLATES",
         "beat_schedule",
+        "ALLOWED_HOSTS",
+        "CSRF_TRUSTED_ORIGINS",
+        "TAREFAS_DA_SUBIDA",
+        "LOGOUT_REDIRECT_URL",
         "BANCO_DE_TESTE",
+        "EMAIL_BACKEND",
+        "REDES_SOCIAIS",
+        "SAIDAS_EXTERNAS",
+        "CONTAS_POR_COMANDO",
+        "TRANSFEREGOV_COLETA_INTERVALO",
+        *CHAVES_EXTERNAS,
     }
 
     @pytest.mark.spec("INFRA-PRF-030")
@@ -424,6 +622,68 @@ class TestIsolado:
     @pytest.mark.spec("INFRA-PRF-033")
     def test_nao_agenda_tarefa(self, cargas):
         assert cargas["isolado"]["carga"]["beat_schedule"] == {}
+
+    @pytest.mark.spec("INFRA-PRF-043")
+    def test_nao_agenda_tarefa_ao_subir(self, cargas):
+        assert cargas["isolado"]["carga"]["TAREFAS_DA_SUBIDA"] == []
+
+    @pytest.mark.spec("INFRA-PRF-046", "INFRA-PRF-047", "INFRA-PRF-048")
+    def test_ignora_as_chaves_de_servicos_de_fora(self, cargas):
+        carga = cargas["isolado"]["carga"]
+
+        assert all(cargas["completo"]["carga"][nome] for nome in CHAVES_EXTERNAS)
+        assert {nome: carga[nome] for nome in CHAVES_EXTERNAS} == dict.fromkeys(
+            CHAVES_EXTERNAS, ""
+        )
+        assert carga["EMAIL_BACKEND"] == "django.core.mail.backends.dummy.EmailBackend"
+        assert carga["REDES_SOCIAIS"] == []
+        assert carga["SAIDAS_EXTERNAS"] is False
+        assert carga["TRANSFEREGOV_COLETA_INTERVALO"] == "0"
+
+    @pytest.mark.spec("INFRA-PRF-046", "INFRA-PRF-072")
+    def test_fora_de_debug_ignora_as_chaves_e_a_sessao_pede_https(self, settings):
+        carga = ProcessoComPerfil(
+            "isolado", DEBUG="False", DATABASE_URL_PRD=settings.DATABASE_URL_DEV
+        ).ler(SCRIPT_DA_CARGA)["carga"]
+
+        assert [nome for nome in CHAVES_EXTERNAS if carga[nome]] == []
+        assert carga["SESSION_COOKIE_SECURE"] is True
+
+    @pytest.mark.spec("INFRA-PRF-070")
+    def test_so_ele_administra_contas_por_comando(self, cargas):
+        assert {
+            perfil
+            for perfil, lido in cargas.items()
+            if lido["carga"]["CONTAS_POR_COMANDO"]
+        } == {"isolado"}
+
+    @pytest.mark.spec("INFRA-PRF-038")
+    def test_o_endereco_e_so_o_do_ambiente(self):
+        carga = ProcessoComPerfil(
+            "isolado",
+            BASE_URL="https://isolado.exemplo.invalid",
+            ALLOWED_HOSTS="isolado.exemplo.invalid, 127.0.0.1",
+        ).ler(SCRIPT_DA_CARGA)["carga"]
+
+        assert carga["BASE_URL"] == "https://isolado.exemplo.invalid"
+        assert carga["ALLOWED_HOSTS"] == ["isolado.exemplo.invalid", "127.0.0.1"]
+        assert carga["CSRF_TRUSTED_ORIGINS"] == ["https://isolado.exemplo.invalid"]
+
+    @pytest.mark.spec("INFRA-PRF-058")
+    def test_os_templates_nao_recebem_o_que_e_do_login_social_nem_do_email(
+        self, cargas
+    ):
+        do_completo, do_isolado = (
+            cargas[perfil]["carga"]["TEMPLATES"][0]["OPTIONS"]["context_processors"]
+            for perfil in ("completo", "isolado")
+        )
+
+        assert do_isolado == menos(
+            do_completo,
+            "social_django.context_processors.backends",
+            "social_django.context_processors.login_redirect",
+            "sapl.context_processors.mail_service_configured",
+        )
 
     @pytest.mark.spec("INFRA-PRF-035")
     def test_os_templates_proprios_vem_antes_dos_do_v2018(self):

@@ -1,0 +1,16 @@
+{% load common_tags %}
+{% comment %}
+Um campo da tela de detalhe. O do portal troca o texto que parece endereço por áudio, vídeo, YouTube ou
+Facebook, e aqui nada é buscado fora do servidor (INFRA-PRF-053). O CRUD entrega o texto já montado em
+HTML, com listas e links: quem o monta escapa o que veio de alguém.
+{% endcomment %}
+{% if column.verbose_name or column.text %}
+  <div class="col-sm{% if column.span|is_digit %}-{{ column.span }}{% else %} {{ column.span }}{% endif %}">
+    <div id="div_id_{{ column.id }}" class="form-group">
+      <p class="control-label">{{ column.verbose_name }}</p>
+      <div class="controls">
+        <div class="{{ column.class_col|default:'form-control-static' }}">{{ column.text|safe|default:"" }}</div>
+      </div>
+    </div>
+  </div>
+{% endif %}

@@ -62,9 +62,10 @@ class LoginForm(AuthenticationForm):
             }
         ),
     )
+    # como foi digitada, sem limite nem corte (CORE-CTA-012)
     password = forms.CharField(
         label="Password",
-        max_length=30,
+        strip=False,
         widget=forms.PasswordInput(
             attrs={
                 "class": "form-control",
@@ -83,21 +84,18 @@ class CmjUserChangeForm(ModelForm):
     }
     old_password = forms.CharField(
         label="Senha atual",
-        max_length=50,
         strip=False,
         required=False,
         widget=forms.PasswordInput(),
     )
     new_password1 = forms.CharField(
         label="Nova senha",
-        max_length=50,
         strip=False,
         required=False,
         widget=forms.PasswordInput(),
     )
     new_password2 = forms.CharField(
         label="Confirmar senha",
-        max_length=50,
         strip=False,
         required=False,
         widget=forms.PasswordInput(),
@@ -243,7 +241,6 @@ class CmjUserAdminForm(ModelForm):
 
     new_password1 = forms.CharField(
         label="Nova senha",
-        max_length=50,
         strip=False,
         required=False,
         widget=forms.PasswordInput(),
@@ -252,7 +249,6 @@ class CmjUserAdminForm(ModelForm):
 
     new_password2 = forms.CharField(
         label="Confirmar senha",
-        max_length=50,
         strip=False,
         required=False,
         widget=forms.PasswordInput(),

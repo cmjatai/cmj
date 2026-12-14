@@ -1,5 +1,5 @@
 <template>
-  <div :class="['root-layout', !headerVisible ? 'no-header' : '', !sideLeftVisible ? 'no-sideleft' : '', !siderightVisible ? 'no-sideright' : '']">
+  <div :class="['root-layout', !headerVisible ? 'no-header' : '', !sideLeftVisible ? 'no-sideleft' : '', !siderightVisible || !$slots.sideright ? 'no-sideright' : '']">
     <header v-if="headerVisible">
       <div class="header-left d-md-none">
         <slot name="header-left" />
@@ -32,7 +32,7 @@
 
     <div
       class="sideright"
-      v-if="siderightVisible"
+      v-if="siderightVisible && $slots.sideright"
     >
       <slot name="sideright" />
     </div>

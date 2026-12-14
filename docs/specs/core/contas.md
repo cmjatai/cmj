@@ -1,10 +1,10 @@
 # Core: administração das contas de usuário
 
 Status: implementado
-Última verificação: 2026-12-14 (branch `crud-endereco-escapado`, sobre o commit `70f57b0b6`)
+Última verificação: 2026-12-14 (branch `arq-perfil-isolado`, sobre o commit `3e5cf9940`)
 Código principal: `cmj/core/services/s_alcance_conta.py`, `cmj/core/services/s_nome_conta.py`,
 `cmj/core/models.py`, `cmj/core/views_auth.py`, `cmj/core/views.py`, `cmj/core/forms_auth.py`, `cmj/core/admin.py`
-Testes: `cmj/core/tests/test_contas.py`
+Testes: `cmj/core/tests/test_contas.py`, `cmj/core/tests/test_senha_do_perfil.py`
 
 Quem administra contas alcança todas, menos as de superusuário, que só outro superusuário altera ou
 exclui. A regra fica num lugar só, o `AlcanceDaConta`, que as telas de usuário, o admin do Django e o
@@ -15,7 +15,7 @@ token da API consultam. O nome da conta é texto puro em todo o portal.
 - Editar e excluir conta em `/sistema/usuario` (`UserCrud`) e no admin do Django (`UserAdmin`).
 - Os campos que dão acesso à administração, `is_staff` e `is_superuser`, e o vínculo de login social.
 - O nome da conta, e como as telas o mostram.
-- Ligar a conta e recuperar a senha.
+- Ligar a conta, recuperar a senha e conferi-la nas telas de login.
 
 As permissões sobre o model de usuário (`core.change_user`, `core.delete_user`) continuam exigidas em
 cada ponto, antes desta regra.
@@ -59,11 +59,16 @@ cada ponto, antes desta regra.
   tela de usuários e o admin do Django recusam a gravação com uma mensagem. Evidência:
   `cmj/core/models.py:201-203`, `cmj/core/services/s_nome_conta.py:23-27`.
 - CORE-CTA-008 [implementado] Só quem administra contas liga e desliga uma conta. O portal não tem
-  endereço de confirmação por e-mail. Evidência: `cmj/core/forms_auth.py:240-242`.
+  endereço de confirmação por e-mail. Evidência: `cmj/core/forms_auth.py:238-240`.
 - CORE-CTA-009 [implementado] O e-mail de recuperação de senha leva ao endereço do portal
   (`BASE_URL`), qualquer que seja o `Host` da requisição que o pediu, no assunto, no texto e no
-  link. Evidência: `cmj/core/forms_auth.py:477-483`,
+  link. Evidência: `cmj/core/forms_auth.py:473-479`,
   `_templates/v2018/core/user/recuperar_senha_email.html:15`.
+- CORE-CTA-012 [implementado] A senha vale como foi digitada: nenhuma tela que a define ou confere limita o
+  tamanho dela nem retira os espaços das pontas. São `/login/`, a da ouvidoria, o login do v6, "Meu
+  perfil" e a de usuários. Evidência: `cmj/core/forms_auth.py:65-77`,
+  `cmj/core/forms_auth.py:85-102`,
+  `cmj/core/forms_auth.py:242-257`, `_frontend/v6/src/components/PortalCmjConnect.vue:35`.
 
 O token da API segue a mesma regra: API-AUTH-012 a 015, em [login.md](../api/login.md).
 
@@ -78,5 +83,7 @@ Nenhuma.
 ## Fora do escopo
 
 - Os grupos e as permissões que quem administra contas concede.
+- As contas do servidor isolado, criadas e habilitadas por comando:
+  [perfis.md](../infra/perfis.md) (INFRA-PRF-063 a 070).
 - A exclusão de usuário com registros ligados a ele: [arq-rede-interna.md](../infra/arq-rede-interna.md)
   (INFRA-ARQ-022 a 024).

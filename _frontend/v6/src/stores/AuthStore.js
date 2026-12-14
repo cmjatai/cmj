@@ -3,9 +3,15 @@ import Resources from '~@/utils/resources'
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
+    // o Django o escreve na página (base_v6.html): o `dist/` é o mesmo em todos os servidores
+    perfil: document.documentElement.dataset.perfil,
     data_connect: {}
   }),
   getters: {
+    // Telas, API e WebSocket do portal, que o perfil `isolado` não tem (docs/specs/infra/perfis.md)
+    temPortal: (state) => {
+      return state.perfil !== 'isolado'
+    },
     isAuthenticated: (state) => {
       return state.data_connect.is_authenticated || false
     },

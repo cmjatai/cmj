@@ -18,8 +18,26 @@ documentos = [
     "*.md",
 ]
 
+# Ambientes em que parte dos testes roda: `variaveis` vai à frente do comando (NOME=valor,
+# separados por um espaço). `suite`, se houver, é a parte da suíte de referência que vale nele.
+[ambientes.publico]
+variaveis = "PERFIL_DE_IMPLANTACAO=publico"
+
+[ambientes.isolado]
+# as que o perfil exige, com valores de teste
+variaveis = "PERFIL_DE_IMPLANTACAO=isolado BASE_URL=https://isolado.exemplo.invalid ALLOWED_HOSTS=isolado.exemplo.invalid SECRET_KEY=chave-de-teste-chave-de-teste-chave-de-teste-chave-de-teste"
+# o servidor não tem as rotas do portal: só o que ele põe no ar
+suite = [
+    "cmj/api/tests/*",
+    "cmj/arq/tests/*",
+    "cmj/core/tests/*",
+    "cmj/draft/tests/*",
+    "cmj/middleware/tests/*",
+    "cmj/utils/tests/test_processo_isolado.py",
+]
+
 # Gatilhos do degrau 3 (largo). Lista fechada: arquivo fora dela não dispara.
-# `ambientes` repete a suíte de referência com cada variável de ambiente citada.
+# `ambientes` repete a suíte de referência em cada um dos ambientes citados.
 [[gatilhos]]
 motivo = "configuração do pytest"
 caminhos = ["conftest.py", "pyproject.toml"]
@@ -31,7 +49,7 @@ caminhos = ["requirements/*"]
 [[gatilhos]]
 motivo = "perfil de implantação"
 caminhos = ["cmj/settings/perfil.py"]
-ambientes = ["PERFIL_DE_IMPLANTACAO=publico", "PERFIL_DE_IMPLANTACAO=isolado"]
+ambientes = ["publico", "isolado"]
 
 [[gatilhos]]
 motivo = "nó de base"
@@ -84,6 +102,7 @@ motivo = "fonte do v8 sem fonte de ícones"
 quando = ["_frontend/v8/src/*", "_frontend/v8/package.json", "_frontend/v8/vite.config.js"]
 testes = ["cmj/v8/tests/test_fontawesome.py::test_build_gera_os_arquivos_do_pacote_oficial"]
 
-# Arquivo de teste que só roda com uma variável de ambiente (NOME=valor).
+# Arquivo de teste que só roda num dos ambientes.
 [ambiente_do_teste]
-"cmj/core/tests/test_perfil_publico.py" = "PERFIL_DE_IMPLANTACAO=publico"
+"cmj/arq/tests/test_fumaca_isolado.py" = "isolado"
+"cmj/core/tests/test_perfil_publico.py" = "publico"

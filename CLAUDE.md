@@ -35,6 +35,7 @@ python -m pytest caminho --create-db                # se mudou model e a última
 python -m pytest caminho -n auto                    # em paralelo (pytest-xdist)
 python -m pytest -m "not slow"
 PERFIL_DE_IMPLANTACAO=publico python -m pytest cmj/core/tests/test_perfil_publico.py  # sem o arq
+# fumaça do perfil isolado: as variáveis que ele exige estão em docs/backend/convencoes.md
 
 # Formatação Python: só nos arquivos alterados
 python -m black <arquivos>
@@ -93,7 +94,7 @@ imprime os comandos de cada degrau, com o motivo de cada alvo (`docs/specs/infra
 | Caminho | Conteúdo |
 | --- | --- |
 | `cmj/settings/` | Settings por tema; `project.py` agrega, `apps.py` tem `SAPL_APPS` e `CMJ_APPS`, `perfil.py` escolhe o que vale no servidor |
-| `cmj/urls.py` | `ROOT_URLCONF` (`sapl/urls.py` não é usado). Com a troca de portal, as rotas saem de `cmj/v8/urls_raiz.py`, que inclui este |
+| `cmj/urls.py` | `ROOT_URLCONF` (`sapl/urls.py` não é usado). Com a troca de portal, as rotas saem de `cmj/v8/urls_raiz.py`, que inclui este. O perfil `isolado` tem as suas, em `cmj/urls_isolado.py`, uma lista explícita |
 | `cmj/mixins.py`, `cmj/utils/` | Mixins de models e views, relatórios (`utils_report.py`), PDF, IA (`genia`) |
 | `cmj/middleware/` | Middlewares próprios, entre eles o `EndpointRestrictionMiddleware` |
 | `cmj/core` | `User`, auditoria, áreas de trabalho, OCR, rotas `/v6/` e `/app/` |
@@ -220,7 +221,9 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   migration). Não refatore o legado sem pedido.
 - **Testes**: os testes Python de cada app ficam na pasta `tests/` dele (`<app>/tests/test_*.py`),
   nunca soltos no app nem num `tests.py`. Pasta `tests/` nova leva `__init__.py`.
-- **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`.
+- **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`. Chave ou endereço de serviço
+  de fora do servidor, com `PERFIL.saidas_externas.chave`; command que fala com um deles herda de
+  `ComandoDeSaidaExterna` (`docs/specs/infra/perfis.md`).
 - **Estilo Python**: black (padrão, sem config no repo) e isort com `--profile black`.
 
 ## Convenções do frontend
@@ -281,7 +284,8 @@ couber no prazo.
 - **Banco de teste**: o `conftest.py` o apaga no fim de toda execução, apesar do `--reuse-db`. Só a
   execução interrompida o deixa para trás, e a seguinte o reaproveita: se um model mudou, use
   `--create-db`. Ele é por checkout: `test_cmj` no principal e `test_cmj_<nome>` em cada worktree de
-  `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME` sobrescreve). Fora do perfil `completo`, o nome ganha o do perfil (`test_cmj__publico`).
+  `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME` sobrescreve). Fora do perfil `completo`, o nome ganha o do perfil
+  (`test_cmj__publico`).
 - **Testes ignorados**: veja `collect_ignore_glob` em `conftest.py`.
 - **Cache em DEBUG é `DummyCache`**: locks com `cache.add` sempre passam e nada fica em cache.
 - **Host x container**: fora do container, alguns fluxos executam a função da task de forma
@@ -325,8 +329,8 @@ couber no prazo.
   `pytest`, a conexão por socket Python a destino que não seja local, de rede privada ou host das
   settings (banco, Redis, Solr) (`vigia_de_rede`): o teste que tenta é reprovado, mesmo que o
   código engula o erro. A única exceção é o teste de contrato com a API do Transferegov, que só
-  roda com `-m transferegov_api_real` (`docs/specs/transferegov/coleta.md`). Script fora do
-  `pytest` não tem essa proteção.
+  roda com `-m transferegov_api_real` (`docs/specs/transferegov/coleta.md`). Na fumaça do perfil
+  `isolado`, nem a rede privada passa. Script fora do `pytest` não tem essa proteção.
 - Não edite `collected_static/`, `__notebooks_private/`, `cmj/legacy_cep/`.
 - Não reformate arquivos inteiros fora do escopo da tarefa.
 
@@ -368,9 +372,15 @@ alterar):
   `cmj/celery.py` e do `cmj/asgi.py` seguem inteiras, e o perfil entrega o recorte. O arq é módulo
   opcional: código comum não importa `cmj.arq`, percorre `settings.MODULOS_ATIVOS` (nos templates,
   `modulos.arq`), e o que é dele fica em módulo próprio, citado no catálogo; teste que o importa fica em
-  `cmj/arq/tests`. O `cmj/core/tests/test_arquitetura_modulos.py` reprova o contrário. Antes de mexer em
-  `cmj/settings/perfil.py`, de usar algo do arq fora dele ou de renomear middleware, backend de login
-  ou rota de WebSocket.
+  `cmj/arq/tests`. O `cmj/core/tests/test_arquitetura_modulos.py` reprova o contrário. O `isolado` só
+  responde nas rotas de `cmj/urls_isolado.py`, exige `BASE_URL`, `ALLOWED_HOSTS` e `SECRET_KEY` no
+  ambiente e não procura serviço externo algum, mesmo com as chaves no ambiente. As contas dele são
+  criadas e habilitadas por `conta_habilitar`, que só roda nele. A fumaça dele
+  (`cmj/arq/tests/test_fumaca_isolado.py`) só aceita três tarefas na fila e rede só com o próprio
+  servidor. Marcadores: `perfil_isolado` (só roda nele) e `portal` (teste de tela ou rota que ele não
+  tem). Antes de mexer em
+  `cmj/settings/perfil.py`, de usar algo do arq fora dele, de renomear middleware, backend de login ou
+  rota de WebSocket, ou de mudar o padrão de uma rota de login, usuários, auditoria ou `/v6/`.
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código
   importado pelas rotas não consulta o banco. Antes de mexer em `docker/gunicorn.conf.py` ou criar
   formulário com escolhas vindas do banco.
@@ -401,8 +411,8 @@ alterar):
 - `core/trecho.md`: `Trecho` no CRUD gerado, `BuscaTextual` e `search` com relação múltipla.
   Antes de mexer na busca de endereços ou migrar outro CRUD do legado.
 - `core/contas.md`: conta de superusuário só administrada por superusuário (`AlcanceDaConta`), nas
-  telas de usuário, no admin do Django e no token, nome da conta sem marcação (`NomeDaConta`) e
-  recuperação de senha. Antes de criar outro ponto que altere conta.
+  telas de usuário, no admin do Django e no token, nome da conta sem marcação (`NomeDaConta`),
+  recuperação de senha e tela de login que não corta a senha. Antes de criar outro ponto que altere conta.
 - `core/unicidade.md`: `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`.
 - `core/saida-multiformato.md`: exportação CSV, XLSX, JSON e PDF das listas e pesquisas
   (`MultiFormatOutputMixin`).

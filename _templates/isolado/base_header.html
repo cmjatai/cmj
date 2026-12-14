@@ -1,0 +1,37 @@
+{% load webpack_static from webpack_loader %}
+<nav class="navbar navbar-topo navbar-dark" aria-label="Identificação">
+  <div class="d-flex container{{fluid}} justify-content-between">
+    <div id="rowlogo" class="d-flex align-items-center">
+      <div id="portallogo">
+        <a class="navbar-brand" href="/">
+          <img alt="Brasão da Câmara Municipal de Jataí" src="{% webpack_static 'brasao/brasao_256.png' %}">
+          <div class="brand-name">
+            <span>Câmara Municipal de</span>
+            <span class="brand-cidade">Jataí</span>
+            <span class="brand-estado">Poder Legislativo</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    {% if user.is_authenticated %}
+      <div class="d-flex align-items-center">
+        <a class="btn btn-link text-white" href="{% url 'cmj.core:cmj_user_change' %}" title="Meu Perfil">
+          <i class="fas fa-user" aria-hidden="true"></i> {{ user.get_display_name }}
+        </a>
+        <form class="m-0" action="{% url 'cmj.core:logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link text-white">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair
+          </button>
+        </form>
+      </div>
+    {% elif request.path != '/login/' %}
+      <div class="d-flex align-items-center">
+        <a class="btn btn-link text-white" href="{% url 'cmj.core:login' %}">
+          <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Entrar
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</nav>

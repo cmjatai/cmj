@@ -1,6 +1,6 @@
 # V2018: estrutura do projeto
 
-Status: observado, com uma regra acordada (V2018-EST-060, a política de manutenção) e quatro implementadas (V2018-EST-016, 042, 043 e 044)
+Status: observado, com uma regra acordada (V2018-EST-060, a política de manutenção) e sete implementadas (V2018-EST-016 a 019, 042, 043 e 044)
 Última verificação: 2026-11-21 (commit `dc27ae6d6`)
 Código principal: `_frontend/v2018/vue.config.js`, `_frontend/v2018/package.json`, `_frontend/v2018/src/`, `cmj/settings/frontend.py`, `cmj/globalrules/views.py`, `_templates/v2018/base.html`
 Testes: `_frontend/v2018/tests/`, `cmj/globalrules/tests/test_service_worker.py`
@@ -67,12 +67,27 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   instala versões publicadas há mais de 7 dias, inclusive no rebuild. Evidência:
   `_frontend/v2018/.npmrc:2`.
 
+- V2018-EST-017 [implementado] O CSS dos três frontends não pede nada a outro servidor: nem fonte,
+  nem ícone, nem imagem, nem folha de estilo. No v2018, as fontes e o Bootstrap Icons vêm de pacotes
+  do npm e vão para `dist/v2018/fonts`; o v6 não baixa fonte de texto. Vale no portal e no servidor
+  sem internet ([perfis.md](../infra/perfis.md)): o `dist/` é o mesmo, e o endereço de quem lê o
+  portal não vai a terceiros por causa de uma fonte. Evidência:
+  `_frontend/v2018/src/__globals/2018/scss/_fontes.scss:1-47`,
+  `_frontend/v2018/src/__globals/2018/scss/header.scss:1`.
+- V2018-EST-018 [implementado] Cada família escrita no SCSS do v2018 tem o arquivo no build ou já vem
+  no sistema de quem lê, e nenhuma vai ao build sem uso. As do build são Lato, Graduate, Barlow, Fira
+  Sans, Roboto Condensed e Rubik, com o nome que o Google Fonts dava a elas, só com os caracteres
+  latinos. Evidência: `_frontend/v2018/src/__globals/2018/scss/_fontes.scss:27-43`.
+- V2018-EST-019 [implementado] A Lato tem só os pesos 100 e 300: o texto dela em peso normal sai no
+  300. Incluir o 400 mudaria a aparência das páginas. Evidência:
+  `_frontend/v2018/src/__globals/2018/scss/_fontes.scss:28-31`.
+
 ### Integração com o Django
 
 - V2018-EST-020 [observado] O Django lê os chunks pelo `webpack_loader`. Com `DEBUG`, usa
   `dev-webpack-stats.json` se o arquivo existir, e `webpack-stats.json` se não existir. Sem
-  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:117-127`,
-  `cmj/settings/frontend.py:170-174`.
+  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:121-131`,
+  `cmj/settings/frontend.py:174-178`.
 - V2018-EST-021 [observado] `base.html` carrega a entrada `app` em toda página que o estende, e a
   entrada `libsuserauth` só quando o usuário está autenticado. Evidência:
   `_templates/v2018/base.html:20-23`, `_templates/v2018/base.html:145-148`.
@@ -100,7 +115,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Sem `DEBUG`, nenhum dev server é consultado. Vale para v2018, v6 e v8. Evidência:
   `cmj/globalrules/views.py:46-55`.
 - V2018-EST-028 [observado] Sem `DEBUG`, `dist/` do v2018 entra em `STATICFILES_DIRS`, e os arquivos
-  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:162-167`.
+  saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:166-171`.
 
 - V2018-EST-029 [observado] Todo bundle pedido por nome literal num template é uma entrada do
   build. Um nome que não é entrada faz o `webpack_loader` falhar com `WebpackBundleLookupError`
@@ -241,6 +256,6 @@ Das de maior risco para as de menor.
   `docs/specs/loa/`.
 - Varredura de segurança do código dos módulos, inclusive os outros usos de `v-html`
   (`fora do recorte`: `_frontend/v2018/src/modules/pntp/PntpListItem.vue:1` e mais sete arquivos).
-- O SCSS e os temas de `src/__globals/2018`.
+- O SCSS e os temas de `src/__globals/2018`, menos de onde vêm as fontes (V2018-EST-017 a 019).
 - O backend da API.
 - O processo de rebuild e de deploy.

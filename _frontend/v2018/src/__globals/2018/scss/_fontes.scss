@@ -1,0 +1,47 @@
+// Fontes e ícones do portal, servidos por ele mesmo (docs/specs/v2018/estrutura.md, V2018-EST-017).
+// Os arquivos vêm dos pacotes @fontsource, e os @font-face são escritos aqui, e não importados dos
+// pacotes: as variáveis de lá têm outro nome de família ("Rubik Variable"), e o pacote inteiro
+// levaria ao build alfabetos que o portal não usa.
+//
+// Família nova: instale o pacote, declare os pesos usados e nada mais. O teste
+// tests/estrutura/fontes.spec.js confere os arquivos e reprova endereço de outro servidor.
+
+// Os mesmos recortes de caracteres do Google Fonts: o navegador só baixa o arquivo do recorte que a
+// página usa.
+$fontes-recortes: (
+  'latin-ext': 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
+  'latin': 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'
+);
+
+@mixin fonte($familia, $peso, $estilo, $recorte, $arquivo) {
+  @font-face {
+    font-family: $familia;
+    font-style: $estilo;
+    font-weight: $peso;
+    font-display: swap;
+    src: url('#{$arquivo}') format('woff2');
+    unicode-range: unquote(map-get($fontes-recortes, $recorte));
+  }
+}
+
+@each $recorte in map-keys($fontes-recortes) {
+  // Só os pesos 100 e 300: o texto em peso normal sai no 300, como sempre saiu.
+  @each $peso in 100, 300 {
+    @include fonte('Lato', $peso, normal, $recorte, '~@fontsource/lato/files/lato-#{$recorte}-#{$peso}-normal.woff2');
+  }
+
+  @include fonte('Barlow', 400, normal, $recorte, '~@fontsource/barlow/files/barlow-#{$recorte}-400-normal.woff2');
+  @include fonte('Fira Sans', 400, normal, $recorte, '~@fontsource/fira-sans/files/fira-sans-#{$recorte}-400-normal.woff2');
+
+  @each $estilo in normal, italic {
+    @include fonte('Roboto Condensed', 100 900, $estilo, $recorte, '~@fontsource-variable/roboto-condensed/files/roboto-condensed-#{$recorte}-wght-#{$estilo}.woff2');
+    @include fonte('Rubik', 300 900, $estilo, $recorte, '~@fontsource-variable/rubik/files/rubik-#{$recorte}-wght-#{$estilo}.woff2');
+  }
+}
+
+// A Graduate só existe no recorte latin.
+@include fonte('Graduate', 400, normal, 'latin', '~@fontsource/graduate/files/graduate-latin-400-normal.woff2');
+
+// Só o woff2: o service worker guarda todo arquivo do build, e o woff nunca seria usado.
+$bootstrap-icons-font-src: url('~bootstrap-icons/font/fonts/bootstrap-icons.woff2') format('woff2');
+@import '~bootstrap-icons/font/bootstrap-icons';

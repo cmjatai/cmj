@@ -14,6 +14,11 @@ from cmj.ouvidoria.forms import DenunciaForm
 pytestmark = [pytest.mark.django_db, pytest.mark.spec("LOA-PCT-069")]
 
 
+@pytest.fixture(autouse=True)
+def _com_a_chave(settings):
+    settings.GOOGLE_RECAPTCHA_SECRET_KEY = "chave-de-teste"
+
+
 def _google(resposta=None, erro=None):
     cliente = mock.Mock()
     if erro:
@@ -23,8 +28,7 @@ def _google(resposta=None, erro=None):
     return mock.patch("urllib3.PoolManager", return_value=cliente), cliente
 
 
-def test_consulta_manda_a_chave_no_corpo_com_tempo_limite(settings):
-    settings.GOOGLE_RECAPTCHA_SECRET_KEY = "chave-de-teste"
+def test_consulta_manda_a_chave_no_corpo_com_tempo_limite():
     trocado, cliente = _google(b'{"success": true}')
 
     with trocado:
@@ -57,6 +61,17 @@ def test_qualquer_falha_conta_como_nao_confirmado(google):
 
     with trocado:
         assert recaptcha_confirmado("token") is False
+
+
+@pytest.mark.spec("INFRA-PRF-049")
+def test_sem_a_chave_o_google_nao_e_consultado(settings):
+    settings.GOOGLE_RECAPTCHA_SECRET_KEY = ""
+    trocado, cliente = _google(b'{"success": true}')
+
+    with trocado:
+        assert recaptcha_confirmado("token") is False
+
+    assert not cliente.request.called
 
 
 class _Formulario(GoogleRecapthaFormMixin, forms.Form):

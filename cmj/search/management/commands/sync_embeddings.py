@@ -1,8 +1,8 @@
 from django.conf import settings
 from django.contrib.postgres.search import SearchVector
 from django.core.management import CommandError
-from django.core.management.base import BaseCommand
 
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
 from cmj.search.models import Embedding
 from cmj.search.tasks import task_sync_embeddings_textoarticulado_function
 from sapl.compilacao.models import (
@@ -12,7 +12,7 @@ from sapl.compilacao.models import (
 )
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
     help = (
         "Completa o índice do chat RAG: reindexa (chunks) textos articulados "
         "publicados e vetoriza os embeddings pendentes (sem vetor1536)."

@@ -24,6 +24,7 @@ from cmj.core.management.commands import bi, update_index_by_year
 from cmj.core.models import Bi, User
 from cmj.core.tests.processo_com_perfil import ProcessoComPerfil
 from cmj.core.views import BiView
+from cmj.core.views_entrada import EntradaView
 from cmj.core.views_estatisticas import get_numeros
 from cmj.draft.models import Draft, DraftMidia
 from cmj.globalrules import GROUP_ARQ_OPERADOR, map_rules
@@ -164,6 +165,24 @@ class TestOQueOModuloAcrescenta:
         import_module(modulo.serializers)
         assert import_string(modulo.bi)().model
         assert import_string(modulo.numeros)().colunas
+
+    @pytest.mark.spec("INFRA-PRF-040")
+    def test_a_entrada_do_arq_e_a_lista_de_classes(self, rf):
+        """Quem tem a permissão do catálogo abre a tela que ele cita."""
+        arq = MODULOS["arq"]
+        usuario = User.objects.create_user(
+            email="ana@exemplo.invalid", password="senha-de-teste-123"
+        )
+        app_label, codename = arq.permissao_da_tela.split(".")
+        usuario.user_permissions.add(
+            Permission.objects.get(content_type__app_label=app_label, codename=codename)
+        )
+        pedido = rf.get("/")
+        pedido.user = User.objects.get(pk=usuario.pk)
+
+        assert EntradaView.as_view()(pedido).url == "/arqadmin/classe"
+        tela = resolve("/arqadmin/classe").func.view_class
+        assert tela.permission_required == (arq.permissao_da_tela,)
 
     @pytest.mark.spec("INFRA-PRF-007")
     def test_as_telas_do_arq_vem_antes_das_do_cms(self):
@@ -370,6 +389,7 @@ class TestMenu:
 
         assert [item for item in self.ITENS if item not in html] == []
 
+    @pytest.mark.portal
     @pytest.mark.spec("INFRA-PRF-022")
     def test_sem_o_modulo_nem_o_superusuario_ve_o_arq(
         self, client, superusuario, sem_modulos
@@ -386,10 +406,11 @@ class TestMenu:
 
 class TestVersao:
     @pytest.mark.spec("INFRA-PRF-008")
-    def test_a_versao_diz_o_perfil_e_os_modulos(self):
+    def test_a_versao_diz_o_perfil_e_os_modulos(self, settings):
         conteudo = APIClient().get("/api/version").json()
 
-        assert (conteudo["perfil"], conteudo["modulos"]) == ("completo", ["arq"])
+        assert conteudo["perfil"] == settings.NOME_DO_PERFIL
+        assert conteudo["modulos"] == ["arq"]
 
     @pytest.mark.spec("INFRA-PRF-008")
     def test_a_versao_acompanha_as_settings(self, settings, sem_modulos):

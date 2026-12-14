@@ -261,11 +261,27 @@ O perfil é escolhido na carga do Django, e por isso cada um pede a própria exe
 python -m pytest cmj/arq cmj/core/tests/test_perfil.py cmj/core/tests/test_arquitetura_modulos.py
 PERFIL_DE_IMPLANTACAO=publico python manage.py check
 PERFIL_DE_IMPLANTACAO=publico python -m pytest cmj/core/tests/test_perfil_publico.py cmj/draft
+PERFIL_DE_IMPLANTACAO=isolado BASE_URL=https://isolado.exemplo.invalid \
+  ALLOWED_HOSTS=isolado.exemplo.invalid \
+  SECRET_KEY=chave-de-teste-chave-de-teste-chave-de-teste-chave-de-teste python manage.py check
+PERFIL_DE_IMPLANTACAO=isolado BASE_URL=https://isolado.exemplo.invalid \
+  ALLOWED_HOSTS=isolado.exemplo.invalid \
+  SECRET_KEY=chave-de-teste-chave-de-teste-chave-de-teste-chave-de-teste \
+  python -m pytest cmj/arq/tests/test_fumaca_isolado.py
+python -m pytest cmj/core/tests/test_perfil_isolado.py   # em qualquer perfil: abre o próprio processo
 ```
 
-- Rode as três ao mexer em `cmj/settings/perfil.py`, no que percorre `settings.MODULOS_ATIVOS` ou no que
+- Rode todas ao mexer em `cmj/settings/perfil.py`, no que percorre `settings.MODULOS_ATIVOS` ou no que
   o arq divide com o resto do portal. O CI não roda nenhuma delas.
-- Cada perfil tem o próprio banco de teste (`test_cmj` e `test_cmj__publico`).
+- O `isolado` não sobe sem `BASE_URL` (com `https://`), `ALLOWED_HOSTS` e `SECRET_KEY` (50 caracteres ou
+  mais) no ambiente.
+- Cada perfil tem o próprio banco de teste (`test_cmj`, `test_cmj__publico` e `test_cmj__isolado`).
+- `@pytest.mark.perfil_isolado`: o teste só roda no pytest do `isolado`, e nele o vigia de rede só deixa
+  passar o próprio servidor (loopback, banco, Redis e Solr). `@pytest.mark.portal`: o teste usa tela ou
+  rota que o `isolado` não tem, e é pulado nele. Ponha o segundo em teste novo de `cmj/core`, `cmj/arq`,
+  `cmj/draft`, `cmj/api` ou `cmj/middleware` que abra tela do portal.
+- Tarefa nova que o Draft, o arq ou as contas passem a enfileirar reprova a fumaça do `isolado` até
+  entrar na lista dela: confira antes se a fila tem nó nesse servidor.
 - No `publico`, a pasta `cmj/arq` fica fora da coleta. Teste que importa `cmj.arq` mora nela: em outro
   lugar, quebraria a coleta do perfil. O que depende do arq sem importá-lo é pulado quando
   `apps.is_installed("cmj.arq")` é falso (exemplo: `cmj/draft/tests/test_app_proprio.py`).
