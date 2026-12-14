@@ -54,6 +54,11 @@ Riscos de segurança (`-SEG-`):
 Cada teste aponta a regra que cobre com `@pytest.mark.spec("<ID>")` (marcador registrado em
 `pyproject.toml`). Para um arquivo inteiro: `pytestmark = [pytest.mark.spec("<ID>")]`.
 
+O `python manage.py testes_alcance` usa essas ligações para dizer até onde uma tarefa testa
+(`docs/specs/infra/testes.md`): a evidência `arquivo:linha` da regra, o `Código principal:` e o
+`Testes:` do cabeçalho decidem que testes rodam quando um arquivo muda. Evidência ou cabeçalho
+desatualizado deixa o teste fora do alcance.
+
 ## Checagem
 
 `python manage.py specs_check` cruza as specs com os testes e com as referências a IDs no

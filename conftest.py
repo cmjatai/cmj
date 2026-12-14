@@ -408,11 +408,51 @@ class ExcecaoDoVigia:
         return {ConfiguracaoDaColeta.from_settings().host}
 
 
+class SelecaoPorRegra:
+    """Com ``--spec-id``, só ficam na coleta os testes ligados a uma das regras
+    dadas por ``pytest.mark.spec`` (docs/specs/infra/testes.md, INFRA-TST-021)."""
+
+    OPCAO = "--spec-id"
+
+    def __init__(self, ids):
+        self.ids = frozenset(ids)
+
+    @classmethod
+    def from_config(cls, config):
+        valor = config.getoption(cls.OPCAO, default="") or ""
+        return cls(parte.strip() for parte in valor.split(",") if parte.strip())
+
+    def liga(self, item):
+        return any(
+            self.ids.intersection(marca.args) for marca in item.iter_markers("spec")
+        )
+
+    def aplicar(self, config, items):
+        if not self.ids:
+            return
+        dentro = [item for item in items if self.liga(item)]
+        fora = [item for item in items if not self.liga(item)]
+        if fora:
+            config.hook.pytest_deselected(items=fora)
+            items[:] = dentro
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        SelecaoPorRegra.OPCAO,
+        action="store",
+        default="",
+        metavar="ID[,ID...]",
+        help="Roda só os testes ligados a estas regras por pytest.mark.spec",
+    )
+
+
 def pytest_configure(config):
     _vigia_de_rede.instalar()
 
 
 def pytest_collection_modifyitems(config, items):
+    SelecaoPorRegra.from_config(config).aplicar(config, items)
     if ExcecaoDoVigia.pedida(config):
         return
     pular = pytest.mark.skip(

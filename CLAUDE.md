@@ -26,6 +26,7 @@ python manage.py makemigrations <app_label>
 python manage.py migrate                            # em dev não roda ao subir o container
 python manage.py runserver 0.0.0.0:9098             # backend no host (porta do launch.json)
 python manage.py specs_check                        # consistência das specs com testes e código
+python manage.py testes_alcance                     # até onde testar: os comandos de teste da tarefa, pelo diff
 
 # Testes (config em pyproject.toml: --no-migrations --reuse-db)
 python -m pytest caminho/do/teste.py
@@ -61,6 +62,31 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 `db-from-dev.sh` e `down.sh`. Portal em `https://localhost:8443`, Grafana em 3001 e Prometheus em
 9091. Detalhes, e o deploy blue/green da produção (`docker/deploy.sh`), em
 `docs/backend/monitoramento.md`.
+
+## Até onde testar
+
+Antes de rodar teste, rode `python manage.py testes_alcance`: ele lê o diff do branch e as specs e
+imprime os comandos de cada degrau, com o motivo de cada alvo (`docs/specs/infra/testes.md`).
+
+| Degrau | Quando | Repetição |
+| --- | --- | --- |
+| 0. Estático: `check`, migrations, `specs_check`, black e isort | sempre | livre |
+| 1. Foco: o teste da regra em mãos | durante a edição | livre; é o único que se repete |
+| 2. Regras tocadas: o que o comando lista | no fim de cada parte, antes do commit | uma vez |
+| 3. Largo: a suíte de referência | só com gatilho no diff ou a pedido | uma vez por branch, antes do squash, em segundo plano |
+
+- O que o comando não lista não roda. Se falta um teste, corrija a ligação na spec (evidência da
+  regra, `Código principal:` ou `Testes:`) em vez de rodar por fora.
+- Os degraus 2 e 3 não são laço de edição: depois de uma falha, corrija com o degrau 1 e rode de
+  novo só o que falhou.
+- Falha do degrau 3 cujo rastro não passa por arquivo do diff não é investigada: anote o teste e
+  avise.
+- Merge do `master` no branch não reabre degraus: só o degrau 2 dos arquivos com conflito
+  resolvido à mão.
+- Guarde a saída inteira num arquivo e leia uma vez: sem `-q` a mais (o `addopts` já tem um) e sem
+  cortar com `tail`.
+- Em sessão de ajustes pedidos um a um, os degraus 2 e 3 ficam para o fim.
+- A suíte inteira do projeto não roda: os testes antigos, fora das specs, têm falhas conhecidas.
 
 ## Mapa do projeto
 
@@ -352,6 +378,10 @@ alterar):
   que leva às linhas de log, id da requisição em todo log e contagem das respostas no primeiro
   middleware, que o alerta de 5xx lê. Antes de mexer no `500.html`, no `LOGGING`, na ordem dos
   middlewares ou no alerta de 5xx.
+- `infra/testes.md`: até onde testar. Degraus, alcance calculado pelo diff e pelo grafo das specs
+  (`testes_alcance`), gatilhos do degrau largo e sentinelas (`cmj/core/services/testes_alcance.toml`)
+  e a opção `--spec-id` do pytest. Antes de mexer no `conftest.py` da raiz, de criar gatilho ou de
+  escrever teste que varre o código inteiro (ele entra na lista de sentinelas).
 - `infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, `PORTALCMJ_VERSION`, tag do CI) e dos
   frontends (`<frontend>.AAAA.MM.N`, pelo `prebuild`, no service worker).
 - `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`) e CSRF, limite de

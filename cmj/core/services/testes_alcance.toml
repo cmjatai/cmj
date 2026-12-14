@@ -1,0 +1,89 @@
+# Configuração do alcance dos testes (docs/specs/infra/testes.md): o que não vem
+# do grafo das specs. Lida por cmj/core/services/s_testes_alcance.py.
+# Os padrões seguem o fnmatch: `*` também casa com `/`.
+
+# A partir de quantos arquivos de teste a chamada do pytest sai com `-n auto`.
+paralelo_a_partir_de = 8
+
+# Saída de build e arquivo gerado: não pedem teste.
+ignorados = [
+    "_frontend/*/dist/*",
+    "_frontend/*/package-lock.json",
+    "collected_static/*",
+]
+
+# Documento: só o degrau 0.
+documentos = [
+    "docs/*",
+    "*.md",
+]
+
+# Gatilhos do degrau 3 (largo). Lista fechada: arquivo fora dela não dispara.
+# `ambientes` repete a suíte de referência com cada variável de ambiente citada.
+[[gatilhos]]
+motivo = "configuração do pytest"
+caminhos = ["conftest.py", "pyproject.toml"]
+
+[[gatilhos]]
+motivo = "versão de dependência"
+caminhos = ["requirements/*"]
+
+[[gatilhos]]
+motivo = "perfil de implantação"
+caminhos = ["cmj/settings/perfil.py"]
+ambientes = ["PERFIL_DE_IMPLANTACAO=publico", "PERFIL_DE_IMPLANTACAO=isolado"]
+
+[[gatilhos]]
+motivo = "nó de base"
+caminhos = [
+    "cmj/mixins.py",
+    "sapl/crud/base.py",
+    "autoapi/*",
+    "autobase/*",
+    "cmj/middleware/*",
+]
+
+# Sentinelas: testes que varrem o código. Rodam no degrau 2 quando o diff tem arquivo
+# que casa com `quando`, mesmo que nenhuma spec ligue o arquivo ao teste.
+# `testes` aceita arquivo ou `arquivo::teste`.
+[[sentinelas]]
+motivo = "código comum não alcança módulo opcional"
+quando = ["*.py", "_templates/*"]
+testes = ["cmj/core/tests/test_arquitetura_modulos.py"]
+
+[[sentinelas]]
+motivo = "só a carga consulta o perfil de implantação"
+quando = ["autoapi/*.py", "autobase/*.py", "autocrud/*.py", "cmj/*.py", "sapl/*.py"]
+testes = ["cmj/core/tests/test_perfil.py::TestQuemConsulta"]
+
+[[sentinelas]]
+motivo = "toda fila declarada nas tasks tem nó"
+quando = ["cmj/*.py", "sapl/*.py", "docker/start_celery.sh", "docker/start-dev.sh"]
+testes = ["cmj/core/tests/test_celery_nos.py::test_toda_fila_declarada_nas_tasks_tem_no"]
+
+[[sentinelas]]
+motivo = "arquitetura do Draft"
+quando = ["cmj/draft/*.py", "cmj/api/views_draft.py"]
+testes = ["cmj/draft/tests/test_arquitetura.py"]
+
+[[sentinelas]]
+motivo = "arquitetura do zoneamento"
+quando = ["cmj/zoneamento/*"]
+testes = ["cmj/zoneamento/tests/test_arquitetura.py"]
+
+[[sentinelas]]
+motivo = "varreduras do v8"
+quando = ["cmj/v8/*.py", "_templates/v8/*"]
+testes = [
+    "cmj/v8/tests/test_arquitetura.py::test_pagina_publica_nao_dispara_tarefa_cara",
+    "cmj/v8/tests/test_arquitetura.py::test_templates_do_v8_nao_encobrem_nem_sao_encobertos",
+]
+
+[[sentinelas]]
+motivo = "fonte do v8 sem fonte de ícones"
+quando = ["_frontend/v8/src/*", "_frontend/v8/package.json", "_frontend/v8/vite.config.js"]
+testes = ["cmj/v8/tests/test_fontawesome.py::test_build_gera_os_arquivos_do_pacote_oficial"]
+
+# Arquivo de teste que só roda com uma variável de ambiente (NOME=valor).
+[ambiente_do_teste]
+"cmj/core/tests/test_perfil_publico.py" = "PERFIL_DE_IMPLANTACAO=publico"
