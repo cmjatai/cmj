@@ -121,7 +121,7 @@ todas as regras estão implementadas, com teste. As regras gerais estão em `ser
 
 - CMS-API-030 [implementado] O app `cms` é registrado na API gerada, e cada model tem a rota
   `/api/cms/<model>/`. Nenhum tem viewset escrito à mão nem action própria.
-  Evidência: `cmj/api/views_cms.py:11`, `cmj/api/views.py:49`.
+  Evidência: `cmj/api/views_cms.py:11`, `cmj/api/views.py:48`.
 - CMS-API-031 [implementado] Nenhum model do `cms` está no mapa público: o terceiro elemento das
   regras dele em `map_rules.py` é vazio.
   Evidência: `cmj/globalrules/map_rules.py:360`.

@@ -12,7 +12,7 @@
     <br>
 
     <a style="color: #ffffff; background-color: #02baf2; border-radius: 4px; padding: 7px 15px 6px 15px; text-decoration: none; text-transform: uppercase; font-weight: bold;"
-      href="https://{{ domain }}{% url 'cmj.core:recuperar_senha_confirma' uidb64=uid token=token %}">
+      href="{{ base_url }}{% url 'cmj.core:recuperar_senha_confirma' uidb64=uid token=token %}">
       Redefinir Senha
     </a>
   </div>

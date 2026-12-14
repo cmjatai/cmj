@@ -168,13 +168,13 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   ele, e `core/user` responde 404 a qualquer usuário, em qualquer método. Contas, senhas, grupos e
   permissões são administrados só pelas telas de usuário (`/sistema/usuario`). Nos demais models, a
   relação com usuário continua saindo como id, sem `expand` (API-SER-008). Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py:104-120`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py:110-140`.
 - API-ACS-040 [retirada] Substituída por API-ACS-041 e API-ACS-042.
 - API-ACS-041 [implementado] O registro de auditoria (`AuditLog`) não tem rota na API: o app `core`
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A
   auditoria é consultada só pela tela de pesquisa, que exige `base.list_appconfig`. Em
   `sigad/midia`, a relação com o registro de auditoria sai como id, sem `expand`. Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1020-1025`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1021-1026`.
 - API-ACS-042 [implementado] O registro de auditoria guarda o objeto serializado por inteiro, menos
   o campo `password`, que não é gravado para model nenhum. Os registros gravados antes dessa regra
   são limpos pelo command `auditlog_limpa_credenciais`, que retira só esse campo e mantém os
@@ -336,7 +336,6 @@ Nenhuma dúvida em aberto.
 ## Fora do escopo
 
 - Regras de negócio dos viewsets da LOA, do `painelset`, do `arq`, do `draft` e de `DocumentoViewSet`.
-- Login e token (`docs/specs/api/login.md`); `recria_token` exige `IsAdminUser`
-  (`sapl/api/views.py:22-24`) e não foi analisado além disso.
+- Login, token e a renovação dele (`RecriaTokenView`): [login.md](./login.md).
 - Campos devolvidos e `expand`: [serializacao.md](./serializacao.md). Filtros:
   [filtros.md](./filtros.md). Arquivos: [arquivos.md](./arquivos.md).

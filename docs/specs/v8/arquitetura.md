@@ -58,7 +58,7 @@ na página inicial do v2018.
   (`docs/specs/crud/layout.md`). Nenhum caminho relativo de `_templates/v8` existe em outro
   diretório de templates do projeto. Motivo: `_templates/v8` vem
   antes de `_templates/v2018` na busca (`cmj/settings/frontend.py:19-37`), e um `base.html` ou
-  `404.html` na raiz encobriria os do portal. Evidência: `cmj/v8/tests/test_arquitetura.py:84`.
+  `404.html` na raiz encobriria os do portal. Evidência: `cmj/v8/tests/test_arquitetura.py:85`.
 - V8-ARQ-004 [implementado] Todo cookie criado pelo v8 tem nome iniciado por `v8_` e `Path=/`. O
   `v8_portal` liga o v8 nas rotas do portal, e as preferências (`v8_tema`, `v8_modo`,
   `v8_sidebar` e as da barra de acessibilidade: `v8_contraste`, `v8_fonte` e `v8_vlibras`) valem também nas páginas do v8 que respondem nesses caminhos (V8-PORTAL-012). A

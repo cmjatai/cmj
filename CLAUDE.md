@@ -354,8 +354,10 @@ alterar):
   middlewares ou no alerta de 5xx.
 - `infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, `PORTALCMJ_VERSION`, tag do CI) e dos
   frontends (`<frontend>.AAAA.MM.N`, pelo `prebuild`, no service worker).
-- `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`), limite de tentativas e
-  CSRF.
+- `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`) e CSRF, limite de
+  tentativas de toda entrada por senha (`LimiteDeLogin`), inclusive a do admin do Django
+  (`AdminDoPortal`), e quem vê e renova o token de uma conta (`TokenDaApi`). Antes de criar outra
+  entrada por senha.
 - `api/` (as outras seis): `gerador.md` (registro, `@customize`, rotas, `Last-Modified`),
   `acesso.md` (permissões, anônimo, visibilidade), `serializacao.md` (campos, `expand`, `include`,
   `exclude`), `filtros.md`, `paginacao-custo.md` (`get_all`, medições, uso nos frontends) e
@@ -368,6 +370,9 @@ alterar):
   acesso). Antes de montar ou customizar o CRUD gerado de um model.
 - `core/trecho.md`: `Trecho` no CRUD gerado, `BuscaTextual` e `search` com relação múltipla.
   Antes de mexer na busca de endereços ou migrar outro CRUD do legado.
+- `core/contas.md`: conta de superusuário só administrada por superusuário (`AlcanceDaConta`), nas
+  telas de usuário, no admin do Django e no token, nome da conta sem marcação (`NomeDaConta`) e
+  recuperação de senha. Antes de criar outro ponto que altere conta.
 - `core/unicidade.md`: `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`.
 - `core/saida-multiformato.md`: exportação CSV, XLSX, JSON e PDF das listas e pesquisas
   (`MultiFormatOutputMixin`).

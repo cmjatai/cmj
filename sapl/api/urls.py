@@ -7,7 +7,7 @@ from cmj.api.views import (
     AppVersionView,
     DocumentoViewSet,
 )
-from sapl.api.views import SaplApiViewSetConstrutor, recria_token
+from sapl.api.views import RecriaTokenView, SaplApiViewSetConstrutor
 from sapl.api.views_schema import CachedSchemaAPIView
 
 from .apps import AppConfig
@@ -41,5 +41,9 @@ urlpatterns = [
     re_path(r"^api/version", AppVersionView.as_view()),
     re_path(r"^api/auth/token", AppTokenAuthView.as_view()),
     re_path(r"^api/auth/session", AppSessionAuthView.as_view()),
-    re_path(r"^api/recriar-token/(?P<pk>\d*)$", recria_token, name="recria_token"),
+    re_path(
+        r"^api/recriar-token/(?P<pk>\d*)$",
+        RecriaTokenView.as_view(),
+        name="recria_token",
+    ),
 ]

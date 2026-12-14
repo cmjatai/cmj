@@ -206,7 +206,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
 - LOA-CRUD-034 [observado] Cada campo do layout passa pelo `hook_<campo>` da view. Se o hook levanta
   exceção, é chamado de novo com os mesmos argumentos e, se falhar outra vez, uma terceira vez só
   com o objeto, já sem tratamento: um resumo com erro roda três vezes e termina em erro 500.
-  Evidência: `sapl/crispy_layout_mixin.py:343-361`.
+  Evidência: `sapl/crispy_layout_mixin.py:345-363`.
 - LOA-CRUD-035 [observado] O texto devolvido pelos hooks é inserido sem escape (`|safe`). Nos três
   resumos, os nomes vindos do banco passam pelo escape automático dos templates. Evidência:
   `_templates/v2018/crud/detail_column_widget.html:41`,
@@ -219,7 +219,7 @@ as classes internas `BaseMixin`, `ListView`, `CreateView`, `UpdateView` e `Detai
   a norma; com matéria sem norma, o link da matéria, com a epígrafe curta no lugar do nome
   (`hook_materia`, que o `get_column` chama ao montar `materia|fk_urlize_for_detail`), e "Processo
   Legislativo em Andamento"; sem matéria, fica vazio. Evidência: `cmj/loa/views/v_loa.py:346-371`,
-  `sapl/crispy_layout_mixin.py:332-347`.
+  `sapl/crispy_layout_mixin.py:334-349`.
 - LOA-CRUD-038 [observado] A LOA está em execução quando `rcl_previa` difere da RCL. Em execução, o
   detalhe mostra a RCL com "RCL de" e o ano anterior ao da LOA; senão, `rcl_previa` com "RCL de" e
   o ano de dois anos antes. Evidência: `cmj/loa/views/v_loa.py:373-391`.

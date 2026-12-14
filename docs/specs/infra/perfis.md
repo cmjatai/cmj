@@ -55,13 +55,13 @@ Os nós do Celery de cada servidor ficam nos scripts de subida
 - INFRA-PRF-004 [implementado] Cada lista continua escrita inteira no arquivo de sempre, e o perfil
   entrega o recorte dela. O recorte que cita um item que a lista não tem impede a subida: renomear um
   middleware não o devolve ao perfil que o retira. Evidência: `cmj/settings/perfil.py:30-44`,
-  `cmj/settings/apps.py:84`, `cmj/settings/auth.py:55`, `cmj/settings/middleware.py:26`,
+  `cmj/settings/apps.py:85`, `cmj/settings/auth.py:55`, `cmj/settings/middleware.py:26`,
   `cmj/settings/project.py:165`.
 - INFRA-PRF-005 [implementado] Módulo opcional é o app que pode faltar num perfil. O catálogo diz, só
   em texto, o que sai das settings junto com ele e o que ele acrescenta ao portal (INFRA-PRF-007). Tem
   um, o `arq`: o app `cmj.arq` e a conexão `cmjarq` do Solr. A setting `MODULOS_ATIVOS` diz quais o
   perfil tem. Evidência: `cmj/settings/perfil.py:81-117`,
-  `cmj/settings/perfil.py:136-152`, `cmj/settings/apps.py:85`.
+  `cmj/settings/perfil.py:136-152`, `cmj/settings/apps.py:86`.
 - INFRA-PRF-006 [acordado] No servidor, a variável fica no bloco `environment` do compose, versionado,
   com o valor por extenso, e não no `.env` do volume `cmj_data`. As duas cores leem esse arquivo, e
   todo processo novo o relê, como os nós do Celery que o deploy religa: um valor errado ali atingiria
@@ -74,14 +74,14 @@ Os nós do Celery de cada servidor ficam nos scripts de subida
   rotas de tela, antes das do CMS; os viewsets e os serializers da API; as regras do grupo; os models
   indexados e a conexão deles; a contagem do comando `bi`; a indexação por ano, com o campo de data que
   o índice informa; e a seção da página de números. Com o módulo, o resultado é o de antes de ele ser
-  opcional. Evidência: `cmj/urls.py:81-82`, `cmj/api/views.py:43-44`, `cmj/settings/drf.py:42-50`,
+  opcional. Evidência: `cmj/urls.py:81-82`, `cmj/api/views.py:42-43`, `cmj/settings/drf.py:42-50`,
   `cmj/globalrules/map_rules.py:471-476`, `cmj/haystack.py:30-41`,
   `cmj/core/management/commands/bi.py:34-35`,
   `cmj/core/management/commands/update_index_by_year.py:51-63`,
   `cmj/core/views_estatisticas.py:448-450`.
 - INFRA-PRF-008 [implementado] `/api/version` informa o nome do perfil, em `perfil`, e os módulos
   opcionais do servidor, em `modulos`, também a quem não entrou: o frontend é um só e precisa saber o
-  que mostrar. Evidência: `cmj/api/views.py:66-68`.
+  que mostrar. Evidência: `cmj/api/views.py:65-67`.
 - INFRA-PRF-009 [implementado] O pytest roda no perfil que a variável pede, e cada perfil tem o próprio
   banco de teste: o nome de sempre no `completo`, e com o perfil no fim nos outros, também quando o nome
   vem de `DATABASE_TEST_NAME`. A pasta de um módulo que o perfil não tem fica fora da coleta, e teste de
@@ -108,13 +108,13 @@ Os nós do Celery de cada servidor ficam nos scripts de subida
 - INFRA-PRF-021 [implementado] O `publico` sobe sem importar o arq: as telas de `/arqadmin/` e as
   rotas `/api/arq/` do módulo respondem 404, e as regras de acesso do grupo do arq não são
   carregadas. O endereço das telas cai no CMS, que não tem página nele. Evidência: `cmj/urls.py:81-82`,
-  `cmj/api/views.py:43-44`, `cmj/globalrules/map_rules.py:471-476`, `sapl/api/urls.py:18-21`.
+  `cmj/api/views.py:42-43`, `cmj/globalrules/map_rules.py:471-476`, `sapl/api/urls.py:18-21`.
 - INFRA-PRF-022 [implementado] Sem o módulo, o menu não mostra o ARQ nem ao superusuário, que tem
   toda permissão, até a de um app ausente: os templates recebem `modulos`, e o menu o confere antes da
   permissão. O link do Draft no menu direito continua. A página de estatísticas não traz a seção do arq
   nem soma a contagem que o comando `bi` guardou dele, como a de qualquer app que o servidor não tem,
   e os comandos que o contam ou indexam rodam sem ele. Evidência: `cmj/context_processors.py:21-24`,
-  `_templates/v2018/navbar/navbar_restrict_arq.yaml:2`, `cmj/core/views.py:877-888`,
+  `_templates/v2018/navbar/navbar_restrict_arq.yaml:2`, `cmj/core/views.py:878-889`,
   `cmj/core/views_estatisticas.py:448-450`, `cmj/core/management/commands/bi.py:34-35`,
   `cmj/core/management/commands/update_index_by_year.py:51-63`.
 - INFRA-PRF-023 [implementado] Trocar o perfil não altera o banco. O grupo do arq que ele já tem

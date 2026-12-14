@@ -54,7 +54,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
     CRUD gerado, que gravam por `POST` (D3);
   - o teste da V8-ARQ-069 procurava `ocr` em qualquer ponto do código do `cmj/v8`, e `autocrud`
     contém essas letras; ele passou a procurar o termo no começo de palavra, e a regra não mudou
-    (`cmj/v8/tests/test_arquitetura.py:598-608`).
+    (`cmj/v8/tests/test_arquitetura.py:602-612`).
 
 ## Regras
 

@@ -57,7 +57,7 @@ comparação.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
-  `cmj/settings/drf.py:4-33`, `cmj/api/views.py:123-126`, `docker/nginx/cmj_docker.conf:159-161`.
+  `cmj/settings/drf.py:4-33`, `cmj/core/services/s_limite_de_login.py:36-38`, `docker/nginx/cmj_docker.conf:159-161`.
 - API-CUS-024 [acordado] O limite de requisições por IP das rotas `/api` fica no proxy da frente, o
   nginx do host, e não na aplicação: ele vê o IP do cliente, atua antes de a requisição chegar aos
   containers e vale para todos eles. A aplicação não usa o throttling do DRF. A taxa é escolhida a
@@ -70,7 +70,7 @@ comparação.
 - API-CUS-006 [observado] (executado) Toda lista gerada faz 4 consultas fixas: configuração da casa,
   a da resposta condicional (API-GER-033), a contagem total e a página. A rota com visibilidade
   por registro e a requisição com `expand` não fazem a da resposta condicional (API-GER-034).
-  Evidência: `sapl/api/views.py:115-132`, `sapl/api/pagination.py:13-17`.
+  Evidência: `sapl/api/views.py:131-148`, `sapl/api/pagination.py:13-17`.
 - API-CUS-025 [acordado] A contagem total de cada lista e a montagem da resposta de `get_all` na
   memória ficam como estão, por decisão de 2026-11-22: a contagem é o que permite a paginação
   com total, a resposta condicional custa uma consulta (API-GER-033) e o `get_all` tem o teto de

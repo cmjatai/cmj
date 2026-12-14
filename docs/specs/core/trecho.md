@@ -60,7 +60,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
   refeito, porque o `save` roda antes dela na criação e antes da nova na alteração. A gravação é
   só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:447-486`.
 - CORE-TRE-003 [implementado] O `fields_search` do trecho inclui a UF do município, que o
-  `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py:583`.
+  `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py:598`.
 - CORE-TRE-004 [implementado] A busca textual padrão no `search` divide o texto em palavras, tira
   os acentos e exige cada palavra. Detalhes:
   - a comparação é `UPPER(search) LIKE`, e o índice trigram do model é sobre `UPPER(search)`,
@@ -70,9 +70,9 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
     migrada (D3).
 
   Evidência: `cmj/mixins.py:489-509`, `cmj/core/forms.py:183-207`,
-  `cmj/core/models.py:620-625`, `cmj/settings/drf.py:72`.
+  `cmj/core/models.py:635-640`, `cmj/settings/drf.py:72`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
-  Evidência: `cmj/core/views.py:184`.
+  Evidência: `cmj/core/views.py:185`.
 
 ### Telas
 
@@ -89,7 +89,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado e as do `CrudAux` bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e
   `UpdateView` dos FIXME.
-  Evidência: `cmj/core/views.py:123-142`.
+  Evidência: `cmj/core/views.py:124-143`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
   lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o
@@ -101,7 +101,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
   uma `UniqueConstraint` com `nulls_distinct=False`, no lugar do `unique_together` com o
   `CmjCleanMixin`. O banco a garante (`UNIQUE NULLS NOT DISTINCT`, migration `0012` do `core`), e
   ela vale também na validação: o form do v8 recusa com o erro do form, e a API gerada com 400,
-  pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py:598-617`,
+  pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py:613-632`,
   `cmj/core/migrations/0012_alter_trecho_unique_together_and_more.py:1-35`.
 - CORE-TRE-013 [implementado] A rota do `TrechoCrud` continua no ar, em `/sistema/core/trecho`,
   com e sem a troca de portal, e o comentário padrão dela aponta as telas do v8. O link do menu da

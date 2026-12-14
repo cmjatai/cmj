@@ -2,7 +2,7 @@
   "INSTALLED_APPS": [
     "daphne",
     "channels",
-    "django.contrib.admin",
+    "cmj.core.admin_config.AdminDoPortalConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

@@ -37,12 +37,12 @@ aparece só como inventário em [acesso.md](./acesso.md).
   `autoapi/autoapi.py:632-647`.
 - API-GER-002 [observado] O registro é um único dicionário de classe, `_built_sets`, indexado por
   app e model. `SaplApiViewSetConstrutor` e `CmjApiViewSetConstrutor` são a mesma classe e, por
-  isso, o mesmo registro. Evidência: `autoapi/autoapi.py:357`, `sapl/api/views.py:144`,
-  `cmj/api/views.py:33`.
+  isso, o mesmo registro. Evidência: `autoapi/autoapi.py:357`, `sapl/api/views.py:160`,
+  `cmj/api/views.py:32`.
 - API-GER-003 [observado] Só entra no registro o model cujo módulo é importado por
   `import_modules`: dez módulos `sapl.api.views_*` e doze de `cmj.api`. Cada módulo chama
   `build_class` ao ser importado. (executado) O resultado são 23 apps e 234 models. Evidência:
-  `sapl/api/views.py:147-160`, `cmj/api/views.py:35-51`.
+  `sapl/api/views.py:163-176`, `cmj/api/views.py:34-50`.
 - API-GER-004 [observado] `contenttypes` entra junto com `base`, `cerimonial` entra só com
   `Visitante` e `Visita`, e `core` entra sem o model de usuário e sem o registro de auditoria
   (API-ACS-039, 041); os demais apps entram com todos os models. (executado) Apps instalados
@@ -80,7 +80,7 @@ aparece só como inventário em [acesso.md](./acesso.md).
   `LastModifiedDecorator`, lido quando cada viewset é montado. `sapl/api/views.py` e
   `cmj/api/views.py` configuram o gancho antes do `import_modules`; um `build_class` que rodasse
   antes geraria viewsets sem o mixin, sem aviso. Evidência: `autoapi/autoapi.py:620`,
-  `sapl/api/views.py:145`, `cmj/api/views.py:34`.
+  `sapl/api/views.py:161`, `cmj/api/views.py:33`.
 - API-GER-046 [observado] Um segundo `build_class` para um model já registrado troca a entrada do
   registro, e o `@customize` aplicado antes se perde. Evidência: `autoapi/autoapi.py:632-647`.
 - API-GER-043 [implementado] `sapl/api/urls.py` monta um router só a partir do registro e inclui
@@ -174,50 +174,50 @@ aparece só como inventário em [acesso.md](./acesso.md).
   condicional vale só para a lista e o detalhe, em `GET` e `HEAD`, e só depois da autenticação, da
   permissão e do limite de requisições: quem recebe 401 ou 403 não recebe data nem 304. As actions
   e os métodos de escrita não passam por ela; `If-Unmodified-Since` numa escrita é ignorado.
-  Evidência: `sapl/api/views.py:38-66`, `sapl/api/views.py:77-83`, `sapl/api/views.py:135-141`,
+  Evidência: `sapl/api/views.py:54-82`, `sapl/api/views.py:93-99`, `sapl/api/views.py:151-157`,
   `autoapi/autoapi.py:620`.
 - API-GER-032 [implementado] No detalhe, a data é a do último registro de auditoria de criação ou
   alteração do objeto, buscado pelo tipo de conteúdo (app e model) e pelo id. Só há data quando o
   registro existe no `get_queryset` do viewset: id que não existe, ou que já foi excluído, responde
-  404 sem data. Evidência: `sapl/api/views.py:115-124`.
+  404 sem data. Evidência: `sapl/api/views.py:131-140`.
 - API-GER-033 [implementado] Na lista, a data é a do último registro de auditoria do model (app e
   model), de criação, alteração ou exclusão, qualquer que seja o filtro da requisição: toda
   gravação no model invalida todas as listas dele, e a exclusão de um item também. O registro de
   pesquisa da auditoria não conta. (executado) O cálculo custa uma consulta por lista e duas por
-  detalhe, sem montar o filterset de novo. Evidência: `sapl/api/views.py:46`,
-  `sapl/api/views.py:115-132`.
+  detalhe, sem montar o filterset de novo. Evidência: `sapl/api/views.py:62`,
+  `sapl/api/views.py:131-148`.
 - API-GER-034 [implementado] Não há resposta condicional, nem data na resposta, em quatro casos: a
   rota tem visibilidade por registro (`get_queryset` próprio, queryset filtrado ou serviço do
   model com `visiveis` ou `pode` próprios, o critério de API-SER-026); a requisição traz `expand`; o model não tem registro de auditoria; ou a última
   gravação é do mesmo segundo da resposta, que a precisão de segundo do cabeçalho não distinguiria.
-  Evidência: `sapl/api/views.py:84-105`.
+  Evidência: `sapl/api/views.py:100-121`.
 - API-GER-035 [implementado] A resposta 200 com data leva `Last-Modified` e
   `Cache-Control: private, no-cache`: o cliente revalida a cada uso e cache intermediário não a
   guarda. Com `If-Modified-Since` igual ou posterior à data, a resposta é 304, sem corpo, com os
-  mesmos dois cabeçalhos. Evidência: `sapl/api/views.py:52-75`.
+  mesmos dois cabeçalhos. Evidência: `sapl/api/views.py:68-91`.
 - API-GER-036 [implementado] O viewset pode trocar o cálculo definindo `last_modified_func`. O de
   matéria usa a maior data entre a da auditoria e o campo `data_ultima_atualizacao`: a do model
-  inteiro na lista e a da própria matéria no detalhe. Evidência: `sapl/api/views.py:107-113`,
+  inteiro na lista e a da própria matéria no detalhe. Evidência: `sapl/api/views.py:123-129`,
   `sapl/api/views_materia.py:230-239`.
 - API-GER-037 [implementado] O cálculo roda dentro do tratamento de erro do DRF. Valor inválido num
   filtro responde 400 em todas as rotas, inclusive `materia/materialegislativa` (API-FIL-010).
   Outro erro no cálculo vai para o log e a resposta sai sem data. Evidência:
-  `sapl/api/views.py:92-98`.
+  `sapl/api/views.py:108-114`.
 - API-GER-038 [acordado] Limites da data, aceitos em 2026-11-22: ela só acompanha o que a
   auditoria registra. Não muda com gravação por `QuerySet.update()` ou `bulk_*`, por requisição
   anônima, nem nos models que a auditoria não acompanha; não muda quando muda um objeto
   relacionado de que a resposta depende (o `__str__`, por exemplo), nem quando mudam as permissões
   do usuário, que alteram os campos que ele recebe. Nesses casos quem revalida pode receber 304
   com dado desatualizado. Evidência: `cmj/core/signals_functions.py:30-74`,
-  `sapl/api/views.py:107-132`.
+  `sapl/api/views.py:123-148`.
 - API-GER-039 [observado] (simulado) A busca da data da lista usa o índice da auditoria por app,
   model e data, criado para ela; a do detalhe usa o índice por tipo de conteúdo e id, que já
   existia. Numa tabela de rascunho com 5 milhões de linhas, no banco de teste, as duas responderam
   em menos de 0,1 ms. Sem o índice novo, a da lista levava 515 ms para um model com 62 mil
   registros, todos antigos. Criar o índice levou 9 s e ele ocupou 194 MB; a migration o cria
-  bloqueando as gravações da auditoria nesse intervalo. Evidência: `cmj/core/models.py:339-351`,
+  bloqueando as gravações da auditoria nesse intervalo. Evidência: `cmj/core/models.py:354-366`,
   `cmj/core/migrations/0010_auditlog_core_auditl_app_nam_3221fa_idx.py:13-21`,
-  `sapl/api/views.py:115-132`.
+  `sapl/api/views.py:131-148`.
 
 ## Riscos de segurança
 
@@ -240,4 +240,4 @@ Nenhuma dúvida em aberto.
 - Filtros gerados e ordenação: [filtros.md](./filtros.md).
 - Paginação, `get_all` e medições: [paginacao-custo.md](./paginacao-custo.md).
 - Actions que servem arquivo e renderers: [arquivos.md](./arquivos.md).
-- `DocumentoViewSet`, login (`docs/specs/api/login.md`), `recria_token` e `views_health.py`.
+- `DocumentoViewSet`, login (`docs/specs/api/login.md`), `RecriaTokenView` e `views_health.py`.

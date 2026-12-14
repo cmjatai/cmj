@@ -8,7 +8,8 @@ PYTHON_VERSION_MIN_FOR_JWT = 3, 7, 0
 INSTALLED_APPS = (
     "daphne",
     "channels",
-    "django.contrib.admin",
+    # django.contrib.admin, com o site do portal
+    "cmj.core.admin_config.AdminDoPortalConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

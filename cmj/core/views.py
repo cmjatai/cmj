@@ -16,13 +16,14 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls.base import reverse
 from django.utils import formats, timezone
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView, RedirectView, View
 from django.views.static import serve as view_static_server
 from django_filters.views import FilterView
 from rest_framework import mixins, viewsets
-from rest_framework.authentication import BasicAuthentication, SessionAuthentication
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from weasyprint import HTML
 
@@ -176,7 +177,7 @@ class TrechoSearchView(PermissionRequiredMixin, FilterView):
 class TrechoJsonSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = TrechoSearchSerializer
     permission_classes = (IsAuthenticated,)
-    authentication_classes = (SessionAuthentication, BasicAuthentication)
+    authentication_classes = (SessionAuthentication,)
     page_size = 0
 
     def get_queryset(self, *args, **kwargs):
@@ -187,7 +188,7 @@ class TrechoJsonSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
 class TrechoJsonView(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     serializer_class = TrechoSerializer
     permission_classes = (IsAuthenticated,)
-    authentication_classes = (SessionAuthentication, BasicAuthentication)
+    authentication_classes = (SessionAuthentication,)
     queryset = Trecho.objects.all()
 
 
@@ -222,13 +223,13 @@ class AreaTrabalhoCrud(Crud):
             return "At. Ativa"
 
         def hook_operadores(self, *args, **kwargs):
-            lista_html = ""
-            for u in args[0].operadores.all():
-                lista_html += "<li>{}<br><small>{}</small></li>".format(
-                    u.get_full_name(), u.email
-                )
+            operadores = format_html_join(
+                "",
+                "<li>{}<br><small>{}</small></li>",
+                ((u.get_full_name(), u.email) for u in args[0].operadores.all()),
+            )
 
-            return "<ul>{}</ul>".format(lista_html), ""
+            return format_html("<ul>{}</ul>", operadores), ""
 
 
 class OperadorAreaTrabalhoCrud(MasterDetailCrud):
@@ -247,8 +248,8 @@ class OperadorAreaTrabalhoCrud(MasterDetailCrud):
 
         def hook_user(self, *args, **kwargs):
             u = args[0].user
-            lista_html = "{}<br><small>{}</small></li>".format(
-                u.get_full_name(), u.email
+            lista_html = format_html(
+                "{}<br><small>{}</small></li>", u.get_full_name(), u.email
             )
 
             return lista_html, args[2]

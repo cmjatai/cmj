@@ -86,12 +86,12 @@ Documento e classe do arq e Draft protegem o usuário a que estão ligados: ele 
 Os outros registros com dono, do portal todo, fazem o mesmo.
 
 - INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq e do
-  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:55-62`,
+  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:85-93`,
   `cmj/core/services/s_exclusao_usuario.py:62-78`.
 - INFRA-ARQ-022 [implementado] Em `/sistema/usuario/<pk>/delete`, o usuário com registros protegidos
   não é excluído, e a tela volta à confirmação com a quantidade de cada tipo, de qualquer app, sem
   título nem descrição. Vale para o POST da tela e para o método HTTP DELETE. Evidência:
-  `cmj/core/views_auth.py:128-157`.
+  `cmj/core/views_auth.py:148-177`.
 - INFRA-ARQ-023 [implementado] O log da recusa leva os ids de quem pediu e de quem seria excluído e
   a quantidade de cada tipo. O `ProtectedError` do Django, que traz o título dos registros no texto,
   não chega ao log. Evidência: `cmj/core/services/s_exclusao_usuario.py:81-115`.

@@ -16,7 +16,6 @@ from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect
 from django.views.generic.edit import UpdateView
-from django_ratelimit.decorators import ratelimit
 
 from cmj.core.forms_auth import (
     CmjUserAdminForm,
@@ -25,11 +24,16 @@ from cmj.core.forms_auth import (
     NovaSenhaForm,
     RecuperarSenhaForm,
 )
+from cmj.core.services.s_alcance_conta import AlcanceDaConta
 from cmj.core.services.s_exclusao_usuario import ExclusaoDeUsuario, ExclusaoImpedida
+from cmj.core.services.s_limite_de_login import (
+    LIMITE_DA_SENHA_ATUAL,
+    LIMITE_DAS_TELAS,
+)
 from sapl.crud.base import ACTION_UPDATE, FORM_MESSAGES, Crud, ListWithSearchForm
-from sapl.utils import ratelimit_ip
 
 
+@method_decorator(LIMITE_DA_SENHA_ATUAL, name="dispatch")
 class CmjUserChangeView(FormMessagesMixin, UpdateView):
     form_valid_message, form_invalid_message = FORM_MESSAGES[ACTION_UPDATE]
     model = get_user_model()
@@ -39,7 +43,8 @@ class CmjUserChangeView(FormMessagesMixin, UpdateView):
     def get_context_data(self, **kwargs):
 
         context = UpdateView.get_context_data(self, **kwargs)
-        context["title"] = "%s <small>(%s)</small>" % (
+        context["title"] = format_html(
+            "{} <small>({})</small>",
             self.object.get_full_name(),
             self.object.email,
         )
@@ -55,15 +60,7 @@ class CmjUserChangeView(FormMessagesMixin, UpdateView):
         return self.request.user
 
 
-@method_decorator(
-    ratelimit(
-        key=ratelimit_ip,
-        rate=settings.RATE_LIMITER_RATE,
-        method=ratelimit.UNSAFE,
-        block=True,
-    ),
-    name="dispatch",
-)
+@method_decorator(LIMITE_DAS_TELAS, name="dispatch")
 class CmjLoginView(LoginView):
     template_name = "core/user/login.html"
     authentication_form = LoginForm
@@ -101,8 +98,18 @@ class CmjPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "core/user/recuperar_senha_completo.html"
 
 
+class ContaAlcancadaMixin:
+    """Editar e excluir: responde 403 na conta que o operador não administra."""
+
+    def get_object(self, queryset=None):
+        conta = super().get_object(queryset)
+        self.crud.alcance.exigir(self.request.user, conta)
+        return conta
+
+
 class UserCrud(Crud):
     model = get_user_model()
+    alcance = AlcanceDaConta()
 
     class BaseMixin(Crud.BaseMixin):
         list_field_names = ["usuario", "autor_set", "areatrabalho_set", "is_active"]
@@ -110,10 +117,23 @@ class UserCrud(Crud):
         def get_context_object_name(self, *args, **kwargs):
             return None
 
+        # sem os botões na conta que o operador não administra
+        @property
+        def update_url(self):
+            return super().update_url if self.alcanca_conta else ""
+
+        @property
+        def delete_url(self):
+            return super().delete_url if self.alcanca_conta else ""
+
+        @property
+        def alcanca_conta(self):
+            return self.crud.alcance.alcanca(self.request.user, self.object)
+
     class CreateView(Crud.CreateView):
         form_class = CmjUserAdminForm
 
-    class UpdateView(Crud.UpdateView):
+    class UpdateView(ContaAlcancadaMixin, Crud.UpdateView):
         form_class = CmjUserAdminForm
         layout_key = ""
 
@@ -125,7 +145,7 @@ class UserCrud(Crud):
     class DetailView(Crud.DetailView):
         layout_key = "UserDetail"
 
-    class DeleteView(Crud.DeleteView):
+    class DeleteView(ContaAlcancadaMixin, Crud.DeleteView):
 
         def delete(self, request, *args, **kwargs):
             """O método HTTP DELETE segue o mesmo caminho do POST da confirmação."""
@@ -171,7 +191,8 @@ class UserCrud(Crud):
 
         def hook_usuario(self, *args, **kwargs):
             return (
-                "{}<br><small>{}</small>".format(
+                format_html(
+                    "{}<br><small>{}</small>",
                     args[0].get_full_name(),
                     args[0].email,
                 ),
@@ -188,9 +209,12 @@ class UserCrud(Crud):
             ats = args[0].areatrabalho_set.all()
 
             return (
-                "<ul>{}</ul><hr><small><ul>{}</ul></small>".format(
-                    "".join([f"<li>{at}</li>" for at in ats]),
-                    "".join([f"<li>{g}</li>" for g in args[0].groups.all()]),
+                format_html(
+                    "<ul>{}</ul><hr><small><ul>{}</ul></small>",
+                    format_html_join("", "<li>{}</li>", ((at,) for at in ats)),
+                    format_html_join(
+                        "", "<li>{}</li>", ((g,) for g in args[0].groups.all())
+                    ),
                 ),
                 args[2],
             )

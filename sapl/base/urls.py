@@ -6,7 +6,6 @@ from django.views.generic.base import RedirectView, TemplateView
 
 from sapl.base.views import (
     AutorCrud,
-    ConfirmarEmailView,
     OperadorAutorCrud,
     TipoAutorCrud,
     get_estatistica,
@@ -160,12 +159,6 @@ urlpatterns = [
         r"^sistema/relatorios/normas-por-autor$",
         RelatorioNormasPorAutorView.as_view(),
         name="normas_por_autor",
-    ),
-    re_path(
-        r"^email/validate/(?P<uidb64>[0-9A-Za-z_\-]+)/"
-        "(?P<token>[0-9A-Za-z]{1,13}-[0-9A-Za-z]{1,20})$",
-        ConfirmarEmailView.as_view(),
-        name="confirmar_email",
     ),
     re_path(
         r"^sistema/inconsistencias/$",

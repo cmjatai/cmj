@@ -59,7 +59,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
   permissão. O endereço anterior, `/v6/arq/draft`, leva a ela, e a troca é feita pelo roteador do v6.
   Quem barra os dados é a API. Sem acesso, a tela mostra o botão "+", o seletor vazio e a ajuda, sem
   aviso. Evidência: `_frontend/v6/src/routers/index.js:75-88`,
-  `cmj/core/urls.py:108`, `cmj/core/views.py:115-116`,
+  `cmj/core/urls.py:108`, `cmj/core/views.py:116-117`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:101-107`,
   `_frontend/v6/src/modules/draft/DraftManage.vue:126-138`.
 - ARQ-DFT-004 [observado] Os links para a tela estão só no v2018: o do menu direito, para quem tem
@@ -76,7 +76,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-140 [implementado] `Draft` e `DraftMidia` são do app `cmj.draft`, de rótulo `draft`,
   instalado antes do `cmj.arq`. As permissões são `draft.<ação>_draft` e `draft.<ação>_draftmidia`:
   ter permissão no arq não abre o Draft. As rotas são `/api/draft/draft/` e `/api/draft/draftmidia/`.
-  Evidência: `cmj/draft/apps.py:5-11`, `cmj/settings/apps.py:68-69`,
+  Evidência: `cmj/draft/apps.py:5-11`, `cmj/settings/apps.py:69-70`,
   `cmj/globalrules/map_rules.py:302-308`, `cmj/api/views_draft.py:37`.
 - ARQ-DFT-141 [implementado] As tabelas conservam os nomes de quando os models eram do arq,
   `arq_draft` e `arq_draftmidia`, e a pasta dos arquivos também não muda. A passagem de um app ao

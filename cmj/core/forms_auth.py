@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from crispy_forms.bootstrap import Alert, FieldWithButtons, StrictButton
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Fieldset, Layout
@@ -18,6 +20,7 @@ from django.utils.translation import gettext_lazy as _
 from image_cropping.widgets import CropWidget, ImageCropWidget, get_attrs
 
 from cmj.core.models import AreaTrabalho, OperadorAreaTrabalho
+from cmj.core.services.s_token_api import TokenDaApi
 from cmj.globalrules import WORKSPACE_GROUPS
 from cmj.mixins import GoogleRecapthaFormMixin
 from cmj.utils import YES_NO_CHOICES
@@ -228,6 +231,8 @@ class CmjUserChangeForm(ModelForm):
 
 class CmjUserAdminForm(ModelForm):
 
+    token_da_api = TokenDaApi()
+
     error_messages = {
         "password_mismatch": _("As senhas informadas são diferentes"),
     }
@@ -323,7 +328,9 @@ class CmjUserAdminForm(ModelForm):
 
         if self.instance.pk:
 
-            self.fields["token"].initial = self.instance.auth_token.key
+            self.fields["token"].initial = self.token_da_api.chave(
+                self.user_session, self.instance
+            )
 
             oper_at = self.instance.operadorareatrabalho_set.first()
             if oper_at:
@@ -468,6 +475,8 @@ class RecuperarSenhaForm(GoogleRecapthaFormMixin, PasswordResetForm):
         return (u for u in active_users)
 
     def save(self, **kwargs):
+        # o endereço é o do portal, e não o da requisição (CORE-CTA-009)
+        kwargs["domain_override"] = urlsplit(settings.BASE_URL).netloc
         kwargs["extra_email_context"] = {
             "base_url": settings.BASE_URL,
         }

@@ -16,6 +16,7 @@ from django.utils.decorators import classonlymethod
 from django.utils.translation import gettext_lazy as _
 from image_cropping import ImageCropField, ImageRatioField
 
+from cmj.core.services.s_nome_conta import NomeDaConta
 from cmj.globalrules import GROUP_SOCIAL_USERS, PERMS_FOR_USERS
 from cmj.mixins import CmjAuditoriaModelMixin, CmjChoices, CmjModelMixin, CmjSearchMixin
 from cmj.utils import (
@@ -188,8 +189,22 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = _("Usuário")
         verbose_name_plural = _("Usuários")
 
+    nome_da_conta = NomeDaConta()
+
     def __str__(self):
         return self.get_display_name()
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        return cls.nome_da_conta.limpar_conta(super().from_db(db, field_names, values))
+
+    def clean(self):
+        super().clean()
+        self.nome_da_conta.conferir_email(self.email)
+
+    def save(self, *args, **kwargs):
+        self.nome_da_conta.limpar_conta(self)
+        super().save(*args, **kwargs)
 
     @property
     def username(self):
@@ -208,7 +223,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.first_name
 
     def get_display_name(self):
-        return self.get_full_name() or self.email
+        return self.get_full_name() or self.nome_da_conta.limpar(self.email)
 
     def is_only_socialuser(self):
         group_social_users_add_user(self)
@@ -845,7 +860,7 @@ class OperadorAreaTrabalho(CmjAuditoriaModelMixin):
 
     @property
     def user_name(self):
-        return "%s - %s" % (self.user.get_display_name(), self.user.email)
+        return self.user.nome_da_conta.com_email(self.user)
 
     class Meta:
         verbose_name = _("Operador")
