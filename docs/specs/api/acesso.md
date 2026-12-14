@@ -1,17 +1,18 @@
 # API: acesso às rotas geradas
 
-Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 052 implementadas e
+Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 058 implementadas e
 API-ACS-018, 019, 033 e 048 acordadas (2026-11-21 e 22)
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
 Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules/map_rules.py`,
 `cmj/globalrules/map_rules.py`, `sapl/api/urls.py`, `sapl/api/mixins.py`, `sapl/api/views_*.py`,
 `cmj/api/views_*.py`, `cmj/api/loa/views/`, `sapl/compilacao/services/s_visibilidade.py`,
+`sapl/compilacao/services/s_edicao.py`,
 `cmj/search/services/s_chat.py`, `cmj/draft/services/s_draft.py`, `cmj/core/services/s_auditoria.py`,
 `cmj/core/services/s_areatrabalho.py`, `cmj/loa/services/s_visibilidade.py`,
 `cmj/painelset/signals_sync_refresh.py`, `cmj/painelset/consumers.py`
 Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py`,
 `cmj/painelset/tests/test_sync_refresh.py`, `cmj/painelset/tests/test_comandos_cronometro.py`,
-`sapl/compilacao/tests/test_visibilidade.py`, `cmj/search/tests/test_chat_service.py`,
+`sapl/compilacao/tests/test_visibilidade.py`, `sapl/compilacao/tests/test_edicao.py`, `cmj/search/tests/test_chat_service.py`,
 `cmj/draft/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
 
 Quem alcança cada rota `/api/<app_label>/<model>/`, por qual método, e onde a visibilidade dos
@@ -253,6 +254,39 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   está autenticado e "Nota Privada" pelo dono; superusuário consulta todas. Evidência:
   `sapl/compilacao/services/s_visibilidade.py:60-71`, `sapl/api/views_compilacao.py:54-58`.
 
+- API-ACS-053 [implementado] Em `compilacao/dispositivo`, alterar e excluir exigem, além da permissão
+  do model, que a pessoa edite o texto articulado do dispositivo, pela regra do editor das telas
+  (`has_edit_permission`). O "Privado" é editado pelo dono, com o texto desbloqueado e a permissão de
+  edição dinâmica; o "Público" e o "Em Edição", por quem tem `change_dispositivo_edicao_dinamica`, com o
+  texto desbloqueado ou com a permissão de desbloquear, e só pelos donos se o texto for só deles; o
+  imutável, por ninguém. Fora disso a resposta é 403. A leitura segue API-ACS-034. Evidência:
+  `sapl/compilacao/services/s_edicao.py:25-46`, `sapl/compilacao/services/s_edicao.py:125-128`,
+  `sapl/compilacao/models.py:405-462`.
+- API-ACS-054 [implementado] Um dispositivo só é criado num texto que a pessoa edita, e só se liga a
+  texto, publicação ou dispositivo de texto que ela edita. O dispositivo e o superior dele são do
+  mesmo texto. A recusa responde 400, com o campo. A ligação que já estava no registro não é conferida
+  de novo. Registrar ou corrigir a alteração que uma norma faz em outra, já bloqueada, fica no editor
+  das telas (API-ACS-057). Evidência: `sapl/compilacao/services/s_edicao.py:106-170`.
+- API-ACS-055 [implementado] Só superusuário exclui um texto articulado em
+  `compilacao/textoarticulado`, como na tela: a exclusão leva todos os dispositivos. Evidência:
+  `sapl/compilacao/services/s_edicao.py:85-87`.
+- API-ACS-058 [implementado] Desbloquear um texto em `compilacao/textoarticulado` exige
+  `unlock_textoarticulado`, além de `change_textoarticulado`. Sem ela a resposta é 400. Evidência:
+  `sapl/compilacao/services/s_edicao.py:89-97`.
+- API-ACS-057 [implementado] O editor das telas (`/ta/<texto>/text/<dispositivo>/refresh`) só age em
+  dispositivo do texto aberto ou alterado por ele. Alcançar dispositivo de outro texto faz parte só do
+  registro de compilação (alteração, revogação e inclusão), que exige
+  `change_dispositivo_registros_compilacao` e parte de um bloco do texto aberto. Definir a vigência do
+  texto inteiro exige `change_dispositivo_de_vigencia_global`. Fora disso a resposta é 403. Evidência:
+  `sapl/compilacao/services/s_edicao.py:49-80`, `sapl/compilacao/views.py:3785-3810`.
+- API-ACS-056 [implementado] O autor cria e edita o texto articulado da própria proposição, nas telas
+  e na API: é requisito do sistema, mesmo onde o módulo está desligado
+  (`texto_articulado_proposicao`). O texto nasce pela proposição, privado e com a conta que o abriu
+  como dona; fecha quando a proposição é enviada, reabre quando ela é devolvida ou retornada e fica
+  imutável quando é recebida. O texto da proposição de outro autor não é alcançado (404), nem recebe
+  dispositivo (400). Evidência: `sapl/materia/views.py:537-555`, `sapl/compilacao/views.py:353-355`,
+  `sapl/materia/views.py:1355-1357`, `sapl/materia/views.py:1434-1436`, `sapl/materia/forms.py:3034-3036`,
+  `sapl/rules/map_rules.py:244-257`.
 - API-ACS-036 [implementado] Em `search/chatsession` e `search/chatmessage`, cada usuário alcança
   só as próprias sessões e as mensagens delas, qualquer que seja a permissão de model que tenha,
   inclusive superusuário; anônimo recebe 401. Uma mensagem só é criada ou movida para uma sessão do
