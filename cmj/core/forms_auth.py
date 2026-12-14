@@ -127,8 +127,11 @@ class CmjUserChangeForm(ModelForm):
             to_row([("new_password1", 6), ("new_password2", 6)]),
         ]
 
+        # a conta de login social nasce sem senha e não tem a atual para informar
+        self.tem_senha = self.instance.has_usable_password()
+
         row_pwd = []
-        if self.instance.pwd_created:
+        if self.tem_senha:
             row_pwd.append(to_row([("old_password", 12)]))
 
         row_pwd += [to_row([("new_password1", 6), ("new_password2", 6)])]
@@ -173,7 +176,7 @@ class CmjUserChangeForm(ModelForm):
         self.helper.layout = SaplFormLayout(rows)
         self.helper.include_media = False
 
-        if not self.instance.pwd_created:
+        if not self.tem_senha:
             self.fields["old_password"].widget = forms.HiddenInput()
 
         avatar = self.fields["avatar"].widget
@@ -202,7 +205,9 @@ class CmjUserChangeForm(ModelForm):
         new_password1 = data.get("new_password1", "")
         new_password2 = data.get("new_password2", "")
 
-        if old_password and self.instance.pwd_created:
+        if self.tem_senha and (old_password or new_password1 or new_password2):
+            if not old_password:
+                raise ValidationError("Informe a senha atual para definir a nova")
             if not self.instance.check_password(old_password):
                 raise ValidationError(
                     "Senha atual informada não confere " "com a senha armazenada"
