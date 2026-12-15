@@ -36,7 +36,7 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   `ia` (`cq_ia`, 1) e `ocr` (`cq_arq`, 2). No desenvolvimento, um nó por fila, todos com um
   processo (o último `-c` sem nome vale para todos). Toda fila declarada em `queue=` nas tasks tem
   nó nos dois scripts. O `start.sh` sobe os nós pelo `start_celery.sh`. Evidência:
-  `docker/start_celery.sh:41-46`, `docker/start.sh:55`, `docker/start-dev.sh:55-63`.
+  `docker/start_celery.sh:41-46`, `docker/start.sh:73`, `docker/start-dev.sh:56-64`.
 - INFRA-CEL-003 [implementado] Cada nó da produção se chama `<nó>@<nó>.cmjredis`. O celery-exporter
   guarda no rótulo `hostname` só a parte depois do `@`: com um nome comum a todos, os nós viravam
   uma série só, e o alerta "Worker do Celery fora" não via um nó parado enquanto outro respondia.

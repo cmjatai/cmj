@@ -54,7 +54,7 @@ container, sem Django.
   do container: mudança nela vale no próximo `docker/deploy.sh`, e não num `docker restart`.
   Evidência:
   `cmj/core/services/s_arq_rede_interna.py:102-106`,
-  `cmj/core/services/s_arq_rede_interna.py:89-90`, `docker/start.sh:61-63`,
+  `cmj/core/services/s_arq_rede_interna.py:89-90`, `docker/start.sh:79-81`,
   `docker/docker-compose.yaml:83`, `docker/docker-compose.yaml:123`, `docker/.env.example:31-35`.
 - INFRA-ARQ-011 [implementado] Sem a variável, ou sem nenhuma faixa válida nela, as rotas restritas
   respondem 403 a todos. A imagem já traz o arquivo vazio. Evidência:
@@ -72,7 +72,7 @@ container, sem Django.
 - INFRA-ARQ-015 [implementado] A lista é esvaziada antes de ser refeita a cada subida. Uma falha ao
   montá-la deixa as rotas restritas fechadas e não impede o resto do portal de subir. Evidência:
   `cmj/core/services/s_arq_rede_interna.py:109-112`,
-  `cmj/core/services/s_arq_rede_interna.py:125-129`, `docker/start.sh:61-63`.
+  `cmj/core/services/s_arq_rede_interna.py:125-129`, `docker/start.sh:79-81`.
 
 ### Admin do Django
 

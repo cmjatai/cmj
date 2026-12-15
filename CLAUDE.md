@@ -381,6 +381,9 @@ alterar):
   tem). Antes de mexer em
   `cmj/settings/perfil.py`, de usar algo do arq fora dele, de renomear middleware, backend de login ou
   rota de WebSocket, ou de mudar o padrão de uma rota de login, usuários, auditoria ou `/v6/`.
+- `infra/solr.md`: subida do Solr no container: formato e senha do `SOLR_URL` (que não vai em linha
+  de comando nem no log), `security.json` no ZooKeeper embutido e a subida que para quando ele não é
+  gravado. Antes de mexer no `docker/solr_cli.py` ou no `docker/wait-for-solr.sh`.
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código
   importado pelas rotas não consulta o banco. Antes de mexer em `docker/gunicorn.conf.py` ou criar
   formulário com escolhas vindas do banco.
