@@ -51,6 +51,9 @@
         </span>
         <strong :class="`text-${t.variant}`">R$ {{ formatCurrency(t.valor) }}</strong>
       </div>
+      <small class="col-md-12 text-center py-1 text-muted ">
+        Totais de Empenhos calculados com base na extração automática da execução orçamentária que,<br>através do histórico do empenho, foram possíveis de identificar vínculo com as Emendas e/ou os RATs.
+      </small>
     </div>
     <div class="row mx-0 mb-1 aviso-execucao" v-else-if="temExecucao">
       <div class="col-md-12 text-center py-1">
