@@ -14,7 +14,7 @@ RF=${RF:=1}
 MAX_SHARDS_PER_NODE=${MAX_SHARDS_PER_NODE:=1}
 IS_ZK_EMBEDDED="${IS_ZK_EMBEDDED:=False}"
 # URL do Solr para o log, sem a senha (http://usuario:***@host:porta)
-SOLR_URL_LOG=$(printf '%s' "$SOLR_URL" | sed -E 's#(://[^:/@]+):[^@]*@#\1:***@#')
+SOLR_URL_LOG=$(printf '%s' "$SOLR_URL" | sed -E 's#^([A-Za-z]+://[^:/@]*):.*@([^@]*)$#\1:***@\2#; t; /^[A-Za-z]+:\/\/[^:@]+(:[0-9]+)?\/?$/b; s#.*#(endereço fora do formato)#')
 
 if [ "${USE_SOLR-False}" == "True" ] || [ "${USE_SOLR-False}" == "true" ]; then
 
@@ -29,7 +29,8 @@ if [ "${USE_SOLR-False}" == "True" ] || [ "${USE_SOLR-False}" == "true" ]; then
     echo "========================================="
 
     echo "running Solr script"
-    /bin/bash docker/wait-for-solr.sh $SOLR_URL
+    # Pelo ambiente: como argumento, a senha apareceria na lista de processos.
+    SOLR_URL="$SOLR_URL" /bin/bash docker/wait-for-solr.sh
     CHECK_SOLR_RETURN=$?
 
     if [ $CHECK_SOLR_RETURN == 1 ]; then
@@ -40,7 +41,7 @@ if [ "${USE_SOLR-False}" == "True" ] || [ "${USE_SOLR-False}" == "true" ]; then
             echo "Assuming embedded ZooKeeper instalation..."
         fi
 
-        python3 docker/solr_cli.py -u $SOLR_URL -c $SOLR_COLLECTIONS -s $NUM_SHARDS -rf $RF -ms $MAX_SHARDS_PER_NODE $ZK_EMBEDDED
+        SOLR_URL="$SOLR_URL" python3 docker/solr_cli.py -c $SOLR_COLLECTIONS -s $NUM_SHARDS -rf $RF -ms $MAX_SHARDS_PER_NODE $ZK_EMBEDDED
 
     else
         echo "Solr is offline, not possible to connect."

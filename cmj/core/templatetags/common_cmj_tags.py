@@ -6,7 +6,6 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from django import template
 from django.conf import settings
-from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.core.serializers import serialize
 from django.db.models.query import QuerySet
@@ -18,6 +17,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from num2words import num2words
 
+from cmj.core.services.s_referencia_de_model import ReferenciaDeModel
 from cmj.videos.models import Video
 from sapl.base.models import AppConfig
 from sapl.materia.models import TipoMateriaLegislativa
@@ -26,6 +26,8 @@ from sapl.parlamentares.models import Filiacao
 from sapl.sessao.models import SessaoPlenaria, TipoSessaoPlenaria
 
 logger = logging.getLogger(__name__)
+
+referencias = ReferenciaDeModel.from_settings()
 
 
 register = template.Library()
@@ -115,23 +117,6 @@ def transmissao_ao_vivo(obj):
     return Video.objects.filter(json__snippet__liveBroadcastContent__exact="live")
 
 
-def get_class(class_string):
-    if not hasattr(class_string, "__bases__"):
-        class_string = str(class_string)
-        dot = class_string.rindex(".")
-        mod_name, class_name = class_string[:dot], class_string[dot + 1 :]
-
-        try:
-            ct = ContentType.objects.get_by_natural_key(mod_name, class_name.lower())
-            if ct:
-                return ct.model_class()
-            return None
-        except:
-            if class_name:
-                return getattr(__import__(mod_name, {}, {}, [str("")]), class_name)
-            return None
-
-
 @register.simple_tag
 def field_verbose_name(instance, field_name):
     return instance._meta.get_field(field_name).verbose_name
@@ -139,19 +124,19 @@ def field_verbose_name(instance, field_name):
 
 @register.simple_tag
 def fieldclass_verbose_name(class_name, field_name):
-    cls = get_class(class_name)
+    cls = referencias.model(class_name)
     return cls._meta.get_field(field_name).verbose_name
 
 
 @register.simple_tag
 def model_verbose_name(class_name):
-    model = get_class(class_name)
+    model = referencias.model(class_name)
     return model._meta.verbose_name
 
 
 @register.simple_tag
 def model_verbose_name_plural(class_name):
-    model = get_class(class_name)
+    model = referencias.model(class_name)
     if model:
         return model._meta.verbose_name_plural
     return ""

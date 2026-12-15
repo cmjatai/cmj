@@ -100,12 +100,34 @@ def test_processo_atual_reconhece_o_worker_do_celery(argv, worker):
 )
 def test_ready_de_videos_so_faz_broadcast_fora_do_worker(settings, argv, faz_broadcast):
     settings.DEBUG = False
+    # a do portal, também quando o pytest roda no perfil que não a agenda
+    settings.TAREFAS_DA_SUBIDA = ("cmj.videos.tasks.task_pull_youtube",)
     with mock.patch("sys.argv", argv), mock.patch(
         "cmj.celery.app.control.inspect"
     ) as inspect:
         inspect.return_value.registered.return_value = None
         apps.get_app_config("videos").ready()
     assert inspect.called is faz_broadcast
+
+
+@pytest.mark.spec("INFRA-PRF-043")
+@pytest.mark.parametrize("agenda", [True, False], ids=["portal", "isolado"])
+def test_ready_de_videos_so_agenda_a_tarefa_da_subida(settings, agenda):
+    from cmj.videos.tasks import task_pull_youtube
+
+    settings.DEBUG = False
+    assert settings.TAREFAS_DA_SUBIDA == (
+        () if settings.NOME_DO_PERFIL == "isolado" else (task_pull_youtube.name,)
+    )
+    settings.TAREFAS_DA_SUBIDA = (task_pull_youtube.name,) if agenda else ()
+    with mock.patch("sys.argv", ["/usr/local/bin/gunicorn", "cmj.wsgi"]), mock.patch(
+        "cmj.celery.app.control.inspect"
+    ) as inspect, mock.patch.object(task_pull_youtube, "apply_async") as envio:
+        inspect.return_value.scheduled.return_value = {}
+        apps.get_app_config("videos").ready()
+
+    assert inspect.called is agenda
+    assert envio.called is agenda
 
 
 # --- Nós da produção e do desenvolvimento ------------------------------------------

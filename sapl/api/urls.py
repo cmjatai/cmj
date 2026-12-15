@@ -1,4 +1,3 @@
-from django.apps import apps
 from django.urls.conf import include, re_path
 from drf_spectacular.views import SpectacularRedocView, SpectacularSwaggerView
 
@@ -8,7 +7,7 @@ from cmj.api.views import (
     AppVersionView,
     DocumentoViewSet,
 )
-from sapl.api.views import SaplApiViewSetConstrutor, recria_token
+from sapl.api.views import RecriaTokenView, SaplApiViewSetConstrutor
 from sapl.api.views_schema import CachedSchemaAPIView
 
 from .apps import AppConfig
@@ -19,15 +18,6 @@ app_name = AppConfig.name
 # mesma classe, com o mesmo registro de viewsets
 router = SaplApiViewSetConstrutor.router()
 router.register(r"documento", DocumentoViewSet)
-
-# endereços do Draft de quando ele era do arq, para as telas que ainda os usam
-# (docs/specs/arq/draft.md, ARQ-DFT-143)
-for model in apps.get_app_config("draft").get_models():
-    router.register(
-        f"arq/{model._meta.model_name}",
-        SaplApiViewSetConstrutor.get_viewset_for_model(model),
-        basename=f"arq_{model._meta.model_name}",
-    )
 
 urlpatterns_router = router.urls
 
@@ -51,5 +41,9 @@ urlpatterns = [
     re_path(r"^api/version", AppVersionView.as_view()),
     re_path(r"^api/auth/token", AppTokenAuthView.as_view()),
     re_path(r"^api/auth/session", AppSessionAuthView.as_view()),
-    re_path(r"^api/recriar-token/(?P<pk>\d*)$", recria_token, name="recria_token"),
+    re_path(
+        r"^api/recriar-token/(?P<pk>\d*)$",
+        RecriaTokenView.as_view(),
+        name="recria_token",
+    ),
 ]

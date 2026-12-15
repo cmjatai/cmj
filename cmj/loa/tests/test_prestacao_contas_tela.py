@@ -261,9 +261,10 @@ def test_validacao_do_recaptcha_manda_a_chave_no_corpo_com_tempo_limite(
         {"resposta": b"[]"},
     ],
 )
-def test_recaptcha_sem_resposta_valida_volta_ao_gate_com_erro(client, google):
+def test_recaptcha_sem_resposta_valida_volta_ao_gate_com_erro(client, settings, google):
+    settings.GOOGLE_RECAPTCHA_SECRET_KEY = "chave-de-teste"
     loa = _loa(2094, publicado=True, com_norma=True)
-    trocado, _ = _google(**google)
+    trocado, cliente = _google(**google)
 
     with trocado:
         resposta = client.post(
@@ -271,6 +272,7 @@ def test_recaptcha_sem_resposta_valida_volta_ao_gate_com_erro(client, google):
             {"g-recaptcha-response": "token"},
         )
 
+    assert cliente.request.called
     html = resposta.content.decode()
     assert resposta.status_code == 200
     assert "Ocorreu um erro na validação do reCAPTCHA." in html

@@ -1,12 +1,15 @@
 import sys
 
+from .perfil import PERFIL
+
 PYTHON_VERSION = sys.version_info[0:3]
 PYTHON_VERSION_MIN_FOR_JWT = 3, 7, 0
 
 INSTALLED_APPS = (
     "daphne",
     "channels",
-    "django.contrib.admin",
+    # django.contrib.admin, com o site do portal
+    "cmj.core.admin_config.AdminDoPortalConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -77,6 +80,11 @@ CMJ_APPS = (
     "cmj.transferegov",
     "cmj.zoneamento",
 )
+
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+CMJ_APPS = PERFIL.apps.aplicar(CMJ_APPS)
+MODULOS_ATIVOS = PERFIL.modulos_ativos
+NOME_DO_PERFIL = PERFIL.nome
 
 RULES_APPS = (
     "sapl.rules",

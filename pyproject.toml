@@ -37,6 +37,8 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "spec(id): liga o teste a uma regra de docs/specs (ex.: LOA-FASE-058)",
     "transferegov_api_real: teste de contrato com a API real do Transferegov; só roda quando o -m o pede (docs/specs/transferegov/coleta.md, TGV-COL-091)",
+    "portal: usa tela ou rota que só o portal tem; pulado num pytest do perfil isolado (docs/specs/infra/perfis.md, INFRA-PRF-078)",
+    "perfil_isolado: só roda num pytest do perfil isolado, com a rede restrita ao próprio servidor (docs/specs/infra/perfis.md, INFRA-PRF-074)",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning:model_mommy.*",

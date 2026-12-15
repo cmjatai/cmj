@@ -26,13 +26,16 @@ python manage.py makemigrations <app_label>
 python manage.py migrate                            # em dev não roda ao subir o container
 python manage.py runserver 0.0.0.0:9098             # backend no host (porta do launch.json)
 python manage.py specs_check                        # consistência das specs com testes e código
+python manage.py testes_alcance                     # até onde testar: os comandos de teste da tarefa, pelo diff
 
 # Testes (config em pyproject.toml: --no-migrations --reuse-db)
 python -m pytest caminho/do/teste.py
 python -m pytest caminho/do/teste.py::test_nome
-python -m pytest caminho --create-db                # após mudar models
+python -m pytest caminho --create-db                # se mudou model e a última execução foi interrompida
 python -m pytest caminho -n auto                    # em paralelo (pytest-xdist)
 python -m pytest -m "not slow"
+PERFIL_DE_IMPLANTACAO=publico python -m pytest cmj/core/tests/test_perfil_publico.py  # sem o arq
+# fumaça do perfil isolado: as variáveis que ele exige estão em docs/backend/convencoes.md
 
 # Formatação Python: só nos arquivos alterados
 python -m black <arquivos>
@@ -61,19 +64,44 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 9091. Detalhes, e o deploy blue/green da produção (`docker/deploy.sh`), em
 `docs/backend/monitoramento.md`.
 
+## Até onde testar
+
+Antes de rodar teste, rode `python manage.py testes_alcance`: ele lê o diff do branch e as specs e
+imprime os comandos de cada degrau, com o motivo de cada alvo (`docs/specs/infra/testes.md`).
+
+| Degrau | Quando | Repetição |
+| --- | --- | --- |
+| 0. Estático: `check`, migrations, `specs_check`, black e isort | sempre | livre |
+| 1. Foco: o teste da regra em mãos | durante a edição | livre; é o único que se repete |
+| 2. Regras tocadas: o que o comando lista | no fim de cada parte, antes do commit | uma vez |
+| 3. Largo: a suíte de referência | só com gatilho no diff ou a pedido | uma vez por branch, antes do squash, em segundo plano |
+
+- O que o comando não lista não roda. Se falta um teste, corrija a ligação na spec (evidência da
+  regra, `Código principal:` ou `Testes:`) em vez de rodar por fora.
+- Os degraus 2 e 3 não são laço de edição: depois de uma falha, corrija com o degrau 1 e rode de
+  novo só o que falhou.
+- Falha do degrau 3 cujo rastro não passa por arquivo do diff não é investigada: anote o teste e
+  avise.
+- Merge do `master` no branch não reabre degraus: só o degrau 2 dos arquivos com conflito
+  resolvido à mão.
+- Guarde a saída inteira num arquivo e leia uma vez: sem `-q` a mais (o `addopts` já tem um) e sem
+  cortar com `tail`.
+- Em sessão de ajustes pedidos um a um, os degraus 2 e 3 ficam para o fim.
+- A suíte inteira do projeto não roda: os testes antigos, fora das specs, têm falhas conhecidas.
+
 ## Mapa do projeto
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `cmj/settings/` | Settings por tema; `project.py` agrega, `apps.py` tem `SAPL_APPS` e `CMJ_APPS` |
-| `cmj/urls.py` | `ROOT_URLCONF` (`sapl/urls.py` não é usado). Com a troca de portal, as rotas saem de `cmj/v8/urls_raiz.py`, que inclui este |
+| `cmj/settings/` | Settings por tema; `project.py` agrega, `apps.py` tem `SAPL_APPS` e `CMJ_APPS`, `perfil.py` escolhe o que vale no servidor |
+| `cmj/urls.py` | `ROOT_URLCONF` (`sapl/urls.py` não é usado). Com a troca de portal, as rotas saem de `cmj/v8/urls_raiz.py`, que inclui este. O perfil `isolado` tem as suas, em `cmj/urls_isolado.py`, uma lista explícita |
 | `cmj/mixins.py`, `cmj/utils/` | Mixins de models e views, relatórios (`utils_report.py`), PDF, IA (`genia`) |
 | `cmj/middleware/` | Middlewares próprios, entre eles o `EndpointRestrictionMiddleware` |
 | `cmj/core` | `User`, auditoria, áreas de trabalho, OCR, rotas `/v6/` e `/app/` |
 | `cmj/sigad` | CMS em uso no portal; `PathView` captura as URLs não tratadas |
 | `cmj/cms` | CMS que vai substituir o sigad como fonte das páginas do v8: modelo, migrador, despachante, trilhas |
 | `cmj/arq`, `cmj/diarios` | Arquivo documental, diários oficiais |
-| `cmj/draft` | Draft, a oficina de PDFs: models e migrations. Serviços, task, command e viewset ainda em `cmj/arq` e `cmj/api/views_arq.py` |
+| `cmj/draft` | Draft, a oficina de PDFs. O viewset está em `cmj/api/views_draft.py`, e a tela, no v6, em `modules/draft`. O arq importa o Draft, nunca o contrário |
 | `cmj/loa` | LOA e emendas; `models/m_*`, `views/v_*`, `services/s_*` |
 | `cmj/painelset` | Painéis e cronômetros de sessão, em tempo real |
 | `cmj/search` | Busca, embeddings e chat RAG |
@@ -173,7 +201,8 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   Django (`ready()`) não faz `inspect` nem `ping` no processo principal de um worker: isso deixa
   um só filho do pool recebendo tarefas (`docs/specs/infra/celery.md`).
 - **Solr**: índices só em `cmj/search/search_indexes.py` e `cmj/arq/search_indexes.py`. Model novo
-  entra também em `MODELS_SOLR_*` de `cmj/haystack.py`.
+  entra também em `MODELS_SOLR_DEFAULT` de `cmj/haystack.py`; o do arq, em `models_no_solr` do
+  catálogo de `cmj/settings/perfil.py`.
 - **WebSocket**: `consumers.py` e `routing.py` em `core`, `painelset` e `search`, somados em `cmj/asgi.py`.
 - **Camadas**: no legado, a lógica fica em views, models, forms e signals; não a mova sem pedido.
   Funcionalidade nova concentra a regra de negócio em `<app>/services/s_*.py`, no app mais
@@ -192,7 +221,9 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   migration). Não refatore o legado sem pedido.
 - **Testes**: os testes Python de cada app ficam na pasta `tests/` dele (`<app>/tests/test_*.py`),
   nunca soltos no app nem num `tests.py`. Pasta `tests/` nova leva `__init__.py`.
-- **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`.
+- **Ambiente**: leia variáveis com `config` de `cmj/settings/zenv.py`. Chave ou endereço de serviço
+  de fora do servidor, com `PERFIL.saidas_externas.chave`; command que fala com um deles herda de
+  `ComandoDeSaidaExterna` (`docs/specs/infra/perfis.md`).
 - **Estilo Python**: black (padrão, sem config no repo) e isort com `--profile black`.
 
 ## Convenções do frontend
@@ -250,9 +281,11 @@ couber no prazo.
   `django_db` termina com `Database access not allowed`.
 - **Views SQL não existem nos testes**: `--no-migrations` ignora `RunSQL`, o que afeta os models
   `managed = False` em `sapl/materia/models.py` e `cmj/loa/models/m_financeiro_orcamento.py`.
-- **`--reuse-db`**: mudança de model exige `--create-db`. O banco de teste é por checkout: `test_cmj`
-  no principal e `test_cmj_<nome>` em cada worktree de `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME`
-  sobrescreve).
+- **Banco de teste**: o `conftest.py` o apaga no fim de toda execução, apesar do `--reuse-db`. Só a
+  execução interrompida o deixa para trás, e a seguinte o reaproveita: se um model mudou, use
+  `--create-db`. Ele é por checkout: `test_cmj` no principal e `test_cmj_<nome>` em cada worktree de
+  `cmj.worktrees/<nome>` (`DATABASE_TEST_NAME` sobrescreve). Fora do perfil `completo`, o nome ganha o do perfil
+  (`test_cmj__publico`).
 - **Testes ignorados**: veja `collect_ignore_glob` em `conftest.py`.
 - **Cache em DEBUG é `DummyCache`**: locks com `cache.add` sempre passam e nada fica em cache.
 - **Host x container**: fora do container, alguns fluxos executam a função da task de forma
@@ -296,8 +329,8 @@ couber no prazo.
   `pytest`, a conexão por socket Python a destino que não seja local, de rede privada ou host das
   settings (banco, Redis, Solr) (`vigia_de_rede`): o teste que tenta é reprovado, mesmo que o
   código engula o erro. A única exceção é o teste de contrato com a API do Transferegov, que só
-  roda com `-m transferegov_api_real` (`docs/specs/transferegov/coleta.md`). Script fora do
-  `pytest` não tem essa proteção.
+  roda com `-m transferegov_api_real` (`docs/specs/transferegov/coleta.md`). Na fumaça do perfil
+  `isolado`, nem a rede privada passa. Script fora do `pytest` não tem essa proteção.
 - Não edite `collected_static/`, `__notebooks_private/`, `cmj/legacy_cep/`.
 - Não reformate arquivos inteiros fora do escopo da tarefa.
 
@@ -334,6 +367,23 @@ alterar):
   de usuário ou nos `location` do `cmj_docker.conf`.
 - `infra/celery.md`: nós, filas e processos do Celery na produção e no dev, nomes do exporter,
   `ready()` no worker, alerta de fila parada. Antes de mexer nos `docker/start*.sh` ou criar fila.
+- `infra/perfis.md`: perfis de implantação (`PERFIL_DE_IMPLANTACAO`: `completo`, `publico`,
+  `isolado`), o que cada um entrega na carga e módulo opcional. As listas das settings, do
+  `cmj/celery.py` e do `cmj/asgi.py` seguem inteiras, e o perfil entrega o recorte. O arq é módulo
+  opcional: código comum não importa `cmj.arq`, percorre `settings.MODULOS_ATIVOS` (nos templates,
+  `modulos.arq`), e o que é dele fica em módulo próprio, citado no catálogo; teste que o importa fica em
+  `cmj/arq/tests`. O `cmj/core/tests/test_arquitetura_modulos.py` reprova o contrário. O `isolado` só
+  responde nas rotas de `cmj/urls_isolado.py`, exige `BASE_URL`, `ALLOWED_HOSTS` e `SECRET_KEY` no
+  ambiente e não procura serviço externo algum, mesmo com as chaves no ambiente. As contas dele são
+  criadas e habilitadas por `conta_habilitar`, que só roda nele. A fumaça dele
+  (`cmj/arq/tests/test_fumaca_isolado.py`) só aceita três tarefas na fila e rede só com o próprio
+  servidor. Marcadores: `perfil_isolado` (só roda nele) e `portal` (teste de tela ou rota que ele não
+  tem). Antes de mexer em
+  `cmj/settings/perfil.py`, de usar algo do arq fora dele, de renomear middleware, backend de login ou
+  rota de WebSocket, ou de mudar o padrão de uma rota de login, usuários, auditoria ou `/v6/`.
+- `infra/solr.md`: subida do Solr no container: formato e senha do `SOLR_URL` (que não vai em linha
+  de comando nem no log), `security.json` no ZooKeeper embutido e a subida que para quando ele não é
+  gravado. Antes de mexer no `docker/solr_cli.py` ou no `docker/wait-for-solr.sh`.
 - `infra/gunicorn.md`: rotas montadas e `gc.freeze()` no mestre antes dos forks; por que o código
   importado pelas rotas não consulta o banco. Antes de mexer em `docker/gunicorn.conf.py` ou criar
   formulário com escolhas vindas do banco.
@@ -341,10 +391,16 @@ alterar):
   que leva às linhas de log, id da requisição em todo log e contagem das respostas no primeiro
   middleware, que o alerta de 5xx lê. Antes de mexer no `500.html`, no `LOGGING`, na ordem dos
   middlewares ou no alerta de 5xx.
+- `infra/testes.md`: até onde testar. Degraus, alcance calculado pelo diff e pelo grafo das specs
+  (`testes_alcance`), gatilhos do degrau largo e sentinelas (`cmj/core/services/testes_alcance.toml`)
+  e a opção `--spec-id` do pytest. Antes de mexer no `conftest.py` da raiz, de criar gatilho ou de
+  escrever teste que varre o código inteiro (ele entra na lista de sentinelas).
 - `infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, `PORTALCMJ_VERSION`, tag do CI) e dos
   frontends (`<frontend>.AAAA.MM.N`, pelo `prebuild`, no service worker).
-- `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`), limite de tentativas e
-  CSRF.
+- `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`) e CSRF, limite de
+  tentativas de toda entrada por senha (`LimiteDeLogin`), inclusive a do admin do Django
+  (`AdminDoPortal`), e quem vê e renova o token de uma conta (`TokenDaApi`). Antes de criar outra
+  entrada por senha.
 - `api/` (as outras seis): `gerador.md` (registro, `@customize`, rotas, `Last-Modified`),
   `acesso.md` (permissões, anônimo, visibilidade), `serializacao.md` (campos, `expand`, `include`,
   `exclude`), `filtros.md`, `paginacao-custo.md` (`get_all`, medições, uso nos frontends) e
@@ -357,6 +413,9 @@ alterar):
   acesso). Antes de montar ou customizar o CRUD gerado de um model.
 - `core/trecho.md`: `Trecho` no CRUD gerado, `BuscaTextual` e `search` com relação múltipla.
   Antes de mexer na busca de endereços ou migrar outro CRUD do legado.
+- `core/contas.md`: conta de superusuário só administrada por superusuário (`AlcanceDaConta`), nas
+  telas de usuário, no admin do Django e no token, nome da conta sem marcação (`NomeDaConta`),
+  recuperação de senha e tela de login que não corta a senha. Antes de criar outro ponto que altere conta.
 - `core/unicidade.md`: `UniqueConstraint(nulls_distinct=False)` no lugar do `CmjCleanMixin`.
 - `core/saida-multiformato.md`: exportação CSV, XLSX, JSON e PDF das listas e pesquisas
   (`MultiFormatOutputMixin`).
@@ -403,13 +462,17 @@ Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre)
 - `sessao/selo-votacao.md`: selo de votação no PDF da matéria (espera de 10 minutos, substituição
   do pendente, cancelamento, posição, trava por matéria, log do plugin java). Antes de mexer no
   registro de votação ou no selo.
-- `arq/draft.md`: Draft, a oficina de PDFs em `/v6/arq/draft`: envio e conversão, edição de páginas,
+- `draft/draft.md`: Draft, a oficina de PDFs em `/v6/draft`: envio e conversão, edição de páginas,
   PDF/A pela fila `cq_arq`, prazo de 30 dias (`draft_clear`) e o processo isolado que roda o
   LibreOffice (`cmj/utils/processo_isolado.py`). Antes de mexer em `Draft`, `DraftMidia` ou em
-  conversão de documento. As outras partes do arq ainda não têm spec.
+  conversão de documento, ou de mudar o nome das tabelas e da task, que ainda são os do arq. O arq
+  não tem spec própria, só a do acesso pela rede (`infra/arq-rede-interna.md`).
 - `parlamentares/lista-por-legislatura.md`: tela `/parlamentar` (`PathParlamentarView`, em
   `cmj/sigad/views.py`). No portal atual só vale o presidente no meio da Mesa Diretora, pela marca
   do cargo (PARL-LEG-040); o resto descreve a tela nova, adiada. Antes de mexer na Mesa dessa tela.
+- `painelset/ativacao.md`: regra `activates` das visões de painel e o catálogo fechado do que ela pode
+  consultar (`cmj/painelset/services/s_ativacao.py`). Antes de criar condição nova para uma visão ou
+  mexer na tarefa que troca a visão no ar.
 - `protocoloadm/pesquisa-documentos.md`: pesquisa de documentos administrativos em `/doc`, por
   processo (`sapl/protocoloadm/services/s_pesquisa.py`).
 - `protocoloadm/acesso-documentos.md`: regra única de quem alcança um documento administrativo

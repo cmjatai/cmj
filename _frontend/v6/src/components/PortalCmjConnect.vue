@@ -32,7 +32,7 @@
           </div>
           <div class="input-icon input_password">
             <FontAwesomeIcon icon="key" class="fa-key fa-2x "/>
-            <input type="password" name="password" class="form-control" placeholder="Digite sua Senha" autocomplete="current-password" maxlength="30" required="" id="id_password">
+            <input type="password" name="password" class="form-control" placeholder="Digite sua Senha" autocomplete="current-password" required="" id="id_password">
           </div>
           <div class="rodape-login">
             <button class="btn btn-primary btn-login" type="submit" value="login">Conectar</button>

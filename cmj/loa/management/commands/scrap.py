@@ -8,9 +8,9 @@ from io import StringIO
 
 import requests
 from django.conf import settings
-from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
 from cmj.loa import models
 from cmj.loa.models import ScrapRecordSigep
 from cmj.utils import Manutencao
@@ -119,7 +119,7 @@ urls = [
 ]
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
 
     def add_arguments(self, parser):
         parser.add_argument("--deep", action="store_true", default=False)

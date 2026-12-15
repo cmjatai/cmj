@@ -75,6 +75,14 @@ religa_nos_pesados() {
     docker exec -w "$DIR_NA_COR" "$cor" /bin/bash start_celery.sh "${NOS_PESADOS[@]}"
 }
 
+# Deploy abortado depois de a cor nova subir. O migrate dela mexe nas permissões dos grupos
+# da que segue no ar.
+para_a_cor_nova() {
+    echo "   Se a cor nova chegou a migrar, refaça as permissões dos grupos da que está no ar:"
+    echo "   docker exec -w $DIR_NA_COR cmj-$ACTIVE_COLOR python3 manage.py migrate"
+    $COMPOSE stop "cmj-$TARGET_COLOR"
+}
+
 # Qualquer saída antes da troca do tráfego devolve os nós à cor que segue em produção
 NOS_PARADOS=0
 TROCOU=0
@@ -150,9 +158,7 @@ done
 if [ "$READY" != "1" ]; then
     echo -e "\n❌ Erro: cmj-$TARGET_COLOR não respondeu. Deploy abortado: cmj-$ACTIVE_COLOR segue no ar."
     echo "   Log: docker logs --tail 80 cmj-$TARGET_COLOR"
-    echo "   Se a cor nova chegou a migrar, refaça as permissões dos grupos da que está no ar:"
-    echo "   docker exec -w $DIR_NA_COR cmj-$ACTIVE_COLOR python3 manage.py migrate"
-    $COMPOSE stop "cmj-$TARGET_COLOR"
+    para_a_cor_nova
     exit 1
 fi
 echo -e "\n✅ cmj-$TARGET_COLOR está saudável!"
@@ -163,8 +169,21 @@ echo "🧹 Limpando o cache do Django no Redis..."
 docker exec cmjredis sh -c "redis-cli --scan --pattern ':1:*' | xargs -r -n 500 redis-cli del > /dev/null"
 
 # 6. Troca a porta no upstream do nginx do host e recarrega sem derrubar conexões
+# Sem o reload, o nginx no ar segue na cor antiga: o arquivo volta ao que era, a cor nova
+# para e o trap religa os nós. O teste fica num if porque o set -e não encerra o script
+# quando falha um comando que não é o último de uma lista "&&" (INFRA-CEL-017).
+UPSTREAM_ANTIGO=$(mktemp)
+cp "$UPSTREAM_CONF" "$UPSTREAM_ANTIGO"
 sed -i "s/127.0.0.1:[0-9]*/127.0.0.1:$TARGET_PORT/" "$UPSTREAM_CONF"
-nginx -t && nginx -s reload
+if ! { nginx -t && nginx -s reload; }; then
+    cat "$UPSTREAM_ANTIGO" > "$UPSTREAM_CONF"
+    rm -f "$UPSTREAM_ANTIGO"
+    echo "❌ Erro: o nginx do host não recarregou. Deploy abortado: cmj-$ACTIVE_COLOR segue no ar."
+    echo "   $UPSTREAM_CONF voltou ao que era. Veja o motivo com: nginx -t"
+    para_a_cor_nova
+    exit 1
+fi
+rm -f "$UPSTREAM_ANTIGO"
 TROCOU=1
 echo "🔀 Tráfego redirecionado para cmj-$TARGET_COLOR!"
 

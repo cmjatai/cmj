@@ -60,7 +60,7 @@ como dado.
 ### Rota e acesso à tela
 
 - PADM-PSQ-001 [observado] A rota é `/doc`, sem barra final; `/doc/` não é desta tela e cai na
-  captura de endereços do CMS. Evidência: `sapl/protocoloadm/urls.py:40-50`, `cmj/urls.py:93`,
+  captura de endereços do CMS. Evidência: `sapl/protocoloadm/urls.py:40-50`, `cmj/urls.py:95`,
   `sapl/protocoloadm/views.py:609-611`; rotas resolvidas (executado).
 - PADM-PSQ-002 [observado] A tela responde a qualquer pessoa, com ou sem login: nenhuma classe da
   herança confere permissão, e a `permission_required` declarada não é usada. A permissão de
@@ -143,8 +143,8 @@ como dado.
   baixar o ZIP de cada parte dos arquivos (PADM-ACS-028). Evidência:
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:91-105`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:107-138`,
-  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:148-160`,
-  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:162-171`.
+  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:14-28`,
+  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:14-28`.
 - PADM-PSQ-038 [retirada] Substituída por PADM-PSQ-072.
 - PADM-PSQ-039 [retirada] Substituída por PADM-PSQ-063.
 - PADM-PSQ-040 [observado] O botão "Acompanhar Tramitação" aparece no cartão de uma raiz que tem
@@ -240,7 +240,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   060. Decisão D6. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:109-133`,
   `sapl/protocoloadm/services/s_pesquisa.py:136-165`,
   `sapl/protocoloadm/services/s_pesquisa.py:432-458`,
-  `sapl/protocoloadm/services/s_pesquisa.py:596-615`, `sapl/protocoloadm/forms_pesquisa.py:29-34`.
+  `sapl/protocoloadm/services/s_pesquisa.py:508-538`, `sapl/protocoloadm/forms_pesquisa.py:29-34`.
   Testes: `test_referencia_casa_pelo_que_esta_escrito_e_nao_pelo_campo_numero`,
   `test_numeracao_da_epigrafe_vale_mais_que_o_numero_do_registro`,
   `test_documento_do_indice_so_entra_com_a_numeracao_pedida`,
@@ -371,7 +371,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   `sapl/protocoloadm/services/s_pesquisa.py:326-332`,
   `sapl/protocoloadm/services/s_pesquisa.py:438-458`,
   `sapl/protocoloadm/services/s_pesquisa.py:604-615`,
-  `sapl/protocoloadm/services/s_pesquisa.py:490-504`,
+  `sapl/protocoloadm/services/s_pesquisa.py:508-538`,
   `sapl/protocoloadm/services/s_pesquisa.py:508-538`. Testes: `test_ordem_escolhida`,
   `test_relevancia_poe_a_numeracao_na_epigrafe_antes_da_citada_so_no_assunto`,
   `test_relevancia_poe_a_numeracao_antes_dos_do_indice_e_dos_so_do_banco`,
@@ -386,7 +386,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   PADM-PSQ-036. Evidência:
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:84-117`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:140-142`,
-  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:174-180`. Teste:
+  `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:14-28`. Teste:
   `test_cartao_mostra_identificacao_andamento_e_total_de_documentos`.
 - PADM-PSQ-070 [implementado] Dentro do cartão aparecem os documentos do processo que atendem à
   pesquisa, até 10, ou, quando a pesquisa não olha os documentos, os 5 de publicação mais
@@ -447,7 +447,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   parâmetro antigo `relatorio` vale como pedido do PDF, e o relatório próprio deixa de existir.
   Substitui PADM-PSQ-047; as colunas continuam as da PADM-PSQ-046. Decisão D24. Evidência:
   `sapl/protocoloadm/views.py:571-573`, `sapl/protocoloadm/views.py:627-635`,
-  `cmj/mixins.py:834-837`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
+  `cmj/mixins.py:838-841`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
   `test_pdf_e_o_parametro_antigo_relatorio`, `test_anonimo_passa_pela_verificacao_antes_de_exportar`,
   `test_teto_de_linhas_do_pdf_conta_as_raizes` e outros do arquivo.
 - PADM-PSQ-075 [implementado] Situação, localização, tipo e os demais parâmetros numéricos com

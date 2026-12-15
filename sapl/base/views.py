@@ -9,9 +9,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.models import Group
-from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.mail import send_mail
 from django.db import connection
 from django.db.models import Count, ProtectedError
 from django.forms.utils import ErrorList
@@ -21,8 +19,6 @@ from django.template import TemplateDoesNotExist
 from django.template.loader import get_template
 from django.urls.base import reverse, reverse_lazy
 from django.utils import timezone
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.safestring import mark_safe
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
@@ -71,7 +67,6 @@ from sapl.utils import (
     SEPARADOR_HASH_PROPOSICAO,
     gerar_hash_arquivo,
     intervalos_tem_intersecao,
-    mail_service_configured,
     show_results_filter_set,
 )
 
@@ -137,18 +132,6 @@ def filtra_url_materias_em_tramitacao(qr, qs, campo_url, local_ou_status):
         ]
 
     return qs.filter(em_tramitacao=True, id__in=id_materias)
-
-
-class ConfirmarEmailView(TemplateView):
-    template_name = "email/confirma.html"
-
-    def get(self, request, *args, **kwargs):
-        uid = urlsafe_base64_decode(self.kwargs["uidb64"])
-        user = get_user_model().objects.get(id=uid)
-        user.is_active = True
-        user.save()
-        context = self.get_context_data(**kwargs)
-        return self.render_to_response(context)
 
 
 class TipoAutorCrud(CrudAux):
@@ -238,63 +221,7 @@ class AutorCrud(CrudAux):
             return super(CrudAux.UpdateView, self).form_valid(form)
 
         def get_success_url(self):
-            username = self.request.user.username
-            pk_autor = self.object.id
-            url_reverse = reverse("sapl.base:autor_detail", kwargs={"pk": pk_autor})
-
-            return url_reverse
-
-            # TODO: analisar envio de email neste cadastro dentro do portal CMJ
-            if not mail_service_configured():
-                self.logger.warning(
-                    _(
-                        "Registro de Autor sem envio de email. "
-                        "Servidor de email não configurado."
-                    )
-                )
-                return url_reverse
-
-            try:
-                self.logger.debug(
-                    "user={}. Enviando email na edição " "de Autores.".format(username)
-                )
-                kwargs = {}
-                user = self.object.user
-
-                if not user:
-                    return url_reverse
-
-                kwargs["token"] = default_token_generator.make_token(user)
-                kwargs["uidb64"] = urlsafe_base64_encode(force_bytes(user.pk))
-                assunto = "SAPL - Confirmação de Conta"
-                full_url = self.request.get_raw_uri()
-                url_base = full_url[: full_url.find("sistema") - 1]
-
-                mensagem = (
-                    "Este e-mail foi utilizado para fazer cadastro no "
-                    + "SAPL com o perfil de Autor. Agora você pode "
-                    + "criar/editar/enviar Proposições.\n"
-                    + "Seu nome de usuário é: "
-                    + self.request.POST["username"]
-                    + "\n"
-                    "Caso você não tenha feito este cadastro, por favor "
-                    + "ignore esta mensagem. Caso tenha, clique "
-                    + "no link abaixo\n"
-                    + url_base
-                    + reverse("sapl.base:confirmar_email", kwargs=kwargs)
-                )
-                remetente = settings.EMAIL_SEND_USER
-                destinatario = [user.email]
-                send_mail(
-                    assunto, mensagem, remetente, destinatario, fail_silently=False
-                )
-            except Exception as e:
-                self.logger.error(
-                    "user={}. Erro no envio de email na edição de"
-                    " Autores. {}".format(username, str(e))
-                )
-
-            return url_reverse
+            return reverse("sapl.base:autor_detail", kwargs={"pk": self.object.id})
 
     class CreateView(CrudAux.CreateView):
         logger = logging.getLogger(__name__)
@@ -302,67 +229,7 @@ class AutorCrud(CrudAux):
         layout_key = None
 
         def get_success_url(self):
-            username = self.request.user.username
-            pk_autor = self.object.id
-            url_reverse = reverse("sapl.base:autor_detail", kwargs={"pk": pk_autor})
-
-            return url_reverse
-
-            # TODO: analisar envio de email neste cadastro dentro do portal CMJ
-            if not mail_service_configured():
-                self.logger.warning(
-                    _(
-                        "Registro de Autor sem envio de email. "
-                        "Servidor de email não configurado."
-                    )
-                )
-                return url_reverse
-
-            try:
-                self.logger.debug(
-                    "user=" + username + ". Enviando email na criação de Autores."
-                )
-
-                kwargs = {}
-                user = self.object.user
-
-                if not user:
-                    return url_reverse
-
-                kwargs["token"] = default_token_generator.make_token(user)
-                kwargs["uidb64"] = urlsafe_base64_encode(force_bytes(user.pk))
-                assunto = "SAPL - Confirmação de Conta"
-                full_url = self.request.get_raw_uri()
-                url_base = full_url[: full_url.find("sistema") - 1]
-
-                mensagem = (
-                    "Este e-mail foi utilizado para fazer cadastro no "
-                    + "SAPL com o perfil de Autor. Agora você pode "
-                    + "criar/editar/enviar Proposições.\n"
-                    + "Seu nome de usuário é: "
-                    + self.request.POST["username"]
-                    + "\n"
-                    "Caso você não tenha feito este cadastro, por favor "
-                    + "ignore esta mensagem. Caso tenha, clique "
-                    + "no link abaixo\n"
-                    + url_base
-                    + reverse("sapl.base:confirmar_email", kwargs=kwargs)
-                )
-                remetente = settings.EMAIL_SEND_USER
-                destinatario = [user.email]
-                send_mail(
-                    assunto, mensagem, remetente, destinatario, fail_silently=False
-                )
-            except Exception as e:
-                print(_("Erro no envio de email na criação de Autores."))
-                self.logger.error(
-                    "user="
-                    + username
-                    + ". Erro no envio de email na criação de Autores. "
-                    + str(e)
-                )
-
-            return url_reverse
+            return reverse("sapl.base:autor_detail", kwargs={"pk": self.object.id})
 
 
 class RelatoriosListView(TemplateView):

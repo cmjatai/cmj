@@ -115,7 +115,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   acontecem quando o serviço tem `validar` próprio (`sobrescreve`); sem ele, o `validar` padrão
   roda uma vez, no `salvar`, e nenhum model sem serviço próprio paga pela cópia nem depende dela.
   Sem requisição, o usuário é `None` e conta como anônimo. O mixin do contrato é a base do `AutoapiSerializerMixin`
-  (SRV-CTR-031). Evidência: `autoapi/autoapi.py:721-770`, `autoapi/autoapi.py:791-803`,
+  (SRV-CTR-031). Evidência: `autoapi/autoapi.py:738-787`, `autoapi/autoapi.py:808-820`,
   `autobase/services.py:37-40`.
 
 ### Recusa
@@ -125,7 +125,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   (SRV-CTR-017), e a API o devolve com o campo, com resposta 400 (D5). A emenda, que ainda não
   adere ao contrato, achata o erro com `e.messages` e perde o campo
   (`cmj/api/loa/views/emendaloa.py:119-125`). Evidência: `autocrud/autocrud.py:123-129`,
-  `autoapi/autoapi.py:739-778`.
+  `autoapi/autoapi.py:756-795`.
 
 ### Auditoria
 
@@ -141,7 +141,7 @@ O conjunto, os nomes e as assinaturas foram decididos na D3; o `pode`, na D4; e 
   e pelo `autocrud` (`autobase/`), sem importar nada de `sapl` nem de `cmj`. A camada do
   projeto fica em `cmj/core/services/s_model.py`, herda da base genérica e acrescenta o que é do
   projeto, como a auditoria (SRV-CTR-014). Os geradores a recebem pelo caminho em
-  `settings.AUTOBASE["GLOBAL_SERVICE"]`. Evidência: `cmj/settings/drf.py:48-52`,
+  `settings.AUTOBASE["GLOBAL_SERVICE"]`. Evidência: `cmj/settings/drf.py:56-60`,
   `autobase/services.py:99-105`.
 - SRV-CTR-016 [implementado] Os métodos do contrato têm nomes em português, como os serviços do
   domínio. Evidência: `autobase/services.py:42-78`.
@@ -176,14 +176,14 @@ Etapa 2, API gerada:
   esconde pelo `visiveis` ou cuja leitura recusa pelo `pode`: o aviso de sincronização vai sem o
   registro, e o `expand` entrega só o id. O `expand` pergunta o `pode` da lista ao montar a view
   relacionada e o do detalhe a cada registro. Item da varredura: 5. Evidência:
-  `autoapi/autoapi.py:378-389`, `autoapi/autoapi.py:1089-1092`,
-  `autoapi/autoapi.py:1132-1135`.
+  `autoapi/autoapi.py:378-389`, `autoapi/autoapi.py:1106-1109`,
+  `autoapi/autoapi.py:1149-1152`.
 - SRV-CTR-027 [implementado] A API aplica `validar` na validação do serializer, com resposta 400
   e os campos, e `pode` nas cinco ações, como o CRUD: lista e criação sem registro, depois da
   permissão da rota; detalhe, alteração e exclusão com o registro. A recusa do `pode` responde
   403 e não grava nada; sem a permissão da rota, o `pode` nem é perguntado. As actions próprias
   de um viewset (`@action`) não passam pelo `pode` automaticamente (D7). Item da varredura: 1.
-  Evidência: `autoapi/autoapi.py:302-352`, `autoapi/autoapi.py:739-770`.
+  Evidência: `autoapi/autoapi.py:302-352`, `autoapi/autoapi.py:756-787`.
 - SRV-CTR-028 [implementado] O viewset gerado aplica `visiveis` no `get_queryset`, em todos os
   métodos: a lista mostra só os registros visíveis, e detalhe, alteração e exclusão de um
   registro fora deles respondem 404, como no CRUD (SRV-CTR-020 e 021). Item da varredura: 1.
@@ -195,17 +195,17 @@ Regras da etapa 2:
   `create` e do `update` do `ModelSerializer`, em todos os models cujo serializer deriva do
   `AutoapiSerializerMixin`, inclusive os sem serviço próprio, pelo serviço nulo. A auditoria
   sai do `CmjSerializerMixin` e fica só no serviço (SRV-CTR-014) (D6). Evidência:
-  `autoapi/autoapi.py:759-778`, `cmj/api/serializers.py:84-90`.
+  `autoapi/autoapi.py:776-795`, `cmj/api/serializers.py:84-90`.
 - SRV-CTR-030 [implementado] Uma recusa levantada na gravação, pelo serviço ou pelo próprio model
   (`CmjModelMixin.save()` chama `clean()`, `cmj/mixins.py:347-348`), responde 400 com o campo, e
   não erro do servidor. Antes, o `ValidationError` do Django atravessava o DRF sem tratamento
   (verificado em 2026-11-27 com teste provisório, gravação de `RegiaoMunicipal` que recusa).
-  Evidência: `autoapi/autoapi.py:772-778`.
+  Evidência: `autoapi/autoapi.py:789-795`.
 - SRV-CTR-031 [implementado] O contrato entra no serializer pelo `AutoapiSerializerMixin`, base
   de 213 dos 215 serializers da API. Os que não derivam dele (hoje `core.Bi` e `sigad.Documento`)
   seguem como estão; um model que adere ao contrato com serializer fora dele interrompe a
   montagem da API, com erro de configuração, em vez de ter o contrato ignorado (D8). Evidência:
-  `autoapi/autoapi.py:391-420`, `autoapi/autoapi.py:806`.
+  `autoapi/autoapi.py:391-434`, `autoapi/autoapi.py:823`.
 
 Itens 2, 3, 4, 6 e 7 da varredura: o contrato não serializa campos, não toca arquivos, não executa
 comandos e não dispara tarefa cara. A única configuração lida é o caminho do serviço global, e um

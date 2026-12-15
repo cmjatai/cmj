@@ -1,10 +1,12 @@
 import logging
 from time import sleep
 
+from django.apps import apps
+from django.conf import settings
 from django.core import management
 from django.core.management.base import BaseCommand
+from haystack import connections
 
-from cmj.arq.models import ArqDoc
 from cmj.diarios.models import DiarioOficial
 from sapl.materia.models import DocumentoAcessorio, MateriaLegislativa
 from sapl.norma.models import NormaJuridica
@@ -44,8 +46,21 @@ class Command(BaseCommand):
             "last_updated": "data_ultima_atualizacao",
             "using": "default",
         },
-        {"model": ArqDoc, "last_updated": "modified", "using": "cmjarq"},
     ]
+
+    @staticmethod
+    def models_dos_modulos():
+        """Os dos módulos opcionais deste servidor (docs/specs/infra/perfis.md)."""
+        for modulo in settings.MODULOS_ATIVOS:
+            conexao = modulo.conexao_do_solr
+            for nome in modulo.models_no_solr:
+                model = apps.get_model(nome)
+                indice = connections[conexao].get_unified_index().get_index(model)
+                yield {
+                    "model": model,
+                    "last_updated": indice.get_updated_field(),
+                    "using": conexao,
+                }
 
     def handle(self, *args, **options):
 
@@ -53,7 +68,7 @@ class Command(BaseCommand):
 
         years_updated = set()
 
-        for model in self.models:
+        for model in (*self.models, *self.models_dos_modulos()):
             m = model["model"]
             years_updated = (
                 model["model"]

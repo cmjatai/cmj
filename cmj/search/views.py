@@ -13,6 +13,7 @@ from haystack.views import SearchView
 from cmj.core.models import AreaTrabalho
 from cmj.mixins import AudigLogFilterMixin, MultiFormatOutputMixin
 from cmj.search.forms import CmjSearchForm, MateriaSearchForm, NormaSearchForm
+from cmj.search.services.s_model_fixo import ModelFixoDaPesquisa
 from cmj.utils import make_pagination
 from sapl.base.models import Autor
 from sapl.materia.models import MateriaLegislativa
@@ -24,6 +25,7 @@ from sapl.utils import show_results_filter_set
 
 class CmjSearchView(AudigLogFilterMixin, SearchView):
     results_per_page = 20
+    model_fixo = ModelFixoDaPesquisa.from_settings()
 
     def __call__(self, request):
         call = SearchView.__call__(self, request)
@@ -76,6 +78,8 @@ class CmjSearchView(AudigLogFilterMixin, SearchView):
         # context['title'] = _('Pesquisa Geral')
 
         data = self.request.GET or self.request.POST
+
+        context["model_fixo"] = self.model_fixo.nome_plural(data)
 
         data = data.copy()
         if "csrfmiddlewaretoken" in data:

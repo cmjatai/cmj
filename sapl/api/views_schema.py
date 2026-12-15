@@ -7,9 +7,9 @@ from drf_spectacular.views import SpectacularAPIView
 class CachedSchemaAPIView(SpectacularAPIView):
     """Esquema OpenAPI servido do cache (docs/specs/api/paginacao-custo.md).
 
-    O esquema é o mesmo para qualquer usuário e muda só com o código. Guarda-se
-    a resposta já convertida, por formato e idioma, para que gerar e converter
-    não se repitam a cada requisição.
+    O esquema é o mesmo para qualquer usuário e muda só com o código e com o
+    perfil de implantação. Guarda-se a resposta já convertida, por formato e
+    idioma, para que gerar e converter não se repitam a cada requisição.
     """
 
     cache_timeout = 60 * 60
@@ -43,6 +43,7 @@ class CachedSchemaAPIView(SpectacularAPIView):
             (
                 "sapl.api.schema",
                 str(settings.PORTALCMJ_VERSION),
+                settings.NOME_DO_PERFIL,
                 renderer.media_type,
                 lang,
             )

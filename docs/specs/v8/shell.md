@@ -235,7 +235,7 @@ quando a faixa sai da tela.
     barras, na mesma cor.
 
   Evidência: `_frontend/v8/src/core/rolagem.js:66`, `_frontend/v8/src/core/rolagem.js:192`,
-  `_frontend/v8/src/core/rolagem.js:228`, `_frontend/v8/src/core/rolagem.js:283-326`,
+  `_frontend/v8/src/core/rolagem.js:228`, `_frontend/v8/src/core/rolagem.js:334-334`,
   `_frontend/v8/src/core/rolagem.js:334`, `_frontend/v8/src/core/boot.js:55`,
   `_frontend/v8/src/css/temas/oficial/shell.css:928`, `_frontend/v8/src/css/temas/oficial/shell.css:13`.
 

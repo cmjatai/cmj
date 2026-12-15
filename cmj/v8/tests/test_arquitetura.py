@@ -16,6 +16,7 @@ from django.template.loader import render_to_string
 from django.urls import resolve
 
 import cmj.v8.urls
+from cmj.core.services.s_nome_conta import NomeDaConta
 from cmj.v8 import views
 from cmj.v8.services import s_demo, s_ds, s_global, s_menu, s_respostas
 from cmj.v8.tests.conftest import (
@@ -467,7 +468,10 @@ def test_json_fora_de_cache_e_paginas_com_cache_control_private(
 
 
 @pytest.mark.spec("V8-ARQ-062")
-def test_dado_do_servidor_so_chega_ao_javascript_por_json_script():
+def test_dado_do_servidor_so_chega_ao_javascript_por_json_script(monkeypatch):
+    # os templates do v8 escapam por conta própria, sem contar com a limpeza do nome
+    # da conta (CORE-CTA-006)
+    monkeypatch.setattr(NomeDaConta, "limpar", lambda self, texto: texto)
     hostil = criar_usuario(
         "hostil",
         superusuario=True,

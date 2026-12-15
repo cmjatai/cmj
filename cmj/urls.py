@@ -31,7 +31,6 @@ from django.urls.conf import include, re_path
 from django.views.generic.base import RedirectView, TemplateView
 
 import cmj.agenda.urls
-import cmj.arq.urls
 import cmj.cerimonial.urls
 import cmj.core.urls
 import cmj.diarios.urls
@@ -58,6 +57,7 @@ import sapl.redireciona_urls.urls
 import sapl.relatorios.urls
 import sapl.sessao.urls
 from cmj.api.views_health import AppzVersionView, HealthzView, ReadyzView
+from cmj.core.views_acesso_negado import custom_permission_denied_view
 from cmj.core.views_erro_interno import PaginaDeErroInterno
 from cmj.core.views_short import ShortRedirectView
 from cmj.dashboard.registry import dashboard
@@ -79,7 +79,8 @@ urlpatterns_all = [
     re_path(r"", include(cmj.cerimonial.urls)),
     re_path(r"", include(cmj.diarios.urls)),
     re_path(r"", include(cmj.loa.urls)),
-    re_path(r"", include(cmj.arq.urls)),
+    # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+    *(re_path(r"", include(modulo.urls)) for modulo in settings.MODULOS_ATIVOS),
     re_path(r"", include(cmj.ouvidoria.urls)),
     re_path(r"", include(cmj.agenda.urls)),
     re_path(r"", include(cmj.videos.urls)),
@@ -139,19 +140,7 @@ urlpatterns_all += [
 urlpatterns_sem_cms = urlpatterns_all
 urlpatterns = urlpatterns_sem_cms + [re_path(r"", include(cmj.sigad.urls))]
 
-
-# Make the rate limiter return 429 (Too Many Requests) instead of 403 (Forbidden Access)
-def custom_permission_denied_view(request, exception=None):
-    from django.http import HttpResponse, HttpResponseForbidden
-    from django_ratelimit.exceptions import Ratelimited
-
-    if isinstance(exception, Ratelimited):
-        resp = HttpResponse("Too many requests", status=429)
-        resp["Retry-After"] = settings.RATELIMIT_RETRY_AFTER
-        return resp
-    return HttpResponseForbidden("Forbidden")
-
-
+# 429 para o excesso de tentativas, 403 para o resto (docs/specs/api/login.md)
 handler403 = custom_permission_denied_view
 # INFRA-ERR-007: o 500.html com o código do erro, sem request nem banco
 handler500 = PaginaDeErroInterno()

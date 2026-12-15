@@ -193,8 +193,10 @@ def nav_run(context, path=None, pk=None):
         de isolar foi com o teste abaixo.
         """
 
+        # sem rota: a página 404 de quem pede um endereço que não existe
         rm = request.resolver_match
-        app_template = rm.app_name.rsplit(".", 1)[-1]
+        app_name = rm.app_name if rm else ""
+        app_template = app_name.rsplit(".", 1)[-1]
 
         if path:
             yaml_path = path
@@ -226,7 +228,7 @@ def nav_run(context, path=None, pk=None):
         except Exception as e:
             logger.error(
                 _("Erro na conversão do yaml %s. App: %s. Erro: %s")
-                % (yaml_path, rm.app_name, str(e))
+                % (yaml_path, app_name, str(e))
             )
 
     return {"menu": menu}

@@ -225,6 +225,8 @@ def get_field_display(obj, fieldname):
         display = formats.number_format(value, force_grouping=True)
     elif "JSONField" in str_type_from_field:
         display = str(value)
+    elif "EmailField" in str_type_from_field:
+        display = escape(value)
     else:
         display = str(value)
     return verbose_name, display

@@ -5,7 +5,6 @@ from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect
-from django_ratelimit.decorators import ratelimit
 from image_cropping.utils import get_backend
 from rest_framework import status, viewsets
 from rest_framework.authtoken.views import ObtainAuthToken
@@ -26,9 +25,9 @@ from cmj.api.serializers import (
     DocumentoUserAnonymousSerializer,
 )
 from cmj.core.models import Bi
+from cmj.core.services.s_limite_de_login import LIMITE_DA_API
 from cmj.sigad.models import Documento, Midia, ReferenciaEntreDocumentos, VersaoDeMidia
 from sapl.api.views import LastModifiedDecorator
-from sapl.utils import ratelimit_ip
 
 CmjApiViewSetConstrutor = ApiViewSetConstrutor
 CmjApiViewSetConstrutor.last_modified_class(LastModifiedDecorator)
@@ -39,7 +38,9 @@ CmjApiViewSetConstrutor.import_modules(
         "cmj.api.views_agenda",
         "cmj.api.views_videos",
         "cmj.api.views_sigad",
-        "cmj.api.views_arq",
+        "cmj.api.views_draft",
+        # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+        *(modulo.views_da_api for modulo in settings.MODULOS_ATIVOS),
         "cmj.api.views_cerimonial",
         "cmj.api.views_diarios",
         "cmj.api.views_painelset",
@@ -61,6 +62,9 @@ class AppVersionView(APIView):
             "name": "PortalCMJ",
             "description": "PortalCMJ",
             "version": settings.PORTALCMJ_VERSION,
+            # o que este servidor tem (docs/specs/infra/perfis.md)
+            "perfil": settings.NOME_DO_PERFIL,
+            "modulos": [modulo.nome for modulo in settings.MODULOS_ATIVOS],
         }
 
         if request.user.is_authenticated:
@@ -107,24 +111,10 @@ class AppVersionView(APIView):
         return Response(content)
 
 
-def _taxa_de_login(group, request):
-    # Lida a cada requisição, para acompanhar a configuração.
-    return settings.RATE_LIMITER_RATE
-
-
-# Limite de tentativas do login pela API (docs/specs/api/login.md): o mesmo
-# da tela /login/, por IP, com uma contagem só para as rotas que o usam. Fica no
-# dispatch para que o excesso responda 429 pelo handler403 de cmj/urls.py.
-limite_de_login = method_decorator(
-    ratelimit(
-        group="cmj.api.login",
-        key=ratelimit_ip,
-        rate=_taxa_de_login,
-        method="POST",
-        block=True,
-    ),
-    name="dispatch",
-)
+# Limite de tentativas do login pela API (docs/specs/api/login.md), com uma contagem
+# só para as rotas que o usam. Fica no dispatch para que o excesso responda 429 pelo
+# handler403 de cmj/urls.py.
+limite_de_login = method_decorator(LIMITE_DA_API, name="dispatch")
 
 
 @limite_de_login

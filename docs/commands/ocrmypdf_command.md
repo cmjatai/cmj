@@ -118,7 +118,7 @@ nenhuma regra de negócio (limites diurno/noturno, seleção de itens, resultado
 do OCR):
 
 - **Shell injection (OWASP A03)**: `ProcessoExterno` (em `cmj/utils.py`) e o
-  `console()` de `cmj/arq/tasks.py` executavam comandos com
+  `console()` que havia em `cmj/arq/tasks.py` executavam comandos com
   `subprocess.Popen(cmd, shell=True, ...)` a partir de uma string montada com
   caminhos de arquivo não escapados — um nome de arquivo malicioso poderia
   injetar comandos. Corrigido para `shell=False` com argumentos tokenizados

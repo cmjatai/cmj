@@ -195,7 +195,7 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
   `docker/start_celery.sh`, junto de `cq_videos`, sem nó próprio; no desenvolvimento, por
   um trabalhador com um processo. A execução simultânea do migrador não depende do número de
   processos: quem não consegue a trava não faz nada (CMS-OPE-020 e 021).
-  Evidência: `docker/start_celery.sh:43`, `docker/start-dev.sh:62`.
+  Evidência: `docker/start_celery.sh:43`, `docker/start-dev.sh:63`.
 
 ### Retenção
 

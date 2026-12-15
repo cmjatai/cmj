@@ -1,3 +1,5 @@
+from .perfil import PERFIL
+
 #'reversion.middleware.RevisionMiddleware',
 MIDDLEWARE = (
     # INFRA-ERR-005: primeiro da lista, para contar a resposta como ela sai do Django
@@ -19,3 +21,6 @@ MIDDLEWARE = (
     "cmj.middleware.breadcrumb.BreadCrumbMiddleware",
     "django_prometheus.middleware.PrometheusAfterMiddleware",
 )
+
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+MIDDLEWARE = PERFIL.middlewares.aplicar(MIDDLEWARE)

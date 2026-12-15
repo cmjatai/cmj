@@ -1,0 +1,222 @@
+{
+  "INSTALLED_APPS": [
+    "daphne",
+    "channels",
+    "cmj.core.admin_config.AdminDoPortalConfig",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.postgres",
+    "django_extensions",
+    "django.forms",
+    "social_django",
+    "crispy_forms",
+    "crispy_bootstrap4",
+    "crispy_bootstrap5",
+    "easy_thumbnails",
+    "image_cropping",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "drf_spectacular",
+    "django_filters",
+    "haystack",
+    "django_celery_results",
+    "celery_haystack",
+    "django_celery_beat",
+    "django_prometheus",
+    "webpack_loader",
+    "django_vite",
+    "sapl",
+    "sapl.audiencia",
+    "sapl.base",
+    "sapl.crud",
+    "sapl.parlamentares",
+    "sapl.comissoes",
+    "sapl.materia",
+    "sapl.norma",
+    "sapl.sessao",
+    "sapl.painel",
+    "sapl.protocoloadm",
+    "sapl.redireciona_urls",
+    "sapl.compilacao",
+    "sapl.api",
+    "cmj.core",
+    "cmj.diarios",
+    "cmj.loa",
+    "cmj.cerimonial",
+    "cmj.ouvidoria",
+    "cmj.draft",
+    "cmj.arq",
+    "cmj.agenda",
+    "cmj.videos",
+    "cmj.sigad",
+    "cmj.search",
+    "cmj.painelset",
+    "cmj.api",
+    "cmj.dashboard",
+    "cmj.v8",
+    "cmj.cms",
+    "cmj.transferegov",
+    "cmj.zoneamento",
+    "sapl.rules",
+    "cmj.globalrules"
+  ],
+  "ROOT_URLCONF": "cmj.urls",
+  "MIDDLEWARE": [
+    "cmj.middleware.contagem_de_respostas.ContagemDeRespostasMiddleware",
+    "cmj.middleware.disabled.DisabledMiddleware",
+    "cmj.middleware.request_id.RequestIdMiddleware",
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "cmj.middleware.endpoint_restriction.EndpointRestrictionMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "cmj.v8.middleware.PortalV8Middleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "social_django.middleware.SocialAuthExceptionMiddleware",
+    "cmj.middleware.breadcrumb.BreadCrumbMiddleware",
+    "django_prometheus.middleware.PrometheusAfterMiddleware"
+  ],
+  "AUTHENTICATION_BACKENDS": [
+    "django.contrib.auth.backends.ModelBackend",
+    "social_core.backends.google.GoogleOAuth2"
+  ],
+  "TEMPLATES": [
+    {
+      "BACKEND": "django.template.backends.django.DjangoTemplates",
+      "DIRS": [
+        "_templates/v6",
+        "_templates/v8",
+        "_templates/v2018"
+      ],
+      "OPTIONS": {
+        "context_processors": [
+          "django.contrib.auth.context_processors.auth",
+          "django.template.context_processors.debug",
+          "django.template.context_processors.request",
+          "django.template.context_processors.media",
+          "django.template.context_processors.static",
+          "django.contrib.messages.context_processors.messages",
+          "social_django.context_processors.backends",
+          "social_django.context_processors.login_redirect",
+          "cmj.context_processors.areatrabalho",
+          "cmj.context_processors.debug",
+          "cmj.context_processors.base_url",
+          "sapl.context_processors.parliament_info",
+          "sapl.context_processors.mail_service_configured",
+          "cmj.dashboard.context_processors.dashboard"
+        ],
+        "debug": true,
+        "loaders": [
+          "cmj.utils.CmjLoader",
+          "django.template.loaders.app_directories.Loader"
+        ]
+      }
+    }
+  ],
+  "HAYSTACK_CONNECTIONS": {
+    "cmjarq": {
+      "BATCH_SIZE": 1000,
+      "ENGINE": "haystack.backends.solr_backend.SolrEngine",
+      "EXCLUDED_INDEXES": [
+        "cmj.search.search_indexes.DiarioOficialIndex",
+        "cmj.search.search_indexes.NormaJuridicaIndex",
+        "cmj.search.search_indexes.DocumentoAcessorioIndex",
+        "cmj.search.search_indexes.MateriaLegislativaIndex",
+        "cmj.search.search_indexes.SessaoPlenariaIndex",
+        "cmj.search.search_indexes.DocumentoAdministrativoIndex",
+        "cmj.search.search_indexes.DocumentoIndex"
+      ],
+      "TIMEOUT": 600,
+      "URL": "portalcmj_arq"
+    },
+    "default": {
+      "BATCH_SIZE": 1000,
+      "ENGINE": "haystack.backends.solr_backend.SolrEngine",
+      "EXCLUDED_INDEXES": [
+        "cmj.arq.search_indexes.ArqDocIndex"
+      ],
+      "TIMEOUT": 600,
+      "URL": "portalcmj_cmj"
+    }
+  },
+  "beat_schedule": {
+    "task-cms-migrar": {
+      "options": {
+        "expires": 60
+      },
+      "schedule": 60.0,
+      "task": "cmj.cms.tasks.t_migrador.task_cms_migrar"
+    },
+    "task-painelset-refresh-states": {
+      "schedule": 1.0,
+      "task": "cmj.painelset.tasks.task_painelset_refresh_states"
+    },
+    "task-transferegov-coletar": {
+      "options": {
+        "expires": 3600
+      },
+      "schedule": 3600.0,
+      "task": "cmj.transferegov.tasks.t_coleta.task_transferegov_coletar"
+    }
+  },
+  "DEFAULT_SERIALIZER_MODULE": [
+    "cmj.api.serializers",
+    "sapl.api.serializers"
+  ],
+  "BANCO_DE_TESTE": "test_do_perfil",
+  "ALLOWED_HOSTS": [
+    "localhost:5173",
+    "localhost:5174",
+    "*"
+  ],
+  "BASE_URL": "https://portal.exemplo.invalid",
+  "CSRF_TRUSTED_ORIGINS": [
+    "https://portal.exemplo.invalid",
+    "https://cmjatai.1doc.com.br"
+  ],
+  "TAREFAS_DA_SUBIDA": [
+    "cmj.videos.tasks.task_pull_youtube"
+  ],
+  "LOGOUT_REDIRECT_URL": null,
+  "EMAIL_BACKEND": "cmj.utils.CmjEmailBackend",
+  "REDES_SOCIAIS": [
+    "telegram"
+  ],
+  "SAIDAS_EXTERNAS": true,
+  "CONTAS_POR_COMANDO": false,
+  "AWS_ACCESS_KEY_ID": "aws_access_key_id.exemplo.invalid",
+  "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key.exemplo.invalid",
+  "EMAIL_HOST": "email_host.exemplo.invalid",
+  "EMAIL_HOST_PASSWORD": "email_host_password.exemplo.invalid",
+  "EMAIL_HOST_USER": "email_host_user.exemplo.invalid",
+  "GEMINI_API_KEY": "gemini_api_key.exemplo.invalid",
+  "GOOGLE_RECAPTCHA_SECRET_KEY": "google_recaptcha_secret_key.exemplo.invalid",
+  "GOOGLE_RECAPTCHA_SITE_KEY": "google_recaptcha_site_key.exemplo.invalid",
+  "GOOGLE_URL_API_KEY": "google_url_api_key.exemplo.invalid",
+  "GOOGLE_URL_API_NEW_KEY": "google_url_api_new_key.exemplo.invalid",
+  "GOOGLE_URL_SHORTENER_KEY": "google_url_shortener_key.exemplo.invalid",
+  "HUGGINGFACEHUB_API_TOKEN": "huggingfacehub_api_token.exemplo.invalid",
+  "S3_CMJ_ACCESS_KEY_ID": "s3_cmj_access_key_id.exemplo.invalid",
+  "S3_CMJ_ENDPOINT_URL": "s3_cmj_endpoint_url.exemplo.invalid",
+  "S3_CMJ_SECRET_ACCESS_KEY": "s3_cmj_secret_access_key.exemplo.invalid",
+  "SOCIAL_AUTH_FACEBOOK_KEY": "social_auth_facebook_key.exemplo.invalid",
+  "SOCIAL_AUTH_FACEBOOK_SECRET": "social_auth_facebook_secret.exemplo.invalid",
+  "SOCIAL_AUTH_GOOGLE_OAUTH2_KEY": "social_auth_google_oauth2_key.exemplo.invalid",
+  "SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET": "social_auth_google_oauth2_secret.exemplo.invalid",
+  "SOCIAL_AUTH_TWITTER_KEY": "social_auth_twitter_key.exemplo.invalid",
+  "SOCIAL_AUTH_TWITTER_SECRET": "social_auth_twitter_secret.exemplo.invalid",
+  "TELEGRAM_API_HASH": "telegram_api_hash.exemplo.invalid",
+  "TELEGRAM_API_ID": "telegram_api_id.exemplo.invalid",
+  "TELEGRAM_CHAT_DEV_ID": "telegram_chat_dev_id.exemplo.invalid",
+  "TELEGRAM_CHAT_ID": "telegram_chat_id.exemplo.invalid",
+  "TELEGRAM_CMJATAI_BOT_KEY": "telegram_cmjatai_bot_key.exemplo.invalid",
+  "TELEGRAM_SESSION_STRING": "telegram_session_string.exemplo.invalid",
+  "TRANSFEREGOV_COLETA_INTERVALO": "3600"
+}

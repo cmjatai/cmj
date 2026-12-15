@@ -87,7 +87,7 @@
                 </div>
                 <a href="{% url 'cmj.arq:arqdoc_detail' arqdoc.classe_estrutural_id arqdoc.id %}">{{ arqdoc }}</a>
                 <br><strong>Data:</strong> {{arqdoc.data}}
-                <div class="text-ementa">{{ arqdoc.descricao|safe }}</div>
+                <div class="text-ementa">{{ arqdoc.descricao|linebreaksbr }}</div>
               {% endwith %}
 
               {% if result.highlighted.text %}

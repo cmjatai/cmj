@@ -1,3 +1,4 @@
+from .perfil import PERFIL
 from .zenv import config
 
 REST_FRAMEWORK = {
@@ -39,7 +40,14 @@ REST_FRAMEWORK = {
 API_GET_ALL_MAX_ITEMS = config("API_GET_ALL_MAX_ITEMS", cast=int, default=2000)
 
 AUTOAPI = {
-    "DEFAULT_SERIALIZER_MODULE": "cmj.api.serializers,sapl.api.serializers",
+    "DEFAULT_SERIALIZER_MODULE": ",".join(
+        (
+            "cmj.api.serializers",
+            # o que vale neste servidor (docs/specs/infra/perfis.md)
+            *(modulo.serializers for modulo in PERFIL.modulos_ativos),
+            "sapl.api.serializers",
+        )
+    ),
     "DEFAULT_FILTER_MODULE": "cmj.api.forms,sapl.api.forms",
     "GLOBAL_SERIALIZER_MIXIN": "cmj.api.serializers.CmjSerializerMixin",
     "GLOBAL_FILTERSET_MIXIN": "cmj.api.forms.CmjFilterSetMixin",

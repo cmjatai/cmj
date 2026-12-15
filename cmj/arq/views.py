@@ -9,6 +9,7 @@ from django.http.response import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls.base import reverse_lazy
 from django.utils import formats, timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.views.generic.list import ListView
@@ -46,7 +47,8 @@ class ArqClasseParentMixin(CheckCheckMixin):
         if not self.parent:
             return _("Cadastro de ArqClasse Geral")
 
-        return "%s<br><small>(%s)</small>" % (
+        return format_html(
+            "{}<br><small>({})</small>",
             self.parent,
             _("Cadastro de SubArqClasse"),
         )
@@ -125,6 +127,12 @@ class ArqClasseDeleteView(PermissionRequiredMixin, DeleteView):
     permission_required = ("arq.delete_arqclasse",)
     template_name = "crud/confirm_delete.html"
     model = ArqClasse
+
+    @property
+    def cancel_url(self):
+        return reverse_lazy(
+            "cmj.arq:subarqclasse_list", kwargs={"pk": self.kwargs["pk"]}
+        )
 
     def post(self, request, *args, **kwargs):
         obj = self.get_object()
@@ -273,7 +281,8 @@ class ArqDocMixin(CheckCheckMixin):
         if "pk" not in self.kwargs:
             return _("Cadastro de ArqDocumento")
 
-        return "%s<br><small>(%s)</small>" % (
+        return format_html(
+            "{}<br><small>({})</small>",
             self.object.titulo,
             _("Edição de ArqDocumento"),
         )
@@ -357,17 +366,20 @@ class ArqDocDetailView(
     def hook_classe_estrutural(self, obj):
         return (
             "Classificação Estrutural",
-            f"{obj.conta_estrutural} - {obj.classe_estrutural}",
+            format_html("{} - {}", obj.conta_estrutural, obj.classe_estrutural),
         )
 
     def hook_classe_logica(self, obj):
-        return "Classificação Lógica", f"{obj.conta_logica} - {obj.classe_logica}"
+        return (
+            "Classificação Lógica",
+            format_html("{} - {}", obj.conta_logica, obj.classe_logica),
+        )
 
     def hook_conta(self, obj):
         return "Conta", str(obj.conta_logica)
 
     def hook_owner(self, obj):
-        return "Criado Por", str(obj.owner)
+        return "Criado Por", format_html("{}", obj.owner)
 
     def hook_created(self, obj):
         return "Em", formats.date_format(
@@ -375,7 +387,7 @@ class ArqDocDetailView(
         )
 
     def hook_modifier(self, obj):
-        return "Última Alteração", str(obj.modifier)
+        return "Última Alteração", format_html("{}", obj.modifier)
 
     def hook_modified(self, obj):
         return "Em", formats.date_format(

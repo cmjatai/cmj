@@ -4,6 +4,7 @@ import re
 from builtins import property
 
 from django import template
+from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -15,13 +16,14 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls.base import reverse
 from django.utils import formats, timezone
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView, RedirectView, View
 from django.views.static import serve as view_static_server
 from django_filters.views import FilterView
 from rest_framework import mixins, viewsets
-from rest_framework.authentication import BasicAuthentication, SessionAuthentication
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from weasyprint import HTML
 
@@ -175,7 +177,7 @@ class TrechoSearchView(PermissionRequiredMixin, FilterView):
 class TrechoJsonSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = TrechoSearchSerializer
     permission_classes = (IsAuthenticated,)
-    authentication_classes = (SessionAuthentication, BasicAuthentication)
+    authentication_classes = (SessionAuthentication,)
     page_size = 0
 
     def get_queryset(self, *args, **kwargs):
@@ -186,7 +188,7 @@ class TrechoJsonSearchView(mixins.ListModelMixin, viewsets.GenericViewSet):
 class TrechoJsonView(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     serializer_class = TrechoSerializer
     permission_classes = (IsAuthenticated,)
-    authentication_classes = (SessionAuthentication, BasicAuthentication)
+    authentication_classes = (SessionAuthentication,)
     queryset = Trecho.objects.all()
 
 
@@ -221,13 +223,13 @@ class AreaTrabalhoCrud(Crud):
             return "At. Ativa"
 
         def hook_operadores(self, *args, **kwargs):
-            lista_html = ""
-            for u in args[0].operadores.all():
-                lista_html += "<li>{}<br><small>{}</small></li>".format(
-                    u.get_full_name(), u.email
-                )
+            operadores = format_html_join(
+                "",
+                "<li>{}<br><small>{}</small></li>",
+                ((u.get_full_name(), u.email) for u in args[0].operadores.all()),
+            )
 
-            return "<ul>{}</ul>".format(lista_html), ""
+            return format_html("<ul>{}</ul>", operadores), ""
 
 
 class OperadorAreaTrabalhoCrud(MasterDetailCrud):
@@ -246,8 +248,8 @@ class OperadorAreaTrabalhoCrud(MasterDetailCrud):
 
         def hook_user(self, *args, **kwargs):
             u = args[0].user
-            lista_html = "{}<br><small>{}</small></li>".format(
-                u.get_full_name(), u.email
+            lista_html = format_html(
+                "{}<br><small>{}</small></li>", u.get_full_name(), u.email
             )
 
             return lista_html, args[2]
@@ -872,6 +874,19 @@ class BiView(ListView):
     @property
     def title(self):
         return "B"
+
+    def get_queryset(self):
+        # o banco pode guardar a contagem de um módulo que este servidor não tem
+        # (docs/specs/infra/perfis.md)
+        return (
+            super()
+            .get_queryset()
+            .filter(
+                content_type__app_label__in=[
+                    app.label for app in apps.get_app_configs()
+                ]
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = ListView.get_context_data(self, **kwargs)

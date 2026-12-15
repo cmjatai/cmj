@@ -82,6 +82,7 @@ def test_gravacao_pelo_servico_do_model_leva_os_ceps(municipio, ceps):
     assert "75800-001" in busca(trecho) and "75800-002" in busca(trecho)
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-012")
 def test_tela_do_v8_grava_o_cep_no_search(client, municipio, ceps):
     um, _dois = ceps
@@ -100,6 +101,7 @@ def test_tela_do_v8_grava_o_cep_no_search(client, municipio, ceps):
     assert "75800-001" in Trecho.objects.get().search
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-012")
 def test_tela_do_legado_grava_o_cep_no_search_sem_view_propria(client, municipio, ceps):
     um, _dois = ceps

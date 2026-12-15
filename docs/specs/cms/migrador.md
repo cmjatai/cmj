@@ -36,7 +36,7 @@ Três sinais do projeto escutam a gravação de qualquer model e agiriam sobre o
 - a auditoria, que grava uma linha por registro salvo (`cmj/core/signals.py:18`), cerca de 300
   mil na carga inicial;
 - a leitura de assinaturas de model com arquivo, que abre o arquivo
-  (`cmj/core/signals_functions.py:264`), num armazenamento que é remoto.
+  (`cmj/core/signals_functions.py:263`), num armazenamento que é remoto.
 
 A gravação em lote não dispara sinais. Por isso o migrador faz ele mesmo, e de forma explícita, o
 que precisa ser feito: sanear o HTML, validar e preencher datas e dono.

@@ -32,7 +32,7 @@ comparação.
 - API-CUS-001 [observado] As listas usam `StandardPagination`: 10 itens por página, tamanho
   ajustável pelo parâmetro `page_size` até o teto de 100. (executado) `page_size=1000` devolve 100
   itens, e página inexistente responde 404. Evidência: `sapl/api/pagination.py:8-11`,
-  `cmj/settings/drf.py:23`.
+  `cmj/settings/drf.py:24`.
 - API-CUS-002 [observado] A resposta paginada tem `pagination` (links, página anterior e seguinte,
   índices, `total_entries`, `total_pages` e `page`) e `results`. Evidência:
   `sapl/api/pagination.py:115-139`.
@@ -44,27 +44,25 @@ comparação.
   disso a resposta é 400, com a chave `get_all` pedindo filtro ou paginação. Fica sem teto quem
   tem a permissão `list_` do model listado; anônimo e conta sem essa permissão, inclusive a criada
   por login social, ficam com o teto. A contagem para até o teto, sem percorrer a tabela. Evidência:
-  `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:37-39`.
+  `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:38-40`.
 - API-CUS-021 [observado] (executado) Os maiores pedidos de `get_all` dos frontends hoje: 819 itens
   no dashboard da LOA (emendas de todas as LOAs com orçamento impositivo de uma vez) e 415 na ordem
-  do dia de uma sessão, em telas públicas; e 21.232 documentos de uma classe em `arq/arqdoc`, na
-  tela de administração do arquivo, restrita ao grupo "Operador do Modulo Arq", que tem a
-  permissão `list_arqdoc`. Evidência:
+  do dia de uma sessão, em telas públicas. O maior de todos, 21.232 documentos de uma classe em
+  `arq/arqdoc`, era do ArqView do v6, removido em 2026-12-13. Evidência:
   `_frontend/v6/src/modules/loa/dashboard/LoaDashboard.vue:142-153`,
-  `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`,
-  `_frontend/v6/src/modules/arq/admin/DocListLayout.vue:110`.
+  `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`.
 - API-CUS-004 [observado] `get_all` vale também nas actions que devolvem lista pelo mesmo
   paginador. (executado) `norma/normajuridica/destaques/?get_all=true` devolve os 17 itens.
-  Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:688-693`.
+  Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:705-710`.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
-  `cmj/settings/drf.py:3-32`, `cmj/api/views.py:118-121`, `docker/nginx/cmj_docker.conf:159-161`.
+  `cmj/settings/drf.py:4-33`, `cmj/core/services/s_limite_de_login.py:36-38`, `docker/nginx/cmj_docker.conf:159-161`.
 - API-CUS-024 [acordado] O limite de requisições por IP das rotas `/api` fica no proxy da frente, o
   nginx do host, e não na aplicação: ele vê o IP do cliente, atua antes de a requisição chegar aos
   containers e vale para todos eles. A aplicação não usa o throttling do DRF. A taxa é escolhida a
   partir do tráfego medido, para não atingir as telas que fazem muitas requisições por página,
-  como a da sessão plenária e o painel. Evidência: `cmj/settings/drf.py:3-32`,
+  como a da sessão plenária e o painel. Evidência: `cmj/settings/drf.py:4-33`,
   `docker/nginx/cmj_docker.conf:17-26`.
 
 ### Custo por requisição e por item
@@ -72,19 +70,19 @@ comparação.
 - API-CUS-006 [observado] (executado) Toda lista gerada faz 4 consultas fixas: configuração da casa,
   a da resposta condicional (API-GER-033), a contagem total e a página. A rota com visibilidade
   por registro e a requisição com `expand` não fazem a da resposta condicional (API-GER-034).
-  Evidência: `sapl/api/views.py:115-132`, `sapl/api/pagination.py:13-17`.
+  Evidência: `sapl/api/views.py:131-148`, `sapl/api/pagination.py:13-17`.
 - API-CUS-025 [acordado] A contagem total de cada lista e a montagem da resposta de `get_all` na
   memória ficam como estão, por decisão de 2026-11-22: a contagem é o que permite a paginação
   com total, a resposta condicional custa uma consulta (API-GER-033) e o `get_all` tem o teto de
   API-CUS-020. Evidência: `sapl/api/pagination.py:13-17`, `sapl/api/pagination.py:19-45`.
 - API-CUS-007 [observado] O viewset gerado consulta `Model.objects.all()`, sem `select_related` nem
-  `prefetch_related`. Evidência: `autoapi/autoapi.py:622`.
+  `prefetch_related`. Evidência: `autoapi/autoapi.py:639`.
 - API-CUS-008 [observado] (executado) As consultas por item do caminho genérico vêm do campo
   `__str__`: o `__str__` do model lê objetos relacionados, uma consulta para cada um. Em
   `materia/tramitacao`, a página de 100 faz 305 consultas, e a mesma página com
-  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py:862-863`.
+  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py:879-880`.
 - API-CUS-009 [observado] (executado) Consultas por página de 100 itens, sem `expand`, conforme a
-  tabela. Evidência: `autoapi/autoapi.py:622`, `autoapi/autoapi.py:862-863`.
+  tabela. Evidência: `autoapi/autoapi.py:639`, `autoapi/autoapi.py:879-880`.
 
 | Rota | Linhas na tabela | Consultas | Por item | Tempo | Resposta |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +102,7 @@ comparação.
   As duas da LOA com serializer próprio, `loa/emendaloa` e `loa/registroajusteloa`, custavam 13 por
   item e, desde 2026-11-23, têm custo fixo por página, porque o queryset carrega de uma vez o que o
   serializer lê (LOA-PCC-080); as linhas delas na tabela são dessa data. Evidência:
-  `cmj/api/loa/serializers/__init__.py:24-76`, `autoapi/autoapi.py:862-863`.
+  `cmj/api/loa/serializers/__init__.py:24-76`, `autoapi/autoapi.py:879-880`.
 
 ### `get_all` medido
 
@@ -140,7 +138,7 @@ comparação.
   Quando o viewset do model expandido restringe o queryset, há mais uma consulta por objeto
   distinto (API-SER-026): 21 numa página de 40 ajustes da LOA com `expand=emendaloa`. Nas rotas da
   tabela o número de consultas não mudou com essa conferência. Evidência:
-  `autoapi/autoapi.py:1000-1036`, `autoapi/autoapi.py:851`.
+  `autoapi/autoapi.py:1017-1053`, `autoapi/autoapi.py:868`.
 
 | Requisição | Consultas | Tempo | Resposta |
 | --- | --- | --- | --- |
@@ -158,10 +156,10 @@ comparação.
   `autoapi/autoapi.py:188-233`.
 - API-CUS-015 [retirada] Substituída por API-CUS-022.
 - API-CUS-022 [implementado] `GET /api/schema/` guarda no cache, por uma hora, a resposta já
-  convertida, uma por formato e idioma. Enquanto ela está no cache, o esquema não é gerado nem
-  convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang` com valor que não muda
-  o esquema não criam outra cópia. Evidência: `sapl/api/views_schema.py:7-56`,
-  `sapl/api/urls.py:45`.
+  convertida, uma por versão, perfil de implantação, formato e idioma. Enquanto ela está no cache, o
+  esquema não é gerado nem convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang`
+  com valor que não muda o esquema não criam outra cópia. Evidência:
+  `sapl/api/views_schema.py:7-57`, `sapl/api/urls.py:35`.
 - API-CUS-023 [observado] (executado) Sem cache, o esquema custa 10 s e 10,4 MB em YAML, o formato
   padrão: 2,1 s para gerar e 8,0 s para converter; em JSON, 1,7 s e 22,1 MB. Com cache, a resposta
   seguinte sai em menos de 0,01 s. Em `DEBUG` o cache é `DummyCache`, e o esquema é gerado a cada
@@ -169,7 +167,7 @@ comparação.
 
 ### Quem usa `get_all`
 
-- API-CUS-016 [observado] `get_all` é enviado em 43 pontos dos frontends (31 no v6 e 12 no v2018) e
+- API-CUS-016 [observado] `get_all` é enviado em 38 pontos dos frontends (26 no v6 e 12 no v2018) e
   em 5 templates. Há mais 4 ocorrências em arquivos `* copy.vue` do v6 e 1 comentada no v2018. O v8
   não usa, e nenhum código Python chama a API com ele. Evidência:
   `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`,
@@ -183,16 +181,16 @@ comparação.
 | v6, dashboard da LOA | 2 | `loa/emendaloa`, `loa/loa` | pública |
 | v6, painel (`painelset`) | 2 | `painelset/widget` | pública |
 | v6, normas em destaque | 1 | `norma/normajuridica/destaques` | pública |
-| v6, arquivo e draft | 6 | `arq/draft`, `arq/arqdoc`, `arq/arqclasse` | restrita |
+| v6, draft | 1 | `draft/draft` | restrita |
 | v6, arquivos `* copy.vue` | 4 | `loa/entidade`, `loa/unidadeorcamentaria`, `loa/loa` | código sem uso aparente |
 | v2018, prestação de contas da LOA (`pcl/`, conteúdo das abas dos cartões) | 7 | `loa/prestacaocontaregistro`, `loa/registroajusteloa`, `loa/empenhoemendaajuste`, `materia/documentoacessorio`, `materia/tramitacao` | pública |
 | v2018, edição de emenda, agrupamento e empenho | 5 | `loa/emendaloaregistrocontabil`, `loa/agrupamentoregistrocontabil`, `loa/agrupamento/<pk>/emendas`, `loa/emendaloa/search`, `loa/empenhoemendaajuste` | restrita |
 | templates de autoria e protocolo | 5 | `base/autor/possiveis` | restrita |
 
-- API-CUS-017 [observado] Em 39 dos 43 usos, a requisição leva um filtro que restringe o resultado
-  a um registro pai ou a um conjunto de ids (uma sessão, uma emenda, uma LOA, uma matéria, um nó).
+- API-CUS-017 [observado] Em 34 dos 38 usos, a requisição leva um filtro que restringe o resultado
+  a um registro pai ou a um conjunto de ids (uma sessão, uma emenda, uma LOA, uma matéria).
   Os outros 4 pedem a tabela inteira ou quase: `sessao/tiporesultadovotacao`, `loa/loa` (no v6, sem
-  filtro), a action de normas em destaque e `arq/draft`, que o servidor restringe ao dono. São tabelas pequenas. O maior resultado esperado é o do dashboard da
+  filtro), a action de normas em destaque e `draft/draft`, que o servidor restringe ao dono. São tabelas pequenas. O maior resultado esperado é o do dashboard da
   LOA, que pede as emendas de todas as LOAs carregadas. Evidência:
   `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:252`,
   `_frontend/v6/src/modules/loa/dashboard/LoaDashboard.vue:149`,
@@ -238,7 +236,7 @@ Pontos de eficiência medidos e deixados como estão por decisão de 2026-11-22.
 
 ## Fora do escopo
 
-- Otimização dos serializers próprios do `painelset` e do `arq`. A das listas da LOA foi feita no
+- Otimização dos serializers próprios do `painelset`, do `arq` e do `draft`. A das listas da LOA foi feita no
   app `loa` (LOA-PCC-080).
 - Custo das actions que convertem PDF: [arquivos.md](./arquivos.md).
 - Carga real de produção, índices do banco e configuração de cache.

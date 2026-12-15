@@ -164,7 +164,7 @@ na LOA 2026 (497 itens): resumo, 9 a 14 consultas ao banco; dashboard, 11; pági
   `cmj/loa/services/s_prestacaoconta.py:492-526`.
 - LOA-PCC-032 [implementado] "Por unidade orçamentária": só itens do tipo 99 com unidade; total,
   contagem e distribuição por parlamentar, do maior total para o menor. Aceito em 2026-11-23.
-  Evidência: `cmj/loa/services/s_prestacaoconta.py:528-555`.
+  Evidência: `cmj/loa/services/s_prestacaoconta.py:546-562`.
 - LOA-PCC-033 [implementado] "Por entidade": só emendas impositivas com entidade; total, contagem e
   distribuição por parlamentar, do maior total para o menor. Aceito em 2026-11-23. Evidência:
   `cmj/loa/services/s_prestacaoconta.py:546-562`.

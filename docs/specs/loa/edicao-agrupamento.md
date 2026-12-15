@@ -318,7 +318,7 @@ a uma.
   - Evidência: `cmj/loa/services/s_agrupamento.py:127-188`,
     `cmj/api/loa/views/agrupamento.py:110-137`, `cmj/loa/forms/f_agrupamento.py:130-136`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:158`,
-    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:548-566`.
+    `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:193-196`.
 
 Requisitos de segurança (varredura de `docs/specs/README.md`):
 
@@ -445,7 +445,7 @@ a um número inteiro exigia digitar as 7 casas.
 - LOA-AGR-001 [observado] Criar, editar e excluir agrupamento pela interface exige
   `emendaloa_full_editor`, que o editor contábil, o Operador da LOA e o superusuário têm. Listagem e
   detalhe são públicos. Evidência: `cmj/loa/views/v_agrupamento.py:17-92`,
-  `cmj/loa/views/v_agrupamento.py:175-178`, `cmj/globalrules/map_rules.py:276-290`.
+  `cmj/loa/views/v_agrupamento.py:175-178`, `cmj/globalrules/map_rules.py:278-292`.
 - LOA-AGR-002 [observado] Na API de `agrupamento`, `agrupamentoemendaloa` e
   `agrupamentoregistrocontabil`, todo POST, PATCH e DELETE exige `emendaloa_full_editor`, inclusive
   as actions. Os GET exigem só as permissões públicas de listagem e detalhe, salvo a prévia

@@ -15,6 +15,7 @@ from django.views.generic.edit import CreateView, FormView
 from django.views.generic.list import ListView
 
 from cmj.core.forms_auth import LoginForm
+from cmj.core.services.s_limite_de_login import LIMITE_DAS_TELAS
 from cmj.ouvidoria.forms import DenunciaForm, MensagemSolicitacaoForm, SolicitacaoForm
 from cmj.ouvidoria.models import MensagemSolicitacao, Solicitacao
 from cmj.utils import make_pagination
@@ -349,6 +350,7 @@ class SolicitacaoInteractionView(PermissionRequiredMixin, FormView):
         return super().form_valid(form)
 
 
+@method_decorator(LIMITE_DAS_TELAS, name="dispatch")
 class OuvidoriaPaginaInicialView(LoginView):
     template_name = "ouvidoria/pagina_inicial.html"
     authentication_form = LoginForm

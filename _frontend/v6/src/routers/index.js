@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '~@/stores/AuthStore'
 
 export const routes = [
   {
@@ -73,32 +74,19 @@ export const routes = [
             ]
           },
           {
-            path: 'arq',
-            name: 'arq_layout',
-            component: () => import('~@/modules/arq/ArqLayout.vue'),
+            path: 'draft',
+            name: 'draft_manage',
+            component: () => import('~@/modules/draft/DraftManage.vue'),
             meta: {
-              title: 'ArqView Module',
-              description: 'Módulo de Arquivos'
-            },
-            children: [
-              {
-                path: 'admin/:node',
-                name: 'arqadminroute',
-                component: () => import('~@/modules/arq/admin/AdminLayout.vue'),
-                children: [
-                  {
-                    path: ':nodechild',
-                    name: 'arqchildroute',
-                    component: () => import('~@/modules/arq/admin/DocListLayout.vue')
-                  }
-                ]
-              },
-              {
-                path: 'draft',
-                name: 'arq_draft',
-                component: () => import('~@/modules/arq/draft/DraftManage.vue')
-              }
-            ]
+              title: 'Draft',
+              description: 'Oficina de PDFs',
+              noIsolado: true
+            }
+          },
+          {
+            // endereço anterior da tela
+            path: 'arq/draft',
+            redirect: { name: 'draft_manage' }
           },
           {
             path: 'painelsetadmin', // list
@@ -154,7 +142,8 @@ export const routes = [
         component: () => import('~@/views/Error404.vue'),
         meta: {
           title: '404 - Not Found',
-          description: 'Page not found'
+          description: 'Page not found',
+          noIsolado: true
         }
       }
     ]
@@ -164,6 +153,13 @@ export const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// O perfil `isolado` só abre as rotas com `noIsolado` no meta; as demais levam ao Draft
+router.beforeEach((to) => {
+  if (!useAuthStore().temPortal && !to.meta.noIsolado) {
+    return { name: 'draft_manage' }
+  }
 })
 
 export default router

@@ -139,7 +139,7 @@ O `cms` não tem model de destaque ainda.
   largura, o texto da principal é 20% maior que o tamanho de base (D16). Em tela estreita, um
   fio a separa das demais.
 
-  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:361`, `_frontend/v8/src/css/temas/oficial/capa.css:646`, `_frontend/v8/src/css/temas/oficial/capa.css:659`, `_frontend/v8/src/css/temas/oficial/capa.css:683`.
+  Evidência: `cmj/cms/services/s_capa.py:173`, `_templates/v8/v8/partials/cms/capa/destaques-principais.html:2`, `_frontend/v8/src/css/temas/oficial/capa.css:333`, `_frontend/v8/src/css/temas/oficial/capa.css:361`, `_frontend/v8/src/css/temas/oficial/capa.css:646`, `_frontend/v8/src/css/temas/oficial/capa.css:683`, `_frontend/v8/src/css/temas/oficial/capa.css:683`.
 - CMS-CAP-032 [implementado] O bloco "Notícias Institucionais" vem do destaque
   `noticias_secundarias`, com o cartão da listagem de seção: imagem, título, que é o link, e
   descrição sem marcação (`listagem.md`, CMS-LIS-021). Não mostra data nem parlamentares, como
@@ -210,7 +210,7 @@ Modelagem feita em 2026-11-30 sobre a raiz, a cópia e a API, pelos sete itens d
   do destaque. Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:230`, `cmj/cms/services/s_capa.py:66`.
 - CMS-CAP-041 [implementado] Na API, o destaque e o item não são públicos: seguem a regra dos
   demais registros do `cms`, e o item só sai para quem lê a página dele (`api-acesso.md`).
-  Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:413`.
+  Item da varredura: 1. Evidência: `cmj/cms/services/s_leitura.py:222`, `cmj/globalrules/map_rules.py:377`.
 - CMS-CAP-042 [implementado] A capa não mostra quem criou ou alterou a página nem o destaque, nem o
   caminho do arquivo da imagem. Do destaque não sai a chave. Item da varredura: 2.
   Evidência: `cmj/cms/services/s_capa.py:85`.

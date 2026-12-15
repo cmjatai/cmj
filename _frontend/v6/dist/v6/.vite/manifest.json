@@ -1,104 +1,100 @@
 {
-  "_ModelSelect-BrbmuGvK.js": {
-    "file": "v6/ModelSelect-BrbmuGvK.js",
+  "_ModelSelect-D3JDbIjF.css": {
+    "file": "v6/ModelSelect-D3JDbIjF.css",
+    "src": "_ModelSelect-D3JDbIjF.css"
+  },
+  "_ModelSelect-DEma76UF.js": {
+    "file": "v6/ModelSelect-DEma76UF.js",
     "name": "ModelSelect",
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js"
     ],
     "css": [
       "v6/ModelSelect-D3JDbIjF.css"
     ]
   },
-  "_ModelSelect-D3JDbIjF.css": {
-    "file": "v6/ModelSelect-D3JDbIjF.css",
-    "src": "_ModelSelect-D3JDbIjF.css"
+  "_NormaSimpleModalView-6-cesBck.css": {
+    "file": "v6/NormaSimpleModalView-6-cesBck.css",
+    "src": "_NormaSimpleModalView-6-cesBck.css"
   },
-  "_NormaSimpleModalView-5eq2PbP8.js": {
-    "file": "v6/NormaSimpleModalView-5eq2PbP8.js",
+  "_NormaSimpleModalView-CPFbqfbc.js": {
+    "file": "v6/NormaSimpleModalView-CPFbqfbc.js",
     "name": "NormaSimpleModalView",
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js"
     ],
     "css": [
       "v6/NormaSimpleModalView-6-cesBck.css"
     ]
   },
-  "_NormaSimpleModalView-6-cesBck.css": {
-    "file": "v6/NormaSimpleModalView-6-cesBck.css",
-    "src": "_NormaSimpleModalView-6-cesBck.css"
-  },
-  "_TeleportStore-BxTCNlVk.js": {
-    "file": "v6/TeleportStore-BxTCNlVk.js",
+  "_TeleportStore-Co_7rwkK.js": {
+    "file": "v6/TeleportStore-Co_7rwkK.js",
     "name": "TeleportStore",
     "imports": [
-      "_vendor-DOM7Th1D.js"
+      "_vendor-8HGWZTAX.js"
     ]
   },
-  "_WidgetCronometroBase-JkARuwV2.css": {
-    "file": "v6/WidgetCronometroBase-JkARuwV2.css",
-    "src": "_WidgetCronometroBase-JkARuwV2.css"
-  },
-  "_WidgetCronometroBase-mWFz2kKx.js": {
-    "file": "v6/WidgetCronometroBase-mWFz2kKx.js",
+  "_WidgetCronometroBase-BJijYcvV.js": {
+    "file": "v6/WidgetCronometroBase-BJijYcvV.js",
     "name": "WidgetCronometroBase",
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js"
     ],
     "css": [
       "v6/WidgetCronometroBase-JkARuwV2.css"
     ]
   },
-  "_storageArray-DN4EdXLO.js": {
-    "file": "v6/storageArray-DN4EdXLO.js",
-    "name": "storageArray"
+  "_WidgetCronometroBase-JkARuwV2.css": {
+    "file": "v6/WidgetCronometroBase-JkARuwV2.css",
+    "src": "_WidgetCronometroBase-JkARuwV2.css"
   },
-  "_vendor-DOM7Th1D.js": {
-    "file": "v6/vendor-DOM7Th1D.js",
+  "_vendor-8HGWZTAX.js": {
+    "file": "v6/vendor-8HGWZTAX.js",
     "name": "vendor"
   },
-  "_vendor_fortawesome-eG2BPFd8.js": {
-    "file": "v6/vendor_fortawesome-eG2BPFd8.js",
+  "_vendor_fortawesome-ByvLQZrT.js": {
+    "file": "v6/vendor_fortawesome-ByvLQZrT.js",
     "name": "vendor_fortawesome",
     "imports": [
-      "_vendor-DOM7Th1D.js"
+      "_vendor-8HGWZTAX.js"
     ]
   },
   "components/atoms/Alert.vue": {
-    "file": "v6/Alert-DGn2HAr_.js",
+    "file": "v6/Alert-CHrvES9W.js",
     "name": "Alert",
     "src": "components/atoms/Alert.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ]
   },
   "components/atoms/RefreshPage.vue": {
-    "file": "v6/RefreshPage-6hFi-UvB.js",
+    "file": "v6/RefreshPage-BE6PUGzM.js",
     "name": "RefreshPage",
     "src": "components/atoms/RefreshPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/RefreshPage-B_wMuza3.css"
     ]
   },
   "main.js": {
-    "file": "v6/main-B-Z62Gm2.js",
+    "file": "v6/main-CYkJmWYk.js",
     "name": "main",
     "src": "main.js",
     "isEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor-8HGWZTAX.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "dynamicImports": [
       "modules/root/RootPage.vue",
@@ -110,10 +106,7 @@
       "modules/sessao/SessaoPlenariaView.vue",
       "modules/chat/ChatModule.vue",
       "modules/chat/ChatSessionView.vue",
-      "modules/arq/ArqLayout.vue",
-      "modules/arq/admin/AdminLayout.vue",
-      "modules/arq/admin/DocListLayout.vue",
-      "modules/arq/draft/DraftManage.vue",
+      "modules/draft/DraftManage.vue",
       "modules/painelset/painelsetadmin/PainelSetModuleAdmin.vue",
       "modules/painelset/painelsetadmin/PainelSetEventoList.vue",
       "modules/painelset/painelsetadmin/PainelSetAdmin.vue",
@@ -134,183 +127,144 @@
       "modules/painelset/widgets/painelset/WidgetStatusEventoSessao.vue"
     ],
     "css": [
-      "v6/main-Bj7_j7Nc.css"
-    ]
-  },
-  "modules/arq/ArqLayout.vue": {
-    "file": "v6/ArqLayout-BbvM1sNc.js",
-    "name": "ArqLayout",
-    "src": "modules/arq/ArqLayout.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_vendor-DOM7Th1D.js"
-    ]
-  },
-  "modules/arq/admin/AdminLayout.vue": {
-    "file": "v6/AdminLayout-eoSVRuRC.js",
-    "name": "AdminLayout",
-    "src": "modules/arq/admin/AdminLayout.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_vendor-DOM7Th1D.js",
-      "main.js",
-      "_storageArray-DN4EdXLO.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
-    ],
-    "css": [
-      "v6/AdminLayout-YSg0UTi6.css"
-    ]
-  },
-  "modules/arq/admin/DocListLayout.vue": {
-    "file": "v6/DocListLayout-HKUArr5-.js",
-    "name": "DocListLayout",
-    "src": "modules/arq/admin/DocListLayout.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_vendor-DOM7Th1D.js",
-      "main.js",
-      "_storageArray-DN4EdXLO.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
-    ],
-    "css": [
-      "v6/DocListLayout-Ba6Cst2h.css"
-    ]
-  },
-  "modules/arq/draft/DraftManage.vue": {
-    "file": "v6/DraftManage-BYhv4tbO.js",
-    "name": "DraftManage",
-    "src": "modules/arq/draft/DraftManage.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_vendor-DOM7Th1D.js",
-      "main.js",
-      "_ModelSelect-BrbmuGvK.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
-    ],
-    "css": [
-      "v6/DraftManage-BleBkXAI.css"
+      "v6/main-V9XtzXVT.css"
     ]
   },
   "modules/chat/ChatModule.vue": {
-    "file": "v6/ChatModule-D_mp1RSf.js",
+    "file": "v6/ChatModule-CYvISs4K.js",
     "name": "ChatModule",
     "src": "modules/chat/ChatModule.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/ChatModule-WHu2emdD.css"
     ]
   },
   "modules/chat/ChatSessionView.vue": {
-    "file": "v6/ChatSessionView-DzzrcpLg.js",
+    "file": "v6/ChatSessionView-Be9i5oCG.js",
     "name": "ChatSessionView",
     "src": "modules/chat/ChatSessionView.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/ChatSessionView-BxdyT6fJ.css"
     ]
   },
+  "modules/draft/DraftManage.vue": {
+    "file": "v6/DraftManage-bkjqEIMQ.js",
+    "name": "DraftManage",
+    "src": "modules/draft/DraftManage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-8HGWZTAX.js",
+      "main.js",
+      "_ModelSelect-DEma76UF.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
+    ],
+    "css": [
+      "v6/DraftManage-BleBkXAI.css"
+    ]
+  },
   "modules/loa/LoaModule.vue": {
-    "file": "v6/LoaModule-BjUYFmJH.js",
+    "file": "v6/LoaModule-DqNwqnXm.js",
     "name": "LoaModule",
     "src": "modules/loa/LoaModule.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ]
   },
   "modules/loa/dashboard/LoaDashboard.vue": {
-    "file": "v6/LoaDashboard-DzXTkbP8.js",
+    "file": "v6/LoaDashboard-DAYGdQle.js",
     "name": "LoaDashboard",
     "src": "modules/loa/dashboard/LoaDashboard.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/LoaDashboard-CWaZmM8_.css"
     ]
   },
   "modules/loa/pcl/LoaPrestacaoContas.vue": {
-    "file": "v6/LoaPrestacaoContas-B50unush.js",
+    "file": "v6/LoaPrestacaoContas-cGWDNDTv.js",
     "name": "LoaPrestacaoContas",
     "src": "modules/loa/pcl/LoaPrestacaoContas.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/LoaPrestacaoContas-Co3gtiZc.css"
     ]
   },
   "modules/painelset/PainelSetModule.vue": {
-    "file": "v6/PainelSetModule-CXgUzO_W.js",
+    "file": "v6/PainelSetModule-BdB5POrr.js",
     "name": "PainelSetModule",
     "src": "modules/painelset/PainelSetModule.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
-      "_TeleportStore-BxTCNlVk.js",
+      "_vendor-8HGWZTAX.js",
+      "_TeleportStore-Co_7rwkK.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/PainelSetModule-5aDxaC6g.css"
     ]
   },
   "modules/painelset/painel/Painel.vue": {
-    "file": "v6/Painel-CiYSmD-m.js",
+    "file": "v6/Painel-Dl9gzhED.js",
     "name": "Painel",
     "src": "modules/painelset/painel/Painel.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_TeleportStore-BxTCNlVk.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_TeleportStore-Co_7rwkK.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
-      "v6/Painel-CcGyKgXJ.css"
+      "v6/Painel-D8aBcNvG.css"
     ]
   },
   "modules/painelset/painelsetadmin/PainelSetAdmin.vue": {
-    "file": "v6/PainelSetAdmin-CRJWlcQz.js",
+    "file": "v6/PainelSetAdmin-DvKavt6m.js",
     "name": "PainelSetAdmin",
     "src": "modules/painelset/painelsetadmin/PainelSetAdmin.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/PainelSetAdmin-D8mVSnJI.css"
     ]
   },
   "modules/painelset/painelsetadmin/PainelSetEventoList.vue": {
-    "file": "v6/PainelSetEventoList-BHYChwal.js",
+    "file": "v6/PainelSetEventoList-BiKwFpZu.js",
     "name": "PainelSetEventoList",
     "src": "modules/painelset/painelsetadmin/PainelSetEventoList.vue",
     "isDynamicEntry": true,
     "imports": [
       "main.js",
-      "_vendor-DOM7Th1D.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor-8HGWZTAX.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "dynamicImports": [
       "modules/painelset/painelsetadmin/PainelSetEventoListItem.vue"
@@ -320,217 +274,217 @@
     ]
   },
   "modules/painelset/painelsetadmin/PainelSetEventoListItem.vue": {
-    "file": "v6/PainelSetEventoListItem-DzwtyLLU.js",
+    "file": "v6/PainelSetEventoListItem-BL7jXWW_.js",
     "name": "PainelSetEventoListItem",
     "src": "modules/painelset/painelsetadmin/PainelSetEventoListItem.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/PainelSetEventoListItem-DlggncHR.css"
     ]
   },
   "modules/painelset/painelsetadmin/PainelSetModuleAdmin.vue": {
-    "file": "v6/PainelSetModuleAdmin-BFACk9Ro.js",
+    "file": "v6/PainelSetModuleAdmin-BREKhl71.js",
     "name": "PainelSetModuleAdmin",
     "src": "modules/painelset/painelsetadmin/PainelSetModuleAdmin.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/PainelSetModuleAdmin-BQ0Hg1V1.css"
     ]
   },
   "modules/painelset/widgets/painelset/WidgetCronometroEvento.vue": {
-    "file": "v6/WidgetCronometroEvento-C7kyAcCx.js",
+    "file": "v6/WidgetCronometroEvento-DpwmXEj-.js",
     "name": "WidgetCronometroEvento",
     "src": "modules/painelset/widgets/painelset/WidgetCronometroEvento.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_WidgetCronometroBase-mWFz2kKx.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_WidgetCronometroBase-BJijYcvV.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetCronometroEvento-D_hNK2nh.css"
     ]
   },
   "modules/painelset/widgets/painelset/WidgetCronometroPalavra.vue": {
-    "file": "v6/WidgetCronometroPalavra-rIgE8NN_.js",
+    "file": "v6/WidgetCronometroPalavra-DEc2Y0SL.js",
     "name": "WidgetCronometroPalavra",
     "src": "modules/painelset/widgets/painelset/WidgetCronometroPalavra.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_WidgetCronometroBase-mWFz2kKx.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_WidgetCronometroBase-BJijYcvV.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetCronometroPalavra-uC7uPw5i.css"
     ]
   },
   "modules/painelset/widgets/painelset/WidgetStatusEventoSessao.vue": {
-    "file": "v6/WidgetStatusEventoSessao-DoyY6iX_.js",
+    "file": "v6/WidgetStatusEventoSessao-BbGqFD_2.js",
     "name": "WidgetStatusEventoSessao",
     "src": "modules/painelset/widgets/painelset/WidgetStatusEventoSessao.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_WidgetCronometroBase-mWFz2kKx.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_WidgetCronometroBase-BJijYcvV.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetStatusEventoSessao-CxnUuUDJ.css"
     ]
   },
   "modules/painelset/widgets/sessao/WidgetSessaoItemEmPauta.vue": {
-    "file": "v6/WidgetSessaoItemEmPauta-BsCZuuyj.js",
+    "file": "v6/WidgetSessaoItemEmPauta-BAf_1FHR.js",
     "name": "WidgetSessaoItemEmPauta",
     "src": "modules/painelset/widgets/sessao/WidgetSessaoItemEmPauta.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetSessaoItemEmPauta-D6nYg6vo.css"
     ]
   },
   "modules/painelset/widgets/sessao/WidgetSessaoPlenariaStatus.vue": {
-    "file": "v6/WidgetSessaoPlenariaStatus-l-2ig5qJ.js",
+    "file": "v6/WidgetSessaoPlenariaStatus-FkdXhPDm.js",
     "name": "WidgetSessaoPlenariaStatus",
     "src": "modules/painelset/widgets/sessao/WidgetSessaoPlenariaStatus.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetSessaoPlenariaStatus-12S8C8cJ.css"
     ]
   },
   "modules/painelset/widgets/sessao/WidgetSessaoRegistroPresenca.vue": {
-    "file": "v6/WidgetSessaoRegistroPresenca-Du22VvZi.js",
+    "file": "v6/WidgetSessaoRegistroPresenca-ClZJltbn.js",
     "name": "WidgetSessaoRegistroPresenca",
     "src": "modules/painelset/widgets/sessao/WidgetSessaoRegistroPresenca.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetSessaoRegistroPresenca-DlmhN3Wj.css"
     ]
   },
   "modules/painelset/widgets/utils/WidgetHtmlCode.vue": {
-    "file": "v6/WidgetHtmlCode-5dngmWXL.js",
+    "file": "v6/WidgetHtmlCode-DmdRE_0t.js",
     "name": "WidgetHtmlCode",
     "src": "modules/painelset/widgets/utils/WidgetHtmlCode.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetHtmlCode-C8Lp_3xD.css"
     ]
   },
   "modules/painelset/widgets/utils/WidgetYoutubeEmbed.vue": {
-    "file": "v6/WidgetYoutubeEmbed-DooONv00.js",
+    "file": "v6/WidgetYoutubeEmbed-itMH3bL-.js",
     "name": "WidgetYoutubeEmbed",
     "src": "modules/painelset/widgets/utils/WidgetYoutubeEmbed.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/WidgetYoutubeEmbed-Dqke1Mgz.css"
     ]
   },
   "modules/root/RootPage.vue": {
-    "file": "v6/RootPage-NBZ6U5Mt.js",
+    "file": "v6/RootPage-CxF0GOOC.js",
     "name": "RootPage",
     "src": "modules/root/RootPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_NormaSimpleModalView-5eq2PbP8.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_NormaSimpleModalView-CPFbqfbc.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/RootPage-DOqnog9P.css"
     ]
   },
   "modules/sessao/SessaoPlenariaList.vue": {
-    "file": "v6/SessaoPlenariaList-BvnpW1PE.js",
+    "file": "v6/SessaoPlenariaList-CWQSuVoL.js",
     "name": "SessaoPlenariaList",
     "src": "modules/sessao/SessaoPlenariaList.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_ModelSelect-BrbmuGvK.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_ModelSelect-DEma76UF.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/SessaoPlenariaList-DM99Mp4l.css"
     ]
   },
   "modules/sessao/SessaoPlenariaModule.vue": {
-    "file": "v6/SessaoPlenariaModule-CQFieI0m.js",
+    "file": "v6/SessaoPlenariaModule-lb6AteZc.js",
     "name": "SessaoPlenariaModule",
     "src": "modules/sessao/SessaoPlenariaModule.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
-      "_WidgetCronometroBase-mWFz2kKx.js",
+      "_vendor-8HGWZTAX.js",
+      "_WidgetCronometroBase-BJijYcvV.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/SessaoPlenariaModule-BIP1_-zp.css"
     ]
   },
   "modules/sessao/SessaoPlenariaView.vue": {
-    "file": "v6/SessaoPlenariaView-CI-khBsZ.js",
+    "file": "v6/SessaoPlenariaView-DNJkCAvu.js",
     "name": "SessaoPlenariaView",
     "src": "modules/sessao/SessaoPlenariaView.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_NormaSimpleModalView-5eq2PbP8.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_NormaSimpleModalView-CPFbqfbc.js",
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/SessaoPlenariaView-DoTGT3hx.css"
     ]
   },
   "views/Error404.vue": {
-    "file": "v6/Error404-KL-uMxFR.js",
+    "file": "v6/Error404-DYqBVpwg.js",
     "name": "Error404",
     "src": "views/Error404.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor-DOM7Th1D.js",
+      "_vendor-8HGWZTAX.js",
       "main.js",
-      "_vendor_fortawesome-eG2BPFd8.js"
+      "_vendor_fortawesome-ByvLQZrT.js"
     ],
     "css": [
       "v6/Error404-C8N9Nvtx.css"

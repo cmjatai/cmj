@@ -81,6 +81,20 @@ def test_cada_formato_do_esquema_tem_a_sua_copia_no_cache(cache_em_memoria, gera
 
 
 @pytest.mark.django_db
+@pytest.mark.spec("API-CUS-022")
+def test_o_esquema_de_um_perfil_nao_serve_ao_outro(cache_em_memoria, gerador, settings):
+    """Os dois perfis podem dividir o cache na mesma versão, e o esquema de cada um tem só
+    as rotas dele (docs/specs/infra/perfis.md)."""
+    client = APIClient()
+
+    for perfil in ("completo", "publico"):
+        settings.NOME_DO_PERFIL = perfil
+        client.get(URL)
+
+    assert gerador.call_count == 2
+
+
+@pytest.mark.django_db
 @pytest.mark.spec("API-ACS-011")
 @pytest.mark.parametrize("url", [URL, "/api/schema/swagger-ui/", "/api/schema/redoc/"])
 def test_esquema_e_documentacao_respondem_sem_autenticacao(gerador, url):

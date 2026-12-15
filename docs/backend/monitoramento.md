@@ -129,7 +129,9 @@ sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e ex
 4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
    WebSocket ficam.
 5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor
-   antiga, que fica com `restart: unless-stopped`.
+   antiga, que fica com `restart: unless-stopped`. Se o `nginx -t` ou o reload falha, o arquivo do
+   upstream volta ao que era, a cor nova para, os nós do Celery da antiga são religados e o deploy
+   aborta: a produção segue na antiga (INFRA-CEL-017).
 
 Variáveis no `docker/.env` do servidor:
 
@@ -141,7 +143,7 @@ Variáveis no `docker/.env` do servidor:
 
 ### Arq e auditoria só na rede interna
 
-O nginx do container só entrega as telas e a API do arq (menos o Draft) e as telas de auditoria às
+O nginx do container só entrega as telas e a API do arq e as telas de auditoria às
 faixas de `ARQ_REDE_INTERNA` (`docs/specs/infra/arq-rede-interna.md`). No primeiro deploy com essa
 regra, e sempre que a faixa mudar:
 

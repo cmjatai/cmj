@@ -57,7 +57,7 @@ no log da linha de comando do plugin java de assinatura, que a gravação do sel
   ou R, em sessão cujo tipo gera selo, que ainda não têm selo. A posição de cada selo segue a ordem
   das votações da matéria, e o conteúdo vem da votação e da matéria lidas quando a task roda.
   Por leitura do código. Evidência: `sapl/sessao/tasks.py:43`, `sapl/sessao/tasks.py:45`,
-  `sapl/sessao/tasks.py:46`, `sapl/sessao/tasks.py:76`, `sapl/sessao/tasks.py:118`.
+  `sapl/sessao/tasks.py:46`, `sapl/sessao/tasks.py:141`, `sapl/sessao/tasks.py:118`.
 - SESSAO-SELO-007 [implementado] Matéria sem selo de protocolo recebe o selo de votação na posição
   padrão (x 190, y 120). A compressão vem do próprio arquivo, como em todo selo
   (CORE-ASS-002). Evidência: `sapl/sessao/tasks.py:93`, `sapl/sessao/tasks.py:102`.

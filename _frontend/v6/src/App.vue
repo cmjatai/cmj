@@ -16,11 +16,12 @@ import { useAuthStore } from '~@/stores/AuthStore'
 import { ref } from 'vue'
 
 // 2. Composables
-const syncStore = useSyncStore()
-syncStore.initialize()
-
 const authStore = useAuthStore()
 authStore.loginStatus()
+
+// o canal de sincronização é do painel, que só o portal tem
+const syncStore = useSyncStore()
+if (authStore.temPortal) syncStore.initialize()
 
 const modalCmj = ref(null)
 

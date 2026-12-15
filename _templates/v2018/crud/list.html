@@ -73,7 +73,7 @@
               <a href="{{ href }}">{{ value|safe|default:"" }}</a>
             {% elif value != 'core.Cep.None' %}
               {% if value|url %}
-                <a href="{{ value|safe }}"> {{ value|safe|default:"" }} </a>
+                <a href="{{ value }}"> {{ value }} </a>
               {% else %}
                 {{ value|safe|default:"" }}
               {% endif %}

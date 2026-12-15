@@ -1,3 +1,4 @@
+from .perfil import PERFIL
 from .zenv import DEBUG, PROJECT_DIR, config
 
 if DEBUG:
@@ -21,6 +22,10 @@ def front_version():
             str(PROJECT_DIR.child("_templates").child(Fv6)),
             str(PROJECT_DIR.child("_templates").child(Fv8)),
         ]
+        + [
+            str(PROJECT_DIR.child("_templates").child(pasta))
+            for pasta in PERFIL.pastas_de_templates
+        ]
         + (
             [str(PROJECT_DIR.child("_templates").child(TEMPLATE_MODE))]
             if TEMPLATE_MODE != Fv2018
@@ -41,22 +46,27 @@ TEMPLATES = [
         "DIRS": front_version(),
         "OPTIONS": {
             "debug": DEBUG,
-            "context_processors": [
-                "django.contrib.auth.context_processors.auth",
-                "django.template.context_processors.debug",
-                "django.template.context_processors.request",
-                "django.template.context_processors.media",
-                "django.template.context_processors.static",
-                "django.contrib.messages.context_processors.messages",
-                "social_django.context_processors.backends",
-                "social_django.context_processors.login_redirect",
-                "cmj.context_processors.areatrabalho",
-                "cmj.context_processors.debug",
-                "cmj.context_processors.base_url",
-                "sapl.context_processors.parliament_info",
-                "sapl.context_processors.mail_service_configured",
-                "cmj.dashboard.context_processors.dashboard",
-            ],
+            # O que vale neste servidor (docs/specs/infra/perfis.md)
+            "context_processors": PERFIL.processadores_de_contexto.aplicar(
+                [
+                    "django.contrib.auth.context_processors.auth",
+                    "django.template.context_processors.debug",
+                    "django.template.context_processors.request",
+                    "django.template.context_processors.media",
+                    "django.template.context_processors.static",
+                    "django.contrib.messages.context_processors.messages",
+                    "social_django.context_processors.backends",
+                    "social_django.context_processors.login_redirect",
+                    "cmj.context_processors.areatrabalho",
+                    "cmj.context_processors.debug",
+                    "cmj.context_processors.base_url",
+                    "cmj.context_processors.modulos",
+                    "cmj.context_processors.nome_do_perfil",
+                    "sapl.context_processors.parliament_info",
+                    "sapl.context_processors.mail_service_configured",
+                    "cmj.dashboard.context_processors.dashboard",
+                ]
+            ),
             "loaders": [
                 "cmj.utils.CmjLoader",
                 "django.template.loaders.app_directories.Loader",

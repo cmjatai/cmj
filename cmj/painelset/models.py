@@ -13,6 +13,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from image_cropping.fields import ImageRatioField
 
+from cmj.painelset.services.s_ativacao import ServicoDaVisaoDePainel
 from sapl.base.templatetags.common_tags import youtube_id
 from sapl.parlamentares.models import foto_upload_path
 from sapl.utils import PortalImageCropField, SaplGenericForeignKey
@@ -717,6 +718,8 @@ class Painel(models.Model):
 class VisaoDePainel(models.Model):
     """Modelo intermediário para associar visões a painéis com configuração adicional."""
 
+    service = ServicoDaVisaoDePainel()
+
     name = models.CharField(
         max_length=256, blank=True, help_text="Nome da Visão no Painel Associado"
     )
@@ -763,6 +766,12 @@ class VisaoDePainel(models.Model):
 
     def __str__(self):
         return f"{self.name} no painel {self.painel.name}"
+
+    def clean(self):
+        """O admin do Django não passa pelo serviço. O ``save()`` não chama ``clean()``: a
+        task, a cópia e o ``activate()`` gravam a visão como está."""
+        super().clean()
+        self.service.validar(None, self, {}, self._state.adding)
 
     def activate(self):
         """Ativa esta visão no painel, desativando as outras."""

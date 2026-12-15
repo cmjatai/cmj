@@ -25,18 +25,28 @@
   </div>
 </template>
 <script setup>
+import { useAuthStore } from '~@/stores/AuthStore'
 import { useSyncStore } from '~@/stores/SyncStore'
 import { computed, onMounted } from 'vue'
 
+const authStore = useAuthStore()
 const syncStore = useSyncStore()
 
+// o perfil `isolado` não tem o cadastro da casa
+const CASA_SEM_CADASTRO = {
+  nome: 'Câmara Municipal de Jataí',
+  logotipo: `${import.meta.env.PROD ? '/static/v6' : '/static'}/brasao/brasao_128.png`
+}
+
 const casa = computed(() => {
+  if (!authStore.temPortal) return CASA_SEM_CADASTRO
   return Object.values(
     syncStore.data_cache?.base_casalegislativa ?? {}
   )[0] ?? {}
 })
 
 onMounted(() => {
+  if (!authStore.temPortal) return
   syncStore.fetchSync({
     app: 'base',
     model: 'casalegislativa',

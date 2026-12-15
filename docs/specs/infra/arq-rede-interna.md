@@ -5,7 +5,8 @@ Status: implementado
 Código principal: `docker/nginx/cmj_docker.conf`, `docker/start.sh`,
 `cmj/core/services/s_arq_rede_interna.py`, `cmj/core/services/s_exclusao_usuario.py`,
 `cmj/arq/admin.py`, `cmj/core/admin.py`, `cmj/core/views_auth.py`, `_templates/v2018/base.html`
-Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`
+Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`,
+`cmj/arq/tests/test_exclusao_usuario.py`
 
 O `cmj/arq` guarda documentos administrativos que só interessam a quem trabalha na Câmara. O nginx do
 container só entrega as telas e a API dele, e as telas de auditoria, a quem chega de uma lista de
@@ -26,9 +27,8 @@ container, sem Django.
 
 - INFRA-ARQ-001 [implementado] As telas do arq, tudo o que começa por `/arqadmin/`, só respondem a
   cliente de uma faixa da lista. Evidência: `docker/nginx/cmj_docker.conf:131-135`.
-- INFRA-ARQ-002 [implementado] Na API, tudo o que começa por `/api/arq/` segue a mesma restrição,
-  exceto `draft` e `draftmidia`, endereços anteriores do Draft, que hoje é um app próprio
-  (ARQ-DFT-143): rota nova do arq nasce restrita. Evidência:
+- INFRA-ARQ-002 [implementado] Na API, tudo o que começa por `/api/arq/` segue a mesma restrição: rota
+  nova do arq nasce restrita. O Draft, que é público, fica em `/api/draft/` (ARQ-DFT-148). Evidência:
   `docker/nginx/cmj_docker.conf:137-141`.
 - INFRA-ARQ-003 [implementado] As telas de auditoria, `/sistema/auditlog/` e
   `/django-admin/core/auditlog/`, seguem a mesma restrição. O resto de `/sistema/` e do
@@ -54,7 +54,7 @@ container, sem Django.
   do container: mudança nela vale no próximo `docker/deploy.sh`, e não num `docker restart`.
   Evidência:
   `cmj/core/services/s_arq_rede_interna.py:102-106`,
-  `cmj/core/services/s_arq_rede_interna.py:89-90`, `docker/start.sh:61-63`,
+  `cmj/core/services/s_arq_rede_interna.py:89-90`, `docker/start.sh:79-81`,
   `docker/docker-compose.yaml:83`, `docker/docker-compose.yaml:123`, `docker/.env.example:31-35`.
 - INFRA-ARQ-011 [implementado] Sem a variável, ou sem nenhuma faixa válida nela, as rotas restritas
   respondem 403 a todos. A imagem já traz o arquivo vazio. Evidência:
@@ -72,7 +72,7 @@ container, sem Django.
 - INFRA-ARQ-015 [implementado] A lista é esvaziada antes de ser refeita a cada subida. Uma falha ao
   montá-la deixa as rotas restritas fechadas e não impede o resto do portal de subir. Evidência:
   `cmj/core/services/s_arq_rede_interna.py:109-112`,
-  `cmj/core/services/s_arq_rede_interna.py:125-129`, `docker/start.sh:61-63`.
+  `cmj/core/services/s_arq_rede_interna.py:125-129`, `docker/start.sh:79-81`.
 
 ### Admin do Django
 
@@ -86,12 +86,12 @@ Documento e classe do arq e Draft protegem o usuário a que estão ligados: ele 
 Os outros registros com dono, do portal todo, fazem o mesmo.
 
 - INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq e do
-  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:55-62`,
+  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:85-93`,
   `cmj/core/services/s_exclusao_usuario.py:62-78`.
 - INFRA-ARQ-022 [implementado] Em `/sistema/usuario/<pk>/delete`, o usuário com registros protegidos
   não é excluído, e a tela volta à confirmação com a quantidade de cada tipo, de qualquer app, sem
   título nem descrição. Vale para o POST da tela e para o método HTTP DELETE. Evidência:
-  `cmj/core/views_auth.py:128-157`.
+  `cmj/core/views_auth.py:148-177`.
 - INFRA-ARQ-023 [implementado] O log da recusa leva os ids de quem pediu e de quem seria excluído e
   a quantidade de cada tipo. O `ProtectedError` do Django, que traz o título dos registros no texto,
   não chega ao log. Evidência: `cmj/core/services/s_exclusao_usuario.py:81-115`.
@@ -131,9 +131,8 @@ resto de `/sistema/` e do `/django-admin/` aberto; arq fora do admin; Analytics 
 
 ## Fora do escopo
 
-- O Draft (`/v6/arq/draft`, `/api/draft/` e as rotas `draft` e `draftmidia` de `/api/arq/`), que
-  continua público, com login ([draft.md](../arq/draft.md)).
-- A casca `/v6/arq/admin`, que não traz dado: ele vem da API.
+- O Draft (`/v6/draft`, o endereço anterior `/v6/arq/draft` e `/api/draft/`), que continua público, com
+  login ([draft.md](../draft/draft.md)).
 - O proxy da frente da produção e o fail2ban.
 - O tratamento do `ProtectedError` nas outras telas do CRUD genérico (`sapl/crud/base.py`).
 - O ambiente de desenvolvimento, em que o `runserver` responde sem o nginx do container.
