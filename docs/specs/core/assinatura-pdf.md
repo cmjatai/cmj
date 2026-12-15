@@ -4,11 +4,11 @@ Status: implementado
 Última verificação: 2026-12-15 (branch `materia-homologar-sp-sv`, sobre o commit `459312acd`)
 Código principal: `cmj/core/services/s_assinatura_pdf.py`, `sapl/sessao/tasks.py`,
 `sapl/sessao/views/__init__.py`, `sapl/protocoloadm/views.py`, `sapl/materia/models.py`,
-`cmj/core/views.py`
+`sapl/materia/services/s_homologacao_lote.py`, `cmj/core/views.py`
 Testes: `cmj/core/tests/test_assinatura_pdf.py`, `sapl/sessao/tests/test_selo_votacao.py`,
 `sapl/protocoloadm/tests/test_selo_protocolo.py`, `sapl/materia/tests/test_homologar_materia.py`,
 `sapl/materia/tests/test_homologar_protocolo_selo.py`, `sapl/materia/tests/test_homologar_autores.py`,
-`sapl/materia/tests/test_homologar_votacoes_view.py`
+`sapl/materia/tests/test_homologar_votacoes_view.py`, `sapl/materia/tests/test_homologar_lote.py`
 
 Como o sistema chama o plugin java de assinatura (`scripts/java/PluginSignPortalCMJ`) para gravar
 um selo assinado num PDF (protocolo, deliberação do plenário e certidão de publicação) e como
@@ -87,6 +87,12 @@ selos em modo incremental, um depois do outro, sem defeito.
 - CORE-ASS-014 [implementado] Protocolo existente sem `timestamp` (informado à mão) não interrompe o
   homologar: vale a data do protocolo, e sem ela a data de apresentação da matéria fica como está.
   Evidência: `sapl/materia/models.py:729`, `sapl/materia/models.py:733`.
+- CORE-ASS-015 [implementado] O command `materia_homologar_lote --usuario <username> --tipo-id <id>
+  --ano <ano> [--numero <n>] [--executar]` homologa em lote as matérias do filtro com a permissão do
+  usuário: superusuário refaz tudo (`refazer=True`), os demais só completam o que falta (CORE-ASS-011).
+  Sem `--executar` só lista; usuário inexistente, inativo ou sem `materia.add_materialegislativa` não
+  roda nada; a falha ou o erro de uma matéria não interrompe as seguintes e o command termina com
+  erro se houve algum. Evidência: `sapl/materia/services/s_homologacao_lote.py:56`, `sapl/materia/management/commands/materia_homologar_lote.py:27`.
 
 ## Requisitos de segurança
 
