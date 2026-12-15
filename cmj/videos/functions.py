@@ -25,6 +25,10 @@ def pull_youtube_metadata_video(v, force=False):
     if not force and DEBUG_TASKS:
         return v, False
 
+    # INFRA-PRF-049: sem a chave, o YouTube recusaria a consulta
+    if not settings.GOOGLE_URL_API_NEW_KEY:
+        return v, False
+
     # 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.116 Safari/537.36'}
     headers = {}
     headers["Referer"] = settings.BASE_URL
@@ -151,6 +155,10 @@ def update_auto_now(m, disabled=True):
 def pull_youtube(force=False):
 
     if not force and DEBUG_TASKS:
+        return
+
+    # INFRA-PRF-049
+    if not settings.GOOGLE_URL_API_NEW_KEY:
         return
 
     # 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.116 Safari/537.36'}

@@ -379,7 +379,7 @@ mesma view, entram só no que afeta esta tela.
   emenda 435 apagou as duas versões do cartão (executado, sem gravar no banco).
 - LOA-LST-042 [observado] Em desenvolvimento o cache é `DummyCache` e nada disso é exercitado.
   Evidência: `CACHES["default"]["BACKEND"]` e `DEBUG == True` (executado no ambiente local).
-  Evidência: `cmj/settings/project.py:189-196`.
+  Evidência: `cmj/settings/project.py:216-223`.
 
 ### PDF da listagem
 
@@ -387,7 +387,7 @@ mesma view, entram só no que afeta esta tela.
   antigos, por `pdf` na query, que o mixin aceita como apelido do formato (CORE-MFO-031); a view
   responde com `application/pdf`, `Content-Disposition: inline`, nome `emendaloa_<ano>.pdf` e
   cabeçalhos contra cabeçalhos contra cache. Evidência: `cmj/loa/views/v_emendaloa.py:155-157`,
-  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:365-366`, `cmj/loa/views/v_emendaloa.py:485-492`. Testes:
+  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:365-366`, `cmj/loa/views/v_emendaloa.py:684-684`. Testes:
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`; resposta
   `application/pdf`, `inline; filename="emendaloa_2026.pdf"` (executado).
 - LOA-LST-044 [observado] O PDF está disponível a qualquer visitante, com as mesmas regras de
@@ -404,7 +404,7 @@ mesma view, entram só no que afeta esta tela.
   (CORE-MFO-029) segue o mesmo critério, contando todas as emendas filtradas, e não só as da página
   que a tela já leu. Em desenvolvimento (`DEBUG`) a verificação é dispensada.
   Evidência: `cmj/loa/views/v_emendaloa.py:159-161`, `cmj/loa/services/s_listagem_emendas.py:74-81`,
-  `cmj/mixins.py:947-980`. Testes:
+  `cmj/mixins.py:951-984`. Testes:
   `test_anonimo_recebe_gate_em_vez_do_pdf`, `test_anonimo_com_recaptcha_invalido_volta_ao_gate`,
   `test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros`,
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`,
@@ -416,9 +416,9 @@ mesma view, entram só no que afeta esta tela.
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
-  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:758`, `cmj/mixins.py:1078`,
+  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:762`, `cmj/mixins.py:1082`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
-  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:739`.
+  `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:741`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
   `test_pdf_da_listagem_ignora_o_host_da_requisicao`,
   `test_pdf_da_emenda_na_api_ignora_o_host_da_requisicao`,
@@ -481,7 +481,7 @@ mesma view, entram só no que afeta esta tela.
   `sapl/materia/models.py` também tem a restrição, mas fica num trecho que hoje não executa (depois
   de um `continue`). Nenhum template de PDF busca recurso fora do portal. Evidência:
   `cmj/utils/utils_report.py:12-52`, `cmj/utils/utils_report.py:64-70`,
-  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:755-760`,
+  `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:757-762`,
   `sapl/materia/models.py:1136-1142`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,
@@ -494,7 +494,7 @@ mesma view, entram só no que afeta esta tela.
   filtros. Para quem não está logado, a página tem o reCAPTCHA (LOA-LST-085); para quem está, não.
   O botão envia o formato no corpo do POST, e o arquivo sai com os filtros e a totalização da query
   string, sem a página mudar. Evidência: `cmj/loa/views/v_emendaloa.py:153-157`,
-  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:842-851`,
+  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:846-855`,
   `_templates/v2018/crud/gate.html:55-64`. Testes:
   `test_exportar_abre_a_escolha_entre_xlsx_e_pdf_com_recaptcha_para_anonimo`,
   `test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros`,
@@ -535,9 +535,9 @@ mesma view, entram só no que afeta esta tela.
   `cmj/loa/services/s_listagem_emendas.py:459-471`,
   `cmj/loa/services/s_listagem_emendas.py:486-543`,
   `cmj/loa/services/s_listagem_emendas.py:547-564`,
-  `cmj/loa/services/s_listagem_emendas.py:634-641`,
-  `cmj/loa/services/s_listagem_emendas.py:140-173`,
-  `cmj/loa/services/s_listagem_emendas.py:375-377`,
+  `cmj/loa/services/s_listagem_emendas.py:566-573`,
+  `cmj/loa/services/s_listagem_emendas.py:566-573`,
+  `cmj/loa/services/s_listagem_emendas.py:566-573`,
   `cmj/loa/services/s_listagem_emendas.py:566-573`. Testes:
   `test_xlsx_totalizado_tem_agrupamentos_e_emendas_e_conta_a_emenda_uma_vez`,
   `test_xlsx_na_via_do_valor_nao_tem_orcamento_nem_movimentacao`,
@@ -765,8 +765,8 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-078 [observado] Mudanças no JavaScript ou no SCSS da listagem só chegam à produção depois do
   rebuild do `dist/` do v2018, que é versionado e feito à parte. Evidência: `CLAUDE.md` (seção
   "Armadilhas do legado").
-  Evidência: `CLAUDE.md:171-172`, `_frontend/v2018/vue.config.js:22-23`,
-  `cmj/settings/frontend.py:111-117`.
+  Evidência: `CLAUDE.md:298-301`, `_frontend/v2018/vue.config.js:22-23`,
+  `cmj/settings/frontend.py:121-127`.
 
 ## Riscos de segurança
 

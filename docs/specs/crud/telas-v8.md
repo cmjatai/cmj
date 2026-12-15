@@ -54,7 +54,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
     CRUD gerado, que gravam por `POST` (D3);
   - o teste da V8-ARQ-069 procurava `ocr` em qualquer ponto do código do `cmj/v8`, e `autocrud`
     contém essas letras; ele passou a procurar o termo no começo de palavra, e a regra não mudou
-    (`cmj/v8/tests/test_arquitetura.py:598-608`).
+    (`cmj/v8/tests/test_arquitetura.py:602-612`).
 
 ## Regras
 
@@ -72,7 +72,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
   é tela nenhuma (D8). Com o cookie, `/admin`, sem a barra, é a página de administração do v8
-  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:70-72`, `cmj/v8/urls_raiz.py:29-37`.
+  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:71-73`, `cmj/v8/urls_raiz.py:29-37`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
   legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
   telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o
@@ -81,7 +81,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   Evidência: `autocrud/autocrud.py:400-470`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
-  `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:59-67`.
+  `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:67-75`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título, os níveis da trilha que a tela conhece (a lista, o registro e a ação; onde a lista se
   pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto da Administração, que dá a
@@ -149,7 +149,7 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   igual ao da vitrine. A classe se soma à que um form ou filterset próprio declara. Caixa de
   marcação, rádio, arquivo e campo oculto ficam sem ela (D7). Evidência:
   `autocrud/widgets.py:64-88`, `autocrud/autocrud.py:144-150`, `autocrud/autocrud.py:188-194`,
-  `autocrud/autocrud.py:809`, `cmj/settings/drf.py:66`.
+  `autocrud/autocrud.py:809`, `cmj/settings/drf.py:74`.
 
 ### Valores do detalhe e da tabela
 

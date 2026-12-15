@@ -247,6 +247,7 @@ class TestPoolDoBanco:
 
         assert conexoes.registro == ["close_all", "pool default"]
 
+    @pytest.mark.portal
     @pytest.mark.spec("INFRA-GUN-005")
     def test_com_o_pool_ligado_o_mestre_nao_fica_com_pool_aberto(self):
         resultado = ProcessoAParte(POOL_DO_BANCO="1").rodar(SCRIPT_DO_POOL)

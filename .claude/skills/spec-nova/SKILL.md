@@ -92,7 +92,9 @@ enquanto houver dúvida que afete a implementação.
 2. Escreva os testes das regras de negócio contra o serviço.
 3. Implemente o serviço, depois os pontos de entrada finos.
 4. Ligue cada teste à regra com `@pytest.mark.spec("<ID>")`.
-5. Rode só os testes do que mudou (`--create-db` se mudou model) e `python manage.py check`.
+5. Rode `python manage.py testes_alcance` e só o que ele listar (`docs/specs/infra/testes.md`):
+   durante a edição, o teste da regra em mãos; no fim da parte, o degrau 2, uma vez. Use
+   `--create-db` se mudou model.
 6. Formate com black e isort só os arquivos alterados.
 
 ### 5. Revisão de segurança do código escrito
@@ -145,9 +147,9 @@ Risco Crítico confirmado dentro de um workflow: o script o registra com `log()`
 confirmação, e ele é o primeiro assunto com o usuário quando o workflow terminar.
 
 Não conte com esta skill nem com as memórias nos agentes. O prompt de cada um diz o que vale na
-fase: só leitura nas fases 1, 2 e 5 (sem editar arquivo, `git add` ou commit); só os testes do que
-mudou; não ler `.env` nem credenciais; banco de desenvolvimento só com
-`PGOPTIONS="-c default_transaction_read_only=on"`; nada contra produção; não varrer o volume de
+fase: só leitura nas fases 1, 2 e 5 (sem editar arquivo, `git add` ou commit); só os testes que o
+`python manage.py testes_alcance` listar; não ler `.env` nem credenciais; banco de desenvolvimento
+só com `PGOPTIONS="-c default_transaction_read_only=on"`; nada contra produção; não varrer o volume de
 mídia.
 
 ## Formato

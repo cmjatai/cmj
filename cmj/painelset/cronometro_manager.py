@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
 
-from cmj.api.serializers_painelset import CronometroSerializer, CronometroTreeSerializer
+from cmj.api.serializers_painelset import CronometroSerializer
 
 from .cronometro_commands import (
     AddTimeCronometroCommand,
@@ -147,17 +147,6 @@ class CronometroManager:
                     self.notify_observers(command.cronometro, "finished")
 
         return finished_cronometros
-
-    def get_cronometro_data(self, cronometro):
-        """
-        Retorna os dados de um cronômetro e seus descendentes em formato serializado
-        """
-        try:
-            if not isinstance(cronometro, Cronometro):
-                cronometro = Cronometro.objects.get(id=cronometro)
-            return {"cronometro": CronometroTreeSerializer(cronometro).data}
-        except Cronometro.DoesNotExist:
-            return None
 
 
 # Observer concreto para logging

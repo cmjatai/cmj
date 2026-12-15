@@ -65,7 +65,7 @@ Não foi executado:
   exercícios, se falhar, deixa a lista de exercícios vazia. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:3`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:589-597`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:618-620`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-004 [observado] Com as respostas, a LOA da rota vira o exercício principal e o único
   selecionado. Se a URL traz `loas=<ids>`, entram na seleção os ids que estão na lista de exercícios
   e são diferentes do principal. Em seguida o painel pede as opções dos filtros para a seleção
@@ -136,8 +136,8 @@ Não foi executado:
   resposta 404 das consultas, que é a de LOA sem prestação de contas (LOA-PCL-102), não é tratada
   como falha. Evidência: `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:25-32`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:75-82`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:290-296`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:618-620`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-105 [implementado] Falha na requisição do conteúdo de uma aba marca só aquela aba, que
   mostra "Não foi possível carregar." com o link "Tentar novamente" no lugar de "Carregando..."; as
   outras abas do cartão carregam normalmente. Tentar de novo refaz a carga das abas do cartão.
@@ -152,7 +152,7 @@ Não foi executado:
   v2018 nem as rotas `loa/entidade` e `loa/unidadeorcamentaria`. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:158-176`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:189-224`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:487-510`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`,
   `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:59-78`.
 - LOA-PCL-018 [observado] O tamanho da página da lista vem de `portalcmj_page_size` no
   `localStorage`, com padrão 10, e é gravado a cada troca. A chave não é exclusiva deste painel.
@@ -442,8 +442,8 @@ Não foi executado:
   `loa/prestacaocontaregistro` e `loa/empenhoemendaajuste` (conteúdo das abas),
   `materia/documentoacessorio` e `materia/tramitacao`. Todos respondem 200 a anônimo (executado). O
   painel não chama mais a lista de `loa/emendaloa`, os `totalize_empenhos`, `loa/entidade` nem
-  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:250-265`,
-  `cmj/globalrules/map_rules.py:291-294`, `sapl/rules/map_rules.py:152-161`,
+  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:252-267`,
+  `cmj/globalrules/map_rules.py:293-296`, `sapl/rules/map_rules.py:152-161`,
   `sapl/api/permissions.py:51-57`.
 - LOA-PCL-076 [observado] A lista de emendas segue a visibilidade da listagem (LOA-LST-083): anônimo
   recebe as emendas de LOA publicada, em qualquer fase. Na LOA 2027, publicada e ainda sem norma, a
@@ -502,7 +502,7 @@ Não foi executado:
   município. (executado) Na base de desenvolvimento, dos 117.327 empenhos, 76.829 têm CNPJ e 40.498
   têm CPF mascarado; nenhum tem CPF completo. Um CPF completo na base, como um que chegue à
   importação sem pontuação e escape da máscara, exige rever esta regra. Evidência:
-  `cmj/loa/management/commands/scrap_centi.py:580-584`, `cmj/globalrules/map_rules.py:262-263`,
+  `cmj/loa/management/commands/scrap_centi.py:580-584`, `cmj/globalrules/map_rules.py:264-265`,
   `_frontend/v2018/src/modules/loa/pcl/tabs/PclTabEmpenhos.vue:51`,
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:142`.
 - LOA-PCL-088 [acordado] `loa/entidade` entrega o `cpfcnpj` da entidade a qualquer usuário, como o

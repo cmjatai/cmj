@@ -1,4 +1,9 @@
+from .perfil import PERFIL
 from .zenv import DEBUG, config
+
+# Credencial de serviço de fora do servidor: vazia no perfil que não tem saída externa,
+# mesmo que o ambiente a traga (docs/specs/infra/perfis.md, INFRA-PRF-046)
+_chave_externa = PERFIL.saidas_externas.chave
 
 AUTH_USER_MODEL = "core.User"
 SOCIAL_AUTH_JSONFIELD_ENABLED = True
@@ -22,27 +27,30 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-TELEGRAM_CMJATAI_BOT_KEY = config("TELEGRAM_CMJATAI_BOT_KEY", cast=str, default="")
-TELEGRAM_API_ID = config("TELEGRAM_API_ID", cast=str, default="")
-TELEGRAM_API_HASH = config("TELEGRAM_API_HASH", cast=str, default="")
-TELEGRAM_CHAT_ID = config("TELEGRAM_CHAT_ID", cast=str, default="")
-TELEGRAM_CHAT_DEV_ID = config("TELEGRAM_CHAT_DEV_ID", cast=str, default="")
-TELEGRAM_SESSION_STRING = config("TELEGRAM_SESSION_STRING", cast=str, default="")
-
-GOOGLE_URL_SHORTENER_KEY = config("GOOGLE_URL_SHORTENER_KEY", cast=str, default="")
-GOOGLE_URL_API_KEY = config("GOOGLE_URL_API_KEY", cast=str, default="")
-GOOGLE_URL_API_NEW_KEY = config("GOOGLE_URL_API_NEW_KEY", cast=str, default="")
-
-
-GOOGLE_RECAPTCHA_SITE_KEY = config("GOOGLE_RECAPTCHA_SITE_KEY", cast=str, default="")
-GOOGLE_RECAPTCHA_SECRET_KEY = config(
-    "GOOGLE_RECAPTCHA_SECRET_KEY", cast=str, default=""
+TELEGRAM_CMJATAI_BOT_KEY = _chave_externa("TELEGRAM_CMJATAI_BOT_KEY")
+TELEGRAM_API_ID = _chave_externa("TELEGRAM_API_ID")
+TELEGRAM_API_HASH = _chave_externa("TELEGRAM_API_HASH")
+TELEGRAM_CHAT_ID = _chave_externa("TELEGRAM_CHAT_ID")
+TELEGRAM_CHAT_DEV_ID = _chave_externa("TELEGRAM_CHAT_DEV_ID")
+TELEGRAM_SESSION_STRING = _chave_externa("TELEGRAM_SESSION_STRING")
+# As redes em que o portal publica: as que têm chave (cmj/core/tasks.py;
+# docs/specs/infra/perfis.md, INFRA-PRF-048)
+REDES_SOCIAIS = tuple(
+    rede for rede, chave in (("telegram", TELEGRAM_CMJATAI_BOT_KEY),) if chave
 )
 
-GEMINI_API_KEY = config("GEMINI_API_KEY", cast=str, default="")
+GOOGLE_URL_SHORTENER_KEY = _chave_externa("GOOGLE_URL_SHORTENER_KEY")
+GOOGLE_URL_API_KEY = _chave_externa("GOOGLE_URL_API_KEY")
+GOOGLE_URL_API_NEW_KEY = _chave_externa("GOOGLE_URL_API_NEW_KEY")
+
+
+GOOGLE_RECAPTCHA_SITE_KEY = _chave_externa("GOOGLE_RECAPTCHA_SITE_KEY")
+GOOGLE_RECAPTCHA_SECRET_KEY = _chave_externa("GOOGLE_RECAPTCHA_SECRET_KEY")
+
+GEMINI_API_KEY = _chave_externa("GEMINI_API_KEY")
 # Estratégia de chunking do chat RAG: "v1" (janela por dispositivo) ou "v2" (por artigo)
 RAG_CHUNK_STRATEGY = config("RAG_CHUNK_STRATEGY", cast=str, default="v1")
-HUGGINGFACEHUB_API_TOKEN = config("HUGGINGFACEHUB_API_TOKEN", cast=str, default="")
+HUGGINGFACEHUB_API_TOKEN = _chave_externa("HUGGINGFACEHUB_API_TOKEN")
 
 SOCIAL_AUTH_JSONFIELD_ENABLED = True
 
@@ -50,34 +58,26 @@ AUTHENTICATION_BACKENDS = (
     "django.contrib.auth.backends.ModelBackend",
     "social_core.backends.google.GoogleOAuth2",
 )
+# O que vale neste servidor (docs/specs/infra/perfis.md)
+AUTHENTICATION_BACKENDS = PERFIL.backends_de_login.aplicar(AUTHENTICATION_BACKENDS)
 
 """ 'social.backends.twitter.TwitterOAuth' """
 
 if DEBUG:
-    SOCIAL_AUTH_FACEBOOK_KEY = config(
-        "SOCIAL_AUTH_FACEBOOK_KEY_TEST", cast=str, default=""
-    )
-    SOCIAL_AUTH_FACEBOOK_SECRET = config(
-        "SOCIAL_AUTH_FACEBOOK_SECRET_TEST", cast=str, default=""
-    )
+    SOCIAL_AUTH_FACEBOOK_KEY = _chave_externa("SOCIAL_AUTH_FACEBOOK_KEY_TEST")
+    SOCIAL_AUTH_FACEBOOK_SECRET = _chave_externa("SOCIAL_AUTH_FACEBOOK_SECRET_TEST")
 else:
-    SOCIAL_AUTH_FACEBOOK_KEY = config("SOCIAL_AUTH_FACEBOOK_KEY", cast=str, default="")
-    SOCIAL_AUTH_FACEBOOK_SECRET = config(
-        "SOCIAL_AUTH_FACEBOOK_SECRET", cast=str, default=""
-    )
+    SOCIAL_AUTH_FACEBOOK_KEY = _chave_externa("SOCIAL_AUTH_FACEBOOK_KEY")
+    SOCIAL_AUTH_FACEBOOK_SECRET = _chave_externa("SOCIAL_AUTH_FACEBOOK_SECRET")
 
 
 SOCIAL_AUTH_FACEBOOK_API_VERSION = "6.0"
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = config(
-    "SOCIAL_AUTH_GOOGLE_OAUTH2_KEY", cast=str, default=""
-)
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = config(
-    "SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET", cast=str, default=""
-)
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = _chave_externa("SOCIAL_AUTH_GOOGLE_OAUTH2_KEY")
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = _chave_externa("SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET")
 
-SOCIAL_AUTH_TWITTER_KEY = config("SOCIAL_AUTH_TWITTER_KEY", cast=str, default="")
-SOCIAL_AUTH_TWITTER_SECRET = config("SOCIAL_AUTH_TWITTER_SECRET", cast=str, default="")
+SOCIAL_AUTH_TWITTER_KEY = _chave_externa("SOCIAL_AUTH_TWITTER_KEY")
+SOCIAL_AUTH_TWITTER_SECRET = _chave_externa("SOCIAL_AUTH_TWITTER_SECRET")
 
 USER_FIELDS = ("email",)
 
@@ -138,15 +138,15 @@ SOCIAL_AUTH_PIPELINE = (
 )
 
 # AWS
-AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", cast=str, default="")
-AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", cast=str, default="")
+AWS_ACCESS_KEY_ID = _chave_externa("AWS_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = _chave_externa("AWS_SECRET_ACCESS_KEY")
 
 ABSOLUTE_PATH_BACKUP = config("ABSOLUTE_PATH_BACKUP", cast=str, default="")
 
 # S3 CMJ
-S3_CMJ_ACCESS_KEY_ID = config("S3_CMJ_ACCESS_KEY_ID", cast=str, default="")
-S3_CMJ_SECRET_ACCESS_KEY = config("S3_CMJ_SECRET_ACCESS_KEY", cast=str, default="")
-S3_CMJ_ENDPOINT_URL = config("S3_CMJ_ENDPOINT_URL", cast=str, default="")
+S3_CMJ_ACCESS_KEY_ID = _chave_externa("S3_CMJ_ACCESS_KEY_ID")
+S3_CMJ_SECRET_ACCESS_KEY = _chave_externa("S3_CMJ_SECRET_ACCESS_KEY")
+S3_CMJ_ENDPOINT_URL = _chave_externa("S3_CMJ_ENDPOINT_URL")
 
 # cert_public
 CERT_PRIVATE_KEY_NAME = config("CERT_PRIVATE_KEY_NAME", cast=str, default="")

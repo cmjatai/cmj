@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 import argparse
+import json
 import logging
+import os
 import re
 import secrets
 import subprocess
@@ -11,6 +13,7 @@ from base64 import b64decode, b64encode
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import requests
 from kazoo.client import KazooClient
@@ -19,25 +22,6 @@ from kazoo.client import KazooClient
 # Este módulo deve ser executado na raiz do projeto
 #
 logging.basicConfig()
-
-SECURITY_FILE_TEMPLATE = """
-   {
-        "authentication":{
-        "blockUnknown": true,
-        "class":"solr.BasicAuthPlugin",
-        "credentials":{"%s":"%s %s"},
-        "forwardCredentials": false,
-        "realm": "Solr Login"
-        },
-        "authorization":{
-            "class":"solr.RuleBasedAuthorizationPlugin",
-            "permissions":[{"name":"security-edit", "role":"admin"}],
-            "user-role":{"%s":"admin"}
-        }
-    }
-"""
-
-URL_PATTERN = "https?://(([a-zA-Z0-9]+):([a-zA-Z0-9]+)@)?([a-zA-Z0-9.-]+)(:[0-9]{4})?"
 
 
 def solr_hash_password(password: str, salt: str = None):
@@ -65,35 +49,117 @@ def solr_hash_password(password: str, salt: str = None):
     return cypher, salt
 
 
-def create_security_file(username, password):
-    print("Creating security.json file...")
-    with open("security.json", "w") as f:
-        cypher, salt = solr_hash_password(password)
-        f.write(SECURITY_FILE_TEMPLATE % (username, cypher, salt, username))
-    print("file created!")
+class EnderecoInvalido(ValueError):
+    """A mensagem não repete o endereço nem parte dele: ele traz a senha."""
 
 
-def upload_security_file(zk_host):
-    zk_port = 9983  # embedded ZK port
-    print(f"Uploading security file to Solr, ZK server={zk_host}:{zk_port}...")
-    try:
-        with open("security.json", "r") as f:
-            data = f.read()
-        zk = KazooClient(hosts=f"{zk_host}:{zk_port}")
+class EnderecoDoSolr:
+    """Value Object do SOLR_URL: http(s)://[usuario:senha@]servidor[:porta].
+
+    Usuário e senha são ASCII. O texto da URL não leva espaço, controle nem barra
+    invertida, e os símbolos com papel nela (@ : / ? # [ ] %) vão codificados com %:
+    assim o curl, o requests e o security.json ficam com a mesma senha.
+    """
+
+    FORMATO = (
+        "SOLR_URL fora do formato http(s)://usuario:senha@servidor:porta. "
+        "Usuário e senha são ASCII; codifique com % o espaço, a barra invertida e "
+        "os símbolos @ : / ? # [ ] %."
+    )
+
+    def __init__(self, usuario, senha, host):
+        self.usuario = usuario
+        self.senha = senha
+        self.host = host
+
+    @classmethod
+    def do_texto(cls, texto):
+        # antes do urlsplit, que descarta tabulação e quebra de linha em silêncio
+        # o % solto também: o requests deixa então de decodificar os demais
+        if any(not "!" <= c <= "~" or c == "\\" for c in texto) or re.search(
+            r"%(?![0-9A-Fa-f]{2})", texto
+        ):
+            raise EnderecoInvalido(cls.FORMATO)
+        try:
+            partes = urlsplit(texto)
+            partes.port  # levanta ValueError se a porta não é um número
+        except ValueError:
+            raise EnderecoInvalido(cls.FORMATO) from None
+
+        resto = partes.path + partes.query + partes.fragment
+        usuario = unquote(partes.username or "")
+        senha = unquote(partes.password or "")
+        if (
+            partes.scheme not in ("http", "https")
+            or not partes.hostname
+            or "@" in resto
+            or partes.netloc.count("@") > 1
+            or any(not " " <= c <= "~" for c in usuario + senha)
+        ):
+            raise EnderecoInvalido(cls.FORMATO)
+
+        return cls(usuario, senha, partes.hostname)
+
+    @property
+    def tem_credencial(self):
+        return bool(self.usuario and self.senha)
+
+    def exigir_credencial(self):
+        if not self.tem_credencial:
+            raise EnderecoInvalido("SOLR_URL sem usuário ou sem senha.")
+
+
+class BasicAuthDoZkEmbutido:
+    """Grava o security.json no ZooKeeper embutido do Solr."""
+
+    PORTA_DO_ZK = 9983
+
+    def __init__(self, cliente_zk=KazooClient, arquivo="security.json"):
+        self.cliente_zk = cliente_zk
+        self.arquivo = Path(arquivo)
+
+    def aplicar(self, endereco):
+        endereco.exigir_credencial()
+        self._criar_arquivo(endereco)
+        self._enviar(endereco.host)
+
+    def _criar_arquivo(self, endereco):
+        print("Creating security.json file...")
+        cypher, salt = solr_hash_password(endereco.senha)
+        conteudo = {
+            "authentication": {
+                "blockUnknown": True,
+                "class": "solr.BasicAuthPlugin",
+                "credentials": {endereco.usuario: f"{cypher} {salt}"},
+                "forwardCredentials": False,
+                "realm": "Solr Login",
+            },
+            "authorization": {
+                "class": "solr.RuleBasedAuthorizationPlugin",
+                "permissions": [{"name": "security-edit", "role": "admin"}],
+                "user-role": {endereco.usuario: "admin"},
+            },
+        }
+        self.arquivo.write_text(json.dumps(conteudo, indent=4))
+        print("file created!")
+
+    def _enviar(self, host):
+        print(
+            f"Uploading security file to Solr, ZK server={host}:{self.PORTA_DO_ZK}..."
+        )
+        dados = self.arquivo.read_bytes()
+        zk = self.cliente_zk(hosts=f"{host}:{self.PORTA_DO_ZK}")
         zk.start()
         print("Uploading security.json file...")
         if zk.exists("/security.json"):
-            zk.set("/security.json", str.encode(data))
+            zk.set("/security.json", dados)
         else:
-            zk.create("/security.json", str.encode(data))
+            zk.create("/security.json", dados)
         # Confere a gravação sem imprimir o conteúdo, que tem o hash da senha.
         if not zk.exists("/security.json"):
             raise RuntimeError("security.json não foi gravado no ZooKeeper")
         print("file uploaded!")
         zk.stop()
-    except Exception as e:
-        print(e)
-        sys.exit(-1)
 
 
 class SolrClient:
@@ -301,24 +367,6 @@ class SolrClient:
             print("Num docs: %s" % num_docs)
 
 
-def setup_embedded_zk(solr_url):
-    match = re.match(URL_PATTERN, solr_url)
-    if match:
-        _, solr_user, solr_pwd, solr_host, solr_port = match.groups()
-
-        if solr_user and solr_pwd and solr_host:
-            create_security_file(solr_user, solr_pwd)
-            upload_security_file(solr_host)
-        else:
-            print(
-                f"Missing Solr's username, password, and host: {solr_user}/{solr_pwd}/{solr_host}"
-            )
-            sys.exit(-1)
-    else:
-        print(f"Solr URL path doesn't match the required format: {solr_url}")
-        sys.exit(-1)
-
-
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Cria uma collection no Solr")
@@ -330,8 +378,8 @@ if __name__ == "__main__":
         metavar="URL",
         nargs=1,
         dest="url",
-        required=True,
-        help="Endereço do servidor Solr na forma http(s)://<address>[:port]",
+        help="Endereço do servidor Solr na forma http(s)://<address>[:port]. "
+        "Sem a opção, vale a variável SOLR_URL, que não aparece na lista de processos",
     )
 
     parser.add_argument(
@@ -340,7 +388,6 @@ if __name__ == "__main__":
         metavar="COLLECTIONS",
         dest="collections",
         nargs=1,
-        required=True,
         help="Collections Solr a serem criadas",
     )
 
@@ -383,45 +430,64 @@ if __name__ == "__main__":
         "--embedded_zk", default=False, action="store_true", help="Embedded ZooKeeper"
     )
 
+    parser.add_argument(
+        "--conferir",
+        default=False,
+        action="store_true",
+        help="Só confere o endereço, sem falar com o Solr",
+    )
+
     try:
         args = parser.parse_args()
     except IOError as msg:
         parser.error(str(msg))
         sys.exit(-1)
 
+    if not args.conferir and not args.collections:
+        parser.error("the following arguments are required: -c")
+
+    url = args.url.pop() if args.url else os.environ.get("SOLR_URL", "")
+
+    # Códigos de saída, lidos pelo start.sh: 1, endereço ou BasicAuth; 3, coleções.
+    try:
+        endereco = EnderecoDoSolr.do_texto(url)
+        if args.embedded_zk:
+            endereco.exigir_credencial()
+        if args.conferir:
+            sys.exit(0)
+        if args.embedded_zk:
+            print("Setup embedded ZooKeeper...")
+            BasicAuthDoZkEmbutido().aplicar(endereco)
+    except Exception as e:
+        print(e)
+        sys.exit(1)
+
     recreate_collections = args.recreate_collections
     if recreate_collections:
         recreate_collections = recreate_collections.pop()
 
-    collections = args.collections.pop()
-    url = args.url.pop()
+    try:
+        client = SolrClient(
+            url=url,
+            collections=args.collections.pop(),
+            recreate_collections=recreate_collections,
+        )
+        for collection in client.COLLECTIONS:
 
-    if args.embedded_zk:
-        print("Setup embedded ZooKeeper...")
-        setup_embedded_zk(url)
-
-    client = SolrClient(
-        url=url, collections=collections, recreate_collections=recreate_collections
-    )
-    for collection in client.COLLECTIONS:
-
-        if not client.exists_collection(collection):
-            print(
-                "Collection '%s' doesn't exists. Creating a new one..."
-                % collection["COLLECTION_NAME"]
-            )
-            created = client.create_collection(
-                collection,
-                shards=args.shards,
-                replication_factor=args.replication_factor,
-                max_shards_per_node=args.max_shards_per_node,
-            )
-        else:
-            print("Collection '%s' exists." % collection)
-
-    if False:
-        # Add --disable-index to disable auto index
-        num_docs = client.get_num_docs(collection)
-        if num_docs == 0:
-            print("Performing a full reindex of '%s' collection..." % collection)
-            p = subprocess.call(["python3", "manage.py", "rebuild_index", "--noinput"])
+            if not client.exists_collection(collection):
+                print(
+                    "Collection '%s' doesn't exists. Creating a new one..."
+                    % collection["COLLECTION_NAME"]
+                )
+                client.create_collection(
+                    collection,
+                    shards=args.shards,
+                    replication_factor=args.replication_factor,
+                    max_shards_per_node=args.max_shards_per_node,
+                )
+            else:
+                print("Collection '%s' exists." % collection)
+    except Exception as e:
+        # só o tipo: a mensagem do requests pode trazer a URL
+        print(f"Erro ao criar as coleções: {type(e).__name__}")
+        sys.exit(3)

@@ -439,7 +439,7 @@ class OperadorAutor(CmjAuditoriaModelMixin):
 
     @property
     def user_name(self):
-        return "%s - %s" % (self.user.get_display_name(), self.user.email)
+        return self.user.nome_da_conta.com_email(self.user)
 
     class Meta:
         verbose_name = _("Operador do Autor")

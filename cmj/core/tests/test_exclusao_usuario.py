@@ -1,4 +1,8 @@
-"""Exclusão de usuário com registros protegidos (docs/specs/infra/arq-rede-interna.md)."""
+"""Exclusão de usuário com registros protegidos (docs/specs/infra/arq-rede-interna.md).
+
+Os registros daqui são de apps que todo perfil tem. O caso do arq está em
+``cmj/arq/tests/test_exclusao_usuario.py``.
+"""
 
 import logging
 
@@ -7,10 +11,8 @@ from django.db import connection
 from django.db.models import ProtectedError
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
-from model_bakery import baker
 
-from cmj.arq.models import ArqClasse, ArqDoc
-from cmj.core.models import AuditLog
+from cmj.core.models import AreaTrabalho, AuditLog
 from cmj.core.services.s_exclusao_usuario import (
     ExclusaoDeUsuario,
     ExclusaoImpedida,
@@ -69,8 +71,11 @@ def usuario(django_user_model):
 @pytest.fixture
 def dono(usuario):
     for i in range(2):
-        ArqClasse.objects.create(
-            codigo=i + 1, titulo=f"Título reservado {i}", owner=usuario, perfil=100
+        AreaTrabalho.objects.create(
+            nome=f"Nome reservado {i}",
+            descricao="Reservada",
+            owner=usuario,
+            modifier=usuario,
         )
     Draft.objects.create(descricao="Descrição reservada", owner=usuario)
     return usuario
@@ -96,11 +101,11 @@ def test_exclusao_impedida_so_conta_os_registros(
         html = admin_client.get(resposta.url).content.decode()
 
     assert django_user_model.objects.filter(pk=dono.pk).exists()
-    assert "<li>ArqClasse: 2 registro(s)</li>" in html
+    assert "<li>Área de Trabalho: 2 registro(s)</li>" in html
     assert "<li>Draft: 1 registro(s)</li>" in html
     assert "reservad" not in html
 
-    assert "ArqClasse: 2 registro(s); Draft: 1 registro(s)" in log.texto
+    assert "Draft: 1 registro(s); Área de Trabalho: 2 registro(s)" in log.texto
     assert f"Exclusão do usuário {dono.pk} " in log.texto
     assert "reservad" not in log.texto
     assert dono.email not in log.texto
@@ -125,7 +130,10 @@ def test_contagem_nao_carrega_os_registros(dono):
         connection,
     ) as consultas:
         registros = RegistrosProtegidos.do_usuario(dono)
-    assert registros.linhas == ["ArqClasse: 2 registro(s)", "Draft: 1 registro(s)"]
+    assert registros.linhas == [
+        "Draft: 1 registro(s)",
+        "Área de Trabalho: 2 registro(s)",
+    ]
     assert consultas.captured_queries
     for consulta in consultas.captured_queries:
         assert consulta["sql"].startswith("SELECT COUNT(*)"), consulta["sql"]
@@ -133,9 +141,9 @@ def test_contagem_nao_carrega_os_registros(dono):
 
 @pytest.mark.spec("INFRA-ARQ-024")
 def test_registro_ligado_duas_vezes_ao_usuario_conta_uma(usuario):
-    baker.make(ArqDoc, titulo="Um", owner=usuario, modifier=usuario)
+    AreaTrabalho.objects.create(nome="Uma", owner=usuario, modifier=usuario)
     registros = RegistrosProtegidos.do_usuario(usuario)
-    assert registros.por_tipo[RegistrosProtegidos.tipo_de(ArqDoc)] == 1
+    assert registros.por_tipo == {"Área de Trabalho": 1}
 
 
 @pytest.mark.spec("INFRA-ARQ-023", "INFRA-ARQ-024")
@@ -144,7 +152,7 @@ def test_recusa_do_django_tambem_vira_contagem(dono, admin_user):
         ExclusaoDeUsuario(registros=SemContagem).excluir(dono, admin_user)
 
     erro = impedida.value
-    assert str(erro) == "ArqClasse: 2 registro(s); Draft: 1 registro(s)"
+    assert str(erro) == "Draft: 1 registro(s); Área de Trabalho: 2 registro(s)"
     assert erro.__cause__ is None and erro.__context__ is None
     assert str(erro) in log.texto and "reservad" not in log.texto
 

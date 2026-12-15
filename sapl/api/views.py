@@ -2,30 +2,46 @@ import logging
 from calendar import timegm
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.cache import get_conditional_response
 from django.utils.http import http_date
-from rest_framework.authtoken.models import Token
-from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import APIException
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from autoapi.autoapi import ApiViewSetConstrutor
 from cmj.core.models import AuditLog
+from cmj.core.services.s_token_api import TokenDaApi
 
 logger = logging.getLogger(__name__)
 
 
-@api_view(["POST"])
-@permission_classes([IsAdminUser])
-def recria_token(request, pk):
-    Token.objects.filter(user_id=pk).delete()
-    token = Token.objects.create(user_id=pk)
+class AdministraContas(BasePermission):
+    """A mesma permissão da tela de edição de usuário, que chama a rota."""
 
-    return Response({"message": "Token recriado com sucesso!", "token": token.key})
+    def has_permission(self, request, view):
+        return view.service.tem_acesso(request.user)
+
+
+class RecriaTokenView(APIView):
+    """Renova o token da API de uma conta (docs/specs/api/login.md)."""
+
+    service = TokenDaApi()
+    permission_classes = (AdministraContas,)
+
+    def post(self, request, pk):
+        # a tela de criar usuário chama a rota sem id: ainda não há conta
+        conta = get_object_or_404(get_user_model(), pk=pk or None)
+        return Response(
+            {
+                "message": "Token recriado com sucesso!",
+                "token": self.service.renovar(request.user, conta),
+            }
+        )
 
 
 class NaoModificado(Exception):

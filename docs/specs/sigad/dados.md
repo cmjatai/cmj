@@ -102,20 +102,20 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
   `institucional`, 10 sob `acesso-rapido`, 9 sob `servicos`, 1 sob `fale-conosco` e 4 raízes.
   Evidência: `cmj/sigad/models.py:753`.
 - SIGAD-DAD-041 [observado] Das 131 classes PNTP sem filha PNTP, 119 redirecionam, 5 têm
-  documento e 7 estão vazias. Evidência: `cmj/core/templatetags/menus.py:422`.
+  documento e 7 estão vazias. Evidência: `cmj/core/templatetags/menus.py:424`.
 - SIGAD-DAD-042 [observado] Só 7 documentos estão marcados como PNTP, e a página do PNTP lista
   os documentos publicados e marcados de cada classe. Evidência:
-  `cmj/core/templatetags/menus.py:373`.
+  `cmj/core/templatetags/menus.py:375`.
 - SIGAD-DAD-043 [observado] O código `atricon` está em 87 classes, todas sob `transparencia`; 75
   têm a forma `9.9`, e as outras juntam vários códigos em texto livre (`9.9 e 9.9`, `9.9 a 9.9`).
   Evidência: `cmj/sigad/models.py:797`,
   `_frontend/v2018/src/modules/pntp/PntpListItem.vue:18`.
 - SIGAD-DAD-044 [observado] O Acesso Rápido e os Serviços não têm itens próprios: 55 das 58
   relações entre classes ligam os grupos de `acesso-rapido` e de `servicos` a classes de outros
-  ramos, com ordem. Evidência: `cmj/core/templatetags/menus.py:412`.
+  ramos, com ordem. Evidência: `cmj/core/templatetags/menus.py:414`.
 - SIGAD-DAD-045 [observado] Das classes referenciadas, 47 são de `transparencia`, 9 do próprio
   `acesso-rapido`, 1 de `fale-conosco` e 1 raiz. Uma não é pública e 3 não são PNTP. Evidência:
-  `cmj/core/templatetags/menus.py:412`.
+  `cmj/core/templatetags/menus.py:414`.
 - SIGAD-DAD-046 [observado] `pntp_servico` está em 19 classes e separa, na página do PNTP, o
   ramo de serviços do ramo de transparência. Evidência: `cmj/sigad/models.py:864`.
 - SIGAD-DAD-047 [observado] No Acesso à Informação, o algarismo das unidades de `col_in_inf` é a
@@ -125,11 +125,11 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
 ### Registros citados pelo código
 
 - SIGAD-DAD-050 [observado] O espelho do YouTube grava as páginas de vídeo na classe de id 233,
-  que hoje é `galerias/videos`, com 2.590 páginas. Evidência: `cmj/videos/functions.py:382`.
+  que hoje é `galerias/videos`, com 2.590 páginas. Evidência: `cmj/videos/functions.py:390`.
 - SIGAD-DAD-051 [observado] Há 326 páginas de vídeo fora da classe 233, todas sob `old`.
-  Evidência: `cmj/videos/functions.py:367`.
+  Evidência: `cmj/videos/functions.py:375`.
 - SIGAD-DAD-052 [observado] As páginas de vídeo são criadas com o usuário de id 1 como dono. O
-  usuário existe e é dono de 3.321 documentos raiz. Evidência: `cmj/videos/functions.py:385`.
+  usuário existe e é dono de 3.321 documentos raiz. Evidência: `cmj/videos/functions.py:393`.
 - SIGAD-DAD-053 [observado] A classe de id 215 é `institucional/procuradoria-geral`, com 78
   documentos; o código que a cita não é chamado por nenhuma tela. Evidência:
   `cmj/sigad/views.py:167`.
@@ -173,8 +173,8 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
 - SIGAD-DAD-073 [observado] `old_path` está em 41.497 registros, 7.840 deles raízes, e é por ele
   que o endereço do portal anterior é redirecionado. Evidência: `cmj/sigad/views.py:629`.
 - SIGAD-DAD-074 [observado] `extra_data` só existe nas 2.590 páginas de vídeo da classe 233 e nas
-  2.590 partes de vídeo delas. Evidência: `cmj/videos/functions.py:388`,
-  `cmj/videos/functions.py:414`.
+  2.590 partes de vídeo delas. Evidência: `cmj/videos/functions.py:396`,
+  `cmj/videos/functions.py:422`.
 - SIGAD-DAD-075 [observado] Têm parlamentar 8.484 raízes, matéria legislativa 2.621 e classe
   relacionada 44. Evidência: `cmj/sigad/models.py:1269`, `cmj/sigad/models.py:1289`.
 - SIGAD-DAD-076 [observado] Têm texto na própria raiz 3.998 documentos, quase todos notícias.
@@ -194,10 +194,10 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
 ### Vídeos
 
 - SIGAD-DAD-085 [observado] Há 2.590 vídeos do canal espelhados, e cada um tem uma página na
-  classe 233. Evidência: `cmj/videos/functions.py:367`.
+  classe 233. Evidência: `cmj/videos/functions.py:375`.
 - SIGAD-DAD-086 [observado] Os vínculos de vídeo apontam para 3.380 documentos do CMS, 689
   sessões plenárias, 200 itens de ordem do dia, 18 matérias e 10 itens de expediente. Evidência:
-  `cmj/videos/functions.py:301`.
+  `cmj/videos/functions.py:309`.
 
 ### Mídia
 
@@ -209,13 +209,13 @@ histórico de revisões e a data de modificação, que dependem dele, não puder
   documento excluído; 127 delas apontam para um registro de auditoria que não existe no banco de
   desenvolvimento. Evidência: `cmj/sigad/models.py:1433`.
 - SIGAD-DAD-093 [observado] O `metadata` das versões guarda as chaves de armazenamento e, em
-  8.301 versões, o resultado da leitura de assinaturas. Evidência: `cmj/core/tasks.py:431`.
+  8.301 versões, o resultado da leitura de assinaturas. Evidência: `cmj/core/tasks.py:432`.
 
 ### Outros registros
 
 - SIGAD-DAD-095 [observado] A única chave em `metadata` de documento é `send`, o estado de envio
   à rede social, em 2.465 registros. A única em `metadata` de classe é `styles`, em 2 classes.
-  Evidência: `cmj/core/tasks.py:76`, `cmj/sigad/forms.py:252`.
+  Evidência: `cmj/core/tasks.py:77`, `cmj/sigad/forms.py:252`.
 - SIGAD-DAD-096 [observado] Dos 45.674 endereços curtos, 45.658 foram criados automaticamente e
   16 à mão; há 1.804.596 registros de acesso. Evidência: `cmj/sigad/models.py:592`.
 

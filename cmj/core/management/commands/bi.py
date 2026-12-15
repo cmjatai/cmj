@@ -1,12 +1,13 @@
 import logging
 
 import pymupdf
+from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand
 from django.db.models.signals import post_save
+from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 
-from cmj.arq.models import ArqDoc
 from cmj.core.models import Bi
 from cmj.diarios.models import DiarioOficial
 from cmj.sigad.models import Documento, Midia, VersaoDeMidia
@@ -29,15 +30,23 @@ class Command(BaseCommand):
     def run_bi(self):
         self.run_bi_files()
 
+    @staticmethod
+    def contagens_dos_modulos():
+        return [import_string(modulo.bi)() for modulo in settings.MODULOS_ATIVOS]
+
     def run_bi_files(self):
         reset_errors_count_page = False
         models = [
-            {
-                "model": ArqDoc,
-                "hook": "run_bi_arqdoc",
-                "reset_errors_count_page": reset_errors_count_page,
-                "results": {},
-            },
+            # módulos opcionais deste servidor (docs/specs/infra/perfis.md)
+            *(
+                {
+                    "model": contagem.model,
+                    "hook": contagem.contar,
+                    "reset_errors_count_page": reset_errors_count_page,
+                    "results": {},
+                }
+                for contagem in self.contagens_dos_modulos()
+            ),
             {
                 "model": MateriaLegislativa,
                 "file_field": "texto_original",
@@ -112,7 +121,10 @@ class Command(BaseCommand):
                     )
                 )
 
-            getattr(self, mt["hook"])(mt)
+            hook = mt["hook"]
+            if isinstance(hook, str):
+                hook = getattr(self, hook)
+            hook(mt)
 
             for ano, value in mt["results"].items():
 
@@ -458,47 +470,6 @@ class Command(BaseCommand):
                     ru["Diários Oficiais"][d.ano]["paginas"] += d.paginas
                 except:
                     ru["Diários Oficiais"][d.ano]["ep"].append(d.id)
-
-    def run_bi_arqdoc(self, mt):
-        arqdocs = ArqDoc.objects.order_by("id")
-
-        ano_cadastro = 2023
-        r = {ano_cadastro: []}
-
-        for d in arqdocs:
-            if d.data.year <= ano_cadastro:
-                r[ano_cadastro].append(d)
-                continue
-            ano_cadastro = d.data.year
-            r[ano_cadastro] = [
-                d,
-            ]
-
-        total = 0
-        results = mt["results"]
-        for k, v in r.items():  # ano, lista de diarios cadastrados no ano
-            if k not in results:
-                results[k] = {}
-
-            for d in v:
-                # print(n)
-                ano = d.data.year
-                u = 0
-                if u not in results[k]:
-                    results[k][u] = {}
-                    results[k][u]["ArqDocumentos"] = {}
-
-                ru = results[k][u]
-
-                if d.data.year not in ru["ArqDocumentos"]:
-                    ru["ArqDocumentos"][ano] = {"total": 0, "paginas": 0, "ep": []}
-
-                ru["ArqDocumentos"][ano]["total"] += 1
-
-                try:
-                    ru["ArqDocumentos"][ano]["paginas"] += d.paginas
-                except:
-                    ru["ArqDocumentos"][ano]["ep"].append(d.id)
 
     def run_bi_normajuridica(self, mt):
         nj = NormaJuridica.objects.order_by("id")

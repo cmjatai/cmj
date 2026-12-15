@@ -1,0 +1,29 @@
+{% load i18n %}
+{# só e-mail e senha: sem login social nem recuperação por e-mail (INFRA-PRF-032 e 054) #}
+<div class="container-login">
+  <form id="login-form" method="post" action=".">
+    <div class="label2">{% trans "Entrar" %}</div>
+    <div class="inner">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="alert alert-danger">Usuário e/ou Senha inválidos.</div>
+      {% endif %}
+      <div class="btns-login box-entry">
+        <h4>Entre com seu usuário e senha</h4>
+        <div class="input-icon input_username">
+          <span class="fa fa-user fa-2x"></span>
+          {{ form.username }}
+        </div>
+        <div class="input-icon input_password">
+          <span class="fa fa-key fa-2x"></span>
+          {{ form.password }}
+        </div>
+        <button class="btn-login" type="submit">{% trans "ENTRAR" %}</button>
+        <p class="text-center mt-3">
+          <small>Esqueceu a senha? Quem administra o sistema define outra para você.</small>
+        </p>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+    </div>
+  </form>
+</div>

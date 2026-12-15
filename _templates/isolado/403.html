@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}
+  <h1 class="page-header">Sem permissão de acesso</h1>
+{% endblock %}
+
+{% block base_content %}
+  <div class="p-4">
+    <p>{{ exception|default:"A sua conta não tem permissão para abrir esta página." }}</p>
+    <a class="btn btn-outline-primary" href="/">Ir para o início</a>
+  </div>
+{% endblock %}

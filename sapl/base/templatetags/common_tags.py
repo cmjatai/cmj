@@ -8,6 +8,7 @@ from django.utils.safestring import mark_safe
 from markdown.extensions.toc import TocExtension as makeTocExtension
 from markdown.extensions.toc import slugify_unicode
 
+from cmj.core.services.s_referencia_de_model import ReferenciaDeModel
 from sapl.base.models import AppConfig
 from sapl.materia.models import Proposicao
 from sapl.parlamentares.models import Filiacao
@@ -15,6 +16,7 @@ from sapl.sanitize import sanitize_html
 from sapl.utils import SEPARADOR_HASH_PROPOSICAO, filiacao_data
 
 register = template.Library()
+referencias = ReferenciaDeModel.from_settings()
 
 
 @register.filter(is_safe=True)
@@ -26,15 +28,6 @@ def sanitize(value):
     também as linhas gravadas antes da sanitização no pre_save.
     """
     return mark_safe(sanitize_html(value, rich=True))
-
-
-def get_class(class_string):
-    if not hasattr(class_string, "__bases__"):
-        class_string = str(class_string)
-        dot = class_string.rindex(".")
-        mod_name, class_name = class_string[:dot], class_string[dot + 1 :]
-        if class_name:
-            return getattr(__import__(mod_name, {}, {}, [str("")]), class_name)
 
 
 @register.filter(name="is_digit")
@@ -54,20 +47,22 @@ def field_verbose_name(instance, field_name):
 
 @register.simple_tag
 def fieldclass_verbose_name(class_name, field_name):
-    cls = get_class(class_name)
+    cls = referencias.model(class_name)
     return cls._meta.get_field(field_name).verbose_name
 
 
 @register.simple_tag
 def model_verbose_name(class_name):
-    model = get_class(class_name)
+    model = referencias.model(class_name)
     return model._meta.verbose_name
 
 
 @register.simple_tag
 def model_verbose_name_plural(class_name):
-    model = get_class(class_name)
-    return model._meta.verbose_name_plural
+    model = referencias.model(class_name)
+    if model:
+        return model._meta.verbose_name_plural
+    return ""
 
 
 @register.filter

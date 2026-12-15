@@ -22,6 +22,7 @@ def pede():
     return _pede
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-MID-001")
 @pytest.mark.parametrize(
     "endereco, caminho",
@@ -68,6 +69,7 @@ def test_midia_privada_nao_sai_pela_rota_publica(pede, endereco):
     assert "X-Accel-Redirect" not in resposta
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-MID-004")
 @pytest.mark.parametrize(
     "endereco, status",

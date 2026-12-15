@@ -1,0 +1,140 @@
+{% comment %}
+Base das telas do perfil isolado (docs/specs/infra/perfis.md, INFRA-PRF-052 a 057), lida no lugar
+da do v2018. Nada aqui usa rota, menu, script nem endereço que este servidor não tenha. Os blocks são
+os do base.html do portal, porque as telas do v2018 os preenchem: block novo lá entra também aqui.
+{% endcomment %}{% load static %}
+{% load webpack_static from webpack_loader %}
+{% load render_bundle from webpack_loader %}
+<!DOCTYPE html>
+<html class="no-js {% block html_class %}{% endblock %}" lang="pt-br">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="theme-color" content="#114d81">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{% block head_title %}{{ head_title|default:"PortalCMJ" }}{% endblock %} - {% block head_title_sufix %}{% if head_title_sufix and head_title_sufix != "None" %}{{ head_title_sufix }}{% else %}Câmara Municipal de Jataí{% endif %}{% endblock head_title_sufix %}</title>
+    <meta name="description" content="{% block meta_description %}{% endblock meta_description %}">
+    {% block meta_tags %}
+      <link rel="icon" href="{% webpack_static 'favicon.ico' %}" type="image/x-icon">
+    {% endblock %}
+    {% block head_content %}
+    {% endblock %}
+    {% block webpack_loader_css %}
+      {% render_bundle 'app' 'css' %}
+      {% if user.is_authenticated %}
+        {% render_bundle 'libsuserauth' 'css' %}
+      {% endif %}
+    {% endblock webpack_loader_css %}
+    {% block css_custom %}{% endblock css_custom %}
+  </head>
+  <body class="{% block body_class %}{% endblock body_class %}">
+  {% block root_body %}
+    {# o id wrapper do portal reserva, no CSS, o espaço da barra lateral #}
+    <div class="page fadein" id="{% block id_wrapper %}pagina{% endblock %}">
+
+      {% block base_header_block %}
+        {% include "base_header.html" %}
+      {% endblock base_header_block %}
+
+      {% block global_container %}
+        {% block navigation %}
+          {% include "navbar_principal.html" %}
+        {% endblock navigation %}
+
+        {% block canais_diretos %}{% endblock canais_diretos %}
+        {% block banner %}{% endblock banner %}
+        {% block breadcrumb %}{% endblock %}
+
+        {% block second_header %}
+          <header class="masthead">
+            <div class="container{{fluid}}">
+              {% block sections_nav %}{% endblock sections_nav %}
+            </div>
+          </header>
+        {% endblock second_header %}
+
+        <main id="content" class="content page__row screen-lg">
+          {% block content_container %}
+            <div class="{% block main_container_class %}container{{fluid}} container-box{% endblock %}">
+              {% block base_functions %}{% endblock %}
+              {% block base_container_header %}
+                {% block base_header %}
+                  <div class="clearfix">
+                    {% block title %}
+                      <h2 class="page-header {{bg_title}}">
+                        {# sem o filtro safe do portal: quem quer marcação a entrega com format_html #}
+                        {% if title %}
+                          {{ title|linebreaksbr }}
+                        {% elif view.title %}
+                          {{ view.title|linebreaksbr }}
+                        {% elif object %}
+                          {{ object|linebreaksbr }}
+                        {% endif %}
+                      </h2>
+                    {% endblock %}
+                  </div>
+                {% endblock base_header %}
+              {% endblock base_container_header %}
+
+              {% block base_workspace %}{% endblock base_workspace %}
+
+              {% block subtitle %}
+                {% if subtitle %}
+                  <h3 class="page-header p-0 px-4"><small><small><em>{{ subtitle }}</em></small></small></h3>
+                {% endif %}
+              {% endblock %}
+
+              {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible" role="alert">
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                  {{ message }}
+                </div>
+              {% endfor %}
+
+              {% block appvue_content %}
+                <div id="app"><App/></div>
+              {% endblock appvue_content %}
+
+              {% block base_content %}{% endblock %}
+            </div>
+
+            {% block cmj_extra_content %}{% endblock %}
+
+          {% endblock content_container %}
+        </main>
+      {% endblock global_container %}
+    </div>
+
+    {% block login_container %}
+    {% endblock %}
+
+    {% include "base_footer.html" %}
+
+  {% endblock root_body %}
+
+  {% block foot_js %}
+
+    {% block webpack_loader_js %}
+      <script>
+        // O aviso de cookies do portal não existe aqui. Sem a marca de que já foi lido, o
+        // script do bundle o procura na página e para antes de ligar máscaras e calendários.
+        localStorage.setItem('portalcmj_primeiro_acesso', '1')
+      </script>
+      {% render_bundle 'app' 'js' %}
+      {% if user.is_authenticated %}
+        {% render_bundle 'libsuserauth' 'js' skip_common_chunks=True %}
+      {% endif %}
+    {% endblock webpack_loader_js %}
+
+    {% block extra_js %}{% endblock %}
+
+  {% endblock foot_js %}
+
+  {% block widgets_form_js %}{% endblock widgets_form_js %}
+
+  {# as telas que o portal tira do Analytics preenchem este block #}
+  {% block analytics %}{% endblock analytics %}
+  </body>
+</html>

@@ -22,6 +22,17 @@ from cmj.mixins import CmjSearchMixin
 from cmj.utils import media_cache_storage
 from sapl.compilacao.chunking import ESTRATEGIA as ESTRATEGIA_V2
 from sapl.compilacao.chunking import No, construir_chunks
+from sapl.compilacao.estados import (
+    STATUS_TA_EDITION,
+    STATUS_TA_IMMUTABLE_PUBLIC,
+    STATUS_TA_IMMUTABLE_RESTRICT,
+    STATUS_TA_PRIVATE,
+    STATUS_TA_PUBLIC,
+)
+from sapl.compilacao.services.s_edicao import (
+    ServicoDoDispositivo,
+    ServicoDoTextoArticulado,
+)
 from sapl.compilacao.utils import (
     get_integrations_view_names,
     int_to_letter,
@@ -223,14 +234,6 @@ PARTICIPACAO_SOCIAL_CHOICES = [
 ]
 
 
-STATUS_TA_PRIVATE = 99  # Só os donos podem ver
-STATUS_TA_EDITION = 89
-STATUS_TA_IMMUTABLE_RESTRICT = 79
-
-STATUS_TA_IMMUTABLE_PUBLIC = 69
-
-STATUS_TA_PUBLIC = 0
-
 PRIVACIDADE_STATUS = (
     (STATUS_TA_PRIVATE, _("Privado")),  # só dono ve e edita
     # só quem tem permissão para ver
@@ -243,6 +246,8 @@ PRIVACIDADE_STATUS = (
 
 
 class TextoArticulado(TimestampedMixin):
+    service = ServicoDoTextoArticulado()
+
     data = models.DateField(blank=True, null=True, verbose_name=_("Data"))
     ementa = models.TextField(verbose_name=_("Ementa"))
     observacao = models.TextField(blank=True, verbose_name=_("Observação"))
@@ -1537,6 +1542,8 @@ class UrlizeReferencia(CmjSearchMixin):
 
 
 class Dispositivo(BaseModel, TimestampedMixin):
+    service = ServicoDoDispositivo()
+
     TEXTO_PADRAO_DISPOSITIVO_REVOGADO = force_str(_("(Revogado)"))
     INTERVALO_ORDEM = 1000
     ordem = models.PositiveIntegerField(

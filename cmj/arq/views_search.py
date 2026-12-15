@@ -11,10 +11,11 @@ from haystack.utils.app_loading import haystack_get_model
 from haystack.views import SearchView
 
 from cmj.arq.models import ArqClasse
-from cmj.haystack import CMJARQ_ALIAS
 from cmj.mixins import AudigLogFilterMixin
 from cmj.utils import make_pagination
 from sapl.crispy_layout_mixin import to_row
+
+CMJARQ_ALIAS = "cmjarq"
 
 
 class ArqSearchResult(SearchResult):
@@ -24,7 +25,7 @@ class ArqSearchResult(SearchResult):
     def _get_searchindex(self):
         from haystack import connections
 
-        return connections["cmjarq"].get_unified_index().get_index(self.model)
+        return connections[CMJARQ_ALIAS].get_unified_index().get_index(self.model)
 
     searchindex = property(_get_searchindex)
 

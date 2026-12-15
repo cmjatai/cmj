@@ -15,7 +15,7 @@ RF=${RF:=1}
 MAX_SHARDS_PER_NODE=${MAX_SHARDS_PER_NODE:=1}
 IS_ZK_EMBEDDED="${IS_ZK_EMBEDDED:=False}"
 # URL do Solr para o log, sem a senha (http://usuario:***@host:porta)
-SOLR_URL_LOG=$(printf '%s' "$SOLR_URL" | sed -E 's#(://[^:/@]+):[^@]*@#\1:***@#')
+SOLR_URL_LOG=$(printf '%s' "$SOLR_URL" | sed -E 's#^([A-Za-z]+://[^:/@]*):.*@([^@]*)$#\1:***@\2#; t; /^[A-Za-z]+:\/\/[^:@]+(:[0-9]+)?\/?$/b; s#.*#(endereço fora do formato)#')
 
 if [ "${USE_SOLR-False}" == "True" ] || [ "${USE_SOLR-False}" == "true" ]; then
 
@@ -30,18 +30,36 @@ if [ "${USE_SOLR-False}" == "True" ] || [ "${USE_SOLR-False}" == "true" ]; then
     echo "========================================="
 
     echo "running Solr script"
-    /bin/bash wait-for-solr.sh $SOLR_URL
+
+    ZK_EMBEDDED=""
+    if [ "${IS_ZK_EMBEDDED-False}" == "True" ] || [ "${IS_ZK_EMBEDDED-False}" == "true" ]; then
+        ZK_EMBEDDED="--embedded_zk"
+        echo "Assuming embedded ZooKeeper instalation..."
+    fi
+
+    # O SOLR_URL vai aos dois scripts pelo ambiente: como argumento, a senha apareceria na
+    # lista de processos. Endereço que não serve para gravar a senha no ZooKeeper embutido
+    # encerra a subida antes da espera.
+    if ! SOLR_URL="$SOLR_URL" python3 solr_cli.py --conferir $ZK_EMBEDDED && [ -n "$ZK_EMBEDDED" ]; then
+        echo "❌ SOLR_URL recusado: subida encerrada." >&2
+        exit 1
+    fi
+
+    SOLR_URL="$SOLR_URL" /bin/bash wait-for-solr.sh
     CHECK_SOLR_RETURN=$?
 
     if [ $CHECK_SOLR_RETURN == 1 ]; then
         echo "Connecting to Solr..."
 
-        if [ "${IS_ZK_EMBEDDED-False}" == "True" ] || [ "${IS_ZK_EMBEDDED-False}" == "true" ]; then
-            ZK_EMBEDDED="--embedded_zk"
-            echo "Assuming embedded ZooKeeper instalation..."
-        fi
+        SOLR_URL="$SOLR_URL" python3 solr_cli.py -c $SOLR_COLLECTIONS -s $NUM_SHARDS -rf $RF -ms $MAX_SHARDS_PER_NODE $ZK_EMBEDDED
+        SOLR_CLI_RETURN=$?
 
-        python3 solr_cli.py -u $SOLR_URL -c $SOLR_COLLECTIONS -s $NUM_SHARDS -rf $RF -ms $MAX_SHARDS_PER_NODE $ZK_EMBEDDED
+        # Sem o security.json, o Solr com ZooKeeper embutido fica sem senha: a subida para.
+        # Código 3 é falha nas coleções, depois da senha gravada: a subida segue.
+        if [ $SOLR_CLI_RETURN != 0 ] && [ $SOLR_CLI_RETURN != 3 ] && [ -n "$ZK_EMBEDDED" ]; then
+            echo "❌ solr_cli.py falhou (código $SOLR_CLI_RETURN): subida encerrada." >&2
+            exit 1
+        fi
     else
         echo "Solr is offline, not possible to connect."
     fi

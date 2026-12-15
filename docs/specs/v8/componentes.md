@@ -245,7 +245,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   hoje cruza as linhas e aparece no eixo, e a legenda mostra os tons presentes, a análise, o
   estimado, os tipos de marco e hoje. Clicar numa linha emite `selecionar(id)`. Evidência:
   `_frontend/v8/src/componentes/LinhaDoTempo.vue:62`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:108`,
-  `_frontend/v8/src/componentes/LinhaDoTempo.vue:433`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:115`, `_frontend/v8/src/css/temas/oficial/dados.css:365`.
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:455`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:393`, `_frontend/v8/src/css/temas/oficial/dados.css:365`.
 - V8-CMP-050 [implementado] O zoom da `LinhaDoTempo` é o `IntervaloDeAnos` (V8-CMP-053) sobre o
   domínio do primeiro ao último ano das datas e de hoje: as predefinições "Tudo", "10 anos",
   "5 anos" e "2 anos" (os anos que terminam no de hoje, dentro do que os dados alcançam) e "Ano
@@ -253,7 +253,7 @@ telas de dados pedem, como as do Transferegov (`docs/specs/transferegov/telas.md
   predefinição; dados novos reaplicam a que está marcada. A barra fora da janela é recortada. O
   zoom tem o rótulo visível "Janela do gráfico", que o separa de um filtro de período (decisão do
   responsável, 2026-12-04). Evidência: `_frontend/v8/src/componentes/LinhaDoTempo.vue:10`,
-  `_frontend/v8/src/componentes/LinhaDoTempo.vue:16`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:322`,
+  `_frontend/v8/src/componentes/LinhaDoTempo.vue:16`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:455`,
   `_frontend/v8/src/componentes/LinhaDoTempo.vue:393`.
 - V8-CMP-054 [implementado] A `LinhaDoTempo` é um contêiner: quando ela própria tem 64rem ou
   mais, a coluna dos rótulos passa de 14rem para 20rem. Rótulo e subrótulo de cada linha vão até
@@ -310,7 +310,7 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
   (`cor`). O gráfico é refeito quando o tema ou o modo da página mudam. Evidência:
   `_frontend/v8/src/componentes/graficos/opcao.js:9`,
   `_frontend/v8/src/componentes/graficos/opcao.js:22`,
-  `_frontend/v8/src/componentes/graficos/opcao.js:69`, `_frontend/v8/src/componentes/Grafico.vue:139`.
+  `_frontend/v8/src/componentes/graficos/opcao.js:292`, `_frontend/v8/src/componentes/Grafico.vue:74`.
 - V8-CMP-063 [implementado] O gráfico acompanha o tamanho do contêiner, é descartado ao desmontar e
   tem um rótulo acessível (`rotulo`) e a descrição gerada pelo módulo de acessibilidade do
   ECharts (`aria`). A legenda e os rótulos dos eixos cabem na área, medidos na fonte em vigor: a
@@ -318,7 +318,7 @@ de 2026-12-03, no levantamento do transferegov). As dúvidas D10 a D12 foram dec
   no eixo deitado), com o nome inteiro na dica. Quem usa o componente deve dar os números também
   em texto ou tabela: a cor não é o único sinal (D12). Evidência: `_frontend/v8/src/componentes/Grafico.vue:5`,
   `_frontend/v8/src/componentes/Grafico.vue:131`, `_frontend/v8/src/componentes/Grafico.vue:150`,
-  `_frontend/v8/src/componentes/graficos/opcao.js:359`, `_frontend/v8/src/componentes/graficos/opcao.js:361`, `_frontend/v8/src/componentes/graficos/opcao.js:94`, `_frontend/v8/src/componentes/graficos/opcao.js:113`, `_frontend/v8/src/componentes/graficos/opcao.js:312`.
+  `_frontend/v8/src/componentes/graficos/opcao.js:359`, `_frontend/v8/src/componentes/graficos/opcao.js:361`, `_frontend/v8/src/componentes/graficos/opcao.js:94`, `_frontend/v8/src/componentes/graficos/opcao.js:330`, `_frontend/v8/src/componentes/graficos/opcao.js:330`.
 - V8-CMP-064 [implementado] O componente não faz requisição e não renderiza HTML recebido: rótulos e
   valores entram como texto, e a dica é montada pelo ECharts, que escapa os nomes, com os valores
   formatados pelo componente. Evidência: `_frontend/v8/src/componentes/graficos/opcao.js:132`.

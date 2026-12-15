@@ -1,7 +1,5 @@
 from abc import ABC, abstractmethod
 
-from cmj.api.serializers_painelset import CronometroTreeSerializer
-
 from .models import Cronometro, CronometroEvent, CronometroState
 
 
@@ -71,43 +69,6 @@ class ResumeHandler(CronometroEventHandler):
         return super().handle(cronometro, event_data)
 
 
-class NotificationHandler(CronometroEventHandler):
-    """Handler para enviar notificações via WebSocket"""
-
-    def handle(self, cronometro, event_data=None):
-        # Importação local para evitar circular import
-        from asgiref.sync import async_to_sync
-        from channels.layers import get_channel_layer
-
-        channel_layer = get_channel_layer()
-
-        # Notificar sobre mudança no cronômetro
-        async_to_sync(channel_layer.group_send)(
-            f"cronometro_{cronometro.id}",
-            {
-                "type": "command_result",
-                "command": "get",
-                "result": {"cronometro": CronometroTreeSerializer(cronometro).data},
-            },
-        )
-
-        # Se tem pai, notificar também sobre mudanças na hierarquia
-        if cronometro.parent:
-            async_to_sync(channel_layer.group_send)(
-                f"cronometro_{cronometro.parent.id}",
-                {
-                    "type": "command_result",
-                    "command": "get",
-                    "result": {
-                        "cronometro": CronometroTreeSerializer(cronometro.parent).data
-                    },
-                },
-            )
-
-        # Continuar cadeia
-        return super().handle(cronometro, event_data)
-
-
 class CronometroEventChain:
     """
     Classe para configurar e usar a cadeia de responsabilidade
@@ -120,11 +81,9 @@ class CronometroEventChain:
         """Constrói a cadeia de handlers"""
         pause_parent = PauseParentHandler()
         resume = ResumeHandler()
-        notification = NotificationHandler()
 
         # Configura a ordem da cadeia
         pause_parent.set_next(resume)
-        resume.set_next(notification)
 
         return pause_parent
 

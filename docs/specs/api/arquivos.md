@@ -31,7 +31,7 @@ e a negociação de formato. O controle de acesso por área de trabalho está em
 - API-ARQ-001 [observado] As settings declaram cinco renderers: JSON e quatro de arquivo (PDF,
   PNG, JPG e JPEG). Os de arquivo não renderizam dado nenhum: uma resposta de dados pedida com
   sufixo de arquivo responde 404, e só a resposta de erro passa por eles (API-ARQ-031). Não há
-  renderer de API navegável. Evidência: `cmj/settings/drf.py:9-15`, `autoapi/__init__.py:21-47`.
+  renderer de API navegável. Evidência: `cmj/settings/drf.py:10-16`, `autoapi/__init__.py:21-47`.
 - API-ARQ-002 [retirada] Substituída por API-ARQ-032.
 - API-ARQ-032 [implementado] O formato pedido (sufixo `.<formato>` na URL ou parâmetro `format`)
   tem de casar por inteiro com o do renderer; sem renderer compatível, a resposta é 404. Numa rota

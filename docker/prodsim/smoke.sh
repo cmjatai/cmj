@@ -98,11 +98,16 @@ for p in /arqadmin/classe/1/delete/../../../../x /arqadmin/classe/1/delete%2f..%
     confere_origem "$p é recusado" "nginx 400" "${DE_FORA[@]}" "$BASE$p"
 done
 
-confere_origem "/api/arq/draft/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/arq/draft/"
-confere_origem "/api/arq/draftmidia/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/arq/draftmidia/"
+# Os endereços de quando o Draft era do arq (docs/specs/draft/draft.md, ARQ-DFT-148)
+for p in /api/arq/draft/ /api/arq/draftmidia/; do
+    confere_origem "$p de fora é negado" "nginx 403" "${DE_FORA[@]}" "$BASE$p"
+    confere_origem "$p da faixa interna não existe" "app 404" "${DE_DENTRO[@]}" "$BASE$p"
+done
 confere_origem "/api/draft/draft/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/draft/draft/"
 confere_origem "/api/draft/draftmidia/ de fora pede autenticação" "app 401" "${DE_FORA[@]}" "$BASE/api/draft/draftmidia/"
-confere_origem "/v6/arq/draft de fora abre" "app 200" "${DE_FORA[@]}" "$BASE/v6/arq/draft"
+for p in /v6/draft /v6/arq/draft; do
+    confere_origem "$p de fora abre" "app 200" "${DE_FORA[@]}" "$BASE$p"
+done
 for p in /sistema/ /sistema/usuario /django-admin/; do
     confere_origem "$p de fora chega ao login" "app 302" "${DE_FORA[@]}" "$BASE$p"
 done

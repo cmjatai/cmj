@@ -35,6 +35,14 @@ exit 0
 """
 
 
+NGINX_FALSO = """#!/usr/bin/env bash
+echo "nginx $*" >> "$SIM_LOG"
+if [ "$*" = "-t" ] && [ "${SIM_NGINX_T_FALHA:-0}" = 1 ]; then exit 1; fi
+if [ "$*" = "-s reload" ] && [ "${SIM_NGINX_RELOAD_FALHA:-0}" = 1 ]; then exit 1; fi
+exit 0
+"""
+
+
 class DeploySimulado:
     """Monta a cópia do projeto e os comandos falsos, e roda o deploy.sh."""
 
@@ -57,7 +65,7 @@ class DeploySimulado:
             "curl",
             '#!/usr/bin/env bash\necho "curl $*" >> "$SIM_LOG"\n[ "$SIM_READY" = 1 ]\n',
         )
-        self._comando("nginx", '#!/usr/bin/env bash\necho "nginx $*" >> "$SIM_LOG"\n')
+        self._comando("nginx", NGINX_FALSO)
         self._comando("sleep", "#!/usr/bin/env bash\nexit 0\n")
 
     def _comando(self, nome, texto):
@@ -164,6 +172,32 @@ def test_cor_nova_que_nao_responde_e_parada_e_os_nos_sao_religados(deploy):
         "docker exec -w /var/cmjatai/cmj cmj-green python3 manage.py migrate"
     )
     assert migra_a_antiga in deploy.saida
+
+
+@pytest.mark.spec("INFRA-CEL-017")
+@pytest.mark.parametrize(
+    "falha, chamadas_do_nginx",
+    [
+        ("sim_nginx_t_falha", ["nginx -t"]),
+        ("sim_nginx_reload_falha", ["nginx -t", "nginx -s reload"]),
+    ],
+)
+def test_nginx_que_nao_recarrega_aborta_o_deploy(deploy, falha, chamadas_do_nginx):
+    assert deploy.rodar(**{falha: True}) == 1
+
+    chamadas = deploy.chamadas()
+    inicio = chamadas.index(chamadas_do_nginx[0])
+    # a cor nova para, os nós voltam, e a antiga não é drenada nem parada
+    assert chamadas[inicio:] == [
+        *chamadas_do_nginx,
+        "docker compose stop cmj-blue",
+        TEM_SCRIPT,
+        RELIGA_NOS,
+    ]
+    assert deploy.porta_ativa() == "8002"
+    assert "o nginx do host não recarregou" in deploy.saida
+    assert "manage.py migrate" in deploy.saida
+    assert "Tráfego redirecionado" not in deploy.saida
 
 
 def test_imagem_anterior_ao_script_recebe_o_start_celery_para_religar(deploy):

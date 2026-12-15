@@ -31,6 +31,10 @@ class AppConfig(apps.AppConfig):
         if "sqlite3" in settings.DATABASES["default"]["ENGINE"]:
             return
 
+        # INFRA-PRF-043: o servidor sem internet não agenda a busca no YouTube
+        if tasks.task_pull_youtube.name not in settings.TAREFAS_DA_SUBIDA:
+            return
+
         # INFRA-CEL-001: no processo principal de um worker do Celery, o inspect
         # abaixo (broadcast) roda antes de o pool criar os filhos e deixa só um
         # deles recebendo tarefas. O agendamento fica com o gunicorn e o daphne.

@@ -55,7 +55,10 @@
       <side-left />
     </template>
 
-    <template #sideright>
+    <template
+      v-if="authStore.temPortal"
+      #sideright
+    >
       <side-right />
     </template>
 
@@ -81,10 +84,12 @@ import RootLayout from './RootLayout.vue'
 import SideLeft from './SideLeft.vue'
 import SideRight from './SideRight.vue'
 import Brand from './Brand.vue'
+import { useAuthStore } from '~@/stores/AuthStore'
 import { ref } from 'vue'
 // 1. Imports
 
 // 2. Composables
+const authStore = useAuthStore()
 
 // 3. Props & Emits
 

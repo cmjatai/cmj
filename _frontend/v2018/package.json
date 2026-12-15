@@ -1,6 +1,6 @@
 {
   "name": "portalcmj-frontend",
-  "version": "v2018.2026.12.8",
+  "version": "v2018.2026.12.9",
   "description": "CMJ Frontend Project",
   "author": "Leandro Roberto <leandroroberto.br@gmail.com>",
   "private": true,
@@ -13,6 +13,12 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/roboto-condensed": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/graduate": "^5.3.1",
+    "@fontsource/lato": "^5.3.1",
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@phosphor-icons/web": "^2.1.2",
     "@tinymce/tinymce-vue": "^3.2.0",

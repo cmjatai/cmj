@@ -104,7 +104,7 @@ Regras de outras specs que mudaram com esta (D9):
   O block
   `layout_name`, sem conteúdo padrão, recebe o nome do layout (V8-TPL-024). Evidência:
   `_templates/v8/v8/layouts/_shell.html:4`, `_templates/v8/v8/layouts/_shell.html:8`, `_templates/v8/v8/layouts/_shell.html:43`,
-  `_templates/v8/v8/layouts/_shell.html:90`.
+  `_templates/v8/v8/layouts/_shell.html:92`.
 - V8-TPL-021 [implementado] Têm conteúdo padrão em `_shell.html`, escrito uma única vez: o sprite de
   ícones, o link "Ir para o conteúdo", a barra de serviço (`shell.md`, V8-SHELL-064), com a barra
   de acessibilidade, o botão de voltar ao portal antigo (no block `portal`, só com a troca de
@@ -152,11 +152,11 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/_shell.html:94`, `_templates/v8/v8/layouts/_shell.html:130`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1566`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1587`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1594-1611`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:1779-1779`,
   `_templates/v8/v8/layouts/_shell.html:141`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1640`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1678`,
-  `_frontend/v8/src/css/temas/oficial/shell.css:1710`.
+  `_frontend/v8/src/css/temas/oficial/shell.css:1779`.
 - V8-TPL-026 [implementado] O conteúdo padrão do `footer_base` são os links para as redes sociais
   da Câmara, nesta ordem: YouTube, Facebook, X, Instagram e Telegram, com os endereços da barra do
   v2018 (`_templates/v2018/social_links_global.html`), todos em `https`. Detalhes (D11):
@@ -375,8 +375,9 @@ alcança código legado: mexe em templates, CSS e JavaScript do v8 e no app `cmj
     onde nenhuma página os apaga sem querer;
   - a marca ganha o desenho da do cabeçalho do v2018 (`.navbar-brand` de
     `__layout_navbar.scss`), com a imagem do cadastro da casa no lugar da do frontend, e a fonte
-    branca. A fonte "Roboto Condensed" vira o token `--fonte-marca`, sem fonte web, como no v2018,
-    que também não a baixa; o negativo de margem do brasão, próprio do cabeçalho, ficou de fora.
+    branca. A fonte "Roboto Condensed" vira o token `--fonte-marca`, sem fonte web no
+    v8 (o v2018 a leva no build, V2018-EST-018); o negativo de margem do brasão, próprio do
+    cabeçalho, ficou de fora.
     Para separar "Câmara Municipal de" do município, a identidade da casa passa a entregar os dois
     (`shell.md`, V8-SHELL-062);
   - as cores derivadas da do topo (a faixa e as duas partes) viram tokens no `tokens.css` do

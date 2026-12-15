@@ -22,7 +22,7 @@ repositório e fora desta spec.
   `X-Real-IP` e, sem ele, pelo `REMOTE_ADDR`. Responde 403 quando o IP não está em nenhuma faixa de
   `ALLOWED_IPS`, e deixa passar quando está. Evidência:
   `cmj/middleware/endpoint_restriction.py:32-41`, `cmj/middleware/endpoint_restriction.py:52-65`,
-  `cmj/settings/middleware.py:9`.
+  `cmj/settings/middleware.py:11`.
 - INFRA-OPS-002 [implementado] O `X-Forwarded-For` não entra na decisão. O proxy da frente o repassa
   com `$proxy_add_x_forwarded_for`, e o nginx do container sempre reescreve o `X-Real-IP` com o
   endereço resolvido pelo `real_ip`. Evidência: `cmj/middleware/endpoint_restriction.py:41`,
@@ -38,12 +38,12 @@ repositório e fora desta spec.
   sem barra final) e em `/nginx_status`, sem `access_log`. Evidência:
   `docker/nginx/cmj_docker.conf:102-112`, `docker/nginx/cmj_docker.conf:114-124`.
 - INFRA-OPS-006 [implementado] As rotas reais, `/metrics`, `/health/`, `/ready/` e `/version/`,
-  respondem 403 a IP público. Evidência: `cmj/urls.py:100-103`,
+  respondem 403 a IP público. Evidência: `cmj/urls.py:101-104`,
   `cmj/middleware/endpoint_restriction.py:19-27`.
 - INFRA-OPS-007 [implementado] `/health/`, `/ready/` e `/version/` informam a versão de
   `PORTALCMJ_VERSION` e, para a rede privada, `/health/` e `/version/` respondem 200 (`/ready/`
   responde 503 quando o banco ou o cache falham). Evidência: `cmj/api/views_health.py:39`,
-  `cmj/api/views_health.py:81`, `cmj/api/views_health.py:113`, `cmj/settings/project.py:91`.
+  `cmj/api/views_health.py:81`, `cmj/api/views_health.py:113`, `cmj/settings/project.py:117`.
 - INFRA-OPS-008 [implementado] `ALLOWED_IPS` aceita só loopback (`127.0.0.1` e `::1`) e as redes
   privadas `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `fc00::/7`. Evidência:
   `cmj/middleware/endpoint_restriction.py:8-15`.
@@ -57,7 +57,7 @@ repositório e fora desta spec.
   mensagem genérica de erro no JSON. O `docker/deploy.sh` só troca o tráfego para a cor nova
   depois de um 200 do `/ready/`: um pool de conexões quebrado nos workers aborta o deploy, como o
   que tirou do ar o login e as gravações em 2026-11-30. Evidência:
-  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:80`.
+  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:88`.
 
 ## Riscos de segurança
 

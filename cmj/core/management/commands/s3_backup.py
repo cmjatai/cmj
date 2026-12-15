@@ -8,12 +8,12 @@ from time import sleep
 import boto3
 from django.apps import apps
 from django.conf import settings
-from django.core.management.base import BaseCommand
 from django.db.models.fields.files import FileField
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from cmj.arq.models import DraftMidia
+from cmj.core.services.s_saidas_externas import ComandoDeSaidaExterna
+from cmj.draft.models import DraftMidia
 from cmj.utils import Manutencao
 from sapl.utils import hash_sha512
 
@@ -22,7 +22,7 @@ def _get_registration_key(model):
     return "%s_%s" % (model._meta.app_label, model._meta.model_name)
 
 
-class Command(BaseCommand):
+class Command(ComandoDeSaidaExterna):
 
     s3c = None
     s3r = None

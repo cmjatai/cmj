@@ -15,9 +15,9 @@ from cmj.arq.models import (
     PERFIL_ARQCLASSE,
     ArqClasse,
     ArqDoc,
-    DraftMidia,
 )
-from cmj.arq.services.s_draft import DraftService
+from cmj.draft.models import DraftMidia
+from cmj.draft.services.s_draft import DraftService
 from cmj.utils import YES_NO_CHOICES
 from sapl.crispy_layout_mixin import SaplFormLayout, to_row
 

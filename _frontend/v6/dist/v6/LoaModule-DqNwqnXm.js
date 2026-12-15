@@ -1,0 +1,1 @@
+import{g as o,i as t,q as r,A as c}from"./vendor-8HGWZTAX.js";import{_ as s}from"./main-CYkJmWYk.js";import"./vendor_fortawesome-ByvLQZrT.js";const n={},a={class:"loa-module"};function _(i,m){const e=c("router-view");return o(),t("div",a,[r(e)])}const f=s(n,[["render",_]]);export{f as default};

@@ -100,6 +100,7 @@ def test_busca_textual_usa_o_indice_trigram(trechos):
     assert "core_trecho_search_trgm" in plano
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-005")
 def test_busca_de_enderecos_do_cerimonial_usa_a_mesma_regra(client, trechos):
     jatai, _rio = trechos
@@ -114,6 +115,7 @@ def test_busca_de_enderecos_do_cerimonial_usa_a_mesma_regra(client, trechos):
 # Tela do v8
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-010", "CORE-TRE-011")
 def test_listagem_do_v8_com_a_busca_e_as_colunas_do_legado(client, trechos):
     jatai, _rio = trechos
@@ -132,6 +134,7 @@ def test_listagem_do_v8_com_a_busca_e_as_colunas_do_legado(client, trechos):
     ]
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-020")
 def test_telas_do_v8_com_as_permissoes_do_legado(client, trechos):
     jatai, _rio = trechos
@@ -147,6 +150,7 @@ def test_telas_do_v8_com_as_permissoes_do_legado(client, trechos):
     assert cliente.get(f"{LISTA}/{jatai.pk}/editar").status_code == 403
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-013", "CORE-TRE-021")
 def test_legado_e_v8_convivem_e_so_o_menu_do_v2018_segue_a_troca_de_portal(client):
     assert reverse("cmj.core:trecho_list") == LEGADO
@@ -175,6 +179,7 @@ def test_legado_e_v8_convivem_e_so_o_menu_do_v2018_segue_a_troca_de_portal(clien
     assert cliente.get(LEGADO).status_code == 200
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-014")
 def test_form_vazio_mostra_os_erros_e_a_unicidade_com_nulos_continua(client):
     cliente = com_v8(client, Usuarios.criar("super", superusuario=True))
@@ -190,6 +195,7 @@ def test_form_vazio_mostra_os_erros_e_a_unicidade_com_nulos_continua(client):
     Trecho(lado="AL").clean()
 
 
+@pytest.mark.portal
 @pytest.mark.spec("CORE-TRE-015")
 def test_trecho_repetido_com_campos_vazios_e_recusado_em_toda_porta(client):
     jatai = Municipio.objects.create(nome="Jataí", uf="GO", regiao="CO")

@@ -32,6 +32,7 @@ import router from './routers'
 
 import EventBus from './utils/EventBus'
 import registerComponents from './registerComponents'
+import { useAuthStore } from './stores/AuthStore'
 
 document.querySelectorAll('[data-bs-toggle="popover"]')
   .forEach(popover => {
@@ -70,7 +71,8 @@ app
 // Registro manual do Service Worker para controle total da URL
 console.debug('Environment Mode:', import.meta.env.MODE)
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// o perfil `isolado` não entrega o service worker
+if ('serviceWorker' in navigator && import.meta.env.PROD && useAuthStore().temPortal) {
   const swUrl = '/v6/service-worker.js'
 
   navigator.serviceWorker.register(swUrl, { scope: '/v6/' , type: 'module' })

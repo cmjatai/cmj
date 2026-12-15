@@ -42,3 +42,6 @@ app.conf.beat_schedule.update(AgendaDoMigrador.from_settings().entradas())
 # Coleta do transferegov: intervalo em TRANSFEREGOV_COLETA_INTERVALO; zero desliga
 # (docs/specs/transferegov/coleta.md, TGV-COL-081).
 app.conf.beat_schedule.update(AgendaDaColeta.from_settings().entradas())
+
+# O que este servidor agenda (docs/specs/infra/perfis.md, INFRA-PRF-033)
+app.conf.beat_schedule = settings.PERFIL.agenda_do_beat.aplicar(app.conf.beat_schedule)

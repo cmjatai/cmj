@@ -148,7 +148,7 @@ O beneficiário das especiais não é transferência: é o ente que recebe, e d�
 - TGV-UNI-052 [implementado] Quando a versão do normalizador sobe, a execução seguinte refaz as
   transferências da versão antiga, e com elas os eventos e o histórico. A falha dessa
   transformação fica registrada na execução, que termina como concluída com falhas, sem cair.
-  `--refazer-unificado` no command faz o mesmo sob pedido, sem chamar a API. Evidência: `cmj/transferegov/services/s_coleta.py:253`, `cmj/transferegov/services/s_unificado.py:22`, `cmj/transferegov/management/commands/transferegov_coletar.py:175`.
+  `--refazer-unificado` no command faz o mesmo sob pedido, sem chamar a API. Evidência: `cmj/transferegov/services/s_coleta.py:253`, `cmj/transferegov/services/s_unificado.py:22`, `cmj/transferegov/management/commands/transferegov_coletar.py:176`.
 - TGV-UNI-053 [implementado] A transformação grava em lote, sem os sinais globais, como a coleta
   (TGV-COL-054). O resultado da unidade conta as transferências criadas e alteradas.
   Evidência: `cmj/transferegov/unificado/transformador.py:226`, `cmj/transferegov/unificado/transformador.py:365`.

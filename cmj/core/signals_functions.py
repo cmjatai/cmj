@@ -201,9 +201,8 @@ def redesocial_post_function(sender, instance, **kwargs):
     if instance._meta.object_name not in running.keys():
         return
 
-    redes = ["telegram"]
-
-    for i, r in enumerate(redes, 1):
+    # INFRA-PRF-048: só as redes em que este servidor publica
+    for i, r in enumerate(settings.REDES_SOCIAIS, 1):
         md = instance.metadata
         if not md:
             md = {}

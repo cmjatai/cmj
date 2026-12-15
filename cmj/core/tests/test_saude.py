@@ -40,11 +40,16 @@ class AppFalso:
 
 @pytest.fixture
 def app_em_memoria():
-    app = Celery("teste_saude", broker="memory://", set_as_current=False)
-    yield app
     from kombu import pools
 
+    from cmj.celery import app as app_do_projeto
+
+    app = Celery("teste_saude", broker="memory://", set_as_current=False)
+    yield app
+    # o registro de pools é do processo: o app do projeto solta o que guardava dele, ou todo
+    # teste seguinte que envia tarefa encontra o pool fechado
     pools.reset()
+    app_do_projeto._after_fork()
 
 
 @pytest.mark.spec("INFRA-OPS-010")

@@ -74,6 +74,7 @@ from sapl.compilacao.models import (
     VeiculoPublicacao,
     Vide,
 )
+from sapl.compilacao.services.s_edicao import AcaoDoEditor
 from sapl.compilacao.utils import (
     DISPOSITIVO_SELECT_RELATED,
     DISPOSITIVO_SELECT_RELATED_EDIT,
@@ -3780,6 +3781,33 @@ class DispositivoDinamicEditView(ActionsEditMixin, TextEditView, UpdateView):
     template_name = "compilacao/text_edit_bloco.html"
     model = Dispositivo
     form_class = DispositivoEdicaoBasicaForm
+
+    def has_permission(self):
+        """Além de editar o texto aberto, a ação precisa alcançar os dispositivos que a
+        requisição cita (docs/specs/api/acesso.md, API-ACS-057)."""
+        if not super().has_permission():
+            return False
+
+        # o que o ``get`` e o ``post`` executam: um lê o endereço, o outro, o formulário
+        if self.request.method in ("GET", "HEAD"):
+            nome = self.request.GET.get("action")
+        else:
+            nome = self.request.POST.get("formtype")
+        if not nome:
+            # só a exibição do bloco, no texto aberto
+            return True
+
+        acao = AcaoDoEditor(nome)
+        texto_id = int(self.kwargs["ta_id"])
+        dispositivo = get_object_or_404(Dispositivo, pk=self.kwargs["dispositivo_id"])
+        blocos = [
+            get_object_or_404(Dispositivo, pk=self.request.GET[parametro])
+            for parametro in ("bloco_pk", "pk_bloco")
+            if self.request.GET.get(parametro)
+        ]
+        return acao.permite(self.request.user, texto_id, dispositivo) and all(
+            bloco.ta_id == texto_id for bloco in blocos
+        )
 
     def get_initial(self):
         initial = UpdateView.get_initial(self)

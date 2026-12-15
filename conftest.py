@@ -2,11 +2,13 @@ import ipaddress
 import logging
 import re
 import socket
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from urllib.parse import urlparse
 
 import pytest
 from django_webtest import DjangoTestApp, WebTestMixin
+
+from cmj.settings.perfil import PERFIL
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +19,8 @@ collect_ignore_glob = [
     "sapl/rules/tests/test_rules.py",
     "cmj/globalrules/tests/test_rules.py",
     "sapl/sessao/tests/test_sessao_view.py",
+    # os testes do módulo que este perfil não tem (docs/specs/infra/perfis.md)
+    *(f"{modulo.app.replace('.', '/')}/*" for modulo in PERFIL.modulos_ausentes),
 ]
 
 
@@ -139,7 +143,7 @@ def _clear_cache_between_tests():
     yield
 
     # Limpa cache DummyCache e MemoryCache
-    if hasattr(cache, 'clear'):
+    if hasattr(cache, "clear"):
         cache.clear()
 
 
@@ -150,12 +154,12 @@ def _configure_test_settings():
 
     # Usar DummyCache em testes garante que não há estado entre testes
     settings.CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
+        "default": {
+            "BACKEND": "django.core.cache.backends.dummy.DummyCache",
         }
     }
     # Desabilita alguns processadores que podem interferir em testes
-    settings.EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 
 @pytest.fixture(autouse=True)
@@ -172,7 +176,9 @@ def _cleanup_django_signals():
         for signal in [signals.post_save, signals.post_delete, signals.pre_save]:
             # Se há maneira de identificar handlers de teste, desconecta
             # Por enquanto, apenas log de debug
-            logger.debug(f"Signal {signal} tem {len(signal.receivers)} receivers ativos")
+            logger.debug(
+                f"Signal {signal} tem {len(signal.receivers)} receivers ativos"
+            )
     except Exception as e:
         logger.debug(f"Erro ao limpar signals de teste: {e}")
 
@@ -220,14 +226,33 @@ class VigiaDeRede:
 
     A única exceção é a do teste de contrato com a API do Transferegov: dentro de
     ``excecao``, só o host dela e os endereços que esse nome resolve passam.
+
+    Dentro de ``so_o_servidor``, a rede privada também é barrada: passam o loopback,
+    o banco, o Redis e o Solr (docs/specs/infra/perfis.md, INFRA-PRF-075).
     """
 
     def __init__(self):
         self.tentativas = []
         self._nomes_liberados = None
         self._originais = {}
+        self.redes_liberadas = self.redes_locais
+        self.ips_dos_servicos = None
         self.hosts_da_excecao = set()
         self.ips_da_excecao = set()
+
+    @contextmanager
+    def so_o_servidor(self):
+        """Só dentro do bloco, nenhuma rede privada: num servidor isolado, outra máquina
+        da rede local também é de fora."""
+        self.redes_liberadas = self.loopback
+        self.ips_dos_servicos = {
+            nome for nome in self.nomes_dos_servicos if self.ip_local(nome) is not None
+        }
+        try:
+            yield self
+        finally:
+            self.redes_liberadas = self.redes_locais
+            self.ips_dos_servicos = None
 
     @contextmanager
     def excecao(self, hosts):
@@ -242,23 +267,39 @@ class VigiaDeRede:
             self.ips_da_excecao = set()
 
     def registrar_resolvidos(self, host, resolvidos):
-        """Guarda os endereços que um nome da exceção resolveu."""
-        if str(host).lower() not in self.hosts_da_excecao:
-            return
-        for info in resolvidos or ():
-            self.ips_da_excecao.add(str(info[4][0]))
+        """Guarda os endereços que um nome da exceção resolveu e, dentro de
+        ``so_o_servidor``, os dos serviços das settings."""
+        nome = host.decode("ascii", "replace") if isinstance(host, bytes) else str(host)
+        enderecos = {str(info[4][0]) for info in resolvidos or ()}
+        if nome.lower() in self.hosts_da_excecao:
+            self.ips_da_excecao |= enderecos
+        if self.ips_dos_servicos is not None and nome.lower() in (
+            self.nomes_dos_servicos
+        ):
+            self.ips_dos_servicos |= enderecos
+
+    @property
+    def nomes_dos_servicos(self):
+        """O próprio servidor, o banco, o Redis e o Solr."""
+        from django.conf import settings
+
+        nomes = {"localhost", socket.gethostname()}
+        nomes.update(db.get("HOST") for db in settings.DATABASES.values())
+        nomes.add(getattr(settings, "REDIS_HOST", None))
+        nomes.add(urlparse(getattr(settings, "SOLR_URL", "")).hostname)
+        return {nome.lower() for nome in nomes if nome}
 
     @property
     def nomes_liberados(self):
+        if self.ips_dos_servicos is not None:
+            return self.nomes_dos_servicos
         if self._nomes_liberados is None:
             from django.conf import settings
 
-            nomes = {"localhost", socket.gethostname()}
-            nomes.update(db.get("HOST") for db in settings.DATABASES.values())
-            nomes.add(getattr(settings, "REDIS_HOST", None))
-            nomes.add(urlparse(getattr(settings, "SOLR_URL", "")).hostname)
-            nomes.add(getattr(settings, "DEV_HOST_NAME", None))
-            self._nomes_liberados = {n.lower() for n in nomes if n}
+            dev_server = getattr(settings, "DEV_HOST_NAME", None)
+            self._nomes_liberados = self.nomes_dos_servicos | (
+                {dev_server.lower()} if dev_server else set()
+            )
         return self._nomes_liberados
 
     # loopback, redes privadas e link-local. Não se usa ``is_private``, que
@@ -276,17 +317,17 @@ class VigiaDeRede:
             "fe80::/10",
         )
     ]
+    loopback = [rede for rede in redes_locais if rede.is_loopback]
 
-    @classmethod
-    def ip_local(cls, host):
-        """``None`` quando ``host`` não é um IP."""
+    def ip_local(self, host):
+        """Se o endereço é de uma rede liberada; ``None`` quando ``host`` não é um IP."""
         try:
             ip = ipaddress.ip_address(host)
         except ValueError:
             return None
         ip = getattr(ip, "ipv4_mapped", None) or ip
         return any(
-            ip.version == rede.version and ip in rede for rede in cls.redes_locais
+            ip.version == rede.version and ip in rede for rede in self.redes_liberadas
         )
 
     def liberado(self, endereco, por_nome):
@@ -300,7 +341,11 @@ class VigiaDeRede:
             return True
         local = self.ip_local(host)
         if local is not None:
-            return local or host in self.ips_da_excecao
+            return (
+                local
+                or host in self.ips_da_excecao
+                or host in (self.ips_dos_servicos or ())
+            )
         # nome só vale para resolver; a conexão é conferida pelo IP resolvido
         return por_nome and (
             host.lower() in self.nomes_liberados
@@ -314,6 +359,11 @@ class VigiaDeRede:
                 f"Comunicação externa barrada nos testes: {operacao} {endereco!r}. "
                 "Troque o cliente por mock."
             )
+
+    def confere_no_servidor(self, operacao, endereco, por_nome=False):
+        """O que só é conferido dentro de ``so_o_servidor``: o alcance comum não muda."""
+        if self.ips_dos_servicos is not None:
+            self.confere(operacao, endereco, por_nome)
 
     def reprovacao(self):
         """Mensagem para reprovar o teste que tentou sair, ainda que o código
@@ -335,6 +385,9 @@ class VigiaDeRede:
             (socket, "getaddrinfo"): socket.getaddrinfo,
             (socket, "gethostbyname"): socket.gethostbyname,
             (socket, "gethostbyname_ex"): socket.gethostbyname_ex,
+            (socket.socket, "sendmsg"): socket.socket.sendmsg,
+            (socket, "gethostbyaddr"): socket.gethostbyaddr,
+            (socket, "getnameinfo"): socket.getnameinfo,
         }
         originais = self._originais
 
@@ -364,6 +417,19 @@ class VigiaDeRede:
             vigia.confere("gethostbyname_ex", (host,), por_nome=True)
             return originais[socket, "gethostbyname_ex"](host)
 
+        def sendmsg(sock, buffers, *args):
+            destino = args[2] if len(args) > 2 else None
+            vigia.confere_no_servidor("sendmsg", destino)
+            return originais[socket.socket, "sendmsg"](sock, buffers, *args)
+
+        def gethostbyaddr(host):
+            vigia.confere_no_servidor("gethostbyaddr", (host,), por_nome=True)
+            return originais[socket, "gethostbyaddr"](host)
+
+        def getnameinfo(endereco, flags):
+            vigia.confere_no_servidor("getnameinfo", endereco, por_nome=True)
+            return originais[socket, "getnameinfo"](endereco, flags)
+
         for troca in (
             connect,
             connect_ex,
@@ -371,6 +437,9 @@ class VigiaDeRede:
             getaddrinfo,
             gethostbyname,
             gethostbyname_ex,
+            sendmsg,
+            gethostbyaddr,
+            getnameinfo,
         ):
             dono = socket if troca.__name__.startswith("get") else socket.socket
             setattr(dono, troca.__name__, troca)
@@ -404,11 +473,89 @@ class ExcecaoDoVigia:
         return {ConfiguracaoDaColeta.from_settings().host}
 
 
+class MarcadoresDoPerfil:
+    """Os testes que só um dos servidores pode rodar (docs/specs/infra/perfis.md): o marcado
+    com ``perfil_isolado``, só num pytest do perfil ``isolado``, e nele o vigia só deixa
+    passar o próprio servidor (INFRA-PRF-074 e 075); o marcado com ``portal``, em qualquer
+    outro (INFRA-PRF-078)."""
+
+    PERFIL = "isolado"
+    DO_ISOLADO, DO_PORTAL = "perfil_isolado", "portal"
+
+    def __init__(self, perfil):
+        self.no_perfil = perfil == self.PERFIL
+
+    @classmethod
+    def from_perfil(cls):
+        return cls(PERFIL.nome)
+
+    def pular(self, items):
+        if self.no_perfil:
+            de_outro, motivo = self.DO_PORTAL, "usa o que só o portal tem"
+        else:
+            de_outro, motivo = self.DO_ISOLADO, (
+                "só no perfil: PERFIL_DE_IMPLANTACAO=isolado python -m pytest "
+                "(as outras variáveis estão em docs/backend/convencoes.md)"
+            )
+        for item in items:
+            if item.get_closest_marker(de_outro) is not None:
+                item.add_marker(pytest.mark.skip(reason=motivo))
+
+    def alcance(self, item, vigia):
+        if item.get_closest_marker(self.DO_ISOLADO) is None:
+            return nullcontext()
+        return vigia.so_o_servidor()
+
+
+_marcadores_do_perfil = MarcadoresDoPerfil.from_perfil()
+
+
+class SelecaoPorRegra:
+    """Com ``--spec-id``, só ficam na coleta os testes ligados a uma das regras
+    dadas por ``pytest.mark.spec`` (docs/specs/infra/testes.md, INFRA-TST-021)."""
+
+    OPCAO = "--spec-id"
+
+    def __init__(self, ids):
+        self.ids = frozenset(ids)
+
+    @classmethod
+    def from_config(cls, config):
+        valor = config.getoption(cls.OPCAO, default="") or ""
+        return cls(parte.strip() for parte in valor.split(",") if parte.strip())
+
+    def liga(self, item):
+        return any(
+            self.ids.intersection(marca.args) for marca in item.iter_markers("spec")
+        )
+
+    def aplicar(self, config, items):
+        if not self.ids:
+            return
+        dentro = [item for item in items if self.liga(item)]
+        fora = [item for item in items if not self.liga(item)]
+        if fora:
+            config.hook.pytest_deselected(items=fora)
+            items[:] = dentro
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        SelecaoPorRegra.OPCAO,
+        action="store",
+        default="",
+        metavar="ID[,ID...]",
+        help="Roda só os testes ligados a estas regras por pytest.mark.spec",
+    )
+
+
 def pytest_configure(config):
     _vigia_de_rede.instalar()
 
 
 def pytest_collection_modifyitems(config, items):
+    SelecaoPorRegra.from_config(config).aplicar(config, items)
+    _marcadores_do_perfil.pular(items)
     if ExcecaoDoVigia.pedida(config):
         return
     pular = pytest.mark.skip(
@@ -427,10 +574,14 @@ def pytest_unconfigure(config):
 def vigia_de_rede(request):
     """Nenhum teste comunica com destino externo: a tentativa é barrada na
     hora e o teste é reprovado no fim, mesmo que o erro tenha sido engolido. A
-    exceção é o teste de contrato marcado (``ExcecaoDoVigia``)."""
+    exceção é o teste de contrato marcado (``ExcecaoDoVigia``). No teste da fumaça do
+    ``isolado``, nem a rede privada passa (``MarcadoresDoPerfil``)."""
     _vigia_de_rede.tentativas.clear()
 
-    with _vigia_de_rede.excecao(ExcecaoDoVigia.hosts(request.node)):
+    with (
+        _vigia_de_rede.excecao(ExcecaoDoVigia.hosts(request.node)),
+        _marcadores_do_perfil.alcance(request.node, _vigia_de_rede),
+    ):
         yield _vigia_de_rede
 
     reprovacao = _vigia_de_rede.reprovacao()
@@ -443,26 +594,26 @@ def vigia_de_rede(request):
 def test_user_data():
     """Define dados padrão para usuários de teste."""
     return {
-        'admin': {
-            'username': 'admin',
-            'password': 'testpass123!',
-            'email': 'admin@test.local',
-            'is_staff': True,
-            'is_superuser': True,
+        "admin": {
+            "username": "admin",
+            "password": "testpass123!",
+            "email": "admin@test.local",
+            "is_staff": True,
+            "is_superuser": True,
         },
-        'staff': {
-            'username': 'staff_user',
-            'password': 'testpass123!',
-            'email': 'staff@test.local',
-            'is_staff': True,
-            'is_superuser': False,
+        "staff": {
+            "username": "staff_user",
+            "password": "testpass123!",
+            "email": "staff@test.local",
+            "is_staff": True,
+            "is_superuser": False,
         },
-        'regular': {
-            'username': 'regular_user',
-            'password': 'testpass123!',
-            'email': 'user@test.local',
-            'is_staff': False,
-            'is_superuser': False,
+        "regular": {
+            "username": "regular_user",
+            "password": "testpass123!",
+            "email": "user@test.local",
+            "is_staff": False,
+            "is_superuser": False,
         },
     }
 

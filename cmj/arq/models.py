@@ -6,9 +6,9 @@ from django.db.models.deletion import PROTECT
 from django.db.models.fields.json import JSONField
 from django.utils.translation import gettext_lazy as _
 
-# O Draft é do app cmj.draft. Draft e DraftMidia continuam aqui só para quem ainda os
-# importa deste módulo; draftmidia_path não sai: a migration 0001 o importa daqui.
-from cmj.draft.models import Draft, DraftMidia, draftmidia_path
+# O Draft é do app cmj.draft. draftmidia_path não sai daqui: a migration 0001, de quando
+# os models eram do arq, o importa deste módulo.
+from cmj.draft.models import draftmidia_path  # noqa: F401
 from cmj.mixins import CmjAuditoriaModelMixin, CommonMixin
 from cmj.utils import get_settings_auth_user_model, normalize
 from sapl.utils import PortalFileField
