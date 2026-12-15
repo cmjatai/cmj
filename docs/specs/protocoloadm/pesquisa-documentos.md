@@ -447,7 +447,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   parâmetro antigo `relatorio` vale como pedido do PDF, e o relatório próprio deixa de existir.
   Substitui PADM-PSQ-047; as colunas continuam as da PADM-PSQ-046. Decisão D24. Evidência:
   `sapl/protocoloadm/views.py:571-573`, `sapl/protocoloadm/views.py:627-635`,
-  `cmj/mixins.py:838-841`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
+  `cmj/mixins.py:848-851`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
   `test_pdf_e_o_parametro_antigo_relatorio`, `test_anonimo_passa_pela_verificacao_antes_de_exportar`,
   `test_teto_de_linhas_do_pdf_conta_as_raizes` e outros do arquivo.
 - PADM-PSQ-075 [implementado] Situação, localização, tipo e os demais parâmetros numéricos com

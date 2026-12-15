@@ -132,11 +132,12 @@
         ><i class="fas fa-tachometer-alt"></i></button>
       </div>
       <a
-        class="pcl-page-btn mr-3"
-        :href="printUrl"
+        class="pcl-page-btn pcl-export-btn mr-3"
+        :href="exportUrl"
         target="_blank"
-        title="Versão para impressão"
-      ><i class="fas fa-print"></i></a>
+        rel="nofollow"
+        title="Exportar a prestação de contas (relatório ou XLSX)"
+      ><i class="fas fa-file-export"></i><span>Exportar</span></a>
       <div v-if="totalItems > 0" class="pcl-pagination w-100 d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center">
           <div class="d-flex align-items-center mr-3 px-1" v-if="viewMode === 'list'">
@@ -195,15 +196,8 @@
 export default {
   name: 'pcl-filtros',
   data () {
-    const url = new URL(window.location.href)
-    url.searchParams.set('print', 'True')
-    const tiposIn = url.searchParams.getAll('emendas_tipos')
-    if (tiposIn.length) {
-      url.searchParams.delete('emendas_tipos')
-      tiposIn.forEach(v => url.searchParams.append('tipo__in', v))
-    }
     return {
-      printUrl: url.toString()
+      exportUrl: this.montarExportUrl()
     }
   },
   props: {
@@ -309,19 +303,23 @@ export default {
       deep: true,
       handler () {
         this.$nextTick(() => {
-          const url = new URL(window.location.href)
-          url.searchParams.set('print', 'True')
-          const tiposIn = url.searchParams.getAll('emendas_tipos')
-          if (tiposIn.length) {
-            url.searchParams.delete('emendas_tipos')
-            tiposIn.forEach(v => url.searchParams.append('tipo__in', v))
-          }
-          this.printUrl = url.toString()
+          this.exportUrl = this.montarExportUrl()
         })
       }
     }
   },
   methods: {
+    montarExportUrl () {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('print')
+      url.searchParams.set('exportar', '')
+      const tiposIn = url.searchParams.getAll('emendas_tipos')
+      if (tiposIn.length) {
+        url.searchParams.delete('emendas_tipos')
+        tiposIn.forEach(v => url.searchParams.append('tipo__in', v))
+      }
+      return url.toString()
+    },
     updateFilter (key, val) {
       const patch = { ...this.value, [key]: val }
       this.$emit('input', patch)
@@ -486,6 +484,15 @@ export default {
   border-radius: 0.25rem;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+.pcl-export-btn {
+  width: auto;
+  padding: 0 0.6rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pcl-export-btn i {
+  margin-right: 0.4rem;
 }
 .pcl-page-btn:hover:not(:disabled):not(.active) {
   background: #e9ecef;

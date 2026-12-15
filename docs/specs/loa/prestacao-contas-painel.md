@@ -1,7 +1,8 @@
 # LOA: painel de prestação de contas (v2018)
 
-Status: observado, com uma regra implementada (LOA-PCL-083)
-Última verificação: 2026-11-23 (sobre o `master` `edd6cae51`, depois da revisão da API em `docs/specs/api/`)
+Status: observado, com regras implementadas (LOA-PCL-083, LOA-PCL-093 e LOA-PCL-107)
+Última verificação: 2026-12-15 (LOA-PCL-107, no branch `loa-prestacao-xlsx`); o restante, 2026-11-23
+(sobre o `master` `edd6cae51`, depois da revisão da API em `docs/specs/api/`)
 Código principal: `_frontend/v2018/src/modules/loa/pcl/` (o layout `PrestacaoContaLoaLayout`, os
 filtros, os dois cartões, as abas, o dashboard e os helpers),
 `_frontend/v2018/src/components/selects/ModelSelect.vue`,
@@ -57,28 +58,28 @@ Não foi executado:
   o `<aside>` da página (`removeAside`, que também tira o id `wrapper` e põe a classe `appvue` no
   `<main>`) e faz a carga inicial, com duas requisições em paralelo: a LOA da rota, só com `id` e
   `ano`, e o resumo da prestação de contas dela, de onde vem a lista de exercícios (LOA-PCL-102).
-  Evidência: `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:578-596`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:622-626`,
+  Evidência: `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:583-601`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:627-631`,
   `_frontend/v2018/src/mixins.js:158-173`.
 - LOA-PCL-003 [observado] O conteúdo do painel só é exibido depois que a LOA da rota chega: ele
   depende de `loa.ano`. Se a requisição da LOA falhar, a tela mostra o aviso de LOA-PCL-104; a dos
   exercícios, se falhar, deixa a lista de exercícios vazia. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:3`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:589-597`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:594-602`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-004 [observado] Com as respostas, a LOA da rota vira o exercício principal e o único
   selecionado. Se a URL traz `loas=<ids>`, entram na seleção os ids que estão na lista de exercícios
   e são diferentes do principal. Em seguida o painel pede as opções dos filtros para a seleção
   (LOA-PCL-106). Evidência:
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:596-611`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:601-616`.
 - LOA-PCL-005 [observado] Com as opções recebidas, o painel lê os filtros da URL (LOA-PCL-016),
   marca-se pronto, reescreve a query string (LOA-PCL-015) e faz a primeira busca. Evidência:
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:611-617`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:616-622`.
 - LOA-PCL-006 [observado] Quando a URL traz filtros, a leitura deles altera `filters_value` antes de
   o painel se marcar pronto, mas o observador dos filtros roda depois, já com o painel pronto. O
   resultado é uma segunda busca, cujas respostas substituem as da primeira (LOA-PCL-099). Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:178-186`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:612-616`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:617-621`.
 - LOA-PCL-007 [retirada] Substituída por LOA-PCL-102 e LOA-PCC-005.
 
 ### Estrutura da tela
@@ -98,7 +99,7 @@ Não foi executado:
   primeira página da busca corrente não chegou. Nesse intervalo o painel chama
   `window.loadingCMJ('Atualizando filtros...')`, e `window.unloadingCMJ` ao reabilitar. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:6`,
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:265-272`.
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:259-266`.
 
 ### Estado, URL e armazenamento local
 
@@ -122,13 +123,13 @@ Não foi executado:
   vírgula; `ajustes` e `search` entram como vieram; `parlamentares` só é aceito se o id estiver
   entre os parlamentares da LOA principal; `unidade` e `entidade` esperam o seletor carregar e
   escolhem a opção com o id. Evidência:
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:523-553`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:523-558`.
 - LOA-PCL-017 [retirada] Substituída por LOA-PCL-103.
 - LOA-PCL-103 [implementado] Para `unidade` e `entidade` vindos da URL, o painel espera a opção do
   id pedido aparecer no seletor, testando a cada 100 ms, e então aplica o filtro. Se a opção não
   aparecer em 10 segundos, desiste: o filtro da URL é descartado e a tela segue sem ele. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:512-522`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:537-547`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:542-552`.
 - LOA-PCL-104 [implementado] Falha numa requisição da carga inicial ou da busca (resumo, dashboard
   ou página de cartões) é avisada na tela: "Não foi possível carregar os dados da prestação de
   contas.", com o botão "Tentar novamente", que refaz a carga ou a busca. O aviso some quando a nova
@@ -164,7 +165,7 @@ Não foi executado:
 - LOA-PCL-019 [observado] "EXERCÍCIO" mostra um botão por LOA da lista (ano). Clicar marca ou
   desmarca o exercício, exceto o principal, que fica travado. Os botões não respondem enquanto os
   filtros estão desabilitados. Evidência: `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:8-28`,
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:342-353`.
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:340-351`.
 - LOA-PCL-020 [retirada] Substituída por LOA-PCL-093.
 - LOA-PCL-093 [implementado] Cada botão de exercício tem um ícone "Tornar este exercício o
   principal", que é um link para a prestação de contas daquele exercício
@@ -188,18 +189,27 @@ Não foi executado:
 - LOA-PCL-027 [observado] "Limpar" volta os filtros ao estado inicial e deixa só o exercício
   principal selecionado. O modo de visualização e o tamanho da página não mudam. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:378-391`.
-- LOA-PCL-028 [observado] O rodapé do bloco tem os botões de modo (lista e dashboard), o link da
-  versão para impressão e, havendo itens, o texto "início–fim de total", com um indicador enquanto a
-  busca carrega. O seletor de tamanho de página (10, 25, 50, 100) e os botões de página aparecem só
-  no modo lista. São mostradas até cinco páginas em torno da atual. Evidência:
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:119-189`,
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:276-305`.
-- LOA-PCL-029 [observado] O link de impressão é a URL atual do navegador com `print=True` e com
-  `emendas_tipos` renomeado para `tipo__in`; abre em nova aba. É recalculado a cada mudança de
-  filtro. Os demais parâmetros (`view`, `loas`) seguem no link e são ignorados pelo relatório
-  (LOA-PCT-026). Evidência: `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:197-208`,
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:307-323`,
-  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:134-139`.
+- LOA-PCL-028 [observado] O rodapé do bloco tem os botões de modo (lista e dashboard), o botão
+  "Exportar" (LOA-PCL-107) e, havendo itens, o texto "início–fim de total", com um indicador
+  enquanto a busca carrega. O seletor de tamanho de página (10, 25, 50, 100) e os botões de página
+  aparecem só no modo lista. São mostradas até cinco páginas em torno da atual. Evidência:
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:119-190`,
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:270-299`.
+- LOA-PCL-029 [retirada] Substituída por LOA-PCL-107.
+- LOA-PCL-107 [implementado] O botão "Exportar", com ícone e texto, leva à página de exportação da
+  prestação de contas (LOA-PCT-071): a URL atual do navegador sem o `print` e com `exportar`, com
+  `emendas_tipos` renomeado para `tipo__in`. Abre em nova aba, com `rel="nofollow"`, e é
+  recalculado a cada mudança de filtro. Os demais parâmetros (`view`, `loas`) seguem no link: `view`
+  é ignorado, e `loas` escolhe os exercícios (LOA-PCT-066). Decidido em 2026-12-15. Até essa data,
+  era o ícone de impressora, que levava a `print=True`. Evidência:
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:134-141`,
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:312-322`,
+  `_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:488-497`.
+- LOA-PCL-108 [implementado] Ao abrir, o painel lê o filtro de tipo de `emendas_tipos` ou, sem ele,
+  de `tipo__in`, repetido ou separado por vírgula: é o nome que o botão "Exportar" usa
+  (LOA-PCL-107), e assim o "Retornar" da página de exportação e a volta de um erro no XLSX trazem o
+  tipo de volta ao painel (LOA-PCT-071 e 078). Com os dois, vale `emendas_tipos`. Decidido em
+  2026-12-15. Evidência: `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:523-530`.
 
 ### Busca
 
@@ -404,7 +414,7 @@ Não foi executado:
   LOA inteira. Trocar de página ou de tamanho de página pede só a nova página. Vale a resposta do
   pedido mais recente; a de uma busca ou de uma página anterior é descartada. Evidência:
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:392-432`,
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:557-574`,
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:562-579`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:48-49`.
 - LOA-PCL-100 [implementado] O rótulo da fase mostrado nos cartões é o que vem do backend
   (LOA-PCC-042): o ajuste finalizado aparece como "Finalizado", com a cor da fase 99. Evidência:
@@ -424,7 +434,7 @@ Não foi executado:
   de contas para o usuário (LOA-PCC-024), do mais recente para o mais antigo. Exercício pedido na
   URL (`loas=`) que não esteja nessa lista é ignorado. Quando a LOA da rota não tem prestação de
   contas, não há botões nem itens, e a tela mostra "Nenhum resultado encontrado". Evidência:
-  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:587-607`.
+  `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:592-612`.
 - LOA-PCL-073 [observado] O dashboard termina com um aviso fixo de que outros gráficos estão em
   desenvolvimento. `PclSaude.vue` e `PclDashboardTestChart.vue` existem na pasta e não são usados
   por nenhum componente. Evidência:
@@ -534,7 +544,7 @@ Código sem uso ou sem efeito, por leitura:
 - `dash_activated` é sempre verdadeiro: os botões de modo sempre aparecem
   (`_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:112-114`).
 - `filtersDisabled` chama `loadingCMJ` e `unloadingCMJ` dentro de uma propriedade computada
-  (`_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:265-272`).
+  (`_frontend/v2018/src/modules/loa/pcl/PclFiltros.vue:259-266`).
 - Os dois ramos de rótulo do "Valor Final" da emenda mostram o mesmo texto
   (`_frontend/v2018/src/modules/loa/pcl/PclDetalheEmenda.vue:64-65`).
 

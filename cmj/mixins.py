@@ -796,7 +796,11 @@ class MultiFormatOutputMixin:
 
     ``exportacao_apelidos`` aceita parâmetros antigos da tela como pedido de um
     formato (CORE-MFO-031), e ``exportacao_com_escolha`` liga a página de
-    escolha do formato em ``?exportar`` (CORE-MFO-032).
+    escolha do formato em ``?exportar`` (CORE-MFO-032), com o rótulo de cada
+    botão em ``exportacao_rotulos`` (CORE-MFO-034), o título de
+    ``get_exportacao_titulo`` (CORE-MFO-035) e, em
+    ``exportacao_formatos_de_pagina``, os formatos que trocam a página em vez
+    de baixar um arquivo (CORE-MFO-036).
     """
 
     formats_export = "csv", "xlsx", "json"
@@ -811,6 +815,8 @@ class MultiFormatOutputMixin:
     exportacao_template_verificacao = "crud/gate.html"
     exportacao_apelidos = {}
     exportacao_com_escolha = False
+    exportacao_rotulos = {}
+    exportacao_formatos_de_pagina = ()
 
     class ValueResult(SearchResult):
         def _get_object(self):
@@ -825,6 +831,10 @@ class MultiFormatOutputMixin:
 
     def get_exportacao_verificacao(self):
         return VerificacaoRecaptcha.from_settings(confirmar=recaptcha_confirmado)
+
+    def get_exportacao_titulo(self):
+        """Título da página de escolha do formato (CORE-MFO-035)."""
+        return _("Exportar %(itens)s") % {"itens": self.model._meta.verbose_name_plural}
 
     def get_exportacao_nome(self):
         """Nome do arquivo, sem a extensão: ``portalcmj_<nome da rota>``
@@ -1000,8 +1010,12 @@ class MultiFormatOutputMixin:
         itens = self.model._meta.verbose_name_plural
         botoes = None
         if self.exportacao_com_escolha and pedido.escolha:
-            titulo = _("Exportar %(itens)s") % {"itens": itens}
-            botoes = [(formato, formato.upper()) for formato in self.formats_export]
+            titulo = self.get_exportacao_titulo()
+            # CORE-MFO-034: o rótulo do botão é o da tela ou o formato
+            botoes = [
+                (formato, self.exportacao_rotulos.get(formato, formato.upper()))
+                for formato in self.formats_export
+            ]
             botao = ""
         else:
             formato = pedido.formato.upper()
@@ -1020,6 +1034,9 @@ class MultiFormatOutputMixin:
             "exportacao_sem_verificacao": not verificacao.exige_pagina,
             "recaptcha_return_url": pedido.url_de_retorno,
             "recaptcha_gate_download": True,
+            # CORE-MFO-036: o botão de um formato que troca a página não avisa
+            # de download
+            "exportacao_formatos_de_pagina": self.exportacao_formatos_de_pagina,
         }
         return render(self.request, self.exportacao_template_verificacao, context)
 

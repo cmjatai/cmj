@@ -1,7 +1,9 @@
+import logging
 from decimal import ROUND_DOWN
 
+from django.contrib import messages
 from django.db.models import Q
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
 from django.http.response import Http404
 from django.shortcuts import redirect
 from django.template import loader
@@ -13,19 +15,24 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from cmj.api.forms import EmendaLoaFilterSet, RegistroAjusteLoaFilterSet
+from cmj.core.services.s_exportacao import GeradorXlsx
 from cmj.loa.forms.f_loa import LoaForm
 from cmj.loa.models import (
     EmendaLoa,
     Loa,
 )
 from cmj.loa.services.s_emendaloa import EmendaLoaService
+from cmj.loa.services.s_listagem_emendas import PoliticaDeExportacaoDaListagem
+from cmj.loa.services.s_planilhas_prestacaoconta import PlanilhasDaPrestacaoConta
 from cmj.loa.services.s_prestacaoconta import PrestacaoContaService
 from cmj.loa.services.s_visibilidade import VisibilidadeLoaService
 from cmj.loa.views.v_mixins import LoaContextDataMixin
-from cmj.mixins import GoogleRecapthaViewMixin
+from cmj.mixins import MultiFormatOutputMixin
 from cmj.search.views import InfoFilterMixin
 from cmj.utils import quantize
 from sapl.crud.base import RP_DETAIL, RP_LIST, Crud
+
+logger = logging.getLogger(__name__)
 
 
 class LoaCrud(Crud):
@@ -525,26 +532,22 @@ class LoaCrud(Crud):
                 rendered,
             )
 
-    class PrestacaoContaView(InfoFilterMixin, GoogleRecapthaViewMixin, Crud.DetailView):
+    class PrestacaoContaView(InfoFilterMixin, MultiFormatOutputMixin, Crud.DetailView):
         model = Loa
         permission_required = ()
         template_name = "loa/prestacaoconta_detail.html"
 
-        recaptcha_trigger_param = "print"
-        recaptcha_trigger_value = "True"
-        recaptcha_gate_title = _(
-            "Gerar Relatório de Prestação de Contas das Emendas Impositivas"
-        )
-        recaptcha_success_method = "print"
+        # LOA-PCT-071: "Exportar" abre a página de escolha entre o relatório
+        # para impressão e o XLSX (LOA-PCT-073 e 074)
+        formats_export = ("relatorio", "xlsx")
+        exportacao_com_escolha = True
+        exportacao_rotulos = {"relatorio": _("Html imprimível"), "xlsx": "XLSX"}
+        # o relatório troca a página: não é download (CORE-MFO-036)
+        exportacao_formatos_de_pagina = ("relatorio",)
 
-        @property
-        def recaptcha_return_url(self):
-            """O "Retornar" do gate volta à prestação de contas desta LOA, com os
-            filtros que estavam aplicados: a mesma URL, sem o ``print``."""
-            query = self.request.GET.copy()
-            query.pop(self.recaptcha_trigger_param, None)
-            filtros = query.urlencode()
-            return self.request.path + (f"?{filtros}" if filtros else "")
+        # LOA-PCT-072: o endereço antigo do relatório
+        PARAMETRO_ANTIGO = "print"
+        VALOR_ANTIGO = "True"
 
         # nomes das situações no texto dos filtros do relatório
         ROTULOS_DE_SITUACAO = {
@@ -554,10 +557,20 @@ class LoaCrud(Crud):
             "FINALIZADO": "Finalizado",
         }
 
+        def get_exportacao_politica(self):
+            # LOA-PCT-071: só quem não está logado passa pelo reCAPTCHA
+            return PoliticaDeExportacaoDaListagem.from_settings()
+
+        def get_exportacao_titulo(self):
+            return _("Exportar Prestação de Contas das Emendas Impositivas")
+
+        def get_exportacao_nome(self):
+            return f"prestacaoconta_{self.loa.ano}"
+
         def dispatch(self, request, *args, **kwargs):
-            # a tela, o gate do reCAPTCHA e o relatório conferem a LOA antes
-            # de qualquer outra coisa: a que o usuário não vê responde como
-            # inexistente, e a que ainda tem emenda em elaboração leva ao
+            # a tela, a página de exportação e os arquivos conferem a LOA
+            # antes de qualquer outra coisa: a que o usuário não vê responde
+            # como inexistente, e a que ainda tem emenda em elaboração leva ao
             # detalhe da LOA, como o subnav (LOA-PCT-064, LOA-CRUD-073)
             loa = Loa.objects.filter(pk=self.kwargs["pk"]).first()
             if loa is None or not VisibilidadeLoaService().loa_visivel(
@@ -567,6 +580,18 @@ class LoaCrud(Crud):
             if Loa.service.tem_emenda_em_elaboracao(loa):
                 return redirect("cmj.loa:loa_detail", pk=loa.pk)
             self.loa = self.object = loa
+
+            # LOA-PCT-072: o ?print=True dos endereços antigos leva à página
+            # de exportação, com os mesmos filtros
+            if (
+                request.method == "GET"
+                and request.GET.get(self.PARAMETRO_ANTIGO) == self.VALOR_ANTIGO
+            ):
+                query = request.GET.copy()
+                query.pop(self.PARAMETRO_ANTIGO)
+                query["exportar"] = ""
+                return HttpResponseRedirect(f"{request.path}?{query.urlencode()}")
+
             return super().dispatch(request, *args, **kwargs)
 
         def get_context_data(self, **kwargs):
@@ -575,9 +600,22 @@ class LoaCrud(Crud):
             context["path"] = f"{path} prestacaoconta-detail"
             return context
 
-        def print(self, request, *args, **kwargs):
-            """O relatório para impressão: os mesmos filtros e exercícios do
-            painel, com os itens que o ``PrestacaoContaService`` seleciona."""
+        def render_to_response(self, context, **response_kwargs):
+            """A tela do painel, ou o formato pedido, já conferido e verificado
+            no ``dispatch`` do mixin (CORE-MFO-027). A tela é um detalhe, sem
+            ``object_list``: não passa pela exportação de listas do mixin."""
+            formato = self.formato_da_exportacao()
+            if not formato:
+                return super(MultiFormatOutputMixin, self).render_to_response(
+                    context, **response_kwargs
+                )
+            return getattr(self, f"render_to_{formato}")(context)
+
+        def _selecao(self, request):
+            """Os itens do relatório e do XLSX: os mesmos filtros e exercícios
+            do painel, com os itens que o ``PrestacaoContaService`` seleciona
+            (LOA-PCT-066). Devolve ``(relatorio, dados, None)``, ou
+            ``(None, None, resposta)`` com o 400 do filtro inválido."""
             # import tardio: o pacote das views da API monta os viewsets
             from cmj.api.loa.views.prestacaoconta import FiltrosDaPrestacaoConta
 
@@ -605,15 +643,52 @@ class LoaCrud(Crud):
                 raise Http404
             except (DRFValidationError, servico.FiltroInvalido) as e:
                 erros = getattr(e, "erros", None) or e.detail
-                return HttpResponseBadRequest(
-                    format_html(
-                        "<h1>Filtro inválido</h1><p>{}</p>",
-                        "; ".join(
-                            f"{campo}: {' '.join(str(m) for m in mensagens)}"
-                            for campo, mensagens in erros.items()
-                        ),
-                    )
+                return (
+                    None,
+                    None,
+                    HttpResponseBadRequest(
+                        format_html(
+                            "<h1>Filtro inválido</h1><p>{}</p>",
+                            "; ".join(
+                                f"{campo}: {' '.join(str(m) for m in mensagens)}"
+                                for campo, mensagens in erros.items()
+                            ),
+                        )
+                    ),
                 )
+            return relatorio, dados, None
+
+        def render_to_xlsx(self, context):
+            """LOA-PCT-074 a 078: as quatro abas, com a seleção do relatório."""
+            relatorio, _dados, erro = self._selecao(self.request)
+            if erro is not None:
+                return erro
+            try:
+                planilhas = PlanilhasDaPrestacaoConta.from_settings().montar(relatorio)
+                return GeradorXlsx().gerar(planilhas, self.get_exportacao_nome())
+            except Exception:
+                # LOA-PCT-078: a causa vai para o log, e a pessoa volta ao
+                # painel com os filtros e um aviso
+                logger.exception(
+                    f"Erro ao gerar o XLSX da prestação de contas da LOA "
+                    f"{self.loa.id} com os parâmetros: {self.request.GET.urlencode()}"
+                )
+                messages.error(
+                    self.request,
+                    _(
+                        "Não foi possível gerar o XLSX da prestação de contas "
+                        "com esses filtros."
+                    ),
+                )
+                return HttpResponseRedirect(self._pedido().url_de_retorno)
+
+        def render_to_relatorio(self, context):
+            """O relatório para impressão (LOA-PCT-073)."""
+            request = self.request
+            get = request.GET
+            relatorio, dados, erro = self._selecao(request)
+            if erro is not None:
+                return erro
 
             context = {
                 "emendaloa_list": relatorio["emendas"],

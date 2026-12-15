@@ -281,12 +281,14 @@ class GeradorCsv(GeradorDePlanilha):
 
 @dataclass(frozen=True)
 class Planilha:
-    """Value Object: uma planilha do XLSX, com o nome da aba, o relatório e o
-    formato de número de cada coluna, por campo (CORE-MFO-033)."""
+    """Value Object: uma planilha do XLSX, com o nome da aba, o relatório, o
+    formato de número de cada coluna, por campo (CORE-MFO-033), e os campos
+    cujo link da célula vira hiperlink (CORE-MFO-037)."""
 
     nome: str
     relatorio: Relatorio
     formatos: dict = field(default_factory=dict)
+    hiperlinks: frozenset = field(default_factory=frozenset)
 
 
 class GeradorXlsx(GeradorDePlanilha):
@@ -330,10 +332,28 @@ class GeradorXlsx(GeradorDePlanilha):
         ]
         for coluna, cabecalho in enumerate(relatorio.cabecalhos):
             aba.write_string(0, coluna, cabecalho.rotulo, estilos["cabecalho"])
+        com_link = [c.campo in planilha.hiperlinks for c in relatorio.cabecalhos]
         for numero, linha in enumerate(relatorio.linhas, start=1):
             for coluna, celula in enumerate(linha):
+                if com_link[coluna] and self._escrever_link(
+                    aba, numero, coluna, celula
+                ):
+                    continue
                 self._escrever(aba, numero, coluna, celula, estilos, numeros[coluna])
         aba.autofit()
+
+    ESQUEMAS_DE_LINK = ("http://", "https://")
+
+    def _escrever_link(self, planilha, linha, coluna, celula):
+        """CORE-MFO-037: o link ``http`` ou ``https`` da célula vira hiperlink,
+        com o valor como texto. Outro esquema, ou o link que o Excel recusa
+        (longo demais, ou acima do limite de links da aba), fica de fora, e a
+        célula sai como as demais. Devolve se escreveu."""
+        link = celula.link or ""
+        if not link.lower().startswith(self.ESQUEMAS_DE_LINK):
+            return False
+        texto = self.texto_da_celula(celula) or link
+        return planilha.write_url(linha, coluna, link, string=texto) == 0
 
     @staticmethod
     def _estilo_de_numero(livro, estilos, formato):

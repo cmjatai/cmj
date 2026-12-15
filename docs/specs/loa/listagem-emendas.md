@@ -70,7 +70,7 @@ mesma view, entram só no que afeta esta tela.
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
   `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`,
-  `cmj/loa/views/v_loa.py:127-144`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
+  `cmj/loa/views/v_loa.py:134-151`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
   `test_qualquer_um_ve_todas_as_fases_de_loa_publicada`.
@@ -404,7 +404,7 @@ mesma view, entram só no que afeta esta tela.
   (CORE-MFO-029) segue o mesmo critério, contando todas as emendas filtradas, e não só as da página
   que a tela já leu. Em desenvolvimento (`DEBUG`) a verificação é dispensada.
   Evidência: `cmj/loa/views/v_emendaloa.py:159-161`, `cmj/loa/services/s_listagem_emendas.py:74-81`,
-  `cmj/mixins.py:951-984`. Testes:
+  `cmj/mixins.py:961-994`. Testes:
   `test_anonimo_recebe_gate_em_vez_do_pdf`, `test_anonimo_com_recaptcha_invalido_volta_ao_gate`,
   `test_anonimo_com_recaptcha_valido_recebe_pdf_com_os_filtros`,
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`,
@@ -416,7 +416,7 @@ mesma view, entram só no que afeta esta tela.
   `sapl/relatorios/views_old.py`, que em DEBUG usam `MEDIA_ROOT`. Evidência:
   `cmj/utils/utils_report.py:55-61`, `cmj/loa/views/v_emendaloa.py:454`,
   `cmj/api/loa/views/emendaloa.py:258`, `cmj/api/loa/views/agrupamento.py:252`; fora da LOA,
-  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:762`, `cmj/mixins.py:1082`,
+  `cmj/utils/utils_report.py:69` (`render_pdf_to_response`), `cmj/mixins.py:762`, `cmj/mixins.py:1099`,
   `sapl/relatorios/view_reports/mixins.py:22`, `sapl/relatorios/views_old.py:1379`,
   `sapl/relatorios/views_old.py:1467`, `cmj/core/views.py:741`.
   Testes: `test_pdf_base_url_usa_base_url_e_mantem_o_caminho`,
@@ -494,8 +494,8 @@ mesma view, entram só no que afeta esta tela.
   filtros. Para quem não está logado, a página tem o reCAPTCHA (LOA-LST-085); para quem está, não.
   O botão envia o formato no corpo do POST, e o arquivo sai com os filtros e a totalização da query
   string, sem a página mudar. Evidência: `cmj/loa/views/v_emendaloa.py:153-157`,
-  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:846-855`,
-  `_templates/v2018/crud/gate.html:55-64`. Testes:
+  `cmj/loa/views/v_emendaloa.py:251-258`, `cmj/mixins.py:856-865`,
+  `_templates/v2018/crud/gate.html:59-68`. Testes:
   `test_exportar_abre_a_escolha_entre_xlsx_e_pdf_com_recaptcha_para_anonimo`,
   `test_anonimo_com_recaptcha_aceito_baixa_o_xlsx_com_os_filtros`,
   `test_logado_escolhe_o_formato_sem_recaptcha`.

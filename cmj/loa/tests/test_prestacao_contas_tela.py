@@ -1,5 +1,5 @@
 """Tela de prestação de contas da LOA (`/loa/<pk>/prestacaoconta`): conferência
-da LOA na tela, no gate do reCAPTCHA e no relatório."""
+da LOA na tela, na página de exportação e no relatório."""
 
 import datetime
 from decimal import Decimal
@@ -10,7 +10,6 @@ from django.test import override_settings
 from model_bakery import baker as mommy
 
 from cmj.loa.models import EmendaLoa, Loa
-from cmj.mixins import GoogleRecapthaViewMixin
 from sapl.materia.models import MateriaLegislativa
 from sapl.norma.models import NormaJuridica, TipoNormaJuridica
 from sapl.parlamentares.models import Legislatura
@@ -55,14 +54,16 @@ def _emenda(loa, fase):
 
 
 def _acessos(client, pk):
-    """Status da tela, do gate do reCAPTCHA e do relatório."""
+    """Status da tela, da página de exportação (``?exportar``) e do relatório
+    (POST de "Html imprimível" com o reCAPTCHA aceito)."""
     url = f"/loa/{pk}/prestacaoconta"
     tela = client.get(url)
-    gate = client.get(f"{url}?print=True")
-    with mock.patch.object(
-        GoogleRecapthaViewMixin, "_validate_recaptcha", return_value=True
-    ):
-        relatorio = client.post(f"{url}?print=True", {"g-recaptcha-response": "token"})
+    gate = client.get(f"{url}?exportar")
+    with mock.patch("cmj.mixins.recaptcha_confirmado", return_value=True):
+        relatorio = client.post(
+            f"{url}?exportar",
+            {"format": "relatorio", "g-recaptcha-response": "token"},
+        )
     return tela, gate, relatorio
 
 
@@ -156,33 +157,6 @@ def test_operador_de_autor_segue_a_visibilidade_da_loa(client, autor):
     assert _status(_acessos(client, sem_norma.pk)) == [302, 302, 302]
 
 
-@pytest.mark.spec("LOA-PCT-065")
-def test_em_desenvolvimento_o_relatorio_dispensa_o_recaptcha(client):
-    loa = _loa(2097, publicado=True, com_norma=True)
-    url = f"/loa/{loa.pk}/prestacaoconta?print=True"
-
-    gate = client.get(url).content.decode()
-    assert "recaptcha" in gate.lower()
-
-    with override_settings(DEBUG=True):
-        direto = client.get(url)
-
-    assert direto.status_code == 200
-    html = direto.content.decode()
-    assert "Prestação de Contas das Emendas Impositivas" in html
-    assert "g-recaptcha" not in html
-
-
-@pytest.mark.spec("LOA-PCT-065")
-def test_em_desenvolvimento_a_conferencia_da_loa_continua_valendo(client):
-    nao_publicada = _loa(2098, publicado=False, com_norma=True)
-
-    with override_settings(DEBUG=True):
-        resposta = client.get(f"/loa/{nao_publicada.pk}/prestacaoconta?print=True")
-
-    assert resposta.status_code == 404
-
-
 @pytest.mark.spec("LOA-PCT-007")
 def test_loa_atual_leva_a_loa_publicada_mais_recente_com_emendas(
     client, loa, make_emenda
@@ -200,18 +174,6 @@ def test_loa_atual_leva_a_loa_publicada_mais_recente_com_emendas(
     # ao detalhe dela
     seguinte = client.get(resposta["Location"])
     assert (seguinte.status_code, seguinte["Location"]) == (302, f"/loa/{loa.pk}")
-
-
-@pytest.mark.spec("LOA-PCT-068")
-def test_retornar_do_gate_volta_a_prestacao_de_contas_com_os_filtros(client):
-    loa = _loa(2096, publicado=True, com_norma=True)
-    url = f"/loa/{loa.pk}/prestacaoconta"
-
-    gate = client.get(f"{url}?view=list&situacao=IMPEDIMENTO&print=True")
-    assert f'href="{url}?view=list&amp;situacao=IMPEDIMENTO"' in gate.content.decode()
-
-    sem_filtros = client.get(f"{url}?print=True").content.decode()
-    assert f'<a href="{url}" class="btn btn-secondary">' in sem_filtros
 
 
 def _google(resposta=None, erro=None):
@@ -235,8 +197,8 @@ def test_validacao_do_recaptcha_manda_a_chave_no_corpo_com_tempo_limite(
 
     with trocado:
         resposta = client.post(
-            f"/loa/{loa.pk}/prestacaoconta?print=True",
-            {"g-recaptcha-response": "token-do-usuario"},
+            f"/loa/{loa.pk}/prestacaoconta?exportar",
+            {"format": "relatorio", "g-recaptcha-response": "token-do-usuario"},
         )
 
     assert resposta.status_code == 200
@@ -268,8 +230,8 @@ def test_recaptcha_sem_resposta_valida_volta_ao_gate_com_erro(client, settings, 
 
     with trocado:
         resposta = client.post(
-            f"/loa/{loa.pk}/prestacaoconta?print=True",
-            {"g-recaptcha-response": "token"},
+            f"/loa/{loa.pk}/prestacaoconta?exportar",
+            {"format": "relatorio", "g-recaptcha-response": "token"},
         )
 
     assert cliente.request.called
@@ -288,7 +250,9 @@ def test_titulo_do_relatorio_exibe_o_nome_da_loa_como_texto(client):
     assert marcacao in str(Loa.objects.get(pk=loa.pk))
 
     with override_settings(DEBUG=True):
-        html = client.get(f"/loa/{loa.pk}/prestacaoconta?print=True").content.decode()
+        html = client.get(
+            f"/loa/{loa.pk}/prestacaoconta?format=relatorio"
+        ).content.decode()
 
     assert marcacao not in html
     assert "&lt;b id=&quot;marcador&quot;&gt;X&lt;/b&gt;" in html

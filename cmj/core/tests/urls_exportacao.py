@@ -45,6 +45,18 @@ class ListaComEscolha(ListaDeMaterias):
     exportacao_apelidos = {"pdf": "pdf"}
 
 
+class ListaComRotulosEPersonalizacao(ListaComEscolha):
+    """Rótulo só em parte dos formatos (o resto cai no formato em maiúsculas)
+    e título próprio da página de escolha (CORE-MFO-034 e 035); o PDF faz de
+    conta que troca a página, em vez de baixar (CORE-MFO-036)."""
+
+    exportacao_rotulos = {"csv": "Planilha simples", "pdf": "Documento"}
+    exportacao_formatos_de_pagina = ("pdf",)
+
+    def get_exportacao_titulo(self):
+        return "Baixar as matérias"
+
+
 class ListaQueLeAPagina(ListaDeMaterias):
     """A tela lê a página antes da exportação, como fazem as do CRUD, e o PDF
     percorre os objetos, sem ``values()``."""
@@ -86,6 +98,11 @@ urlpatterns = [
         r"^teste-exportacao/escolha$",
         ListaComEscolha.as_view(),
         name="teste_exportacao_escolha",
+    ),
+    re_path(
+        r"^teste-exportacao/rotulos$",
+        ListaComRotulosEPersonalizacao.as_view(),
+        name="teste_exportacao_rotulos",
     ),
     re_path(
         r"^teste-exportacao/pagina-lida$",

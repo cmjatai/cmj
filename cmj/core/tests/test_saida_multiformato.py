@@ -48,6 +48,7 @@ pytestmark = [
 
 URL = "/teste-exportacao/materias"
 ESCOLHA = "/teste-exportacao/escolha"
+ROTULOS = "/teste-exportacao/rotulos"
 BUSCA = "/pesquisar/materia"
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
@@ -742,6 +743,56 @@ def test_pagina_de_escolha_tem_um_botao_por_formato_e_o_recaptcha(client, materi
     )
 
 
+@pytest.mark.spec("CORE-MFO-034")
+def test_rotulo_do_botao_e_o_da_tela_ou_o_formato_em_maiusculas(client, materias):
+    response = client.get(f"{ROTULOS}?exportar&ano=2024")
+
+    assert response.context["exportacao_botoes"] == [
+        ("csv", "Planilha simples"),
+        ("xlsx", "XLSX"),
+        ("json", "JSON"),
+        ("pdf", "Documento"),
+    ]
+    html = response.content.decode()
+    assert "Planilha simples" in html
+    assert 'name="format" value="pdf"' in html
+
+    # a tela sem rótulos continua com o formato em maiúsculas
+    padrao = client.get(f"{ESCOLHA}?exportar&ano=2024")
+    assert [r for _f, r in padrao.context["exportacao_botoes"]] == [
+        "CSV",
+        "XLSX",
+        "JSON",
+        "PDF",
+    ]
+
+
+@pytest.mark.spec("CORE-MFO-036")
+def test_botao_de_formato_que_troca_a_pagina_nao_avisa_de_download(client, materias):
+    html = client.get(f"{ROTULOS}?exportar&ano=2024").content.decode()
+
+    assert 'value="pdf" data-pagina="1"' in html
+    assert 'value="csv">' in html
+    # o aviso de download e o reinício do reCAPTCHA pulam esse botão
+    assert "getAttribute('data-pagina')" in html
+
+    # a tela que não declara formatos de página não marca nenhum botão
+    padrao = client.get(f"{ESCOLHA}?exportar&ano=2024").content.decode()
+    assert "data-pagina=" not in padrao
+
+
+@pytest.mark.spec("CORE-MFO-035")
+def test_titulo_da_pagina_de_escolha_vem_de_get_exportacao_titulo(client, materias):
+    personalizada = client.get(f"{ROTULOS}?exportar&ano=2024")
+    padrao = client.get(f"{ESCOLHA}?exportar&ano=2024")
+
+    assert personalizada.context["recaptcha_gate_title"] == "Baixar as matérias"
+    assert "Baixar as matérias" in personalizada.content.decode()
+    assert padrao.context["recaptcha_gate_title"] == (
+        f"Exportar {MateriaLegislativa._meta.verbose_name_plural}"
+    )
+
+
 @pytest.mark.spec("CORE-MFO-032")
 def test_pagina_de_escolha_sem_recaptcha_para_quem_pode_listar(admin_client, materias):
     response = admin_client.get(f"{ESCOLHA}?exportar&ano=2024")
@@ -816,3 +867,46 @@ def test_xlsx_com_varias_planilhas_e_formato_de_numero_por_coluna():
     assert itens.celulas["A2"].valor == "=1+1"
     assert not itens.celulas["A2"].formula
     assert itens.celulas["B2"].formato is None
+
+
+def hiperlinks_do_xlsx(conteudo, numero=1):
+    """Os hiperlinks da planilha ``numero``: célula -> destino."""
+    rel = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
+        planilha = ET.fromstring(z.read(f"xl/worksheets/sheet{numero}.xml"))
+        caminho = f"xl/worksheets/_rels/sheet{numero}.xml.rels"
+        relacoes = ET.fromstring(z.read(caminho)) if caminho in z.namelist() else None
+    destinos = {}
+    if relacoes is not None:
+        destinos = {r.get("Id"): r.get("Target") for r in relacoes}
+    return {
+        h.get("ref"): destinos.get(h.get(rel)) for h in planilha.iter(f"{NS}hyperlink")
+    }
+
+
+@pytest.mark.spec("CORE-MFO-037")
+def test_xlsx_grava_hiperlink_so_nos_campos_da_planilha_e_so_http():
+    cabecalhos = (Cabecalho("nome", "Nome"), Cabecalho("url", "URL"))
+    linhas = (
+        (
+            Celula("A", "https://portal/a"),
+            Celula("https://portal/a", "https://portal/a"),
+        ),
+        (Celula("B"), Celula("javascript:alert(1)", "javascript:alert(1)")),
+        (Celula("C"), Celula("")),
+    )
+    com_link = Planilha(
+        "Com", Relatorio(cabecalhos, linhas), hiperlinks=frozenset({"url"})
+    )
+    sem_link = Planilha("Sem", Relatorio(cabecalhos, linhas))
+
+    conteudo = GeradorXlsx().conteudo([com_link, sem_link])
+
+    # só o campo declarado, e só com http ou https; o texto é o valor
+    assert hiperlinks_do_xlsx(conteudo, 1) == {"B2": "https://portal/a"}
+    celulas = ler_xlsx(conteudo, 1).celulas
+    assert celulas["B2"].valor == "https://portal/a"
+    assert celulas["B3"].valor == "javascript:alert(1)"
+    assert "B4" not in celulas or celulas["B4"].valor is None
+    # sem hiperlinks declarados, nada muda (CORE-MFO-033)
+    assert hiperlinks_do_xlsx(conteudo, 2) == {}

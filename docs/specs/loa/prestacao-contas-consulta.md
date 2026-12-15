@@ -217,17 +217,17 @@ na LOA 2026 (497 itens): resumo, 9 a 14 consultas ao banco; dashboard, 11; pági
 
 ### Relatório
 
-- LOA-PCC-070 [implementado] O relatório para impressão (`/loa/<pk>/prestacaoconta?print=True`,
-  LOA-PCT) pede os itens ao mesmo serviço: a mesma seleção das consultas (filtros, tipos, ajustes e
-  exercícios extras), emendas e ajustes na ordem da lista (LOA-PCC-040) e os valores decididos pelas
-  mesmas regras (LOA-PCC-010 e 011). O serviço entrega cada item com tudo o que o relatório imprime
-  (parlamentares, prestação de contas e arquivos, empenhos, ajustes, registros contábeis,
-  tramitações e documentos acessórios) em número fixo de consultas, qualquer que seja a quantidade
-  de itens. A emenda que vale zero sai marcada com o motivo, ajuste ou impedimento. Aceito em
-  2026-11-23, com o plano de levar o relatório ao serviço. O texto dos registros contábeis vem de
-  uma view do banco que não existe nos testes: esse trecho foi conferido só na base de
-  desenvolvimento. Evidência: `cmj/loa/services/s_prestacaoconta.py:672-805`,
-  `cmj/loa/views/v_loa.py:590-631`.
+- LOA-PCC-070 [implementado] O relatório para impressão (`/loa/<pk>/prestacaoconta`, botão "Html
+  imprimível" da página de exportação, LOA-PCT-073) pede os itens ao mesmo serviço: a mesma seleção
+  das consultas (filtros, tipos, ajustes e exercícios extras), emendas e ajustes na ordem da lista
+  (LOA-PCC-040) e os valores decididos pelas mesmas regras (LOA-PCC-010 e 011). O serviço entrega
+  cada item com tudo o que o relatório imprime (parlamentares, prestação de contas e arquivos,
+  empenhos, ajustes, registros contábeis, tramitações e documentos acessórios) em número fixo de
+  consultas, qualquer que seja a quantidade de itens. A emenda que vale zero sai marcada com o
+  motivo, ajuste ou impedimento. Aceito em 2026-11-23, com o plano de levar o relatório ao serviço.
+  O texto dos registros contábeis vem de uma view do banco que não existe nos testes: esse trecho
+  foi conferido só na base de desenvolvimento. Evidência:
+  `cmj/loa/services/s_prestacaoconta.py:672-805`, `cmj/loa/views/v_loa.py:628-706`.
 
 ### Rotas de emendas e de ajustes
 
@@ -270,7 +270,7 @@ na LOA 2026 (497 itens): resumo, 9 a 14 consultas ao banco; dashboard, 11; pági
   esses números. Itens da varredura: 7. Aceito em 2026-11-23. Evidência:
   `cmj/loa/services/s_prestacaoconta.py:193-195`,
   `cmj/loa/services/s_prestacaoconta.py:807-820`,
-  `cmj/loa/tests/test_prestacao_contas_consulta.py:334`.
+  `cmj/loa/tests/test_prestacao_contas_consulta.py:333`.
 - LOA-PCC-063 [implementado] `loas` aceita no máximo 10 ids; acima disso a resposta é 400. Itens da
   varredura: 7. Aceito em 2026-11-23. Evidência: `cmj/loa/services/s_prestacaoconta.py:117-121`.
 - LOA-PCC-064 [implementado] O `search` vai ao banco só como parâmetro do filterset, sem SQL montado

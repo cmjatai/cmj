@@ -2,7 +2,8 @@
 
 Status: observado e implementado (as regras `[observado]` são do legado e não mudaram; as
 `[implementado]` foram decididas em 2026-12-03 e têm teste)
-Última verificação: 2026-12-03 (commit `f860710a7`, mais as mudanças desta spec)
+Última verificação: 2026-12-15 (CORE-MFO-034 e 035, no branch `loa-prestacao-xlsx`); o restante,
+2026-12-03 (commit `f860710a7`, mais as mudanças desta spec)
 Código principal: `cmj/mixins.py`, `cmj/core/services/s_exportacao.py`,
 `_templates/v2018/crud/format_options.html`, `_templates/v2018/crud/gate.html`,
 `_templates/v2018/relatorios/pdf/json_to_pdf.html`
@@ -15,7 +16,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 
 ## Escopo
 
-- **Mixin:** `MultiFormatOutputMixin` (`cmj/mixins.py:784-1095`), porta de entrada das telas, com
+- **Mixin:** `MultiFormatOutputMixin` (`cmj/mixins.py:784-1106`), porta de entrada das telas, com
   dois caminhos: `dispatch` e `render_to_response`, para views do Django (`ListView`,
   `FilterView`, `TemplateView`), e `create_response`, para as `SearchView` do Haystack, que não têm
   `dispatch`.
@@ -28,9 +29,9 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
     `GeradorDeArquivo` (Template Method).
 
   A tela troca a política, a verificação e o nome do arquivo em `get_exportacao_politica`,
-  `get_exportacao_verificacao` e `get_exportacao_nome` (`cmj/mixins.py:822-833`); liga a página de
+  `get_exportacao_verificacao` e `get_exportacao_nome` (`cmj/mixins.py:825-840`); liga a página de
   escolha do formato com `exportacao_com_escolha` e aceita parâmetros antigos como pedido de um
-  formato em `exportacao_apelidos` (`cmj/mixins.py:811-812`).
+  formato em `exportacao_apelidos` (`cmj/mixins.py:813-814`).
 - **Templates:** os botões de exportação (`crud/format_options.html`), a página de verificação e
   de escolha do formato (`crud/gate.html`, comum a outras telas) e o PDF genérico (`relatorios/pdf/json_to_pdf.html`).
 - **Configuração:** `EXPORTACAO_PDF_MAX_ITEMS` (`cmj/settings/project.py:48`).
@@ -48,41 +49,41 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 ### Formatos e pedido
 
 - CORE-MFO-001 [observado] Os formatos aceitos são os de `formats_export`, por padrão CSV, XLSX e
-  JSON. O PDF só existe na view que o acrescenta. Evidência: `cmj/mixins.py:801`,
+  JSON. O PDF só existe na view que o acrescenta. Evidência: `cmj/mixins.py:805`,
   `cmj/search/views.py:209`, `sapl/sessao/filterviews.py:81`.
 - CORE-MFO-002 [implementado] O formato vem do parâmetro `format` do corpo do POST ou, sem ele, da
   query string, que é onde fica depois da página de verificação. A tela lê o formato pedido por
   `formato_da_exportacao()`. Sem formato, a view responde a página de sempre, com `formats_export`
-  no contexto. Evidência: `cmj/core/services/s_exportacao.py:466-495`, `cmj/mixins.py:837-844`,
-  `cmj/mixins.py:877-880`, `cmj/mixins.py:908-914`. Teste:
+  no contexto. Evidência: `cmj/core/services/s_exportacao.py:486-515`, `cmj/mixins.py:847-854`,
+  `cmj/mixins.py:887-890`, `cmj/mixins.py:918-924`. Teste:
   `test_formato_vem_do_post_e_depois_da_query_string`.
 - CORE-MFO-003 [implementado] Formato fora de `formats_export` volta à tela, no mesmo endereço sem o
-  `format`, com a mensagem "Formato de exportação inválido.". Evidência: `cmj/mixins.py:986-992`,
-  `cmj/mixins.py:915-920`. Teste: `test_formato_invalido_volta_a_tela_com_mensagem`.
+  `format`, com a mensagem "Formato de exportação inválido.". Evidência: `cmj/mixins.py:996-1002`,
+  `cmj/mixins.py:925-930`. Teste: `test_formato_invalido_volta_a_tela_com_mensagem`.
 - CORE-MFO-031 [implementado] A tela pode aceitar parâmetros antigos da query string como pedido de
   um formato, em `exportacao_apelidos` (por exemplo, `{"pdf": "pdf"}` faz `?pdf` valer como
   `format=pdf`). O `format` explícito vem antes do apelido. O pedido pelo apelido passa pela mesma
   verificação, e o apelido sai do endereço de retorno como o `format`. Sem apelidos, nada muda.
-  Evidência: `cmj/core/services/s_exportacao.py:477-495`, `cmj/mixins.py:811`,
-  `cmj/mixins.py:837-840`. Testes: `test_apelido_pede_o_formato_e_sai_do_endereco_de_retorno`,
+  Evidência: `cmj/core/services/s_exportacao.py:497-515`, `cmj/mixins.py:815`,
+  `cmj/mixins.py:847-850`. Testes: `test_apelido_pede_o_formato_e_sai_do_endereco_de_retorno`,
   `test_apelido_passa_pela_verificacao_como_o_formato`.
 - CORE-MFO-004 [observado] O formato escolhido chama o método `render_to_<formato>` da view, que
-  pode ser substituído ou acrescentado por ela. Evidência: `cmj/mixins.py:904`,
-  `cmj/mixins.py:930`.
+  pode ser substituído ou acrescentado por ela. Evidência: `cmj/mixins.py:914`,
+  `cmj/mixins.py:940`.
 - CORE-MFO-005 [observado] Sem `title` no contexto, o relatório recebe "Relatório - " seguido do
-  nome plural do model. Evidência: `cmj/mixins.py:909`, `cmj/mixins.py:1049-1050`.
+  nome plural do model. Evidência: `cmj/mixins.py:919`, `cmj/mixins.py:1066-1067`.
 
 ### Verificação de quem exporta
 
-- CORE-MFO-025 [implementado] Quem não tem a permissão `list_` do model, anônimo incluído, passa
-  por uma página de verificação reCAPTCHA antes de qualquer formato; é o mesmo critério do
-  `get_all` da API. O pedido com `format` recebe a página, que envia um POST ao mesmo endereço, com
-  os filtros e o formato na query string. Com a verificação aceita, sai o arquivo; recusada ou sem
-  resposta, a página volta com "Ocorreu um erro na validação do reCAPTCHA." ou "Verificação do
-  reCAPTCHA não efetuada.". Quem tem a permissão exporta direto. Em desenvolvimento (`DEBUG`) a
-  verificação é dispensada, como no `GoogleRecapthaViewMixin`. Vale também para o Haystack.
-  Evidência: `cmj/mixins.py:951-984`, `cmj/mixins.py:882-884`,
-  `cmj/core/services/s_exportacao.py:397-463`. Testes: `test_anonimo_recebe_a_pagina_de_verificacao`,
+- CORE-MFO-025 [implementado] Quem não tem a permissão `list_` do model, anônimo incluído, passa por
+  uma página de verificação reCAPTCHA antes de qualquer formato; é o mesmo critério do `get_all` da
+  API. O pedido com `format` recebe a página, que envia um POST ao mesmo endereço, com os filtros e
+  o formato na query string. Com a verificação aceita, sai o arquivo; recusada ou sem resposta, a
+  página volta com "Ocorreu um erro na validação do reCAPTCHA." ou "Verificação do reCAPTCHA não
+  efetuada.". Quem tem a permissão exporta direto. Em desenvolvimento (`DEBUG`) a verificação é
+  dispensada, como no `GoogleRecapthaViewMixin`. Vale também para o Haystack. Evidência:
+  `cmj/mixins.py:961-994`, `cmj/mixins.py:892-894`, `cmj/core/services/s_exportacao.py:417-483`.
+  Testes: `test_anonimo_recebe_a_pagina_de_verificacao`,
   `test_anonimo_com_recaptcha_recusado_volta_a_pagina_com_erro`,
   `test_anonimo_com_recaptcha_aceito_recebe_o_arquivo`,
   `test_quem_pode_listar_o_model_exporta_sem_verificacao`,
@@ -92,34 +93,60 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   `Exportar <nome plural do model> em <FORMATO>`, o botão `Baixar <FORMATO>` e o "Retornar" para a
   tela sem o `format`. Como o download não troca a página, ela avisa que o arquivo está sendo
   gerado e reinicia o reCAPTCHA, que vale uma vez só, para a pessoa poder baixar de novo. As outras
-  telas que usam o template não mudam. Evidência: `cmj/mixins.py:994-1023`,
-  `_templates/v2018/crud/gate.html:72-77`, `_templates/v2018/crud/gate.html:86-101`. Teste:
+  telas que usam o template não mudam. Evidência: `cmj/mixins.py:1004-1040`,
+  `_templates/v2018/crud/gate.html:76-81`, `_templates/v2018/crud/gate.html:90-111`. Teste:
   `test_pagina_de_verificacao_nomeia_o_formato_e_volta_a_tela`.
 - CORE-MFO-027 [implementado] Nas views do Django, o formato e a verificação são conferidos no
   `dispatch` do mixin, antes do método da view. Depois disso, o restante da cadeia de `dispatch`
   segue, com as permissões checadas ali. O POST aceito vai para o `get` da view, de modo que o
   `get` próprio de uma tela também roda. O POST sem `format` segue para o `post` da view ou, sem
   ele, responde 405. A verificação acontece uma vez só por pedido. Evidência:
-  `cmj/mixins.py:846-872`, `cmj/mixins.py:915-920`. Testes:
+  `cmj/mixins.py:856-882`, `cmj/mixins.py:925-930`. Testes:
   `test_exportacao_verificada_passa_pelo_get_da_view`,
   `test_exportacao_verificada_nao_pula_a_permissao_da_view`,
   `test_post_sem_formato_numa_view_sem_post_responde_405`.
 
-- CORE-MFO-032 [implementado] Com `exportacao_com_escolha`, o GET com `?exportar` e sem formato
-  abre a página de escolha (`crud/gate.html`), com o título `Exportar <nome plural do model>`, um
-  botão por formato de `formats_export`, na mesma ordem, e o "Retornar" para a tela sem `exportar`.
-  O botão envia o formato no corpo do POST (`format`), para o mesmo endereço, com os filtros na
-  query string. Quem precisa de verificação (CORE-MFO-025) vê o reCAPTCHA na página, e a recusa
-  volta à mesma página de escolha, com o erro; quem não precisa, ou em desenvolvimento (`DEBUG`),
-  vê a página sem o reCAPTCHA e sem carregar o script do Google. Tela sem `exportacao_com_escolha`
-  ignora o `exportar`. Evidência: `cmj/mixins.py:846-855`, `cmj/mixins.py:994-1023`,
-  `_templates/v2018/crud/gate.html:5-7`, `_templates/v2018/crud/gate.html:42-48`,
-  `_templates/v2018/crud/gate.html:55-64`. Testes:
+- CORE-MFO-032 [implementado] Com `exportacao_com_escolha`, o GET com `?exportar` e sem formato abre
+  a página de escolha (`crud/gate.html`), com o título `Exportar <nome plural do model>`, um botão
+  por formato de `formats_export`, na mesma ordem, e o "Retornar" para a tela sem `exportar`. O
+  botão envia o formato no corpo do POST (`format`), para o mesmo endereço, com os filtros na query
+  string. Quem precisa de verificação (CORE-MFO-025) vê o reCAPTCHA na página, e a recusa volta à
+  mesma página de escolha, com o erro; quem não precisa, ou em desenvolvimento (`DEBUG`), vê a
+  página sem o reCAPTCHA e sem carregar o script do Google. Os botões ficam lado a lado, separados
+  por 1 pixel em branco (`_templates/v2018/crud/gate.html:6-9`). Tela sem `exportacao_com_escolha`
+  ignora o `exportar`. Evidência: `cmj/mixins.py:856-865`, `cmj/mixins.py:1004-1040`,
+  `_templates/v2018/crud/gate.html:9-11`, `_templates/v2018/crud/gate.html:46-52`,
+  `_templates/v2018/crud/gate.html:59-68`. Testes:
   `test_pagina_de_escolha_tem_um_botao_por_formato_e_o_recaptcha`,
   `test_pagina_de_escolha_sem_recaptcha_para_quem_pode_listar`,
   `test_escolha_com_recaptcha_aceito_gera_o_formato_do_botao`,
   `test_escolha_com_recaptcha_recusado_volta_a_escolha_com_erro`,
   `test_tela_sem_escolha_ignora_o_parametro_exportar`.
+
+- CORE-MFO-034 [implementado] Na página de escolha, cada botão tem o rótulo que a tela dá ao formato
+  em `exportacao_rotulos`, ou, sem ele, o formato em maiúsculas. O valor enviado no `format`
+  continua sendo o formato. Com isso, um formato que não é arquivo, como o relatório para impressão
+  da prestação de contas da LOA (LOA-PCT-073), pode ter um rótulo próprio. Evidência:
+  `cmj/mixins.py:818`, `cmj/mixins.py:1014-1018`. Teste:
+  `test_rotulo_do_botao_e_o_da_tela_ou_o_formato_em_maiusculas`.
+- CORE-MFO-035 [implementado] O título da página de escolha vem de `get_exportacao_titulo()`, que a
+  tela pode substituir; o padrão é `Exportar <nome plural do model>` (CORE-MFO-032). Evidência:
+  `cmj/mixins.py:835-837`, `cmj/mixins.py:1013`. Teste:
+  `test_titulo_da_pagina_de_escolha_vem_de_get_exportacao_titulo`.
+- CORE-MFO-036 [implementado] A tela pode declarar, em `exportacao_formatos_de_pagina`, os formatos
+  que trocam a página em vez de baixar um arquivo, como o relatório para impressão da prestação de
+  contas da LOA (LOA-PCT-073). O botão desses formatos sai marcado (`data-pagina`), e o envio por
+  ele não mostra o aviso de download nem reinicia o reCAPTCHA (CORE-MFO-026). Sem a declaração, nada
+  muda. Evidência: `cmj/mixins.py:819`, `cmj/mixins.py:1037-1039`,
+  `_templates/v2018/crud/gate.html:63`, `_templates/v2018/crud/gate.html:94-102`. Teste:
+  `test_botao_de_formato_que_troca_a_pagina_nao_avisa_de_download`.
+- CORE-MFO-037 [implementado] No XLSX, a `Planilha` pode declarar em `hiperlinks` os campos cujo
+  link da célula vira hiperlink, com o valor da célula como texto. Só links `http` e `https` viram
+  hiperlink; outro esquema, ou o link que o Excel recusa (longo demais ou acima do limite de links
+  da aba), sai como texto. Sem a declaração, o link da célula continua de fora do XLSX, e as URLs
+  dentro de textos nunca viram link (CORE-MFO-014). Evidência:
+  `cmj/core/services/s_exportacao.py:283-291`, `cmj/core/services/s_exportacao.py:326-356`. Teste:
+  `test_xlsx_grava_hiperlink_so_nos_campos_da_planilha_e_so_http`.
 
 ### Conjunto exportado
 
@@ -128,8 +155,8 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   lista de `multi_object_list`) é uma nova consulta sem o fatiamento, e sai o resultado filtrado
   inteiro, mesmo que a tela já tenha lido a página antes, como fazem as telas do CRUD. O contexto
   da tela continua com a página, para quem voltar a ela num erro. No CSV, no XLSX e no JSON o
-  mixin não põe limite de linhas (a tela pode ter o seu). Evidência: `cmj/mixins.py:921-930`,
-  `cmj/mixins.py:932-947`. Testes: `test_exportacao_desfaz_a_paginacao`,
+  mixin não põe limite de linhas (a tela pode ter o seu). Evidência: `cmj/mixins.py:931-940`,
+  `cmj/mixins.py:942-957`. Testes: `test_exportacao_desfaz_a_paginacao`,
   `test_pagina_ja_lida_exporta_tudo_e_conta_tudo_no_teto`.
 - CORE-MFO-029 [implementado] Para quem não tem a permissão `list_` do model, o PDF tem teto de
   linhas: `EXPORTACAO_PDF_MAX_ITEMS`, 1.000 por padrão. Acima dele, a tela volta sem o `format`,
@@ -137,15 +164,15 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   pesquisa ou exporte em CSV, XLSX ou JSON.", em que N é o teto. A contagem para no primeiro registro acima do teto.
   O valor veio de uma medição local do PDF genérico: 2.000 linhas levaram 9,6 s e cerca de 460 MiB
   no processo; 500 linhas, 2,5 s e 320 MiB. Evidência: `cmj/settings/project.py:46-48`,
-  `cmj/core/services/s_exportacao.py:419-425`, `cmj/mixins.py:1025-1046`. Testes:
+  `cmj/core/services/s_exportacao.py:439-445`, `cmj/mixins.py:1042-1063`. Testes:
   `test_pdf_acima_do_teto_volta_a_tela_com_aviso`,
   `test_teto_vale_so_para_o_pdf_e_para_quem_nao_pode_listar`,
   `test_pagina_ja_lida_exporta_tudo_e_conta_tudo_no_teto`.
 - CORE-MFO-007 [observado] `multi_object_list` só serve para desfazer a paginação: os geradores leem
-  apenas `context["object_list"]`. Evidência: `cmj/mixins.py:932-947`, `cmj/mixins.py:1052-1061`.
+  apenas `context["object_list"]`. Evidência: `cmj/mixins.py:942-957`, `cmj/mixins.py:1069-1078`.
 - CORE-MFO-008 [implementado] Nas `SearchView` do Haystack, a exportação reúne o `pk` de todos os
   resultados, consulta o model por `id__in` e mantém nas linhas a ordem da busca. Evidência:
-  `cmj/mixins.py:886-898`, `cmj/core/services/s_exportacao.py:133-148`. Teste:
+  `cmj/mixins.py:896-908`, `cmj/core/services/s_exportacao.py:133-148`. Teste:
   `test_busca_do_haystack_exporta_na_ordem_dos_resultados`.
 
 ### Colunas e células
@@ -153,7 +180,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 - CORE-MFO-009 [observado] As colunas de cada formato são os nomes em `fields_report[<formato>]`.
   Com `queryset_values_for_formats[<formato>]` verdadeiro (padrão nos quatro), a lista passa por
   `values(*campos)`, e então todo nome da lista, mesmo o que tem gancho, precisa ser aceito pelo
-  `values()`. Evidência: `cmj/mixins.py:803-808`, `cmj/core/services/s_exportacao.py:150-153`.
+  `values()`. Evidência: `cmj/mixins.py:807-812`, `cmj/core/services/s_exportacao.py:150-153`.
 - CORE-MFO-010 [implementado] Cada célula tem valor, link e classe css. O método `hook_<campo>(obj)`
   da view tem precedência: tupla é `(valor, link, classe)`, lista é uma célula de vários valores,
   qualquer outro retorno é o valor. Sem gancho, o valor vem da chave do dicionário (com
@@ -171,7 +198,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   `cmj/core/services/s_exportacao.py:125-131`, `cmj/core/services/s_exportacao.py:185-204`. Teste:
   `test_cabecalho_do_gancho_e_do_model`.
 - CORE-MFO-021 [implementado] O mesmo cabeçalho sai em todos os formatos; o rótulo de um gancho em
-  texto sai inteiro também no XLSX. Evidência: `cmj/core/services/s_exportacao.py:324-336`. Teste:
+  texto sai inteiro também no XLSX. Evidência: `cmj/core/services/s_exportacao.py:326-343`. Teste:
   `test_cabecalho_em_texto_sai_inteiro_no_xlsx`.
 - CORE-MFO-015 [implementado] As linhas do mesmo registro (mesmo `pk`), que o `values()` repete
   quando um campo atravessa uma relação múltipla, viram uma linha só, em qualquer posição da lista.
@@ -183,7 +210,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   `test_relacao_multipla_sai_numa_celula_em_todos_os_formatos`.
 - CORE-MFO-016 [implementado] Cada formato tem tantas colunas quantos são os campos de
   `fields_report`, inclusive o relatório de uma coluna só. Evidência:
-  `cmj/core/services/s_exportacao.py:268-274`, `cmj/core/services/s_exportacao.py:324-336`. Teste:
+  `cmj/core/services/s_exportacao.py:268-274`, `cmj/core/services/s_exportacao.py:326-343`. Teste:
   `test_relatorio_de_uma_coluna_sai_com_uma_coluna`.
 
 ### Geradores
@@ -192,8 +219,8 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   link, classe], ...], ...]}`, anexo `portalcmj_<nome da rota>.json` (`portalcmj_relatorio.json`
   quando a requisição não tem rota). O mesmo dicionário fica em `context["json_results"]`, que o
   PDF usa. Evidência: `cmj/core/services/s_exportacao.py:93-99`,
-  `cmj/core/services/s_exportacao.py:370-377`, `cmj/mixins.py:828-833`,
-  `cmj/mixins.py:1063-1069`. Teste:
+  `cmj/core/services/s_exportacao.py:390-397`, `cmj/mixins.py:838-843`,
+  `cmj/mixins.py:1080-1086`. Teste:
   `test_json_traz_cabecalhos_e_celulas`.
 - CORE-MFO-013 [implementado] O CSV usa `;` como separador, aspas em todo valor não numérico e a
   linha de cabeçalho primeiro; anexo `portalcmj_<nome da rota>.csv`. Texto que começa com `=`, `+`,
@@ -203,26 +230,26 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
 - CORE-MFO-014 [implementado] O XLSX é montado em memória numa planilha só, com o cabeçalho em
   negrito e a largura das colunas ajustada ao conteúdo. Todo texto é gravado como texto, nunca como
   fórmula ou link; anexo `portalcmj_<nome da rota>.xlsx`. Evidência:
-  `cmj/core/services/s_exportacao.py:292-322`. Teste:
+  `cmj/core/services/s_exportacao.py:294-324`. Teste:
   `test_xlsx_grava_texto_como_texto_numa_planilha_so`.
 - CORE-MFO-022 [implementado] No XLSX, número sai como número, data com o formato `dd/mm/aaaa`,
   data e hora com `dd/mm/aaaa hh:mm` no horário local, e hora com `hh:mm`. Célula vazia fica em
   branco, e valor de outro tipo é gravado como texto. Evidência:
-  `cmj/core/services/s_exportacao.py:306-312`, `cmj/core/services/s_exportacao.py:347-367`. Teste:
+  `cmj/core/services/s_exportacao.py:308-314`, `cmj/core/services/s_exportacao.py:367-387`. Teste:
   `test_xlsx_formata_datas_e_grava_tipo_desconhecido_como_texto`.
 - CORE-MFO-033 [implementado] O gerador de XLSX aceita, no lugar de um relatório, uma lista de
   planilhas (`Planilha`), cada uma com o nome da aba, o relatório e o formato de número de cada
   coluna, por campo (como `#,##0.00`). As regras da CORE-MFO-014 e 022 valem em cada aba, e o
   número da coluna com formato sai com ele. A tela usa isso no próprio `render_to_xlsx`; o
   `render_to_xlsx` padrão continua gerando uma planilha só. Evidência:
-  `cmj/core/services/s_exportacao.py:282-289`, `cmj/core/services/s_exportacao.py:314-345`,
-  `cmj/core/services/s_exportacao.py:357`. Teste:
+  `cmj/core/services/s_exportacao.py:282-290`, `cmj/core/services/s_exportacao.py:316-365`,
+  `cmj/core/services/s_exportacao.py:377`. Teste:
   `test_xlsx_com_varias_planilhas_e_formato_de_numero_por_coluna`.
 - CORE-MFO-017 [implementado] O PDF monta o JSON de `fields_report["pdf"]` e o renderiza no primeiro
   template que existir entre `relatorios/pdf/<ClasseDaView>_pdf.html` e
   `relatorios/pdf/json_to_pdf.html`, com WeasyPrint (`make_pdf`) e a base de endereços da
   LOA-LST-086; abre no navegador (`inline`), com o nome `portalcmj_<nome da rota>.pdf`. Evidência:
-  `cmj/mixins.py:1081-1095`, `cmj/core/services/s_exportacao.py:380-394`. Testes:
+  `cmj/mixins.py:1098-1112`, `cmj/core/services/s_exportacao.py:400-414`. Testes:
   `test_pdf_abre_no_navegador_com_o_nome_da_rota`,
   `test_pdf_usa_o_template_proprio_da_view_antes_do_generico`.
 - CORE-MFO-018 [implementado] O `json_to_pdf.html` monta uma tabela com o cabeçalho e uma linha por

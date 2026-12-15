@@ -29,7 +29,6 @@ from cmj.loa.models import (
     UnidadeOrcamentaria,
 )
 from cmj.loa.services.s_prestacaoconta import PrestacaoContaService
-from cmj.mixins import GoogleRecapthaViewMixin
 from sapl.materia.models import MateriaLegislativa
 from sapl.norma.models import NormaJuridica
 from sapl.parlamentares.models import Legislatura
@@ -786,13 +785,13 @@ def test_opcoes_dos_filtros_sao_as_dos_exercicios_pedidos(cenario, parlamentar):
 
 
 def _relatorio(loa, **parametros):
-    """O relatório de ``/loa/<pk>/prestacaoconta?print=True``, depois do
-    reCAPTCHA."""
-    url = f"/loa/{loa.pk}/prestacaoconta?" + urlencode({"print": "True", **parametros})
-    with mock.patch.object(
-        GoogleRecapthaViewMixin, "_validate_recaptcha", return_value=True
-    ):
-        return Client().post(url, {"g-recaptcha-response": "token"})
+    """O relatório para impressão, pelo botão "Html imprimível" da página de
+    exportação (LOA-PCT-073), com o reCAPTCHA do anônimo aceito."""
+    url = f"/loa/{loa.pk}/prestacaoconta?" + urlencode({"exportar": "", **parametros})
+    with mock.patch("cmj.mixins.recaptcha_confirmado", return_value=True):
+        return Client().post(
+            url, {"format": "relatorio", "g-recaptcha-response": "token"}
+        )
 
 
 def _blocos(resposta):

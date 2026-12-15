@@ -521,7 +521,12 @@ export default {
       }
     },
     applyQueryFilters () {
-      const query = this.$route.query
+      const query = { ...this.$route.query }
+      // LOA-PCL-108: o "Retornar" da exportação volta com o filtro de tipo em
+      // tipo__in, o nome que o relatório usa (LOA-PCL-107)
+      if (query.emendas_tipos === undefined && query.tipo__in !== undefined) {
+        query.emendas_tipos = query.tipo__in
+      }
       this.filters.forEach((f) => {
         if (query[f] !== undefined) {
           if (f === 'situacao') {

@@ -2,6 +2,10 @@
 {% load i18n %}
 
 {% block head_content %}{{ block.super }}
+{% comment %}CORE-MFO-032: 1 pixel em branco entre os botões de formato{% endcomment %}
+<style>
+  .btn-group.exportacao-botoes > .btn:not(:first-child) { margin-left: 1px; }
+</style>
 {% if not exportacao_sem_verificacao %}
 <script src='https://www.google.com/recaptcha/api.js' async defer></script>
 {% endif %}
@@ -54,9 +58,9 @@
             </a>
             {% if exportacao_botoes %}
             {% comment %}CORE-MFO-032: um botão por formato; o formato vai no corpo do POST{% endcomment %}
-            <div class="btn-group">
+            <div class="btn-group exportacao-botoes">
               {% for formato, rotulo in exportacao_botoes %}
-              <button type="submit" class="btn btn-primary" name="format" value="{{ formato }}">
+              <button type="submit" class="btn btn-primary" name="format" value="{{ formato }}"{% if formato in exportacao_formatos_de_pagina %} data-pagina="1"{% endif %}>
                 <i class="fa-solid fa-file-arrow-down me-1"></i>
                 {{ rotulo }}
               </button>
@@ -87,9 +91,15 @@
 {{ block.super }}
 {% if recaptcha_gate_download %}
 <script type="text/javascript">
-  // CORE-MFO-026: o download não troca a página; o reCAPTCHA vale uma vez só
+  // CORE-MFO-026: o download não troca a página; o reCAPTCHA vale uma vez só.
+  // CORE-MFO-036: o botão de um formato que troca a página não avisa nem
+  // reinicia o reCAPTCHA
   $(document).ready(function() {
-    $('form').on('submit', function() {
+    $('form').on('submit', function(e) {
+      var botao = e.originalEvent && e.originalEvent.submitter;
+      if (botao && botao.getAttribute('data-pagina')) {
+        return;
+      }
       $('.d-message').show();
       if (window.grecaptcha) {
         setTimeout(function() { grecaptcha.reset(); }, 1000);
