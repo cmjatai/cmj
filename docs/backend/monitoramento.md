@@ -129,7 +129,9 @@ sudo docker/deploy.sh --monitoramento  # também recria Prometheus, Grafana e ex
 4. Apaga do Redis só as chaves do cache do Django (`:1:*`); a fila do Celery e o canal do
    WebSocket ficam.
 5. Troca a porta no upstream, recarrega o nginx do host, espera 30 s de drenagem e para a cor
-   antiga, que fica com `restart: unless-stopped`.
+   antiga, que fica com `restart: unless-stopped`. Se o `nginx -t` ou o reload falha, o arquivo do
+   upstream volta ao que era, a cor nova para, os nós do Celery da antiga são religados e o deploy
+   aborta: a produção segue na antiga (INFRA-CEL-017).
 
 Variáveis no `docker/.env` do servidor:
 

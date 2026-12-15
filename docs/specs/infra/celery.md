@@ -1,7 +1,7 @@
 # Infra: nós do Celery
 
 Status: implementado
-Última verificação: 2026-12-09 (branch `memoria-processos`, sobre o commit `c1210f806`)
+Última verificação: 2026-12-14 (branch `deploy-nginx-falha`, sobre o commit `a5513da57`)
 Código principal: `docker/start_celery.sh`, `docker/start.sh`, `docker/start-dev.sh`, `docker/deploy.sh`,
 `docker/docker-compose.yaml`, `cmj/core/services/s_processo.py`, `cmj/videos/apps.py`,
 `docker/grafana/provisioning/alerting/regras.yml`
@@ -61,12 +61,17 @@ decidida na spec da task (por exemplo GENIA-SIM-010 e CMS-OPE-075).
   cor nova que não responde, erro, interrupção), o deploy religa esses nós na cor ativa com o
   `start_celery.sh <nós>`, que sobe só os citados e apaga só os pidfiles deles; a imagem anterior
   ao script o recebe por cópia. Evidência: `docker/deploy.sh:25`, `docker/deploy.sh:50-67`,
-  `docker/deploy.sh:71-90`, `docker/deploy.sh:101`, `docker/deploy.sh:123`,
+  `docker/deploy.sh:71-76`, `docker/deploy.sh:86-98`, `docker/deploy.sh:109`, `docker/deploy.sh:131`,
   `docker/start_celery.sh:20-33`, `docker/docker-compose.yaml:73`.
 - INFRA-CEL-007 [implementado] O filho que passa de 512 MiB ao fim de uma tarefa é substituído
   (`--max-memory-per-child`), em todos os nós: a memória da cor não cresce até a próxima subida, e
   o substituto nasce do processo principal, sem carregar o Django de novo. Evidência:
   `docker/start_celery.sh:48`.
+- INFRA-CEL-017 [implementado] A troca do tráfego só vale com o `nginx -t` e o `nginx -s reload`
+  do host bem-sucedidos. Se um dos dois falha, o deploy devolve o arquivo do upstream ao que era,
+  para a cor nova e sai com erro, sem drenar nem parar a cor ativa; os nós pesados são religados
+  nela (INFRA-CEL-006), e a mensagem traz o comando que refaz as permissões dos grupos.
+  Evidência: `docker/deploy.sh:80-84`, `docker/deploy.sh:172-187`.
 
 ## Decisões
 

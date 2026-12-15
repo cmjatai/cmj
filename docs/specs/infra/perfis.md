@@ -59,7 +59,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   valores aceitos. Um erro de digitação no valor não vira `completo`; no nome da variável, sim, porque
   ela conta como ausente. No deploy, com a variável no compose (INFRA-PRF-006), a cor nova não
   responde ao `/ready/`, e a que está no ar continua. Evidência: `cmj/settings/perfil.py:293-297`,
-  `docker/deploy.sh:140-157`.
+  `docker/deploy.sh:148-163`.
 - INFRA-PRF-003 [implementado] O perfil é escolhido uma vez, na importação das settings. Só as
   settings, o `cmj/celery.py` e o `cmj/asgi.py` o consultam: nenhuma view, signal ou task o testa.
   Quem roda depois da carga lê o valor que as settings já trazem pronto: `MODULOS_ATIVOS`,
