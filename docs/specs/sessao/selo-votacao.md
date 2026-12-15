@@ -56,18 +56,18 @@ no log da linha de comando do plugin java de assinatura, que a gravação do sel
 - SESSAO-SELO-006 [observado] Recebem selo as votações da ordem do dia com resultado de natureza A
   ou R, em sessão cujo tipo gera selo, que ainda não têm selo. A posição de cada selo segue a ordem
   das votações da matéria, e o conteúdo vem da votação e da matéria lidas quando a task roda.
-  Por leitura do código. Evidência: `sapl/sessao/tasks.py:43`, `sapl/sessao/tasks.py:45`,
-  `sapl/sessao/tasks.py:46`, `sapl/sessao/tasks.py:141`, `sapl/sessao/tasks.py:118`.
+  Por leitura do código. Evidência: `sapl/sessao/tasks.py:48`, `sapl/sessao/tasks.py:50`,
+  `sapl/sessao/tasks.py:51`, `sapl/sessao/tasks.py:149`, `sapl/sessao/tasks.py:123`.
 - SESSAO-SELO-007 [implementado] Matéria sem selo de protocolo recebe o selo de votação na posição
   padrão (x 190, y 120). A compressão vem do próprio arquivo, como em todo selo
-  (CORE-ASS-002). Evidência: `sapl/sessao/tasks.py:93`, `sapl/sessao/tasks.py:102`.
+  (CORE-ASS-002). Evidência: `sapl/sessao/tasks.py:98`, `sapl/sessao/tasks.py:107`.
 - SESSAO-SELO-008 [observado] O selo é gravado no próprio arquivo do texto original da matéria,
   pelo serviço de assinatura (`docs/specs/core/assinatura-pdf.md`). Só com a assinatura
   confirmada (CORE-ASS-007) a task guarda os parâmetros em
   `metadata['selos']['deliberacao_plenario_<n>']`, grava a matéria e marca a votação com
   `selo_votacao` por `update`, sem disparar o signal de novo. Por leitura do código. Evidência:
-  `sapl/sessao/tasks.py:129`, `sapl/sessao/tasks.py:138`, `sapl/sessao/tasks.py:139`,
-  `sapl/sessao/tasks.py:141`.
+  `sapl/sessao/tasks.py:134`, `sapl/sessao/tasks.py:146`, `sapl/sessao/tasks.py:147`,
+  `sapl/sessao/tasks.py:149`.
 - SESSAO-SELO-009 [implementado] Votação do expediente não recebe selo, por decisão (D4): a task
   descarta o registro do expediente sem chamar o plugin, também quando a matéria tem votação na
   ordem do dia. Evidência: `sapl/sessao/services/s_selo_votacao.py:77`.
@@ -115,7 +115,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-12-08).
   aplicação. Decisão (2026-12-08): trava por matéria (SESSAO-SELO-010).
 - D4. Votação do expediente não recebe selo, e o registro do expediente de uma matéria que também
   tem votação na ordem do dia fazia a task parar (`rv.ordem` vazio). Evidência:
-  `sapl/sessao/tasks.py:72`. Decisão (2026-12-08): é intenção; a task descarta o registro do
+  `sapl/sessao/tasks.py:77`. Decisão (2026-12-08): é intenção; a task descarta o registro do
   expediente (SESSAO-SELO-009).
 
 ## Fora do escopo

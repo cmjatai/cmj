@@ -3002,17 +3002,12 @@ class MateriaLegislativaCrud(Crud):
                 if request.user.is_superuser:
                     x = int(request.GET.get("x", 193))
                     y = int(request.GET.get("y", 50))
-                    original2copia = request.GET.get("original2copia", False)
-                    falhas = self.object.homologar(
-                        x=x, y=y, original2copia=original2copia
-                    )
+                    falhas = self.object.homologar(refazer=True, x=x, y=y)
                 else:
                     falhas = self.object.homologar()
                 # CORE-ASS-010: a falha do selo aparece ao operador
                 for motivo in falhas:
-                    messages.error(
-                        request, _("Selo de protocolo não gravado: %s.") % motivo
-                    )
+                    messages.error(request, _("Selo não gravado: %s.") % motivo)
                 if not falhas:
                     messages.info(request, _("Matéria homologada com sucesso."))
                 return redirect(

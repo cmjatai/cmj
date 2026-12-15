@@ -1,12 +1,14 @@
 # Core: assinatura de PDF pelo plugin java
 
 Status: implementado
-Última verificação: 2026-12-11 (branch `sessao-selo-compressao`, sobre o commit `dab762d82`)
+Última verificação: 2026-12-15 (branch `materia-homologar-sp-sv`, sobre o commit `459312acd`)
 Código principal: `cmj/core/services/s_assinatura_pdf.py`, `sapl/sessao/tasks.py`,
 `sapl/sessao/views/__init__.py`, `sapl/protocoloadm/views.py`, `sapl/materia/models.py`,
 `cmj/core/views.py`
 Testes: `cmj/core/tests/test_assinatura_pdf.py`, `sapl/sessao/tests/test_selo_votacao.py`,
-`sapl/protocoloadm/tests/test_selo_protocolo.py`, `sapl/materia/tests/test_homologar_materia.py`
+`sapl/protocoloadm/tests/test_selo_protocolo.py`, `sapl/materia/tests/test_homologar_materia.py`,
+`sapl/materia/tests/test_homologar_protocolo_selo.py`, `sapl/materia/tests/test_homologar_autores.py`,
+`sapl/materia/tests/test_homologar_votacoes_view.py`
 
 Como o sistema chama o plugin java de assinatura (`scripts/java/PluginSignPortalCMJ`) para gravar
 um selo assinado num PDF (protocolo, deliberação do plenário e certidão de publicação) e como
@@ -41,7 +43,7 @@ selos em modo incremental, um depois do outro, sem defeito.
 
 - CORE-ASS-001 [implementado] Todo selo do plugin passa pelo serviço: a task e o link manual do selo
   de votação, o protocolo pela tela de homologação e pela matéria, e a certidão de publicação
-  (D1). Evidência: `sapl/sessao/tasks.py:129`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:762`, `cmj/core/views.py:443`.
+  (D1). Evidência: `sapl/sessao/tasks.py:134`, `sapl/sessao/views/__init__.py:1529`, `sapl/protocoloadm/views.py:1845`, `sapl/materia/models.py:781`, `cmj/core/views.py:443`.
 - CORE-ASS-002 [implementado] A compressão é decidida pelo arquivo que o plugin vai ler: o serviço
   segue as seções de referências cruzadas a partir do último `startxref`; todas tabelas, sem
   compressão; todas streams, com compressão. O parâmetro `compression` das URLs e o
@@ -60,15 +62,31 @@ selos em modo incremental, um depois do outro, sem defeito.
   devolve ao arquivo do registro o conteúdo que ele tinha. Evidência: `cmj/core/services/s_assinatura_pdf.py:336`, `cmj/core/services/s_assinatura_pdf.py:337`.
 - CORE-ASS-007 [implementado] Quem chama só grava o selo no `metadata` (e, na votação, o
   `selo_votacao`) com a assinatura confirmada, e o `compression` registrado é o usado.
-  Evidência: `sapl/sessao/tasks.py:130`, `sapl/sessao/tasks.py:138`, `sapl/sessao/views/__init__.py:1533`, `sapl/protocoloadm/views.py:1854`, `sapl/materia/models.py:771`, `cmj/core/views.py:443`.
+  Evidência: `sapl/sessao/tasks.py:135`, `sapl/sessao/tasks.py:146`, `sapl/sessao/views/__init__.py:1533`, `sapl/protocoloadm/views.py:1854`, `sapl/materia/models.py:791`, `cmj/core/views.py:443`.
 - CORE-ASS-008 [implementado] Na task do selo de votação, a falha numa votação interrompe as votações
   seguintes da mesma matéria, porque a posição de cada selo depende da ordem; elas ficam sem selo,
-  para reenvio. Evidência: `sapl/sessao/tasks.py:40`, `sapl/sessao/tasks.py:131`.
+  para reenvio. Evidência: `sapl/sessao/tasks.py:41`, `sapl/sessao/tasks.py:136`.
 - CORE-ASS-009 [implementado] O protocolo refeito só zera o `selo_votacao` das votações e o
   `metadata['selos']` depois de confirmado, e o `homologar` da matéria só reaplica os selos de
-  votação depois de confirmado (D5). Evidência: `sapl/protocoloadm/views.py:1858`, `sapl/materia/models.py:774`, `sapl/materia/models.py:780`.
+  votação depois de confirmado (D5). Evidência: `sapl/protocoloadm/views.py:1858`, `sapl/materia/models.py:800`, `sapl/materia/models.py:803`.
 - CORE-ASS-010 [implementado] Nas telas (link manual do selo, protocolo e certidão), a falha aparece ao
-  operador como mensagem de erro; na task, só no log (D6). Evidência: `sapl/sessao/views/__init__.py:1612`, `sapl/protocoloadm/views.py:1877`, `sapl/materia/views.py:3013`, `cmj/core/views.py:729`.
+  operador como mensagem de erro; na task, só no log (D6). Evidência: `sapl/sessao/views/__init__.py:1612`, `sapl/protocoloadm/views.py:1877`, `sapl/materia/views.py:3010`, `cmj/core/views.py:729`.
+- CORE-ASS-011 [implementado] O botão Homologar da matéria (`MateriaLegislativa.homologar`) faz o que
+  o SP e o SV da ordem do dia fazem juntos. Para o superusuário (`refazer=True`) refaz tudo a partir
+  do original: zera `metadata['selos']` e o `selo_votacao` das votações, recria as autorias dos
+  assinantes, grava o selo de protocolo e reaplica os selos de votação. Para os demais só completa o
+  que falta: cria o protocolo só se a matéria não tem, grava o selo de protocolo só se não está no
+  `metadata` (mantendo os selos de votação), vincula o autor só se a autoria não existe (sem
+  apagar nem duplicar) e reaplica só os selos de votação ainda não gravados. O parâmetro
+  `original2copia` da URL não influi. Evidência: `sapl/materia/models.py:660`, `sapl/materia/models.py:690`, `sapl/materia/models.py:747`, `sapl/materia/models.py:785`, `sapl/materia/models.py:800`, `sapl/materia/views.py:3005`.
+- CORE-ASS-012 [implementado] Votação no expediente não gera selo de votação: a task ignora o
+  registro que não é da ordem do dia, e o selo de uma votação da ordem não é acionado por ele.
+  Evidência: `sapl/sessao/tasks.py:45`.
+- CORE-ASS-013 [implementado] No homologar, a falha do selo de votação volta ao operador como mensagem
+  de erro, sem desfazer o protocolo e o selo de protocolo já confirmados. Evidência: `sapl/sessao/tasks.py:137`, `sapl/materia/models.py:801`, `sapl/materia/views.py:3010`.
+- CORE-ASS-014 [implementado] Protocolo existente sem `timestamp` (informado à mão) não interrompe o
+  homologar: vale a data do protocolo, e sem ela a data de apresentação da matéria fica como está.
+  Evidência: `sapl/materia/models.py:729`, `sapl/materia/models.py:733`.
 
 ## Requisitos de segurança
 

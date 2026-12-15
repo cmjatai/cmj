@@ -657,8 +657,14 @@ class MateriaLegislativa(CommonMixin):
         return autorias
 
     @transaction.atomic
-    def homologar(self, original2copia=False, x=193, y=50):
-        """Protocola e grava o selo de protocolo; devolve as falhas (CORE-ASS-009)."""
+    def homologar(self, refazer=False, x=193, y=50):
+        """Protocola, vincula os autores e grava os selos de protocolo e de votação.
+
+        ``refazer`` (superusuário): refaz tudo a partir do original, como o SP e o
+        SV da ordem do dia. Sem ele, só faz o que ainda falta: protocolo, autoria,
+        selo de protocolo e selos de votação existentes são mantidos. Devolve as
+        falhas (CORE-ASS-009).
+        """
         from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
         from sapl.protocoloadm.models import Protocolo
         from sapl.sessao.tasks import task_add_selo_votacao_function
@@ -681,13 +687,16 @@ class MateriaLegislativa(CommonMixin):
                 parlamentar_set__nome_completo__in=assinantes,
             )
 
-            # limpando autorias existentes para evitar duplicidade
-            Autoria.objects.filter(
-                materia=self, autor__in=autores_via_assinantes
-            ).delete()
+            if refazer:
+                # limpando autorias existentes para evitar duplicidade
+                Autoria.objects.filter(
+                    materia=self, autor__in=autores_via_assinantes
+                ).delete()
 
         for a in autores_via_assinantes:
-            Autoria.objects.get_or_create(materia=self, autor=a, primeiro_autor=True)
+            Autoria.objects.get_or_create(
+                materia=self, autor=a, defaults={"primeiro_autor": True}
+            )
 
         autores = self.autores.all()
         autor = autores.first()
@@ -717,17 +726,27 @@ class MateriaLegislativa(CommonMixin):
             p.save()
             protocolo = p
 
-        if (
-            not self.numero_protocolo
-            or self.data_apresentacao != protocolo.timestamp.date()
+        # protocolo sem timestamp (informado à mão): vale a data dele, se houver
+        data_protocolo = (
+            protocolo.timestamp.date() if protocolo.timestamp else protocolo.data
+        )
+        if not self.numero_protocolo or (
+            data_protocolo and self.data_apresentacao != data_protocolo
         ):
             self.numero_protocolo = protocolo.numero
-            self.data_apresentacao = protocolo.timestamp
+            if data_protocolo:
+                self.data_apresentacao = protocolo.timestamp or protocolo.data
             self.save()
 
         assinador = AssinadorDePdf.from_settings()
         falhas = []
-        for field_file in self.FIELDFILE_NAME:
+        if self.metadata is None:
+            self.metadata = {}
+        if refazer:
+            self.metadata["selos"] = {}
+        selo_ja_gravado = "cert_protocolo" in self.metadata.get("selos", {})
+
+        for field_file in () if selo_ja_gravado else self.FIELDFILE_NAME:
             arquivo = getattr(self, field_file)
 
             params = {
@@ -735,7 +754,7 @@ class MateriaLegislativa(CommonMixin):
                     (
                         timezone.localtime(protocolo.timestamp)
                         if protocolo.timestamp
-                        else p.data
+                        else protocolo.data
                     ),
                     "d/m/Y",
                 ),
@@ -763,13 +782,13 @@ class MateriaLegislativa(CommonMixin):
                 "cert_protocolo",
                 arquivo.path,
                 params,
-                original=arquivo.original_path if original2copia else None,
+                original=arquivo.original_path if refazer else None,
             )
             if not resultado.confirmada:
                 falhas.append(resultado.motivo)
                 continue
             params["compression"] = resultado.compressao
-            self.metadata["selos"] = {"cert_protocolo": params}
+            self.metadata.setdefault("selos", {})["cert_protocolo"] = params
 
         if falhas:
             return falhas
@@ -777,11 +796,15 @@ class MateriaLegislativa(CommonMixin):
         self.save()
 
         # CORE-ASS-009: com o protocolo novo confirmado, os selos das votações são refeitos
-        self.registrovotacao_set.all().update(selo_votacao=False)
-        task_add_selo_votacao_function(
-            list(self.registrovotacao_set.values_list("id", flat=True))
+        if refazer:
+            self.registrovotacao_set.all().update(selo_votacao=False)
+        # a falha de um selo de votação aparece ao operador, sem desfazer o protocolo
+        return (
+            task_add_selo_votacao_function(
+                list(self.registrovotacao_set.values_list("id", flat=True))
+            )
+            or []
         )
-        return falhas
 
     def clear_cache(self, page=None, error=0):
         try:

@@ -33,11 +33,16 @@ def task_add_selo_votacao_function(list_pk):
     registros_votacao = RegistroVotacao.objects.filter(id__in=list_pk)
     assinador = AssinadorDePdf.from_settings()
     materias_com_falha = set()
+    falhas = []
 
     for rv in registros_votacao:
         materia_votada = rv.materia
         # CORE-ASS-008: a falha numa votação interrompe as seguintes da matéria
         if materia_votada.id in materias_com_falha:
+            continue
+
+        # votação no expediente não gera selo
+        if rv.ordem is None:
             continue
 
         votacoes_da_materia = RegistroVotacao.objects.filter(
@@ -129,6 +134,9 @@ def task_add_selo_votacao_function(list_pk):
             resultado = assinador.assinar("deliberacao_plenario", paths, params)
             if not resultado.confirmada:
                 materias_com_falha.add(materia_votada.id)
+                falhas.append(
+                    f"selo de votação de {materia_votada}: {resultado.motivo}"
+                )
                 break
             params["compression"] = resultado.compressao
 
@@ -141,3 +149,5 @@ def task_add_selo_votacao_function(list_pk):
             RegistroVotacao.objects.filter(id=vot.id).update(selo_votacao=True)
             # v.selo_votacao = True
             # v.save()
+
+    return falhas
