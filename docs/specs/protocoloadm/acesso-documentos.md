@@ -183,7 +183,7 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   (`DocumentoAdministrativo.service`, com `acesso` e `visiveis`), e a listagem, o detalhe, as
   telas ligadas ao documento, a API e a Pesquisa Textual o consultam. Decisão D11. Evidência:
   `sapl/protocoloadm/services/s_documentoadministrativo.py:228-249`,
-  `sapl/protocoloadm/views.py:293-298`, `cmj/search/views.py:58-62`. Teste:
+  `sapl/protocoloadm/views.py:293-298`, `cmj/search/views.py:60-64`. Teste:
   `test_detalhe_do_documento_responde_conforme_o_alcance`.
 - PADM-ACS-040 [implementado] As telas de leitura ligadas ao documento (listas e detalhes de
   documentos do processo, tramitação, acessórios e vínculos com matéria) respondem a quem alcança
@@ -196,7 +196,7 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   `test_criacao_na_tela_ligada_exige_a_permissao_do_model` e outros do arquivo.
 - PADM-ACS-041 [implementado] A Pesquisa Textual filtra pelas mesmas áreas da PADM-ACS-038: as
   públicas ativas para todos e, para o operador, também a dele. Evidência:
-  `cmj/search/views.py:58-62`, `cmj/search/forms.py:136-141`. Teste:
+  `cmj/search/views.py:60-64`, `cmj/search/forms.py:136-141`. Teste:
   `test_pesquisa_textual_filtra_pelas_areas_da_regra_unica`.
 - PADM-ACS-042 [implementado] Na API, as rotas de documento administrativo, documento acessório,
   tramitação e anexação seguem a PADM-ACS-038; a entrega do arquivo pelo código do link e a do

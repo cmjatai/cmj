@@ -30,7 +30,7 @@ Os dois quadros ficam em `_templates/v2018/path/pagina_inicial.html`.
 A transmissão ao vivo (`_templates/v2018/path/pagina_inicial_video_aovivo.html`) fica num
 fragmento em cache de 60 segundos (`pagina_inicial.html:24`). Ela aparece quando algum registro
 do app de vídeos está em transmissão. O registro é lido direto, sem passar pelo documento
-(`transmissao_ao_vivo`, `cmj/core/templatetags/common_cmj_tags.py:114`), e, com mais de um, vale
+(`transmissao_ao_vivo`, `cmj/core/templatetags/common_cmj_tags.py:116`), e, com mais de um, vale
 o criado por último (`cmj/videos/models.py:41`). A data de criação do registro é a de publicação
 que a busca do canal devolve quando o acha, em geral o momento do agendamento, e não muda mais
 (`cmj/videos/functions.py:263`). O título do quadro é "TV Câmara - Ao Vivo". O player é um

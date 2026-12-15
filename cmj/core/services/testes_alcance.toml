@@ -102,6 +102,13 @@ motivo = "fonte do v8 sem fonte de ícones"
 quando = ["_frontend/v8/src/*", "_frontend/v8/package.json", "_frontend/v8/vite.config.js"]
 testes = ["cmj/v8/tests/test_fontawesome.py::test_build_gera_os_arquivos_do_pacote_oficial"]
 
+[[sentinelas]]
+motivo = "todo model citado nos templates existe"
+quando = ["_templates/*.html"]
+testes = [
+    "cmj/search/tests/test_pesquisa_geral.py::test_toda_referencia_escrita_nos_templates_existe",
+]
+
 # Arquivo de teste que só roda num dos ambientes.
 [ambiente_do_teste]
 "cmj/arq/tests/test_fumaca_isolado.py" = "isolado"

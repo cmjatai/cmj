@@ -6,11 +6,8 @@
 {% block title %}
   <h1 class="page-header container-search" >
     Pesquisa Geral
-        {% if request.GET.fix_model %}
-          em {% model_verbose_name_plural request.GET.models %}
-        {% endif %}
-        {% if request.POST.fix_model %}
-          em {% model_verbose_name_plural request.POST.models %}
+        {% if model_fixo %}
+          em {{ model_fixo }}
         {% endif %}
 
       <a class="btn btn-warning btn-ajuda" data-toggle="collapse" href="#collapseAjudaBuscaTextual" role="button" aria-expanded="false" aria-controls="collapseAjudaBuscaTextual">

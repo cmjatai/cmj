@@ -23,30 +23,30 @@ hoje, da leitura do código do portal atual.
 ## Como é hoje
 
 O quadro é montado pelo filtro `sessaoplenaria_quinzena`
-(`cmj/core/templatetags/common_cmj_tags.py:569`) e desenhado por
+(`cmj/core/templatetags/common_cmj_tags.py:554`) e desenhado por
 `_templates/v2018/path/widget_sessoesplenarias_quinzena.html`. No mesmo arquivo há o
 `sessaoplenaria_quinzena_old` e o `sessaoplenaria_semanal`, que nenhum template usa. A regra do
 filtro:
 
 - a quinzena atual é escolhida pelo dia de hoje: até o dia 15 é a primeira, do dia 1 ao 15;
-  depois, a segunda, do dia 16 ao último dia do mês (`common_cmj_tags.py:579`). Só quando hoje
-  está entre 1 e 15 de dezembro a quinzena atual vai até o dia 31 (`common_cmj_tags.py:587`); de
+  depois, a segunda, do dia 16 ao último dia do mês (`common_cmj_tags.py:564`). Só quando hoje
+  está entre 1 e 15 de dezembro a quinzena atual vai até o dia 31 (`common_cmj_tags.py:572`); de
   16 a 31 de dezembro, ela vai do 16 ao 31;
 - conta como sessão só o registro do tipo geral "Sessão". O fim da quinzena é ajustado para o
-  dia da última sessão dela (`common_cmj_tags.py:590`);
+  dia da última sessão dela (`common_cmj_tags.py:575`);
 - até esse dia, o quadro mostra todos os registros, de qualquer tipo, do início da quinzena até
-  ele. No dia seguinte, passa à quinzena seguinte (`common_cmj_tags.py:604`), que nunca é
+  ele. No dia seguinte, passa à quinzena seguinte (`common_cmj_tags.py:589`), que nunca é
   estendida: se hoje é até o dia 15, ela vai do dia 16 ao fim do mês (em dezembro, de 16 a 31);
   senão, do dia 1 ao 15 do mês seguinte (vinda de novembro, de 1 a 15 de dezembro). O quadro
   soma os registros de outro tipo que vieram depois da última sessão da quinzena atual
-  (`common_cmj_tags.py:616`);
+  (`common_cmj_tags.py:601`);
 - a lista sai em ordem decrescente de data de abertura, de hora e de id do registro, sem teto
-  (`common_cmj_tags.py:629`). A hora é texto livre no cadastro (`sapl/sessao/models.py:176`) e é
+  (`common_cmj_tags.py:614`). A hora é texto livre no cadastro (`sapl/sessao/models.py:176`) e é
   ordenada como texto, na ordem do banco, e não como horário: "9:00" conta como posterior a
   "14:42", e "14;06" fica entre "14:06" e "14:07". Essa ordem decide também quais registros
   vieram depois da última sessão.
 
-Em produção, o resultado fica 30 minutos em cache (`common_cmj_tags.py:633`). O quadro está no
+Em produção, o resultado fica 30 minutos em cache (`common_cmj_tags.py:618`). O quadro está no
 primeiro fragmento da capa, que fica 7 dias em cache para quem não edita documentos
 (`_templates/v2018/path/pagina_inicial.html:16`). Gravar ou apagar uma sessão derruba os dois
 (`sapl/sessao/signals.py:38`); gravar um documento do sigad derruba só o fragmento. A virada do

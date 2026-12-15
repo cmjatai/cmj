@@ -138,7 +138,7 @@ A forma das chamadas:
   `cmj/core/services/s_testes_alcance.py:811-813`,
   `cmj/core/services/s_testes_alcance.py:38-65`, `cmj/core/services/s_testes_alcance.py:104-144`,
   `cmj/core/services/testes_alcance.toml:21-37`,
-  `cmj/core/services/testes_alcance.toml:105-108`.
+  `cmj/core/services/testes_alcance.toml:112-115`.
 - INFRA-TST-016 [implementado] Toda chamada de pytest sai com `-rfE` e sem `-q`, que o `addopts` já
   tem. `-n auto` só entra a partir do número de arquivos da configuração ou quando o alvo é uma
   pasta. Evidência: `cmj/core/services/s_testes_alcance.py:827-845`,
