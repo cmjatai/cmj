@@ -94,7 +94,7 @@ def materia(assinador):
 def test_homologar_confirmado_refaz_os_selos_das_votacoes(
     materia, assinador, reaplicados
 ):
-    falhas = materia.homologar(original2copia=True)
+    falhas = materia.homologar(refazer=True)
 
     materia.refresh_from_db()
     comando, caminho, parametros, original = assinador[0]

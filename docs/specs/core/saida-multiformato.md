@@ -35,7 +35,7 @@ dos arquivos. Esta spec descreve o mixin e só os pontos das telas que dependem 
   de escolha do formato (`crud/gate.html`, comum a outras telas) e o PDF genérico (`relatorios/pdf/json_to_pdf.html`).
 - **Configuração:** `EXPORTACAO_PDF_MAX_ITEMS` (`cmj/settings/project.py:48`).
 - **Quem usa (só como origem das evidências):** `MateriaLegislativaPesquisaView`
-  (`sapl/materia/views.py:3311`), `NormaDestaquesView` e `NormaPesquisaView`
+  (`sapl/materia/views.py:3306`), `NormaDestaquesView` e `NormaPesquisaView`
   (`sapl/norma/views.py:104`, `sapl/norma/views.py:145`), `RegistroVotacaoFilterView` e
   `PesquisarSessaoPlenariaView` (`sapl/sessao/filterviews.py:67`, `sapl/sessao/filterviews.py:165`),
   `DocumentoAdministrativoCrud.ListView`, uma `TemplateView` com CSV, XLSX, JSON e PDF e o apelido

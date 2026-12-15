@@ -482,7 +482,7 @@ mesma view, entram só no que afeta esta tela.
   de um `continue`). Nenhum template de PDF busca recurso fora do portal. Evidência:
   `cmj/utils/utils_report.py:12-52`, `cmj/utils/utils_report.py:64-70`,
   `cmj/utils/utils_report.py:79-112`, `cmj/core/views.py:757-762`,
-  `sapl/materia/models.py:1136-1142`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
+  `sapl/materia/models.py:1159-1165`. Testes: `test_make_pdf_nao_busca_arquivo_local`,
   `test_make_pdf_continua_aceitando_data_uri`,
   `test_render_pdf_to_response_nao_busca_arquivo_local`,
   `test_certidao_de_publicacao_nao_busca_arquivo_local`,
