@@ -759,12 +759,18 @@ class AudigLogFilterMixin:
 
 
 class PdfOutputMixin:
+    # Strategies com ``aplicar(html)``, aplicadas em ordem ao HTML antes do
+    # WeasyPrint (cmj/core/services/s_html_para_pdf.py).
+    ajustes_do_html = ()
+
     def render_to_response(self, context, **response_kwargs):
         base_url = pdf_base_url(self.request)
 
         context = self.get_context_data()
 
         template = render_to_string(self.template_name, context)
+        for ajuste in self.ajustes_do_html:
+            template = ajuste.aplicar(template)
 
         pdf_file = make_pdf(base_url=base_url, main_template=template)
 

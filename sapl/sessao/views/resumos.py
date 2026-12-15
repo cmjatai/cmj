@@ -3,6 +3,7 @@ import logging
 from django.utils.translation import gettext_lazy as _
 from django.views.generic.detail import DetailView
 
+from cmj.core.services.s_html_para_pdf import EspacosJuntoDasTags
 from cmj.mixins import PdfOutputMixin
 from sapl.base.models import AppConfig as AppsAppConfig
 from sapl.materia.models import Autoria, Tramitacao
@@ -672,3 +673,5 @@ class ResumoAtaView(ResumoView):
 
 class ResumoAtaPdfView(PdfOutputMixin, ResumoView):
     template_name = "sessao/resumos/pdf/ata_eletronica.html"
+    # Sem linha interrompida no meio do parágrafo (SESSAO-ATA-001).
+    ajustes_do_html = (EspacosJuntoDasTags(),)
