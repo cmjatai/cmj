@@ -1,0 +1,61 @@
+# nginx da frente do servidor do arq: TLS e X-Real-IP, o papel do nginx do host na produção
+# (docs/specs/infra/servidor-arq.md). A imagem do nginx troca ${ARQ_...} pelos valores do
+# compose ao subir; as variáveis do nginx ($host, $remote_addr...) ficam como estão.
+
+# Do próprio servidor a requisição chega pelo gateway da rede do docker, que não pode estar
+# em ARQ_REDE_INTERNA: ela conta como vinda do IP do servidor na rede interna.
+map $remote_addr $ip_do_cliente {
+    default $remote_addr;
+    ${ARQ_GATEWAY_DOCKER} ${ARQ_IP};
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        return 301 https://$host${ARQ_PORTA_NA_URL}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+
+    ssl_certificate /etc/nginx/certs/arq.crt;
+    ssl_certificate_key /etc/nginx/certs/arq.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 4G;
+
+    location /ws/ {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $ip_do_cliente;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 3600s;
+        proxy_pass http://cmj:80;
+    }
+
+    location / {
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $ip_do_cliente;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Accel-Redirect "";
+
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+        proxy_connect_timeout 600s;
+        send_timeout 600s;
+        proxy_buffering off;
+
+        proxy_pass http://cmj:80;
+    }
+}

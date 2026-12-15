@@ -22,7 +22,7 @@ antes o `security.json` no ZooKeeper embutido do Solr, com o usuário e a senha 
   qualquer requisição, com mensagem que não repete o endereço; `%` que não é seguido de dois
   hexadecimais também é recusado. O log dos scripts mostra `***` no lugar da senha, e não repete o
   endereço em que ela não é reconhecida. Evidência: `docker/solr_cli.py:76`,
-  `docker/start.sh:18`.
+  `docker/start.sh:51`.
 - INFRA-SOL-003 [implementado] Com o ZooKeeper embutido, o `solr_cli.py` exige usuário e senha, grava
   o `security.json` na porta 9983 do servidor do `SOLR_URL`, com o acesso anônimo bloqueado, e
   confere que o nó existe. Falha em qualquer passo é erro. Evidência:
@@ -31,14 +31,14 @@ antes o `security.json` no ZooKeeper embutido do Solr, com o usuário e a senha 
   antes do Celery e do nginx quando o endereço é recusado (antes mesmo da espera) ou quando a senha
   não é gravada. A falha na criação das coleções, depois da senha gravada, sai com o código 3 e a
   subida segue. Sem o ZooKeeper embutido, a subida segue. O `start-dev.sh` não encerra. Evidência:
-  `docker/start.sh:43`, `docker/start.sh:59`,
+  `docker/start.sh:76`, `docker/start.sh:92`,
   `docker/solr_cli.py:493`.
 - INFRA-SOL-005 [implementado] A senha do Solr não vai na linha de comando dos processos da subida: o
   `solr_cli.py` lê o `SOLR_URL` do ambiente, passado só a ele e à espera, e o `wait-for-solr.sh`
   entrega a URL ao `curl` pela entrada padrão. Evidência: `docker/wait-for-solr.sh:23`,
-  `docker/start.sh:48`, `docker/solr_cli.py:449`.
+  `docker/start.sh:81`, `docker/solr_cli.py:449`.
 
 ## Fora do alcance
 
 - A espera pelo Solr que não responde: a subida segue sem rodar o `solr_cli.py`. Evidência:
-  `docker/start.sh:64`.
+  `docker/start.sh:97`.

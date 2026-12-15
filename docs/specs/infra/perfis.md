@@ -59,7 +59,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   valores aceitos. Um erro de digitação no valor não vira `completo`; no nome da variável, sim, porque
   ela conta como ausente. No deploy, com a variável no compose (INFRA-PRF-006), a cor nova não
   responde ao `/ready/`, e a que está no ar continua. Evidência: `cmj/settings/perfil.py:293-297`,
-  `docker/deploy.sh:148-163`.
+  `docker/deploy.sh:183-198`.
 - INFRA-PRF-003 [implementado] O perfil é escolhido uma vez, na importação das settings. Só as
   settings, o `cmj/celery.py` e o `cmj/asgi.py` o consultam: nenhuma view, signal ou task o testa.
   Quem roda depois da carga lê o valor que as settings já trazem pronto: `MODULOS_ATIVOS`,
@@ -70,7 +70,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   entrega o recorte dela. O recorte que cita um item que a lista não tem impede a subida: renomear um
   middleware não o devolve ao perfil que o retira. Evidência: `cmj/settings/perfil.py:33-47`,
   `cmj/settings/apps.py:85`, `cmj/settings/auth.py:62`, `cmj/settings/middleware.py:26`,
-  `cmj/settings/project.py:172`.
+  `cmj/settings/project.py:180`.
 - INFRA-PRF-005 [implementado] Módulo opcional é o app que pode faltar num perfil. O catálogo diz, só
   em texto, o que sai das settings junto com ele e o que ele acrescenta ao portal (INFRA-PRF-007). Tem
   um, o `arq`: o app `cmj.arq` e a conexão `cmjarq` do Solr. A setting `MODULOS_ATIVOS` diz quais o
@@ -150,7 +150,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
 - INFRA-PRF-033 [implementado] No `isolado`, o projeto não entrega tarefa periódica ao beat, que fica
   só com a limpeza de resultados do próprio Celery. O beat não apaga as tarefas que o banco já
   guardava de outro perfil: o banco do `isolado` nasce novo. Evidência:
-  `cmj/settings/perfil.py:244`, `cmj/celery.py:47`, `cmj/settings/project.py:192`.
+  `cmj/settings/perfil.py:244`, `cmj/celery.py:47`, `cmj/settings/project.py:200`.
 - INFRA-PRF-034 [implementado] No `isolado`, o único WebSocket é o do core: sem o do painel e sem o
   do chat, cujos módulos nem são importados. Evidência: `cmj/settings/perfil.py:246`,
   `cmj/asgi.py:25-41`.
@@ -212,7 +212,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   silêncio. Evidência: `cmj/urls_isolado.py:20-41`, `autoapi/autoapi.py:419-428`.
 - INFRA-PRF-043 [implementado] `TAREFAS_DA_SUBIDA` diz que tarefas o portal agenda sozinho ao subir,
   fora do beat: hoje, a busca no YouTube. No `isolado`, nenhuma, e o broker nem é consultado.
-  Evidência: `cmj/settings/project.py:198-200`, `cmj/settings/perfil.py:245`,
+  Evidência: `cmj/settings/project.py:206-208`, `cmj/settings/perfil.py:245`,
   `cmj/videos/apps.py:34-36`.
 - INFRA-PRF-044 [implementado] Montar as rotas do `isolado` não consulta o banco, nem os tipos de
   conteúdo que o portal consulta (INFRA-GUN-003). Evidência: `cmj/urls_isolado.py:34-69`.
@@ -294,7 +294,7 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
 - INFRA-PRF-070 [implementado] O comando só roda no servidor que administra contas assim, o `isolado`
   (`CONTAS_POR_COMANDO`). Nos outros perfis ele recusa antes de procurar a conta. Evidência:
   `cmj/core/services/s_habilitacao_conta.py:82-87`, `cmj/settings/perfil.py:271`,
-  `cmj/settings/project.py:204-206`.
+  `cmj/settings/project.py:212-214`.
 - INFRA-PRF-071 [implementado] No `isolado`, `SECRET_KEY` também é obrigatória no ambiente, com 50
   caracteres ou mais, ao menos 5 diferentes, sem espaço e sem o começo `django-insecure-`. Ela é gerada no servidor, e não a
   do portal: a subida não tem como conferir isso. A mensagem de recusa não mostra o valor. Evidência:
@@ -362,7 +362,7 @@ O v6 não tem testes automatizados: o comportamento dele foi conferido no navega
   IA, que recusa sem a chave. O S3 precisa da recusa além da chave vazia, porque o cliente dele procura
   credenciais no ambiente por conta própria. Command novo que importe um cliente de rede e não
   recuse reprova o teste; o que chega à rede por um serviço do app não é percebido. Evidência:
-  `cmj/core/services/s_saidas_externas.py:7-17`, `cmj/settings/project.py:203`.
+  `cmj/core/services/s_saidas_externas.py:7-17`, `cmj/settings/project.py:211`.
 - INFRA-PRF-051 [implementado] No `isolado`, o intervalo da coleta do Transferegov é zero, qualquer que
   seja o do ambiente. A coleta não tem chave que a desligue: sem intervalo, ela não entra na agenda, e
   a tarefa que alguém agende pelo admin do Django responde "desligada", sem procurar a API. Evidência:

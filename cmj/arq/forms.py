@@ -89,7 +89,8 @@ class ArqClasseForm(ModelForm):
 
     def clean_perfil(self):
         perfil = self.cleaned_data.get("perfil", None)
-        if perfil != str(self.parent.perfil):
+        # a classe geral não tem pai: o perfil dela é o escolhido
+        if self.parent and perfil != str(self.parent.perfil):
             raise ValidationError(f"""Os perfis das SubArqClasses devem ser iguais!""")
         return perfil
 

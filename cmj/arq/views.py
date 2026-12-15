@@ -76,6 +76,12 @@ class ArqClasseCreateView(
     form_class = forms.ArqClasseForm
     model = ArqClasse
 
+    def is_checkcheck(self):
+        # a trava conferida é a da classe pai; a classe geral não tem pai
+        if not self.parent:
+            return False
+        return super().is_checkcheck()
+
     def form_valid(self, form):
 
         self.object = form.save(commit=False)

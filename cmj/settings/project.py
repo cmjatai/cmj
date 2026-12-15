@@ -124,7 +124,8 @@ if not PORTALCMJ_VERSION:
         PORTALCMJ_VERSION = "master"
 
 USE_SOLR = True
-SOLR_URL = "http://solr:solr@cmjsolr:8983"
+# O mesmo SOLR_URL do ambiente com que o start.sh cria as coleções (INFRA-CEL-015)
+SOLR_URL = config("SOLR_URL", cast=str, default="http://solr:solr@cmjsolr:8983")
 SOLR_COLLECTION = "portalcmj_cmj"
 HAYSTACK_SIGNAL_PROCESSOR = "cmj.haystack.CelerySignalProcessor"
 CELERY_HAYSTACK_DEFAULT_TASK = "celery_haystack.tasks.haystack_signal"
@@ -138,14 +139,20 @@ if DEBUG:
         SOLR_URL = "http://solr:solr@localhost:8983"
         REDIS_HOST = "localhost"
 
+# As conexões levam a URL sem usuário e senha, e a credencial em KWARGS: o pysolr e o
+# haystack gravam a URL no log quando o Solr falha (INFRA-CEL-016)
+from cmj.core.services.s_endereco_solr import EnderecoDoSolr
+
+SOLR_ENDERECO = EnderecoDoSolr.da_url(SOLR_URL)
 SEARCH_BACKEND = "haystack.backends.solr_backend.SolrEngine"
-SEARCH_URL = ("URL", "{}/solr/{}".format(SOLR_URL, SOLR_COLLECTION))
+SEARCH_URL = ("URL", SOLR_ENDERECO.colecao(SOLR_COLLECTION))
 HAYSTACK_ROUTERS = ["cmj.haystack.CmjDefaultRouter"]
 HAYSTACK_ITERATOR_LOAD_PER_QUERY = 100
 HAYSTACK_CONNECTIONS = {
     "default": {
         "ENGINE": SEARCH_BACKEND,
         SEARCH_URL[0]: SEARCH_URL[1],
+        "KWARGS": SOLR_ENDERECO.kwargs,
         "BATCH_SIZE": 1000,
         "TIMEOUT": 600,
         "EXCLUDED_INDEXES": [
@@ -154,7 +161,8 @@ HAYSTACK_CONNECTIONS = {
     },
     "cmjarq": {
         "ENGINE": SEARCH_BACKEND,
-        "URL": "{}/solr/{}".format(SOLR_URL, "portalcmj_arq"),
+        "URL": SOLR_ENDERECO.colecao("portalcmj_arq"),
+        "KWARGS": SOLR_ENDERECO.kwargs,
         "BATCH_SIZE": 1000,
         "TIMEOUT": 600,
         "EXCLUDED_INDEXES": [

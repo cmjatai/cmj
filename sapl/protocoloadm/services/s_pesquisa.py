@@ -190,7 +190,13 @@ class IndiceDeTexto:
         import pysolr
 
         conexao = settings.HAYSTACK_CONNECTIONS["default"]
-        return cls(pysolr.Solr(conexao["URL"], timeout=cls.TEMPO_LIMITE))
+        return cls(
+            pysolr.Solr(
+                conexao["URL"],
+                timeout=cls.TEMPO_LIMITE,
+                **conexao.get("KWARGS", {}),
+            )
+        )
 
     def consulta(self, texto):
         """Só as palavras, em minúsculas: sem a sintaxe do Solr nem os operadores

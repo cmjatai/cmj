@@ -17,7 +17,8 @@ serviço em `cmj/core/services/` chamada por eles, e as listas de escolha do leg
 calculadas ao importar os módulos alcançados pelas rotas: anos com matéria na busca
 (`cmj/search/forms.py`) e no dashboard (`sapl/materia/dashboards.py`), anos com norma na busca
 (`cmj/search/forms.py`) e usuários no filtro da auditoria (`cmj/core/forms.py`). O número de
-workers e o `--max-requests` ficam em `docker/start_gunicorn.sh` e não mudam aqui.
+workers (`GUNICORN_WORKERS`, `docs/specs/infra/celery.md`) e o `--max-requests` ficam em
+`docker/start_gunicorn.sh` e não mudam aqui.
 
 ## Regras
 

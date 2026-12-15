@@ -64,6 +64,10 @@ Produção simulada (imagem da produção, isolada do dev, só localhost, com a 
 9091. Detalhes, e o deploy blue/green da produção (`docker/deploy.sh`), em
 `docs/backend/monitoramento.md`.
 
+Servidor do arq (perfil `isolado`, na rede interna, build por `git clone`): `sudo docker/arq/up.sh`
+(aceita `--no-build`) e `down.sh`, com os valores do servidor em `docker/arq/compose.env`, que o
+primeiro `up.sh` cria do exemplo (`docs/specs/infra/servidor-arq.md`).
+
 ## Até onde testar
 
 Antes de rodar teste, rode `python manage.py testes_alcance`: ele lê o diff do branch e as specs e
@@ -126,7 +130,7 @@ imprime os comandos de cada degrau, com o motivo de cada alvo (`docs/specs/infra
 | `_frontend/v6/` | Vue 3, Vite, Pinia, Bootstrap 5, bootstrap-vue-next |
 | `_frontend/v8/` | Vue 3, Vite 8, Pinia, Reka UI, Tailwind v4; híbrido com o Django, por ilhas e zonas SPA |
 | `_frontend/v2018/` | Vue 2, Vue CLI/Webpack, Vuex, BootstrapVue |
-| `docker/` | Compose, Dockerfiles, `start*.sh`, nginx, `gunicorn.conf.py`, `deploy.sh`, `prodsim/`, Prometheus e Grafana |
+| `docker/` | Compose, Dockerfiles, `start*.sh`, nginx, `gunicorn.conf.py`, `deploy.sh`, `prodsim/`, `arq/`, Prometheus e Grafana |
 | `solr/` | Configsets `cmj_configset` e `arq_configset` |
 
 Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `INSTALLED_APPS`, e
@@ -310,7 +314,8 @@ couber no prazo.
 - **IP do cliente**: a aplicação lê `X-Real-IP`. O nginx do container o define nos três blocos de
   proxy (telas, API e WebSocket) e só aceita o valor do proxy da frente em conexão local ou
   privada (`real_ip_header`). Não redefina o cabeçalho num bloco só.
-- **Settings ignoradas**: `USE_SOLR`, `SOLR_URL` e `SOLR_COLLECTION` são fixas em `project.py`.
+- **Settings ignoradas**: `USE_SOLR` e `SOLR_COLLECTION` são fixas em `project.py`. O `SOLR_URL` vem
+  do ambiente, com o padrão de `cmjsolr` (no host, com `DEBUG`, `localhost`).
 - **`requirements/dev-requirements.txt`** fixa versões de `pandas` diferentes de `requirements.txt`.
 
 ## O que não fazer
@@ -366,7 +371,9 @@ alterar):
   e Google Analytics só para anônimo. Antes de criar rota que mostre dado do arq, mexer na exclusão
   de usuário ou nos `location` do `cmj_docker.conf`.
 - `infra/celery.md`: nós, filas e processos do Celery na produção e no dev, nomes do exporter,
-  `ready()` no worker, alerta de fila parada. Antes de mexer nos `docker/start*.sh` ou criar fila.
+  `ready()` no worker, alerta de fila parada, nós religados no deploy e as variáveis da subida do
+  container (`CELERY_NOS`, `CELERY_BEAT`, `GUNICORN_WORKERS`, `ESPERA_DO_BANCO_URL`, `SOLR_URL`), que
+  sem valor dão a subida da produção. Antes de mexer nos `docker/start*.sh` ou criar fila.
 - `infra/perfis.md`: perfis de implantação (`PERFIL_DE_IMPLANTACAO`: `completo`, `publico`,
   `isolado`), o que cada um entrega na carga e módulo opcional. As listas das settings, do
   `cmj/celery.py` e do `cmj/asgi.py` seguem inteiras, e o perfil entrega o recorte. O arq é módulo
@@ -391,6 +398,9 @@ alterar):
   que leva às linhas de log, id da requisição em todo log e contagem das respostas no primeiro
   middleware, que o alerta de 5xx lê. Antes de mexer no `500.html`, no `LOGGING`, na ordem dos
   middlewares ou no alerta de 5xx.
+- `infra/servidor-arq.md`: servidor do arq: compose do perfil `isolado` numa cor só
+  (`docker/docker-compose-arq.yaml`), scripts de `docker/arq/`, front com certificado autoassinado e
+  o IP que o acesso do próprio servidor leva. Antes de mexer em `docker/arq/` ou nesse compose.
 - `infra/testes.md`: até onde testar. Degraus, alcance calculado pelo diff e pelo grafo das specs
   (`testes_alcance`), gatilhos do degrau largo e sentinelas (`cmj/core/services/testes_alcance.toml`)
   e a opção `--spec-id` do pytest. Antes de mexer no `conftest.py` da raiz, de criar gatilho ou de

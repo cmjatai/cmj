@@ -17,6 +17,7 @@ COMPOSE="docker compose -f docker/docker-compose.yaml --env-file $ENV_FILE"
 ESPERA=300          # segundos para a cor nova responder (migrate + Solr + Celery)
 DRENAGEM=30         # segundos para as conexões da cor antiga terminarem
 PARADA_DOS_NOS=120  # segundos para os nós pesados da cor antiga terminarem as tarefas em curso
+CARGA_DOS_NOS=30    # segundos para os nós religados carregarem o Django antes da conferência
 MEMINFO="${DEPLOY_MEMINFO:-/proc/meminfo}"
 DIR_NA_COR=/var/cmjatai/cmj
 # Nós do Celery que o deploy para na cor antiga antes de subir a nova (INFRA-CEL-006): todos
@@ -45,6 +46,26 @@ nos_pesados_no_ar() {
     docker top "$1" -eo pid,args 2> /dev/null | grep -cE -- "$padrao" || true
 }
 
+# PIDs dos processos dos nós pesados na cor, separados por espaço
+pids_dos_nos_pesados() {
+    local padrao
+    padrao="-n ($(IFS='|'; echo "${NOS_PESADOS[*]}"))@"
+    { docker top "$1" -eo pid,args 2> /dev/null || true; } \
+        | awk -v padrao="$padrao" 'NR > 1 && $0 ~ padrao {print $1}' | tr '\n' ' '
+}
+
+# Nós pesados sem processo na cor, separados por espaço (vazio se estão todos). Os PIDs
+# do segundo argumento, de antes da religada, não contam. Sai com 2 se o docker top falha.
+nos_pesados_fora() {
+    local processos no fora=()
+    processos=$(docker top "$1" -eo pid,args 2> /dev/null) || return 2
+    processos=$(awk -v antigos=" $2 " 'NR > 1 && index(antigos, " " $1 " ") == 0' <<< "$processos")
+    for no in "${NOS_PESADOS[@]}"; do
+        grep -qE -- "-n $no@" <<< "$processos" || fora+=("$no")
+    done
+    echo "${fora[*]}"
+}
+
 # Parada limpa: cada nó termina as tarefas em curso e sai; o que está na fila espera no
 # Redis pela cor nova. Só a cor ativa tem esses nomes de nó neste momento.
 para_nos_pesados() {
@@ -68,11 +89,25 @@ para_nos_pesados() {
 
 # Religa na cor antiga os nós que o deploy parou. A imagem anterior a este script não tem
 # o start_celery.sh: nesse caso ele é copiado do repositório.
+# O celery multi devolve 0 mesmo quando um nó morre ao carregar o Django: a religada só
+# vale com cada nó com processo novo depois da carga. O processo que ainda termina tarefa
+# longa desde a parada não conta (INFRA-CEL-008).
 religa_nos_pesados() {
-    local cor="cmj-$ACTIVE_COLOR"
+    local cor="cmj-$ACTIVE_COLOR" antigos fora
     docker exec "$cor" test -f "$DIR_NA_COR/start_celery.sh" \
         || docker cp docker/start_celery.sh "$cor:$DIR_NA_COR/start_celery.sh"
-    docker exec -w "$DIR_NA_COR" "$cor" /bin/bash start_celery.sh "${NOS_PESADOS[@]}"
+    antigos=$(pids_dos_nos_pesados "$cor")
+    docker exec -w "$DIR_NA_COR" "$cor" /bin/bash start_celery.sh "${NOS_PESADOS[@]}" || return 1
+    sleep "$CARGA_DOS_NOS"
+    if ! fora=$(nos_pesados_fora "$cor" "$antigos"); then
+        echo "⚠️  Não consegui conferir os nós religados em $cor. Confira com: docker top $cor"
+        return 0
+    fi
+    if [ -n "$fora" ]; then
+        echo "❌ Nós do Celery que não voltaram em $cor: $fora"
+        return 1
+    fi
+    echo "✅ Nós do Celery religados em $cor: ${NOS_PESADOS[*]}"
 }
 
 # Deploy abortado depois de a cor nova subir. O migrate dela mexe nas permissões dos grupos

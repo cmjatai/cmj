@@ -2,7 +2,40 @@
 
 echo -e "\033[38;2;255;255;0;2m\033[1m====> StartPRD...\033[0m"
 
-/bin/bash wait-for-pg.sh "postgresql://cmj_dt1:cmj_dt1@cmjdb18:5432/cmj"
+# Variáveis da subida (docs/specs/infra/celery.md, INFRA-CEL-009 a 015). Sem elas, a subida é
+# a da produção. Valor inválido impede a subida, antes de esperar o banco e do migrate.
+# A senha do banco vai em PGPASSWORD, lida pelo psql: na URL, ela ficaria na linha de comando
+# dos processos. Só URL postgres(ql)://, conferida já decodificada. A mensagem não repete o valor.
+if [ -n "${ESPERA_DO_BANCO_URL:-}" ]; then
+    if ! [[ "$ESPERA_DO_BANCO_URL" =~ ^postgres(ql)?:// ]]; then
+        echo "❌ ESPERA_DO_BANCO_URL: use uma URL postgresql://usuario@servidor:porta/banco." >&2
+        exit 1
+    fi
+    URL_DECODIFICADA=$(printf '%b' "${ESPERA_DO_BANCO_URL//%/\\x}")
+    CREDENCIAL="${URL_DECODIFICADA#*://}"
+    CREDENCIAL="${CREDENCIAL%%\?*}"
+    if { [[ "$CREDENCIAL" == *@* ]] && [[ "${CREDENCIAL%%@*}" == *:* ]]; } \
+        || [[ "${URL_DECODIFICADA,,}" == *password* ]]; then
+        echo "❌ ESPERA_DO_BANCO_URL traz senha: tire a senha da URL e informe em PGPASSWORD." >&2
+        exit 1
+    fi
+fi
+ESPERA_DO_BANCO_URL="${ESPERA_DO_BANCO_URL:-postgresql://cmj_dt1:cmj_dt1@cmjdb18:5432/cmj}"
+case "${CELERY_BEAT:-True}" in
+    True | true) SOBE_O_BEAT=1 ;;
+    False | false) SOBE_O_BEAT=0 ;;
+    *)
+        echo "❌ CELERY_BEAT='$CELERY_BEAT': use True ou False." >&2
+        exit 1
+        ;;
+esac
+if [ -n "${GUNICORN_WORKERS:-}" ] && ! [[ "$GUNICORN_WORKERS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "❌ GUNICORN_WORKERS='$GUNICORN_WORKERS': use um inteiro positivo." >&2
+    exit 1
+fi
+/bin/bash start_celery.sh --conferir || exit 1
+
+/bin/bash wait-for-pg.sh "$ESPERA_DO_BANCO_URL"
 
 yes yes | python3 manage.py migrate
 
@@ -72,7 +105,11 @@ fi
 # (docs/specs/infra/celery.md). O deploy.sh usa o mesmo script para religar nós.
 /bin/bash start_celery.sh
 
-celery -A cmj beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler &
+if [ "$SOBE_O_BEAT" = 1 ]; then
+    celery -A cmj beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler &
+else
+    echo "Beat do Celery desligado (CELERY_BEAT=$CELERY_BEAT)."
+fi
 
 #celery multi start 1 -A cmj -l INFO -Q:1 celery -c:1 1 --hostname=cmjredis --pidfile=./logs/celery/%n.pid --logfile=./logs/celery/%n%I.log
 

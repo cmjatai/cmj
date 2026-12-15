@@ -116,7 +116,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
     anterior.
     As duas migrations do `cmj.draft` são desfeitas junto, e a coluna `metadata` volta vazia.
   - Nenhum dos caminhos perde draft, arquivo ou auditoria. Evidência: `cmj/globalrules/apps.py:54-66`,
-    `cmj/draft/migrations/0001_initial.py:50-55`, `docker/start.sh:7`.
+    `cmj/draft/migrations/0001_initial.py:50-55`, `docker/start.sh:40`.
 - ARQ-DFT-146 [implementado] O arq depende do Draft, nunca o contrário: nenhum módulo do `cmj.draft`,
   nem o viewset dele, importa o `cmj.arq`, inclusive dentro de função. O arq usa o model da mídia, a
   consulta das mídias do usuário e o caminho dos arquivos, que uma migration antiga dele cita. O
@@ -356,7 +356,7 @@ convertidas, 245 não convertidas e 1 agendada. Todas têm arquivo `.pdf`.
 - ARQ-DFT-072 [observado] A task vai para a fila `cq_arq` e roda a partir de 5 s depois do pedido,
   quando há processo livre. Na produção, o nó atende duas por vez em todo o portal, e as mídias de
   uma task vão uma após a outra. Com `DEBUG` fora do container, roda na própria requisição.
-  Evidência: `cmj/api/views_draft.py:69-85`, `cmj/draft/tasks.py:14-25`, `docker/start_celery.sh:47`.
+  Evidência: `cmj/api/views_draft.py:69-85`, `cmj/draft/tasks.py:14-25`, `docker/start_celery.sh:76`.
 - ARQ-DFT-073 [observado] Os processos do OCR por mídia (`-j`) dependem da entrada. Pelo draft, vêm
   da configuração do Draft: 4, ou 8 para quem é do grupo "Operador do Modulo Arq"; com mais de um
   grupo configurado, vale o maior número. Pela mídia, 4 para todos (16 com `DEBUG`). Evidência:

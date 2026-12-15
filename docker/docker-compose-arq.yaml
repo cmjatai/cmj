@@ -1,0 +1,125 @@
+# Servidor do arq: o perfil de implantação `isolado` (login, Draft e arq), numa cor só, com
+# banco, Redis e Solr próprios (docs/specs/infra/servidor-arq.md).
+#
+# Não suba este arquivo direto: use docker/arq/up.sh e down.sh, que passam o --env-file
+# docker/arq/compose.env (criado do compose.env.example e preenchido no servidor).
+#
+# Os serviços mantêm os nomes da produção (cmjdb18, cmjredis, cmjsolr), fixos no start.sh e
+# nas settings. Só o front publica porta.
+name: portalcmj-arq
+services:
+  cmjdb18:
+    image: pgvector/pgvector:0.8.7-pg18-bookworm
+    container_name: arq-postgres18
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: cmj_dt1
+      POSTGRES_USER: cmj_dt1
+      POSTGRES_DB: cmj
+      PGDATA: /var/lib/postgresql/data/
+    volumes:
+      - arq_db_data:/var/lib/postgresql/data/
+    networks:
+      - arq-net
+
+  cmjredis:
+    image: redis:alpine
+    container_name: arq-redis
+    restart: always
+    # a fila sobrevive à religada do servidor
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - arq_redis_data:/data
+    networks:
+      - arq-net
+
+  cmjsolr:
+    image: solr:9.5
+    container_name: arq-solr
+    restart: always
+    command: bin/solr start -c -f
+    environment:
+      - SOLR_HEAP=${ARQ_SOLR_HEAP:-1g}
+    volumes:
+      - arq_solr_data:/var/solr
+      - arq_solr_configsets:/opt/solr/server/solr/configsets
+    networks:
+      - arq-net
+
+  cmj:
+    build:
+      context: ../
+      dockerfile: ./docker/Dockerfile
+      args:
+        PORTALCMJ_VERSION: ${PORTALCMJ_VERSION:-master}
+    image: portalcmj-arq:local
+    container_name: arq-cmj
+    user: "root:root"
+    restart: always
+    environment:
+      # por extenso aqui: só no .env da aplicação o perfil não chegaria ao start.sh
+      PERFIL_DE_IMPLANTACAO: isolado
+      DEBUG: 'False'
+      USE_SOLR: 'True'
+      SOLR_COLLECTIONS: portalcmj_cmj,portalcmj_arq
+      SOLR_URL: http://solr:solr@cmjsolr:8983
+      IS_ZK_EMBEDDED: 'True'
+      TZ: America/Sao_Paulo
+      # Faixas da rede interna que alcançam o arq e a auditoria; vazia, fecha para todos
+      ARQ_REDE_INTERNA: ${ARQ_REDE_INTERNA:?use os scripts de docker/arq, que passam --env-file docker/arq/compose.env}
+      # Porte (docs/specs/infra/celery.md): o perfil só usa as filas dos nós geral e ocr
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      CELERY_NOS: ${CELERY_NOS:-geral ocr}
+      CELERY_BEAT: 'False'
+    volumes:
+      - arq_cmj_data:/var/cmjatai/cmj_data
+      # .env da aplicação: criado pelo up.sh a partir de docker/arq/cmj.env.example
+      - ./arq/cmj.env:/var/cmjatai/cmj_data/.env:ro
+      # Volume próprio; ARQ_MIDIA_DIR aponta para uma pasta do servidor, se preciso
+      - ${ARQ_MIDIA_DIR:-arq_cmj_media}:/var/cmjatai/cmj_media
+      - arq_cmj_logs:/var/cmjatai/cmj/logs
+    depends_on:
+      - cmjdb18
+      - cmjredis
+      - cmjsolr
+    networks:
+      - arq-net
+
+  # TLS e X-Real-IP, o papel do nginx do host na produção
+  front:
+    image: nginx:1.29-alpine
+    container_name: arq-front
+    restart: always
+    environment:
+      ARQ_IP: ${ARQ_IP:?}
+      ARQ_GATEWAY_DOCKER: ${ARQ_GATEWAY_DOCKER:?}
+      ARQ_PORTA_NA_URL: ${ARQ_PORTA_NA_URL-}
+    volumes:
+      - ./arq/nginx-front.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./arq/certs:/etc/nginx/certs:ro
+    ports:
+      - "${ARQ_HTTP_PORT:-80}:80"
+      - "${ARQ_HTTPS_PORT:-443}:443"
+    depends_on:
+      - cmj
+    networks:
+      - arq-net
+
+networks:
+  arq-net:
+    name: arq-net
+    driver: bridge
+    ipam:
+      config:
+        # fixa, para não coincidir com a rede interna e para o front reconhecer o host
+        - subnet: ${ARQ_SUBREDE_DOCKER:?}
+          gateway: ${ARQ_GATEWAY_DOCKER:?}
+
+volumes:
+  arq_db_data:
+  arq_redis_data:
+  arq_solr_data:
+  arq_solr_configsets:
+  arq_cmj_data:
+  arq_cmj_media:
+  arq_cmj_logs:

@@ -58,18 +58,18 @@ O restante do comportamento dessas rotas e da autenticação da API não tem spe
   O nginx do container aceita o endereço informado pelo proxy da frente só quando a conexão vem de
   endereço local ou privado; em conexão vinda de outro endereço, o `X-Real-IP` recebido é ignorado
   e vale o endereço de quem conectou. Os containers de produção publicam a porta só no loopback do
-  host. Evidência: `cmj/settings/project.py:271-273`, `docker/nginx/cmj_docker.conf:17-26`,
+  host. Evidência: `cmj/settings/project.py:279-281`, `docker/nginx/cmj_docker.conf:17-26`,
   `docker/nginx/cmj_docker.conf:173`, `docker/nginx/cmj_docker.conf:190`,
   `docker/nginx/cmj_docker.conf:220`, `docker/docker-compose.yaml:93`,
   `docker/docker-compose.yaml:133`.
 - API-AUTH-010 [observado] (executado) Sem `X-Real-IP`, a aplicação usa o `X-Forwarded-For` e, sem
   ele, o endereço da conexão. Um `X-Forwarded-For` com mais de um endereço não é aceito como IP, e
   as rotas de login respondem 500. Com o nginx do container na frente o caso não ocorre, porque o
-  `X-Real-IP` está sempre presente. Evidência: `cmj/settings/project.py:271-273`,
+  `X-Real-IP` está sempre presente. Evidência: `cmj/settings/project.py:279-281`,
   `sapl/utils.py:542-550`.
 - API-AUTH-005 [observado] A contagem fica no cache `default`. Com `DummyCache`, que é o cache em
   `DEBUG`, nada é guardado e o limite não atua, na API e nas telas. Evidência:
-  `cmj/settings/project.py:209-223`, `cmj/settings/project.py:269-270`. Por leitura do código.
+  `cmj/settings/project.py:217-231`, `cmj/settings/project.py:277-278`. Por leitura do código.
 
 ### Token CSRF
 

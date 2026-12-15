@@ -57,7 +57,7 @@ repositório e fora desta spec.
   mensagem genérica de erro no JSON. O `docker/deploy.sh` só troca o tráfego para a cor nova
   depois de um 200 do `/ready/`: um pool de conexões quebrado nos workers aborta o deploy, como o
   que tirou do ar o login e as gravações em 2026-11-30. Evidência:
-  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:88`.
+  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:183-191`.
 
 ## Riscos de segurança
 

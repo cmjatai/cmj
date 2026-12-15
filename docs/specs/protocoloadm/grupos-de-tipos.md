@@ -44,7 +44,7 @@ evidências foram conferidas por leitura do código em 2026-12-10.
   `test_tipo_tem_no_maximo_um_grupo` e outros do arquivo.
 - PADM-GRP-003 [implementado] Os grupos de uma área aparecem pela ordem e, na mesma ordem, pelo
   nome; os tipos de um grupo, pela descrição. Evidência: `sapl/protocoloadm/models.py:55`,
-  `sapl/protocoloadm/services/s_pesquisa.py:824-847`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py:830-853`. Testes:
   `test_grupos_da_area_aparecem_pela_ordem_e_pelo_nome`,
   `test_grupos_e_tipos_agrupados_seguem_a_ordem_do_grupo_e_a_descricao`.
 - PADM-GRP-004 [implementado] Excluir um grupo não exclui os tipos: eles ficam sem grupo.
@@ -55,8 +55,8 @@ evidências foram conferidas por leitura do código em 2026-12-10.
   `sapl/protocoloadm/models.py:85-86`. Testes: `test_prioridade_se_chama_tipo_de_processo`,
   `test_valor_gravado_da_prioridade_nao_muda`.
 - PADM-GRP-006 [implementado] Nas telas que agrupam tipos, o tipo sem grupo aparece no grupo
-  "Outros", depois dos demais. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:819`,
-  `sapl/protocoloadm/services/s_pesquisa.py:835-847`. Testes:
+  "Outros", depois dos demais. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:825`,
+  `sapl/protocoloadm/services/s_pesquisa.py:841-853`. Testes:
   `test_tipo_sem_grupo_aparece_em_outros_depois_dos_demais`,
   `test_sem_nenhum_grupo_todos_os_tipos_ficam_em_outros`.
 - PADM-GRP-007 [implementado] A carga inicial cria, em cada área, os grupos aprovados e liga a

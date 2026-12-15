@@ -18,6 +18,7 @@ bower
 **/*.env
 !docker/prodsim/compose.env
 docker/prodsim/certs
+docker/arq/certs
 **/*.pfx
 **/*.key
 **/*.pem
