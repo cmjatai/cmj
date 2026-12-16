@@ -159,32 +159,18 @@ class InfoFilterMixin:
                     " / ".join([str(choices_dict.get(str(x), str(x))) for x in v]),
                 )
             elif "__in" in k and isinstance(v, (list, tuple)):
-                try:
-                    field = k.split("__in")[0]
-                    # field presente no model e é um choice?
-                    fields_names = (
-                        [f.name for f in model._meta.get_fields()] if model else []
-                    )
-                    if field in fields_names:
-                        model_field = model._meta.get_field(field)
-                        if hasattr(model_field, "choices") and model_field.choices:
-                            choices_dict = {
-                                str(key): value for key, value in model_field.choices
-                            }
-                            filtro = self._infofilter_item(
-                                label,
-                                " / ".join(
-                                    [str(choices_dict.get(str(x), str(x))) for x in v]
-                                ),
-                            )
-                        else:
-                            filtro = self._infofilter_item(
-                                label, ", ".join([str(x) for x in v])
-                            )
-                except Exception as e:
-                    filtro = self._infofilter_item(
-                        label, ", ".join([str(x) for x in v])
-                    )
+                # LOA-PCT-079: só o campo do model com choices troca o valor
+                # pelo rótulo; os demais saem como vieram
+                field = k.split("__in")[0]
+                choices_dict = {}
+                if model and field in {f.name for f in model._meta.get_fields()}:
+                    choices = getattr(model._meta.get_field(field), "choices", None)
+                    choices_dict = {str(key): value for key, value in choices or []}
+                separador = " / " if choices_dict else ", "
+                filtro = self._infofilter_item(
+                    label,
+                    separador.join([str(choices_dict.get(str(x), str(x))) for x in v]),
+                )
             else:
                 filtro = self._infofilter_item(label, v)
 

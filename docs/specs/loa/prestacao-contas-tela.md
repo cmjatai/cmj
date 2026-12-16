@@ -214,13 +214,16 @@ Não foi executado:
     por " / ";
   - booleano: "Sim" ou "Não";
   - campo de escolha: o rótulo da escolha;
-  - campo `<nome>__in` com lista: o rótulo das choices do campo do model, quando existem, ou os
-    valores separados por vírgula;
+  - campo `<nome>__in` com lista: os rótulos das choices do campo do model, separados por " / ",
+    quando existem, ou os valores separados por vírgula (LOA-PCT-079);
   - `autoria_is`: o nome do autor (não usado por esta view);
   - qualquer outro, como `search` e `situacao`: o valor recebido.
 
   Havendo ao menos um filtro, a lista começa com "FILTROS APLICADOS". Os itens são unidos por
-  `<br>`. Evidência: `cmj/search/views.py:111-197`.
+  `<br>`. Evidência: `cmj/search/views.py:111-183`.
+- LOA-PCT-079 [implementado] O campo `<nome>__in` cujo `<nome>` não é campo do model, ou sem model,
+  sai com os valores separados por vírgula, sem erro e sem repetir outro filtro. Evidência:
+  `cmj/search/views.py:161-173`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
 - LOA-PCT-037 [retirada] Substituída por LOA-PCT-067.
 - LOA-PCT-067 [implementado] No texto dos filtros do relatório, as situações saem com o nome legível
   ("Registrado", "Impedimento", "Em Execução" e "Finalizado"), separadas por vírgula e espaço:
@@ -233,7 +236,7 @@ Não foi executado:
   caracteres de marcação convertidos em entidades. A marcação se limita ao negrito do título e dos
   rótulos e à quebra de linha entre os itens. Vale para as três telas que usam o método: este
   relatório e as buscas de matérias e de normas. Evidência: `cmj/search/views.py:113-116`,
-  `cmj/search/views.py:197`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
+  `cmj/search/views.py:183`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
 
 ### Relatório: página
 
