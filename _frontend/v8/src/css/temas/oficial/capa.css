@@ -215,7 +215,7 @@
     /* Na máscara só conta a opacidade da cor. */
     .v8-fachada {
       order: 0;
-      mask-image: linear-gradient(90deg, transparent, var(--cor-texto) 10rem calc(100% - 10rem), transparent);
+      mask-image: linear-gradient(90deg, transparent, var(--cor-texto) 10rem calc(100% - 0.5rem), transparent);
     }
 
     /* Quem pediu mais contraste ou menos transparência lê sobre a cor lisa. */
