@@ -47,7 +47,6 @@ from django.views.generic.edit import FormView
 from django_filters.views import FilterView
 
 import sapl
-from cmj.core.models import AreaTrabalho
 from cmj.globalrules import GROUP_MATERIA_WORKSPACE_VIEWER
 from cmj.mixins import (
     AudigLogFilterMixin,
@@ -3016,21 +3015,6 @@ class MateriaLegislativaCrud(Crud):
 
             return Crud.DetailView.get(self, request, *args, **kwargs)
 
-        def hook_documentoadministrativo_set__deprecated(self, obj):
-
-            docs = obj.documentoadministrativo_set.all()
-            if not docs.exists():
-                return "", ""
-
-            doc_template = template.loader.get_template(
-                "protocoloadm/documentoadministrativo_widget_materia.html"
-            )
-            context = {}
-            context["doc_list"] = docs
-            rendered = doc_template.render(context, self.request)
-
-            return "Documentos Administrativos Vinculados a Matéria", rendered
-
         def hook_protocolo_gr(self, obj):
             if obj.protocolo_gr.exists():
                 p = obj.protocolo_gr.first()
@@ -3058,55 +3042,6 @@ class MateriaLegislativaCrud(Crud):
                 return "Diário Oficial", value
             else:
                 return "Diário Oficial", ""
-
-        def hook_documentoadministrativo_set__deprecated(self, obj):
-
-            docs = obj.documentoadministrativo_set.all()
-            if not docs.exists():
-                return "", ""
-
-            result = ["", []]
-
-            for d in docs:
-                if not d.texto_integral:
-                    continue
-
-                if d.workspace.tipo != AreaTrabalho.TIPO_PUBLICO:
-                    if not self.request.user.groups.filter(
-                        name=GROUP_MATERIA_WORKSPACE_VIEWER
-                    ).exists():
-
-                        rede = self.request.META.get("HTTP_X_FORWARDED_FOR", "")
-                        if (
-                            not rede.startswith("168.228.184")
-                            and self.request.META.get("REMOTE_ADDR", "") != "127.0.0.1"
-                        ):
-                            continue
-
-                if not result[0]:
-                    result[0] = _("Documentos Administrativos Vinculados")
-
-                result[1].append(d)
-
-            if not result[0]:
-                return "", ""
-
-            result[1] = "<br>".join(
-                map(
-                    lambda d: '<a class="w-100" href="{}">{}</a><br><small>{}</small>'.format(
-                        d.texto_integral.url,
-                        d,
-                        (
-                            d.observacao
-                            if d.workspace.tipo == AreaTrabalho.TIPO_PROCURADORIA
-                            else d.assunto
-                        ),
-                    ),
-                    result[1],
-                )
-            )
-
-            return result
 
         def hook_normajuridica_set(self, obj):
 
