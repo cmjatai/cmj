@@ -10,7 +10,6 @@ from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
-from django.forms.utils import ErrorList
 from django.http.response import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -277,17 +276,6 @@ class OperadorAreaTrabalhoCrud(MasterDetailCrud):
         # acesso social
 
         def form_valid(self, form):
-            self.object = form.save(commit=False)
-            oper = OperadorAreaTrabalho.objects.filter(
-                user_id=self.object.user_id, areatrabalho_id=self.object.areatrabalho_id
-            ).first()
-
-            if oper:
-                form._errors["user"] = ErrorList(
-                    [_("Este Operador já está registrado " "nesta Área de Trabalho.")]
-                )
-                return self.form_invalid(form)
-
             response = super().form_valid(form)
 
             groups = list(self.object.grupos_associados.values_list("name", flat=True))

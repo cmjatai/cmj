@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from image_cropping import ImageCropField, ImageRatioField
 
 from cmj.core.services.s_nome_conta import NomeDaConta
+from cmj.core.services.s_operador_area import OperadorAreaTrabalhoService
 from cmj.globalrules import GROUP_SOCIAL_USERS, PERMS_FOR_USERS
 from cmj.mixins import CmjAuditoriaModelMixin, CmjChoices, CmjModelMixin, CmjSearchMixin
 from cmj.utils import (
@@ -858,6 +859,8 @@ class OperadorAreaTrabalho(CmjAuditoriaModelMixin):
         related_name="operadorareatrabalho_set",
     )
 
+    service = OperadorAreaTrabalhoService()
+
     @property
     def user_name(self):
         return self.user.nome_da_conta.com_email(self.user)
@@ -866,6 +869,17 @@ class OperadorAreaTrabalho(CmjAuditoriaModelMixin):
         verbose_name = _("Operador")
         verbose_name_plural = _("Operadores")
         ordering = ["id"]
+        constraints = [
+            # um usuário opera uma única área de trabalho (PADM-ACS-037)
+            models.UniqueConstraint(
+                fields=["user"],
+                name="core_operadorareatrabalho_usuario_unico",
+                violation_error_code="unique",
+                violation_error_message=_(
+                    "Este usuário já é operador de uma Área de Trabalho."
+                ),
+            )
+        ]
 
     def __str__(self):
         return self.user_name
@@ -1135,7 +1149,7 @@ class IAQuota(models.Model):
         verbose_name=_("Descrição"),
         help_text=_("Descrição do modelo da Quota IA."),
         blank=True,
-        default="", 
+        default="",
     )
 
     class ServicosAutorizados(models.TextChoices):

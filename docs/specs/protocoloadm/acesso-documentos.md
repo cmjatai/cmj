@@ -1,8 +1,8 @@
 # Protocolo administrativo: acesso aos documentos administrativos
 
-Status: implementado, exceto as regras marcadas como observado e a PADM-ACS-037, acordada como
-fato e sem teste
-Última verificação: 2026-12-10 (branch `protocoloadm-pesquisa-documentos`, sobre o commit `b67cf84b1`)
+Status: implementado, exceto as regras marcadas como observado
+Última verificação: 2026-12-10 (branch `protocoloadm-pesquisa-documentos`, sobre o commit `b67cf84b1`); PADM-ACS-036 e 037 em 2026-12-16
+(branch `core-operador-area-unica`)
 Código principal: `sapl/protocoloadm/services/s_documentoadministrativo.py`,
 `sapl/protocoloadm/views.py` (`DocumentoAdministrativoCrud`: `conferir_alcance`,
 `QuerySetContainerPrivPubMixin` e `DetailView`; `CriarDocumentoProtocolo`; telas de acessórios,
@@ -13,12 +13,15 @@ anexação, tramitação e vínculo), `sapl/protocoloadm/models.py`, `sapl/proto
 `cmj/search/views.py`, `cmj/search/search_indexes.py`,
 `_templates/v2018/protocoloadm/documentoadministrativo_detail.html`,
 `_templates/v2018/protocoloadm/documentoadministrativo_detail_link_share.html`,
-`_templates/v2018/protocoloadm/documentoadministrativo_item_detail_link_share.html`
-Testes: `sapl/protocoloadm/tests/test_acesso_documentos.py`
+`_templates/v2018/protocoloadm/documentoadministrativo_item_detail_link_share.html`,
+`cmj/core/services/s_operador_area.py`,
+`cmj/core/migrations/0014_operadorareatrabalho_remove_vinculo_repetido.py`,
+`cmj/core/migrations/0015_operadorareatrabalho_usuario_unico.py`
+Testes: `sapl/protocoloadm/tests/test_acesso_documentos.py`, `cmj/core/tests/test_operador_area.py`
 
 As regras `[implementado]` foram acordadas com o responsável em 2026-12-09 e têm os testes citados
 em cada uma. As `[observado]` descrevem o que o código faz hoje e nenhuma foi confirmada como regra
-de negócio. A PADM-ACS-037 é um fato confirmado pelo responsável, sem teste. As evidências de todas
+de negócio. As evidências de todas
 foram conferidas por leitura do código em 2026-12-10, sobre o commit citado acima. As marcadas com
 "(executado)" também foram conferidas em 2026-12-09, antes da implementação, no banco de
 desenvolvimento, cópia recente da produção, com a sessão do PostgreSQL em somente leitura: as views
@@ -72,16 +75,20 @@ na gravação, a API dos documentos e a Pesquisa Textual. As demais regras da AP
   quem não opera a área. Evidência: `sapl/protocoloadm/views.py:293-298`,
   `sapl/api/views_protocoloadm.py:89-100`.
 
-- PADM-ACS-036 [observado] O cadastro de usuário mantém o usuário em uma área só: ao gravar com
-  uma área diferente da atual, apaga os vínculos anteriores e cria o novo. O cadastro de
-  operadores de uma área recusa repetir o usuário na mesma área, mas não confere se ele já opera
-  outra, e o banco não tem restrição que o impeça. Evidência: `cmj/core/forms_auth.py:378-389`,
-  `cmj/core/views.py:279-289`, `cmj/core/models.py:839-868`; um usuário, inativo, está em duas
-  áreas, nenhuma delas com documentos (executado).
-- PADM-ACS-037 [acordado] Um usuário opera uma única área de trabalho. Confirmado pelo
-  responsável em 2026-12-09. Onde o código fala em "primeira área" ou em "áreas do usuário"
-  (PADM-ACS-009 e 017, PADM-PSQ-003), trata-se da mesma área. Evidência:
-  `cmj/core/forms_auth.py:378-389`.
+- PADM-ACS-036 [observado] O cadastro de usuário troca a área do usuário: ao gravar com uma área
+  diferente da atual, apaga o vínculo anterior e cria o novo. Evidência:
+  `cmj/core/forms_auth.py:378-394`.
+- PADM-ACS-037 [implementado] Um usuário opera uma única área de trabalho. Onde o código fala em
+  "primeira área" ou em "áreas do usuário" (PADM-ACS-009 e 017, PADM-PSQ-003), trata-se da mesma
+  área. O banco garante a regra com uma restrição única por usuário, e o cadastro de operadores da
+  área (inclusão e edição) e a API recusam o segundo vínculo com "Este usuário já é operador de uma
+  Área de Trabalho.". Antes de criar a restrição, a migration remove os vínculos repetidos das
+  contas inativas, mantendo o mais recente de cada uma, e registra no log o que removeu; se uma
+  conta ativa estiver em mais de uma área, ela para sem remover nada. Evidência:
+  `cmj/core/models.py:862-883`, `cmj/core/services/s_operador_area.py:4-12`,
+  `cmj/core/migrations/0014_operadorareatrabalho_remove_vinculo_repetido.py:9-49`,
+  `cmj/core/migrations/0015_operadorareatrabalho_usuario_unico.py:13-23`. Testes:
+  `cmj/core/tests/test_operador_area.py`.
 
 ### Telas ligadas ao documento
 
@@ -291,8 +298,8 @@ Nenhum risco aberto nos itens 1 a 7 de `docs/specs/README.md`, em 2026-12-10.
   operador alcança a área dele e as públicas (PADM-ACS-038); a listagem abre na área dele, com
   alternância para a pública.
 - D5. Usuário com mais de uma área (PADM-ACS-009 e 017). Decidida em 2026-12-09: um usuário opera
-  uma área só (PADM-ACS-037), e não há tratamento para mais de uma. Garantir a regra no cadastro de
-  operadores e no banco foi para o backlog do projeto (PADM-ACS-036).
+  uma área só (PADM-ACS-037), e não há tratamento para mais de uma. A regra passou a valer no
+  cadastro de operadores e no banco em 2026-12-16.
 - D6. Geração do link de compartilhamento (PADM-ACS-020 e 021). Decidida em 2026-12-09:
   PADM-ACS-046.
 - D7. Documento sem área de trabalho (PADM-ACS-033). Decidida em 2026-12-09: PADM-ACS-048.
@@ -327,7 +334,5 @@ dele.
   telas de leitura.
 - No backlog do projeto: dar função de controle ao campo `visibilidade` na área pública, decisão
   futura do responsável que depende de tornar "Público" os registros atuais dela.
-- No backlog do projeto: garantir uma área de trabalho por usuário também no cadastro de
-  operadores e no banco (PADM-ACS-036 e 037).
 - No backlog do projeto: a tela de acompanhamento de documento por e-mail (PADM-ACS-013).
 - No backlog do projeto: a configuração do endereço do Solr.
