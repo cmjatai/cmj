@@ -794,10 +794,10 @@ class EmendaLoaFilterSet(FilterSet):
         method="filter_parlamentares",
     )
 
-    finalidade = CharFilter(
+    search = CharFilter(
         label="Busca por termos",
         help_text="Informe termos separados por espaço para filtrar as emendas.",
-        method="filter_finalidade",
+        method="filter_search",
     )
 
     quebrar_pagina = BooleanFilter(
@@ -839,7 +839,7 @@ class EmendaLoaFilterSet(FilterSet):
                 "fase",
                 "parlamentares",
                 "tipo",
-                "finalidade",
+                "search",
                 "tipo_agrupamento",
                 "agrupamento",
                 "quebrar_pagina",
@@ -892,8 +892,7 @@ class EmendaLoaFilterSet(FilterSet):
             "fase",
             "parlamentares",
             "tipo",
-            "indicacao",
-            "finalidade",
+            "search",
             "tipo_agrupamento",
             "agrupamento",
             "quebrar_pagina",
@@ -946,7 +945,7 @@ class EmendaLoaFilterSet(FilterSet):
             template = Template(label_layout)
 
             for x1, x2, (key, idp, nome) in html_parts:
-                if key in ("fase", "tipo", "finalidade"):
+                if key in ("fase", "tipo", "search"):
                     continue
                 lp = len(nome)
 
@@ -979,7 +978,7 @@ class EmendaLoaFilterSet(FilterSet):
     def filter_quebrar_pagina(self, queryset, field_name, value):
         return queryset
 
-    def filter_finalidade(self, queryset, field_name, value):
+    def filter_search(self, queryset, field_name, value):
         terms = value.split()
         if terms:
             q = Q()
@@ -1015,8 +1014,8 @@ class EmendaLoaFilterSet(FilterSet):
         self.loa = kwargs.pop("loa")
         super().__init__(*args, **kwargs)
 
-        finalidade_field = FieldWithButtons(
-            Field("finalidade", placeholder=_("Informe termos a filtrar...")),
+        search_field = FieldWithButtons(
+            Field("search", placeholder=_("Informe termos a filtrar...")),
             # LOA-LST-066: o script da listagem liga o clique só a este botão
             StrictButton(
                 _("Filtrar"), css_class="btn-secondary btn-filtrar", type="button"
@@ -1037,7 +1036,7 @@ class EmendaLoaFilterSet(FilterSet):
                                     [
                                         ("tipo", 7),
                                         ("autoria", 5),
-                                        (finalidade_field, 12),
+                                        (search_field, 12),
                                     ]
                                 ),
                                 "col-md-7 p-0",

@@ -126,7 +126,7 @@ def test_pdf_anonimo_escapa_a_busca_por_termos(client, loa, make_emenda):
     make_emenda(fase=40)
 
     response, html = gerar_pdf_da_listagem(
-        client, loa, "finalidade=" + quote(f"zz {TAG}{ANEXO_LOCAL}")
+        client, loa, "search=" + quote(f"zz {TAG}{ANEXO_LOCAL}")
     )
 
     assert response.status_code == 200
@@ -860,7 +860,7 @@ def test_total_soma_cada_emenda_uma_vez_e_e_positivo(
 
 
 @pytest.mark.spec("LOA-LST-047")
-def test_pdf_informa_entidade_unidade_autoria_e_indicacao(
+def test_pdf_informa_entidade_unidade_e_autoria(
     client, loa, unidade, parlamentar, make_emenda
 ):
     entidade = mommy.make(Entidade, nome_fantasia="Casa Abrigo", ativo=True)
@@ -870,16 +870,24 @@ def test_pdf_informa_entidade_unidade_autoria_e_indicacao(
     contexto = contexto_do_pdf(
         client,
         loa,
-        f"entidade={entidade.pk}&unidade={unidade.pk}&autoria=individual"
-        f"&indicacao={quote(emenda.indicacao)}",
+        f"entidade={entidade.pk}&unidade={unidade.pk}&autoria=individual",
     )
 
     filtros = contexto["filters"]
     assert "<strong>Entidade:</strong> Casa Abrigo" in filtros
     assert f"<strong>Unidade Orçamentária:</strong> {unidade}" in filtros
     assert "<strong>Autoria:</strong> Individual" in filtros
-    assert f"<strong>Indicação:</strong> {emenda.indicacao}" in filtros
     assert len(contexto["groups"][0]["rows"]) == 1
+
+
+@pytest.mark.spec("LOA-LST-047")
+def test_pdf_informa_os_termos_buscados(client, loa, make_emenda):
+    make_emenda(fase=40)
+    client.force_login(_make_user("conta_comum_termos"))
+
+    contexto = contexto_do_pdf(client, loa, "search=termo")
+
+    assert "<strong>Termos Buscados:</strong> termo" in contexto["filters"]
 
 
 @pytest.mark.spec("LOA-LST-047")

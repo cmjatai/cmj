@@ -46,7 +46,7 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
   exigiam as do model, `core.<ação>_trecho`.
 - **O padrão da `EmendaLoa`:** índice GIN trigram sobre `search`
   (`cmj/loa/models/m_emendaloa.py:273-278`) e filtro `search__unaccent__icontains`
-  (`cmj/loa/forms/f_emendaloa.py:982-991`). O filtro compara `UPPER(UNACCENT(search))`, e o
+  (`cmj/loa/forms/f_emendaloa.py:981-990`). O filtro compara `UPPER(UNACCENT(search))`, e o
   `EXPLAIN` no banco de dev é `Seq Scan`: o índice não é usado.
 
 ## Regras

@@ -502,8 +502,8 @@ class EmendaLoaCrud(MasterDetailCrud):
                 filtro = f'<strong>Parlamentares:</strong> {" / ".join(map(lambda x: escape(str(x)), cd["parlamentares"]))}'
                 filters.append(filtro)
 
-            if cd.get("finalidade", ""):
-                filtro = f'<strong>Finalidade:</strong> {escape(cd["finalidade"])}'
+            if cd.get("search", ""):
+                filtro = f'<strong>Termos Buscados:</strong> {escape(cd["search"])}'
                 filters.append(filtro)
 
             if cd.get("tipo", ""):
@@ -534,10 +534,6 @@ class EmendaLoaCrud(MasterDetailCrud):
             if cd.get("autoria") in ("individual", "coletiva"):
                 autoria = dict(self.filterset.filters["autoria"].extra["choices"])
                 filtro = f"<strong>Autoria:</strong> {escape(autoria[cd['autoria']])}"
-                filters.append(filtro)
-
-            if cd.get("indicacao"):
-                filtro = f"<strong>Indicação:</strong> {escape(cd['indicacao'])}"
                 filters.append(filtro)
 
             if filters:

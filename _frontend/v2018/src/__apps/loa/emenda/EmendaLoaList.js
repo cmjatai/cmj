@@ -73,7 +73,7 @@ export default class EmendaLoaList {
     form.keypress((event) => {
       if (event.keyCode === 13) {
         event.preventDefault()
-        if (event.target.name === 'finalidade') {
+        if (event.target.name === 'search') {
           changeAction()
         }
         return false

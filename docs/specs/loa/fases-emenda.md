@@ -80,7 +80,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   Operador da LOA podem escolher essa fase: nenhuma lista de transições de autor ou editor chega a 20.
 - LOA-FASE-055 [implementado] Emenda já na fase 20 ou superior só é movimentada por superusuário ou
   Operador da LOA. A tela bloqueia os demais ao abrir a edição acima de 17
-  (`cmj/loa/views/v_emendaloa.py:910-918`), e o PATCH e o formulário recusam a transição.
+  (`cmj/loa/views/v_emendaloa.py:906-914`), e o PATCH e o formulário recusam a transição.
 - LOA-FASE-073 [implementado] O editor contábil não altera a emenda na fase 20 ou acima (D16 e
   D17 de `docs/specs/loa/edicao-agrupamento.md`). Editor contábil, aqui, é quem tem
   `emendaloa_full_editor` sem as permissões do Operador da LOA; o Operador da LOA e o
@@ -95,18 +95,18 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     de `docs/specs/servico/contrato.md`). Exceção a LOA-FASE-068.
   - Evidência: `cmj/loa/services/s_emendaloa.py:151`,
     `cmj/loa/services/s_emendaloa.py:167-197`, `cmj/loa/services/s_emendaloaregistrocontabil.py:16-37`,
-    `cmj/loa/views/v_emendaloa.py:826-839`, `cmj/loa/views/v_emendaloa.py:891`,
+    `cmj/loa/views/v_emendaloa.py:822-835`, `cmj/loa/views/v_emendaloa.py:887`,
     `cmj/api/loa/views/emendaloaregistrocontabil.py:338-344`.
 - LOA-FASE-062 [implementado] O superusuário usa a mesma tela de edição do autor, sem limitação das fases
-  no select. Evidência: `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/loa/views/v_emendaloa.py:824-852`.
+  no select. Evidência: `cmj/loa/forms/f_emendaloa.py:495-557`, `cmj/loa/views/v_emendaloa.py:820-848`.
 - LOA-FASE-063 [implementado] O editor contábil pode devolver para a fase 10, pelo botão "Devolver para
   correção", emendas nas fases 15 ou 17, exceto a coletiva (LOA-FASE-072). A emenda devolvida sai do
-  agrupamento em que estiver (LOA-AGR-100 de `docs/specs/loa/edicao-agrupamento.md`). Evidência: `cmj/loa/views/v_emendaloa.py:856-888`.
+  agrupamento em que estiver (LOA-AGR-100 de `docs/specs/loa/edicao-agrupamento.md`). Evidência: `cmj/loa/views/v_emendaloa.py:852-884`.
 - LOA-FASE-069 [implementado] Os botões "Concluir edição contábil" (→ 17) e "Devolver para correção"
   (→ 10) só agem sobre emendas nas fases 15 e 17, para qualquer usuário, inclusive o Operador da LOA e
   o superusuário. Em outra fase, o servidor recusa a ação com erro no formulário e mantém a fase.
   Evidência: `FASES_DOS_BOTOES_CONTABEIS` (`cmj/loa/models/m_emendaloa.py:123`),
-  `cmj/loa/views/v_emendaloa.py:856-888`. Decidido em D13.
+  `cmj/loa/views/v_emendaloa.py:852-884`. Decidido em D13.
 - LOA-FASE-065 [implementado] O Operador da LOA acessa e edita a emenda em qualquer fase, vê todas as
   fases no select e pode fazer as transições disponíveis nele. O acesso é identificado pelas permissões
   `add_emendaloa`, `change_emendaloa` e `emendaloa_full_editor` (`EmendaLoa.edita_em_qualquer_fase`).
@@ -115,7 +115,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `cmj/globalrules/map_rules.py:249-258`.
 - LOA-FASE-066 [implementado] A captura automática de 12 para 15 ao abrir a edição vale só para o editor
   contábil. O superusuário abre a emenda sem mudar a fase e só a altera manualmente no formulário.
-  Evidência: `cmj/loa/views/v_emendaloa.py:897-907`.
+  Evidência: `cmj/loa/views/v_emendaloa.py:893-903`.
 
 ### Emenda coletiva
 
@@ -151,7 +151,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     emenda de origem, o editor cancela as coletivas (LOA-AGR-072) e devolve essa emenda ao autor.
   - A coletiva que já está na fase 10 continua nela até o Operador da LOA movê-la.
   - Evidência: `EmendaLoaService.validar_fase_da_coletiva`
-    (`cmj/loa/services/s_emendaloa.py:321-338`), `cmj/loa/views/v_emendaloa.py:874-881`,
+    (`cmj/loa/services/s_emendaloa.py:321-338`), `cmj/loa/views/v_emendaloa.py:870-877`,
     `cmj/api/loa/views/emendaloa.py:98-101`, `cmj/loa/forms/f_emendaloa.py:427-449`,
     `cmj/loa/forms/f_emendaloa.py:559-565`, `cmj/loa/forms/f_emendaloa.py:619-620`.
 
@@ -176,7 +176,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   após o `save()`. O detalhe da emenda mostra o usuário ao superusuário. Evidência:
   `cmj/loa/models/m_emendaloa.py:1017-1026`, `cmj/loa/signals.py:23-38`,
   `cmj/api/loa/views/emendaloa.py:104-133`, `cmj/loa/forms/f_emendaloa.py:668`,
-  `cmj/loa/views/v_emendaloa.py:906`, `cmj/loa/models/m_agrupamento.py:352-420`,
+  `cmj/loa/views/v_emendaloa.py:902`, `cmj/loa/models/m_agrupamento.py:352-420`,
   `cmj/api/loa/views/agrupamentoemendaloa.py:144`, `cmj/loa/forms/f_agrupamento.py:338-344`,
   `sapl/materia/forms.py:3422`.
 
@@ -228,10 +228,10 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 | ID | De | Para | Gatilho | Quem | Evidência |
 | --- | --- | --- | --- | --- | --- |
 | LOA-FASE-010 [observado] | 10, 12 | 10, 12 | Campo `fase` no formulário, com autosave por PATCH | Quem não tem `add_emendaloa` nem é editor contábil | `cmj/loa/forms/f_emendaloa.py:495-507`, `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:480-491` |
-| LOA-FASE-011 [implementado] | 12 | 15 | Abrir a tela de edição (GET) | Editor contábil (ver LOA-FASE-066) | `cmj/loa/views/v_emendaloa.py:897-907` |
+| LOA-FASE-011 [implementado] | 12 | 15 | Abrir a tela de edição (GET) | Editor contábil (ver LOA-FASE-066) | `cmj/loa/views/v_emendaloa.py:893-903` |
 | LOA-FASE-012 [observado] | Qualquer | 15, 17 | Campo `fase` no formulário | Editor contábil sem `add_emendaloa` e não superusuário | `cmj/loa/forms/f_emendaloa.py:285-288`, `cmj/loa/forms/f_emendaloa.py:495`, `cmj/loa/forms/f_emendaloa.py:555-557` |
-| LOA-FASE-013 [observado] | 15, 17 (LOA-FASE-069) | 17 | Botão "Concluir edição contábil" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:856-885` |
-| LOA-FASE-014 [observado] | 15, 17 (LOA-FASE-069), exceto coletiva (LOA-FASE-072) | 10 | Botão "Devolver para correção" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:856-885` |
+| LOA-FASE-013 [observado] | 15, 17 (LOA-FASE-069) | 17 | Botão "Concluir edição contábil" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:852-881` |
+| LOA-FASE-014 [observado] | 15, 17 (LOA-FASE-069), exceto coletiva (LOA-FASE-072) | 10 | Botão "Devolver para correção" | `emendaloa_full_editor` | `cmj/loa/views/v_emendaloa.py:852-881` |
 | LOA-FASE-015 [observado] | Busca: menor que 17; o servidor aceita 12 e 15 (LOA-FASE-059) | 15 | Adicionar ao agrupamento; o servidor define a fase e ignora o `emendaloa__fase` que a tela ainda envia (LOA-FASE-060) | `emendaloa_full_editor` | `cmj/api/loa/views/emendaloa.py:354`, `cmj/api/loa/views/agrupamentoemendaloa.py:19-20`, `cmj/api/loa/views/agrupamentoemendaloa.py:135-145`, `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:492-501` |
 | LOA-FASE-016 [observado] | Entre 1 e 16, recusado se alguma estiver na 10 (LOA-AGR-082) | 17 | "Liberar para Protocolo" (salvar o formulário do agrupamento), incluindo as coletivas geradas | Formulário de agrupamento | `cmj/loa/forms/f_agrupamento.py:335-345` |
 | LOA-FASE-017 [observado] | Emenda de origem | -10 | Gerar emenda coletiva | `emendaloa_full_editor` | `cmj/loa/models/m_agrupamento.py:417-421`, `cmj/api/loa/views/agrupamento.py:19-21`, `cmj/api/loa/views/agrupamento.py:193-202` |
@@ -249,10 +249,10 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
 ### Edição
 
 - LOA-FASE-030 [observado] Na tela, operador de autor sem as permissões de LOA-FASE-065 não envia POST quando a fase é
-  maior que 12 e diferente de 17. Evidência: `cmj/loa/views/v_emendaloa.py:836-854`.
+  maior que 12 e diferente de 17. Evidência: `cmj/loa/views/v_emendaloa.py:832-850`.
 - LOA-FASE-031 [observado] Fora do caso do editor contábil nas fases 12 a 17 e de quem tem as
   permissões de LOA-FASE-065, o GET da edição bloqueia não superusuários em fase maior que 17, usuários de outro autor e a fase 15. Evidência:
-  `cmj/loa/views/v_emendaloa.py:890-939`.
+  `cmj/loa/views/v_emendaloa.py:886-935`.
 - LOA-FASE-032 [observado] Para quem não tem `add_emendaloa` nem é editor contábil, fase maior que 12
   limita ao valor atual no formulário `tipo`, `fase`, `unidade`, `entidade`, `permite_juncao_coletiva`
   e `bairro`, e deixa somente leitura `prefixo_indicacao` e `prefixo_finalidade` (LOA-EMD-080).

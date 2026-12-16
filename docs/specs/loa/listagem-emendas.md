@@ -62,14 +62,14 @@ mesma view, entram só no que afeta esta tela.
   `cmj/loa/models/m_emendaloa.py:35-39`; SQL com `"fase" > 0 AND "loa_id" = 1` (executado).
 - LOA-LST-005 [implementado] Para usuário anônimo, LOA não publicada responde 404 (LOA-LST-003), e a
   lista só traz emendas de LOA com `publicado=True`. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
-  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`. Teste:
+  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:425-459`. Teste:
   `test_anonimo_recebe_404_em_loa_nao_publicada`, para a lista, `?pdf`, `?zip` e `?registrar`.
 - LOA-LST-006 [implementado] Em LOA publicada, qualquer usuário vê as emendas de todas as fases e de
   todos os autores. Em LOA não publicada, a conta comum recebe 404; o operador de autor vê todas se
   a matéria da LOA ainda não virou norma, e recebe 404 se já virou; quem tem
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
-  `cmj/loa/views/v_emendaloa.py:740-742`, `cmj/loa/services/s_emendaloa.py:425-459`,
+  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:425-459`,
   `cmj/loa/views/v_loa.py:134-151`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
@@ -95,7 +95,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-007 [observado] A ordem da tela é `tipo` decrescente (Áreas Diversas 99, Saúde 10,
   Modificativa 0), depois `fase` crescente, número da matéria crescente e `id` decrescente. Não há
   ordenação pelo usuário (`ordered_list` é `False`). Evidência:
-  `cmj/loa/views/v_emendaloa.py:742`, `cmj/loa/views/v_emendaloa.py:83-85`,
+  `cmj/loa/views/v_emendaloa.py:738`, `cmj/loa/views/v_emendaloa.py:83-85`,
   `cmj/loa/models/m_emendaloa.py:62-69`.
 - LOA-LST-008 [observado] A lista é paginada de 10 em 10 e os links de página repetem os parâmetros
   de filtro da URL. Evidência: `sapl/crud/base.py:441`, `sapl/crud/base.py:595-598`,
@@ -110,7 +110,7 @@ mesma view, entram só no que afeta esta tela.
   `_templates/v2018/loa/emendaloa_filter.html:43-54`.
 - LOA-LST-010 [observado] O título da tela é "Emendas Impositivas/Modificativas à LOA <ano>" seguido
   da epígrafe curta da matéria da LOA, quando existe. O título padrão do CRUD é removido do contexto.
-  Evidência: `cmj/loa/views/v_emendaloa.py:229-232`, `cmj/loa/views/v_emendaloa.py:749`,
+  Evidência: `cmj/loa/views/v_emendaloa.py:229-232`, `cmj/loa/views/v_emendaloa.py:745`,
   `_templates/v2018/base.html:75-77`.
 - LOA-LST-011 [observado] O template usado é `loa/emendaloa_filter.html`, pelo sufixo `_filter` do
   `FilterView`, que vem antes do CRUD na herança. Evidência: `cmj/loa/views/v_emendaloa.py:148`;
@@ -247,21 +247,21 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-020 [observado] O formulário usa GET e tem dois blocos: "Pesquisa de Emendas Parlamentares"
   (parlamentares, entidade, unidade, fase, tipo, autoria e busca por termos) e "Totalização e
   Agrupamento" (totalização, via de totalização, quebra de página e botão "Exportar"). Evidência:
-  `cmj/loa/forms/f_emendaloa.py:1018-1099`.
+  `cmj/loa/forms/f_emendaloa.py:1017-1098`.
 - LOA-LST-021 [observado] Filtros diferentes se combinam com E. Dentro de `tipo`, de `fase` e de
   `parlamentares`, os valores marcados se combinam com OU. Evidência:
-  `cmj/loa/forms/f_emendaloa.py:727-739`, `cmj/loa/forms/f_emendaloa.py:961-971`; SQL com `AND` entre
+  `cmj/loa/forms/f_emendaloa.py:727-739`, `cmj/loa/forms/f_emendaloa.py:960-970`; SQL com `AND` entre
   os filtros (executado).
 - LOA-LST-022 [observado] `parlamentares` oferece os parlamentares da LOA; quando a matéria da LOA já
   virou norma, só os que têm emenda. O filtro mantém a emenda que tenha ao menos um dos marcados.
   Evidência: `cmj/loa/forms/f_mixins.py:12-20`, `cmj/loa/forms/f_emendaloa.py:790-795`,
-  `cmj/loa/forms/f_emendaloa.py:961-971`.
+  `cmj/loa/forms/f_emendaloa.py:960-970`.
 - LOA-LST-023 [observado] Cada parlamentar aparece como foto: o HTML do formulário é reescrito por
   expressão regular depois de renderizado, com uma consulta por parlamentar. Evidência:
-  `cmj/loa/forms/f_emendaloa.py:906-959`.
+  `cmj/loa/forms/f_emendaloa.py:905-958`.
 - LOA-LST-024 [implementado] `fase` oferece 25, 30, 40, 50, 60 e 99 quando a matéria da LOA já tem
   norma jurídica, e 10, 12, 15, 17 e 20 quando ainda não tem. A fase -10 nunca é oferecida. É o mesmo
-  critério da visibilidade (LOA-LST-006). Evidência: `cmj/loa/forms/f_emendaloa.py:1104-1110`,
+  critério da visibilidade (LOA-LST-006). Evidência: `cmj/loa/forms/f_emendaloa.py:1103-1109`,
   `cmj/loa/models/m_emendaloa.py:89-105`. Testes: `test_loa_com_norma_oferece_fases_de_25_em_diante`,
   `test_loa_sem_norma_oferece_fases_ate_20`; a LOA 2026, com norma, ofereceu 25 a 99, e a LOA 2027,
   sem norma, 10 a 20 (executado).
@@ -278,15 +278,15 @@ mesma view, entram só no que afeta esta tela.
   `cmj/loa/views/v_emendaloa.py:234-243`. Teste: `test_loa_sem_materia_nao_abre_a_listagem`; na base
   de desenvolvimento não há LOA sem matéria.
 - LOA-LST-026 [observado] `tipo` oferece Em.Imp. Saúde, Em.Imp. Áreas Diversas e Emenda Modificativa.
-  Evidência: `cmj/loa/forms/f_emendaloa.py:727-732`, `cmj/loa/forms/f_emendaloa.py:1111`.
+  Evidência: `cmj/loa/forms/f_emendaloa.py:727-732`, `cmj/loa/forms/f_emendaloa.py:1110`.
 - LOA-LST-027 [observado] `autoria` tem "Ambas" (padrão, sem filtro), "Individual" (exatamente um
   parlamentar na emenda) e "Coletiva" (mais de um). A contagem considera todos os parlamentares da
   emenda, independentemente do filtro `parlamentares`. Evidência:
-  `cmj/loa/forms/f_emendaloa.py:741-753`, `cmj/loa/forms/f_emendaloa.py:993-1011`.
-- LOA-LST-028 [acordado] "Busca por termos" (parâmetro `finalidade`) separa o texto por espaços e
+  `cmj/loa/forms/f_emendaloa.py:741-753`, `cmj/loa/forms/f_emendaloa.py:992-1010`.
+- LOA-LST-028 [acordado] "Busca por termos" (parâmetro `search`) separa o texto por espaços e
   exige que todos os termos apareçam no campo `search` da emenda, sem diferenciar acentos nem
   maiúsculas. Não pesquisa a coluna `finalidade` diretamente. Evidência:
-  `cmj/loa/forms/f_emendaloa.py:797-801`, `cmj/loa/forms/f_emendaloa.py:982-991`; SQL com
+  `cmj/loa/forms/f_emendaloa.py:797-801`, `cmj/loa/forms/f_emendaloa.py:981-990`; SQL com
   `UPPER(UNACCENT("search")) LIKE` por termo; `saude` e `saúde` devolveram as mesmas 56 emendas
   (executado).
 - LOA-LST-029 [acordado] O campo `search` é montado no `save()` da emenda com a epígrafe curta da
@@ -299,13 +299,12 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-030 [implementado] `entidade` oferece as entidades ativas usadas em emendas da LOA e
   `unidade` as unidades orçamentárias usadas em emendas da LOA; cada um filtra por igualdade. A
   emenda transformada em coletiva (fase -10) não conta (LOA-CRUD-065). Evidência:
-  `cmj/loa/forms/f_emendaloa.py:809-834`, `cmj/loa/forms/f_emendaloa.py:1113-1130`. Teste:
+  `cmj/loa/forms/f_emendaloa.py:809-834`, `cmj/loa/forms/f_emendaloa.py:1112-1129`. Teste:
   `test_filtro_nao_oferece_entidade_nem_unidade_so_da_emenda_transformada_em_coletiva`.
-- LOA-LST-031 [observado] Existe o filtro `indicacao`, por igualdade exata, que não aparece no
-  formulário e só é alcançado pela URL. Evidência: `cmj/loa/forms/f_emendaloa.py:891-903`,
-  `cmj/loa/forms/f_emendaloa.py:1025-1089`; `indicacao: CharFilter:exact` (executado).
+- LOA-LST-031 [retirada] Removida: o filtro `indicacao`, que só era alcançado pela URL e exigia o texto
+  idêntico, saiu em 2026-12-16 (D21).
 - LOA-LST-032 [observado] `agrupamento`, `tipo_agrupamento` e `quebrar_pagina` não filtram: só
-  configuram o PDF. Evidência: `cmj/loa/forms/f_emendaloa.py:973-980`.
+  configuram o PDF. Evidência: `cmj/loa/forms/f_emendaloa.py:972-979`.
 
 ### Cartão da emenda
 
@@ -387,7 +386,7 @@ mesma view, entram só no que afeta esta tela.
   antigos, por `pdf` na query, que o mixin aceita como apelido do formato (CORE-MFO-031); a view
   responde com `application/pdf`, `Content-Disposition: inline`, nome `emendaloa_<ano>.pdf` e
   cabeçalhos contra cabeçalhos contra cache. Evidência: `cmj/loa/views/v_emendaloa.py:155-157`,
-  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:365-366`, `cmj/loa/views/v_emendaloa.py:684-684`. Testes:
+  `cmj/loa/views/v_emendaloa.py:163-164`, `cmj/loa/views/v_emendaloa.py:365-366`, `cmj/loa/views/v_emendaloa.py:680-680`. Testes:
   `test_usuario_logado_gera_pdf_sem_gate`, `test_logado_escolhe_o_formato_sem_recaptcha`; resposta
   `application/pdf`, `inline; filename="emendaloa_2026.pdf"` (executado).
 - LOA-LST-044 [observado] O PDF está disponível a qualquer visitante, com as mesmas regras de
@@ -444,24 +443,24 @@ mesma view, entram só no que afeta esta tela.
   voltou para a tela com a mensagem e registrou a causa (executado, com uma combinação que hoje a
   LOA-LST-088 recusa antes).
 - LOA-LST-047 [implementado] O título é "Listagem Geral das Emendas". Abaixo dele, "FILTROS
-  APLICADOS" lista todo filtro que muda o conteúdo: parlamentares, busca por termos, tipos, fases,
+  APLICADOS" lista todo filtro que muda o conteúdo: parlamentares, busca por termos (com o rótulo "Termos Buscados"), tipos, fases,
   entidade (pelo nome fantasia), unidade orçamentária ("código - especificação"), autoria (só quando
-  é "Individual" ou "Coletiva") e `indicacao` (quando vem pela URL). Os textos entram escapados
-  (LOA-LST-049). Evidência: `cmj/loa/views/v_emendaloa.py:498-544`. Testes:
-  `test_pdf_informa_entidade_unidade_autoria_e_indicacao`, `test_pdf_nao_informa_autoria_ambas`; com
-  `fase=40&autoria=individual`, entidade e unidade na LOA 2026, o PDF informou os quatro filtros
+  é "Individual" ou "Coletiva"). Os textos entram escapados
+  (LOA-LST-049). Evidência: `cmj/loa/views/v_emendaloa.py:498-540`. Testes:
+  `test_pdf_informa_entidade_unidade_e_autoria`, `test_pdf_informa_os_termos_buscados`, `test_pdf_nao_informa_autoria_ambas`; com
+  `fase=40&autoria=individual`, entidade e unidade na LOA 2026, o PDF informou os filtros
   (executado).
 - LOA-LST-048 [observado] Cada linha de emenda mostra: epígrafe curta da matéria ou "Emenda em
   Elaboração", com link para o detalhe; tipo; autoria; indicação; e a finalidade formatada. O valor é
   o valor original da emenda (`str_valor`). O rodapé informa que o relatório não contempla os
-  Registros de Ajuste Técnico. Evidência: `cmj/loa/views/v_emendaloa.py:556-601`,
-  `cmj/loa/views/v_emendaloa.py:621`, `cmj/loa/views/v_emendaloa.py:677`,
+  Registros de Ajuste Técnico. Evidência: `cmj/loa/views/v_emendaloa.py:552-597`,
+  `cmj/loa/views/v_emendaloa.py:617`, `cmj/loa/views/v_emendaloa.py:673`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:122-131`.
 - LOA-LST-089 [implementado] O PDF mostra o valor original mesmo da emenda cujo valor final é zero
   (LOA-FASE-061 e LOA-FASE-044), mas sinaliza a linha dela, logo abaixo da autoria: "Possui ajuste
   técnico, não contemplado neste relatório." quando há ajuste técnico, ou "Em impedimento técnico."
   na fase 40 sem ajuste. Os totais não mudam. Vale com e sem totalização. Evidência:
-  `cmj/loa/views/v_emendaloa.py:584-586`, `cmj/loa/services/s_listagem_emendas.py:392-404`, `cmj/loa/services/s_listagem_emendas.py:326-331`,
+  `cmj/loa/views/v_emendaloa.py:580-582`, `cmj/loa/services/s_listagem_emendas.py:392-404`, `cmj/loa/services/s_listagem_emendas.py:326-331`,
   `_templates/v2018/css/emendaloa-list.css:65-69`. Teste:
   `test_pdf_sinaliza_ajuste_e_impedimento_tecnico_e_mantem_valor_original`; na LOA 2026, as 9
   emendas com ajuste de um parlamentar nas fases 40 e 50 saíram com o aviso de ajuste e total de
@@ -469,8 +468,8 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-049 [implementado] Todo texto que vem da URL ou do banco entra escapado no HTML do PDF:
   filtros aplicados, epígrafe, tipo, autoria, indicação, finalidade, títulos dos grupos e registros
   contábeis. Marcação HTML nesses textos sai como texto no PDF. Evidência:
-  `cmj/loa/views/v_emendaloa.py:500-541`, `cmj/loa/views/v_emendaloa.py:556-601`,
-  `cmj/loa/views/v_emendaloa.py:650-662`, `cmj/loa/views/v_emendaloa.py:684`. Testes:
+  `cmj/loa/views/v_emendaloa.py:500-537`, `cmj/loa/views/v_emendaloa.py:552-597`,
+  `cmj/loa/views/v_emendaloa.py:646-658`, `cmj/loa/views/v_emendaloa.py:680`. Testes:
   `test_pdf_anonimo_escapa_a_busca_por_termos`, `test_pdf_escapa_indicacao_e_finalidade_da_emenda`,
   `test_pdf_agrupado_escapa_titulo_do_grupo`.
 - LOA-LST-082 [implementado] O HTML de todo PDF gerado pelo projeto com WeasyPrint só busca
@@ -547,7 +546,7 @@ mesma view, entram só no que afeta esta tela.
   para o PDF e o XLSX; a view só monta o HTML do PDF. O XLSX se chama `emendaloa_<ano>.xlsx`, sai
   como anexo e lê as relações das emendas e o texto das despesas em lote: na LOA 2026, sem
   totalização, 32 consultas e 0,3 s. Evidência: `cmj/loa/services/s_listagem_emendas.py:313-389`,
-  `cmj/loa/views/v_emendaloa.py:354-383`, `cmj/loa/views/v_emendaloa.py:604-731`,
+  `cmj/loa/views/v_emendaloa.py:354-383`, `cmj/loa/views/v_emendaloa.py:600-727`,
   `cmj/loa/services/s_listagem_emendas.py:407-419`,
   `cmj/loa/services/s_listagem_emendas.py:645-675`. Testes:
   `test_logado_escolhe_o_formato_sem_recaptcha`,
@@ -556,14 +555,14 @@ mesma view, entram só no que afeta esta tela.
   HTML do PDF de 13 combinações de filtros e totalização, como anônimo e como superusuário, saiu
   idêntico ao de antes da mudança, byte a byte (executado).
 - LOA-LST-050 [observado] Sem emenda no resultado e sem totalização, o PDF mostra "Nenhuma Emenda
-  encontrada a partir dos filtros aplicados.". Evidência: `cmj/loa/views/v_emendaloa.py:610-611`,
+  encontrada a partir dos filtros aplicados.". Evidência: `cmj/loa/views/v_emendaloa.py:606-607`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:139-143`; PDF de
-  `?fase=25&finalidade=termoinexistentexyz` na LOA 2026 (executado).
+  `?fase=25&search=termoinexistentexyz` na LOA 2026 (executado).
 - LOA-LST-080 [implementado] Nesse caso o título sai "Listagem Geral das Emendas", sem marcador: o
   `{}` do título é limpo antes do retorno do resultado vazio. Evidência:
-  `cmj/loa/views/v_emendaloa.py:498`, `cmj/loa/views/v_emendaloa.py:606-611`. Teste:
+  `cmj/loa/views/v_emendaloa.py:498`, `cmj/loa/views/v_emendaloa.py:602-607`. Teste:
   `test_pdf_sem_resultado_tem_titulo_sem_marcador`; texto extraído do PDF de
-  `?fase=25&finalidade=termoinexistentexyz` na LOA 2026 (executado).
+  `?fase=25&search=termoinexistentexyz` na LOA 2026 (executado).
 - LOA-LST-081 [implementado] Na finalidade exibida no cartão, no PDF e na API, os marcadores
   `{bairro}`, `{entidade}` e `{entidade__nome_fantasia}` são trocados pelo valor correspondente da
   emenda, em maiúsculas; qualquer outro marcador sai vazio. São os marcadores do texto de ajuda do
@@ -577,8 +576,8 @@ mesma view, entram só no que afeta esta tela.
 
 - LOA-LST-051 [observado] Sem `agrupamento`, o PDF tem uma tabela única com as colunas "Emendas" e
   "Valores", ordenada pelo número da matéria, com "Soma das Emendas" e "Total" iguais à soma de
-  `valor` das emendas filtradas. Evidência: `cmj/loa/views/v_emendaloa.py:604-635`,
-  `cmj/loa/services/s_listagem_emendas.py:381-389`, `cmj/loa/views/v_emendaloa.py:729-731`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
+  `valor` das emendas filtradas. Evidência: `cmj/loa/views/v_emendaloa.py:600-631`,
+  `cmj/loa/services/s_listagem_emendas.py:381-389`, `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:66-81`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:104-108`; 7 emendas da fase 40, total 108.369,25,
   igual à soma no banco (executado).
 
@@ -603,7 +602,7 @@ mesma view, entram só no que afeta esta tela.
   (executado).
 - LOA-LST-053 [observado] O subtítulo do PDF diz "Via dotações de inserção", "Via dotações de
   dedução" ou, na via do valor da emenda, "Via Entidades / Unidade Orçamentária". Evidência:
-  `cmj/loa/views/v_emendaloa.py:638-646`.
+  `cmj/loa/views/v_emendaloa.py:634-642`.
 - LOA-LST-054 [observado] Nas vias de inserção e de dedução, os grupos vêm dos registros contábeis
   das emendas filtradas com valor positivo (inserção) ou negativo (dedução), agrupados por código e
   especificação de cada dimensão escolhida. A emenda aparece em todos os grupos em que tem registro.
@@ -637,14 +636,14 @@ mesma view, entram só no que afeta esta tela.
   unidades saíram na ordem 15, 03, 16 (executado). Teste: `test_grupo_com_dimensao_vazia_vai_para_o_fim`.
 - LOA-LST-059 [observado] O título do grupo tem uma linha por dimensão, "código - especificação", com
   os códigos alinhados à direita. Dentro do grupo as emendas são ordenadas pelo número da matéria, e
-  as sem matéria vêm primeiro. Evidência: `cmj/loa/views/v_emendaloa.py:648-664`,
+  as sem matéria vêm primeiro. Evidência: `cmj/loa/views/v_emendaloa.py:644-660`,
   `cmj/loa/services/s_listagem_emendas.py:127-136`.
 - LOA-LST-060 [implementado] Em toda listagem totalizada, cada emenda traz abaixo da descrição todos
   os seus registros contábeis ("DOTAÇÕES ORÇAMENTÁRIAS DE ORIGEM(-) E DESTINO(+)"), ordenados por
   valor e com sinal `+` nos positivos, e não só os do grupo: quem lê vê de onde sai e para onde vai o
   recurso. Os valores são alinhados à direita pela largura do maior valor da emenda, com espaços
   depois de `R$`; texto sem espaço é alinhado inteiro, sem depender do formato do `__str__` do
-  registro. Evidência: `cmj/loa/views/v_emendaloa.py:49-56`, `cmj/loa/views/v_emendaloa.py:679-702`.
+  registro. Evidência: `cmj/loa/views/v_emendaloa.py:49-56`, `cmj/loa/views/v_emendaloa.py:675-698`.
   Testes: `test_emenda_lista_todos_os_seus_registros_nao_so_os_do_grupo`,
   `test_alinhar_valor_da_o_mesmo_texto_do_alinhamento_antigo`,
   `test_alinhar_valor_sem_espaco_alinha_o_texto_inteiro`; na LOA 2026, o HTML de três PDFs
@@ -669,12 +668,12 @@ mesma view, entram só no que afeta esta tela.
   que apareça em mais de um agrupamento". Emendas sem registro contábil não aparecem nas vias de
   inserção e de dedução, e por isso também não entram no total delas. Evidência:
   `cmj/loa/services/s_listagem_emendas.py:362-371`,
-  `cmj/loa/views/v_emendaloa.py:729-731`, `_templates/v2018/loa/pdf/emendaloa_list.html:107-120`. Teste:
+  `cmj/loa/views/v_emendaloa.py:725-727`, `_templates/v2018/loa/pdf/emendaloa_list.html:107-120`. Teste:
   `test_total_soma_cada_emenda_uma_vez_e_e_positivo`; fase 40 da LOA 2026 por unidade: total de
   108.369,25 nas três vias, igual à soma das emendas (executado). Na base de dev, em todas as emendas
   com registro, as inserções somam o valor da emenda e as deduções somam o valor negativo.
 - LOA-LST-063 [observado] Com "Quebrar página a cada mudança de agrupamento", cada grupo começa em
-  página nova. Evidência: `cmj/loa/views/v_emendaloa.py:553`,
+  página nova. Evidência: `cmj/loa/views/v_emendaloa.py:549`,
   `_templates/v2018/loa/pdf/emendaloa_list.html:133-137`, `_templates/v2018/css/emendaloa-list.css:33-35`;
   três grupos em três páginas (executado).
 
@@ -686,7 +685,7 @@ mesma view, entram só no que afeta esta tela.
   `_frontend/v2018/vue.config.js:67-68`.
 - LOA-LST-065 [observado] O JavaScript da listagem só é ativado se o contêiner da página tiver as
   classes `container-loa` e `emendaloa-list`, que vêm da variável de contexto `path`. Evidência:
-  `cmj/loa/views/v_mixins.py:8-9`, `cmj/loa/views/v_emendaloa.py:746-747`,
+  `cmj/loa/views/v_mixins.py:8-9`, `cmj/loa/views/v_emendaloa.py:742-743`,
   `_templates/v2018/base.html:67`, `_frontend/v2018/src/__apps/loa/main.js:13-17`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaCRUD.js:7-14`; a página veio com
   `class="container emendaloa-list container container-loa container-box"` (executado).
@@ -699,7 +698,7 @@ mesma view, entram só no que afeta esta tela.
   o formulário POST de registro das emendas liberadas (LOA-LST-016) fica no mesmo container, e
   "Filtrar" ou Enter na busca nunca o enviam nem abrem a confirmação dele. Evidência:
   `_frontend/v2018/src/__apps/loa/scss/loa.scss:97-99`, `sapl/crispy_layout_mixin.py:51-74`,
-  `cmj/loa/forms/f_emendaloa.py:1018-1024`, `cmj/loa/forms/f_emendaloa.py:1094-1098`,
+  `cmj/loa/forms/f_emendaloa.py:1017-1023`, `cmj/loa/forms/f_emendaloa.py:1093-1097`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js:2-8`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js:17-20`,
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js:67-81`. Testes:
@@ -729,7 +728,7 @@ mesma view, entram só no que afeta esta tela.
   alterados e ainda não aplicados com "Filtrar": o arquivo reflete o que está marcado no formulário
   no momento do clique. A listagem fica como estava, sem mensagem de carregamento. O que a view
   devolver no lugar do arquivo (tela com filtro inválido ou com erro na geração) também aparece na
-  nova aba. Evidência: `cmj/loa/forms/f_emendaloa.py:1071-1081`. Teste:
+  nova aba. Evidência: `cmj/loa/forms/f_emendaloa.py:1070-1080`. Teste:
   `test_exportar_abre_em_nova_aba`, que cobre a marcação do servidor; na LOA 2026, o botão saiu com `formtarget="_blank"` (executado). O script
   não foi executado (sem navegador), e a remoção da mensagem só chega à produção com o rebuild do
   `dist/` (LOA-LST-078).
@@ -737,9 +736,9 @@ mesma view, entram só no que afeta esta tela.
   foto ao marcar o checkbox, que fica escondido. Evidência:
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js:52-64`,
   `_frontend/v2018/src/__apps/loa/scss/loa.scss:97-99`. A foto do parlamentar que já vem marcado
-  na URL é destacada pelo servidor (`cmj/loa/forms/f_emendaloa.py:906-959`).
+  na URL é destacada pelo servidor (`cmj/loa/forms/f_emendaloa.py:905-958`).
 - LOA-LST-073 [observado] O script depende de nomes e marcação gerados pelo backend: `name` dos
-  campos `agrupamento`, `tipo_agrupamento` e `finalidade`, os valores `sem_registro`,
+  campos `agrupamento`, `tipo_agrupamento` e `search`, os valores `sem_registro`,
   `despesa__unidade` e `entidade`, o id `div_id_parlamentares`, a classe `btn-filtrar` dentro do
   formulário e a ordem das opções de `agrupamento` (a segunda é unidade). Evidência:
   `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaList.js:22-81`,
@@ -781,7 +780,7 @@ texto do usuário.
 
 ## Dúvidas
 
-D21 é pendência adiada, que envolve mais do que esta tela; as demais estão resolvidas.
+Todas estão resolvidas.
 
 - D2. Resolvida em 2026-11-20: LOA-LST-005, LOA-LST-006 e LOA-LST-083.
 - D3. Resolvida em 2026-11-20: LOA-LST-055.
@@ -802,9 +801,7 @@ D21 é pendência adiada, que envolve mais do que esta tela; as demais estão re
 - D18. Resolvida em 2026-11-20: LOA-LST-066 e LOA-LST-074.
 - D19. Resolvida em 2026-11-20: LOA-LST-071.
 - D20. Resolvida em 2026-11-20: mantido como está (LOA-LST-028 e LOA-LST-029).
-- D21. Pendência, adiada em 2026-11-20: envolve mais do que esta tela e não será resolvida agora.
-  O filtro `indicacao` existe só pela URL e exige texto idêntico (LOA-LST-031). Deve ser
-  removido ou ganhar campo na tela? Se for removido, sai também da LOA-LST-047.
+- D21. Resolvida em 2026-12-16, com a remoção do filtro: LOA-LST-031 e LOA-LST-047.
 - D22. Resolvida em 2026-11-20: LOA-LST-039.
 - D23. Resolvida em 2026-11-20: LOA-LST-003, LOA-LST-005 e LOA-LST-006.
 - D24. Resolvida por verificação em 2026-11-20: o CSS aninhado de `emendaloa-list.css` é aplicado pelo

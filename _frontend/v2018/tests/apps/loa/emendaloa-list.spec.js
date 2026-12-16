@@ -12,7 +12,7 @@ const montarTela = () => {
         <button type="submit" name="registrar" value="1">Registrar Emendas Liberadas</button>
       </form>
       <form method="get" class="container form-filter-emendaloa">
-        <input type="text" name="finalidade">
+        <input type="text" name="search">
         <input type="text" name="outro">
         <button type="button" class="btn-filtrar">Filtrar</button>
       </form>
@@ -41,7 +41,7 @@ describe('listagem de emendas da LOA', () => {
 
     new EmendaLoaList(container) // eslint-disable-line no-new
     container.find('button.btn-filtrar').trigger('click')
-    enter(container.find('input[name="finalidade"]'))
+    enter(container.find('input[name="search"]'))
     enter(container.find('input[name="outro"]'))
 
     expect(enviados).toEqual(['container form-filter-emendaloa', 'container form-filter-emendaloa'])
