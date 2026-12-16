@@ -91,7 +91,7 @@ na LOA 2026 (497 itens): resumo, 9 a 14 consultas ao banco; dashboard, 11; pági
   ajustes, depois do `return`, saiu do model. Evidência:
   `cmj/loa/services/s_prestacaoconta.py:228-237`,
   `cmj/loa/services/s_prestacaoconta.py:311-315`,
-  `cmj/loa/models/m_emendaloa.py:607-618`.
+  `cmj/loa/models/m_emendaloa.py:617-628`.
 - LOA-PCC-011 [implementado] O valor de um registro de ajuste é a soma das partes por parlamentar;
   em
   impedimento (fase 40) é zero. É o que `RegistroAjusteLoa.valor_computado` faz hoje. Um ajuste
@@ -243,7 +243,7 @@ na LOA 2026 (497 itens): resumo, 9 a 14 consultas ao banco; dashboard, 11; pági
   consultas do mecanismo genérico (API-SER-026). Evidência:
   `cmj/api/loa/serializers/__init__.py:24-76`, `cmj/api/loa/serializers/__init__.py:78-98`,
   `cmj/api/loa/views/emendaloa.py:61-67`, `cmj/api/loa/views/registroajusteloa.py:13-14`,
-  `cmj/loa/models/m_emendaloa.py:608-618`.
+  `cmj/loa/models/m_emendaloa.py:618-628`.
 
 ### Formato
 

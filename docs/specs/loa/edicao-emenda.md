@@ -125,7 +125,7 @@ A decisão de quais campos o usuário pode alterar fica em `EmendaLoaService`
   formulário. Antes, o POST gravava os novos valores dos parlamentares depois do `sync()` e deixava o
   valor e os registros desatualizados. O reajuste depende do `sync()` (LOA-EMD-031), que roda com a
   LOA em tramitação. Esse é sempre o caso na fase 17: quando a LOA sai de tramitação, todas as
-  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:692-776`,
+  emendas já passaram da fase 20. Evidência: `cmj/loa/models/m_emendaloa.py:702-786`,
   `cmj/loa/forms/f_emendaloa.py:708-711`.
 
 ### Registros contábeis na fase 10 (D13 de edicao-agrupamento.md, decidida em 2026-12-02)
@@ -147,8 +147,8 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
   - Sem despesa padrão na LOA, os registros ficam vazios. A modificativa segue LOA-EMD-031: o
     `sync()` apaga os registros dela em toda gravação.
   - Depende do `sync()`, que roda com a LOA em tramitação (LOA-EMD-031).
-  - Evidência: `EmendaLoaService.refaz_registros` (`cmj/loa/services/s_emendaloa.py:340-379`),
-    `cmj/loa/models/m_emendaloa.py:711-712`.
+  - Evidência: `EmendaLoaService.refaz_registros` (`cmj/loa/services/s_emendaloa.py:351-390`),
+    `cmj/loa/models/m_emendaloa.py:721-722`.
 
 ### Criação (D1, decidida em 2026-11-20)
 
@@ -327,7 +327,7 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
 ### Efeito do save() no model
 
 - LOA-EMD-030 [observado] Todo `save()` copia a especificação da unidade para `indicacao` e, no fim,
-  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:778-809`.
+  chama `loa.update_disponibilidades()`. Evidência: `cmj/loa/models/m_emendaloa.py:788-819`.
 - LOA-EMD-031 [observado] Enquanto a LOA tem matéria e ainda não tem norma jurídica, o `save()` de uma
   emenda existente chama `sync()`, que tem estes efeitos:
   - **Emenda impositiva:**
@@ -341,7 +341,7 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
       - sem registros, é criada uma dedução na despesa padrão da LOA, conforme a área da unidade.
   - **Emenda modificativa:** os registros são apagados e o Valor Global é dividido igualmente entre
     os parlamentares.
-  - Evidência: `cmj/loa/models/m_emendaloa.py:692-776`, `cmj/loa/models/m_emendaloa.py:790-796`.
+  - Evidência: `cmj/loa/models/m_emendaloa.py:702-786`, `cmj/loa/models/m_emendaloa.py:800-806`.
 
 ### Frontend: criação
 
@@ -452,7 +452,7 @@ A emenda que volta para a fase 10 sai do agrupamento com os registros que tinha 
   - inserções + deduções;
   - Valor Global − inserções.
   - Evidência: `_frontend/v2018/src/__apps/loa/emenda/EmendaLoaUpdate.js:223-249`,
-    `cmj/loa/models/m_emendaloa.py:812-833`.
+    `cmj/loa/models/m_emendaloa.py:822-843`.
 
 ## Dúvidas
 

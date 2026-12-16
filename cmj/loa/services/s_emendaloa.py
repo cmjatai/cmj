@@ -281,6 +281,17 @@ class EmendaLoaService:
     # LOA-LST-081: as chaves {marcador} que a finalidade pode usar
     MARCADORES_FINALIDADE = ("bairro", "entidade", "entidade__nome_fantasia")
 
+    # LOA-LST-100: o rótulo do acréscimo de 2027 em diante, quando escrito à mão
+    ROTULOS_DE_BENEFICIADO = {
+        "entidade": re.compile(r"\bentidades?\s+beneficiadas?\s*:", re.IGNORECASE),
+        "bairro": re.compile(r"\blocalidades?\s+beneficiadas?\s*:", re.IGNORECASE),
+    }
+
+    def tem_rotulo_de_beneficiado(self, texto, campo):
+        """Diz se ``texto`` já traz o rótulo de beneficiado de ``campo``, que é
+        ``entidade`` ou ``bairro`` (LOA-LST-100)."""
+        return bool(self.ROTULOS_DE_BENEFICIADO[campo].search(texto or ""))
+
     def substituir_marcadores(self, emenda, texto):
         """Troca as chaves ``{marcador}`` de ``texto`` pelos valores de ``emenda``, em
         maiúsculas (LOA-LST-081 e LOA-AGR-097).

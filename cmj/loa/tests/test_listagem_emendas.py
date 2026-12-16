@@ -22,6 +22,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from model_mommy import mommy
 
+from cmj.core.models import Bairro
 from cmj.loa.models import (
     AgrupamentoEmendaLoa,
     Despesa,
@@ -213,6 +214,45 @@ def test_finalidade_substitui_marcadores_permitidos(make_emenda):
     )
 
     assert emenda.finalidade_format == "Apoio à CASA ABRIGO."
+
+
+@pytest.mark.spec("LOA-LST-100")
+@pytest.mark.parametrize(
+    "finalidade",
+    [
+        "Apoio. Entidade beneficiada: Abrigo. Localidade beneficiada: Centro.",
+        "Apoio (ENTIDADES BENEFICIADAS : Abrigo) (localidades beneficiadas: Centro)",
+    ],
+)
+def test_finalidade_nao_repete_o_rotulo_escrito_a_mao(make_emenda, loa, finalidade):
+    loa.ano = 2027
+    loa.save()
+    emenda = make_emenda(
+        entidade=mommy.make(Entidade, nome_fantasia="Casa Abrigo"),
+        bairro=mommy.make(Bairro, nome="Vila Progresso"),
+        finalidade=finalidade,
+    )
+
+    assert emenda.finalidade_format == f"{finalidade.rstrip('.')}."
+
+
+@pytest.mark.spec("LOA-LST-100")
+def test_finalidade_acrescenta_o_beneficiado_sem_rotulo(make_emenda, loa):
+    loa.ano = 2027
+    loa.save()
+    entidade = mommy.make(Entidade, nome_fantasia="Casa Abrigo")
+    bairro = mommy.make(Bairro, nome="Vila Progresso")
+    emenda = make_emenda(
+        entidade=entidade,
+        bairro=bairro,
+        # sem os dois pontos, não é o rótulo; e o rótulo vale só para o seu campo
+        finalidade="Apoio à entidade beneficiada. Localidade beneficiada: Centro",
+    )
+
+    assert emenda.finalidade_format == (
+        "Apoio à entidade beneficiada. Localidade beneficiada: Centro. "
+        f"Entidade beneficiada: {entidade}."
+    )
 
 
 @pytest.mark.spec("LOA-LST-019")

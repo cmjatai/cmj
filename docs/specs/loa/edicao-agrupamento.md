@@ -288,7 +288,7 @@ A finalidade da emenda aceita as chaves `{bairro}`, `{entidade}` e `{entidade__n
     continuam com as chaves (LOA-AGR-071).
   - A regra fica em `AgrupamentoService.finalidades_da_previa`, que monta uma emenda não gravada
     com a LOA, a unidade, a entidade e o bairro da coletiva, e a view da prévia só a chama.
-  - Evidência: `cmj/loa/services/s_agrupamento.py:89-125`, `cmj/loa/services/s_emendaloa.py:280-312`,
+  - Evidência: `cmj/loa/services/s_agrupamento.py:89-125`, `cmj/loa/services/s_emendaloa.py:280-323`,
     `cmj/api/loa/views/agrupamento.py:289-292`,
     `_templates/v2018/loa/pdf/agrupamento_preview.html:87-90`,
     `_templates/v2018/loa/pdf/agrupamento_preview.html:103-106`.
@@ -398,8 +398,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
     da emenda. `QuerySet.update()` não passa por ele.
   - Sem rota nova: quem leva a emenda à fase 10 continua sujeito às permissões de LOA-FASE-052,
     063 e 065 de `docs/specs/loa/fases-emenda.md`. O vínculo é apagado sem ler dados do cliente.
-  - Evidência: `cmj/loa/services/s_emendaloa.py:381-398`, `cmj/loa/models/m_emendaloa.py:795`,
-    `cmj/loa/models/m_emendaloa.py:808`.
+  - Evidência: `cmj/loa/services/s_emendaloa.py:392-409`, `cmj/loa/models/m_emendaloa.py:805`,
+    `cmj/loa/models/m_emendaloa.py:818`.
 
 ### Percentual com 7 casas decimais (pedidos de 2026-12-03 e 2026-12-04, D15)
 

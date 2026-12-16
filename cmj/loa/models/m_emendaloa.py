@@ -586,13 +586,23 @@ class EmendaLoa(CmjSearchMixin):
 
             # TODO: associação para 2027 em diante.
             if self.loa.ano >= 2027:
-                if self.entidade and not chave_entidade_presente:
+                if (
+                    self.entidade
+                    and not chave_entidade_presente
+                    and not self.service.tem_rotulo_de_beneficiado(
+                        finalidade, "entidade"
+                    )
+                ):
                     finalidade += f". Entidade beneficiada: {self.entidade}."
 
                 finalidade = finalidade.rstrip(" ")
                 finalidade = finalidade.rstrip(".")
 
-                if self.bairro and not chave_bairro_presente:
+                if (
+                    self.bairro
+                    and not chave_bairro_presente
+                    and not self.service.tem_rotulo_de_beneficiado(finalidade, "bairro")
+                ):
                     finalidade += f". Localidade beneficiada: {self.bairro}."
 
             if finalidade and finalidade[-1] != ".":

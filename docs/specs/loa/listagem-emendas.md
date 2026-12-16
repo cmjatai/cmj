@@ -54,7 +54,7 @@ mesma view, entram só no que afeta esta tela.
   usuário não pode ver respondem 404 na lista, na exportação, no ZIP e no registro, antes até da
   página de escolha e da verificação reCAPTCHA (LOA-LST-085 e 092). Assim, o formulário não mostra parlamentares, entidades e unidades
   de LOA que o usuário não pode ver. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
-  `cmj/loa/services/s_emendaloa.py:425-459`. Testes: `test_loa_inexistente_responde_404`,
+  `cmj/loa/services/s_emendaloa.py:436-470`. Testes: `test_loa_inexistente_responde_404`,
   `test_anonimo_recebe_404_em_loa_nao_publicada`; na base de desenvolvimento,
   `/loa/999999/emendaloa` respondeu 404 na lista e com `?pdf` (executado).
 - LOA-LST-004 [observado] São listadas as emendas da LOA da URL com `fase > 0`: o manager padrão
@@ -62,14 +62,14 @@ mesma view, entram só no que afeta esta tela.
   `cmj/loa/models/m_emendaloa.py:35-39`; SQL com `"fase" > 0 AND "loa_id" = 1` (executado).
 - LOA-LST-005 [implementado] Para usuário anônimo, LOA não publicada responde 404 (LOA-LST-003), e a
   lista só traz emendas de LOA com `publicado=True`. Evidência: `cmj/loa/views/v_emendaloa.py:234-243`,
-  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:425-459`. Teste:
+  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:436-470`. Teste:
   `test_anonimo_recebe_404_em_loa_nao_publicada`, para a lista, `?pdf`, `?zip` e `?registrar`.
 - LOA-LST-006 [implementado] Em LOA publicada, qualquer usuário vê as emendas de todas as fases e de
   todos os autores. Em LOA não publicada, a conta comum recebe 404; o operador de autor vê todas se
   a matéria da LOA ainda não virou norma, e recebe 404 se já virou; quem tem
   `loa.emendaloa_full_editor`, e portanto o superusuário, vê todas. É a mesma regra da lista de
   LOAs, concentrada em `EmendaLoa.service.loas_visiveis`. Evidência:
-  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:425-459`,
+  `cmj/loa/views/v_emendaloa.py:736-738`, `cmj/loa/services/s_emendaloa.py:436-470`,
   `cmj/loa/views/v_loa.py:134-151`. Testes: `test_conta_comum_recebe_404_em_loa_nao_publicada`,
   `test_operador_e_contabilidade_veem_loa_nao_publicada`,
   `test_operador_recebe_404_em_loa_nao_publicada_cuja_materia_virou_norma`,
@@ -142,7 +142,7 @@ mesma view, entram só no que afeta esta tela.
   esse autor. O botão do ZIP aparece também para o responsável pelas Emendas Coletivas da LOA
   (LOA-LST-096); o de registro, não. Essa checagem ignora os filtros da tela. Evidência:
   `cmj/loa/views/v_emendaloa.py:166-210`, `cmj/loa/views/v_emendaloa.py:212-227`,
-  `cmj/loa/services/s_emendaloa.py:481-508`,
+  `cmj/loa/services/s_emendaloa.py:492-519`,
   `_templates/v2018/loa/emendaloa_filter.html:14-36`. Teste:
   `test_botoes_de_registro_consideram_as_emendas_dos_operadores_do_autor`; presentes para um
   operador e ausentes para anônimo e usuário comum (executado).
@@ -167,7 +167,7 @@ mesma view, entram só no que afeta esta tela.
   `test_registro_do_operador_vai_para_a_lista_de_proposicoes`; na LOA 2026, anônimo e conta comum
   voltaram para `/loa/2026/emendaloa` com o aviso, sem disparar o registro (executado). O registro
   gera o PDF de cada emenda no processo, por `EmendaLoa.service.documento_pdf`, sem requisição HTTP, e
-  funciona também em LOA não publicada (`cmj/loa/models/m_emendaloa.py:854-879`, teste
+  funciona também em LOA não publicada (`cmj/loa/models/m_emendaloa.py:864-889`, teste
   `test_registro_pela_listagem_gera_pdf_sem_http_em_loa_nao_publicada`).
 - LOA-LST-097 [implementado] O registro em lote (LOA-LST-016) tem duas etapas. Na primeira, o
   documento de cada emenda do lote é ajustado (LOA-LST-098) por uma task própria na fila `cq_base`,
@@ -184,14 +184,14 @@ mesma view, entram só no que afeta esta tela.
   marca ser retirada à mão. Evidência: `cmj/loa/services/s_registro_proposicoes.py:266-281`,
   `cmj/loa/services/s_registro_proposicoes.py:231-245`,
   `cmj/loa/services/s_registro_proposicoes.py:137-211`, `cmj/loa/tasks.py:16-41`,
-  `cmj/loa/models/m_emendaloa.py:936-939`.
+  `cmj/loa/models/m_emendaloa.py:946-949`.
 - LOA-LST-098 [implementado] O ajuste do documento sobe o espaçamento das linhas de 5 em 5 enquanto o
   PDF cabe numa página e desce de 1 em 1 depois que passa, sem gravar a emenda a cada tentativa;
   antes gravava, com auditoria, índice e aviso de WebSocket em cada gravação (na LOA 2027, até 32
   gravações e 33 renderizações por emenda). O estilo final e o PDF são os mesmos de antes: quando o
   texto de fechamento já está na última página, o estilo fica 1 abaixo do espaçamento do PDF. Fora
   do lote (`retrieve_file_bytes`), o estilo é gravado uma vez, no fim, e só se mudou. Evidência:
-  `cmj/loa/models/m_emendaloa.py:835-922`.
+  `cmj/loa/models/m_emendaloa.py:845-932`.
 - LOA-LST-099 [implementado] No lote, a primeira etapa grava só o `metadata` da emenda (estilo e
   espaçamento do PDF), direto no banco, sem o `save()` da emenda: com a LOA em tramitação, o
   `save()` de uma emenda de agrupamento apaga e recria os registros contábeis de todas as emendas
@@ -209,7 +209,7 @@ mesma view, entram só no que afeta esta tela.
   autor nem o responsável pelas Emendas Coletivas da LOA (LOA-LST-096) recebe `PermissionDenied`.
   Sem emenda disponível, a tela é exibida com a mensagem "Nenhuma
   Emenda Impositiva/Modificativa disponível para download.". Evidência:
-  `cmj/loa/views/v_emendaloa.py:385-402`, `cmj/loa/services/s_emendaloa.py:470-479`.
+  `cmj/loa/views/v_emendaloa.py:385-402`, `cmj/loa/services/s_emendaloa.py:481-490`.
 - LOA-LST-096 [implementado] O responsável pelas Emendas Coletivas da LOA
   (`Loa.responsavel_coletivas`, LOA-FASE-071) vê o botão "Baixar Emendas Liberadas" e baixa o ZIP
   das emendas da LOA de que é dono (`owner`) em fase `LIBERACAO_CONTABIL` (17) ou posterior, o
@@ -220,7 +220,7 @@ mesma view, entram só no que afeta esta tela.
   Emendas Liberadas" não aparece para ele, porque a emenda de dono sem autor não vira proposição
   (LOA-FASE-070). Quem tem as permissões do Operador da LOA mas não é o responsável da LOA continua
   sem o botão e recebe `PermissionDenied`. A regra fica em `EmendaLoaService` (`baixa_zip`,
-  `liberadas_para_zip` e `nome_do_zip`). Evidência: `cmj/loa/services/s_emendaloa.py:463-517`,
+  `liberadas_para_zip` e `nome_do_zip`). Evidência: `cmj/loa/services/s_emendaloa.py:474-528`,
   `cmj/loa/views/v_emendaloa.py:181-210`, `cmj/loa/views/v_emendaloa.py:385-447`. Testes:
   `test_responsavel_pelas_coletivas_ve_o_botao_do_zip_sem_o_de_registro`,
   `test_responsavel_sem_emenda_liberada_nao_ve_o_botao_do_zip`,
@@ -235,7 +235,7 @@ mesma view, entram só no que afeta esta tela.
   `LEIA-ME_emendas_nao_incluidas.txt`, que lista as emendas omitidas (id e epígrafe da matéria) e
   orienta a baixar de novo ou procurar o suporte. Sem falha, esse arquivo não existe. Evidência:
   `cmj/loa/views/v_emendaloa.py:58-71`, `cmj/loa/views/v_emendaloa.py:391-450`,
-  `cmj/loa/services/s_emendaloa.py:541-581`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
+  `cmj/loa/services/s_emendaloa.py:552-592`, `cmj/api/loa/views/emendaloa.py:301`. Testes:
   `test_zip_gera_os_pdfs_no_processo_sem_usar_o_host`,
   `test_zip_omite_emenda_cujo_pdf_falha_e_lista_no_leia_me`, `test_zip_sem_falha_nao_tem_leia_me`,
   `test_documento_pdf_numera_artigos_a_partir_de_1_em_cada_documento`; na LOA 2026, o ZIP do autor
@@ -567,10 +567,20 @@ mesma view, entram só no que afeta esta tela.
   `{bairro}`, `{entidade}` e `{entidade__nome_fantasia}` são trocados pelo valor correspondente da
   emenda, em maiúsculas; qualquer outro marcador sai vazio. São os marcadores do texto de ajuda do
   campo. A troca é `EmendaLoaService.substituir_marcadores`, que a prévia do agrupamento também usa
-  (LOA-AGR-097). Evidência: `cmj/loa/services/s_emendaloa.py:280-312`,
-  `cmj/loa/models/m_emendaloa.py:71-73`, `cmj/loa/models/m_emendaloa.py:567-596`,
+  (LOA-AGR-097). Evidência: `cmj/loa/services/s_emendaloa.py:280-323`,
+  `cmj/loa/models/m_emendaloa.py:71-73`, `cmj/loa/models/m_emendaloa.py:567-606`,
   `cmj/loa/forms/f_emendaloa.py:131`. Testes: `test_finalidade_ignora_marcador_fora_da_lista`,
   `test_finalidade_substitui_marcadores_permitidos`.
+- LOA-LST-100 [implementado] Na LOA de 2027 em diante, a finalidade formatada ganha no fim "Entidade
+  beneficiada: <entidade>." e "Localidade beneficiada: <bairro>.", quando a emenda tem o campo e o
+  texto não cita o marcador dele (LOA-LST-081). O acréscimo também não é feito quando o texto já traz
+  o rótulo escrito à mão: "Entidade beneficiada:" ou "Localidade beneficiada:", no singular ou no
+  plural, em qualquer caixa e com os dois pontos (também entre parênteses). Cada rótulo vale só para
+  o seu campo. Vale o texto escrito, mesmo que cite nome diferente do campo. O rótulo é conferido por
+  `EmendaLoaService.tem_rotulo_de_beneficiado`. O que já foi gravado a partir da finalidade (ementa da
+  matéria e da proposição, documento anexado) não muda. Evidência:
+  `cmj/loa/services/s_emendaloa.py:284-293`, `cmj/loa/models/m_emendaloa.py:587-606`. Testes: `test_finalidade_nao_repete_o_rotulo_escrito_a_mao`,
+  `test_finalidade_acrescenta_o_beneficiado_sem_rotulo`.
 
 #### Sem totalização
 
@@ -825,6 +835,8 @@ Todas estão resolvidas.
   da LOA-LST-097 sobre a emenda pulada, que ficava marcada e recusava os lotes seguintes do autor.
 - D40. Resolvida em 2026-12-10: LOA-LST-093 (a coluna Matéria do XLSX, com a epígrafe curta, foi
   desmembrada em sigla do tipo, número e ano, a pedido do usuário; o PDF não muda).
+- D41. Resolvida em 2026-12-16: LOA-LST-100 (o rótulo escrito à mão vale e o sistema não acrescenta o
+  seu; descartados comparar o nome citado com o campo e só avisar ao salvar).
 
 ## Fora do escopo
 

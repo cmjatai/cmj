@@ -151,7 +151,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     emenda de origem, o editor cancela as coletivas (LOA-AGR-072) e devolve essa emenda ao autor.
   - A coletiva que já está na fase 10 continua nela até o Operador da LOA movê-la.
   - Evidência: `EmendaLoaService.validar_fase_da_coletiva`
-    (`cmj/loa/services/s_emendaloa.py:321-338`), `cmj/loa/views/v_emendaloa.py:870-877`,
+    (`cmj/loa/services/s_emendaloa.py:332-349`), `cmj/loa/views/v_emendaloa.py:870-877`,
     `cmj/api/loa/views/emendaloa.py:98-101`, `cmj/loa/forms/f_emendaloa.py:427-449`,
     `cmj/loa/forms/f_emendaloa.py:559-565`, `cmj/loa/forms/f_emendaloa.py:619-620`.
 
@@ -174,7 +174,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   informa o usuário em `EmendaLoa._usuario_fase` antes do `save()`, e o signal consome o atributo para
   que ele não valha no `save()` seguinte. Na criação pela API, o histórico inicial recebe o usuário logo
   após o `save()`. O detalhe da emenda mostra o usuário ao superusuário. Evidência:
-  `cmj/loa/models/m_emendaloa.py:1017-1026`, `cmj/loa/signals.py:23-38`,
+  `cmj/loa/models/m_emendaloa.py:1027-1036`, `cmj/loa/signals.py:23-38`,
   `cmj/api/loa/views/emendaloa.py:104-133`, `cmj/loa/forms/f_emendaloa.py:668`,
   `cmj/loa/views/v_emendaloa.py:902`, `cmj/loa/models/m_agrupamento.py:352-420`,
   `cmj/api/loa/views/agrupamentoemendaloa.py:144`, `cmj/loa/forms/f_agrupamento.py:338-344`,
@@ -200,15 +200,15 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
     proposição e na mesma fase. Antes, a chamada quebrava ao ler o autor do dono;
   - ela segue para a matéria pelo Operador da LOA, que vincula a matéria na edição (LOA-EMD-025) e
     escolhe a fase 20 (LOA-FASE-054).
-  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:402-409`),
-    `cmj/loa/models/m_emendaloa.py:924-934`, `cmj/loa/services/s_registro_proposicoes.py:50-73`.
+  - Evidência: `EmendaLoaService.vira_proposicao` (`cmj/loa/services/s_emendaloa.py:413-420`),
+    `cmj/loa/models/m_emendaloa.py:934-944`, `cmj/loa/services/s_registro_proposicoes.py:50-73`.
 
   Decidido em 2026-11-26.
 
 ### Valor
 
 - LOA-FASE-061 [implementado] Emenda com ajuste tem valor computado zero, porque o ajuste assume o papel
-  da emenda. Evidência: `cmj/loa/models/m_emendaloa.py:608-618`.
+  da emenda. Evidência: `cmj/loa/models/m_emendaloa.py:618-628`.
 
 ## Regras observadas
 
@@ -221,7 +221,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   `cmj/loa/models/m_emendaloa.py:35-60`, confirmado pelo SQL de `Agrupamento.emendas`.
 - LOA-FASE-003 [observado] Cada `save()` cuja fase difere do último histórico cria um registro em
   `EmendaLoaHistoricoFase`, com fase, horário e, quando informado, o usuário (LOA-FASE-067).
-  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:1002-1034`.
+  Evidência: `cmj/loa/signals.py:23-38`, `cmj/loa/models/m_emendaloa.py:1012-1044`.
 
 ### Transições
 
@@ -280,7 +280,7 @@ Evidência: `cmj/loa/models/m_emendaloa.py:75-105`.
   passaram pelas fases 40 ou 50, com base no histórico. Substituída por LOA-CRUD-043
   (`docs/specs/loa/crud-loa.md`).
 - LOA-FASE-044 [observado] Emenda em impedimento técnico, mesmo sem ajuste, também tem valor computado
-  zero. Evidência: `cmj/loa/models/m_emendaloa.py:608-618`.
+  zero. Evidência: `cmj/loa/models/m_emendaloa.py:618-628`.
 
 ## Dúvidas
 
