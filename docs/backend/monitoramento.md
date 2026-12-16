@@ -366,6 +366,9 @@ sudo docker/prodsim/down.sh           # para; --volumes apaga os dados da simula
 O `db-from-dev.sh` precisa do `cmjpostgres18` do dev rodando. O índice do Solr da simulação começa
 vazio; o script mostra o comando de reindexação.
 
+O `smoke.sh` e o `midia.sh` começam esperando o `/ready/` responder 200, por até `ESPERA`
+segundos (300).
+
 O `smoke.sh` confere: home, estático, API e WebSocket pelo front; o 444; `/metrics`, `/health`,
 `/ready`, `/version` e `/nginx_status` negados para IP público, mesmo com `X-Forwarded-For`
 forjado; o arq e a auditoria negados de fora da faixa fictícia do `compose.env` e entregues a quem

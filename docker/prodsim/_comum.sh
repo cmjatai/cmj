@@ -35,3 +35,19 @@ devolve_ao_usuario() {
         chown -R "$SUDO_USER": "$@"
     fi
 }
+
+# Espera até ESPERA segundos o /ready/ responder 200, como o deploy.sh. O start.sh só sobe o
+# nginx do container depois do migrate, do Solr e do Celery, e o gunicorn demora mais que ele:
+# um arquivo estático responde antes de a aplicação atender.
+# Uso: espera_aplicacao <endereço do front> <container cujo log consultar>
+espera_aplicacao() {
+    local base="$1" app="$2" espera="${ESPERA:-300}" inicio=$SECONDS
+    until [[ "$(curl -sk -o /dev/null -w '%{http_code}' --max-time 30 "$base/ready/")" == "200" ]]; do
+        if (( SECONDS - inicio >= espera )); then
+            echo "A aplicação não respondeu em ${espera}s. Veja: sudo docker logs --tail 50 $app" >&2
+            exit 1
+        fi
+        echo "  aguardando a aplicação subir ($(( SECONDS - inicio ))s)..."
+        sleep 5
+    done
+}

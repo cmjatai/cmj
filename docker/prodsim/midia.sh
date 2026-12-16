@@ -24,18 +24,7 @@ if ! container_rodando "$APP"; then
     exit 1
 fi
 
-# O start.sh só sobe o nginx do container depois do migrate, do Solr e do Celery: até lá o
-# front responde 502. Espera até ESPERA segundos, como o smoke.sh.
-ESPERA="${ESPERA:-300}"
-inicio=$SECONDS
-until [[ "$(curl -sk -o /dev/null -w '%{http_code}' --max-time 30 "$BASE/robots.txt")" == "200" ]]; do
-    if (( SECONDS - inicio >= ESPERA )); then
-        echo "A aplicação não respondeu em ${ESPERA}s. Veja: sudo docker logs --tail 50 $APP" >&2
-        exit 1
-    fi
-    echo "  aguardando a aplicação subir ($(( SECONDS - inicio ))s)..."
-    sleep 5
-done
+espera_aplicacao "$BASE" "$APP"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

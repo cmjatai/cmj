@@ -22,18 +22,7 @@ confere() { # descrição, esperado (regex), comando curl...
     if [[ "$s" =~ ^($esperado)$ ]]; then passa "$desc ($s)"; else falha "$desc: veio $s, esperado $esperado"; fi
 }
 
-# O start.sh só sobe o nginx do container depois do migrate, do Solr e do
-# Celery: até lá o front responde 502. Espera até ESPERA segundos.
-ESPERA="${ESPERA:-300}"
-inicio=$SECONDS
-until [[ "$(status "$BASE/robots.txt")" == "200" ]]; do
-    if (( SECONDS - inicio >= ESPERA )); then
-        echo "A aplicação não respondeu em ${ESPERA}s. Veja: sudo docker logs --tail 50 prodsim-cmj-blue"
-        exit 1
-    fi
-    echo "  aguardando a aplicação subir ($(( SECONDS - inicio ))s)..."
-    sleep 5
-done
+espera_aplicacao "$BASE" prodsim-cmj-blue
 
 echo "Portal pelo nginx da frente ($BASE)"
 confere "home" "200|30[12]" "$BASE/"
