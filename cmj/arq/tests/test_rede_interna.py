@@ -210,7 +210,7 @@ def test_lista_vira_allow_do_nginx(regra):
     "compose,servicos",
     [
         ("docker-compose.yaml", ("cmj-blue", "cmj-green")),
-        ("docker-compose-dev-mode-prod.yaml", ("cmj-blue", "cmj-green")),
+        ("docker-compose-prodsim.yaml", ("cmj-blue", "cmj-green")),
     ],
 )
 def test_composes_passam_a_variavel_do_servidor(compose, servicos):

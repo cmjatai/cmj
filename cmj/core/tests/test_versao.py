@@ -147,7 +147,7 @@ def test_imagem_recebe_a_versao_pelo_argumento_de_build():
     dockerfile = (RAIZ / "docker/Dockerfile").read_text()
     assert re.search(r"^ARG PORTALCMJ_VERSION=master$", dockerfile, re.M)
     assert re.search(r"^ENV PORTALCMJ_VERSION=\$PORTALCMJ_VERSION$", dockerfile, re.M)
-    for compose in ("docker-compose.yaml", "docker-compose-dev-mode-prod.yaml"):
+    for compose in ("docker-compose.yaml", "docker-compose-prodsim.yaml"):
         servicos = yaml.safe_load((RAIZ / "docker" / compose).read_text())["services"]
         construidos = [s for s in servicos.values() if "build" in s]
         assert construidos

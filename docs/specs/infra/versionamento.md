@@ -35,7 +35,7 @@ build da imagem (passo do usuário).
 - INFRA-VER-005 [implementado] A imagem de produção recebe a versão pelo argumento de build
   `PORTALCMJ_VERSION`, repassado pelo compose de produção e pelo da produção simulada; sem ele, vale
   `master`. Evidência: `docker/Dockerfile:71-72`, `docker/docker-compose.yaml:61`,
-  `docker/docker-compose.yaml:101`, `docker/docker-compose-dev-mode-prod.yaml:59`,
+  `docker/docker-compose.yaml:101`, `docker/docker-compose-prodsim.yaml:59`,
   `docker/prodsim/up.sh:36-41`.
 - INFRA-VER-006 [implementado] A cada push no master o CI cria e envia a tag com a versão do último
   commit do push. Tag que já existe no mesmo commit não é recriada nem é erro; tag que existe em

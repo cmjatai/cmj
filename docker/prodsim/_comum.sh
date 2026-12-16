@@ -9,7 +9,7 @@ set -a; source "$PRODSIM_DIR/compose.env"; set +a
 
 prodsim_compose() {
     docker compose \
-        -f "$DOCKER_DIR/docker-compose-dev-mode-prod.yaml" \
+        -f "$DOCKER_DIR/docker-compose-prodsim.yaml" \
         --env-file "$PRODSIM_DIR/compose.env" \
         "$@"
 }

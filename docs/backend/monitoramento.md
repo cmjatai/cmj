@@ -327,7 +327,7 @@ provisionadas não aceitam edição pela interface.
 
 ## Produção simulada
 
-`docker/docker-compose-dev-mode-prod.yaml`: a imagem da produção (`docker/Dockerfile`), com
+`docker/docker-compose-prodsim.yaml`: a imagem da produção (`docker/Dockerfile`), com
 `DEBUG=False`, gunicorn, daphne, Celery, nginx do container e a mesma stack de monitoramento. Tudo
 em localhost.
 

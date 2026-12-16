@@ -1,6 +1,6 @@
 # Monitoramento da produção e da produção simulada.
 #
-# Incluído (include:) por docker-compose.yaml e docker-compose-dev-mode-prod.yaml.
+# Incluído (include:) por docker-compose.yaml e docker-compose-prodsim.yaml.
 # Não suba este arquivo sozinho. As variáveis vêm do docker/.env do servidor,
 # que não é versionado (modelo em docker/.env.example), ou do --env-file da
 # produção simulada. Documentação: docs/backend/monitoramento.md.
