@@ -1,7 +1,7 @@
 FROM node:24.22.3-bookworm
 
-ENV LANG C.UTF-8
-ENV LC_ALL C.UTF-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 
 #ENV RUN1_PACKAGES bash vim
 #RUN apt-get install -y --no-install-recommends $RUN1_PACKAGES
