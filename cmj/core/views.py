@@ -53,6 +53,7 @@ from cmj.core.models import (
 )
 from cmj.core.serializers import TrechoSearchSerializer, TrechoSerializer
 from cmj.core.services.s_assinatura_pdf import AssinadorDePdf
+from cmj.core.services.s_certidao import GeradorDeCertidao
 from cmj.core.services.s_midia_publica import CaminhoDeMidia
 from cmj.core.views_estatisticas import get_numeros
 from cmj.mixins import BuscaTextual
@@ -823,36 +824,20 @@ class CertidaoPublicacaoCrud(Crud):
                 )
 
         def certidao_generate(self):
-
-            model = ContentType.objects.get_for_id(
-                self.kwargs["content_type"]
-            ).model_class()
-
-            object = self.content_object = model.objects.get(pk=self.kwargs["pk"])
-
-            certidao = object.certidao
-
-            if certidao and not self.request.user.is_superuser:
-                return True
-
-            if not getattr(object, self.kwargs["field_name"]):
+            gerador = GeradorDeCertidao()
+            self.content_object = gerador.objeto(
+                self.kwargs["content_type"],
+                self.kwargs["pk"],
+                self.kwargs["field_name"],
+            )
+            ok, motivo = gerador.gerar(
+                self.request.user, self.content_object, self.kwargs["field_name"]
+            )
+            if motivo == "sem_arquivo":
                 messages.add_message(
                     self.request, messages.ERROR, _("Documento sem Arquivo.")
                 )
-                return False
-
-            u = self.request.user
-
-            try:
-                if certidao:
-                    certidao.cancelado = True
-                    certidao.certificado = None
-                    certidao.save()
-                CertidaoPublicacao.gerar_certidao(u, object, self.kwargs["field_name"])
-            except Exception as e:
-                return False
-
-            return True
+            return ok
 
 
 class BiView(ListView):
