@@ -74,7 +74,7 @@ Cada sessão mostra:
 Não há link para pauta, ata, vídeo nem para a lista de sessões.
 
 Em tela larga, o quadro é uma coluna de 5/12 ao lado do carrossel, que fica com 7/12
-(`_templates/v2018/path/pagina_inicial_parte1.html:43`, `widget_sessoesplenarias_quinzena.html:6`). A coluna tem a altura fixa de 60% da
+(`_templates/v2018/path/pagina_inicial_parte1.html:90`, `widget_sessoesplenarias_quinzena.html:6`). A coluna tem a altura fixa de 60% da
 janela e rola por dentro (`_frontend/v2018/src/__globals/2018/scss/layouts/__layout_sessao.scss:4`
 e `14`). Sem sessão, a coluna some e o carrossel ocupa a largura toda. Em tela estreita, o
 quadro fica abaixo do carrossel.
