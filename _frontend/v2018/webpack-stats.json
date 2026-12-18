@@ -401,6 +401,78 @@
       "publicPath": "/static/v2018/img/banners/banner_concurso_2026_420x120@2x.png",
       "sourceFilename": "src/assets/img/banners/banner_concurso_2026_420x120@2x.png"
     },
+    "img/banners/banner_concurso_2026_lima_foto_1140.jpg": {
+      "name": "img/banners/banner_concurso_2026_lima_foto_1140.jpg",
+      "path": "img/banners/banner_concurso_2026_lima_foto_1140.jpg",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_foto_1140.jpg",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_foto_1140.jpg"
+    },
+    "img/banners/banner_concurso_2026_lima_foto_1140@2x.jpg": {
+      "name": "img/banners/banner_concurso_2026_lima_foto_1140@2x.jpg",
+      "path": "img/banners/banner_concurso_2026_lima_foto_1140@2x.jpg",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_foto_1140@2x.jpg",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_foto_1140@2x.jpg"
+    },
+    "img/banners/banner_concurso_2026_lima_foto_420.jpg": {
+      "name": "img/banners/banner_concurso_2026_lima_foto_420.jpg",
+      "path": "img/banners/banner_concurso_2026_lima_foto_420.jpg",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_foto_420.jpg",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_foto_420.jpg"
+    },
+    "img/banners/banner_concurso_2026_lima_foto_420@2x.jpg": {
+      "name": "img/banners/banner_concurso_2026_lima_foto_420@2x.jpg",
+      "path": "img/banners/banner_concurso_2026_lima_foto_420@2x.jpg",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_foto_420@2x.jpg",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_foto_420@2x.jpg"
+    },
+    "img/banners/banner_concurso_2026_lima_info_1140.png": {
+      "name": "img/banners/banner_concurso_2026_lima_info_1140.png",
+      "path": "img/banners/banner_concurso_2026_lima_info_1140.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_info_1140.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_info_1140.png"
+    },
+    "img/banners/banner_concurso_2026_lima_info_1140@2x.png": {
+      "name": "img/banners/banner_concurso_2026_lima_info_1140@2x.png",
+      "path": "img/banners/banner_concurso_2026_lima_info_1140@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_info_1140@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_info_1140@2x.png"
+    },
+    "img/banners/banner_concurso_2026_lima_info_420.png": {
+      "name": "img/banners/banner_concurso_2026_lima_info_420.png",
+      "path": "img/banners/banner_concurso_2026_lima_info_420.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_info_420.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_info_420.png"
+    },
+    "img/banners/banner_concurso_2026_lima_info_420@2x.png": {
+      "name": "img/banners/banner_concurso_2026_lima_info_420@2x.png",
+      "path": "img/banners/banner_concurso_2026_lima_info_420@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_info_420@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_info_420@2x.png"
+    },
+    "img/banners/banner_concurso_2026_lima_titulo_1140.png": {
+      "name": "img/banners/banner_concurso_2026_lima_titulo_1140.png",
+      "path": "img/banners/banner_concurso_2026_lima_titulo_1140.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_titulo_1140.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_titulo_1140.png"
+    },
+    "img/banners/banner_concurso_2026_lima_titulo_1140@2x.png": {
+      "name": "img/banners/banner_concurso_2026_lima_titulo_1140@2x.png",
+      "path": "img/banners/banner_concurso_2026_lima_titulo_1140@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_titulo_1140@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_titulo_1140@2x.png"
+    },
+    "img/banners/banner_concurso_2026_lima_titulo_420.png": {
+      "name": "img/banners/banner_concurso_2026_lima_titulo_420.png",
+      "path": "img/banners/banner_concurso_2026_lima_titulo_420.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_titulo_420.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_titulo_420.png"
+    },
+    "img/banners/banner_concurso_2026_lima_titulo_420@2x.png": {
+      "name": "img/banners/banner_concurso_2026_lima_titulo_420@2x.png",
+      "path": "img/banners/banner_concurso_2026_lima_titulo_420@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_lima_titulo_420@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_lima_titulo_420@2x.png"
+    },
     "img/banners/bg_left.png": {
       "name": "img/banners/bg_left.png",
       "path": "img/banners/bg_left.png",
