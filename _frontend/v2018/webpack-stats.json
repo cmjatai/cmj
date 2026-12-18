@@ -377,6 +377,30 @@
       "publicPath": "/static/v2018/img/avatar.png",
       "sourceFilename": "src/assets/img/avatar.png"
     },
+    "img/banners/banner_concurso_2026_1140x120.png": {
+      "name": "img/banners/banner_concurso_2026_1140x120.png",
+      "path": "img/banners/banner_concurso_2026_1140x120.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_1140x120.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_1140x120.png"
+    },
+    "img/banners/banner_concurso_2026_1140x120@2x.png": {
+      "name": "img/banners/banner_concurso_2026_1140x120@2x.png",
+      "path": "img/banners/banner_concurso_2026_1140x120@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_1140x120@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_1140x120@2x.png"
+    },
+    "img/banners/banner_concurso_2026_420x120.png": {
+      "name": "img/banners/banner_concurso_2026_420x120.png",
+      "path": "img/banners/banner_concurso_2026_420x120.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_420x120.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_420x120.png"
+    },
+    "img/banners/banner_concurso_2026_420x120@2x.png": {
+      "name": "img/banners/banner_concurso_2026_420x120@2x.png",
+      "path": "img/banners/banner_concurso_2026_420x120@2x.png",
+      "publicPath": "/static/v2018/img/banners/banner_concurso_2026_420x120@2x.png",
+      "sourceFilename": "src/assets/img/banners/banner_concurso_2026_420x120@2x.png"
+    },
     "img/banners/bg_left.png": {
       "name": "img/banners/bg_left.png",
       "path": "img/banners/bg_left.png",

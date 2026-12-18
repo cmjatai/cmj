@@ -1,6 +1,45 @@
 {% load common_cmj_tags %}
+{% load webpack_static from webpack_loader %}
 <div class="container mt-lg-4 mb-lg-4" id="main_content">
   <div class="row">
+    {# Banner do Concurso Público (Edital nº 001/2026). Retirar este bloco ao fim da divulgação. #}
+    <div class="col-12 p-0">
+      <style>
+        /* A imagem fica no tamanho natural, à esquerda, e encolhe quando a tela é menor do que ela.
+           Quando a tela é maior, o que sobra à direita leva a cor da faixa final da imagem. */
+        .banner-concurso {
+          display: block;
+          margin-bottom: 1rem;
+          overflow: hidden;
+          background-color: #114d81;
+          transition: filter 0.2s ease-in-out;
+        }
+        .banner-concurso img {
+          display: block;
+          max-width: 100%;
+          height: auto;
+        }
+        /* O realce vale para o link inteiro: a imagem e a sobra à direita clareiam juntas. */
+        .banner-concurso:hover,
+        .banner-concurso:focus {
+          filter: brightness(1.08);
+        }
+        .banner-concurso:focus-visible {
+          outline: 3px solid #9dff00;
+          outline-offset: -3px;
+        }
+      </style>
+      <a class="banner-concurso" href="/concurso" title="Concurso Público - Edital nº 001/2026">
+        <picture>
+          <source media="(max-width: 767.98px)" width="420" height="120"
+                  srcset="{% webpack_static '/img/banners/banner_concurso_2026_420x120.png' %} 1x, {% webpack_static '/img/banners/banner_concurso_2026_420x120@2x.png' %} 2x">
+          <img width="1140" height="120"
+               src="{% webpack_static '/img/banners/banner_concurso_2026_1140x120.png' %}"
+               srcset="{% webpack_static '/img/banners/banner_concurso_2026_1140x120.png' %} 1x, {% webpack_static '/img/banners/banner_concurso_2026_1140x120@2x.png' %} 2x"
+               alt="Concurso Público da Câmara Municipal de Jataí, Edital nº 001/2026. Inscrições de 18/01/2027 a 17/02/2027. Saiba mais.">
+        </picture>
+      </a>
+    </div>
     <div class="p-0 {% if 1|sessaoplenaria_quinzena %}col-sm-12 col-lg-7{% else %}col-12{% endif %}" >
       {% include "path/pagina_inicial_noticias_principais.html" %}
     </div>
