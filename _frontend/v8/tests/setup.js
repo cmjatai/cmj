@@ -24,11 +24,11 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {}
 }
 
-if (!Element.prototype.hasPointerCapture) {
-  Element.prototype.hasPointerCapture = () => false
-  Element.prototype.setPointerCapture = () => {}
-  Element.prototype.releasePointerCapture = () => {}
-}
+// Sem o if: o do jsdom lança NotFoundError para ponteiro sem pointerdown ativo, e os eventos dos
+// testes são sintéticos.
+Element.prototype.hasPointerCapture = () => false
+Element.prototype.setPointerCapture = () => {}
+Element.prototype.releasePointerCapture = () => {}
 
 afterEach(() => {
   document.body.innerHTML = ''
