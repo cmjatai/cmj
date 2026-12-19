@@ -1,6 +1,6 @@
 {
   "name": "portalcmj-frontend",
-  "version": "v2018.2026.12.16",
+  "version": "v2018.2026.12.17",
   "description": "CMJ Frontend Project",
   "author": "Leandro Roberto <leandroroberto.br@gmail.com>",
   "private": true,
@@ -98,5 +98,14 @@
     "workbox-routing": "^7.4.0",
     "workbox-strategies": "^7.4.0",
     "workbox-webpack-plugin": "^7.4.0"
+  },
+  "overrides": {
+    "yorkie": {
+      "execa": {
+        "cross-spawn": "^6.0.6"
+      }
+    },
+    "websocket-driver": "^0.8.3",
+    "serialize-javascript": "^7.1.5"
   }
 }
