@@ -59,15 +59,8 @@ cd _frontend/v2018 && npm run serve | build | lint | test
 | Redis / Solr (só em 127.0.0.1) | 6379 / 8983 |
 | Prometheus / Grafana (só em 127.0.0.1) | 9090 / 3000 |
 
-Produção simulada (imagem da produção, isolada do dev, só localhost, com a mídia do dev):
-`sudo docker/prodsim/up.sh` (aceita `--green` e `--no-build`), `smoke.sh`, `midia.sh`,
-`db-from-dev.sh` e `down.sh`. Portal em `https://localhost:8443`, Grafana em 3001 e Prometheus em
-9091. Detalhes, e o deploy blue/green da produção (`docker/deploy.sh`), em
-`docs/backend/monitoramento.md`.
-
-Servidor do arq (perfil `isolado`, na rede interna, build por `git clone`): `sudo docker/arq/up.sh`
-(aceita `--no-build`) e `down.sh`, com os valores do servidor em `docker/arq/compose.env`, que o
-primeiro `up.sh` cria do exemplo (`docs/specs/infra/servidor-arq.md`).
+Produção simulada (`docker/prodsim/`) e servidor do arq (`docker/arq/`): os comandos entram ao
+abrir um arquivo de `docker/` (`.claude/rules/docker.md`).
 
 ## Até onde testar
 
@@ -174,32 +167,9 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
   CRUD público usa `public = [RP_LIST, RP_DETAIL]`. O terceiro elemento da regra no `map_rules`
   torna o model público na API e no WebSocket, sem depender do `public` do CRUD: os dois têm de
   concordar.
-- **API** (`docs/specs/api/`):
-  - `ApiViewSetConstrutor.build_class` gera `/api/<app_label>/<model>/` para os apps ou models
-    informados. Personalize com `@customize(Model)` em `cmj/api/views_<app>.py`,
-    `cmj/api/loa/views/` ou `sapl/api/views_<app>.py`. Módulo novo entra em `import_modules` de
-    `cmj/api/views.py` ou de `sapl/api/views.py`.
-  - Os módulos de serializers e de filtersets não importam `sapl.api.views`. Interrompem a
-    inicialização: módulo configurado que não importa ou que é lido pela metade, e classe achada
-    pelo nome com `Meta.model` de outro app.
-  - Serializers herdam `CmjSerializerMixin`. Campo que não pode sair para todos é retirado na
-    classe do serializer (`get_fields`), não no viewset: `expand` e as actions usam a classe, e
-    filtro e ordenação gerados só valem para campo que o serializer entrega ao usuário.
-  - O `CmjSerializerMixin` já aplica a todas as rotas: num model com o par `ip` e `user` (quem fez
-    o registro), os dois só saem para superusuário, assim como as chaves de armazenamento dentro
-    de `metadata` (`s3_aws`, `s3_cmj`, `locaweb`); as demais relações com o model de usuário só
-    saem para quem tem `list_` do model; `owner` e `modifier` são preenchidos pelo servidor nas
-    gravações, sem aceitar valor do cliente.
-  - A visibilidade dos registros de um model fica no `get_queryset` do viewset, com a regra numa
-    classe de serviço do app (exemplo: `sapl/compilacao/services/s_visibilidade.py`); o `expand`
-    e as actions de arquivo consultam esse ponto, e o canal de sincronização por WebSocket manda
-    o aviso desses models sem o conteúdo do registro.
-  - `get_all=true` só devolve a lista inteira até `API_GET_ALL_MAX_ITEMS` (2.000) para quem não
-    tem `list_` do model: tela pública que use `get_all` precisa filtrar por um registro pai.
-    `expand` aceita até 8 caminhos por requisição; acima disso a resposta é 400.
-  - O model de usuário e o registro de auditoria não têm rota (`core/user`, `core/auditlog`):
-    contas, senhas, grupos e permissões ficam nas telas de usuário, e a auditoria, na tela de
-    pesquisa. A auditoria não guarda o campo `password` (`AuditoriaService`).
+- **API**: `/api/<app_label>/<model>/` é gerada pelo `autoapi`. As convenções entram ao abrir um
+  arquivo de `cmj/api/`, `sapl/api/` ou `autoapi/` (`.claude/rules/api.md`). Antes de expor um
+  model novo, `specs_ler --indice api`.
 - **Celery**: toda task nova declara `queue=`: `cq_arq`, `cq_core`, `cq_videos`, `cq_base`,
   `cq_painelset`, `cq_cms` ou `cq_ia`. A fila padrão, `celery`, só recebe a task do
   `celery_haystack`. Fila nova exige alterar os `docker/start*.sh`. Código que roda ao carregar o
@@ -233,50 +203,15 @@ Fora de uso: `cmj/legacy_cep`, `cmj/checklist` e `sapl/lexml` não estão em `IN
 
 ## Convenções do frontend
 
-O **v8** recebe o código novo: é a arquitetura híbrida que vai substituir o v6 e o v2018. Leia
-`docs/frontend/v8.md` antes de mexer nele. O v6 e o v2018 ficam em manutenção até serem extintos:
-não ganham módulo nem entrada novos, e o v2018 não migra para Vue 3 nem Pinia. Funcionalidade nova
-que complementa uma tela do v6 ou do v2018 pode ser feita nela quando for urgente e a migração não
-couber no prazo.
-
-| | v6 | v2018 |
-| --- | --- | --- |
-| Rota Django | `/v6/<slug>` → `base_v6.html` | `/app/<slug>` → `app_vue_v2018.html` |
-| Integração | `django_vite` | `webpack_loader` |
-| Alias | `~@/` | `@/` |
-| Componente | `<script setup>` | Options API |
-| Estado | `useSyncStore`, `useAuthStore`, `useMessageStore` | Vuex |
-| EventBus | `inject('EventBus')` | `import { EventBus } from '@/event-bus'` |
-| HTTP | `Resources.Utils.fetch({ app, model, id })` | `Resources.Utils.getModel(app, model, id)` |
-
-- **v8**: o Django renderiza a página e o Vue entra em ilhas (`{% v8_island %}`) e zonas SPA, com
-  um único app montado em `#cmj-v8-app`. O HTML do Django não é compilado como template Vue. Usa o
-  alias `~@/` e `<script setup>`. Drawers, modals e toasts vêm de `~@/overlays/`, e toda
-  requisição passa por `~@/http/client`. Não tem Bootstrap, jQuery nem axios. As rotas ficam em
-  `cmj/v8/urls.py`, sob `^v8/`, e tudo o que o v8 cria responde em `/v8/...`. A exceção são as
-  páginas migradas: com a troca de portal (cookie `v8_portal`, que só o superusuário e os
-  grupos "Testadores do V8" e "Zoneamento - Gestão" emitem), elas respondem nos caminhos do portal,
-  por `cmj/v8/urls_raiz.py` (`docs/specs/v8/portal.md`). Assim já respondem as telas do cms, do transferegov, do zoneamento e do
-  CRUD gerado, além da demonstração e do design system (`/v8/ds/`, com temas nomeados e componentes base
-  sobre o Reka UI).
-- Componente **novo** no v6 e no v8 segue a ordem de seções em `<script setup>`: `// 1. Imports`,
-  `// 2. Composables`, `// 3. Props & Emits`, `// 4. State & Refs`, `// 5. Computed Properties`,
-  `// 6. Watchers`, `// 7. Events & Lifecycle Hooks`, `// 8. Functions`. Não reordene os existentes.
-- No v6 e no v2018, `_` (lodash) e `$` são globais injetados. No v8 só `_`: não há jQuery nem
-  Bootstrap. No v6 a injeção não cobre `src/routers/`.
-- Cache sincronizado: `data_cache?.<app>_<model>?.[id]`, preenchido por `fetchSync`.
-- No v2018 só `store__sync` tem namespace. `store__auth`, `store__message` e `store__online` são
-  globais: use `mapGetters` e `mapActions(['sendMessage'])`.
-- Remova listeners do EventBus ao desmontar o componente.
+O v8 (`_frontend/v8`, `_templates/v8`, `cmj/v8`) recebe o código novo: é a arquitetura híbrida
+que vai substituir o v6 e o v2018, que ficam em manutenção, sem módulo nem entrada novos. As
+convenções dos três entram no contexto ao abrir um arquivo de `_frontend/`, `_templates/` ou
+`cmj/v8/` (`.claude/rules/frontend.md`). Leia `docs/frontend/v8.md` antes de mexer no v8.
 
 ## Armadilhas do legado
 
 - **Ordem das URLs importa**: quase tudo é incluído com prefixo vazio e `cmj.sigad.urls` é o
   catch-all final. `APPEND_SLASH = False`: a barra final precisa bater com o padrão.
-- **`_templates/v8` é consultado antes de `_templates/v2018`**: um arquivo como `base.html` ou
-  `404.html` na raiz dele encobre o do portal. Template do v8 vai em `_templates/v8/v8/` (só o
-  `base_v8.html` fica na raiz); os layouts do CRUD gerado, em `_templates/v8/yamls/`, que nenhuma
-  outra pasta tem.
 - **Signals globais** escutam todos os models: auditoria (`post_save` e `post_delete`), rede
   social, extração de arquivos assinados (não no save parcial sem arquivo nem `metadata`),
   sincronização por WebSocket, invalidação de caches e a sanitização de todo `TextField` dos apps
@@ -295,26 +230,12 @@ couber no prazo.
 - **Cache em DEBUG é `DummyCache`**: locks com `cache.add` sempre passam e nada fica em cache.
 - **Host x container**: fora do container, alguns fluxos executam a função da task de forma
   síncrona em vez de enfileirar (`FOLDER_DEBUG_CONTAINER`).
-- **`dev-webpack-stats.json` velho** faz o Django apontar para o Webpack em :8080 mesmo com ele
-  desligado. Com o dev server parado, remova esse arquivo.
-- **`DJANGO_VITE_DEV_MODE` vale para v6 e v8 juntos, e só com `DEBUG`**: ligada, o Django aponta
-  para os dev servers em 5173 e 5174; desligada, lê os `dist/`, e mudança em `src/` só aparece após
-  build.
 - **`dist/` é versionado** nos três frontends e vai para a imagem de produção. O branch de uma
   tarefa completa inclui o rebuild dos três frontends (`npm run build`; o `prebuild` incrementa a
   versão) e entra no `master` num commit só (squash): cada push no `master` gera uma tag de versão
   (`docs/specs/infra/versionamento.md`), e a versão tem de trazer o código e o `dist/` dele juntos.
-- **`package-lock.json` é versionado** nos três frontends, e o CI instala o v8 e o v2018 com
-  `npm ci` (o v6 não passa pelo CI). O rebuild regenera o lock. Commit que muda um `package.json`
-  leva o lock junto.
-- **`.npmrc` com `min-release-age=7`** nos três frontends: o npm recusa versão publicada há menos
-  de 7 dias. `rm package-lock.json && npm install` não atualiza o que já está em `node_modules`;
-  para renovar versões use `npm update`.
 - **Produção roda `migrate` ao subir** (`docker/start.sh`), com containers blue e green.
   Prefira migrations compatíveis com a versão ainda em execução.
-- **IP do cliente**: a aplicação lê `X-Real-IP`. O nginx do container o define nos três blocos de
-  proxy (telas, API e WebSocket) e só aceita o valor do proxy da frente em conexão local ou
-  privada (`real_ip_header`). Não redefina o cabeçalho num bloco só.
 - **Settings ignoradas**: `USE_SOLR` e `SOLR_COLLECTION` são fixas em `project.py`. O `SOLR_URL` vem
   do ambiente, com o padrão de `cmjsolr` (no host, com `DEBUG`, `localhost`).
 - **`requirements/dev-requirements.txt`** fixa versões de `pandas` diferentes de `requirements.txt`.

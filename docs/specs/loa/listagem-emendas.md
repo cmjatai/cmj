@@ -776,7 +776,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-078 [observado] Mudanças no JavaScript ou no SCSS da listagem só chegam à produção depois do
   rebuild do `dist/` do v2018, que é versionado e feito à parte. Evidência: `CLAUDE.md` (seção
   "Armadilhas do legado").
-  Evidência: `CLAUDE.md:299-302`, `_frontend/v2018/vue.config.js:22-23`,
+  Evidência: `CLAUDE.md:233-236`, `_frontend/v2018/vue.config.js:22-23`,
   `cmj/settings/frontend.py:121-127`.
 
 ## Riscos de segurança

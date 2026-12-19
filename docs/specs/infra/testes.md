@@ -180,19 +180,19 @@ O processo (regras para quem executa a tarefa, escritas no `CLAUDE.md`):
 
 - INFRA-TST-030 [acordado] O que o comando não lista não roda. Quem acha que falta um teste corrige
   a ligação na spec (evidência da regra, `Código principal:` ou `Testes:`), e não roda por fora.
-  Evidência: `CLAUDE.md:80-81`.
+  Evidência: `CLAUDE.md:77-78`.
 - INFRA-TST-031 [acordado] Os degraus 2 e 3 não são laço de edição: depois de uma falha, a correção
-  usa o degrau 1 e só o que falhou roda de novo. Evidência: `CLAUDE.md:82-83`.
+  usa o degrau 1 e só o que falhou roda de novo. Evidência: `CLAUDE.md:79-80`.
 - INFRA-TST-032 [acordado] Falha do degrau 3 cujo rastro não passa por arquivo do diff não é
-  investigada: o teste é anotado e o responsável, avisado. Evidência: `CLAUDE.md:84-85`.
+  investigada: o teste é anotado e o responsável, avisado. Evidência: `CLAUDE.md:81-82`.
 - INFRA-TST-033 [acordado] Merge do `master` no branch não reabre degraus: só o degrau 2 dos
-  arquivos com conflito resolvido à mão. Evidência: `CLAUDE.md:86-87`.
+  arquivos com conflito resolvido à mão. Evidência: `CLAUDE.md:83-84`.
 - INFRA-TST-034 [acordado] A saída de uma execução é guardada inteira num arquivo e lida uma vez,
-  sem `-q` a mais e sem corte. Evidência: `CLAUDE.md:88-89`.
+  sem `-q` a mais e sem corte. Evidência: `CLAUDE.md:85-86`.
 - INFRA-TST-035 [acordado] Em sessão de ajustes pedidos um a um, os degraus 2 e 3 ficam para o fim.
-  Evidência: `CLAUDE.md:90`.
+  Evidência: `CLAUDE.md:87`.
 - INFRA-TST-036 [acordado] A suíte inteira do projeto não roda: os testes antigos, fora das specs,
-  têm falhas conhecidas. Evidência: `CLAUDE.md:91`.
+  têm falhas conhecidas. Evidência: `CLAUDE.md:88`.
 
 ## Requisitos de segurança
 

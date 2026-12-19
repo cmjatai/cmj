@@ -311,7 +311,7 @@ de conferência.
 
 As páginas de erro continuam em `_templates/v8/v8/erros/` e passam a estender `app_topbar`.
 Nenhum arquivo `404.html` ou `403.html` vai para a raiz de `_templates/v8`, que encobriria o do
-portal atual (CLAUDE.md, "Armadilhas do legado").
+portal atual (`.claude/rules/frontend.md`, "Armadilhas do legado").
 
 ## Diferenças esperadas na conferência
 
