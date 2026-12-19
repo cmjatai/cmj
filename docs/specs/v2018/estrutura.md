@@ -249,7 +249,11 @@ Das de maior risco para as de menor.
   v8 os avisos do `npm audit` na cadeia de build (Vue CLI 5, webpack e loaders), que não vai para o
   navegador, e o uso de Vue 2, Bootstrap 4 e BootstrapVue, que não têm mais manutenção. Atenção ao
   rebuild: apagar o lock e rodar `npm install` não atualiza o que já está em `node_modules`; para
-  renovar as versões é preciso `npm update`. Resolvida.
+  renovar as versões é preciso `npm update`. Complemento (2026-12-18): um aviso aceito em (c) pode
+  ser corrigido por `overrides` quando isso não quebra o build, sem obrigação de corrigir. Três
+  foram tratados assim (`_frontend/v2018/package.json:102-110`, commit `ac6f46fd9`):
+  `cross-spawn` sob o `yorkie` (`^6.0.6`), `websocket-driver` (`^0.8.3`) e `serialize-javascript`
+  (`^7.1.5`, no lugar da 6.x que o Vue CLI 5 puxa). Resolvida.
 
 ## Fora do escopo
 
