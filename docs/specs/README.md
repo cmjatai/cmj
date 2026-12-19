@@ -97,6 +97,19 @@ Como a checagem lê:
 A checagem não diz se a linha citada como evidência ainda mostra o que a regra afirma, nem se o
 teste cobre de fato a regra. Isso continua sendo revisão humana.
 
+## Leitura
+
+`python cmj/core/services/s_specs_ler.py` (ou `python manage.py specs_ler`) imprime só as regras que
+interessam, sem a evidência (`--evidencias` a mantém), em quatro modos
+(`docs/specs/infra/specs-ler.md`):
+
+| Chamada | O que sai |
+| --- | --- |
+| `<arquivo>...` ou `<ID>...` | As regras em vigor que citam o arquivo, ou a regra do ID com as dúvidas que ela cita |
+| `--diff [--base BRANCH]` | O mesmo para os arquivos que o branch alterou |
+| `--spec <área>/<capacidade>.md` | As regras em vigor de uma spec, por seção |
+| `--busca "palavras" [--area ÁREA]` | As regras em vigor com todas as palavras, sem contar caixa nem acento |
+
 ## Varredura de segurança
 
 Escopo: o código que a capacidade toca e a infraestrutura que esse código alcança (arquivos,

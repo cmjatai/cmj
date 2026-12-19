@@ -26,6 +26,7 @@ python manage.py makemigrations <app_label>
 python manage.py migrate                            # em dev não roda ao subir o container
 python manage.py runserver 0.0.0.0:9098             # backend no host (porta do launch.json)
 python manage.py specs_check                        # consistência das specs com testes e código
+python cmj/core/services/s_specs_ler.py <arquivo|ID>...  # regras das specs que valem para o arquivo, ou a regra do ID (sem Django)
 python manage.py testes_alcance                     # até onde testar: os comandos de teste da tarefa, pelo diff
 
 # Testes (config em pyproject.toml: --no-migrations --reuse-db)
@@ -341,6 +342,11 @@ couber no prazo.
 
 ## Documentação
 
+Leitura das specs: não abra a spec inteira para trabalhar. Antes de alterar um arquivo,
+`python cmj/core/services/s_specs_ler.py <arquivos>` imprime só as regras que o citam; para um ID
+citado, passe o ID; para procurar por assunto, `--busca "palavras"`. A spec inteira só é aberta por
+quem vai escrevê-la ou alterá-la.
+
 Specs em `docs/specs/`. Leia `docs/specs/README.md` (cabeçalho, marcadores, IDs, ligação com os
 testes, `specs_check`, varredura de segurança, publicação) antes de criar ou alterar uma spec.
 Skills: `spec-legado` para comportamento existente, `spec-nova` para funcionalidade nova. Tutorial
@@ -361,8 +367,8 @@ Guias:
 - `docs/commands/ocrmypdf_command.md`: command `ocrmypdf`.
 - `docs/tutorials/rag/README.md`: índice do chat RAG (`01` a `08`). Antes de mexer em `cmj/search`.
 
-Specs de infraestrutura, plataforma e geradores, em `docs/specs/` (leia a da parte que for
-alterar):
+Specs de infraestrutura, plataforma e geradores, em `docs/specs/` (as regras da parte que
+for alterar saem pelo `specs_ler`):
 
 - `infra/endpoints-operacao.md`: quem alcança `/metrics`, `/health/`, `/ready/`, `/version/` e
   `/nginx_status`.
@@ -405,6 +411,8 @@ alterar):
   (`testes_alcance`), gatilhos do degrau largo e sentinelas (`cmj/core/services/testes_alcance.toml`)
   e a opção `--spec-id` do pytest. Antes de mexer no `conftest.py` da raiz, de criar gatilho ou de
   escrever teste que varre o código inteiro (ele entra na lista de sentinelas).
+- `infra/specs-ler.md`: comando `specs_ler`, que imprime só as regras por arquivo, ID, spec ou
+  texto. Antes de mexer em `s_specs_ler.py` ou no formato de regra e dúvida das specs.
 - `infra/versionamento.md`: versão do backend (`vAAAA.MM.N`, `PORTALCMJ_VERSION`, tag do CI) e dos
   frontends (`<frontend>.AAAA.MM.N`, pelo `prebuild`, no service worker).
 - `api/login.md`: login pela API (`/api/auth/session`, `/api/auth/token`) e CSRF, limite de
@@ -442,7 +450,7 @@ alterar):
 - `v8/README.md` e `v2018/README.md`: índices das specs de cada frontend. A do v2018, antes de
   mexer em `vue.config.js`, nas entradas ou em `_frontend/v2018/tests`.
 
-Specs de domínio, em `docs/specs/` (leia antes de alterar o que cada uma cobre):
+Specs de domínio, em `docs/specs/` (as regras da parte que for alterar saem pelo `specs_ler`):
 
 - `sigad/dados.md`: lógica do sigad que só existe nos dados (separador e item sem link do menu,
   redirecionamentos, trilha das telas de fora do CMS, PNTP, Acesso Rápido, registros citados por

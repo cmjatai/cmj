@@ -62,65 +62,65 @@ O comando:
   `manage.py` e também direto, sem Django nem dependência do projeto. Evidência:
   `cmj/core/services/s_testes_alcance.py:191-211`,
   `cmj/core/management/commands/testes_alcance.py:18-20`,
-  `cmj/core/services/s_testes_alcance.py:1098-1110`.
+  `cmj/core/services/s_testes_alcance.py:1105-1117`.
 - INFRA-TST-002 [implementado] A saída traz os quatro degraus em ordem, com os comandos prontos de
   cada um e, para cada alvo, a ligação que o trouxe (`teste <- regras <- arquivo do diff`).
   `--json` dá a mesma informação em JSON, e `--arquivos` calcula para uma lista de arquivos no
-  lugar do diff. Evidência: `cmj/core/services/s_testes_alcance.py:928-987`,
-  `cmj/core/services/s_testes_alcance.py:1069-1095`.
+  lugar do diff. Evidência: `cmj/core/services/s_testes_alcance.py:935-994`,
+  `cmj/core/services/s_testes_alcance.py:1076-1102`.
 - INFRA-TST-003 [implementado] O degrau 0 traz: `manage.py check` quando o diff tem arquivo que não
   é documento nem saída de build; `makemigrations --check --dry-run` quando toca model ou
   migration; `specs_check` quando toca spec, arquivo de teste ou arquivo citado em spec; black e
   isort nos arquivos Python alterados que existem. Evidência:
-  `cmj/core/services/s_testes_alcance.py:739-765`.
+  `cmj/core/services/s_testes_alcance.py:746-772`.
 - INFRA-TST-004 [implementado] O degrau 1 sai sempre como modelo de chamada do teste em mãos: o
-  comando não escolhe esse teste. Evidência: `cmj/core/services/s_testes_alcance.py:923`,
-  `cmj/core/services/s_testes_alcance.py:947-949`.
+  comando não escolhe esse teste. Evidência: `cmj/core/services/s_testes_alcance.py:930`,
+  `cmj/core/services/s_testes_alcance.py:954-956`.
 
 O alcance do degrau 2, por arquivo do diff:
 
 - INFRA-TST-005 [implementado] Arquivo de teste Python alterado ou novo roda inteiro. Arquivo de
-  teste removido não vira alvo. Evidência: `cmj/core/services/s_testes_alcance.py:488-500`.
+  teste removido não vira alvo. Evidência: `cmj/core/services/s_testes_alcance.py:495-507`.
 - INFRA-TST-006 [implementado] Arquivo de uma pasta `tests/` que não é teste (dado, fixture, módulo
   de apoio) roda os testes da mesma pasta que o citam pelo nome. O `conftest.py` de uma pasta de
-  testes roda a pasta. Evidência: `cmj/core/services/s_testes_alcance.py:503-526`.
+  testes roda a pasta. Evidência: `cmj/core/services/s_testes_alcance.py:510-533`.
 - INFRA-TST-007 [implementado] Arquivo citado na evidência de regras em vigor roda só os testes
   ligados a essas regras, e não os arquivos de teste inteiros: a chamada leva `--spec-id` com os
   IDs. Regra `[retirada]` e risco `-SEG-` não ligam arquivo a teste. Evidência:
-  `cmj/core/services/s_testes_alcance.py:595-600`,
-  `cmj/core/services/s_testes_alcance.py:368-371`.
+  `cmj/core/services/s_testes_alcance.py:602-607`,
+  `cmj/core/services/s_testes_alcance.py:369-372`.
 - INFRA-TST-008 [implementado] Quando nenhuma regra que cita o arquivo tem teste ligado, rodam os
   `Testes:` das specs que têm o arquivo no `Código principal:`, seja pelo nome, pela pasta ou por
   padrão com `*`. Arquivo de `_frontend/` não usa esse caminho: roda os testes do frontend dele e
-  os das regras que o citam. Evidência: `cmj/core/services/s_testes_alcance.py:602-610`,
-  `cmj/core/services/s_testes_alcance.py:304-311`.
+  os das regras que o citam. Evidência: `cmj/core/services/s_testes_alcance.py:609-617`,
+  `cmj/core/services/s_testes_alcance.py:305-312`.
 - INFRA-TST-009 [implementado] Sem teste pelas regras nem pelo cabeçalho, o arquivo Python roda os
   arquivos de teste do mesmo app que importam o módulo, lidos pela árvore sintática. Teste de outro
-  app que importa o módulo fica fora. Evidência: `cmj/core/services/s_testes_alcance.py:612-618`,
-  `cmj/core/services/s_testes_alcance.py:389-435`.
+  app que importa o módulo fica fora. Evidência: `cmj/core/services/s_testes_alcance.py:619-625`,
+  `cmj/core/services/s_testes_alcance.py:396-442`.
 - INFRA-TST-010 [implementado] Arquivo que nenhum desses caminhos alcança deixa o degrau 2 sem
   alvo, o que não é erro, e aparece no relatório em "Sem teste ligado". Evidência:
-  `cmj/core/services/s_testes_alcance.py:627-640`,
-  `cmj/core/services/s_testes_alcance.py:937-940`.
+  `cmj/core/services/s_testes_alcance.py:634-647`,
+  `cmj/core/services/s_testes_alcance.py:944-947`.
 - INFRA-TST-011 [implementado] Arquivo de `_frontend/v8/` ou de `_templates/v8/` pede o Vitest
   inteiro do v8, uma vez, além dos testes Python das regras que o citam. Evidência:
-  `cmj/core/services/s_testes_alcance.py:539-549`.
+  `cmj/core/services/s_testes_alcance.py:546-556`.
 - INFRA-TST-012 [implementado] Arquivo de `_frontend/v2018/` pede os testes do v2018. Arquivo do
   v6 não pede teste de frontend, porque o v6 não tem testes, e não aparece como arquivo sem teste;
   roda teste Python só quando uma regra o cita. Evidência:
-  `cmj/core/services/s_testes_alcance.py:552-572`.
+  `cmj/core/services/s_testes_alcance.py:559-579`.
 - INFRA-TST-013 [implementado] Documento (`docs/`, `*.md`) e saída de build ou arquivo gerado
   (`dist/`, `package-lock.json`, `collected_static/`) não pedem teste nem aparecem como arquivo sem
-  teste. Evidência: `cmj/core/services/s_testes_alcance.py:478-485`,
-  `cmj/core/services/s_testes_alcance.py:529-536`, `cmj/core/services/testes_alcance.toml:9-19`.
+  teste. Evidência: `cmj/core/services/s_testes_alcance.py:485-492`,
+  `cmj/core/services/s_testes_alcance.py:536-543`, `cmj/core/services/testes_alcance.toml:9-19`.
 - INFRA-TST-022 [implementado] Os testes sentinela, que varrem o código atrás de uma regra de
   arquitetura, rodam no degrau 2 quando o diff tem arquivo dos caminhos que a configuração liga a
   cada um, mesmo sem ligação pelas specs. Documento e saída de build não os disparam. A sentinela
   é um arquivo de teste ou um teste dele (`arquivo::teste`); a que já roda pelo arquivo inteiro ou
   pela pasta não se repete, e a de arquivo que o checkout não tem fica fora. Ela não conta como
   teste ligado ao arquivo que a disparou. Evidência:
-  `cmj/core/services/s_testes_alcance.py:643-674`,
-  `cmj/core/services/s_testes_alcance.py:820-825`,
+  `cmj/core/services/s_testes_alcance.py:650-681`,
+  `cmj/core/services/s_testes_alcance.py:827-832`,
   `cmj/core/services/testes_alcance.toml:64-104`.
 
 A forma das chamadas:
@@ -129,19 +129,19 @@ A forma das chamadas:
   cortados por regra, em outra, com a união dos IDs. Arquivo que entra inteiro por um caminho não é
   cortado por outro, e arquivo de uma pasta já listada não se repete, salvo o que tem ambiente próprio
   (INFRA-TST-015). Evidência:
-  `cmj/core/services/s_testes_alcance.py:769-809`.
+  `cmj/core/services/s_testes_alcance.py:776-816`.
 - INFRA-TST-015 [implementado] Arquivo de teste que só roda num ambiente, como o de um perfil de
   implantação, é declarado na configuração e sai em chamada própria, com as variáveis do ambiente à
   frente do comando. Cada ambiente tem nome e traz todas as variáveis de que precisa: o `isolado` leva
   as que o perfil exige. A configuração só aceita `NOME=valor` simples, separados por um espaço, e
   recusa ambiente que ela não define. Evidência:
-  `cmj/core/services/s_testes_alcance.py:811-813`,
+  `cmj/core/services/s_testes_alcance.py:818-820`,
   `cmj/core/services/s_testes_alcance.py:38-65`, `cmj/core/services/s_testes_alcance.py:104-144`,
   `cmj/core/services/testes_alcance.toml:21-37`,
   `cmj/core/services/testes_alcance.toml:112-115`.
 - INFRA-TST-016 [implementado] Toda chamada de pytest sai com `-rfE` e sem `-q`, que o `addopts` já
   tem. `-n auto` só entra a partir do número de arquivos da configuração ou quando o alvo é uma
-  pasta. Evidência: `cmj/core/services/s_testes_alcance.py:827-845`,
+  pasta. Evidência: `cmj/core/services/s_testes_alcance.py:834-852`,
   `cmj/core/services/testes_alcance.toml:6`.
 
 O degrau 3:
@@ -149,23 +149,23 @@ O degrau 3:
 - INFRA-TST-017 [implementado] O degrau 3 só sai quando o diff tem arquivo da lista fechada de
   gatilhos da configuração (configuração do pytest, versão de dependência, perfil de implantação e
   nós de base) ou quando é pedido com `--largo`. O relatório nomeia o arquivo e o motivo; sem
-  gatilho, diz que o degrau não roda. Evidência: `cmj/core/services/s_testes_alcance.py:685-692`,
-  `cmj/core/services/s_testes_alcance.py:871-894`, `cmj/core/services/testes_alcance.toml:41-62`.
+  gatilho, diz que o degrau não roda. Evidência: `cmj/core/services/s_testes_alcance.py:692-699`,
+  `cmj/core/services/s_testes_alcance.py:878-901`, `cmj/core/services/testes_alcance.toml:41-62`.
 - INFRA-TST-018 [implementado] A suíte de referência do degrau 3 são os arquivos de teste Python do
   `Testes:` de todas as specs, com `-n auto`. Os arquivos de uma pasta viram a pasta quando todos os
   testes dela estão na suíte. Teste que nenhuma spec cita fica fora. Evidência:
-  `cmj/core/services/s_testes_alcance.py:317-320`,
-  `cmj/core/services/s_testes_alcance.py:896-911`.
+  `cmj/core/services/s_testes_alcance.py:318-321`,
+  `cmj/core/services/s_testes_alcance.py:903-918`.
 - INFRA-TST-019 [implementado] Gatilho que declara ambientes, como o do perfil de implantação,
   repete a suíte de referência em cada um, além da execução no ambiente corrente. O ambiente pode
   dizer que parte da suíte vale nele: no `isolado`, que não tem as rotas do portal, são os testes de
   `cmj/core`, `cmj/arq`, `cmj/draft`, `cmj/api`, `cmj/middleware` e do processo isolado. Evidência:
-  `cmj/core/services/s_testes_alcance.py:882-894`, `cmj/core/services/s_testes_alcance.py:58-65`,
+  `cmj/core/services/s_testes_alcance.py:889-901`, `cmj/core/services/s_testes_alcance.py:58-65`,
   `cmj/core/services/testes_alcance.toml:26-37`,
   `cmj/core/services/testes_alcance.toml:49-52`.
 - INFRA-TST-020 [implementado] Arquivo de teste e arquivo de pasta de testes nunca são gatilho,
   ainda que o caminho case com um padrão da lista. Evidência:
-  `cmj/core/services/s_testes_alcance.py:685-692`.
+  `cmj/core/services/s_testes_alcance.py:692-699`.
 
 A seleção por regra:
 
@@ -200,11 +200,11 @@ O processo (regras para quem executa a tarefa, escritas no `CLAUDE.md`):
   `cmj/core/services/s_testes_alcance.py:203-205`.
 - INFRA-TST-041 [implementado] O comando só lê e imprime: não executa teste nem outro processo
   além do `git`, e não grava arquivo. Itens da varredura: 3 e 4. Evidência:
-  `cmj/core/services/s_testes_alcance.py:1035-1057`.
+  `cmj/core/services/s_testes_alcance.py:1042-1064`.
 - INFRA-TST-042 [implementado] Nos comandos impressos, cada caminho e a lista de IDs saem com aspas
   de shell quando têm caractere especial: copiar a linha não executa o nome de um arquivo.
-  Item da varredura: 4. Evidência: `cmj/core/services/s_testes_alcance.py:835-845`,
-  `cmj/core/services/s_testes_alcance.py:752-756`.
+  Item da varredura: 4. Evidência: `cmj/core/services/s_testes_alcance.py:842-852`,
+  `cmj/core/services/s_testes_alcance.py:759-763`.
 
 ## Riscos de segurança
 

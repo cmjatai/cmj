@@ -281,7 +281,8 @@ class GrafoDasSpecs:
     def __init__(self, raiz, arquivos):
         self.raiz = Path(raiz)
         self.arquivos = arquivos
-        self._carregado = False
+        self._specs_carregadas = False
+        self._testes_carregados = False
         self._regras_do_arquivo = defaultdict(set)
         self._testes_do_id = defaultdict(set)
         self._codigo_da_spec = {}
@@ -289,12 +290,12 @@ class GrafoDasSpecs:
 
     def regras_que_citam(self, arquivo):
         """IDs das regras em vigor com evidência no arquivo."""
-        self._carregar()
+        self._carregar_specs()
         return set(self._regras_do_arquivo.get(arquivo, ()))
 
     def testes_das_regras(self, ids):
         """Arquivo de teste Python -> IDs, entre os dados, que ele liga."""
-        self._carregar()
+        self._carregar_testes()
         testes = defaultdict(set)
         for id_ in ids:
             for teste in self._testes_do_id.get(id_, ()):
@@ -303,7 +304,7 @@ class GrafoDasSpecs:
 
     def specs_do_codigo(self, arquivo):
         """Specs com o arquivo no ``Código principal:`` (arquivo, pasta ou padrão)."""
-        self._carregar()
+        self._carregar_specs()
         return sorted(
             spec
             for spec, caminhos in self._codigo_da_spec.items()
@@ -311,16 +312,16 @@ class GrafoDasSpecs:
         )
 
     def testes_da_spec(self, spec):
-        self._carregar()
+        self._carregar_specs()
         return list(self._testes_da_spec.get(spec, ()))
 
     def suite_de_referencia(self):
         """Os testes Python dos cabeçalhos de todas as specs (INFRA-TST-018)."""
-        self._carregar()
+        self._carregar_specs()
         return sorted({t for testes in self._testes_da_spec.values() for t in testes})
 
     def citado(self, arquivo):
-        self._carregar()
+        self._carregar_specs()
         return (
             arquivo in self._regras_do_arquivo
             or bool(self.specs_do_codigo(arquivo))
@@ -347,10 +348,10 @@ class GrafoDasSpecs:
                 caminhos.append(caminho)
         return caminhos
 
-    def _carregar(self):
-        if self._carregado:
+    def _carregar_specs(self):
+        if self._specs_carregadas:
             return
-        self._carregado = True
+        self._specs_carregadas = True
         for caminho in specs.arquivos_spec(self.raiz):
             spec = specs.ler_spec(self.raiz, caminho)
             cabecalho = spec.cabecalho
@@ -369,6 +370,12 @@ class GrafoDasSpecs:
                     continue
                 for evidencia in specs.RE_EVIDENCIA.finditer(regra.texto):
                     self._regras_do_arquivo[evidencia.group(1)].add(regra.id)
+
+    def _carregar_testes(self):
+        """À parte das specs: só ``testes_das_regras`` lê os testes."""
+        if self._testes_carregados:
+            return
+        self._testes_carregados = True
         for teste in self.arquivos.testes_em():
             texto = self.arquivos.texto(teste)
             if not texto or "mark.spec" not in texto:
