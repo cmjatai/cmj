@@ -4,6 +4,7 @@ Status: implementado
 Última verificação: 2026-12-15 (commit `f20a88432`)
 Código principal: `docker/docker-compose-arq.yaml`, `docker/arq/_comum.sh`, `docker/arq/up.sh`, `docker/arq/down.sh`, `docker/arq/gen-cert.sh`, `docker/arq/nginx-front.conf.template`, `docker/arq/compose.env.example`, `docker/arq/cmj.env.example`
 Testes: `cmj/core/tests/test_servidor_arq.py`
+Quando ler: Antes de mexer em `docker/arq/` ou no `docker/docker-compose-arq.yaml`.
 
 ## Visão geral
 

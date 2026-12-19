@@ -9,6 +9,8 @@ Código principal: `cmj/api/views.py`, `sapl/api/views.py`, `sapl/api/urls.py`, 
 `docker/nginx/cmj_docker.conf`, `docker/docker-compose.yaml`
 Testes: `cmj/api/tests/test_login.py`, `cmj/core/tests/test_limite_de_login.py`,
 `cmj/core/tests/test_token_api.py`
+Quando ler: Antes de criar outra entrada por senha ou de mexer em login pela API, CSRF, limite de
+tentativas ou token de conta.
 
 Toda entrada por senha, nas telas e na API, tem limite de tentativas por IP. A sessão por cookie só
 é aberta ou encerrada pela API com o token CSRF. O token da API de uma conta, que vale pela senha

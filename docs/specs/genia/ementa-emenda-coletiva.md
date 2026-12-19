@@ -7,6 +7,8 @@ Código principal: `cmj/utils/genia/loa_agrupamento.py`, `cmj/utils/genia/prompt
 `cmj/api/loa/views/agrupamentoemendaloa.py`, `_templates/v2018/loa/pdf/agrupamento_preview.html`,
 `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js`
 Testes: `cmj/utils/tests/test_genia.py`, `cmj/loa/tests/test_agrupamento_ia.py`
+Quando ler: Antes de criar ou alterar serviço de IA, ou de mexer na ementa de emenda coletiva da
+LOA.
 
 ## Escopo
 

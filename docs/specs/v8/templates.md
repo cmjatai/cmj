@@ -7,6 +7,7 @@ Código principal: `_templates/v8/base_v8.html`, `_templates/v8/v8/layouts/`, `_
 `_templates/v8/v8/paginas/zona.html`, `cmj/v8/views.py`, `cmj/v8/urls.py`,
 `cmj/v8/services/s_global.py`, `_frontend/v8/src/css/temas/oficial/shell.css`
 Testes: `cmj/v8/tests/test_templates.py`
+Quando ler: Antes de criar ou mexer em template, layout ou block do v8.
 
 Os templates do v8 formam três níveis de herança. A base só tem a infraestrutura da página. Os
 layouts definem a estrutura visual e a expõem em blocks. As páginas escolhem um layout e preenchem

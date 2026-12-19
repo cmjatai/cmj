@@ -14,6 +14,7 @@ Testes: `cmj/loa/tests/test_visibilidade_api.py`, `cmj/loa/tests/test_listagem_e
 `_frontend/v2018/tests/apps/loa/pcl-dashboard.spec.js`,
 `_frontend/v2018/tests/apps/loa/pcl-lista.spec.js`,
 `_frontend/v2018/tests/apps/loa/pcl-falhas.spec.js`
+Quando ler: Antes de mexer no painel Vue da prestação de contas no v2018 (`modules/loa/pcl`).
 
 O painel que o v2018 monta na URL `/loa/<pk>/prestacaoconta`: `PrestacaoContaLoaLayout` e todos os
 componentes que ele usa, do carregamento ao último clique, e a API REST que ele consome. O lado

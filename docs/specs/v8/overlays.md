@@ -7,6 +7,7 @@ Código principal: `_frontend/v8/src/overlays/`, `_frontend/v8/src/core/triggers
 Testes: `_frontend/v8/tests/overlays/`, `_frontend/v8/tests/core/router.spec.js`,
 `cmj/v8/tests/test_fragmentos.py`, `_frontend/v8/tests/core/fonte.spec.js`,
 `_frontend/v8/tests/core/rolagem.spec.js`
+Quando ler: Antes de mexer em drawers, modals, toasts ou gatilhos em HTML no v8.
 
 Drawers, modals e toasts têm uma implementação só, usada igualmente por páginas Django com ilhas e
 por zonas SPA. Os primitivos de foco e acessibilidade vêm do Reka UI. A pilha, as Promises e a

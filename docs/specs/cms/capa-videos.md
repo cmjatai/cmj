@@ -8,6 +8,7 @@ Código principal: `cmj/cms/services/s_capa_videos.py`, `cmj/cms/services/s_capa
 `_templates/v8/v8/partials/cms/capa/tv-camara.html`,
 `_templates/v8/v8/partials/cms/cartao_de_video.html`
 Testes: `cmj/cms/tests/test_capa_videos.py`
+Quando ler: Antes de mexer nos blocos da transmissão ao vivo e da "TV Câmara" na capa.
 
 Esta é a mini-spec da parte E3 do `roteiro.md`. No portal atual, a capa tem dois quadros de
 vídeo: a transmissão ao vivo, quando há uma, logo depois do Acesso Rápido, e o "TV Câmara", com

@@ -6,6 +6,7 @@ Código principal: `autobase/`, `autocrud/autocrud.py`, `autoapi/autoapi.py`,
 `cmj/api/serializers.py`, `cmj/core/services/s_model.py`, `cmj/settings/drf.py`
 Testes: `autobase/tests/test_autobase.py`, `autocrud/tests/test_autocrud_servico.py`,
 `autoapi/tests/test_autoapi_servico.py`, `cmj/core/tests/test_s_model.py`
+Quando ler: Antes de criar o serviço de um model ou de mexer em `autobase` e `autocrud`.
 
 A regra de negócio de um model fica num só lugar, o serviço do model, e serve a qualquer
 interface: o CRUD gerado (`autocrud`), a API gerada (`autoapi`) e o form do legado. Para que os

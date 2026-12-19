@@ -6,6 +6,7 @@ mesmo dia por delegação do responsável, todas na recomendação
 Código principal: `cmj/cms/services/s_capa_sessoes.py`, `cmj/cms/services/s_capa.py`,
 `cmj/cms/conferencia/capa.py`, `_templates/v8/v8/partials/cms/capa/sessoes.html`
 Testes: `cmj/cms/tests/test_capa_sessoes.py`
+Quando ler: Antes de mexer no bloco "Sessões em Destaque" da capa.
 
 Esta é a mini-spec da parte E4 do `roteiro.md`. No portal atual, a capa tem, ao lado do
 carrossel de notícias principais, o quadro "Sessões em Destaque": as sessões plenárias, reuniões

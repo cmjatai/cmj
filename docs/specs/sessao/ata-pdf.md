@@ -5,6 +5,8 @@ Status: implementado
 Código principal: `cmj/core/services/s_html_para_pdf.py`, `cmj/mixins.py`,
 `sapl/sessao/views/resumos.py`
 Testes: `sapl/sessao/tests/test_ata_pdf.py`
+Quando ler: Antes de mexer na diagramação do PDF da ata eletrônica ou no HTML que vai para o
+WeasyPrint.
 
 Como o HTML da ata eletrônica (`/sessao/<pk>/ata_eletronica.pdf`) é ajustado antes de o WeasyPrint
 gerar o PDF, para que nenhuma linha seja interrompida no meio do parágrafo.

@@ -4,6 +4,8 @@ Status: acordado e implementado: TGV-ROT-001 a 015 são decisões do responsáve
 Última verificação: 2026-12-04 (branch `transferegov`, sobre o commit `1ec98b5a8`)
 Código principal: `cmj/transferegov/`
 Testes: `cmj/transferegov/tests/`
+Quando ler: Antes de criar ou mexer em `cmj/transferegov`, para saber as decisões do app, o que foi
+feito e o que está sob decisão.
 
 Este é o plano de construção do `transferegov` e o registro de onde ele está. O app é construído
 em partes, cada uma com mini-spec própria antes do código. A primeira parte só coleta; as telas

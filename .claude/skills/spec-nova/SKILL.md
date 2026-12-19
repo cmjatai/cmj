@@ -113,7 +113,8 @@ fora do serviço.
 1. Regras com teste passam a `[implementado]`. Atualize `Status`, `Última verificação`,
    `Código principal` e `Testes`.
 2. Confira se todo `arquivo:linha` citado continua correto.
-3. Domínio novo em `docs/specs/`: acrescente a spec à seção Documentação do `CLAUDE.md`.
+3. Confira o `Quando ler:` do cabeçalho: é por ele que o índice (`specs_ler --indice`) leva alguém
+   à spec. O `CLAUDE.md` não lista specs.
 4. Rode `python manage.py specs_check` e resolva todos os achados. A funcionalidade só está pronta
    sem achados.
 5. Não rode `npm run build` nem faça push.
@@ -161,6 +162,7 @@ Status: desejado
 Última verificação: AAAA-MM-DD (commit `<hash>`)
 Código principal: `<caminhos>` ou a criar
 Testes: `<caminhos>` ou a criar
+Quando ler: Antes de <o que se vai fazer>.
 
 ## Escopo
 App que recebe o serviço, pontos de entrada planejados, legado tocado.

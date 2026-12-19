@@ -13,7 +13,11 @@ Status: observado | desejado | acordado | implementado (ou combinação, explica
 Última verificação: AAAA-MM-DD (commit `<hash>`)
 Código principal: `<caminhos>`
 Testes: `<caminhos>` ou nenhum
+Quando ler: Antes de <o que se vai fazer>.
 ```
+
+`Quando ler:` é obrigatório e é o último campo: uma frase de até 30 palavras, que começa por
+"Antes de" ou "Ao" e diz o gatilho, sem resumir a spec. É o que o índice mostra (seção Leitura).
 
 ## Marcadores
 
@@ -72,7 +76,7 @@ comando termina com código 1 se houver achado, e uma spec só está pronta sem 
 | SPEC-DUP | ID definido mais de uma vez |
 | SPEC-FMT | ID fora do formato `PREFIXO-NNN`, ou marcador ausente ou inválido |
 | SPEC-PREFIXO | Spec com mais de um prefixo, ou prefixo usado em duas specs |
-| SPEC-CAB | Falta uma linha do cabeçalho, ou um caminho de `Código principal:` ou `Testes:` não existe |
+| SPEC-CAB | Falta uma linha do cabeçalho, `Quando ler:` está vazio, ou um caminho de `Código principal:` ou `Testes:` não existe |
 | SPEC-EVID | Regra sem `` `arquivo:linha` `` (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente ou além do fim dele |
 | SPEC-SEG | Risco `-SEG-` no `master`, ou risco Crítico ou Alto sem dúvida `D<n>` existente |
 | TEST-ORFAO | Teste ligado a ID que não existe |
@@ -100,7 +104,7 @@ teste cobre de fato a regra. Isso continua sendo revisão humana.
 ## Leitura
 
 `python cmj/core/services/s_specs_ler.py` (ou `python manage.py specs_ler`) imprime só as regras que
-interessam, sem a evidência (`--evidencias` a mantém), em quatro modos
+interessam, sem a evidência (`--evidencias` a mantém), em cinco modos
 (`docs/specs/infra/specs-ler.md`):
 
 | Chamada | O que sai |
@@ -109,6 +113,7 @@ interessam, sem a evidência (`--evidencias` a mantém), em quatro modos
 | `--diff [--base BRANCH]` | O mesmo para os arquivos que o branch alterou |
 | `--spec <área>/<capacidade>.md` | As regras em vigor de uma spec, por seção |
 | `--busca "palavras" [--area ÁREA]` | As regras em vigor com todas as palavras, sem contar caixa nem acento |
+| `--indice [ÁREA]` | Uma linha por spec, com o título e o `Quando ler:` |
 
 ## Varredura de segurança
 

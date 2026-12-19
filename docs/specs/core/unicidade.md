@@ -4,6 +4,8 @@ Status: implementado
 Última verificação: 2026-11-27 (commit `ae3fffd6b`, mais as mudanças desta spec)
 Código principal: `sapl/base/models.py`, `cmj/diarios/models.py`, `cmj/mixins.py`
 Testes: `cmj/core/tests/test_unicidade.py`
+Quando ler: Antes de criar unicidade num model ou de mexer em `CmjCleanMixin` e
+`UniqueConstraint(nulls_distinct=False)`.
 
 O `unique_together` do Django e o índice único do PostgreSQL tratam dois valores nulos como
 diferentes. O `CmjCleanMixin` (`cmj/mixins.py:286-317`) tratava como iguais, numa consulta no

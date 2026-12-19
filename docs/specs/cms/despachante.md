@@ -5,6 +5,8 @@ Status: implementado
 Código principal: `cmj/cms/services/s_despacho.py`, `cmj/cms/views/v_despachante.py`,
 `cmj/v8/urls_raiz.py`, `cmj/urls.py`
 Testes: `cmj/cms/tests/test_despachante.py`
+Quando ler: Antes de mexer no ponto das rotas da troca de portal que decide se atende o `cms` ou o
+portal atual.
 
 Esta é a mini-spec da parte C2 do `roteiro.md`. O endereço de conteúdo do portal é o que sobra
 depois de todas as outras rotas: hoje ele vai sempre para as telas do CMS atual (`cmj/sigad`). O

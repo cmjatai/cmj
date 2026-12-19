@@ -7,6 +7,8 @@ Código principal: `cmj/mixins.py`, `cmj/core/models.py`, `cmj/core/forms.py`, `
 `_templates/v8/yamls/core/trecho_layout.yaml`,
 `_templates/v2018/base_menu_right.html`, `_templates/v2018/cmj_sistema.html`, `cmj/settings/drf.py`
 Testes: `cmj/core/tests/test_cmj_search_mixin.py`, `cmj/core/tests/test_trecho_v8.py`
+Quando ler: Antes de mexer na busca de endereços ou na `BuscaTextual`, ou de migrar outro CRUD do
+legado.
 
 O trecho de logradouro ganha as telas do CRUD gerado do v8 (`docs/specs/crud/layout.md` e
 `docs/specs/crud/telas-v8.md`), que convivem com as do CRUD do legado (`TrechoCrud`, um

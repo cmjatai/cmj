@@ -6,6 +6,8 @@ Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/cole
 `cmj/transferegov/coleta/conteudo.py`, `cmj/transferegov/unificado/textos.py`,
 `cmj/transferegov/unificado/transformador.py`, `cmj/transferegov/services/s_telas.py`
 Testes: `cmj/transferegov/tests/test_justificativas.py`, `_frontend/v8/tests/transferegov/dossie.spec.js`
+Quando ler: Antes de mexer em justificativas e pareceres ou no mascaramento de dado pessoal na
+captura.
 
 Esta é a mini-spec do quarto lote de fontes de detalhe da parte 4 do `roteiro.md`. São os textos
 que dizem **por que** a transferência foi pedida e **o que a análise do órgão concluiu**:

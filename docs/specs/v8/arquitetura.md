@@ -4,6 +4,7 @@ Status: implementado
 Última verificação: 2026-11-22 (branch `refact_v8`, sobre o commit `6b527f42a`)
 Código principal: `cmj/v8/`, `_templates/v8/`, `_frontend/v8/src/core/`, `_frontend/v8/src/stores/`
 Testes: `cmj/v8/tests/test_arquitetura.py`, `_frontend/v8/tests/core/`, `_frontend/v8/tests/stores/`
+Quando ler: Antes de mexer em rotas, templates base, app Vue, ilhas ou zonas SPA do v8.
 
 O Django continua dono das rotas e renderiza o que puder no servidor. O Vue tem o próprio mapa de
 rotas e entra só onde a página pede: numa ilha ou numa zona SPA. A página tem sempre um único app

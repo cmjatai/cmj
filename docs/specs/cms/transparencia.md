@@ -5,6 +5,8 @@ Status: implementado; aprovado pelo responsável em 2026-12-04
 Código principal: `cmj/cms/services/s_transparencia.py`, `cmj/cms/views/v_transparencia.py`,
 `cmj/cms/migrador/navegacao.py`, `cmj/cms/conferencia/transparencia.py`
 Testes: `cmj/cms/tests/test_transparencia.py`
+Quando ler: Antes de mexer nas telas de Transparência, Serviços, Acesso Rápido e Institucional do v8
+ou na busca delas.
 
 Esta é a mini-spec da parte D15 do `roteiro.md`. No portal atual, as classes com o template da
 Transparência mostram, num painel do v2018, a árvore das classes marcadas a partir da classe da

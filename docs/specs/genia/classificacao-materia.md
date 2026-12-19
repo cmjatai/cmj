@@ -6,6 +6,7 @@ Código principal: `cmj/utils/genia/classificacao.py`, `cmj/utils/genia/extracao
 `sapl/materia/views.py`, `sapl/base/tasks.py`,
 `sapl/materia/migrations/0003_remove_ia_model_name_do_prompt.py`
 Testes: `cmj/utils/tests/test_genia.py`
+Quando ler: Antes de criar ou alterar serviço de IA, ou de mexer na classificação de matéria.
 
 As regras `[observado]` vêm da leitura do código, sem executar o fluxo nem chamar a API.
 

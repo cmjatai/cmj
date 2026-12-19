@@ -6,6 +6,8 @@ levantamento e das decisões tomadas antes da retirada
 Última verificação: 2026-12-05 (commit `18915f082`)
 Código principal: a criar
 Testes: a criar
+Quando ler: Antes de retomar o popup, que não será migrado; esta spec guarda o levantamento como
+referência.
 
 Esta é a mini-spec da parte E5 do `roteiro.md`. No portal atual, a redação põe documentos da
 classe `popup` numa caixa de publicação, e eles aparecem numa janela por cima de toda página do

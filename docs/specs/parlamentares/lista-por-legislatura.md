@@ -7,6 +7,8 @@ exceção é PARL-LEG-040, implementada na tela do portal atual
 `e5b99b63d`)
 Código principal: `cmj/sigad/views.py` (só a tela do portal atual); o da tela nova, a criar
 Testes: `cmj/sigad/tests/test_mesa_diretora.py` (só a tela do portal atual); os da tela nova, a criar
+Quando ler: Antes de mexer na Mesa da tela `/parlamentar` ou de retomar a lista por legislatura,
+adiada.
 
 No portal atual, `/parlamentar` mostra os parlamentares de uma legislatura: o seletor das
 legislaturas, as sessões legislativas da escolhida, a Mesa Diretora da sessão escolhida, os

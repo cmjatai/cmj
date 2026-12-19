@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_listagem.py`, `cmj/cms/views/v_listagem.p
 `cmj/cms/services/s_caminhos.py`, `_templates/v8/v8/cms/listagem.html`,
 `_templates/v8/v8/partials/cms/`
 Testes: `cmj/cms/tests/test_listagem.py`
+Quando ler: Antes de mexer na lista paginada das notícias de uma seção sem capa ou na marca de
+listagem.
 
 Esta é a mini-spec da parte D5 do `roteiro.md`. No portal atual, o endereço de uma seção sem
 página de capa mostra a lista das notícias dela, da mais nova para a mais antiga, 24 por

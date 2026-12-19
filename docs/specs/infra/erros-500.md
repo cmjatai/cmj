@@ -7,6 +7,8 @@ Código principal: `_templates/v2018/500.html`, `cmj/core/views_erro_interno.py`
 `cmj/settings/logs.py`, `cmj/middleware/request_id.py`, `cmj/middleware/disabled.py`,
 `docker/grafana/provisioning/alerting/regras.yml`, `docker/grafana/dashboards/portalcmj-visao-geral.json`
 Testes: `cmj/core/tests/test_erros_500.py`
+Quando ler: Antes de mexer no `500.html`, no `LOGGING`, na ordem dos middlewares ou no alerta de
+5xx.
 
 Como uma exceção não tratada vira a resposta 500 que o usuário recebe, com um código que leva às
 linhas de log do erro, e como as respostas chegam ao Prometheus, de onde saem o alerta "Erros 5xx"

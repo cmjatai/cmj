@@ -6,6 +6,8 @@ processo, INFRA-TST-030 a 036, que não têm teste)
 Código principal: `cmj/core/services/s_testes_alcance.py`, `cmj/core/services/testes_alcance.toml`,
 `cmj/core/management/commands/testes_alcance.py`, `conftest.py`
 Testes: `cmj/core/tests/test_testes_alcance.py`
+Quando ler: Antes de mexer no `conftest.py` da raiz, criar gatilho ou escrever teste que varre o
+código inteiro, que entra nas sentinelas.
 
 Uma tarefa roda os testes que têm ligação com o que ela alterou, e para ali. A ligação não é
 julgamento da sessão: o comando `testes_alcance` a calcula a partir do diff do branch e do grafo que
@@ -178,19 +180,19 @@ O processo (regras para quem executa a tarefa, escritas no `CLAUDE.md`):
 
 - INFRA-TST-030 [acordado] O que o comando não lista não roda. Quem acha que falta um teste corrige
   a ligação na spec (evidência da regra, `Código principal:` ou `Testes:`), e não roda por fora.
-  Evidência: `CLAUDE.md:79-80`.
+  Evidência: `CLAUDE.md:80-81`.
 - INFRA-TST-031 [acordado] Os degraus 2 e 3 não são laço de edição: depois de uma falha, a correção
-  usa o degrau 1 e só o que falhou roda de novo. Evidência: `CLAUDE.md:81-82`.
+  usa o degrau 1 e só o que falhou roda de novo. Evidência: `CLAUDE.md:82-83`.
 - INFRA-TST-032 [acordado] Falha do degrau 3 cujo rastro não passa por arquivo do diff não é
-  investigada: o teste é anotado e o responsável, avisado. Evidência: `CLAUDE.md:83-84`.
+  investigada: o teste é anotado e o responsável, avisado. Evidência: `CLAUDE.md:84-85`.
 - INFRA-TST-033 [acordado] Merge do `master` no branch não reabre degraus: só o degrau 2 dos
-  arquivos com conflito resolvido à mão. Evidência: `CLAUDE.md:85-86`.
+  arquivos com conflito resolvido à mão. Evidência: `CLAUDE.md:86-87`.
 - INFRA-TST-034 [acordado] A saída de uma execução é guardada inteira num arquivo e lida uma vez,
-  sem `-q` a mais e sem corte. Evidência: `CLAUDE.md:87-88`.
+  sem `-q` a mais e sem corte. Evidência: `CLAUDE.md:88-89`.
 - INFRA-TST-035 [acordado] Em sessão de ajustes pedidos um a um, os degraus 2 e 3 ficam para o fim.
-  Evidência: `CLAUDE.md:89`.
+  Evidência: `CLAUDE.md:90`.
 - INFRA-TST-036 [acordado] A suíte inteira do projeto não roda: os testes antigos, fora das specs,
-  têm falhas conhecidas. Evidência: `CLAUDE.md:90`.
+  têm falhas conhecidas. Evidência: `CLAUDE.md:91`.
 
 ## Requisitos de segurança
 

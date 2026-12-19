@@ -6,6 +6,8 @@ desta spec é implementado no roteiro do `cms`, e as dúvidas ficam sem decisão
 Última verificação: 2026-11-30 (commit `cffd3833e`)
 Código principal: a criar
 Testes: a criar
+Quando ler: Antes de reformular a lista de parlamentares; o `cms` deixou a lista fora do escopo, e
+esta spec é referência.
 
 Esta era a mini-spec da parte D14 do `roteiro.md`, retirada do escopo do `cms` em 2026-12-05.
 No portal atual, `/parlamentar` mostra os parlamentares de uma legislatura. No `cms`, a seção

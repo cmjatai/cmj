@@ -6,6 +6,7 @@ Código principal: `cmj/cms/services/s_albuns.py`, `cmj/cms/views/v_albuns.py`,
 `cmj/cms/migrador/`, `_templates/v8/v8/cms/albuns.html`,
 `_templates/v8/v8/partials/cms/cartao_de_album.html`
 Testes: `cmj/cms/tests/test_albuns.py`
+Quando ler: Antes de mexer nas páginas de álbum ou na lista de álbuns do portal.
 
 Esta é a mini-spec da parte D9 do `roteiro.md`. No portal atual, `/galerias/imagens` mostra os
 álbuns de fotos: um cartão para cada galeria publicada no portal, esteja ela numa notícia, numa

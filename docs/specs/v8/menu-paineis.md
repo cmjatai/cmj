@@ -5,6 +5,7 @@ Status: desejado
 Código principal: a criar; vai alterar `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`,
 `_templates/v8/v8/shell/menu.html` e `_frontend/v8/src/componentes/MenuNavegacao.vue`
 Testes: a criar
+Quando ler: Antes de implementar o menu principal em painéis, ainda desejado.
 
 O menu principal do cabeçalho, em tela larga, abre cada grupo num painel largo, e a troca entre
 grupos com o painel aberto é uma transformação contínua, como no menu do stripe.com/br. A base

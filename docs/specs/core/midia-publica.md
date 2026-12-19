@@ -5,6 +5,7 @@ Status: implementado
 Código principal: `cmj/core/services/s_midia_publica.py`, `cmj/core/views.py` (`MediaPublicView`),
 `cmj/core/urls.py`, `docker/nginx/cmj_docker.conf`
 Testes: `cmj/core/tests/test_midia_publica.py`
+Quando ler: Antes de mexer na rota pública `/media/` ou no `X-Accel-Redirect`.
 
 `/media/<caminho>` entrega, sem login, os arquivos públicos da mídia: logotipo, fotografias e
 miniaturas. Na produção, a aplicação só confere o caminho e indica um local interno do nginx, que

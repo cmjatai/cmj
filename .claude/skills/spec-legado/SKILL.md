@@ -65,7 +65,8 @@ mais recente. Pergunta ou conversa não abre workflow, mesmo com o ultracode lig
 
 ## Formato
 
-Cabeçalho conforme `docs/specs/README.md`, com `Status: observado`.
+Cabeçalho conforme `docs/specs/README.md`, com `Status: observado` e o `Quando ler:` preenchido
+(uma frase que começa por "Antes de" ou "Ao" e diz quando abrir a spec).
 
 ```markdown
 ## Escopo

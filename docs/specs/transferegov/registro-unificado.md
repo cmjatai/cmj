@@ -5,6 +5,8 @@ Status: implementado; regras acordadas pelo responsável em 2026-12-03, com as s
 Código principal: `cmj/transferegov/unificado/`, `cmj/transferegov/models/m_unificado.py`,
 `cmj/transferegov/services/s_unificado.py`
 Testes: `cmj/transferegov/tests/`
+Quando ler: Antes de mexer no registro único da transferência, nas situações, na linha do tempo ou
+no histórico.
 
 Esta é a mini-spec da parte 2 do `roteiro.md`. A parte 1 guarda o que cada fonte devolveu, do
 jeito que veio. Esta parte transforma as capturas num registro só para os cinco módulos, a

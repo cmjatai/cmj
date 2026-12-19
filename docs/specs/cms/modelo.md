@@ -4,6 +4,7 @@ Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `d712477f7`)
 Código principal: a criar, no app novo cmj/cms
 Testes: `cmj/cms/tests/test_capa.py`
+Quando ler: Antes de criar ou mexer em model do `cms` ou de levantar de onde vem um dado no sigad.
 
 O `cms` é o app que vai substituir o CMS atual do portal (`cmj/sigad`) como fonte das páginas do
 frontend v8. Esta spec define os conceitos e os registros do `cms`: o que cada um guarda, o que o

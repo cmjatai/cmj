@@ -11,6 +11,8 @@ Código principal: `cmj/loa/views/v_loa.py` (`LoaCrud`, exceto `PrestacaoContaVi
 `_templates/v2018/loa/emendaloa_totalize_unidade.html`,
 `_templates/v2018/loa/emendaloa_totalize_entidade.html`
 Testes: `cmj/loa/tests/test_crud_loa.py`
+Quando ler: Antes de mexer no `LoaCrud`, nos resumos do detalhe da LOA ou em
+`LoaService.update_disponibilidades`.
 
 O que acontece nas telas `/loa` (lista), `/loa/create`, `/loa/<pk>/edit`, `/loa/<pk>/delete` e
 `/loa/<pk>` (detalhe), nas rotas extras `/loa/atual` e `/loa/<pk>/despesas`, e no cálculo da

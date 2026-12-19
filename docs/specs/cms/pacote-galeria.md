@@ -7,6 +7,8 @@ Código principal: `cmj/cms/services/s_pacote.py`, `cmj/cms/views/v_pacote.py`,
 `cmj/cms/models/m_pacote.py`, `cmj/cms/tasks/t_pacotes.py`, `cmj/cms/conferencia/pacote.py`,
 `_frontend/v8/src/modules/cms/ilhas/EsperaDoPacote.vue`
 Testes: `cmj/cms/tests/test_pacote.py`, `_frontend/v8/tests/cms/pacote-espera.spec.js`
+Quando ler: Antes de mexer no pacote das fotos da galeria e do álbum do acervo ou no contêiner de
+arquivos.
 
 Esta é a mini-spec da parte D24 do `roteiro.md`. As 9 dúvidas foram decididas pelo responsável em
 2026-12-04, todas na recomendação. No portal atual, quem vê uma galeria pode baixar

@@ -6,6 +6,7 @@ Código principal: `cmj/cms/services/s_acesso_rapido.py`,
 `_templates/v8/v8/partials/cms/acesso_rapido.html`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue`,
 `cmj/cms/conferencia/acesso_rapido.py`
 Testes: `cmj/cms/tests/test_acesso_rapido.py`, `_frontend/v8/tests/cms/acesso-rapido.spec.js`
+Quando ler: Antes de mexer no bloco de Acesso Rápido, na página dele ou nas abas na capa.
 
 Esta é a mini-spec da parte D17 do `roteiro.md`. No portal atual, o Acesso Rápido é um bloco da
 capa, "Acesso Rápido aos Serviços CMJ". O bloco tem três abas, e cada aba tem cartões com ícone e

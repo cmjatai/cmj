@@ -14,6 +14,8 @@ Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py
 `cmj/painelset/tests/test_sync_refresh.py`, `cmj/painelset/tests/test_comandos_cronometro.py`,
 `sapl/compilacao/tests/test_visibilidade.py`, `sapl/compilacao/tests/test_edicao.py`, `cmj/search/tests/test_chat_service.py`,
 `cmj/draft/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
+Quando ler: Antes de expor um model novo na API ou de mexer em permissão, acesso anônimo ou
+visibilidade das rotas geradas.
 
 Quem alcança cada rota `/api/<app_label>/<model>/`, por qual método, e onde a visibilidade dos
 registros é decidida.

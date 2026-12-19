@@ -13,6 +13,7 @@ Testes: `cmj/v8/tests/test_ds.py`, `cmj/v8/tests/test_shell.py`,
 `_frontend/v8/tests/componentes/cor.spec.js`,
 `_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`,
 `_frontend/v8/tests/componentes/mapa.spec.js`
+Quando ler: Antes de mexer na vitrine do design system (`/v8/ds/`).
 
 O design system do v8 é o lugar onde se vê como está o padrão visual: a paleta da casa, os tokens,
 cada elemento HTML, cada classe `v8-*`, o topo e os menus, os overlays, os ícones, os componentes

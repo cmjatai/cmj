@@ -7,6 +7,8 @@ Código principal: `autoapi/autoapi.py` (`AutoapiSerializerMixin`),
 `cmj/api/serializers.py` (`CmjSerializerMixin`), `sapl/api/serializers.py`,
 `cmj/api/loa/serializers/__init__.py`, `sapl/api/views_parlamentares.py`
 Testes: `sapl/api/tests/test_api_serializacao.py`
+Quando ler: Antes de expor um model novo na API ou de mexer em serializer, campos, `expand`,
+`include` ou `exclude`.
 
 O que as rotas geradas devolvem por padrão, como os parâmetros `expand`, `include` e `exclude`
 mudam a resposta, e quais campos internos ou pessoais chegam a anônimo.

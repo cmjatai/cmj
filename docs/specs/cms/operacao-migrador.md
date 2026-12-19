@@ -6,6 +6,8 @@ Código principal: `cmj/cms/migrador/`, `cmj/cms/models/m_migrador.py`,
 `cmj/cms/services/s_migrador.py`, `cmj/cms/tasks/t_migrador.py`,
 `cmj/cms/management/commands/cms_migrar.py`
 Testes: `cmj/cms/tests/test_operacao_migrador.py`
+Quando ler: Antes de mexer na task periódica do migrador, na fila `cq_cms`, na trava, nos tetos ou
+nos registros de execução.
 
 Esta é a mini-spec da parte C4 do `roteiro.md`. A C3 deixou um migrador que copia as seções e as
 páginas institucionais quando alguém chama o command. Esta parte faz a cópia rodar sozinha e com

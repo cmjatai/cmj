@@ -5,6 +5,8 @@ Status: implementado (INFRA-OPS-001 a 004, 006 a 008 e 010), acordado (009) e ob
 Código principal: `cmj/middleware/endpoint_restriction.py`, `docker/nginx/cmj_docker.conf`,
 `cmj/urls.py`, `cmj/api/views_health.py`, `cmj/core/services/s_saude.py`
 Testes: `cmj/middleware/tests/test_endpoint_restriction.py`, `cmj/core/tests/test_saude.py`
+Quando ler: Antes de mexer em quem alcança `/metrics`, `/health/`, `/ready/`, `/version/` ou
+`/nginx_status`.
 
 Os endpoints de operação (métricas do Prometheus, saúde e versão da aplicação e status do nginx)
 deveriam responder só para loopback e redes privadas: o Prometheus e os healthchecks na rede do

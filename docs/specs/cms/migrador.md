@@ -4,6 +4,8 @@ Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `d712477f7`)
 Código principal: a criar, no app novo cmj/cms
 Testes: `cmj/cms/tests/test_capa.py`
+Quando ler: Antes de mexer na cópia do sigad para o `cms`, na detecção de mudança, na normalização
+ou nas divergências.
 
 O migrador copia o conteúdo do CMS atual (`cmj/sigad`) para os registros do `cms` descritos em
 `modelo.md`. Ele roda muitas vezes: até a virada de escrita o sigad é a fonte, a redação continua

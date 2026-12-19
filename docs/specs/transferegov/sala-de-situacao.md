@@ -9,6 +9,7 @@ Código principal: `cmj/transferegov/services/s_sala.py`, `cmj/transferegov/serv
 `_frontend/v8/src/modules/transferegov/componentes/sala/`,
 `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue`
 Testes: `cmj/transferegov/tests/test_sala.py`, `_frontend/v8/tests/transferegov/sala.spec.js`
+Quando ler: Antes de mexer na sala de situação em tela cheia.
 
 Esta é a mini-spec do segundo item da parte 6 do `roteiro.md`, pedido pelo responsável em
 2026-12-04: a **sala de situação**, uma tela de acompanhamento em tela cheia, com abas, gráficos,

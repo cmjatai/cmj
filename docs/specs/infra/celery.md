@@ -7,6 +7,8 @@ Código principal: `docker/start_celery.sh`, `docker/start.sh`, `docker/start-de
 `cmj/core/services/s_processo.py`, `cmj/core/services/s_endereco_solr.py`, `cmj/videos/apps.py`,
 `docker/grafana/provisioning/alerting/regras.yml`
 Testes: `cmj/core/tests/test_celery_nos.py`, `cmj/core/tests/test_deploy.py`
+Quando ler: Antes de mexer nos `docker/start*.sh`, criar fila, mexer nos nós do Celery ou em código
+de `ready()`.
 
 Quais nós do Celery sobem em cada container, que filas cada um atende com quantos processos, o que
 o processo principal de um worker não pode fazer ao carregar o Django e como se percebe um nó que

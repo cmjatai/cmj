@@ -7,6 +7,7 @@ Código principal: `cmj/cms/models/m_destaque.py`, `cmj/cms/migrador/destaques.p
 `cmj/cms/services/s_capa.py`, `cmj/cms/views/v_capa.py`, `cmj/cms/conferencia/capa.py`
 Testes: `cmj/cms/tests/test_capa.py`, `cmj/cms/tests/test_capa_videos.py` (a exceção das
 miniaturas na CMS-CAP-046), `_frontend/v8/tests/css/temas.spec.js` (o contraste na CMS-CAP-031)
+Quando ler: Antes de mexer nos destaques da capa do v8 ou na cópia das caixas de publicação.
 
 Esta é a mini-spec da parte E1 do `roteiro.md`. No portal atual, a capa abre com um carrossel
 de notícias principais e, mais abaixo, tem o quadro "Notícias Institucionais". As duas listas

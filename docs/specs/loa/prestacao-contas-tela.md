@@ -14,6 +14,8 @@ Código principal: `cmj/loa/views/v_loa.py` (`LoaCrud.PrestacaoContaView`), `cmj
 Testes: `cmj/search/tests/test_info_filter_mixin.py`, `cmj/loa/tests/test_prestacao_contas_tela.py`,
 `cmj/loa/tests/test_prestacao_contas_exportacao.py`,
 `cmj/loa/tests/test_prestacao_contas_consulta.py`, `cmj/core/tests/test_recaptcha.py`
+Quando ler: Antes de mexer na rota `/loa/<pk>/prestacaoconta`, no reCAPTCHA, em `?print=True` ou no
+`InfoFilterMixin`.
 
 Lado Django da URL `/loa/<pk>/prestacaoconta`: o que acontece do recebimento da requisição até a
 entrega da página ao v2018, e a exportação em `?exportar`, que passa pelo reCAPTCHA de quem não está

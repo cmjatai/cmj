@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_noticia.py`, `cmj/cms/migrador/`,
 `cmj/cms/views/v_pagina.py`, `_templates/v8/v8/cms/noticia.html`,
 `_templates/v8/v8/partials/cms/`
 Testes: `cmj/cms/tests/test_noticia.py`
+Quando ler: Antes de mexer na página de notícia do v8 ou na cópia das notícias, com parlamentares,
+matérias e apelidos.
 
 Esta é a mini-spec da parte D1 do `roteiro.md`, a primeira fatia pública da Fase D. A página
 institucional (C3) provou o caminho com 29 páginas. A notícia é o grosso do conteúdo: a parte

@@ -6,6 +6,7 @@ Código principal: `cmj/cms/services/s_videos.py`, `cmj/cms/views/v_videos.py`,
 `cmj/cms/migrador/`, `_templates/v8/v8/cms/video.html`, `_templates/v8/v8/cms/videos.html`,
 `_templates/v8/v8/partials/cms/cartao_de_video.html`
 Testes: `cmj/cms/tests/test_videos.py`
+Quando ler: Antes de mexer nas páginas de vídeo ou na lista paginada dos vídeos de uma seção.
 
 Esta é a mini-spec da parte D10 do `roteiro.md`. No portal atual, `/galerias/videos` mostra os
 vídeos do canal da Câmara: um cartão para cada página de vídeo, com a miniatura, a duração e as

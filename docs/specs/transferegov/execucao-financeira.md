@@ -5,6 +5,7 @@ Status: implementado; as cinco dúvidas decididas em 2026-12-04 pela recomendaç
 Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/unificado/execucao.py`,
 `cmj/transferegov/unificado/transformador.py`, `cmj/transferegov/services/s_telas.py`
 Testes: `cmj/transferegov/tests/test_execucao.py`, `_frontend/v8/tests/transferegov/dossie.spec.js`
+Quando ler: Antes de mexer nos valores de execução financeira ou nos lançamentos do dossiê.
 
 Esta é a mini-spec do sexto e último lote de fontes de detalhe da parte 4 do `roteiro.md`: o
 **dinheiro da transferência depois da aprovação**:

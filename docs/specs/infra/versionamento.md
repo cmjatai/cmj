@@ -5,6 +5,7 @@ Status: implementado
 Código principal: `cmj/core/services/s_versao.py`, `cmj/settings/project.py`, `docker/Dockerfile`,
 `.github/workflows/ci.yml`, `_frontend/versao.mjs`
 Testes: `cmj/core/tests/test_versao.py`, `_frontend/v8/tests/core/versao.spec.js`
+Quando ler: Antes de mexer na versão do backend ou dos frontends, na tag do CI ou no `prebuild`.
 
 O backend tem a versão `vAAAA.MM.N`, calculada do histórico do git, e cada frontend tem a sua,
 `<frontend>.AAAA.MM.N`, incrementada a cada build. A versão do backend vira tag no GitHub; a de cada

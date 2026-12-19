@@ -4,6 +4,7 @@ Status: implementado, com duas regras acordadas sem teste (V2018-TST-007 e 008),
 Última verificação: 2026-11-21 (commit `dc27ae6d6`)
 Código principal: `_frontend/v2018/vitest.config.mjs`, `_frontend/v2018/tests/setup.js`, `_frontend/v2018/tests/apoio.js`, `_frontend/v2018/package.json`, `.github/workflows/ci.yml`
 Testes: `_frontend/v2018/tests/`, `cmj/core/tests/test_specs_check.py`
+Quando ler: Antes de mexer em `_frontend/v2018/tests` ou na infraestrutura de testes do v2018.
 
 O v2018 continua em uso a médio e longo prazo e não tinha teste automatizado. Esta spec define a
 infraestrutura para rodá-los e os testes iniciais, que cobrem só a estrutura descrita em
@@ -45,7 +46,7 @@ conferidas por `tests/sanidade.spec.js`, por `tests/estrutura/infra.spec.js` e, 
   `_frontend/v2018/vitest.config.mjs:45`.
 - V2018-TST-006 [implementado] O teste que cobre uma regra de spec abre o título com o ID dela, e o
   `specs_check` lê os títulos dos testes do v2018 como lê os do v8. Evidência:
-  `cmj/core/services/s_specs_check.py:47`.
+  `cmj/core/services/s_specs_check.py:53`.
 - V2018-TST-007 [acordado] Os testes iniciais cobrem a estrutura: entradas, bundles pedidos
   pelos templates, subida das entradas, store, mixin global, `Resources.Utils` e rotas. Teste de
   regra de negócio de um módulo entra em `apps/` quando a correção do módulo pede, ligado à regra

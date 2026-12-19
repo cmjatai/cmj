@@ -1,4 +1,4 @@
-"""Leitura das specs por arquivo, ID, spec ou texto (docs/specs/infra/specs-ler.md).
+"""Leitura das specs por arquivo, ID, spec, texto ou índice (docs/specs/infra/specs-ler.md).
 
 Imprime só as regras que interessam a uma tarefa. Lê e imprime: não altera
 arquivo, não usa banco, Django nem cache.
@@ -9,7 +9,7 @@ import json
 import re
 import sys
 import unicodedata
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 if __package__:
@@ -67,6 +67,16 @@ class Bloco:
 
 
 @dataclass(frozen=True)
+class EntradaDoIndice:
+    """Value Object: a linha de uma spec no índice. Sem ``quando_ler`` é a do README
+    de uma área."""
+
+    arquivo: str
+    titulo: str
+    quando_ler: str = ""
+
+
+@dataclass(frozen=True)
 class Resultado:
     """Value Object: a resposta de qualquer consulta. ``contado`` diz se os blocos
     levam a contagem de regras e o rodapé (tudo, menos a consulta por ID)."""
@@ -75,6 +85,7 @@ class Resultado:
     avisos: tuple = ()
     ausentes: tuple = ()
     contado: bool = True
+    indice: tuple = ()
 
     @property
     def regras(self):
@@ -192,16 +203,20 @@ class ArquivoDeSpec:
         )
 
     @property
+    def titulo(self):
+        """A linha do título, com o ``#``."""
+        return next((li for li in self.linhas if li.startswith("# ")), "")
+
+    @property
     def abertura(self):
         """O título da spec e o parágrafo do cabeçalho."""
-        titulo = next((li for li in self.linhas if li.startswith("# ")), "")
         inicio = min(self.spec.linha_cabecalho.values(), default=0)
         cabecalho = []
         for linha in self.linhas[inicio - 1 :] if inicio else []:
             if not linha.strip():
                 break
             cabecalho.append(linha)
-        return tuple(p for p in (titulo, "\n".join(cabecalho)) if p)
+        return tuple(p for p in (self.titulo, "\n".join(cabecalho)) if p)
 
     def titulos(self):
         """(linha, nível, texto) dos títulos ``##`` e ``###``."""
@@ -278,6 +293,10 @@ class RegrasDasSpecs:
             )
             self._specs = {spec.nome: spec for spec in lidas}
         return self._specs
+
+    def areas_com_readme(self):
+        base = self.raiz / specs.DIR_SPECS
+        return {p.parent.name for p in base.glob("*/README.md")}
 
     def regra(self, id_):
         """(spec, regra) do ID, ou ``None``."""
@@ -466,6 +485,37 @@ class PorTexto(Consulta):
         return "".join(c for c in decomposto if not unicodedata.combining(c))
 
 
+class Indice(Consulta):
+    """Uma linha por spec, com o título e o ``Quando ler:`` (INFRA-LER-030)."""
+
+    def __init__(self, repositorio, texto_da_regra, area=""):
+        super().__init__(repositorio, texto_da_regra)
+        self.area = area.rstrip("/")
+
+    def consultar(self):
+        com_readme = self.repositorio.areas_com_readme()
+        entradas, abertas = [], set()
+        for nome, spec in self.repositorio.specs().items():
+            relativo = nome.removeprefix(specs.DIR_SPECS + "/")
+            area = relativo.split("/")[0]
+            if self.area and area != self.area:
+                continue
+            if area in com_readme and area not in abertas:
+                abertas.add(area)
+                entradas.append(
+                    EntradaDoIndice(f"{area}/README.md", "índice e roteiro da área")
+                )
+            entradas.append(
+                EntradaDoIndice(
+                    relativo,
+                    spec.titulo.removeprefix("# ").strip(),
+                    spec.spec.cabecalho.get("Quando ler", "").strip(),
+                )
+            )
+        avisos = () if entradas else (f"nenhuma spec na área `{self.area}`",)
+        return Resultado(avisos=avisos, contado=False, indice=tuple(entradas))
+
+
 # --- Saída ----------------------------------------------------------------------
 
 
@@ -479,10 +529,19 @@ class Formato:
 class FormatoDeTexto(Formato):
     def formatar(self, resultado):
         partes = [self._bloco(b, resultado.contado) for b in resultado.blocos]
+        if resultado.indice:
+            partes.append("\n".join(map(self._entrada, resultado.indice)))
         partes += list(resultado.avisos)
         if resultado.contado and resultado.blocos:
             partes.append(self._rodape(resultado))
         return "\n\n".join(partes)
+
+    @staticmethod
+    def _entrada(entrada):
+        linha = f"{entrada.arquivo}: {entrada.titulo}"
+        if entrada.quando_ler:
+            linha += f". Quando ler: {entrada.quando_ler}"
+        return linha
 
     def _bloco(self, bloco, contado):
         if bloco.so_codigo_principal:
@@ -528,6 +587,8 @@ class FormatoDeTexto(Formato):
 
 class FormatoJson(Formato):
     def formatar(self, resultado):
+        if resultado.indice:
+            return self._json({"indice": [asdict(e) for e in resultado.indice]})
         duvidas = dict.fromkeys(d for b in resultado.blocos for d in b.duvidas)
         dados = {
             "specs": [
@@ -553,6 +614,10 @@ class FormatoJson(Formato):
             "palavras": resultado.palavras,
             "palavras_das_specs": resultado.palavras_das_specs,
         }
+        return self._json(dados)
+
+    @staticmethod
+    def _json(dados):
         return json.dumps(dados, ensure_ascii=False, indent=2)
 
 
@@ -593,7 +658,7 @@ class ServicoDeLeitura:
             consulta.consultar() for consulta in self._consultas(opcoes, texto_da_regra)
         ]
         ausentes = [id_ for r in resultados for id_ in r.ausentes]
-        if opcoes.get("json"):
+        if opcoes.get("json") and len(resultados) > 1:
             resultados = [self._juntar(resultados)]
         partes = [formato.formatar(r) for r in resultados]
         return Saida(
@@ -609,10 +674,11 @@ class ServicoDeLeitura:
             bool(opcoes.get("diff")),
             opcoes.get("spec") is not None,
             opcoes.get("busca") is not None,
+            opcoes.get("indice") is not None,
         ]
         if sum(modos) != 1:
             raise ErroDeLeitura(
-                "informe um modo só: ALVO..., --diff, --spec ou --busca"
+                "informe um modo só: ALVO..., --diff, --spec, --busca ou --indice"
             )
         if opcoes.get("base") and not opcoes.get("diff"):
             raise ErroDeLeitura("--base só vale com --diff")
@@ -621,6 +687,8 @@ class ServicoDeLeitura:
 
     def _consultas(self, opcoes, texto_da_regra):
         comum = (self.repositorio, texto_da_regra)
+        if opcoes.get("indice") is not None:
+            return [Indice(*comum, opcoes["indice"])]
         if opcoes.get("spec") is not None:
             return [PorSpec(*comum, opcoes["spec"])]
         if opcoes.get("busca") is not None:
@@ -663,7 +731,7 @@ class LinhaDeComando:
 
     DESCRICAO = (
         "Imprime só as regras das specs que interessam: por arquivo, ID, spec ou "
-        "texto (docs/specs/infra/specs-ler.md)."
+        "texto, e o índice delas (docs/specs/infra/specs-ler.md)."
     )
 
     @staticmethod
@@ -688,6 +756,13 @@ class LinhaDeComando:
         )
         parser.add_argument(
             "--area", help="Com --busca, a pasta de docs/specs onde procurar"
+        )
+        parser.add_argument(
+            "--indice",
+            nargs="?",
+            const="",
+            metavar="ÁREA",
+            help="Uma linha por spec, com o título e o Quando ler",
         )
         parser.add_argument(
             "--evidencias", action="store_true", help="Mantém a evidência no texto"

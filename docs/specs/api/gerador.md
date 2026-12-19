@@ -7,6 +7,8 @@ Código principal: `autoapi/autoapi.py`, `sapl/api/views.py`, `cmj/api/views.py`
 `sapl/api/urls.py`, `cmj/settings/drf.py`
 Testes: `sapl/api/tests/test_api_condicional.py`, `sapl/api/tests/test_api_gerador.py`,
 `autoapi/tests/test_autoapi.py`, `autoapi/tests/test_autoapi_servico.py`
+Quando ler: Antes de expor um model novo na API ou de mexer no registro, no `@customize`, nas rotas
+ou no `Last-Modified`.
 
 Como as rotas `/api/<app_label>/<model>/` nascem: o registro dos models, o viewset que cada um
 recebe, o mecanismo `@customize` e a resposta condicional (`Last-Modified`) aplicada a todos.

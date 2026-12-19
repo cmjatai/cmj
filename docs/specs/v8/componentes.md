@@ -14,6 +14,7 @@ Testes: `_frontend/v8/tests/componentes/componentes.spec.js`,
 `_frontend/v8/tests/componentes/dados.spec.js`, `_frontend/v8/tests/componentes/graficos.spec.js`,
 `_frontend/v8/tests/componentes/mapa.spec.js`, `_frontend/v8/tests/build/mapa.spec.js`,
 `_frontend/v8/tests/zoneamento/conferencia.spec.js`
+Quando ler: Antes de criar ou mexer em componente base do v8 sobre o Reka UI.
 
 Componentes Vue de uso geral, construídos sobre as primitivas do Reka UI e vestidos pelo tema em
 vigor. São a base das telas do v8 e aparecem na vitrine do design system (`ds.md`). Cobrem todas

@@ -7,6 +7,7 @@ Código principal: `cmj/v8/services/s_fontawesome.py`, `_frontend/v8/build/fonta
 `_templates/v8/v8/partials/icone_fa.html`, `_frontend/v8/src/core/IconeFa.vue`
 Testes: `cmj/v8/tests/test_fontawesome.py`, `_frontend/v8/tests/build/fontawesome.spec.js`,
 `_frontend/v8/tests/core/icone-fa.spec.js`, `_frontend/v8/tests/cms/acesso-rapido.spec.js`
+Quando ler: Antes de mexer nos ícones do Font Awesome no v8.
 
 O v8 tem um sprite próprio de 28 ícones, desenhados à mão (`ds.md`, V8-DS-008), e nenhum do
 Font Awesome. Mas o conteúdo do portal guarda ícones do Font Awesome: os atalhos copiados do

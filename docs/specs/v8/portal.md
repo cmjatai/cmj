@@ -7,6 +7,7 @@ Código principal: `cmj/v8/services/s_portal.py`, `cmj/v8/middleware.py`, `cmj/v
 `_frontend/v8/src/core/cookies.js`, `cmj/globalrules/map_rules.py`
 Testes: `cmj/v8/tests/test_portal.py`, `cmj/zoneamento/tests/test_telas_arquivos.py`,
 `_frontend/v8/tests/core/cookies.spec.js`
+Quando ler: Antes de mexer na troca de portal, no cookie `v8_portal` ou em quem o emite.
 
 O v8 vai substituir o v2018 com as mesmas URLs do portal. Esta capacidade monta só a troca: quem tem
 a permissão de ligar o v8 (o superusuário e os grupos de V8-PORTAL-014 e 015) o liga no próprio navegador

@@ -9,6 +9,7 @@ Testes: `cmj/core/tests/test_assinatura_pdf.py`, `sapl/sessao/tests/test_selo_vo
 `sapl/protocoloadm/tests/test_selo_protocolo.py`, `sapl/materia/tests/test_homologar_materia.py`,
 `sapl/materia/tests/test_homologar_protocolo_selo.py`, `sapl/materia/tests/test_homologar_autores.py`,
 `sapl/materia/tests/test_homologar_votacoes_view.py`, `sapl/materia/tests/test_homologar_lote.py`
+Quando ler: Antes de mexer em qualquer selo ou no plugin java de assinatura.
 
 Como o sistema chama o plugin java de assinatura (`scripts/java/PluginSignPortalCMJ`) para gravar
 um selo assinado num PDF (protocolo, deliberação do plenário e certidão de publicação) e como

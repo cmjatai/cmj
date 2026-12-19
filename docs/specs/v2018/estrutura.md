@@ -4,6 +4,7 @@ Status: observado, com uma regra acordada (V2018-EST-060, a política de manuten
 Última verificação: 2026-11-21 (commit `dc27ae6d6`)
 Código principal: `_frontend/v2018/vue.config.js`, `_frontend/v2018/package.json`, `_frontend/v2018/src/`, `cmj/settings/frontend.py`, `cmj/globalrules/views.py`, `_templates/v2018/base.html`
 Testes: `_frontend/v2018/tests/`, `cmj/globalrules/tests/test_service_worker.py`
+Quando ler: Antes de mexer no `vue.config.js`, nas entradas ou na estrutura do v2018.
 
 Como o projeto é montado: um build webpack com várias entradas, em que uma aplicação Vue convive
 com módulos independentes, e como o Django carrega cada parte. Obtido por leitura do código, salvo

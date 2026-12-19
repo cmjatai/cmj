@@ -4,6 +4,8 @@ Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-12-04 (commit `2ad303946`)
 Código principal: a criar, no app novo cmj/cms
 Testes: a criar
+Quando ler: Antes de criar ou mexer em `cmj/cms`, para saber a próxima parte, o ciclo de cada uma e
+a convivência com o portal.
 
 Este é o plano de construção do `cms` e o registro de onde ele está. O `cms` é construído em
 partes pequenas, cada uma entregue de ponta a ponta: os registros de que precisa, o trecho do

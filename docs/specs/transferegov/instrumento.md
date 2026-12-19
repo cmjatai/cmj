@@ -7,6 +7,8 @@ Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/cole
 `cmj/transferegov/unificado/situacao.py`, `cmj/transferegov/services/s_telas.py`
 Testes: `cmj/transferegov/tests/test_instrumento.py`, `cmj/transferegov/tests/test_arquitetura.py`,
 `_frontend/v8/tests/transferegov/linha-do-tempo.spec.js`
+Quando ler: Antes de mexer no instrumento da transferência, na situação de execução ou no prazo da
+prestação de contas.
 
 Esta é a mini-spec do primeiro lote de fontes de detalhe da parte 4 do `roteiro.md`: o
 **instrumento**, o termo que formaliza a transferência depois da proposta ou do plano. Pelo

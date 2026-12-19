@@ -7,6 +7,7 @@ Código principal: `_templates/v8/v8/shell/acessibilidade.html`,
 `_frontend/v8/src/core/acessibilidade.js`, `_frontend/v8/src/css/temas/oficial/shell.css`
 Testes: `cmj/v8/tests/test_acessibilidade.py`, `_frontend/v8/tests/core/acessibilidade.spec.js`,
 `_frontend/v8/tests/core/shell.spec.js`
+Quando ler: Antes de mexer na barra de acessibilidade do v8.
 
 Esta é a mini-spec da parte D26 do roteiro do `cms` (`docs/specs/cms/roteiro.md`). O portal
 atual tem, no topo de toda página, uma barra de acessibilidade: atalhos para o conteúdo, a

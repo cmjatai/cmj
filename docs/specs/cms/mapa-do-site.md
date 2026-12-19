@@ -5,6 +5,7 @@ Status: implementado; aprovado pelo responsável em 2026-11-29
 Código principal: `cmj/cms/services/s_mapa.py`, `cmj/cms/views/v_mapa.py`,
 `_templates/v8/v8/cms/mapa.html`, `_templates/v8/v8/partials/cms/mapa_itens.html`
 Testes: `cmj/cms/tests/test_mapa.py`
+Quando ler: Antes de mexer no mapa do site do v8 ou nas navegações de que ele é derivado.
 
 Esta é a mini-spec da parte D8 do `roteiro.md`. No portal atual, `/mapa-do-site` mostra a árvore
 das classes marcadas para o mapa. No `cms` o mapa não tem marcação própria: é derivado das

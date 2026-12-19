@@ -5,6 +5,7 @@ Status: implementado
 Código principal: `cmj/utils/genia/chat.py`, `cmj/utils/genia/genia_system_instruction_v3.py`,
 `cmj/search/chat_manager.py`, `cmj/search/consumers.py`
 Testes: `cmj/utils/tests/test_genia.py`, `cmj/search/tests/test_chat_manager.py`
+Quando ler: Antes de criar ou alterar serviço de IA, ou de mexer no chat RAG (`IAChatService`).
 
 ## Escopo
 

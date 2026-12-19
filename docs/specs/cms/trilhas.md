@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_trilhas.py`, `cmj/cms/services/s_trilha_r
 `cmj/cms/models/m_trilha.py`, `cmj/cms/migrador/trilhas.py`, `cmj/cms/views/v_trilhas.py`,
 `cmj/v8/services/s_trilha.py`, `cmj/v8/views.py`
 Testes: `cmj/cms/tests/test_trilhas.py`
+Quando ler: Antes de levar uma tela para o v8 ou de mexer em trilha de rota: é daqui que vem a
+trilha de toda tela migrada.
 
 A trilha é a linha de navegação que vai do Início até a tela atual. Esta spec define um ponto
 único que responde qual é a trilha de qualquer tela do v8: página do CMS, tela do CRUD gerado ou

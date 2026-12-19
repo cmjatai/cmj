@@ -22,6 +22,7 @@ Status: implementado
 Última verificação: 2026-11-21 (commit `abc`)
 Código principal: `app/codigo.py`
 Testes: `app/test_cap.py`, `_frontend/v8/tests/`
+Quando ler: Antes de mexer no código.
 
 """
 
@@ -390,3 +391,22 @@ def test_regra_ainda_sem_codigo_aceita_evidencia_a_criar(repo):
     achados = checar(repo)
     assert codigos(achados) == ["SPEC-EVID", "SPEC-EVID"]
     assert {a.id for a in achados} == {"TST-CAP-003", "TST-CAP-004"}
+
+
+@pytest.mark.parametrize(
+    "linha, mensagem",
+    [
+        ("", "falta a linha 'Quando ler:' no cabeçalho"),
+        ("Quando ler:\n", "o campo 'Quando ler:' está vazio"),
+    ],
+)
+def test_quando_ler_e_obrigatorio(repo, linha, mensagem):
+    cabecalho = CABECALHO.replace("Quando ler: Antes de mexer no código.\n", linha)
+    spec(
+        repo,
+        "- TST-CAP-001 [observado] Regra. Evidência: `app/codigo.py:1`.\n",
+        cabecalho=cabecalho,
+    )
+    achados = checar(repo, branch="master")
+    assert codigos(achados) == ["SPEC-CAB"]
+    assert achados[0].mensagem == mensagem

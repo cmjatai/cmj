@@ -4,6 +4,8 @@ Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `d712477f7`)
 Código principal: a criar, no app novo cmj/cms
 Testes: a criar
+Quando ler: Ao conferir uma parte do `cms`: testes, conferência de dados, paridade de conteúdo e de
+acesso, prints e aprovação visual.
 
 Cada parte do `roteiro.md` só fica pronta depois de conferida. Esta spec diz o que é conferido,
 em que ordem, com que ferramenta e o que conta como diferença aceita. A conferência tem um lado

@@ -5,6 +5,7 @@ Status: implementado; aprovado pelo responsável em 2026-11-29
 Código principal: `cmj/cms/migrador/transformacao.py`, `cmj/cms/services/s_arquivo.py`,
 `cmj/cms/services/s_pagina_tela.py`, `_templates/v8/v8/partials/cms/blocos.html`
 Testes: `cmj/cms/tests/test_arquivo.py`
+Quando ler: Antes de mexer no bloco de arquivo da página ou no cartão com o link do arquivo.
 
 Esta é a mini-spec da parte D3 do `roteiro.md`. No portal atual, a parte de arquivo de uma
 notícia ou de uma página aparece como um cartão com ícone, título e descrição, que abre o

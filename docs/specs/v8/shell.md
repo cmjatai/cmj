@@ -13,6 +13,8 @@ Testes: `cmj/v8/tests/test_shell.py`, `sapl/base/tests/test_casa_legislativa_cac
 `_frontend/v8/tests/core/shell.spec.js`, `_frontend/v8/tests/core/ao-topo.spec.js`,
 `_frontend/v8/tests/core/rolagem.spec.js`, `_frontend/v8/tests/core/menu_estreito.spec.js`, `_frontend/v8/tests/core/router.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
 `_frontend/v8/tests/css/temas.spec.js`, `cmj/v8/tests/test_arquitetura.py`
+Quando ler: Antes de mexer no shell do v8: barras, topbar, sidebar, trilha, menu por permissão,
+cache ou modo claro e escuro.
 
 O shell é a moldura dos layouts `landing`, `app_topbar` e `app_sidebar` (`templates.md`): a barra de serviço, a faixa da
 marca, o cabeçalho,

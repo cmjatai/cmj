@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_apelidos.py`, `cmj/cms/services/s_metadad
 `cmj/cms/services/s_endereco_curto.py`, `cmj/v8/views.py` (`RespostaDeErro`, `ErrosDoPortal`),
 `cmj/cms/conferencia/apelidos.py`
 Testes: `cmj/cms/tests/test_apelidos_erros.py`
+Quando ler: Antes de mexer nas páginas 404 e 403 do v8, em apelidos, redirecionamentos, metatags ou
+endereço curto.
 
 Esta é a mini-spec da parte D25 do `roteiro.md`. As oito dúvidas foram decididas pelo responsável em
 2026-12-04, todas na recomendação: a parte é entregue em três fatias, D25a (erros), D25b

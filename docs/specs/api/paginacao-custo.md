@@ -6,6 +6,8 @@ API-CUS-024 e 025 acordadas
 Código principal: `sapl/api/pagination.py`, `cmj/settings/drf.py`, `autoapi/autoapi.py`,
 `sapl/api/urls.py`, `sapl/api/views_schema.py`, `docker/start_gunicorn.sh`
 Testes: `sapl/api/tests/test_api_paginacao.py`, `sapl/api/tests/test_api_esquema.py`
+Quando ler: Antes de expor um model novo na API ou de mexer em paginação, `get_all` ou custo das
+rotas geradas.
 
 Como as listas são paginadas, o que `get_all` muda, quanto custa cada caminho genérico (consultas,
 tempo e tamanho) e quem, nos três frontends e nos templates, depende de `get_all`.

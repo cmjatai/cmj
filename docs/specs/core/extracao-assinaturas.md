@@ -5,6 +5,8 @@ Status: implementado (CORE-EXT-001 a 003) e observado (004 e 005)
 Código principal: `cmj/core/services/s_extracao_assinaturas.py`, `cmj/core/signals.py`,
 `cmj/core/signals_functions.py`, `cmj/core/tasks.py`
 Testes: `cmj/core/tests/test_extracao_assinaturas.py`
+Quando ler: Antes de mexer nos signals de extração de assinaturas ou num save com `update_fields` em
+model com arquivo.
 
 Os signals globais de `pre_save` e `post_save` marcam no `metadata` de um registro com arquivos que
 as assinaturas devem ser extraídas e enfileiram a task que as extrai. Esta spec diz quais saves

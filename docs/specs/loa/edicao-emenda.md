@@ -8,6 +8,7 @@ Código principal: `cmj/loa/views/v_emendaloa.py`, `cmj/loa/forms/f_emendaloa.py
 `_frontend/v2018/src/__apps/loa/emenda/`
 Testes: `cmj/loa/tests/test_edicao_emenda.py` (regras acordadas). As regras de fase citadas têm
 testes em `cmj/loa/tests/test_fases_emenda.py`.
+Quando ler: Antes de mexer na criação ou na edição da emenda, na API ou no autosave.
 
 As regras `[observado]` foram obtidas por leitura do código, sem executar os fluxos. As decisões
 tomadas sobre as dúvidas estão em "Regras acordadas": `[desejado]` indica que o código ainda precisa

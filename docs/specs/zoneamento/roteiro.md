@@ -4,6 +4,8 @@ Status: acordado: ZON-ROT-001 a 011 são decisões do responsável (2026-12-12),
 Última verificação: 2026-12-12 (branch `zoneamento-conferencia`, sobre o commit `49414695e`)
 Código principal: `cmj/zoneamento/`
 Testes: `cmj/zoneamento/tests/`, `_frontend/v8/tests/componentes/mapa.spec.js`
+Quando ler: Antes de criar ou mexer em `cmj/zoneamento`, para saber as decisões do app e a próxima
+parte.
 
 Este é o plano de construção do `zoneamento` e o registro de onde ele está. Cada parte tem mini-spec
 própria antes do código.

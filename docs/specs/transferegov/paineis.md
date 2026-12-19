@@ -10,6 +10,7 @@ Código principal: `cmj/transferegov/services/s_paineis.py`, `cmj/transferegov/s
 `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue`
 Testes: `cmj/transferegov/tests/test_paineis.py`, `cmj/transferegov/tests/test_telas.py`,
 `_frontend/v8/tests/transferegov/painel.spec.js`
+Quando ler: Antes de mexer na visão de painéis do explorador, nos indicadores ou nos gráficos.
 
 Esta é a mini-spec da parte 5 do `roteiro.md`: os **painéis** do explorador, a terceira visão, ao
 lado da lista e da linha do tempo. Com os mesmos filtros e a mesma busca, ela mostra:

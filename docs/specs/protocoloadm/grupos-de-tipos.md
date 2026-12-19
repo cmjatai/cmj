@@ -11,6 +11,8 @@ Código principal: `sapl/protocoloadm/models.py` (`GrupoTipoDocumentoAdministrat
 `sapl/rules/map_rules.py`, `_templates/v2018/protocoloadm/layouts.yaml`,
 `_templates/v2018/menu_tabelas_auxiliares.yaml`, `cmj/v8/services/s_menu_administracao.py`
 Testes: `sapl/protocoloadm/tests/test_grupos_tipos.py`
+Quando ler: Antes de mexer no cadastro de tipos de documento administrativo ou nos selects agrupados
+da pesquisa.
 
 Os 174 tipos de documento administrativo não tinham agrupamento: o select de tipo da pesquisa era
 uma lista só, e os menus do portal apontam para ids de tipo fixos. Esta spec cria o cadastro de

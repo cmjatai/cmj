@@ -7,6 +7,8 @@ Código principal: `docker/nginx/cmj_docker.conf`, `docker/start.sh`,
 `cmj/arq/admin.py`, `cmj/core/admin.py`, `cmj/core/views_auth.py`, `_templates/v2018/base.html`
 Testes: `cmj/arq/tests/test_rede_interna.py`, `cmj/core/tests/test_exclusao_usuario.py`,
 `cmj/arq/tests/test_exclusao_usuario.py`
+Quando ler: Antes de criar rota que mostre dado do arq ou de mexer na exclusão de usuário ou nos
+`location` do `cmj_docker.conf`.
 
 O `cmj/arq` guarda documentos administrativos que só interessam a quem trabalha na Câmara. O nginx do
 container só entrega as telas e a API dele, e as telas de auditoria, a quem chega de uma lista de

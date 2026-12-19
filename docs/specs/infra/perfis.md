@@ -17,6 +17,8 @@ Testes: `cmj/core/tests/test_perfil.py`, `cmj/core/tests/test_perfil_publico.py`
 `cmj/arq/tests/test_modulo_opcional.py`,
 `cmj/core/tests/test_telas_isolado.py`, `cmj/arq/tests/test_telas_isolado.py`,
 `cmj/arq/tests/test_fumaca_isolado.py` (só roda no `isolado`), `cmj/core/tests/test_vigia_de_rede.py`
+Quando ler: Antes de mexer em `cmj/settings/perfil.py`, usar algo do arq fora dele, renomear
+middleware, backend de login ou WebSocket, ou mudar rota de login, usuários, auditoria ou `/v6/`.
 
 O mesmo repositório atende dois servidores: o portal público, sem o `cmj/arq`, e um servidor numa
 rede sem internet, só com login, Draft e arq. O perfil de implantação diz o que cada um põe no ar.

@@ -22,7 +22,13 @@ MARCADORES_REGRA = {"observado", "desejado", "acordado", "implementado", "retira
 SEVERIDADES = {"Crítica", "Alta", "Média", "Baixa"}
 MARCADORES_SEG = {"observado", "confirmado"}
 
-CABECALHO = ("Status", "Última verificação", "Código principal", "Testes")
+CABECALHO = (
+    "Status",
+    "Última verificação",
+    "Código principal",
+    "Testes",
+    "Quando ler",
+)
 
 ID_RE = r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}"
 RE_ID = re.compile(r"(?<![\w-])(" + ID_RE + r")(?![\w-])")
@@ -491,6 +497,15 @@ def _checar_specs(raiz, specs, branch):
                         f"falta a linha '{campo}:' no cabeçalho",
                     )
                 )
+        if not spec.cabecalho.get("Quando ler", "-").strip():
+            achados.append(
+                Achado(
+                    "SPEC-CAB",
+                    spec.arquivo,
+                    spec.linha_cabecalho["Quando ler"],
+                    "o campo 'Quando ler:' está vazio",
+                )
+            )
         for campo in ("Código principal", "Testes"):
             for c in _caminhos_cabecalho(spec.cabecalho.get(campo, "")):
                 if not (Path(raiz) / c).exists():

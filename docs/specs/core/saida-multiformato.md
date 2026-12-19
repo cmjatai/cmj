@@ -8,6 +8,8 @@ Código principal: `cmj/mixins.py`, `cmj/core/services/s_exportacao.py`,
 `_templates/v2018/crud/format_options.html`, `_templates/v2018/crud/gate.html`,
 `_templates/v2018/relatorios/pdf/json_to_pdf.html`
 Testes: `cmj/core/tests/test_saida_multiformato.py`
+Quando ler: Antes de mexer na exportação CSV, XLSX, JSON ou PDF das listas e pesquisas
+(`MultiFormatOutputMixin`).
 
 O `MultiFormatOutputMixin` acrescenta a uma tela de lista ou de pesquisa a exportação do resultado
 filtrado em CSV, XLSX, JSON e PDF. A tela declara os formatos, os campos de cada formato e, se

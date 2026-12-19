@@ -6,6 +6,7 @@ mesmo dia, todas na recomendação
 Código principal: `cmj/cms/services/s_capa.py`, `cmj/cms/conferencia/capa.py`,
 `_templates/v8/v8/partials/cms/capa/noticias-parlamentares.html`
 Testes: `cmj/cms/tests/test_capa_parlamentares.py`
+Quando ler: Antes de mexer no bloco das notícias dos parlamentares na capa.
 
 Esta é a mini-spec da parte E2 do `roteiro.md`. No portal atual, a capa tem, ao lado das
 "Notícias Institucionais", o quadro "Notícias Parlamentares": a notícia mais nova de cada

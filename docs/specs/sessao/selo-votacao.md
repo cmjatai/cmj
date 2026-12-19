@@ -7,6 +7,7 @@ Código principal: `sapl/sessao/services/s_selo_votacao.py`, `sapl/sessao/signal
 `cmj/core/services/s_assinatura_pdf.py`
 Testes: `sapl/sessao/tests/test_selo_votacao.py`, `cmj/core/tests/test_linha_de_comando.py`,
 `cmj/core/tests/test_assinatura_pdf.py`
+Quando ler: Antes de mexer no registro de votação ou no selo de votação.
 
 Quando e como o selo de deliberação do plenário é gravado no PDF da matéria depois de uma votação,
 como ele espera o operador corrigir a votação antes de ser aplicado e como duas gravações da

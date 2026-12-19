@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_acesso.py`, `cmj/cms/services/s_leitura.p
 `cmj/cms/services/s_campos.py`, `cmj/cms/models/m_acesso.py`, `cmj/cms/migrador/`,
 `cmj/api/views_cms.py`, `cmj/api/serializers_cms.py`
 Testes: `cmj/cms/tests/test_api_acesso.py`
+Quando ler: Antes de mexer no leitor de restritos, na regra de acesso por usuário ou no `cms` na API
+gerada.
 
 Esta é a mini-spec da parte C5 do `roteiro.md`. Até aqui o `cms` tem dois leitores: qualquer
 pessoa, que lê a página publicada de seção pública, e o superusuário, que lê tudo. Esta parte

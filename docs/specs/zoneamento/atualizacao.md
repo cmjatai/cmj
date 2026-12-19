@@ -14,6 +14,8 @@ Testes: `cmj/zoneamento/tests/test_arquivos.py`, `cmj/zoneamento/tests/test_comp
 `cmj/zoneamento/tests/test_telas.py`, `cmj/zoneamento/tests/test_conferencia.py`,
 `cmj/zoneamento/tests/test_cadastros.py`, `_frontend/v8/tests/zoneamento/revisao.spec.js`,
 `_frontend/v8/tests/zoneamento/conferencia.spec.js`
+Quando ler: Antes de mexer no envio do desenho da Prefeitura, na publicação e volta, na conferência
+das zonas ou no cadastro.
 
 Esta é a mini-spec da parte 3 do `roteiro.md`. Uma pessoa envia pela Administração o arquivo novo da
 Prefeitura, o sistema mostra o que mudou em relação ao arquivo anterior, a pessoa decide área por área, e

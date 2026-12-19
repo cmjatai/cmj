@@ -5,6 +5,7 @@ Status: implementado; aprovado pelo responsável em 2026-11-30
 Código principal: `cmj/cms/services/s_audios.py`, `cmj/cms/services/s_listagem.py`,
 `cmj/cms/views/v_listagem.py`, `cmj/cms/migrador/`
 Testes: `cmj/cms/tests/test_audios.py`
+Quando ler: Antes de mexer nas páginas de áudio, na página da rádio ou na lista dos áudios.
 
 Esta é a mini-spec da parte D11 do `roteiro.md`. No portal atual, `/galerias/audios` lista os
 áudios publicados, cada um num documento próprio, com o player de um serviço de áudio. A página

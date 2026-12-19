@@ -4,6 +4,7 @@ Status: implementado
 Última verificação: 2026-11-19 (branch `refactor/genia`, sobre o commit `d6741e498`)
 Código principal: `cmj/utils/genia/embeddings.py`, `cmj/search/models.py`
 Testes: `cmj/utils/tests/test_genia.py`, `cmj/search/tests/test_embeddings.py`
+Quando ler: Antes de criar ou alterar serviço de IA, ou de mexer na vetorização (embeddings).
 
 ## Escopo
 

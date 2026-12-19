@@ -7,6 +7,7 @@ Código principal: `cmj/v8/services/s_global.py`, `_frontend/v8/src/css/app.css`
 Testes: `cmj/v8/tests/test_temas.py`, `cmj/v8/tests/test_ds.py`,
 `_frontend/v8/tests/css/temas.spec.js`, `_frontend/v8/tests/core/fonte.spec.js`,
 `_frontend/v8/tests/core/shell.spec.js`, `_frontend/v8/tests/core/global.spec.js`
+Quando ler: Antes de mexer em temas, modos claro e escuro, paleta, fonte ou no CSS de um tema.
 
 Tema é o design do v8: cores, fontes, arredondamentos, sombras e, se preciso, regras CSS próprias.
 Modo é claro ou escuro. Todo tema tem os dois modos, e os dois são escolhas independentes.

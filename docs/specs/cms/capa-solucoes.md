@@ -6,6 +6,7 @@ foram decididas na recomendação e esperam a conferência dele na tela
 Código principal: `cmj/cms/services/s_capa_solucoes.py`, `cmj/cms/services/s_capa.py`,
 `_templates/v8/v8/partials/cms/solucoes.html`, `_frontend/v8/src/css/temas/oficial/capa.css`
 Testes: `cmj/cms/tests/test_capa_solucoes.py`
+Quando ler: Antes de mexer nas seções "Soluções da Câmara" e "Soluções de Terceiros" da capa.
 
 A capa do v8 termina, antes do rodapé, com duas seções iguais no desenho:
 

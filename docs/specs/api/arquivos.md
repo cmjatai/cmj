@@ -7,6 +7,8 @@ Código principal: `sapl/api/mixins.py` (`ResponseFileMixin`,
 `ControlAccessFileForContainerMixin`), `autoapi/__init__.py` (negociação e renderers),
 `cmj/settings/drf.py`, `sapl/api/views_protocoloadm.py`, `docker/nginx/cmj_docker.conf`
 Testes: `sapl/api/tests/test_api_arquivos.py`, `autoapi/tests/test_autoapi.py`
+Quando ler: Antes de expor um model novo na API ou de mexer em `ResponseFileMixin`, renderers ou nas
+actions que servem arquivo.
 
 Como a API entrega os arquivos dos models (PDF, imagem), as conversões que faz a pedido do cliente
 (página de PDF em imagem, texto do PDF, miniatura) e como o formato da resposta é escolhido.

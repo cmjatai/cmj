@@ -17,6 +17,8 @@ Testes: `cmj/draft/tests/test_app_proprio.py`, `cmj/draft/tests/test_arquitetura
 `cmj/draft/tests/test_paginas_draft.py`, `cmj/draft/tests/test_draft_service.py`,
 `cmj/arq/tests/test_arqdoc_forms.py`, `cmj/draft/tests/test_draft_envio.py`,
 `cmj/utils/tests/test_processo_isolado.py`
+Quando ler: Antes de mexer em `Draft`, `DraftMidia` ou conversão de documento, ou de mudar o nome
+das tabelas e da task.
 
 O Draft é a área pessoal em que o usuário reúne arquivos, converte em PDF, une, separa, gira páginas
 e gera PDF/A com OCR. Um draft tem mídias em sequência, e cada mídia é um arquivo. Os PDFs prontos

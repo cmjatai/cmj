@@ -5,6 +5,8 @@ Status: implementado (2026-11-23)
 Código principal: `cmj/loa/services/s_prestacaoconta.py`, `cmj/api/loa/views/prestacaoconta.py`,
 `cmj/api/loa/views/loa.py`, `cmj/loa/views/v_loa.py`, `cmj/api/loa/serializers/__init__.py`
 Testes: `cmj/loa/tests/test_prestacao_contas_consulta.py`
+Quando ler: Antes de mexer no `PrestacaoContaService` ou nas actions `prestacaoconta_*`: o cálculo
+dos valores fica no serviço, não no frontend.
 
 Leva ao backend os cálculos que hoje o painel do v2018 faz no navegador sobre a lista inteira de
 emendas e ajustes de uma LOA: o valor de cada item, a totalização, a execução por empenhos e as

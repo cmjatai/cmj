@@ -6,6 +6,7 @@ Status: observado, com API-FIL-020, 021, 022 e 026 a 028 implementadas (acordada
 Código principal: `autoapi/autoapi.py` (`ApiFilterSetMixin`, `SplitStringCharFilter`,
 `M2MFilter`), `cmj/api/forms.py`, `sapl/api/forms.py`
 Testes: `sapl/api/tests/test_api_filtros.py`, `cmj/loa/tests/test_listagem_emendas.py`
+Quando ler: Antes de expor um model novo na API ou de mexer nos filtros e na ordenação gerados.
 
 Os parâmetros de consulta que filtram e ordenam as listas das rotas geradas: quais nascem
 automaticamente de cada model, como tratam o valor recebido e o que alcançam além dos campos que a

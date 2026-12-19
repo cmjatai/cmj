@@ -5,6 +5,7 @@ Status: implementado; as cinco dúvidas decididas em 2026-12-04 pela recomendaç
 Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/unificado/programas.py`,
 `cmj/transferegov/unificado/normalizadores.py`, `cmj/transferegov/unificado/transformador.py`
 Testes: `cmj/transferegov/tests/test_programas.py`
+Quando ler: Antes de mexer no programa federal de cada transferência.
 
 Esta é a mini-spec do quinto lote de fontes de detalhe da parte 4 do `roteiro.md`: o **programa
 federal** de cada transferência, a política que a financia. O lote dá:

@@ -5,6 +5,8 @@ Status: implementado; aprovado pelo responsável em 2026-11-29
 Código principal: `cmj/cms/services/s_incorporacao.py`, `cmj/cms/migrador/`,
 `_templates/v8/v8/partials/cms/blocos.html`
 Testes: `cmj/cms/tests/test_incorporacao.py`
+Quando ler: Antes de mexer no bloco de incorporação de vídeo e de áudio ou no isolamento do
+`iframe`.
 
 Esta é a mini-spec da parte D2 do `roteiro.md`. No portal atual, a redação cola numa parte de
 vídeo ou de áudio o código do player (um `iframe`), e a página o exibe como está. No `cms` essa

@@ -6,6 +6,8 @@ Código principal: `cmj/cms/services/s_subsite.py`, `cmj/cms/services/s_listagem
 `cmj/cms/views/v_subsite.py`, `cmj/cms/views/v_listagem.py`, `_templates/v8/v8/cms/subsite.html`,
 `_templates/v8/v8/partials/cms/lateral_do_subsite.html`
 Testes: `cmj/cms/tests/test_subsite.py`
+Quando ler: Antes de mexer na seção de subsite, na moldura com faixa de capa e tema ou nas notícias
+relacionadas.
 
 Esta é a mini-spec da parte D6 do `roteiro.md`. No portal atual, o subsite é uma seção com uma
 capa própria: uma faixa colorida com a imagem de capa, o conteúdo da página de capa numa coluna

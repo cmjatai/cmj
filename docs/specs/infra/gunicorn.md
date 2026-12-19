@@ -5,6 +5,8 @@ Status: implementado
 Código principal: `docker/gunicorn.conf.py`, `cmj/core/services/s_gunicorn.py`, `cmj/core/forms.py`,
 `cmj/search/forms.py`, `sapl/materia/dashboards.py`
 Testes: `cmj/core/tests/test_gunicorn.py`
+Quando ler: Antes de mexer em `docker/gunicorn.conf.py` ou de criar formulário com escolhas vindas
+do banco.
 
 O que o mestre do gunicorn faz, com `--preload`, para que os workers criados por fork continuem
 compartilhando com ele a memória da carga do Django, e o que o código importado pelas rotas não

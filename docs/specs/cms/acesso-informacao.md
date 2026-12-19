@@ -6,6 +6,7 @@ Código principal: `cmj/cms/services/s_acesso_informacao.py`, `cmj/cms/migrador/
 `cmj/v8/services/s_menu.py`, `_templates/v8/v8/shell/acesso_informacao.html`,
 `_frontend/v8/src/core/shell.js`, `_frontend/v8/src/css/temas/oficial/shell.css`
 Testes: `cmj/cms/tests/test_acesso_informacao.py`, `_frontend/v8/tests/core/shell.spec.js`
+Quando ler: Antes de mexer no painel de Acesso à Informação do shell do v8 ou na navegação dele.
 
 Esta é a mini-spec da parte D16 do `roteiro.md`. No portal atual, o cabeçalho de toda página tem,
 ao lado da busca, o botão "Acesso à Informação", que abre um painel com os atalhos da

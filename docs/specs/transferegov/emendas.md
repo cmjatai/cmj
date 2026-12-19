@@ -6,6 +6,8 @@ Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/cole
 `cmj/transferegov/unificado/emendas.py`, `cmj/transferegov/unificado/normalizadores.py`,
 `cmj/transferegov/unificado/transformador.py`, `cmj/transferegov/services/s_telas.py`
 Testes: `cmj/transferegov/tests/test_emendas.py`, `_frontend/v8/tests/transferegov/dossie.spec.js`
+Quando ler: Antes de mexer nas emendas e nos apoiadores das transferências ou no filtro de
+parlamentar.
 
 Esta é a mini-spec do terceiro lote de fontes de detalhe da parte 4 do `roteiro.md`: as
 **emendas parlamentares** que financiam cada transferência e os **apoiadores** que as indicaram.

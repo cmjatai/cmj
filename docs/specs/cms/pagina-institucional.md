@@ -5,6 +5,8 @@ Status: implementado; a tela foi aprovada pelo responsável em 2026-11-29
 Código principal: `cmj/cms/models/`, `cmj/cms/services/`, `cmj/cms/migrador/`, `cmj/cms/views/`,
 `cmj/cms/conferencia/`, `_templates/v8/v8/cms/pagina.html`
 Testes: `cmj/cms/tests/test_pagina_institucional.py`
+Quando ler: Antes de mexer na página institucional no v8 ou na cópia das seções e das páginas
+institucionais.
 
 Esta é a mini-spec da parte C3 do `roteiro.md`: a primeira fatia de ponta a ponta. Ela cria os
 primeiros registros do `cms`, copia do sigad as seções e as páginas institucionais, e mostra a

@@ -18,6 +18,8 @@ anexação, tramitação e vínculo), `sapl/protocoloadm/models.py`, `sapl/proto
 `cmj/core/migrations/0014_operadorareatrabalho_remove_vinculo_repetido.py`,
 `cmj/core/migrations/0015_operadorareatrabalho_usuario_unico.py`
 Testes: `sapl/protocoloadm/tests/test_acesso_documentos.py`, `cmj/core/tests/test_operador_area.py`
+Quando ler: Antes de mexer em qualquer tela, rota da API ou índice que entregue documento
+administrativo.
 
 As regras `[implementado]` foram acordadas com o responsável em 2026-12-09 e têm os testes citados
 em cada uma. As `[observado]` descrevem o que o código faz hoje e nenhuma foi confirmada como regra

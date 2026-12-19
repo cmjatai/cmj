@@ -11,6 +11,7 @@ Código principal: `sapl/protocoloadm/services/s_pesquisa.py`,
 `_templates/v2018/protocoloadm/documentoadministrativo_filter.html`
 Testes: `sapl/protocoloadm/tests/test_pesquisa_documentos.py` e, para a PADM-PSQ-073 e a
 PADM-PSQ-078, `sapl/protocoloadm/tests/test_acesso_documentos.py`
+Quando ler: Antes de mexer na pesquisa de documentos administrativos em `/doc`.
 
 As regras `[implementado]` foram acordadas com o responsável em 2026-12-09, e as PADM-PSQ-057, 068,
 077 e 079 foram revistas por ele em 2026-12-10; todas têm os testes citados em cada uma. As

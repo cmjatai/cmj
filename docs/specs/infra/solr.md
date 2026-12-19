@@ -4,6 +4,7 @@ Status: implementado
 Última verificação: 2026-12-14 (commit `a50725f90`)
 Código principal: `docker/solr_cli.py`, `docker/wait-for-solr.sh`, `docker/start.sh`, `docker/start-dev.sh`
 Testes: `cmj/core/tests/test_solr_subida.py`
+Quando ler: Antes de mexer no `docker/solr_cli.py` ou no `docker/wait-for-solr.sh`.
 
 ## Visão geral
 

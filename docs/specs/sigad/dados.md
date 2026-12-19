@@ -5,6 +5,8 @@ Status: observado
 Código principal: `cmj/sigad/models.py`, `cmj/sigad/views.py`, `cmj/core/templatetags/menus.py`,
 `cmj/utils/__init__.py`, `cmj/sigad/templatetags/sigad_filters.py`, `cmj/videos/functions.py`
 Testes: nenhum
+Quando ler: Antes de mexer em menus, trilha, PNTP, Acesso Rápido ou no que dependa de uma classe
+específica do sigad.
 
 Parte do comportamento do CMS do portal não está escrita em regra de código: está em convenções de
 preenchimento dos registros, que o código lê. Um título `__` vira separador de menu; um

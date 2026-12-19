@@ -6,6 +6,8 @@ Código principal: `cmj/cms/models/m_midia.py`, `cmj/cms/models/m_pagina.py`,
 `cmj/cms/migrador/`, `cmj/cms/services/s_pagina_tela.py`,
 `_templates/v8/v8/partials/cms/blocos.html`
 Testes: `cmj/cms/tests/test_galeria.py`
+Quando ler: Antes de mexer no bloco de galeria, no álbum interno do acervo ou na grade de
+miniaturas.
 
 Esta é a mini-spec da parte D4 do `roteiro.md`. No portal atual, a galeria de uma notícia é uma
 parte que cita imagens: quase todas são do Banco de Imagens, e algumas, de outras notícias. No

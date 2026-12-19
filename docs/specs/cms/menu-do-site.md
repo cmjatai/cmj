@@ -6,6 +6,7 @@ Código principal: `cmj/v8/services/s_menu.py`, `cmj/v8/services/s_menu_item.py`
 `cmj/cms/services/s_menu_do_site.py`, `cmj/cms/services/s_trilhas.py`,
 `_templates/v8/v8/shell/menu.html`, `_templates/v8/v8/shell/menu_itens.html`
 Testes: `cmj/cms/tests/test_menu_do_site.py`, `cmj/v8/tests/test_shell.py`
+Quando ler: Antes de mexer no menu principal do v8, no cache do menu ou no item da página atual.
 
 Esta é a mini-spec da parte D7 do `roteiro.md`. Hoje o menu principal do v8, o do cabeçalho, só
 tem "Início", escrito no código. O menu geral do portal já está no `cms` desde a C6, como a

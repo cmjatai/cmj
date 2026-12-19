@@ -6,6 +6,7 @@ Código principal: `cmj/cms/services/s_parlamentar.py`, `cmj/cms/services/s_cami
 `cmj/cms/views/v_parlamentar.py`, `_templates/v8/v8/cms/parlamentar.html`,
 `_templates/v8/v8/partials/cms/ficha_do_parlamentar.html`
 Testes: `cmj/cms/tests/test_parlamentar.py`
+Quando ler: Antes de mexer na página do parlamentar no v8, na ficha ou nas notícias ligadas a ele.
 
 Esta é a mini-spec da parte D13 do `roteiro.md`. No portal atual, cada parlamentar tem uma
 página em `/parlamentar/<endereço>`: no alto, a imagem de capa, a fotografia, o nome e um menu

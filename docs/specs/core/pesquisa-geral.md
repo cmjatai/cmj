@@ -7,6 +7,8 @@ Código principal: `cmj/search/services/s_model_fixo.py`, `cmj/core/services/s_r
 `cmj/search/views.py`, `_templates/v2018/search/search.html`, `cmj/core/templatetags/common_cmj_tags.py`,
 `sapl/base/templatetags/common_tags.py`
 Testes: `cmj/search/tests/test_pesquisa_geral.py`
+Quando ler: Antes de mexer no título da pesquisa geral (`/pesquisar/`) ou nas tags que dão o nome
+de um model ou campo.
 
 ## Regras
 

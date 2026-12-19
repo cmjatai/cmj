@@ -6,6 +6,7 @@ Código principal: `cmj/transferegov/coleta/alcance.py`, `cmj/transferegov/colet
 `cmj/transferegov/coleta/unidade.py`, `cmj/transferegov/services/s_programas_abertos.py`,
 `cmj/transferegov/views/v_telas.py`, `_templates/v8/v8/transferegov/programas_abertos.html`
 Testes: `cmj/transferegov/tests/test_programas_abertos.py`
+Quando ler: Antes de mexer nos programas com prazo de proposta em curso.
 
 Esta é a mini-spec do primeiro item da parte 6 do `roteiro.md`, escolhido pelo responsável em
 2026-12-04: os **programas federais abertos a que o município monitorado poderia concorrer**. As

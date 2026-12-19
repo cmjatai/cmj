@@ -13,6 +13,8 @@ Código principal: `cmj/loa/views/v_emendaloa.py` (`EmendaLoaCrud.ListView`),
 Testes: `cmj/loa/tests/test_listagem_emendas.py`, `cmj/loa/tests/test_registro_proposicoes.py`,
 `cmj/utils/tests/test_utils_report.py` e
 `_frontend/v2018/tests/apps/loa/`, para as regras `[implementado]`. As demais regras não têm teste.
+Quando ler: Antes de mexer na listagem das emendas, nos filtros, no cache do cartão, nas exportações
+ou no registro em lote das proposições.
 
 As regras `[observado]` descrevem o que o código faz hoje e nenhuma foi confirmada como
 regra de negócio. Foram obtidas por leitura do código. As marcadas com "(executado)" também foram
@@ -774,7 +776,7 @@ mesma view, entram só no que afeta esta tela.
 - LOA-LST-078 [observado] Mudanças no JavaScript ou no SCSS da listagem só chegam à produção depois do
   rebuild do `dist/` do v2018, que é versionado e feito à parte. Evidência: `CLAUDE.md` (seção
   "Armadilhas do legado").
-  Evidência: `CLAUDE.md:298-301`, `_frontend/v2018/vue.config.js:22-23`,
+  Evidência: `CLAUDE.md:299-302`, `_frontend/v2018/vue.config.js:22-23`,
   `cmj/settings/frontend.py:121-127`.
 
 ## Riscos de segurança

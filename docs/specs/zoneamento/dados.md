@@ -4,6 +4,8 @@ Status: implementado; dúvidas D1 a D4 decididas pelo responsável em 2026-12-12
 Última verificação: 2026-12-12 (branch `zoneamento-conferencia`, sobre o commit `49414695e`)
 Código principal: `cmj/zoneamento/`
 Testes: `cmj/zoneamento/tests/`
+Quando ler: Antes de mexer nos models ou na carga (`zoneamento_carregar`), mudar um perímetro ou
+tirar o LibreDWG da imagem base.
 
 Esta é a mini-spec da parte 1 do `roteiro.md`. Ela entrega os dados do mapa; a tela é a da `tela.md`: as zonas, o
 texto vigente de cada uma, o desenho e a conferência entre os dois.

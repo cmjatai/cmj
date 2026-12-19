@@ -56,6 +56,7 @@ Status: implementado
 Última verificação: 2026-12-14 (commit `abc`)
 Código principal: `app/codigo.py`, `app/outro.py`, `app/pasta/`, `app/views_*.py`
 Testes: `app/tests/test_cap.py`, `app/tests/test_so_publico.py`
+Quando ler: Antes de mexer no código.
 
 - TST-CAP-001 [implementado] Regra. Evidência: `app/codigo.py:1`.
 - TST-CAP-002 [implementado] Outra. Evidência: `app/codigo.py:2`,
@@ -72,6 +73,7 @@ Status: implementado
 Última verificação: 2026-12-14 (commit `abc`)
 Código principal: `mod/codigo.py`
 Testes: `mod/tests/test_a.py`, `mod/tests/test_b.py`
+Quando ler: Antes de mexer no módulo.
 
 - TST-MOD-001 [implementado] Regra. Evidência: `mod/codigo.py:1`.
 """

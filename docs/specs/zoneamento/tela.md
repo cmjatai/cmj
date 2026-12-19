@@ -7,6 +7,8 @@ Código principal: `cmj/zoneamento/services/s_telas.py`, `cmj/zoneamento/views/v
 `_templates/v8/v8/partials/zoneamento/zona.html`, `_frontend/v8/src/modules/zoneamento/`
 Testes: `cmj/zoneamento/tests/test_telas.py`, `_frontend/v8/tests/zoneamento/tela.spec.js`,
 `_frontend/v8/tests/componentes/mapa.spec.js`, `_frontend/v8/tests/build/mapa.spec.js`
+Quando ler: Antes de mexer na página do mapa no v8, no menu lateral, na ficha da zona ou no mapa de
+fundo.
 
 Esta é a mini-spec da parte 2 do `roteiro.md`: a tela do mapa no v8. O mapa ocupa a janela inteira,
 um menu lateral suspenso lista as zonas, e a zona escolhida, na lista ou no mapa, aparece destacada

@@ -4,6 +4,8 @@ Status: implementado
 Última verificação: 2026-11-19 (branch `refactor/genia`, sobre o commit `d6741e498`)
 Código principal: `cmj/utils/genia/base.py`, `cmj/core/models.py` (`IAQuota`, `IAQuotasLog`)
 Testes: `cmj/utils/tests/test_genia.py`
+Quando ler: Antes de criar ou alterar serviço de IA, ou de mexer na conexão com a Gemini e no
+controle de cotas.
 
 As regras `[implementado]` foram pedidas na refatoração de 2026-11-19 e têm teste. As `[observado]`
 descrevem comportamento herdado, obtido por leitura do código, sem chamar a API Gemini.

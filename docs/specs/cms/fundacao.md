@@ -4,6 +4,8 @@ Status: implementado
 Última verificação: 2026-11-29 (commit `1239ebe86`)
 Código principal: `cmj/cms/`, `cmj/settings/cms.py`
 Testes: `cmj/cms/tests/test_fundacao.py`
+Quando ler: Antes de mexer na política de HTML, no estado de somente leitura, na base dos serviços
+ou nos testes de arquitetura do `cms`.
 
 Esta é a mini-spec da parte C1 do `roteiro.md`. Ela cria o app `cms` sem nenhuma tela e sem
 nenhum registro, e põe no lugar as quatro peças de que todas as outras partes dependem: a

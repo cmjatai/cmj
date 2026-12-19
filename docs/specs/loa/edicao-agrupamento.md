@@ -20,6 +20,8 @@ Testes: `cmj/loa/tests/test_edicao_agrupamento.py` (regras acordadas e LOA-AGR-0
 `_frontend/v2018/tests/apps/loa/agrupamento-percentual.spec.js` (LOA-AGR-101 na tela),
 `cmj/loa/tests/test_edicao_emenda.py` (LOA-AGR-100). As
 regras de fase citadas têm testes em `cmj/loa/tests/test_fases_emenda.py`.
+Quando ler: Antes de mexer no agrupamento, nos registros contábeis, nas emendas coletivas ou no
+autosave deles.
 
 As regras `[observado]` foram obtidas por leitura do código, sem executar os fluxos. As decisões
 tomadas sobre as dúvidas estão em "Regras acordadas": `[desejado]` indica que o código ainda precisa

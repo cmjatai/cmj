@@ -6,6 +6,7 @@ mesmo dia, todas na recomendação
 Código principal: `cmj/v8/services/s_avatar.py`, `cmj/v8/templatetags/v8_tags.py`,
 `_templates/v8/v8/partials/avatar.html`, `_frontend/v8/src/componentes/Avatar.vue`
 Testes: `cmj/v8/tests/test_avatar.py`, `_frontend/v8/tests/componentes/estrutura.spec.js`
+Quando ler: Antes de mexer no avatar de pessoa no v8.
 
 O avatar é a imagem que representa uma pessoa: o vereador nas notícias, na capa e na página
 dele, o usuário no menu do topo, e o que vier depois. Até esta spec, cada tela do v8 o desenhava

@@ -4,6 +4,8 @@ Status: acordado (confirmado pelo responsável em 2026-11-29; nada implementado)
 Última verificação: 2026-11-29 (commit `4183a37d9`)
 Código principal: a criar, no app novo cmj/cms
 Testes: `cmj/cms/tests/test_capa.py`
+Quando ler: Antes de mexer na publicação, na visibilidade ou em quem lê e grava os registros do
+`cms`.
 
 Esta spec diz quem lê e quem grava cada registro do `cms` e onde essa regra mora. Os registros
 estão em `modelo.md`. Cada model tem um serviço no contrato do serviço do model

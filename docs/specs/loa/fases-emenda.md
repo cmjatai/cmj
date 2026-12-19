@@ -7,6 +7,7 @@ Código principal: `cmj/loa/models/m_emendaloa.py`, `cmj/loa/views/v_emendaloa.p
 `cmj/loa/forms/f_emendaloa.py`, `cmj/loa/models/m_agrupamento.py`, `cmj/api/loa/views/`,
 `cmj/loa/services/s_emendaloa.py`, `cmj/loa/services/s_emendaloaregistrocontabil.py`
 Testes: `cmj/loa/tests/test_fases_emenda.py` (`python -m pytest cmj/loa/tests -m spec`)
+Quando ler: Antes de mexer nas fases da emenda.
 
 As regras `[observado]` descrevem o comportamento atual, obtido por leitura do código, sem executar
 os fluxos. As regras de negócio confirmadas em 2026-11-19 estão em "Regras acordadas": `[acordado]`

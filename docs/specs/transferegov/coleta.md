@@ -5,6 +5,8 @@ Status: implementado; regras acordadas pelo responsável em 2026-12-03, com as s
 Código principal: `cmj/transferegov/`, `cmj/settings/transferegov.py`, `cmj/celery.py`,
 `conftest.py`
 Testes: `cmj/transferegov/tests/`
+Quando ler: Antes de criar ou mexer em `cmj/transferegov`, na coleta, no catálogo das fontes, nos
+tetos ou no teste de contrato.
 
 Esta é a mini-spec da parte 1 do `roteiro.md`. Ela entrega o mecanismo genérico de coleta, com que
 o app vai trazer todo o Transferegov, e o usa nas fontes principais dos cinco módulos.

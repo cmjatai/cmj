@@ -11,6 +11,8 @@ Código principal: `cmj/cms/services/s_midia.py`, `cmj/cms/views/v_midia.py`,
 `cmj/cms/tasks/t_miniaturas.py`, `cmj/cms/services/s_despacho.py`,
 `docker/nginx/cmj_docker.conf`
 Testes: `cmj/cms/tests/test_midia.py`
+Quando ler: Antes de mexer na entrega de arquivo e miniatura pelo `cms`, na conferência de leitura
+ou na geração de miniatura.
 
 Esta é a mini-spec da parte D23 do `roteiro.md`. Hoje toda imagem e todo arquivo das páginas do
 `cms` são pedidos no endereço da mídia, e quem responde é o portal atual: o despachante entrega

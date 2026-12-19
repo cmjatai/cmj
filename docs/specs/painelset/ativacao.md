@@ -5,6 +5,8 @@ Status: implementado, com PSET-ATV-003 a 006 observadas no comportamento anterio
 Código principal: `cmj/painelset/services/s_ativacao.py`, `cmj/painelset/tasks_function.py`,
 `cmj/painelset/models.py`
 Testes: `cmj/painelset/tests/test_ativacao.py`
+Quando ler: Antes de criar condição nova para uma visão de painel ou de mexer na tarefa que troca a
+visão no ar.
 
 Um painel de evento tem várias visões e mostra uma por vez. Nos painéis de seleção automática, uma
 tarefa do Celery escolhe a visão a cada segundo, pela regra que cada uma guarda em

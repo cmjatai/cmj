@@ -7,6 +7,7 @@ Código principal: `cmj/transferegov/coleta/catalogo.py`, `cmj/transferegov/cole
 `cmj/transferegov/models/m_unificado.py`, `cmj/transferegov/services/s_telas.py`
 Testes: `cmj/transferegov/tests/test_metas.py`, `_frontend/v8/tests/transferegov/dossie.spec.js`,
 `_frontend/v8/tests/componentes/dados.spec.js`
+Quando ler: Antes de mexer em metas e etapas, na tabela do dossiê ou no Gantt de segundo nível.
 
 Esta é a mini-spec do segundo lote de fontes de detalhe da parte 4 do `roteiro.md`: as **metas** e
 as **etapas** do plano de trabalho de cada transferência, o cronograma físico do que vai ser feito

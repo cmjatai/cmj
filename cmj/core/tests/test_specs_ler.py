@@ -26,6 +26,8 @@ Status: implementado
 Última verificação: 2026-12-18 (commit `abc`)
 Código principal: `app/codigo.py`, `app/principal.py`
 Testes: `app/tests/test_cap.py`
+Quando ler: Antes de mexer no código,
+em qualquer parte dele.
 
 Introdução que não é regra.
 
@@ -84,6 +86,7 @@ Status: observado
 Última verificação: 2026-12-18 (commit `abc`)
 Código principal: `app/principal.py`
 Testes: nenhum
+Quando ler: Ao mexer na outra.
 
 - TST-OUT-001 [observado] Regra que cita a dúvida D4 e D9. Evidência: `app/dois.py:1`.
 
@@ -405,3 +408,44 @@ def test_manage_responde_o_mesmo_que_a_execucao_direta(capsys):
     assert LinhaDeComando.principal(argumentos) == 0
     assert saida.getvalue() == capsys.readouterr().out
     assert Path(s_specs_ler.RAIZ_DO_PROJETO, "docs/specs").is_dir()
+
+
+@pytest.mark.spec("INFRA-LER-030")
+def test_indice_tem_uma_linha_por_spec_e_o_readme_abre_a_area(ler):
+    codigo, saida, _ = ler("--indice")
+    assert codigo == 0
+    assert saida == (
+        "aaa/dois.md: Teste: outra. Quando ler: Ao mexer na outra.\n"
+        "tst/README.md: índice e roteiro da área\n"
+        "tst/cap.md: Teste: capacidade. Quando ler: Antes de mexer no código, "
+        "em qualquer parte dele.\n"
+    )
+
+
+@pytest.mark.spec("INFRA-LER-030", "INFRA-LER-001")
+def test_indice_de_uma_area(ler):
+    _, saida, _ = ler("--indice", "aaa")
+    assert saida.splitlines() == [
+        "aaa/dois.md: Teste: outra. Quando ler: Ao mexer na outra."
+    ]
+    assert ler("--indice", "zzz")[:2] == (0, "nenhuma spec na área `zzz`\n")
+    assert ler("--indice", "--busca", "x")[0] == 2
+
+
+@pytest.mark.spec("INFRA-LER-031")
+def test_indice_em_json(ler):
+    _, saida, _ = ler("--indice", "tst", "--json")
+    assert json.loads(saida) == {
+        "indice": [
+            {
+                "arquivo": "tst/README.md",
+                "titulo": "índice e roteiro da área",
+                "quando_ler": "",
+            },
+            {
+                "arquivo": "tst/cap.md",
+                "titulo": "Teste: capacidade",
+                "quando_ler": "Antes de mexer no código, em qualquer parte dele.",
+            },
+        ]
+    }

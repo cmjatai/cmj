@@ -7,6 +7,8 @@ Código principal: `autocrud/autocrud.py`, `autocrud/values.py`, `autocrud/widge
 `cmj/v8/urls_raiz.py`, `cmj/urls.py`, `cmj/middleware/breadcrumb.py`, `_templates/v8/v8/autocrud/`,
 `_templates/v8/v8/partials/autocrud/`
 Testes: `cmj/v8/tests/test_autocrud.py`
+Quando ler: Antes de montar ou customizar o CRUD gerado de um model: rotas, `cmj/v8/autocrud.py`,
+templates, ações e acesso.
 
 As cinco telas do CRUD gerado (`autocrud`) no v8: listagem com busca e tabela, detalhe, criação,
 alteração e exclusão. Elas desenham o layout version 3 (`docs/specs/crud/layout.md`) com o design

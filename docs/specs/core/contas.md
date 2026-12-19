@@ -5,6 +5,8 @@ Status: implementado
 Código principal: `cmj/core/services/s_alcance_conta.py`, `cmj/core/services/s_nome_conta.py`,
 `cmj/core/models.py`, `cmj/core/views_auth.py`, `cmj/core/views.py`, `cmj/core/forms_auth.py`, `cmj/core/admin.py`
 Testes: `cmj/core/tests/test_contas.py`, `cmj/core/tests/test_senha_do_perfil.py`
+Quando ler: Antes de criar outro ponto que altere conta ou de mexer em superusuário, nome da conta,
+recuperação de senha ou login.
 
 Quem administra contas alcança todas, menos as de superusuário, que só outro superusuário altera ou
 exclui. A regra fica num lugar só, o `AlcanceDaConta`, que as telas de usuário, o admin do Django e o

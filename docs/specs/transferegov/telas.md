@@ -6,6 +6,7 @@ Código principal: `cmj/transferegov/services/s_telas.py`, `cmj/transferegov/vie
 `cmj/v8/urls_raiz.py`, `_templates/v8/v8/transferegov/`, `_templates/v8/v8/partials/transferegov/`,
 `_frontend/v8/src/modules/transferegov/`
 Testes: `cmj/transferegov/tests/`, `_frontend/v8/tests/transferegov/`
+Quando ler: Antes de mexer no explorador no v8, no JSON dele ou na página das coletas.
 
 Esta é a mini-spec da parte 3 do `roteiro.md`. As telas de exploração dos dados formam uma
 aplicação Vue, o **explorador** (TGV-ROT-015). Ele junta, com o mesmo estado de filtros:

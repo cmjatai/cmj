@@ -6,6 +6,8 @@ Código principal: `cmj/cms/models/m_navegacao.py`, `cmj/cms/services/s_navegaca
 `cmj/cms/migrador/navegacao.py`, `cmj/cms/migrador/gravacao.py`,
 `cmj/cms/conferencia/navegacao.py`
 Testes: `cmj/cms/tests/test_navegacao.py`
+Quando ler: Antes de mexer em navegação, item e atalho, na cópia dos menus ou na leitura das árvores
+por usuário.
 
 Esta é a mini-spec da primeira etapa da parte C6 do `roteiro.md`: os registros de navegação e a
 cópia deles. No portal atual, o menu geral, a Transparência, o Acesso Rápido e os Serviços não

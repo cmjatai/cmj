@@ -5,6 +5,8 @@ Status: implementado; aprovado pelo responsável em 2026-11-30
 Código principal: `cmj/cms/services/s_acervo.py`, `cmj/cms/views/v_acervo.py`,
 `cmj/cms/migrador/`, `_templates/v8/v8/cms/acervo.html`, `_templates/v8/v8/cms/album.html`
 Testes: `cmj/cms/tests/test_acervo.py`
+Quando ler: Antes de mexer no Banco de Imagens, nos álbuns e mídias do acervo, no grupo `CMS -
+Acervo` ou na tela interna.
 
 Esta é a mini-spec da parte D12 do `roteiro.md`. No portal atual, o Banco de Imagens é uma
 árvore de seções restritas, uma por ano, com os álbuns de fotos da casa: é o acervo de onde as
