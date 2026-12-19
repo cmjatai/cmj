@@ -34,7 +34,7 @@ Introdução que não é regra.
 ## Regras
 
 - TST-CAP-001 [implementado] A primeira regra vale sempre (D2). Evidência: `app/codigo.py:1`,
-  `app/outro.py:2`.
+  `app/outro.py::Classe.metodo`.
 - TST-CAP-002 [observado] Votação com `app/codigo.py:9` no meio da frase fica. Evidência:
   `app/codigo.py:2` (executado); o resto da frase fica.
   Outra frase.
@@ -282,7 +282,9 @@ def test_busca_longa_sai_uma_linha_por_regra(ler, repo):
 
 @pytest.mark.spec("INFRA-LER-010", "INFRA-LER-011", "INFRA-LER-016")
 def test_texto_sem_evidencia(ler):
-    _, saida, _ = ler("TST-CAP-002", "TST-CAP-005", "TST-CAP-006", "TST-CAP-007")
+    _, saida, _ = ler(*(f"TST-CAP-00{n}" for n in (1, 2, 5, 6, 7)))
+    # a lista mistura evidência por linha e por símbolo, e sai inteira
+    assert "TST-CAP-001 [implementado] A primeira regra vale sempre (D2).\n" in saida
     assert (
         "TST-CAP-002 [observado] Votação com `app/codigo.py:9` no meio da frase fica.\n"
         "  o resto da frase fica.\n"

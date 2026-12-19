@@ -58,15 +58,16 @@ em somente leitura.
 - CMS-TRI-001 [implementado] O registro de trilha guarda o alcance (rota ou namespace), o nome da
   rota ou do namespace, os parâmetros opcionais, o item de navegação que serve de âncora, um
   rótulo opcional e se está ativo.
-  Evidência: `cmj/cms/models/m_trilha.py:12`.
+  Evidência: `cmj/cms/models/m_trilha.py::TrilhaDeRota`.
 - CMS-TRI-002 [implementado] O registro é único por alcance, nome e parâmetros.
-  Evidência: `cmj/cms/models/m_trilha.py:84`.
+  Evidência: `cmj/cms/models/m_trilha.py::TrilhaDeRota.Meta`.
 - CMS-TRI-003 [implementado] O registro sem âncora pendura a tela direto no Início.
-  Evidência: `cmj/cms/services/s_trilhas.py:211`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`.
 - CMS-TRI-004 [implementado] O registro de trilha é próprio do `cms`: não tem origem no sigad, o
   migrador não o altera, e ele é gravado pela tela administrativa desde a parte que o cria,
   mesmo com o `cms` em somente leitura.
-  Evidência: `cmj/cms/services/s_trilha_registro.py:95`, `cmj/cms/models/m_trilha.py:12`.
+  Evidência: `cmj/cms/services/s_trilha_registro.py::ServicoDaTrilhaDeRota`,
+  `cmj/cms/models/m_trilha.py::TrilhaDeRota`.
 
 ### Como a trilha é resolvida
 
@@ -74,76 +75,89 @@ em somente leitura.
   nome da rota que a atendeu, os argumentos da requisição, o título da tela e os níveis da tela.
   Nenhuma view escreve âncora nem trilha pronta. A página que não declara níveis, como a
   inicial e as de erro, fica sem trilha, como antes.
-  Evidência: `cmj/v8/views.py:80`, `cmj/v8/views.py:43`.
+  Evidência: `cmj/v8/views.py::dados_layout`, `cmj/v8/views.py::requisicao_do_cliente`.
 - CMS-TRI-011 [implementado] O registro que vale é o primeiro ativo desta ordem: o da rota com os
   parâmetros que a requisição traz; o da rota sem parâmetros; o do namespace mais específico da
   rota.
-  Evidência: `cmj/cms/services/s_trilhas.py:77`.
+  Evidência: `cmj/cms/services/s_trilhas.py::RepositorioDeTrilhas.achar`.
 - CMS-TRI-012 [implementado] A trilha é formada, nesta ordem, pelo Início, pela raiz da
   navegação da âncora, quando a navegação tem uma (`navegacao.md`, CMS-NAV-035), pelos itens
   acima da âncora, pela âncora, pelos níveis da tela e pela tela.
-  Evidência: `cmj/cms/services/s_trilhas.py:211`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`.
 - CMS-TRI-013 [implementado] O nível de um item de navegação leva ao alvo do atalho dele. O item sem
   alvo, como grupo e cabeçalho, sai sem link, e o separador não sai.
-  Evidência: `cmj/cms/services/s_trilhas.py:233`, `cmj/cms/services/s_trilhas.py:211`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro._linha`,
+  `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`.
 - CMS-TRI-014 [implementado] Quando a tela atual é o próprio alvo da âncora, a âncora é o último
   nível e não se repete.
-  Evidência: `cmj/cms/services/s_trilhas.py:265`, `cmj/cms/services/s_trilhas.py:211`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro._e_a_tela`,
+  `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`.
 - CMS-TRI-015 [implementado] O rótulo do registro, quando existe, substitui o título da tela na
   trilha. A trilha não muda o título nem o subtítulo da página.
-  Evidência: `cmj/cms/services/s_trilhas.py:211`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`.
 - CMS-TRI-016 [implementado] A tela sem registro recebe o Início, os níveis dela e ela mesma. Ela
   nunca recebe a trilha de outra tela por semelhança de endereço.
-  Evidência: `cmj/cms/services/s_trilhas.py:289`, `cmj/v8/services/s_trilha.py:47`.
+  Evidência: `cmj/cms/services/s_trilhas.py::OrquestradorDeTrilhas.trilha`,
+  `cmj/v8/services/s_trilha.py::FonteDeTrilhaPadrao`.
 - CMS-TRI-017 [implementado] A página do `cms` não usa registro de trilha: a trilha dela é o Início,
   as seções acima, com o rótulo curto ou o título de cada uma, e a página.
-  Evidência: `cmj/cms/services/s_trilhas.py:158`, `cmj/cms/views/v_pagina.py:73`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaDaPaginaDoCms`,
+  `cmj/cms/views/v_pagina.py::PaginaDoCmsView.get`.
 - CMS-TRI-018 [implementado] A âncora diz também qual item do menu fica marcado como ativo, quando o
   menu o mostra: a página recebe o id do item de navegação da âncora, para o menu do site, que
   é de outra parte.
-  Evidência: `cmj/cms/services/s_trilhas.py:211`, `cmj/v8/views.py:80`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro.trilha`,
+  `cmj/v8/views.py::dados_layout`.
 
 ### Níveis da tela
 
 - CMS-TRI-020 [implementado] O CRUD gerado informa os níveis dele (a lista, o registro e a ação),
   como hoje, e deixa de começar a trilha: onde a lista se pendura vem do registro de trilha.
-  Evidência: `cmj/v8/services/s_autocrud.py:32`, `cmj/v8/autocrud.py:60`.
+  Evidência: `cmj/v8/services/s_autocrud.py::TelasDoCrud.niveis`,
+  `cmj/v8/autocrud.py::V8CrudMixin.render_to_response`.
 - CMS-TRI-021 [implementado] Dentro de uma zona do v8, os níveis da rota do cliente continuam sendo
   acrescentados depois da trilha do servidor.
-  Evidência: `cmj/v8/views.py:80`, `_frontend/v8/src/core/ZoneOutlet.vue:31`.
+  Evidência: `cmj/v8/views.py::dados_layout`, `_frontend/v8/src/core/ZoneOutlet.vue:31`.
 
 ### Serviço do registro
 
 - CMS-TRI-030 [implementado] O serviço do registro recusa nome que não é de rota nem de namespace
   existente no portal, parâmetro que não tem a forma `chave=valor` e âncora que não é item de
   navegação.
-  Evidência: `cmj/cms/services/s_trilha_registro.py:102`.
+  Evidência: `cmj/cms/services/s_trilha_registro.py::ServicoDaTrilhaDeRota.validar_no_model`.
 - CMS-TRI-031 [implementado] As escolhas de rota e de namespace da tela vêm da lista de rotas do
   portal. O usuário escolhe; não digita padrão de endereço.
-  Evidência: `cmj/cms/views/v_trilhas.py:25`, `cmj/cms/services/s_trilha_registro.py:77`.
+  Evidência: `cmj/cms/views/v_trilhas.py::EscolhasDeRota`,
+  `cmj/cms/services/s_trilha_registro.py::CatalogoDeRotas.rotas_de_pagina`.
 - CMS-TRI-032 [implementado] O orquestrador guarda os registros em memória, por versão. A versão
   sai dos próprios registros, numa consulta por requisição: gravar ou excluir um registro a
   avança em todos os processos, e a mudança vale na requisição seguinte.
-  Evidência: `cmj/cms/services/s_trilhas.py:50`, `cmj/cms/services/s_trilhas.py:56`.
+  Evidência: `cmj/cms/services/s_trilhas.py::RepositorioDeTrilhas.versao`,
+  `cmj/cms/services/s_trilhas.py::RepositorioDeTrilhas.registros`.
 - CMS-TRI-033 [implementado] Quando o item de navegação de uma âncora deixa de existir, o registro
   fica sem âncora e aparece na tela de conferência.
-  Evidência: `cmj/cms/migrador/gravacao.py:1090`, `cmj/cms/services/s_trilhas.py:402`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino`,
+  `cmj/cms/services/s_trilhas.py::ConferenciaDeTrilhas.pendencias`.
 
 ### Telas
 
 - CMS-TRI-040 [implementado] A tela administrativa de trilhas é o CRUD gerado do registro, com a
   troca de portal ligada, e tem item no menu da Administração.
-  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:40`, `cmj/v8/services/s_menu_administracao.py:463`.
+  Evidência: `cmj/cms/views/v_trilhas.py:22`, `cmj/v8/urls_raiz.py:40`,
+  `cmj/v8/services/s_menu_administracao.py::MENU_ADMINISTRACAO`.
 - CMS-TRI-041 [implementado] A tela de conferência lista as rotas de página do portal, com a trilha
   que cada uma recebe e de onde ela veio: registro da rota, registro do namespace ou nenhum. Ela
   filtra as rotas sem registro e mostra os registros cujo nome não existe mais nas rotas e os
   que estão sem âncora.
-  Evidência: `cmj/cms/views/v_trilhas.py:123`, `cmj/cms/services/s_trilhas.py:337`, `_templates/v8/v8/cms/trilhas_conferencia.html:1`.
+  Evidência: `cmj/cms/views/v_trilhas.py::ConferenciaDeTrilhasView`,
+  `cmj/cms/services/s_trilhas.py::ConferenciaDeTrilhas`,
+  `_templates/v8/v8/cms/trilhas_conferencia.html:1`.
 - CMS-TRI-042 [implementado] As duas telas exigem as permissões do registro, que o grupo de estrutura,
   `CMS - Estrutura`, recebe em `map_rules.py`. O grupo nasce vazio e recebe também a leitura dos
   registros de estrutura: navegação, item, atalho, regra de acesso, execução e divergência do
   migrador. Ter a permissão de listar um desses registros é o que dá a leitura dele.
-  Evidência: `cmj/globalrules/map_rules.py:366`, `cmj/cms/views/v_trilhas.py:127`.
+  Evidência: `cmj/globalrules/map_rules.py:366`,
+  `cmj/cms/views/v_trilhas.py::ConferenciaDeTrilhasView`.
 - CMS-TRI-043 [implementado] Na tela de conferência, o nome de cada rota é link: leva à edição do
   registro que decide a trilha dela, à lista dos registros da rota, quando são vários só com
   parâmetros, ou ao cadastro já com a rota preenchida, quando não há nenhum. A rota coberta só
@@ -151,7 +165,8 @@ em somente leitura.
   pendências levam à edição do registro. Os links só aparecem para quem tem a permissão de
   alterar ou de criar, e o cadastro só aceita como valor inicial um nome que existe nas rotas
   do portal. Pedido do responsável em 2026-11-29, ao ver a tela.
-  Evidência: `cmj/cms/views/v_trilhas.py:78`, `cmj/cms/views/v_trilhas.py:61`,
+  Evidência: `cmj/cms/views/v_trilhas.py::AcoesDaConferencia`,
+  `cmj/cms/views/v_trilhas.py::_TrilhaDeRota.CreateView.get_initial`,
   `_templates/v8/v8/cms/trilhas_conferencia.html:25`.
 
 ### Carga inicial
@@ -162,26 +177,30 @@ em somente leitura.
   item, como a de redirecionamento por nome de rota, usa o da classe mais próxima acima. O
   endereço que cai no conteúdo do CMS não é tela de fora dele e não gera registro. Hoje 5 classes guardam
   nome de rota e 71 guardam endereço que resolve para rota nomeada, 22 delas com parâmetros.
-  Evidência: `cmj/cms/migrador/trilhas.py:54`, `cmj/cms/migrador/trilhas.py:94`.
+  Evidência: `cmj/cms/migrador/trilhas.py::CargaInicialDeTrilhas.executar`,
+  `cmj/cms/migrador/trilhas.py::CargaInicialDeTrilhas._rota_de`.
 - CMS-TRI-051 [implementado] Quando mais de uma classe leva à mesma rota com os mesmos parâmetros,
   a âncora é a primeira na ordem em que o portal atual as escolhe, e a carga informa quantas
   ficaram de fora por repetição.
-  Evidência: `cmj/cms/migrador/trilhas.py:88`, `cmj/cms/migrador/trilhas.py:54`.
+  Evidência: `cmj/cms/migrador/trilhas.py::CargaInicialDeTrilhas._ordem`,
+  `cmj/cms/migrador/trilhas.py::CargaInicialDeTrilhas.executar`.
 - CMS-TRI-052 [implementado] A carga inicial só cria o registro que falta. Ela não altera nem recria
   registro, e roda só por pedido, pelo command `cms_migrar --carga-de-trilhas`, nunca pela
   task.
-  Evidência: `cmj/cms/migrador/trilhas.py:54`, `cmj/cms/management/commands/cms_migrar.py:107`.
+  Evidência: `cmj/cms/migrador/trilhas.py::CargaInicialDeTrilhas.executar`,
+  `cmj/cms/management/commands/cms_migrar.py::Command.carga_de_trilhas`.
 
 ### Porta no v8
 
 - CMS-TRI-060 [implementado] O v8 define a porta de trilha e uma fonte padrão, que devolve o Início,
   os níveis da tela e a tela. O `cms` registra o orquestrador como a fonte. O v8 não importa o
   `cms`.
-  Evidência: `cmj/v8/services/s_trilha.py:54`, `cmj/cms/apps.py:12`.
+  Evidência: `cmj/v8/services/s_trilha.py::PortaDeTrilha`, `cmj/cms/apps.py::AppConfig.ready`.
 - CMS-TRI-061 [implementado] A função que monta os dados do layout deixa de receber a trilha pronta
   e passa a receber os níveis da tela. A falha do orquestrador não derruba a página: a trilha
   sai pela fonte padrão, e a falha é registrada.
-  Evidência: `cmj/v8/views.py:43`, `cmj/v8/services/s_trilha.py:67`.
+  Evidência: `cmj/v8/views.py::requisicao_do_cliente`,
+  `cmj/v8/services/s_trilha.py::PortaDeTrilha.trilha`.
 
 ## Requisitos de segurança
 
@@ -190,28 +209,32 @@ sete itens da varredura de `docs/specs/README.md`.
 
 - CMS-TRI-070 [implementado] O item de navegação e a seção que o usuário não lê não aparecem na
   trilha dele: nem o link, nem o nome. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_trilhas.py:233`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro._linha`.
 - CMS-TRI-071 [implementado] Gravar e excluir registro de trilha exige a permissão do model e passa
   pelo serviço. A tela de conferência só lê, e nenhuma das duas grava em `GET`.
   Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_trilhas.py:123`, `cmj/cms/services/s_trilha_registro.py:90`.
+  Evidência: `cmj/cms/views/v_trilhas.py::ConferenciaDeTrilhasView`,
+  `cmj/cms/services/s_trilha_registro.py::ServicoDaTrilhaDeRota`.
 - CMS-TRI-072 [implementado] O registro de trilha não é público na API, e a tela de conferência só
   responde a quem tem a permissão. Item da varredura: 2.
-  Evidência: `cmj/globalrules/map_rules.py:366`, `cmj/cms/views/v_trilhas.py:127`.
+  Evidência: `cmj/globalrules/map_rules.py:366`,
+  `cmj/cms/views/v_trilhas.py::ConferenciaDeTrilhasView`.
 - CMS-TRI-073 [implementado] O rótulo é texto puro, exibido com escape. O registro não guarda
   endereço: todo link da trilha vem do alvo de um atalho ou do nome de uma rota.
   Item da varredura: 4.
-  Evidência: `cmj/cms/models/m_trilha.py:12`, `_templates/v8/v8/layouts/_shell.html:65`.
+  Evidência: `cmj/cms/models/m_trilha.py::TrilhaDeRota`, `_templates/v8/v8/layouts/_shell.html:65`.
 - CMS-TRI-074 [implementado] O nome de rota é conferido contra a lista de rotas do portal, e os
   parâmetros são só comparados com os da requisição, por igualdade. Nenhum valor do registro é
   interpretado como expressão regular nem como template. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_trilha_registro.py:19`, `cmj/cms/services/s_trilhas.py:33`.
+  Evidência: `cmj/cms/services/s_trilha_registro.py::ParametrosDeTrilha`,
+  `cmj/cms/services/s_trilhas.py::RegistroDeTrilha.casa`.
 - CMS-TRI-075 [implementado] A trilha que depende do usuário não entra em cache compartilhado.
   Item da varredura: 5.
-  Evidência: `cmj/v8/views.py:117`.
+  Evidência: `cmj/v8/views.py::TrilhaDaPagina.resolver`.
 - CMS-TRI-076 [implementado] Resolver a trilha de uma tela não faz consulta ao banco por nível, e a
   tela de conferência é paginada. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_trilhas.py:233`, `cmj/cms/views/v_trilhas.py:132`.
+  Evidência: `cmj/cms/services/s_trilhas.py::TrilhaPorRegistro._linha`,
+  `cmj/cms/views/v_trilhas.py::ConferenciaDeTrilhasView.get`.
 
 ## Desenho
 

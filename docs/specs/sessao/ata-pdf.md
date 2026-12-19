@@ -31,20 +31,20 @@ parágrafo mínimo em `sapl/sessao/tests/test_ata_pdf.py`.
 - SESSAO-ATA-001 [implementado] O PDF da ata não interrompe uma linha no meio do parágrafo: a view
   passa o HTML pelo ajuste de espaços (SESSAO-ATA-002) antes de gerar o PDF. O
   `PdfOutputMixin` aplica, em ordem, as Strategies de `ajustes_do_html`, vazio por padrão, e a ata
-  liga o `EspacosJuntoDasTags`. Evidência: `sapl/sessao/views/resumos.py:677`,
-  `cmj/mixins.py:764`, `cmj/mixins.py:772`.
+  liga o `EspacosJuntoDasTags`. Evidência: `sapl/sessao/views/resumos.py::ResumoAtaPdfView`,
+  `cmj/mixins.py::PdfOutputMixin`, `cmj/mixins.py::PdfOutputMixin.render_to_response`.
 - SESSAO-ATA-002 [implementado] O ajuste muda só a posição do espaço, nunca o texto visível. O
   espaço antes do fechamento de uma tag de texto (`b`, `strong`, `i`, `em`, `span`, `a` e afins)
   passa para depois dele; o espaço antes da abertura passa para dentro dela; o espaço antes de
   `<br>` sai. Conta só o espaço que o HTML junta num só (espaço, tabulação e quebra de linha); o
-  `&nbsp;` fica onde está. Evidência: `cmj/core/services/s_html_para_pdf.py:42`,
-  `cmj/core/services/s_html_para_pdf.py:57`.
+  `&nbsp;` fica onde está. Evidência: `cmj/core/services/s_html_para_pdf.py::EspacosJuntoDasTags`,
+  `cmj/core/services/s_html_para_pdf.py::EspacosJuntoDasTags.aplicar`.
 
 ## Riscos de segurança
 
 Nenhum risco encontrado nos itens 1 a 7 (2026-12-15): o ajuste só reposiciona espaços no HTML já
 renderizado e não muda o que a rota entrega nem quem a alcança. Fora do recorte: a rota do PDF é
-pública e gera o PDF a cada requisição (`sapl/sessao/urls.py:243`).
+pública e gera o PDF a cada requisição (`sapl/sessao/urls.py::urlpatterns`).
 
 ## Dúvidas
 

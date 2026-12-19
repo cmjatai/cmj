@@ -48,8 +48,12 @@ Riscos de segurança (`-SEG-`):
 - IDs são estáveis: nunca reutilize nem renumere. Regra que deixa de valer recebe `[retirada]`;
   não a apague. IDs `-SEG-` apagados não são reutilizados no
   mesmo branch.
-- Cada regra e cada risco descrevem um comportamento verificável e têm ao menos uma evidência
-  `arquivo:linha`.
+- Cada regra e cada risco descrevem um comportamento verificável e têm ao menos uma evidência.
+- A evidência em arquivo Python cita o símbolo, que não muda quando o código se desloca:
+  `caminho.py::Classe.metodo`, `caminho.py::funcao`, `caminho.py::Classe` ou `caminho.py::NOME`
+  (atribuição do módulo). O aninhado se junta por ponto, como em `Classe.Meta`. Nos demais arquivos
+  (HTML, Vue, JS, CSS, YAML, shell), e no trecho Python fora de qualquer símbolo, ela cita a linha:
+  `caminho.html:12` ou `caminho.html:12-20`. Escreva sempre o caminho inteiro, desde a raiz.
 - Todo risco Crítico ou Alto aponta para uma dúvida `D<n>` que pede a decisão de correção.
 - Diga como cada conclusão foi obtida quando não houve execução, por exemplo "por leitura do código".
 
@@ -59,9 +63,9 @@ Cada teste aponta a regra que cobre com `@pytest.mark.spec("<ID>")` (marcador re
 `pyproject.toml`). Para um arquivo inteiro: `pytestmark = [pytest.mark.spec("<ID>")]`.
 
 O `python manage.py testes_alcance` usa essas ligações para dizer até onde uma tarefa testa
-(`docs/specs/infra/testes.md`): a evidência `arquivo:linha` da regra, o `Código principal:` e o
-`Testes:` do cabeçalho decidem que testes rodam quando um arquivo muda. Evidência ou cabeçalho
-desatualizado deixa o teste fora do alcance.
+(`docs/specs/infra/testes.md`): o arquivo da evidência da regra (com símbolo ou com linha), o
+`Código principal:` e o `Testes:` do cabeçalho decidem que testes rodam quando um arquivo muda.
+Evidência ou cabeçalho desatualizado deixa o teste fora do alcance.
 
 ## Checagem
 
@@ -77,7 +81,7 @@ comando termina com código 1 se houver achado, e uma spec só está pronta sem 
 | SPEC-FMT | ID fora do formato `PREFIXO-NNN`, ou marcador ausente ou inválido |
 | SPEC-PREFIXO | Spec com mais de um prefixo, ou prefixo usado em duas specs |
 | SPEC-CAB | Falta uma linha do cabeçalho, `Quando ler:` está vazio, ou um caminho de `Código principal:` ou `Testes:` não existe |
-| SPEC-EVID | Regra sem `` `arquivo:linha` `` (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente ou além do fim dele |
+| SPEC-EVID | Regra sem evidência `` `arquivo.py::simbolo` `` ou `` `arquivo:linha` `` (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente, em linha além do fim dele ou em símbolo que ele não tem |
 | SPEC-SEG | Risco `-SEG-` no `master`, ou risco Crítico ou Alto sem dúvida `D<n>` existente |
 | TEST-ORFAO | Teste ligado a ID que não existe |
 | TEST-ARG | `pytest.mark.spec` com argumento que não é string literal |
@@ -98,8 +102,12 @@ Como a checagem lê:
   prefixo do ID completo. Num intervalo, só as pontas são checadas. IDs de domínios que não têm spec
   são ignorados.
 
-A checagem não diz se a linha citada como evidência ainda mostra o que a regra afirma, nem se o
-teste cobre de fato a regra. Isso continua sendo revisão humana.
+- O símbolo da evidência é conferido pela árvore sintática do arquivo: `def`, `async def` e `class`,
+  inclusive aninhados, e a atribuição do módulo a um nome simples. Nome definido mais de uma vez
+  vale se uma das definições existir. Atributo de classe não é símbolo: cite a classe.
+
+A checagem não diz se o símbolo ou a linha citada como evidência ainda mostra o que a regra afirma,
+nem se o teste cobre de fato a regra. Isso continua sendo revisão humana.
 
 ## Leitura
 
@@ -154,7 +162,7 @@ Crítica e Alta têm entrada completa. Média e Baixa cabem em uma linha:
 
 ```markdown
 - PREFIXO-SEG-001 [Crítica] [observado] Quem alcança o quê, por qual caminho. Evidência:
-  `arquivo:linha`. Impacto: o que vaza ou quebra. Mitigação existente: qual, ou nenhuma.
+  `arquivo.py::simbolo`. Impacto: o que vaza ou quebra. Mitigação existente: qual, ou nenhuma.
   Como foi obtido: leitura ou verificação local. Decisão: D<n>.
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: spec-legado
-description: Extrai do código legado uma spec do comportamento atual de uma capacidade, com regras identificadas, evidências em arquivo e linha, riscos de segurança e dúvidas para decisão humana. Use ao documentar um domínio existente em docs/specs ou antes de alterar um comportamento que ainda não tem spec. Para funcionalidade que ainda não existe, use spec-nova.
+description: Extrai do código legado uma spec do comportamento atual de uma capacidade, com regras identificadas, evidências em arquivo e símbolo (ou linha), riscos de segurança e dúvidas para decisão humana. Use ao documentar um domínio existente em docs/specs ou antes de alterar um comportamento que ainda não tem spec. Para funcionalidade que ainda não existe, use spec-nova.
 ---
 
 # Extrair spec do legado
@@ -35,7 +35,8 @@ severidade e regras de publicação valem aqui sem exceção.
 6. Quando a leitura for ambígua, confirme com uma verificação sem escrita, como inspecionar o SQL de
    um queryset ou os campos de um serializer.
 7. Procure testes existentes e registre se a regra está coberta.
-8. Escreva a spec e confira se todo `arquivo:linha` citado continua correto.
+8. Escreva a spec e confira se toda evidência citada continua correta. No Python ela cita o
+   símbolo (`arquivo.py::Classe.metodo`); nos demais arquivos, a linha (`arquivo.html:12`).
 9. Rode `python manage.py specs_check --spec <arquivo da spec>` e resolva todos os achados. A spec
    só está pronta sem achados. No branch de uma spec com risco `-SEG-`, o achado `SPEC-SEG` de
    "risco no master" não aparece. Se aparecer, você está no `master`, e a spec não pode ficar lá.
@@ -52,7 +53,8 @@ mais recente. Pergunta ou conversa não abre workflow, mesmo com o ultracode lig
 
 - Se o pedido for amplo, o recorte é proposto ao usuário antes do primeiro workflow.
 - Passos 2 a 4: um workflow de levantamento, com agentes que procuram por caminhos diferentes (por
-  camada, pelo nome dos campos e choices, pelas permissões) e devolvem achados com `arquivo:linha`.
+  camada, pelo nome dos campos e choices, pelas permissões) e devolvem achados com
+  `arquivo.py::simbolo`, ou `arquivo:linha` fora do Python.
 - Passos 5 a 7: cada regra e cada risco candidato passa por agentes independentes que tentam
   refutá-lo lendo o trecho com a indentação original. Fica o que a maioria não refuta.
 - A spec é escrita fora do workflow, num passo só, assim como os passos 8 e 9.
@@ -71,7 +73,7 @@ Cabeçalho conforme `docs/specs/README.md`, com `Status: observado` e o `Quando 
 ```markdown
 ## Escopo
 ## Regras
-- PREFIXO-001 [observado] Regra em uma frase. Evidência: `arquivo:linha`.
+- PREFIXO-001 [observado] Regra em uma frase. Evidência: `arquivo.py::Classe.metodo`.
 ## Riscos de segurança
 - PREFIXO-SEG-001 [Crítica] [observado] ... (formato completo em docs/specs/README.md)
 ## Dúvidas

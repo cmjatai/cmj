@@ -68,9 +68,11 @@ A LOA define uma despesa de dedução padrão para Saúde, Educação e Diversos
   - As deduções padrão vêm de `LoaService.despesas_de_deducao_padrao`.
   - Não passam pelo serviço a cópia do agrupamento (LOA-AGR-011), que repete os registros já
     gravados, e a gravação direta pelo ORM.
-  - Evidência: `cmj/loa/services/s_agrupamentoregistrocontabil.py:20-52`,
-    `cmj/loa/models/m_agrupamento.py:509`, `cmj/loa/services/s_loa.py:19-31`,
-    `cmj/api/loa/views/agrupamentoregistrocontabil.py:282-284`.
+  - Evidência:
+    `cmj/loa/services/s_agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilService`,
+    `cmj/loa/models/m_agrupamento.py::AgrupamentoRegistroContabil`,
+    `cmj/loa/services/s_loa.py::LoaService.despesas_de_deducao_padrao`,
+    `cmj/api/loa/views/agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilSerializer.create`.
 
 ### Agrupamento com emenda em tramitação (pedido de 2026-12-07)
 
@@ -81,7 +83,8 @@ poderia ser cancelada (LOA-AGR-072).
 - LOA-AGR-102 [implementado] O agrupamento está em tramitação quando alguma emenda dele ou alguma
   coletiva gerada por ele está na fase 20 ou acima (D16 e D18). As emendas da fase -10 contam pela
   coletiva em que se transformaram. Emendas e coletivas de outro agrupamento não contam.
-  Evidência: `AgrupamentoService.em_tramitacao` (`cmj/loa/services/s_agrupamento.py:33-45`).
+  Evidência: `AgrupamentoService.em_tramitacao`
+  (`cmj/loa/services/s_agrupamento.py::AgrupamentoService.em_tramitacao`).
 - LOA-AGR-103 [implementado] O editor contábil não altera o agrupamento em tramitação. Editor
   contábil, aqui, é quem tem `emendaloa_full_editor` sem as permissões do Operador da LOA
   (`EmendaLoa.edita_em_qualquer_fase`). O Operador da LOA e o superusuário continuam alterando
@@ -107,16 +110,20 @@ poderia ser cancelada (LOA-AGR-072).
     (`docs/specs/servico/contrato.md`) com `validar` e `excluir`. Os serviços do registro contábil
     e do vínculo da emenda (`AgrupamentoRegistroContabilService` e
     `AgrupamentoEmendaLoaService`) consultam o do agrupamento.
-  - Evidência: `cmj/loa/services/s_agrupamento.py:47-87`,
-    `cmj/loa/services/s_agrupamento.py:155`, `cmj/loa/services/s_agrupamento.py:220`,
-    `cmj/loa/services/s_agrupamentoregistrocontabil.py:20-31`,
-    `cmj/loa/services/s_agrupamentoemendaloa.py:18-27`, `cmj/loa/views/v_agrupamento.py:36-89`,
-    `cmj/api/loa/views/agrupamento.py:33-47`, `cmj/api/loa/views/agrupamento.py:173`,
-    `cmj/api/loa/views/agrupamento.py:197`, `cmj/api/loa/views/agrupamento.py:224`,
-    `cmj/api/loa/views/agrupamentoemendaloa.py:49`,
-    `cmj/api/loa/views/agrupamentoemendaloa.py:75-87`,
-    `cmj/api/loa/views/agrupamentoemendaloa.py:119`,
-    `cmj/api/loa/views/agrupamentoregistrocontabil.py:304-309`.
+  - Evidência: `cmj/loa/services/s_agrupamento.py::AgrupamentoService`,
+    `cmj/loa/services/s_agrupamento.py::AgrupamentoService.forcar_finalidade_nas_emendas`,
+    `cmj/loa/services/s_agrupamento.py::AgrupamentoService.validar_devolucao`,
+    `cmj/loa/services/s_agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilService`,
+    `cmj/loa/services/s_agrupamentoemendaloa.py::AgrupamentoEmendaLoaService`,
+    `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.generate_finalidade_global`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.gerar_emenda_coletiva`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.cancelar_emendas_coletivas`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.delete`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.validar_inclusao`,
+    `cmj/api/loa/views/agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilViewSet.perform_destroy`.
 
 Requisitos de segurança (varredura de `docs/specs/README.md`):
 
@@ -126,7 +133,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   o superusuário passam. O usuário conferido é sempre o da requisição (item 1). A regra não
   serializa campo novo, não toca arquivos, não executa comandos, não usa cache e custa até duas
   consultas de existência por gravação (itens 2 a 7). Evidência:
-  `cmj/loa/services/s_agrupamento.py:47-60`, `cmj/api/loa/views/agrupamento.py:33-40`.
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.recusa_em_tramitacao`.
 
 ### Criação reaproveita o agrupamento vazio (D7, decidida em 2026-11-20)
 
@@ -136,7 +144,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   Agrupamento N") e está vazio, a tela abre a edição dele em vez de criar outro. Vazio é não ter
   emendas, registros contábeis, coletivas geradas nem finalidade (`Agrupamento.esta_vazio()`). Nome
   alterado ou qualquer conteúdo fazem a criação seguir como antes.
-  Evidência: `cmj/loa/views/v_agrupamento.py:104-112`, `cmj/loa/models/m_agrupamento.py:177-184`.
+  Evidência: `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud.CreateView.get`,
+  `cmj/loa/models/m_agrupamento.py::Agrupamento.esta_vazio`.
 
   Consequência aceita: o GET continua tendo efeito colateral, e dois editores que abrem a criação
   ao mesmo tempo recebem o mesmo agrupamento vazio.
@@ -147,8 +156,9 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   a mesma permissão da tela de edição, a única que tem link para a prévia. Anônimo e usuário sem a
   permissão são recusados antes de montar o PDF, então a I.A. não é chamada (LOA-AGR-070). Listagem e
   detalhe da API continuam públicos (LOA-AGR-002). As coletivas já geradas são emendas e seguem o
-  `/view/` da emenda (LOA-EMD-085). Evidência: `cmj/api/loa/views/agrupamento.py:28-31`,
-  `cmj/api/loa/views/agrupamento.py:244-251`.
+  `/view/` da emenda (LOA-EMD-085). Evidência:
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.AgrupamentoEditorPermission`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.view`.
 
 ### Emenda devolvida bloqueia a liberação (D1, decidida em 2026-11-20)
 
@@ -165,7 +175,7 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   - As emendas na fase -10, já transformadas em coletiva, não contam.
   - A coletiva não é mais levada à fase 10 (LOA-FASE-072); ela só conta aqui se já estava nessa
     fase.
-  - Evidência: `cmj/loa/forms/f_agrupamento.py:297-313`.
+  - Evidência: `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.clean`.
 
 ### Liberação sem gerar as coletivas (D2, decidida em 2026-11-20)
 
@@ -178,8 +188,9 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   - "Formaria coletiva" segue o critério de LOA-AGR-071, sem chamar a I.A.: permite junção, não tem
     matéria, não está na fase -10 e está num conjunto de unidade e entidade com mais de uma emenda.
   - Sem emendas nessa situação, não há mensagem.
-  - Evidência: `cmj/loa/models/m_agrupamento.py:186-202`, `cmj/loa/forms/f_agrupamento.py:320-326`,
-    `cmj/loa/views/v_agrupamento.py:196-209`.
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.emendas_sem_juncao`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.save`,
+    `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud.UpdateView.form_valid`.
 
 ### Autosave: só campos do model e erro na tela (D4, decidida em 2026-11-20)
 
@@ -213,17 +224,20 @@ inclusão continua substituindo os registros que ela tinha.
   dos campos, e a tela da emenda mostra a mensagem (LOA-EMD-061 e LOA-EMD-084). Antes, a inclusão
   e a alteração eram desfeitas no próximo `sync()`, e a exclusão tirava a emenda do agrupamento
   (LOA-AGR-047).
-  Evidência: `cmj/api/loa/views/emendaloaregistrocontabil.py:304-344`,
-  `cmj/api/loa/views/emendaloaregistrocontabil.py:362`.
+  Evidência: `cmj/api/loa/views/emendaloaregistrocontabil.py::EmendaLoaRegistroContabilViewSet`,
+  `cmj/api/loa/views/emendaloaregistrocontabil.py::EmendaLoaRegistroContabilViewSet.create_for_emendaloa_update`.
 - LOA-AGR-046 [implementado] Ao sair do agrupamento, a emenda mantém os registros que tinha por ele,
   já sincronizados com o valor dela no momento da remoção, e o editor os ajusta na tela da emenda.
   Não há mais signal que os apague. Substitui o trecho de LOA-AGR-043 que apagava todos os
-  registros. Evidência: `cmj/api/loa/views/agrupamentoemendaloa.py:48-61`, `cmj/loa/signals.py:72-73`.
+  registros. Evidência:
+  `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.delete`,
+  `cmj/loa/signals.py:72-73`.
 - LOA-AGR-047 [implementado] Excluir um registro contábil da emenda não mexe no agrupamento. Antes,
   `EmendaLoaRegistroContabil.delete()` apagava por SQL direto o vínculo da emenda com o agrupamento,
   sem signals, para que excluir um registro pela tela da emenda a tirasse do agrupamento. Esse papel
   passou para o botão de remover do agrupamento (LOA-AGR-043), e o `delete()` voltou ao padrão do
-  Django. Evidência: `cmj/loa/models/m_registrocontabil.py:29-85`, sem `delete()` próprio.
+  Django. Evidência: `cmj/loa/models/m_registrocontabil.py::EmendaLoaRegistroContabil`, sem
+  `delete()` próprio.
 
 ### Finalidade digitada é preservada (D3, decidida em 2026-11-20)
 
@@ -242,9 +256,11 @@ inclusão continua substituindo os registros que ela tinha.
   - O texto de ajuda do campo descreve essas regras.
   - Agrupamentos já existentes começam no modo automático. A coluna tem default no banco, então a
     versão anterior em execução continua criando agrupamentos.
-  - Evidência: `cmj/loa/models/m_agrupamento.py:67-72`, `cmj/loa/models/m_agrupamento.py:204-248`,
-    `cmj/api/loa/views/agrupamento.py:49-56`, `cmj/api/loa/views/agrupamentoemendaloa.py:89-103`,
-    `cmj/loa/forms/f_agrupamento.py:79-86`.
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento`,
+    `cmj/loa/models/m_agrupamento.py::Agrupamento.update_finalidade_com_ia`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.perform_update`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.atualizar_finalidade`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm`.
 
   Substitui, para a finalidade digitada, o "em todos os casos" de LOA-AGR-050.
 
@@ -290,8 +306,9 @@ A finalidade da emenda aceita as chaves `{bairro}`, `{entidade}` e `{entidade__n
     continuam com as chaves (LOA-AGR-071).
   - A regra fica em `AgrupamentoService.finalidades_da_previa`, que monta uma emenda não gravada
     com a LOA, a unidade, a entidade e o bairro da coletiva, e a view da prévia só a chama.
-  - Evidência: `cmj/loa/services/s_agrupamento.py:89-125`, `cmj/loa/services/s_emendaloa.py:280-323`,
-    `cmj/api/loa/views/agrupamento.py:289-292`,
+  - Evidência: `cmj/loa/services/s_agrupamento.py::AgrupamentoService`,
+    `cmj/loa/services/s_emendaloa.py::EmendaLoaService`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.view`,
     `_templates/v2018/loa/pdf/agrupamento_preview.html:87-90`,
     `_templates/v2018/loa/pdf/agrupamento_preview.html:103-106`.
 
@@ -317,8 +334,9 @@ a uma.
     selecionadas, com as finalidades novas.
   - A regra fica em `AgrupamentoService.forcar_finalidade_nas_emendas`, chamado por
     `POST /api/loa/agrupamento/<pk>/forcar_finalidade_nas_emendas/`.
-  - Evidência: `cmj/loa/services/s_agrupamento.py:127-188`,
-    `cmj/api/loa/views/agrupamento.py:110-137`, `cmj/loa/forms/f_agrupamento.py:130-136`,
+  - Evidência: `cmj/loa/services/s_agrupamento.py::AgrupamentoService`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.forcar_finalidade_nas_emendas`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:158`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:193-196`.
 
@@ -330,7 +348,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   (item 1). A resposta traz só a mensagem e as contagens (item 2). A rota não toca arquivos, não
   executa comandos, não usa cache por usuário e não chama a I.A.; o custo é uma gravação por
   emenda na fase 15, como salvar cada uma na edição dela (itens 3 a 7). Evidência:
-  `cmj/loa/services/s_agrupamento.py:147-169`, `cmj/api/loa/views/agrupamento.py:115`.
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.forcar_finalidade_nas_emendas`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.forcar_finalidade_nas_emendas`.
 
 ### Devolução para correção pela tela do agrupamento (pedido de 2026-11-26)
 
@@ -342,8 +361,9 @@ emendas.
   10 (LOA-FASE-063), com o usuário no histórico (LOA-FASE-067). O botão aparece e age nas fases
   12, 15 e 17 (D8); a fase 12 vale só por esta tela. A coletiva (LOA-FASE-072) e a emenda na fase
   -10 nunca são devolvidas.
-  Evidência: `AgrupamentoService.fases_devolviveis` (`cmj/loa/services/s_agrupamento.py:192-201`),
-  `cmj/loa/services/s_agrupamento.py:268-271`,
+  Evidência: `AgrupamentoService.fases_devolviveis`
+  (`cmj/loa/services/s_agrupamento.py::AgrupamentoService.fases_devolviveis`),
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.devolver_emenda`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:525-531`,
   `_frontend/v2018/src/__apps/loa/scss/loa.scss:380-387`.
 - LOA-AGR-092 [implementado] A emenda devolvida que está num agrupamento sai dele como na lixeira
@@ -351,8 +371,9 @@ emendas.
   gerada de novo (LOA-AGR-050 e 053). Assim ela não bloqueia a liberação (LOA-AGR-082). A emenda
   que está em outro agrupamento não é devolvida por esta tela: o servidor recusa com "A Emenda
   está no agrupamento "<nome>". Devolva-a por lá." (D9). Evidência:
-  `cmj/loa/services/s_agrupamento.py:234-245`, `cmj/loa/services/s_agrupamento.py:258-266`,
-  `cmj/api/loa/views/agrupamento.py:102-107`,
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.validar_devolucao`,
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.devolver_emenda`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.devolver_emenda`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:423-427`.
 - LOA-AGR-093 [implementado] Com a devolução feita, a emenda sai da lista em que estava e aparece a
   mensagem de sucesso, verde, no canto superior direito (LOA-AGR-090): "Emenda devolvida para
@@ -364,13 +385,15 @@ emendas.
   da lista, com "No agrupamento <nome>" e link para o detalhe dele, e sem a seta de incluir e sem
   o botão de devolver (D9). A busca passa a trazer o agrupamento de cada emenda, cujo nome e
   detalhe já são públicos (LOA-AGR-001). Substitui o "aparecem" de LOA-AGR-041. Evidência:
-  `cmj/api/loa/views/emendaloa.py:360-367`, `cmj/api/loa/serializers/__init__.py:145-160`,
+  `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.search.filter_queryset`,
+  `cmj/api/loa/serializers/__init__.py::EmendaLoaSearchSerializer.get_agrupamento`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:483-490`.
 - LOA-AGR-094 [implementado] As regras de LOA-AGR-091 e 092 ficam em `AgrupamentoService`,
   chamado por um único ponto de entrada: `POST /api/loa/agrupamento/<pk>/devolver_emenda/`, com a
   emenda no corpo. A resposta traz a mensagem de sucesso e, quando a emenda saiu do agrupamento,
-  a finalidade nova e o aviso dela. Evidência: `cmj/loa/services/s_agrupamento.py:247-273`,
-  `cmj/api/loa/views/agrupamento.py:67-108`.
+  a finalidade nova e o aviso dela. Evidência:
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.devolver_emenda`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.devolver_emenda`.
 
 Requisitos de segurança (varredura de `docs/specs/README.md`):
 
@@ -381,7 +404,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
   traz campos internos da emenda (item 2). A rota não toca arquivos, não executa comandos e não
   usa cache por usuário (itens 3 a 6). O único custo é a I.A. da finalidade quando a emenda sai
   de um agrupamento, o mesmo da lixeira, e só para usuário autenticado com a permissão (item 7).
-  Evidência: `cmj/api/loa/views/agrupamento.py:72`, `cmj/loa/services/s_agrupamento.py:212-223`.
+  Evidência: `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.devolver_emenda`,
+  `cmj/loa/services/s_agrupamento.py::AgrupamentoService.validar_devolucao`.
 
 ### Emenda na fase 10 sai do agrupamento (D12 e D14, decididas em 2026-12-02)
 
@@ -400,8 +424,8 @@ Requisitos de segurança (varredura de `docs/specs/README.md`):
     da emenda. `QuerySet.update()` não passa por ele.
   - Sem rota nova: quem leva a emenda à fase 10 continua sujeito às permissões de LOA-FASE-052,
     063 e 065 de `docs/specs/loa/fases-emenda.md`. O vínculo é apagado sem ler dados do cliente.
-  - Evidência: `cmj/loa/services/s_emendaloa.py:392-409`, `cmj/loa/models/m_emendaloa.py:805`,
-    `cmj/loa/models/m_emendaloa.py:818`.
+  - Evidência: `cmj/loa/services/s_emendaloa.py::EmendaLoaService.sair_do_agrupamento_na_proposta`,
+    `cmj/loa/models/m_emendaloa.py::EmendaLoa.save`.
 
 ### Percentual com 7 casas decimais (pedidos de 2026-12-03 e 2026-12-04, D15)
 
@@ -431,14 +455,16 @@ a um número inteiro exigia digitar as 7 casas.
     conforme D15.
   - O valor de cada registro na emenda continua em centavos, com o cálculo de LOA-AGR-033 sobre as
     7 casas do percentual.
-  - Evidência: `cmj/loa/models/m_agrupamento.py:532-539`,
-    `cmj/loa/models/m_agrupamento.py:556-565`, `cmj/loa/forms/f_agrupamento.py:20-26`,
-    `cmj/loa/forms/f_agrupamento.py:43-49`, `cmj/loa/forms/f_agrupamento.py:275`,
+  - Evidência: `cmj/loa/models/m_agrupamento.py::AgrupamentoRegistroContabil`,
+    `cmj/loa/models/m_agrupamento.py::AgrupamentoRegistroContabil.str_percentual`,
+    `cmj/loa/forms/f_agrupamento.py::PercentualInput`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:7-9`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:193-196`,
     `_frontend/v2018/src/__apps/loa/agrupamento/MascaraPercentual.js:10-77`,
-    `cmj/loa/migrations/0033_alter_agrupamentoregistrocontabil_percentual.py:16-29`,
-    `cmj/loa/migrations/0034_alter_agrupamentoregistrocontabil_percentual.py:16-29`.
+    `cmj/loa/migrations/0033_alter_agrupamentoregistrocontabil_percentual.py::Migration`,
+    `cmj/loa/migrations/0034_alter_agrupamentoregistrocontabil_percentual.py::Migration`.
 
 ## Regras observadas
 
@@ -446,15 +472,18 @@ a um número inteiro exigia digitar as 7 casas.
 
 - LOA-AGR-001 [observado] Criar, editar e excluir agrupamento pela interface exige
   `emendaloa_full_editor`, que o editor contábil, o Operador da LOA e o superusuário têm. Listagem e
-  detalhe são públicos. Evidência: `cmj/loa/views/v_agrupamento.py:17-92`,
-  `cmj/loa/views/v_agrupamento.py:175-178`, `cmj/globalrules/map_rules.py:278-292`.
+  detalhe são públicos. Evidência: `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud`,
+  `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud.UpdateView`,
+  `cmj/globalrules/map_rules.py::rules_loa_group_operador`.
 - LOA-AGR-002 [observado] Na API de `agrupamento`, `agrupamentoemendaloa` e
   `agrupamentoregistrocontabil`, todo POST, PATCH e DELETE exige `emendaloa_full_editor`, inclusive
   as actions. Os GET exigem só as permissões públicas de listagem e detalhe, salvo a prévia
   (LOA-AGR-003). Evidência:
-  `cmj/api/loa/views/agrupamento.py:17-26`, `cmj/api/loa/views/agrupamentoemendaloa.py:16-25`,
-  `cmj/api/loa/views/agrupamentoregistrocontabil.py:293-302`, `sapl/api/permissions.py:12-24`,
-  `sapl/api/permissions.py:50-56`.
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet`,
+  `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet`,
+  `cmj/api/loa/views/agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilViewSet`,
+  `sapl/api/permissions.py::SaplModelPermissions`,
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 
 ### Criação e cópia
 
@@ -462,12 +491,12 @@ a um número inteiro exigia digitar as 7 casas.
   redireciona para a edição, salvo o reaproveitamento de LOA-AGR-012. O nome é "Novo Agrupamento". Se
   já existe um agrupamento da LOA com esse prefixo, o nome recebe o número final do último deles (por
   `id`) mais 1. Evidência:
-  `cmj/loa/views/v_agrupamento.py:91-124`.
+  `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud.CreateView`.
 - LOA-AGR-011 [observado] O botão de cópia (`POST /api/loa/agrupamento/<pk>/create_copia/`) cria um
   agrupamento com o nome "<nome> (Cópia N)" e a mesma LOA. A cópia leva os registros contábeis
   (despesa, percentual e operação), mas não leva as emendas nem a finalidade. Depois, a tela abre a
-  edição da cópia. Evidência: `cmj/loa/models/m_agrupamento.py:118-138`,
-  `cmj/api/loa/views/agrupamento.py:149-162`,
+  edição da cópia. Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.create_copia`,
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.create_copia`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:122-128`.
 
 ### Layout da tela
@@ -479,12 +508,13 @@ a um número inteiro exigia digitar as 7 casas.
   - **Registros contábeis:** "Registrar Deduções e Inserções", com busca de despesa e percentual, e
     "Registros das Despesas Orçamentárias".
   - **Emendas:** "Busca por Emendas" e "Emendas Selecionadas".
-  - Evidência: `cmj/loa/forms/f_agrupamento.py:105-272`, `cmj/loa/models/m_agrupamento.py:46-50`.
+  - Evidência: `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`,
+    `cmj/loa/models/m_agrupamento.py::Agrupamento`.
 
   O layout é o mesmo para todos os perfis que acessam a tela.
 - LOA-AGR-021 [observado] O percentual da despesa começa em 100,0000000. Depois de incluir um
   registro, a tela volta o campo para 100,0000000. Até LOA-AGR-101, era 100,00. Evidência:
-  `cmj/loa/forms/f_agrupamento.py:275`,
+  `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:293`.
 
 ### Registros contábeis do agrupamento
@@ -500,8 +530,9 @@ a um número inteiro exigia digitar as 7 casas.
   - Com `loa.forcar_detalhamento_de_fonte`, uma despesa com fonte terminada em `.000` é trocada por
     outra com a fonte detalhada.
   - Uma mesma despesa não entra duas vezes no agrupamento.
-  - Evidência: `cmj/api/loa/views/agrupamentoregistrocontabil.py:108-290`,
-    `cmj/api/loa/views/agrupamentoregistrocontabil.py:311-343`.
+  - Evidência:
+    `cmj/api/loa/views/agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilSerializer`,
+    `cmj/api/loa/views/agrupamentoregistrocontabil.py::AgrupamentoRegistroContabilViewSet.create_for_agrupamento_update`.
 
 - LOA-AGR-031 [observado] Gravar um registro contábil do agrupamento dispara `Agrupamento.sync()`
   (LOA-AGR-033). Excluir um registro apaga, nas emendas do agrupamento, os registros com a mesma
@@ -520,7 +551,7 @@ a um número inteiro exigia digitar as 7 casas.
   - cria um registro por registro do agrupamento, no valor de valor da emenda × percentual ÷ 100;
   - quando os percentuais somam zero, joga a diferença de arredondamento na última dedução e na
     última inserção, para que cada lado feche com o valor da emenda.
-  - Evidência: `cmj/loa/models/m_agrupamento.py:140-175`.
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.sync`.
 
 ### Emendas do agrupamento
 
@@ -530,7 +561,8 @@ a um número inteiro exigia digitar as 7 casas.
   - valor, indicação e finalidade, com link para a edição da emenda;
   - parlamentares;
   - fase: vermelha na 10, amarela na 12 e verde nas demais.
-  - Evidência: `cmj/api/loa/views/agrupamento.py:64-65`, `cmj/api/loa/views/agrupamento.py:139-147`,
+  - Evidência: `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.emendas`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.get_emendas`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:385-430`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:583-614`.
 
@@ -542,7 +574,7 @@ a um número inteiro exigia digitar as 7 casas.
     aparecem no fim, só como informação (LOA-AGR-096).
   - Emendas na fase 10 aparecem sem o botão de incluir.
   - Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:432-546`,
-    `cmj/api/loa/views/emendaloa.py:344-372`.
+    `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.search`.
 
 - LOA-AGR-042 [observado] Incluir uma emenda envia `POST /api/loa/agrupamentoemendaloa/`. Fases aceitas,
   ano e fase resultante seguem LOA-FASE-058 a LOA-FASE-060.
@@ -550,15 +582,16 @@ a um número inteiro exigia digitar as 7 casas.
   - Gravar o vínculo dispara `Agrupamento.sync()`, que **substitui** os registros contábeis da emenda
     pelos do agrupamento.
   - Por fim, a finalidade é gerada por I.A. (LOA-AGR-050).
-  - Evidência: `cmj/api/loa/views/agrupamentoemendaloa.py:105-157`, `cmj/loa/signals.py:50-56`,
-    `cmj/loa/models/m_agrupamento.py:465-470`.
+  - Evidência: `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet`,
+    `cmj/loa/signals.py::signal_post_agrupamentoemendaloa`,
+    `cmj/loa/models/m_agrupamento.py::AgrupamentoEmendaLoa`.
 
 - LOA-AGR-043 [observado] Remover uma emenda envia `POST /api/loa/agrupamentoemendaloa/delete/`. A
   emenda da fase -10 não pode ser removida (LOA-FASE-042). Antes de desfazer o vínculo, o servidor
   sincroniza o agrupamento e a emenda, e ignora erros nesses passos (só os registra no log). A emenda
   sai do agrupamento com os registros que tinha por ele (LOA-AGR-046) e na mesma fase. Depois, a
   finalidade é gerada de novo (LOA-AGR-050 e 053). Evidência:
-  `cmj/api/loa/views/agrupamentoemendaloa.py:27-72`.
+  `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.delete`.
 - LOA-AGR-044 [observado] Os erros de inclusão e de remoção aparecem em um alerta na própria lista.
   Evidência: `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:417-420`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:512-516`.
@@ -570,8 +603,8 @@ a um número inteiro exigia digitar as 7 casas.
   - **Unidade e entidade iguais em todas as emendas:** grava a finalidade gerada.
   - **Unidades ou entidades diferentes:** apaga a finalidade, sem aviso na tela.
   - **Falha da I.A.:** apaga a finalidade e devolve o aviso, que a tela mostra (LOA-AGR-090).
-  - Evidência: `cmj/loa/models/m_agrupamento.py:204-248`,
-    `cmj/api/loa/views/agrupamentoemendaloa.py:89-103`.
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.update_finalidade_com_ia`,
+    `cmj/api/loa/views/agrupamentoemendaloa.py::AgrupamentoEmendaLoaViewSet.atualizar_finalidade`.
 
   A finalidade digitada é mantida, salvo com unidades ou entidades diferentes (LOA-AGR-053). Ver
   GENIA-LOA-004 e GENIA-LOA-006.
@@ -579,7 +612,8 @@ a um número inteiro exigia digitar as 7 casas.
   (`PATCH /api/loa/agrupamento/<pk>/generate_finalidade_global/`). Enquanto espera, o campo fica
   somente leitura com "Atualizando com I.A...". Se a geração falha, o erro aparece como mensagem
   (LOA-AGR-090) e o campo volta ao texto gravado no servidor, editável. Substitui a digitada
-  (LOA-AGR-053). Evidência: `cmj/api/loa/views/agrupamento.py:164-184`,
+  (LOA-AGR-053). Evidência:
+  `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.generate_finalidade_global`,
   `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:634-657`.
 - LOA-AGR-052 [observado] Ao abrir a tela e depois de cada inclusão ou remoção, o campo de finalidade
   mostra "Atualizando..." até receber o valor do servidor. Evidência:
@@ -610,8 +644,9 @@ a um número inteiro exigia digitar as 7 casas.
     conjuntos.
   - Se o agrupamento não tem finalidade, a prévia pede a finalidade automática à I.A. (GENIA-LOA-005).
   - Só quem edita o agrupamento abre a prévia (LOA-AGR-003).
-  - Evidência: `cmj/api/loa/views/agrupamento.py:244-312`, `cmj/loa/models/m_agrupamento.py:250-342`,
-    `cmj/loa/forms/f_agrupamento.py:123-135`.
+  - Evidência: `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.view`,
+    `cmj/loa/models/m_agrupamento.py::Agrupamento.preparar_dados_para_coletiva`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`.
 
 - LOA-AGR-071 [observado] "Gerar Emendas Coletivas"
   (`POST /api/loa/agrupamento/<pk>/gerar_emenda_coletiva/`) cria uma coletiva por conjunto com mais
@@ -620,7 +655,7 @@ a um número inteiro exigia digitar as 7 casas.
   - os parlamentares com os valores somados;
   - as inserções e deduções somadas por despesa;
   - a finalidade do agrupamento ou, sem ela, a automática.
-  - Evidência: `cmj/loa/models/m_agrupamento.py:381-452`,
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.gerar_emendas_coletivas`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:129-157`.
 
   Fases e dono seguem LOA-FASE-017, LOA-FASE-018 e LOA-FASE-071: sem responsável pelas Emendas
@@ -633,7 +668,8 @@ a um número inteiro exigia digitar as 7 casas.
   - devolve para a fase 15 as emendas do agrupamento nas fases -10 (LOA-FASE-056) e 17
     (LOA-FASE-057), desfazendo o vínculo com a coletiva. As demais fases não mudam;
   - registra o usuário no histórico de fase (LOA-FASE-067).
-  - Evidência: `cmj/loa/models/m_agrupamento.py:344-379`, `cmj/api/loa/views/agrupamento.py:213-242`,
+  - Evidência: `cmj/loa/models/m_agrupamento.py::Agrupamento.cancelar_emendas_coletivas`,
+    `cmj/api/loa/views/agrupamento.py::AgrupamentoViewSet.cancelar_emendas_coletivas`,
     `_frontend/v2018/src/__apps/loa/agrupamento/AgrupamentoUpdate.js:159-190`.
 
   Sem coletivas, o botão só devolve as emendas da fase 17. Se alguma coletiva gerada já está na fase
@@ -647,14 +683,15 @@ a um número inteiro exigia digitar as 7 casas.
   qualquer outra coisa, o `clean()` exige:
   - ao menos um registro contábil no agrupamento;
   - percentuais que somem zero.
-  - Evidência: `cmj/loa/forms/f_agrupamento.py:154-156`, `cmj/loa/forms/f_agrupamento.py:277-295`.
+  - Evidência: `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.__init__`,
+    `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.clean`.
 
 - LOA-AGR-081 [observado] Com o formulário válido, as emendas do agrupamento e as coletivas geradas
   passam para a fase 17, conforme LOA-FASE-016, salvo o bloqueio de LOA-AGR-082 e com o aviso de
   LOA-AGR-083. Todas são salvas, mesmo as que já estavam na 17 ou acima. O `save()` do formulário não
   grava os campos do próprio agrupamento, que dependem só do autosave. Depois, a tela vai para o
-  detalhe. Evidência: `cmj/loa/forms/f_agrupamento.py:316-350`,
-  `cmj/loa/views/v_agrupamento.py:211-215`.
+  detalhe. Evidência: `cmj/loa/forms/f_agrupamento.py::AgrupamentoForm.save`,
+  `cmj/loa/views/v_agrupamento.py::AgrupamentoCrud.UpdateView.get_success_url`.
 
 ## Dúvidas
 

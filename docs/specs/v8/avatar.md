@@ -46,16 +46,16 @@ extensão pedida.
   páginas do Django, ou o componente `Avatar`, nas ilhas e zonas do Vue. As duas produzem a mesma
   marcação, com as classes `.v8-avatar-base`, `.v8-avatar-base-imagem` e
   `.v8-avatar-base-iniciais`, e o CSS do avatar fica só nessas classes. Nenhuma tela desenha
-  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py:287`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
+  avatar com `<img>` solto. Evidência: `cmj/v8/templatetags/v8_tags.py::v8_avatar`, `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:2`.
 - V8-AVT-002 [implementado] O tamanho é de uma lista fechada: `sm`, `md`, `lg` e `xl`. Valor fora da
   lista vale `md`. O lugar de uso escolhe o tamanho: `sm` no menu do topo, `md` nos parlamentares
   da notícia e dos cartões, inclusive na capa, e `xl` na faixa da página do parlamentar.
-  Evidência: `cmj/v8/services/s_avatar.py:45`, `_frontend/v8/src/css/temas/oficial/estrutura.css:429`, `_templates/v8/v8/layouts/_shell.html:22`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
+  Evidência: `cmj/v8/services/s_avatar.py::AvatarNaTela`, `_frontend/v8/src/css/temas/oficial/estrutura.css:429`, `_templates/v8/v8/layouts/_shell.html:22`, `_templates/v8/v8/partials/cms/parlamentares.html:8`, `_templates/v8/v8/cms/parlamentar.html:12`.
 - V8-AVT-003 [implementado] O lugar de uso pode pedir o contorno, uma borda na cor da superfície para
   o avatar sobre fundo colorido, como na faixa do parlamentar. Forma, recorte e falta de imagem
   são sempre os mesmos. Evidência: `_frontend/v8/src/css/temas/oficial/estrutura.css:436`, `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-004 [implementado] Sem imagem, o avatar mostra as iniciais do nome: a primeira letra do
-  primeiro e do último nome, em maiúscula, ou `?` sem nome (D1). Evidência: `cmj/v8/services/s_avatar.py:34`, `_templates/v8/v8/partials/avatar.html:1`.
+  primeiro e do último nome, em maiúscula, ou `?` sem nome (D1). Evidência: `cmj/v8/services/s_avatar.py::AvatarPronto.iniciais`, `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-005 [implementado] Quando o nome aparece ao lado, o avatar é decorativo: a imagem tem texto
   alternativo vazio e as iniciais ficam ocultas ao leitor de tela. Sozinho, o avatar leva o nome
   no texto alternativo ou no rótulo das iniciais. Evidência: `_templates/v8/v8/partials/avatar.html:1`, `_frontend/v8/src/componentes/Avatar.vue:11`, `_frontend/v8/src/css/temas/oficial/shell.css:892`.
@@ -67,15 +67,17 @@ extensão pedida.
 
 - V8-AVT-010 [implementado] O endereço da imagem vem de uma fonte por tipo de pessoa, num registro do
   v8. Nenhum template monta o endereço nem usa o arquivo original. Um tipo novo de pessoa
-  registra a sua fonte. Evidência: `cmj/v8/services/s_avatar.py:134`.
+  registra a sua fonte. Evidência: `cmj/v8/services/s_avatar.py::FontesDeAvatar`.
 - V8-AVT-011 [implementado] A fonte do parlamentar é a variação recortada da fotografia na API, com o
   recorte configurado no cadastro, em 256 px e extensão `.jpg`. O parlamentar sem fotografia não
-  tem imagem. Evidência: `cmj/v8/services/s_avatar.py:87`, `cmj/cms/services/s_noticia.py:114`, `cmj/cms/services/s_parlamentar.py:127`.
+  tem imagem. Evidência: `cmj/v8/services/s_avatar.py::FonteDoParlamentar`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina.parlamentares_de`,
+  `cmj/cms/services/s_parlamentar.py::CadastroDoParlamentar.ficha`.
 - V8-AVT-012 [implementado] A fonte do usuário é a miniatura recortada do avatar dele, com o recorte
   do cadastro, em 256 px (D3). O usuário sem avatar, ou cuja miniatura falha, não tem imagem.
-  Evidência: `cmj/v8/services/s_avatar.py:105`, `cmj/v8/services/s_global.py:272`.
+  Evidência: `cmj/v8/services/s_avatar.py::FonteDoUsuario`, `cmj/v8/services/s_global.py::_avatar`.
 - V8-AVT-013 [implementado] Toda fonte pede um tamanho só de arquivo, 256 px, o mesmo para todos os
-  tamanhos de exibição (D2). Evidência: `cmj/v8/services/s_avatar.py:25`.
+  tamanhos de exibição (D2). Evidência: `cmj/v8/services/s_avatar.py::LADO`.
 
 ## Requisitos de segurança
 
@@ -83,18 +85,21 @@ Modelagem feita em 2026-12-05, pelos sete itens da varredura de `docs/specs/READ
 
 - V8-AVT-040 [implementado] O endereço da imagem é montado pelo nome da rota, com o identificador do
   registro e o tamanho fixo; nada vem da requisição. Itens da varredura: 3 e 6.
-  Evidência: `cmj/v8/services/s_avatar.py:97`.
+  Evidência: `cmj/v8/services/s_avatar.py::FonteDoParlamentar.imagem`.
 - V8-AVT-041 [implementado] Do cadastro a fonte lê só o nome de exibição e se há fotografia ou
   avatar, com o recorte; nenhum outro campo chega ao template. Item da varredura: 2.
-  Evidência: `cmj/v8/services/s_avatar.py:29`, `cmj/v8/services/s_avatar.py:97`, `cmj/v8/services/s_avatar.py:115`.
+  Evidência: `cmj/v8/services/s_avatar.py::AvatarPronto`,
+  `cmj/v8/services/s_avatar.py::FonteDoParlamentar.imagem`,
+  `cmj/v8/services/s_avatar.py::FonteDoUsuario.imagem`.
 - V8-AVT-042 [implementado] O nome e as iniciais saem com escape. Item da varredura: 4.
   Evidência: `_templates/v8/v8/partials/avatar.html:1`.
 - V8-AVT-043 [implementado] A miniatura de 256 px é gerada uma vez por pessoa, na primeira vez que é
   pedida, e fica guardada, como as demais miniaturas (`docs/specs/api/arquivos.md`, API-ARQ-028).
   O v8 nunca pede outro tamanho, então não multiplica arquivos no volume de mídia.
-  Item da varredura: 7. Evidência: `cmj/v8/services/s_avatar.py:115`, `cmj/v8/services/s_avatar.py:25`.
+  Item da varredura: 7. Evidência: `cmj/v8/services/s_avatar.py::FonteDoUsuario.imagem`,
+  `cmj/v8/services/s_avatar.py::LADO`.
 - V8-AVT-044 [implementado] O avatar do usuário só aparece para ele mesmo, no menu do topo, fora do
-  trecho em cache (`shell.md`, V8-SHELL-012). Item da varredura: 5. Evidência: `_templates/v8/v8/layouts/_shell.html:22`, `cmj/v8/services/s_global.py:272`.
+  trecho em cache (`shell.md`, V8-SHELL-012). Item da varredura: 5. Evidência: `_templates/v8/v8/layouts/_shell.html:22`, `cmj/v8/services/s_global.py::_avatar`.
 
 ## Desenho
 

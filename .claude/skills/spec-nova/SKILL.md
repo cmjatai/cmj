@@ -112,7 +112,8 @@ fora do serviço.
 
 1. Regras com teste passam a `[implementado]`. Atualize `Status`, `Última verificação`,
    `Código principal` e `Testes`.
-2. Confira se todo `arquivo:linha` citado continua correto.
+2. Confira se toda evidência citada continua correta. No Python ela cita o símbolo
+   (`arquivo.py::Classe.metodo`); nos demais arquivos, a linha (`arquivo.html:12`).
 3. Confira o `Quando ler:` do cabeçalho: é por ele que o índice (`specs_ler --indice`) leva alguém
    à spec. O `CLAUDE.md` não lista specs.
 4. Rode `python manage.py specs_check` e resolva todos os achados. A funcionalidade só está pronta
@@ -167,7 +168,8 @@ Quando ler: Antes de <o que se vai fazer>.
 ## Escopo
 App que recebe o serviço, pontos de entrada planejados, legado tocado.
 ## Regras
-- PREFIXO-001 [desejado] Regra em uma frase. Evidência: a criar, ou `arquivo:linha` do serviço.
+- PREFIXO-001 [desejado] Regra em uma frase. Evidência: a criar, ou
+  `s_servico.py::Classe.metodo`.
 ## Requisitos de segurança
 - PREFIXO-020 [desejado] Quem pode o quê, por qual ponto de entrada. Item da varredura: 1.
 ## Riscos de segurança

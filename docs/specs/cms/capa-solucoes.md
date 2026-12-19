@@ -67,9 +67,10 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   Portal do Cidadão do TCM-GO e o aplicativo SPL Câmara (D1). Cada uma tem o endereço, o logotipo,
   o nome escrito junto dele, o texto de apresentação e o aviso de responsabilidade da capa atual;
   o aplicativo tem também o link de instalação. Os textos são os de hoje, com "é uma solução"
-  corrigido (D4). Evidência: `cmj/cms/services/s_capa_solucoes.py:152`, `cmj/cms/services/s_capa_solucoes.py:62`.
+  corrigido (D4). Evidência: `cmj/cms/services/s_capa_solucoes.py::CatalogoDeTerceiros`,
+  `cmj/cms/services/s_capa_solucoes.py::Solucao`.
 - CMS-CSO-002 [implementado] Sem nenhuma solução que o usuário alcance, a seção não aparece, nem
-  como espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_solucoes.py:206`, `cmj/cms/services/s_capa_solucoes.py:231`.
+  como espaço vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_solucoes.py::SolucoesProntas`, `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoes.dados`.
 - CMS-CSO-003 [implementado] As soluções da Câmara são três, fixas no código, nesta ordem (D1):
   - o AssinaLegis, com o link para o repositório, o link para o instalador, que leva sempre à
     última versão publicada, e a nota de que é software livre;
@@ -78,16 +79,17 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   - o Zoneamento de Jataí, com o link para o mapa no portal e a nota de que ele é informativo e vale o
     texto da lei (`docs/specs/zoneamento/tela.md`, D2).
 
-  Evidência: `cmj/cms/services/s_capa_solucoes.py:75`.
+  Evidência: `cmj/cms/services/s_capa_solucoes.py::CatalogoDaCamara`.
 
 ### Tela
 
 - CMS-CSO-010 [implementado] A seção "Soluções de Terceiros" é a última da capa, antes do rodapé,
   como hoje. O título é de segundo nível, e embaixo dele vem a frase "Colaboram com a
-  transparência da Câmara de Jataí." (D2). Evidência: `cmj/cms/services/s_capa_solucoes.py:264`, `cmj/cms/services/s_capa.py:424`, `_templates/v8/v8/partials/cms/solucoes.html:4`, `_templates/v8/v8/partials/cms/solucoes.html:5`.
+  transparência da Câmara de Jataí." (D2). Evidência: `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoesDeTerceiros`, `cmj/cms/services/s_capa.py::BlocosDaCapa.todos`, `_templates/v8/v8/partials/cms/solucoes.html:4`, `_templates/v8/v8/partials/cms/solucoes.html:5`.
 - CMS-CSO-011 [implementado] A seção "Soluções da Câmara" vem logo antes dela, com a frase "Feitas
-  pela nossa equipe, vão além do PortalCMJ e conversam com ele." (D6). Evidência: `cmj/cms/services/s_capa_solucoes.py:254`,
-  `cmj/cms/services/s_capa.py:423`.
+  pela nossa equipe, vão além do PortalCMJ e conversam com ele." (D6). Evidência:
+  `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoesDaCamara`,
+  `cmj/cms/services/s_capa.py::BlocosDaCapa.todos`.
 - CMS-CSO-012 [implementado] Cada solução mostra a placa da marca, com o logotipo e o nome, que é
   um título de terceiro nível e o link para ela; o texto de apresentação; e a nota, com o rótulo em
   destaque. O logotipo que diz parte do nome a diz ao leitor de tela ("SPL", "Transferegov"), e os
@@ -95,11 +97,12 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
 - CMS-CSO-013 [implementado] O link que sai do portal abre em outra aba e leva a seta com o nome
   "abre em outra aba" para o leitor de tela, como no Acesso Rápido (`acesso-rapido.md`,
   CMS-ARS-016; D3). O que leva a uma tela do portal abre na mesma aba, sem a seta. Evidência:
-  `cmj/cms/services/s_capa_solucoes.py:27`, `_templates/v8/v8/partials/cms/solucoes.html:11`, `_templates/v8/v8/partials/cms/solucoes.html:12`.
+  `cmj/cms/services/s_capa_solucoes.py::Destino.externo`, `_templates/v8/v8/partials/cms/solucoes.html:11`, `_templates/v8/v8/partials/cms/solucoes.html:12`.
 - CMS-CSO-014 [implementado] A placa de um aplicativo tem o link para instalá-lo, com o que fazer,
   onde ele funciona e os ícones das plataformas, decorativos, desenhados do Font Awesome
   (`docs/specs/v8/fontawesome.md`, V8-FA-003). O ícone que o pacote não tem fica de fora, sem
-  erro, e o link continua. Evidência: `cmj/cms/services/s_capa_solucoes.py:242`, `_templates/v8/v8/partials/cms/solucoes.html:12`.
+  erro, e o link continua. Evidência: `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoes.pronta`,
+  `_templates/v8/v8/partials/cms/solucoes.html:12`.
 - CMS-CSO-015 [implementado] A placa tem o fundo da zona azul da capa (`--cor-zona`) e a letra
   clara (`--cor-sobre-zona`), nos dois modos, e o link sob o ponteiro usa a cor de fundo escuro
   (`docs/specs/v8/temas.md`, V8-TEMA-030). O desenho é o mesmo nas duas seções (D5):
@@ -115,7 +118,7 @@ As regras gerais dos blocos da capa estão em `capa-destaques.md`, CMS-CAP-034, 
   Evidência: `_frontend/v8/src/css/temas/oficial/capa.css:997`, `_frontend/v8/src/css/temas/oficial/capa.css:1059`, `_frontend/v8/src/css/temas/oficial/capa.css:1148`, `_frontend/v8/src/css/temas/oficial/capa.css:1028`, `_frontend/v8/src/css/temas/oficial/capa.css:1028`.
 - CMS-CSO-016 [implementado] O logotipo feito para fundo branco, como os do AssinaLegis e do
   Transferegov, vai numa plaquinha branca (`--cor-papel`), nos dois modos, como o do Radar no
-  rodapé (`acesso-informacao.md`, CMS-AIN-035; D8). Evidência: `cmj/cms/services/s_capa_solucoes.py:32`, `_frontend/v8/src/css/temas/oficial/capa.css:1108`.
+  rodapé (`acesso-informacao.md`, CMS-AIN-035; D8). Evidência: `cmj/cms/services/s_capa_solucoes.py::Logo`, `_frontend/v8/src/css/temas/oficial/capa.css:1108`.
 
 ## Requisitos de segurança
 
@@ -125,16 +128,17 @@ de `docs/specs/README.md`.
 - CMS-CSO-040 [implementado] A solução cuja tela exige permissão só aparece para quem consegue
   abri-la, nem o nome nem o endereço: os cartões das Transferências Federais e do Zoneamento exigem a
   mesma permissão da tela, pela mesma conferência das views do v8 (D7). O cartão não protege nada, só esconde: quem
-  protege a tela é a view dela. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_solucoes.py:238`, `cmj/cms/services/s_capa_solucoes.py:75`.
+  protege a tela é a view dela. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoes.dados`, `cmj/cms/services/s_capa_solucoes.py::CatalogoDaCamara`.
 - CMS-CSO-041 [implementado] As outras soluções são públicas e iguais para o anônimo e para quem
   entrou. Nenhuma das seções lê parâmetro da requisição, tem model ou rota na API nem mostra dado
-  pessoal: só o que está escrito nos catálogos. Itens da varredura: 1 e 2. Evidência: `cmj/cms/services/s_capa_solucoes.py:231`.
+  pessoal: só o que está escrito nos catálogos. Itens da varredura: 1 e 2. Evidência:
+  `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoes.dados`.
 - CMS-CSO-042 [implementado] Nome, textos e nota saem com escape, e os parciais não marcam nada
   como seguro. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4. Evidência:
   `_templates/v8/v8/partials/cms/solucoes.html:15`, `_templates/v8/v8/partials/cms/solucoes.html:16`.
 - CMS-CSO-043 [implementado] Os logotipos são imagens fixas do v8, e o caminho de cada um está
   escrito no catálogo, sem subir de pasta: nada vem da requisição nem de arquivo apontado por
-  valor de fora. Item da varredura: 3. Evidência: `cmj/cms/services/s_capa_solucoes.py:32`, `_templates/v8/v8/partials/cms/solucoes.html:11`.
+  valor de fora. Item da varredura: 3. Evidência: `cmj/cms/services/s_capa_solucoes.py::Logo`, `_templates/v8/v8/partials/cms/solucoes.html:11`.
 - CMS-CSO-044 [implementado] As seções não põem na capa script, quadro, fonte nem imagem de outra
   origem: os logotipos são servidos pelo portal, com carregamento adiado. O que sai do portal é só
   link, que a pessoa escolhe seguir, sem levar o endereço da capa nem deixar a outra página
@@ -142,10 +146,12 @@ de `docs/specs/README.md`.
   `_templates/v8/v8/partials/cms/solucoes.html:12`.
 - CMS-CSO-045 [implementado] Os endereços são fixos no código, um caminho do portal ou um endereço
   por `https`: nada vem de configuração, de variável de ambiente nem do banco. Item da varredura: 6.
-  Evidência: `cmj/cms/services/s_capa_solucoes.py:75`, `cmj/cms/services/s_capa_solucoes.py:152`.
+  Evidência: `cmj/cms/services/s_capa_solucoes.py::CatalogoDaCamara`,
+  `cmj/cms/services/s_capa_solucoes.py::CatalogoDeTerceiros`.
 - CMS-CSO-046 [implementado] As seções não fazem consulta ao banco além da leitura das permissões
   de quem entrou, que o Django faz uma vez por pedido, nem requisição a outro servidor, e não geram
-  imagem ao montar a página. Item da varredura: 7. Evidência: `cmj/cms/services/s_capa_solucoes.py:231`.
+  imagem ao montar a página. Item da varredura: 7. Evidência:
+  `cmj/cms/services/s_capa_solucoes.py::BlocoDeSolucoes.dados`.
 
 ## Desenho
 

@@ -41,16 +41,17 @@ implementadas, com teste. As regras gerais da convivência estão em `roteiro.md
   rotas do CMS com as duas de conteúdo trocadas: cada uma mantém o padrão, lido da rota
   original e não redigitado, e o nome, e aponta para o despachante. As demais rotas do CMS
   passam sem mudança.
-  Evidência: `cmj/v8/urls_raiz.py:47-51`, `cmj/cms/services/s_despacho.py:235`.
+  Evidência: `cmj/v8/urls_raiz.py::autocrud`,
+  `cmj/cms/services/s_despacho.py::RotasComDespachante.rotas`.
 - CMS-DSP-003 [implementado] O `reverse` de todo nome de rota dá o mesmo caminho nos dois conjuntos
   de rotas, e todo caminho resolve para o mesmo nome de rota nos dois.
-  Evidência: `cmj/v8/urls_raiz.py:123-124`.
+  Evidência: `cmj/v8/urls_raiz.py::urlpatterns`.
 - CMS-DSP-004 [implementado] Sem o cookie da troca de portal, as rotas de conteúdo resolvem para as
   mesmas views de hoje: o despachante não está no caminho.
-  Evidência: `cmj/urls.py:140`.
+  Evidência: `cmj/urls.py::urlpatterns_sem_cms`.
 - CMS-DSP-005 [implementado] O `cms` não importa o sigad para montar as rotas: quem monta recebe a
   lista de rotas e as views a trocar, e é o módulo das rotas da troca de portal que as informa.
-  Evidência: `cmj/cms/services/s_despacho.py:216`, `cmj/v8/urls_raiz.py:47-51`.
+  Evidência: `cmj/cms/services/s_despacho.py::RotasComDespachante`, `cmj/v8/urls_raiz.py::autocrud`.
 
 ### Decisão
 
@@ -60,34 +61,39 @@ implementadas, com teste. As regras gerais da convivência estão em `roteiro.md
   o tipo dele ligado (`midia.md`, CMS-MID-002; `pacote-galeria.md`, CMS-PAC-020); o caminho
   começa por `j`; nenhum tipo está ligado; o endereço não leva,
   no `cms`, a um registro de tipo e seção ligados.
-  Evidência: `cmj/cms/services/s_despacho.py:152`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 - CMS-DSP-011 [implementado] A lista de tipos ligados fica num registro só, no código, e nasce
   vazia. Com ela vazia, o despachante não consulta o banco.
-  Evidência: `cmj/cms/services/s_despacho.py:251`, `cmj/cms/services/s_despacho.py:179`.
+  Evidência: `cmj/cms/services/s_despacho.py::TIPOS_LIGADOS`,
+  `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 - CMS-DSP-012 [implementado] Quem resolve um endereço no `cms` é uma peça trocável. Nesta parte ela
   não acha nada; a C3 põe no lugar a que lê os caminhos.
-  Evidência: `cmj/cms/services/s_despacho.py:124`, `cmj/cms/services/s_despacho.py:149`.
+  Evidência: `cmj/cms/services/s_despacho.py::ResolvedorDeEndereco`,
+  `cmj/cms/services/s_despacho.py::Despacho.from_settings`.
 - CMS-DSP-013 [implementado] Quando o `cms` atende, a resposta é a da tela do `cms` ligada ao tipo.
   A recusa dela, por registro que o usuário não lê, é a resposta de endereço inexistente do v8,
   e a requisição não volta ao portal atual (`roteiro.md`, CMS-ROT-005).
-  Evidência: `cmj/cms/views/v_despachante.py:51`, `cmj/cms/views/v_despachante.py:35`.
+  Evidência: `cmj/cms/views/v_despachante.py::DespachanteDoPortal.dispatch`,
+  `cmj/cms/views/v_despachante.py::DespachanteDoPortal`.
 - CMS-DSP-014 [implementado] A falha inesperada da tela do `cms` é registrada no log, com o caminho
   e o tipo do erro, e a requisição é atendida pelo portal atual. Resposta de endereço
   inexistente e de acesso negado não são falha.
-  Evidência: `cmj/cms/views/v_despachante.py:39-47`.
+  Evidência: `cmj/cms/views/v_despachante.py::DespachanteDoPortal.dispatch`.
 - CMS-DSP-015 [implementado] A decisão fica num serviço que recebe o método, o caminho e o usuário,
   nunca a requisição. A view só chama o serviço e entrega a resposta de quem ele indicar.
-  Evidência: `cmj/cms/services/s_despacho.py:132`, `cmj/cms/views/v_despachante.py:26`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho`,
+  `cmj/cms/views/v_despachante.py::DespachanteDoPortal`.
 
 ### Medição
 
 - CMS-DSP-020 [implementado] Cada decisão soma um a um contador do portal, com dois rótulos: quem
   atendeu (`cms` ou `legado`) e o motivo, numa lista fechada: método, ponto, endereço curto,
   nada ligado, não encontrado, tipo não ligado, atendido e falha.
-  Evidência: `cmj/cms/services/s_despacho.py:201`, `cmj/cms/services/s_despacho.py:56`.
+  Evidência: `cmj/cms/services/s_despacho.py::MedidorDeDespacho`,
+  `cmj/cms/services/s_despacho.py::Decisao`.
 - CMS-DSP-021 [implementado] Os rótulos do contador nunca levam o caminho, o usuário nem outro valor
   vindo da requisição.
-  Evidência: `cmj/cms/services/s_despacho.py:210`.
+  Evidência: `cmj/cms/services/s_despacho.py::MedidorDeDespacho.contar`.
 
 ## Requisitos de segurança
 
@@ -97,23 +103,24 @@ Modelagem feita em 2026-11-29 sobre as duas rotas de conteúdo, pelos sete itens
 - CMS-DSP-030 [implementado] O despachante não dá acesso. Ele decide só pelo método, pelo caminho e
   pelo tipo do registro achado; a leitura é conferida pelo serviço do registro, na tela do
   `cms`, e pelo portal atual, na tela dele. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_despacho.py:132`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho`.
 - CMS-DSP-031 [implementado] Toda requisição que não é `GET` nem `HEAD` vai ao portal atual, com as
   conferências dele. Nenhuma rota do `cms` nesta parte altera dado. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_despacho.py:154`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 - CMS-DSP-032 [implementado] A requisição entregue ao portal atual, inclusive depois de falha do
   `cms`, passa pelas mesmas conferências de acesso de uma requisição sem o cookie.
   Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_despachante.py:32`, `cmj/cms/views/v_despachante.py:47`.
+  Evidência: `cmj/cms/views/v_despachante.py::DespachanteDoPortal.despacho_padrao`,
+  `cmj/cms/views/v_despachante.py::DespachanteDoPortal.dispatch`.
 - CMS-DSP-033 [implementado] O log de falha leva o caminho pedido e o tipo do erro, e não leva
   parâmetros da requisição, cabeçalhos, cookies nem dado do usuário. Item da varredura: 5.
-  Evidência: `cmj/cms/views/v_despachante.py:41`.
+  Evidência: `cmj/cms/views/v_despachante.py::DespachanteDoPortal.dispatch`.
 - CMS-DSP-034 [implementado] O contador tem número fixo de séries: os rótulos saem de listas
   fechadas (CMS-DSP-020 e 021). Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_despacho.py:210`.
+  Evidência: `cmj/cms/services/s_despacho.py::MedidorDeDespacho.contar`.
 - CMS-DSP-035 [implementado] Com a lista de tipos vazia, o despachante não acrescenta consulta ao
   banco nem trabalho que cresça com o caminho pedido. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_despacho.py:179`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 
 Itens 2, 3, 4 e 6: a parte não serializa dado, não toca arquivo, não executa conteúdo e não lê
 configuração.

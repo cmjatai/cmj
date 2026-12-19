@@ -46,7 +46,7 @@ conferidas por `tests/sanidade.spec.js`, por `tests/estrutura/infra.spec.js` e, 
   `_frontend/v2018/vitest.config.mjs:45`.
 - V2018-TST-006 [implementado] O teste que cobre uma regra de spec abre o título com o ID dela, e o
   `specs_check` lê os títulos dos testes do v2018 como lê os do v8. Evidência:
-  `cmj/core/services/s_specs_check.py:53`.
+  `cmj/core/services/s_specs_check.py::FRONTENDS_VITEST`.
 - V2018-TST-007 [acordado] Os testes iniciais cobrem a estrutura: entradas, bundles pedidos
   pelos templates, subida das entradas, store, mixin global, `Resources.Utils` e rotas. Teste de
   regra de negócio de um módulo entra em `apps/` quando a correção do módulo pede, ligado à regra

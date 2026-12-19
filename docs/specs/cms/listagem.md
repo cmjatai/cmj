@@ -61,43 +61,49 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
 - CMS-LIS-001 [implementado] A seção que hoje é da Transparência, a da página dos parlamentares e a
   do mapa do site são copiadas com apresentação própria de cada uma, e não mais como lista. A
   apresentação de lista fica só para a seção que hoje mostra a listagem em linha.
-  Evidência: `cmj/cms/migrador/transformacao.py:160`, `cmj/cms/models/m_secao.py:21`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDeSecoes`,
+  `cmj/cms/models/m_secao.py::Secao.Apresentacao`.
 
 - CMS-LIS-002 [implementado] A seção guarda o destino de redirecionamento que a classe dela tem
   hoje, já conferido: caminho do portal, que o endereço completo do próprio portal também vira,
   ou endereço `http` ou `https`. O destino que não é nem um nem outro, e a marca de item sem
   link, não são copiados.
-  Evidência: `cmj/cms/migrador/transformacao.py:296`, `cmj/cms/models/m_secao.py:86`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDeSecoes`,
+  `cmj/cms/models/m_secao.py::Secao`.
 
 ### Despacho
 
 - CMS-LIS-005 [implementado] O endereço de uma seção sem página de capa tem tipo próprio por
   apresentação. Só o da apresentação de lista é atendido pelo `cms`; os demais continuam com o
   portal atual até a parte deles.
-  Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:36`.
+  Evidência: `cmj/cms/services/s_caminhos.py::ResolvedorDeCaminhos._resolver`,
+  `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-LIS-006 [implementado] O endereço de uma seção com página de capa continua abrindo a capa
   (`pagina-institucional.md`, CMS-PIN-031).
-  Evidência: `cmj/cms/services/s_caminhos.py:104`.
+  Evidência: `cmj/cms/services/s_caminhos.py::ResolvedorDeCaminhos._resolver`.
 - CMS-LIS-007 [implementado] O endereço da seção de lista que tem destino de redirecionamento leva
   a ele, com redirecionamento temporário, como hoje, e a lista não é montada.
-  Evidência: `cmj/cms/views/v_listagem.py:48`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 
 ### Lista
 
 - CMS-LIS-010 [implementado] A lista tem as páginas do tipo notícia da própria seção que o usuário
   lê e que têm a marca de aparecer nas listagens. As notícias das seções abaixo não entram.
-  Evidência: `cmj/cms/services/s_listagem.py:103`.
+  Evidência: `cmj/cms/services/s_listagem.py::ListaDaSecao`.
 - CMS-LIS-011 [implementado] A ordem é da publicação mais nova para a mais antiga; no empate, da
   criada por último para a primeira. A notícia sem data de publicação vai para o fim.
-  Evidência: `cmj/cms/services/s_listagem.py:128`.
+  Evidência: `cmj/cms/services/s_listagem.py::ListaDaSecao.da`.
 - CMS-LIS-012 [implementado] A lista é paginada em 24 por página, pelo parâmetro `page`. O tamanho
   da página não vem da requisição.
-  Evidência: `cmj/cms/services/s_listagem.py:202`, `cmj/cms/views/v_listagem.py:34`.
+  Evidência: `cmj/cms/services/s_listagem.py::MontadorDaListagem`,
+  `cmj/cms/views/v_listagem.py::SecaoDoCmsView`.
 - CMS-LIS-013 [implementado] Página que não é número inteiro positivo, ou que passa da última,
   recebe a resposta de endereço inexistente do v8. A seção sem notícia tem uma página só, vazia.
-  Evidência: `cmj/cms/services/s_listagem.py:91`, `cmj/cms/services/s_listagem.py:226`.
+  Evidência: `cmj/cms/services/s_listagem.py::NumeroDaPagina.de`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.montar`.
 - CMS-LIS-014 [implementado] A notícia sem endereço canônico não entra na lista.
-  Evidência: `cmj/cms/services/s_listagem.py:125`, `cmj/cms/services/s_listagem.py:266`.
+  Evidência: `cmj/cms/services/s_listagem.py::ListaDaSecao.da`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`.
 
 ### Exibição
 
@@ -108,21 +114,27 @@ Cinco notícias estão sem a marca de listagem. Hoje elas ficam fora da lista s�
   publicação, o título, que é o link para a notícia, a descrição sem marcação e os parlamentares
   ligados, com o avatar e o nome (`noticia.md`, CMS-NOT-012), cada um com o link da página dele
   quando o usuário a lê.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`, `cmj/cms/services/s_listagem.py:242`, `cmj/cms/services/s_noticia.py:150`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`,
+  `cmj/cms/services/s_noticia.py::PrimeiraImagem`.
 - CMS-LIS-022 [implementado] A notícia restrita aparece marcada como restrita para quem a lê.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:5`, `cmj/cms/services/s_listagem.py:262`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao.html:5`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`.
 - CMS-LIS-023 [implementado] A paginação tem anterior, próxima, a primeira, a última e as páginas
   vizinhas da atual, com a atual marcada, e os links guardam só o parâmetro `page`.
-  Evidência: `cmj/cms/services/s_listagem.py:154`, `_templates/v8/v8/partials/cms/paginacao.html:3`.
+  Evidência: `cmj/cms/services/s_listagem.py::FaixaDePaginas`,
+  `_templates/v8/v8/partials/cms/paginacao.html:3`.
 - CMS-LIS-024 [implementado] As seções logo abaixo que o usuário lê aparecem como uma lista de
   links, na ordem delas, com o rótulo ou, sem ele, o título.
-  Evidência: `cmj/cms/services/s_listagem.py:269`, `_templates/v8/v8/cms/listagem.html:12`.
+  Evidência: `cmj/cms/services/s_listagem.py::MontadorDaListagem.subsecoes`,
+  `_templates/v8/v8/cms/listagem.html:12`.
 - CMS-LIS-025 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por
   último e sem link (`trilhas.md`, CMS-TRI-017).
-  Evidência: `cmj/cms/services/s_pagina_tela.py:91`, `cmj/cms/services/s_trilhas.py:187`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::TrilhaDasSecoes.niveis_da_secao`,
+  `cmj/cms/services/s_trilhas.py::TrilhaDaPaginaDoCms.trilha`.
 - CMS-LIS-026 [implementado] O título do documento é o da seção; da segunda página em diante, leva
   o número da página.
-  Evidência: `cmj/cms/views/v_listagem.py:70`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 
 ## Requisitos de segurança
 
@@ -132,32 +144,39 @@ Modelagem feita em 2026-11-29 sobre o endereço da seção, pelos sete itens da 
 - CMS-LIS-030 [implementado] A seção é buscada pelo serviço dela: quem não a lê recebe a resposta de
   endereço inexistente do v8, igual à de endereço que não existe, sem redirecionamento.
   Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/views/v_listagem.py:46`.
+  Evidência: `cmj/cms/services/s_listagem.py::LocalizadorDeSecao.secao_de`,
+  `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-LIS-031 [implementado] A lista e os links das seções abaixo saem pelos serviços da página e da
   seção, com o usuário da requisição. A contagem de páginas é feita sobre a mesma consulta: o
   número de páginas não revela notícia que o usuário não lê. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_listagem.py:119`, `cmj/cms/services/s_listagem.py:271`.
+  Evidência: `cmj/cms/services/s_listagem.py::ListaDaSecao.da`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.subsecoes`.
 - CMS-LIS-032 [implementado] O cartão não mostra quem criou ou alterou a notícia nem a data de
   alteração. Do parlamentar saem só o nome parlamentar e a fotografia. Item da varredura: 2.
-  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:80`.
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina.parlamentares_de`.
 - CMS-LIS-033 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Nenhum valor da requisição entra em filtro, ordenação ou link.
   Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_listagem.py:82`, `cmj/cms/views/v_listagem.py:54`.
+  Evidência: `cmj/cms/services/s_listagem.py::NumeroDaPagina`,
+  `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-LIS-034 [implementado] Título, descrição e nomes saem com escape; a descrição do cartão, como
   texto sem marcação. Item da varredura: 4.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:7`, `cmj/cms/services/s_listagem.py:260`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao.html:7`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`.
 - CMS-LIS-035 [implementado] A tela faz um número fixo de consultas, qualquer que seja o tamanho da
   seção e a página pedida, e nunca lê mais de 24 notícias (`servicos.md`, CMS-SRV-114).
   Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_listagem.py:223`, `cmj/cms/services/s_listagem.py:243`.
+  Evidência: `cmj/cms/services/s_listagem.py::MontadorDaListagem.montar`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`.
 - CMS-LIS-036 [implementado] A resposta da lista de seção restrita, ou pedida por usuário
   autenticado, não é guardada em cache compartilhado. Item da varredura: 2.
-  Evidência: `cmj/v8/views.py:122`, `cmj/cms/views/v_listagem.py:71`.
+  Evidência: `cmj/v8/views.py::responder_pagina`, `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-LIS-037 [implementado] O destino do redirecionamento vem só do registro da seção, conferido na
   cópia, e nunca de valor da requisição. Quem não lê a seção recebe a resposta de endereço
   inexistente, sem o destino. Item da varredura: 3.
-  Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/migrador/transformacao.py:303`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`,
+  `cmj/cms/migrador/transformacao.py::TransformadorDeSecoes.destino`.
 
 ## Desenho
 

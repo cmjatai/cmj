@@ -35,20 +35,20 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
 
 - V8-DEMO-001 [implementado] Os clientes são uma lista fixa, gerada em memória por `s_demo.py`, com
   nomes fictícios e e-mails no domínio `exemplo.invalid`. Não há CPF, telefone, endereço nem dado de
-  pessoa real. Evidência: `cmj/v8/services/s_demo.py:115`.
+  pessoa real. Evidência: `cmj/v8/services/s_demo.py::_gerar_clientes`.
 - V8-DEMO-002 [implementado] Nada é gravado: criar, editar e arquivar validam a entrada e respondem
   como se tivessem gravado, e a lista continua a mesma. As telas avisam que é uma demonstração.
   Evidência: `_frontend/v8/src/modules/demo/api.js:2`.
 - V8-DEMO-003 [implementado] A validação de cliente é um formulário Django em `s_demo.py`: nome
   obrigatório com ao menos três letras, e-mail válido e ainda não usado por outro cliente (erros de
   campo), e situação "inativo" só com motivo preenchido (erro geral). Evidência:
-  `cmj/v8/services/s_demo.py:141`.
+  `cmj/v8/services/s_demo.py::ClienteForm`.
 
 ### Página Django com ilhas
 
 - V8-DEMO-010 [implementado] `/v8/demo/clientes/` renderiza no servidor a lista paginada e filtrada
   por `q`, `situacao` e `cidade`, no layout `app_sidebar`. Com o JavaScript desligado, filtrar, paginar,
-  abrir o detalhe e arquivar funcionam. Evidência: `cmj/v8/views.py:349`,
+  abrir o detalhe e arquivar funcionam. Evidência: `cmj/v8/views.py::ZonaV8View`,
   `_templates/v8/v8/demo/clientes.html:1`.
 - V8-DEMO-011 [implementado] A tabela é a ilha `demo-clientes-tabela`: o HTML do servidor é o
   conteúdo de espera, e o componente acrescenta seleção de linhas, "selecionar todos" e a contagem
@@ -65,7 +65,8 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
   `_frontend/v8/src/modules/demo/paineis/PainelCliente.vue:40`.
 - V8-DEMO-015 [implementado] "Arquivar selecionados" é um formulário `POST` com `data-confirm`.
   Confirmada, a ação responde com redirecionamento e uma mensagem do Django, que aparece como toast
-  na página seguinte. Evidência: `cmj/v8/views.py:406`, `_templates/v8/v8/demo/clientes.html:38`.
+  na página seguinte. Evidência: `cmj/v8/views.py::_paginacao_demo`,
+  `_templates/v8/v8/demo/clientes.html:38`.
 
 ### Zona SPA
 
@@ -98,30 +99,32 @@ Django com ilhas e uma zona SPA. Servem de referência de uso e de roteiro de ve
 - V8-DEMO-040 [implementado] `/v8/demo/layouts/<nome>/` existe para cada um dos quatro layouts de
   `templates.md`. Cada página estende o layout do nome e mostra um resumo dele, os blocks que ele
   oferece e links para as quatro páginas, com a atual marcada por `aria-current`. O texto é fixo e
-  vem de `s_demo.py`. Evidência: `cmj/v8/services/s_demo.py:47`, `cmj/v8/views.py:381`,
+  vem de `s_demo.py`. Evidência: `cmj/v8/services/s_demo.py::LAYOUTS_DEMO`, `cmj/v8/views.py:381`,
   `_templates/v8/v8/partials/demo/layout.html:9`.
 - V8-DEMO-041 [implementado] A página da `landing` preenche `hero`, `footer_nav` e `footer_info` com
   texto de exemplo. As quatro páginas estão no grupo "Demonstração" do menu do usuário
   (V8-SHELL-024), e a página aberta sai
   como item ativo nos layouts que têm menu. Evidência:
-  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py:48`.
+  `_templates/v8/v8/demo/layouts/landing.html:2`, `cmj/v8/services/s_menu.py::MENU_DEMONSTRACAO`.
 
 ## Requisitos de segurança
 
 - V8-DEMO-030 [implementado] Todas as rotas da demonstração exigem superusuário, em qualquer
   ambiente. Anônimo é redirecionado ao login nas páginas e recebe 401 na API e nos fragmentos.
   Autenticado que não é superusuário recebe 403. Itens da varredura: 1 e 7. Evidência:
-  `cmj/v8/views.py:350`.
+  `cmj/v8/views.py::ZonaV8View`.
 - V8-DEMO-031 [implementado] As ações que simulam escrita aceitam só `POST` ou `PUT`, com CSRF. Item
-  da varredura: 1. Evidência: `cmj/v8/views.py:410`, `cmj/v8/views.py:478`.
+  da varredura: 1. Evidência: `cmj/v8/views.py::_paginacao_demo`,
+  `cmj/v8/views.py::DemoLayoutView.get`.
 - V8-DEMO-032 [implementado] `id` inexistente responde 404 na página, na API e no fragmento. Os
   filtros aceitam só os campos previstos, e o tamanho da página tem limite máximo. Itens da
-  varredura: 1 e 7. Evidência: `cmj/v8/views.py:342`, `cmj/v8/services/s_demo.py:18`.
+  varredura: 1 e 7. Evidência: `cmj/v8/views.py::AdminV8View.get`,
+  `cmj/v8/services/s_demo.py::TAMANHO_MAXIMO`.
 - V8-DEMO-033 [implementado] Nenhuma rota da demonstração lê ou grava model, arquivo, cache
   compartilhado, fila ou índice. Itens da varredura: 3 e 5. Evidência:
-  `cmj/v8/services/s_demo.py:137`.
+  `cmj/v8/services/s_demo.py::_CLIENTES`.
 - V8-DEMO-034 [implementado] As respostas da API da demo contêm só os campos fictícios do cliente.
-  Item da varredura: 2. Evidência: `cmj/v8/services/s_demo.py:208`.
+  Item da varredura: 2. Evidência: `cmj/v8/services/s_demo.py::_resumo`.
 
 ## Riscos de segurança
 

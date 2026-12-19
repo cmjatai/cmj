@@ -42,8 +42,8 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   portal (`cmj/v8/urls_raiz.py`), nos prefixos que o responsável desenha (D1).
 - **Legado e v8 tocados:**
   - o `BreadCrumbMiddleware`, que reescrevia o contexto de toda `TemplateResponse` fora de `/api/`
-    e fazia até seis consultas por página (`cmj/utils/__init__.py:574-619`), passa a ignorar as
-    páginas do v8 (CRUD-TEL-006); o comentário de `cmj/v8/views.py:6-7` foi atualizado;
+    e fazia até seis consultas por página (`cmj/utils/__init__.py::get_breadcrumb_classes`), passa a
+    ignorar as páginas do v8 (CRUD-TEL-006); o comentário de `cmj/v8/views.py:6-7` foi atualizado;
   - os nomes padrão das views genéricas colidem com templates do v2018, como
     `_templates/v2018/core/trecho_filter.html`; o CRUD gerado não os usa (CRUD-TEL-005);
   - a troca de portal: o `cmj/v8/urls_raiz.py` tem as rotas do CRUD gerado antes do
@@ -74,7 +74,8 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   dele: `/admin/<app_label>/` é o prefixo das telas do CRUD gerado de um model cujo CRUD do legado
   continua no ar, para os dois não disputarem o caminho com o cookie. Sem o cookie, `/admin/` não
   é tela nenhuma (D8). Com o cookie, `/admin`, sem a barra, é a página de administração do v8
-  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py:71-73`, `cmj/v8/urls_raiz.py:29-37`.
+  (`docs/specs/v8/portal.md`, V8-PORTAL-013). Evidência: `cmj/urls.py::urlpatterns_all`,
+  `cmj/v8/urls_raiz.py:29-37`.
 - CRUD-TEL-002 [implementado] Por padrão, as rotas não terminam em `/`, como as do `Crud` do
   legado: a lista responde no prefixo do model (`<model_name>` ou o `url_prefix`), e as demais
   telas em `/novo`, `/<pk>`, `/<pk>/editar` e `/<pk>/apagar`. Com `APPEND_SLASH = False`, o
@@ -83,22 +84,22 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   Evidência: `autocrud/autocrud.py:400-470`.
 - CRUD-TEL-003 [implementado] O tipo de CRUD vem de `settings.AUTOCRUD["CRUD_TYPE"]`; no projeto, o
   do v8. Classe que não herda de `CrudType` interrompe a montagem. Evidência:
-  `autocrud/autocrud.py:819-830`, `cmj/settings/drf.py:67-75`.
+  `autocrud/autocrud.py::CrudBuilder`, `cmj/settings/drf.py::AUTOCRUD`.
 - CRUD-TEL-004 [implementado] As telas usam o layout `app_sidebar`, recebem a variável `v8` com o
   título, os níveis da trilha que a tela conhece (a lista, o registro e a ação; onde a lista se
   pendura vem do registro de trilha, `docs/specs/cms/trilhas.md`, CMS-TRI-020), o contexto da Administração, que dá a
   sidebar, e o item ativo `<app_label>-<model_name>` (`docs/specs/v8/shell.md`, V8-SHELL-006), e
   respondem com `Cache-Control: private` e o cookie do CSRF, como as páginas do v8. Evidência: `cmj/v8/autocrud.py:46-63`,
-  `cmj/v8/services/s_autocrud.py:12-47`.
+  `cmj/v8/services/s_autocrud.py::TelasDoCrud`.
 - CRUD-TEL-005 [implementado] Os templates de uma tela são procurados em
   `<template_dir>/<app_label>/<model_name>/<ação>.html` e depois em `<template_dir>/<ação>.html`,
   nunca pelos nomes padrão das views genéricas do Django. A view que declara `template_name` fica
   com ele (CRUD-GER-010). No v8, `template_dir` é `v8/autocrud`. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/autocrud.py:64-68`.
+  `autocrud/autocrud.py::CrudBaseMixin.get_template_names`, `cmj/v8/autocrud.py::V8CrudType`.
 - CRUD-TEL-006 [implementado] O `BreadCrumbMiddleware` não atua nas páginas do v8, que são as
   respostas com a variável `v8` no contexto, em qualquer caminho: não reescreve o contexto nem
   consulta o banco. As páginas do legado continuam com ele, com e sem o cookie. Evidência:
-  `cmj/middleware/breadcrumb.py:26-29`.
+  `cmj/middleware/breadcrumb.py::BreadCrumbMiddleware.process_template_response`.
 
 ### Telas
 
@@ -111,17 +112,18 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `_templates/v8/v8/autocrud/list.html:1-46`, `_templates/v8/v8/partials/autocrud/acoes_busca.html:1-5`,
   `_templates/v8/v8/partials/autocrud/diagrama_campos.html:20`,
   `_frontend/v8/src/css/temas/oficial/componentes.css:15-26`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:259-266`, `autocrud/autocrud.py:414-430`,
-  `autocrud/values.py:220-243`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:259-266`,
+  `autocrud/autocrud.py::CrudListView.get_context_data`, `autocrud/values.py::TablePresenter`.
 - CRUD-TEL-011 [implementado] A listagem tem 20 registros por página. Página inexistente responde
-  404. Os links da paginação mantêm a busca. Evidência: `autocrud/autocrud.py:402`,
+  404. Os links da paginação mantêm a busca. Evidência: `autocrud/autocrud.py::CrudListView`,
   `_templates/v8/v8/partials/autocrud/paginacao.html:1-9`.
 - CRUD-TEL-012 [implementado] O detalhe mostra, entre o título e o diagrama, a barra de ações como
   no legado: "Voltar para a lista" à esquerda e, na ponta direita, "Editar" e "Excluir", nesta
   ordem, cada um quando o usuário pode fazer a ação com o registro. Depois vem o diagrama do
   detalhe, com rótulo e valor de cada célula (D10). Evidência:
   `_templates/v8/v8/autocrud/detail.html:1-17`,
-  `_frontend/v8/src/css/temas/oficial/componentes.css:270-276`, `autocrud/autocrud.py:441-448`.
+  `_frontend/v8/src/css/temas/oficial/componentes.css:270-276`,
+  `autocrud/autocrud.py::CrudDetailView.get_context_data`.
 - CRUD-TEL-013 [implementado] Criação e alteração mostram o form desenhado pelo diagrama da tela,
   com o rótulo, a ajuda e os erros de cada campo, os erros gerais no topo, "Cancelar" à esquerda e
   "Salvar" na ponta direita (D10). Evidência: `_templates/v8/v8/partials/autocrud/form.html:1-17`,
@@ -131,8 +133,8 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   Evidência: `_templates/v8/v8/autocrud/delete.html:1-22`,
   `_frontend/v8/src/css/temas/oficial/componentes.css:279-281`.
 - CRUD-TEL-015 [implementado] Criar, alterar e excluir deixam uma mensagem de sucesso, que o v8
-  mostra como toast na página seguinte. Evidência: `autocrud/autocrud.py:367-380`,
-  `autocrud/autocrud.py:472-495`.
+  mostra como toast na página seguinte. Evidência: `autocrud/autocrud.py::CrudFormViewMixin`,
+  `autocrud/autocrud.py::CrudDeleteView`.
 - CRUD-TEL-016 [implementado] O diagrama vira uma grade de 12 colunas: grupo, coluna e célula
   ocupam a largura do layout, e em tela estreita tudo fica em uma coluna. No form, o fieldset vira
   `<fieldset>`, com `<legend>` quando tem legenda; no detalhe, um cartão com título e, abaixo dele,
@@ -143,15 +145,17 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
 - CRUD-TEL-017 [implementado] No form padrão e nos filtros gerados da busca, campo de data, de data
   e hora e de hora usa o tipo nativo do HTML (`date`, `datetime-local`, `time`), com o valor em
   ISO. Form ou filterset próprio mantém os widgets que declarar (D4). Evidência:
-  `autocrud/widgets.py:19-61`, `autocrud/autocrud.py:683-695`, `autocrud/autocrud.py:713-721`.
+  `autocrud/widgets.py::NativeInputs`, `autocrud/autocrud.py::FormFactory`,
+  `autocrud/autocrud.py::FilterSetFactory`.
 
 - CRUD-TEL-018 [implementado] Os campos dos forms e da busca saem com a classe de entrada do
   design system, a de `settings.AUTOCRUD["INPUT_CLASS"]` (no projeto, `v8-entrada`). Ela vale
   para texto, número, data, seleção, seleção múltipla e área de texto, e assim o select fica
   igual ao da vitrine. A classe se soma à que um form ou filterset próprio declara. Caixa de
   marcação, rádio, arquivo e campo oculto ficam sem ela (D7). Evidência:
-  `autocrud/widgets.py:64-88`, `autocrud/autocrud.py:144-150`, `autocrud/autocrud.py:188-194`,
-  `autocrud/autocrud.py:809`, `cmj/settings/drf.py:74`.
+  `autocrud/widgets.py::InputClasses`, `autocrud/autocrud.py::LayoutFormMixin.__init__`,
+  `autocrud/autocrud.py::LayoutFilterSetMixin.__init__`,
+  `autocrud/autocrud.py::CrudBuilder.from_settings`, `cmj/settings/drf.py::AUTOCRUD`.
 
 ### Valores do detalhe e da tabela
 
@@ -159,16 +163,17 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   (`rel__campo`), atributo ou propriedade do registro, ou `__str__`; método do registro não é
   chamado (CRUD-TEL-046). Caminho que passa por valor vazio dá valor vazio. O rótulo é o
   `verbose_name` do último campo, o plural do model numa relação reversa, ou o nome do model em
-  `__str__`. Evidência: `autocrud/values.py:73-99`, `autocrud/values.py:181-190`.
+  `__str__`. Evidência: `autocrud/values.py::ValuePresenter`,
+  `autocrud/values.py::ValuePresenter.last_field`.
 - CRUD-TEL-021 [implementado] O valor sai pelo tipo: o texto da escolha num campo com `choices`,
   "Sim" ou "Não" num booleano, data e hora no formato do v8, a lista dos registros numa relação
   múltipla (até 20, com reticências), o registro relacionado pelo texto dele e o arquivo como link
-  para ele. Evidência: `autocrud/values.py:114-165`,
+  para ele. Evidência: `autocrud/values.py::ValuePresenter`,
   `_templates/v8/v8/partials/autocrud/valor.html:1`.
 - CRUD-TEL-022 [implementado] Em `nome|funcao`, o valor vem do método `exibir_<funcao>(obj, nome)`
   do contêiner, declarado no `customize_crud`. Função que o contêiner não tem interrompe a montagem
-  das rotas (D5). Evidência: `autocrud/values.py:101-112`, `autocrud/autocrud.py:566-585`,
-  `autocrud/autocrud.py:600-612`.
+  das rotas (D5). Evidência: `autocrud/values.py::ValuePresenter.displayed`,
+  `autocrud/autocrud.py::CrudType`.
 
 ### Ações
 
@@ -176,7 +181,8 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   mesmas regras que as protegem: a view existe, o usuário tem a permissão (ou a ação é pública) e o
   `pode` do serviço permite, com o registro quando há um. O link de cada linha da tabela usa só a
   permissão do model, e a view do detalhe confere o resto. Esconder o botão não substitui a
-  conferência da view. Evidência: `autocrud/autocrud.py:202-249`, `autocrud/autocrud.py:339-350`.
+  conferência da view. Evidência: `autocrud/autocrud.py::CrudActions`,
+  `autocrud/autocrud.py::CrudBaseMixin`.
 
 ## Requisitos de segurança
 
@@ -189,18 +195,20 @@ montagem e o primeiro model migrado foi o `Trecho` (`docs/specs/core/trecho.md`)
   `autocrud/autocrud.py:467-495`, `_templates/v8/v8/partials/autocrud/form.html:1-2`.
 - CRUD-TEL-042 [implementado] Todo valor de registro e da busca sai escapado. Só uma função de
   exibição pode devolver marcação, e só por `format_html`, escapando o que vem do registro. Item da
-  varredura: 4. Evidência: `autocrud/values.py:101-112`, `autocrud/values.py:192-195`.
+  varredura: 4. Evidência: `autocrud/values.py::ValuePresenter.displayed`,
+  `autocrud/values.py::ValuePresenter.plain`.
 - CRUD-TEL-043 [implementado] O template, o layout da página e os textos da trilha vêm da
   declaração do CRUD, nunca da requisição. Item da varredura: 4. Evidência:
-  `autocrud/autocrud.py:326-337`, `cmj/v8/services/s_autocrud.py:32-47`.
+  `autocrud/autocrud.py::CrudBaseMixin.get_template_names`,
+  `cmj/v8/services/s_autocrud.py::TelasDoCrud`.
 - CRUD-TEL-044 [implementado] A listagem nunca devolve mais que uma página de registros, nem com
-  parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py:401-402`.
+  parâmetro na query string. Item da varredura: 7. Evidência: `autocrud/autocrud.py::CrudListView`.
 - CRUD-TEL-045 [implementado] As telas respondem com `Cache-Control: private`, e nenhum cache guarda
   a página de um usuário para outro. Item da varredura: 5. Evidência: `cmj/v8/autocrud.py:58-63`.
 - CRUD-TEL-046 [implementado] Nome do layout nunca chama método do registro: um `delete` ou outro
   método citado no detalhe ou na tabela sai vazio, sem ser executado. O que precisa de código vai
   numa função de exibição. Achado no desenho do código; item da varredura: 4. Evidência:
-  `autocrud/values.py:133-135`.
+  `autocrud/values.py::ValuePresenter.of`.
 
 Itens 2, 3 e 6 da varredura:
 
@@ -296,8 +304,8 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-11-27).
 - Os prefixos definitivos de cada app: ficam com o responsável, no `urls_raiz`.
 - Rebuild do v8.
 - Retirar o `BreadCrumbMiddleware`. Pergunta do responsável (2026-11-27): ele só serve à trilha?
-  Não: a tag `breadcrumb` (`cmj/core/templatetags/menus.py:18-60`) já calcula a trilha sozinha
-  quando o contexto não a traz, e o título e o subtítulo, desenhados depois dela, continuariam
-  certos; mas o middleware também monta o sufixo do `<title>`, desenhado antes da tag
+  Não: a tag `breadcrumb` (`cmj/core/templatetags/menus.py::breadcrumb_function`) já calcula a
+  trilha sozinha quando o contexto não a traz, e o título e o subtítulo, desenhados depois dela,
+  continuariam certos; mas o middleware também monta o sufixo do `<title>`, desenhado antes da tag
   (`_templates/v2018/base.html:12`), e sem ele o `<title>` das páginas do legado mudaria. Para
   retirá-lo, o sufixo precisa sair da tag ou de outro ponto que rode antes do `<head>`.

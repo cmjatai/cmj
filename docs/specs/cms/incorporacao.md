@@ -56,40 +56,47 @@ e imagem. Os outros 305 têm também galeria ou arquivo e continuam esperando as
 
 - CMS-INC-001 [implementado] É copiada a notícia ou a página cujo conteúdo é só texto, imagem,
   vídeo e áudio. A que tem galeria ou arquivo continua esperando a parte dela.
-  Evidência: `cmj/cms/migrador/origem.py:82`, `cmj/cms/migrador/origem.py:123`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`,
+  `cmj/cms/migrador/origem.py::LeitorDaOrigem.capas`.
 - CMS-INC-002 [implementado] A parte de vídeo ou de áudio vira bloco de incorporação, com o título e
   a descrição dela e o endereço do conteúdo.
-  Evidência: `cmj/cms/migrador/transformacao.py:545`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`.
 - CMS-INC-003 [implementado] O endereço é o `src` do primeiro `iframe` do código colado. Nada mais
   do código é aproveitado: nem atributos, nem marcação em volta.
-  Evidência: `cmj/cms/services/s_incorporacao.py:18`, `cmj/cms/services/s_incorporacao.py:46`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::LeitorDeIframe`,
+  `cmj/cms/services/s_incorporacao.py::EnderecosDeIncorporacao.do_codigo`.
 - CMS-INC-004 [implementado] Sem `iframe` no código, o endereço vem do vídeo do canal ligado à parte
   ou ao documento, pelo vínculo de vídeo ou pelo identificador guardado nos dados dela. O bloco
   aponta o registro do vídeo quando o vínculo existe.
-  Evidência: `cmj/cms/migrador/transformacao.py:545`, `cmj/cms/migrador/origem.py:291`, `cmj/cms/services/s_incorporacao.py:50`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/origem.py::LeitorDaOrigem._citacoes`,
+  `cmj/cms/services/s_incorporacao.py::EnderecosDeIncorporacao.do_video`.
 - CMS-INC-005 [implementado] A parte de que não sai endereço `http` ou `https` não vira bloco e sai
   como divergência. A página é copiada sem ela.
-  Evidência: `cmj/cms/migrador/transformacao.py:558`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina.incorporacao`.
 - CMS-INC-006 [implementado] O endereço sem esquema, começado por duas barras, é gravado com
   `https`.
-  Evidência: `cmj/cms/services/s_incorporacao.py:65`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::EnderecosDeIncorporacao.aceito`.
 
 ### Exibição
 
 - CMS-INC-010 [implementado] O bloco de incorporação é exibido como um `iframe` escrito pela página,
   com o endereço do bloco, o título como rótulo acessível, carregamento adiado e tela cheia
   permitida. O título e a descrição aparecem acima dele, como hoje.
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:15`, `cmj/cms/services/s_pagina_tela.py:255`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:15`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._bloco`.
 - CMS-INC-011 [implementado] O player ocupa a largura do texto, na proporção de vídeo. O de um
   serviço de áudio conhecido usa uma faixa baixa, e o de um serviço que incorpora uma página
   para ler ou preencher, como um formulário, uma área alta. As duas listas de serviços ficam
   num lugar só, no código.
-  Evidência: `cmj/cms/services/s_incorporacao.py:81`, `_frontend/v8/src/css/temas/oficial/elementos.css:196`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::FormatoDeIncorporacao`,
+  `_frontend/v8/src/css/temas/oficial/elementos.css:196`.
 - CMS-INC-012 [implementado] O `iframe` é o único elemento do `cms` que carrega conteúdo de outra
   origem, e existe só neste bloco. A política de HTML do `cms` continua sem aceitar `iframe` em
   texto. A exceção é a miniatura do vídeo do canal, uma imagem de host de lista fechada
   (`videos.md`, CMS-VID-032).
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:20`, `cmj/cms/services/s_html.py:39`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:20`,
+  `cmj/cms/services/s_html.py::PoliticaDeHtml.from_settings`.
 
 ## Requisitos de segurança
 
@@ -98,7 +105,7 @@ Modelagem feita em 2026-11-29 sobre a cópia e a exibição, pelos sete itens da
 
 - CMS-INC-020 [implementado] O endereço gravado é sempre `http` ou `https`, com host. `javascript:`,
   `data:`, endereço relativo e qualquer outro esquema não viram bloco. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_incorporacao.py:65`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::EnderecosDeIncorporacao.aceito`.
 - CMS-INC-021 [implementado] O `iframe` sai com o endereço escapado como atributo e com isolamento:
   o conteúdo incorporado roda os próprios scripts, abre tela cheia e envia formulário dentro do
   próprio quadro, mas não navega a página do portal nem abre janela de aviso nela. Item da varredura: 4.
@@ -106,10 +113,10 @@ Modelagem feita em 2026-11-29 sobre a cópia e a exibição, pelos sete itens da
 - CMS-INC-022 [implementado] Nada do código colado é executado nem exibido como marcação: `script`,
   manipulador de evento, `srcdoc` e o que estiver fora do `src` são descartados.
   Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_incorporacao.py:18`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::LeitorDeIframe`.
 - CMS-INC-023 [implementado] A cópia não pede nada ao endereço incorporado nem a serviço externo.
   Item da varredura: 5.
-  Evidência: `cmj/cms/migrador/origem.py:291`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem._citacoes`.
 - CMS-INC-024 [implementado] O bloco segue a leitura da página: quem não lê a página não recebe o
   endereço. Item da varredura: 1.
   Evidência: `cmj/cms/services/s_leitura.py:133`.

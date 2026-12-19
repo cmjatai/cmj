@@ -78,65 +78,75 @@ Sondagem de 2026-12-03, na API real, com Jataí:
 ### Coleta
 
 - TGV-EME-001 [implementado] O catálogo ganha as fontes da tabela "Fontes do lote", cada uma depois
-  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py:246`, `cmj/transferegov/coleta/catalogo.py:331`.
+  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-EME-002 [implementado] O lote por vírgula é declarado fonte a fonte, só onde a sondagem
   confirmou que o filtro aceita lista. O filtro ser texto no OpenAPI é condição, não garantia
-  (TGV-INS-002). Evidência: `cmj/transferegov/coleta/catalogo.py:246`.
+  (TGV-INS-002). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-EME-003 [implementado] A captura de detalhe se liga à captura-pai cujo campo do pai tem o
   valor do campo dela, que nem sempre é a chave do pai, como a indicação, ligada à distribuição
   pelo id do beneficiário da emenda. Com mais de um pai com o mesmo valor, vale o de menor id
-  (TGV-INS-006). Evidência: `cmj/transferegov/coleta/detalhes.py:54`.
+  (TGV-INS-006). Evidência: `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.ligar_fonte`.
 - TGV-EME-004 [implementado] O id mascarado do apoiador é descartado na captura.
-  Evidência: `cmj/transferegov/coleta/catalogo.py:138`.
+  Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 
 ### Registro unificado
 
 - TGV-EME-020 [implementado] A emenda da transferência é um registro derivado, apagado e refeito
   inteiro a cada transformação dela, como as metas (TGV-MET-020), com os campos da tabela "Campos
-  da emenda" e a chave do parlamentar (D2). Evidência: `cmj/transferegov/models/m_unificado.py:392`, `cmj/transferegov/unificado/emendas.py:110`, `cmj/transferegov/unificado/emendas.py:137`, `cmj/transferegov/unificado/transformador.py:431`.
+  da emenda" e a chave do parlamentar (D2). Evidência: `cmj/transferegov/models/m_unificado.py::EmendaDaTransferencia`, `cmj/transferegov/unificado/emendas.py::EmendasDasDiscricionarias`, `cmj/transferegov/unificado/emendas.py::EmendasDasParcerias`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.gravar_emendas`.
 - TGV-EME-021 [implementado] Nas especiais, a emenda sai do próprio plano de ação, com o valor do
-  plano. Evidência: `cmj/transferegov/unificado/emendas.py:189`.
+  plano. Evidência: `cmj/transferegov/unificado/emendas.py::EmendasDasEspeciais`.
 - TGV-EME-022 [implementado] O tipo da emenda é normalizado em individual, bancada, comissão,
-  relator ou outro, e o texto da fonte fica guardado (D5). Evidência: `cmj/transferegov/unificado/emendas.py:41`.
+  relator ou outro, e o texto da fonte fica guardado (D5). Evidência:
+  `cmj/transferegov/unificado/emendas.py::MapaDoTipoDeEmenda`.
 - TGV-EME-023 [implementado] A chave do parlamentar é o nome sem acento, em maiúsculas e com os
-  espaços simples: "Flávia Morais" e "FLAVIA MORAIS" têm a mesma chave (D3). Evidência: `cmj/transferegov/unificado/emendas.py:36`.
+  espaços simples: "Flávia Morais" e "FLAVIA MORAIS" têm a mesma chave (D3). Evidência:
+  `cmj/transferegov/unificado/emendas.py::EmendaNormalizada.chave_do_parlamentar`.
 - TGV-EME-024 [implementado] As emendas de uma transferência ficam em ordem de valor, a maior antes,
   com desempate pelo número. O parlamentar e a emenda da transferência são os da primeira
-  (TGV-UNI-010). Evidência: `cmj/transferegov/unificado/emendas.py:67`, `cmj/transferegov/unificado/normalizadores.py:138`.
+  (TGV-UNI-010). Evidência: `cmj/transferegov/unificado/emendas.py::OrdemDasEmendas`,
+  `cmj/transferegov/unificado/normalizadores.py::Normalizador.completar_com_a_maior_emenda`.
 - TGV-EME-025 [implementado] O texto de busca da transferência inclui o parlamentar e o número de
-  todas as emendas dela (TGV-TEL-015). Evidência: `cmj/transferegov/unificado/transformador.py:336`.
+  todas as emendas dela (TGV-TEL-015). Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.texto_de_busca`.
 - TGV-EME-026 [implementado] As fontes de emenda entram no histórico campo a campo, porque mudam o
   parlamentar e a emenda da transferência: a primeira versão não gera mudança (TGV-INS-025). O
   registro derivado da emenda fica fora do histórico, como as metas (TGV-MET-024).
-  Evidência: `cmj/transferegov/unificado/normalizadores.py:157`.
+  Evidência: `cmj/transferegov/unificado/normalizadores.py::Normalizador.fontes_de_detalhe`.
 - TGV-EME-027 [implementado] O normalizador passa à versão 5, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:314`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-EME-040 [implementado] O filtro e a faceta de parlamentar leem as emendas: a transferência
   aparece em cada parlamentar das emendas dela e é contada uma vez em cada um. O valor do filtro é
   comparado pela chave do parlamentar, e o rótulo da opção é uma grafia da fonte (D2 e D3).
-  Evidência: `cmj/transferegov/services/s_telas.py:445`, `cmj/transferegov/services/s_telas.py:456`.
+  Evidência: `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.filtrar`,
+  `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.faceta_do_parlamentar`.
 - TGV-EME-041 [implementado] O dossiê tem a seção "Emendas", quando há emenda: uma tabela com número,
   ano, parlamentar, tipo, impositiva, valor e apoiadores. Sem JavaScript, a mesma tabela vem no
-  HTML. Evidência: `cmj/transferegov/services/s_telas.py:941`, `_templates/v8/v8/partials/transferegov/dossie.html:61`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:186`.
+  HTML. Evidência: `cmj/transferegov/services/s_telas.py::EmendasDoDossie`, `_templates/v8/v8/partials/transferegov/dossie.html:61`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:186`.
 
 ## Requisitos de segurança
 
 - TGV-EME-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. As emendas saem
   só pelo explorador e pelo dossiê, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
   (TGV-TEL-002), e o model novo segue o serviço dos registros do app (TGV-COL-006). Item da
-  varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:392`.
+  varredura: 1. Evidência:
+  `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`,
+  `cmj/transferegov/models/m_unificado.py::EmendaDaTransferencia`.
 - TGV-EME-061 [implementado] O apoiador guardado é sempre parlamentar ou comissão, a lista fechada do
   OpenAPI; um teste reprova a cópia do OpenAPI que abrir outro tipo. O id mascarado não é
   guardado, e a fonte de apoiadores com pessoa física (das discricionárias) não é coletada (D1).
-  Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py:138`, `cmj/transferegov/coleta/catalogo.py:331`.
+  Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`,
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-EME-062 [implementado] O nome do parlamentar e do apoiador é texto puro, nunca marcado como
   HTML seguro (TGV-ROT-022). Item da varredura: 4. Evidência: `_templates/v8/v8/partials/transferegov/dossie.html:61`.
 - TGV-EME-063 [implementado] A faceta de parlamentar é uma consulta agrupada, como as outras
   (TGV-TEL-013), e o filtro não repete a transferência que tem duas emendas do mesmo parlamentar.
-  Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:456`.
+  Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.faceta_do_parlamentar`.
 
 ## Riscos de segurança
 

@@ -99,25 +99,28 @@ Tomadas em 2026-12-03, ao aprovar o levantamento de cenário que precedeu esta s
 - TGV-ROT-026 [implementado] O código do app fica em classes com padrão de projeto declarado,
   colaboradores injetados no construtor e um `from_settings()` para a configuração padrão, sem
   funções soltas. Um teste de arquitetura reprova função no nível do módulo fora das tasks do
-  Celery, dos testes e das migrations. Evidência: `cmj/transferegov/tests/test_arquitetura.py:47`, `cmj/transferegov/services/s_coleta.py:137`.
+  Celery, dos testes e das migrations. Evidência: `cmj/transferegov/tests/test_arquitetura.py::test_nenhuma_funcao_no_nivel_do_modulo_fora_das_tasks`, `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.from_settings`.
 
 - TGV-ROT-020 [implementado] A regra de negócio fica nos serviços do app
   (`cmj/transferegov/services/s_*.py`) e no serviço de cada model, pelo contrato de
   `docs/specs/servico/contrato.md`. Task, command, views e ilhas só chamam o serviço.
-  Evidência: `cmj/transferegov/tasks/t_coleta.py:9`, `cmj/transferegov/management/commands/transferegov_coletar.py:15`, `cmj/transferegov/views/v_telas.py:34`.
+  Evidência: `cmj/transferegov/tasks/t_coleta.py::ExecucaoPelaTask`, `cmj/transferegov/management/commands/transferegov_coletar.py:15`, `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov.servico`.
 - TGV-ROT-021 [implementado] Nenhum model do app aceita gravação por usuário: o serviço de cada um
   recusa criar, alterar e excluir, e só a coleta grava. Nenhum model nasce público na API gerada; a
-  publicação de cada um é decidida na parte que precisar dela. Evidência: `cmj/transferegov/services/s_registros.py:13`.
+  publicação de cada um é decidida na parte que precisar dela. Evidência:
+  `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`.
 - TGV-ROT-022 [implementado] Texto que vem da fonte (objeto, justificativa, parecer) é texto puro: nunca
   é marcado como HTML seguro, e o template o escapa. Evidência: `_templates/v8/v8/partials/transferegov/dossie.html:10`.
 - TGV-ROT-023 [implementado] Dado pessoal ou de contato que vem da fonte não sai em tela, API, índice de
   busca, log nem registro de execução. O que cada parte guarda está na mini-spec dela.
-  Evidência: `cmj/transferegov/coleta/catalogo.py:105`, `cmj/transferegov/coleta/catalogo.py:113`.
+  Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-ROT-024 [implementado] As telas mostram a fonte e a data da última carga de cada módulo, e
   distinguem o dado da fonte do que o portal calcula (situação normalizada, alerta de prazo, data
-  projetada). Evidência: `cmj/transferegov/services/s_telas.py:368`, `cmj/transferegov/services/s_telas.py:1036`.
+  projetada). Evidência: `cmj/transferegov/services/s_telas.py::FrescorDaFonte`,
+  `cmj/transferegov/services/s_telas.py::CamposDoDossie`.
 - TGV-ROT-025 [implementado] A abertura das telas ao público segue a do v8: decisão do responsável,
-  caso a caso, sem condição automática. Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  caso a caso, sem condição automática. Evidência:
+  `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`.
 
 ## Partes
 

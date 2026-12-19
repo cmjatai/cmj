@@ -67,46 +67,56 @@ Sondagem de 2026-12-04, na API real, com os três municípios de desenvolvimento
 
 - TGV-PRO-001 [implementado] O catálogo ganha as fontes da tabela "Fontes do lote", cada uma depois
   da fonte principal do módulo, consultadas pelos `id_programa` dos registros principais conferidos
-  da unidade (D1). Evidência: `cmj/transferegov/coleta/catalogo.py:291`, `cmj/transferegov/coleta/catalogo.py:470`.
+  da unidade (D1). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-PRO-002 [implementado] As fontes de programa são de referência: a captura delas não é ligada a
   uma captura principal nem entra no hash dos detalhes (TGV-INS-006 e 007), porque um programa
-  serve a muitas transferências (D1). Evidência: `cmj/transferegov/coleta/catalogo.py:60`, `cmj/transferegov/coleta/catalogo.py:603`.
+  serve a muitas transferências (D1). Evidência: `cmj/transferegov/coleta/catalogo.py::Fonte`,
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.com_pai`.
 - TGV-PRO-003 [implementado] O objetivo do programa passa pela máscara de dado pessoal na captura
-  (TGV-JUS-003). Evidência: `cmj/transferegov/coleta/catalogo.py:291`.
+  (TGV-JUS-003). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 
 ### Registro unificado
 
 - TGV-PRO-020 [implementado] O programa e o código do programa da transferência saem da tabela
   "Campos do programa". O programa da fonte de programa substitui o que o registro principal
   trazia, como o nome do fundo no fundo a fundo (D3). Sem nome na fonte, como nas especiais, fica
-  o do registro principal. Evidência: `cmj/transferegov/unificado/programas.py:34`, `cmj/transferegov/unificado/normalizadores.py:148`.
+  o do registro principal. Evidência: `cmj/transferegov/unificado/programas.py::Programa`,
+  `cmj/transferegov/unificado/normalizadores.py::Normalizador.completar_com_o_programa`.
 - TGV-PRO-021 [implementado] Nas discricionárias, o programa e o código vêm da primeira meta da
-  proposta que os traga, na ordem das metas (TGV-MET-023) (D2). Evidência: `cmj/transferegov/unificado/programas.py:70`.
+  proposta que os traga, na ordem das metas (TGV-MET-023) (D2). Evidência:
+  `cmj/transferegov/unificado/programas.py::ProgramaDasDiscricionarias`.
 - TGV-PRO-022 [implementado] O objetivo do programa entra como mais um texto da justificativa, com o
-  tipo "Objetivo do programa", depois dos outros (TGV-JUS-021) (D4). Evidência: `cmj/transferegov/unificado/transformador.py:231`.
+  tipo "Objetivo do programa", depois dos outros (TGV-JUS-021) (D4). Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.textos_com_o_programa`.
 - TGV-PRO-023 [implementado] Os programas são lidos pelo contexto da normalização, numa consulta por
-  fonte de programa para toda a transformação. Evidência: `cmj/transferegov/unificado/normalizadores.py:45`, `cmj/transferegov/unificado/normalizadores.py:81`.
+  fonte de programa para toda a transformação. Evidência: `cmj/transferegov/unificado/normalizadores.py::ContextoDaNormalizacao`, `cmj/transferegov/unificado/normalizadores.py::ContextoDaNormalizacao.programa`.
 - TGV-PRO-024 [implementado] A transferência também é refeita quando a captura do programa dela
   ganha versão depois da última transformação dela (TGV-UNI-051) (D5). A troca de nome do
   programa não entra no histórico campo a campo: o histórico usa o programa atual em todos os
-  estados. Evidência: `cmj/transferegov/unificado/transformador.py:147`.
+  estados. Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.pendentes`.
 - TGV-PRO-025 [implementado] O normalizador passa à versão 7, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:316`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-PRO-040 [implementado] O dossiê mostra o código do programa entre os campos, logo depois do
-  programa, e o objetivo do programa na seção "Justificativa" (TGV-JUS-040). Evidência: `cmj/transferegov/services/s_telas.py:1049`.
+  programa, e o objetivo do programa na seção "Justificativa" (TGV-JUS-040). Evidência:
+  `cmj/transferegov/services/s_telas.py::CamposDoDossie`.
 
 ## Requisitos de segurança
 
 - TGV-PRO-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada; o programa sai
   só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
-  (TGV-TEL-002). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_telas.py:1049`.
+  (TGV-TEL-002). Item da varredura: 1. Evidência:
+  `cmj/transferegov/services/s_telas.py::CamposDoDossie`.
 - TGV-PRO-061 [implementado] Das fontes de programa só vão para a transferência o nome, o código e o
-  objetivo, este mascarado (TGV-PRO-003). Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/unificado/programas.py:34`.
+  objetivo, este mascarado (TGV-PRO-003). Itens da varredura: 2 e 5. Evidência:
+  `cmj/transferegov/unificado/programas.py::Programa`.
 - TGV-PRO-062 [implementado] A consulta de programa só leva ids de registros principais conferidos,
-  só com dígitos (TGV-INS-062). Item da varredura: 7. Evidência: `cmj/transferegov/coleta/alcance.py:180`.
+  só com dígitos (TGV-INS-062). Item da varredura: 7. Evidência:
+  `cmj/transferegov/coleta/alcance.py::AlcancePorPai.valores`.
 
 ## Riscos de segurança
 

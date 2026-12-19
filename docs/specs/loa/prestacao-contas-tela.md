@@ -54,32 +54,34 @@ Não foi executado:
 
 - LOA-PCT-001 [observado] A URL é `/loa/<int:pk>/prestacaoconta`, sem barra final, com o nome
   `cmj.loa:prestacaoconta_detail`. É registrada antes das rotas do CRUD de `Loa`, junto com
-  `/loa/atual` e `/loa/<pk>/despesas`. Evidência: `cmj/loa/views/v_loa.py:80-89`,
-  `cmj/loa/urls.py:12-15`.
+  `/loa/atual` e `/loa/<pk>/despesas`. Evidência: `cmj/loa/views/v_loa.py::LoaCrud`,
+  `cmj/loa/urls.py::urlpatterns`.
 - LOA-PCT-002 [acordado] `PrestacaoContaView` é declarada dentro de `LoaCrud`, mas a rota usa a
   classe direto (`LoaCrud.PrestacaoContaView.as_view()`), sem passar pelo `_add_base` do `Crud`. A
   view não recebe o atributo `crud` nem herda `LoaCrud.BaseMixin` (`LoaContextDataMixin` e
   `CrudBaseMixin`). Aceito em 2026-11-23: a prestação de contas é uma página própria, de painel, e
   não uma tela de CRUD da LOA; a conferência de acesso é feita pela própria view (LOA-PCT-064).
-  Evidência: `cmj/loa/views/v_loa.py:83-87`, `sapl/crud/base.py:1125-1141`.
+  Evidência: `cmj/loa/views/v_loa.py::LoaCrud`, `sapl/crud/base.py::Crud.get_urls`.
 - LOA-PCT-003 [observado] A herança é `InfoFilterMixin`, `MultiFormatOutputMixin`,
   `Crud.DetailView`, com `model = Loa`. Até 2026-12-15, no lugar do `MultiFormatOutputMixin` ficava
-  o `GoogleRecapthaViewMixin`. Evidência: `cmj/loa/views/v_loa.py:535-538`.
+  o `GoogleRecapthaViewMixin`. Evidência: `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`.
 - LOA-PCT-004 [observado] `permission_required = ()` torna a view pública: sem permissão exigida,
   `has_permission` devolve `True` para qualquer usuário, inclusive anônimo. Evidência:
-  `cmj/loa/views/v_loa.py:537`, `sapl/crud/base.py:206-213`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`,
+  `sapl/crud/base.py::PermissionRequiredContainerCrudMixin.has_permission`.
 - LOA-PCT-005 [observado] Como a view não tem `crud`, `container_field` é `None` e o `dispatch` do
-  CRUD não aplica nenhum filtro por dono. Evidência: `sapl/crud/base.py:222-255`.
+  CRUD não aplica nenhum filtro por dono. Evidência:
+  `sapl/crud/base.py::PermissionRequiredContainerCrudMixin.dispatch`.
 - LOA-PCT-006 [observado] Fora da exportação, a view aceita só `GET`, `HEAD` e `OPTIONS`: `POST` sem
-  formato responde 405 (LOA-PCT-073). Evidência: `cmj/loa/views/v_loa.py:535`,
-  `cmj/mixins.py:875-883`.
+  formato responde 405 (LOA-PCT-073). Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`, `cmj/mixins.py::MultiFormatOutputMixin`.
 - LOA-PCT-007 [implementado] `/loa/atual`, o link "Emendas Impositivas" da barra lateral do portal,
   redireciona para a prestação de contas da LOA de maior ano entre as publicadas que têm ao menos
   uma emenda, e responde 404 se não houver nenhuma. Não exige norma: enquanto a LOA do exercício
   seguinte tem emenda até a fase 20, o link acaba na página de detalhe dela (LOA-PCT-064), e volta
   à prestação de contas quando nenhuma emenda está mais nessas fases. Aceito em 2026-11-23 como o
   comportamento desejado. Na base de desenvolvimento o destino é a LOA 2027 (executado). Evidência:
-  `cmj/loa/views/v_loa.py:54-62`, `_templates/v2018/base_sidebar.html:35-40`.
+  `cmj/loa/views/v_loa.py::LoaCrud.get_urls`, `_templates/v2018/base_sidebar.html:35-40`.
 - LOA-PCT-008 [observado] O item "Prestação de Contas" do subnav da LOA aponta para esta rota.
   Evidência: `_templates/v2018/loa/subnav.yaml:4-5`.
 
@@ -88,8 +90,9 @@ Não foi executado:
 - LOA-PCT-009 [observado] A ordem do `dispatch` é: o da própria view, que confere a LOA
   (LOA-PCT-064) e trata o `print=True` antigo (LOA-PCT-072); o do `MultiFormatOutputMixin`, que só
   age com `exportar` ou com um formato (LOA-PCT-071); o do CRUD, que checa a permissão; e por fim o
-  `get`. Evidência: `cmj/loa/views/v_loa.py:570-595`, `cmj/mixins.py:857-873`,
-  `sapl/crud/base.py:222-255`.
+  `get`. Evidência: `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.dispatch`,
+  `cmj/mixins.py::MultiFormatOutputMixin`,
+  `sapl/crud/base.py::PermissionRequiredContainerCrudMixin.dispatch`.
 - LOA-PCT-010 [retirada] Substituída por LOA-PCT-064.
 - LOA-PCT-011 [retirada] Substituída por LOA-PCT-064.
 - LOA-PCT-012 [retirada] Substituída por LOA-PCT-064.
@@ -101,17 +104,20 @@ Não foi executado:
   LOA cuja matéria não existia ou não tinha virado norma. Na base de desenvolvimento, a LOA 2027,
   publicada, sem norma e com todas as emendas na fase 25, abre a tela (executado em 2026-12-11).
   Assim a página de exportação só aparece para quem vai receber o relatório. Evidência:
-  `cmj/loa/views/v_loa.py:570-582`, `cmj/loa/services/s_loa.py:249-251`,
-  `cmj/loa/services/s_visibilidade.py:64-67`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.dispatch`,
+  `cmj/loa/services/s_loa.py::LoaService.tem_emenda_em_elaboracao`,
+  `cmj/loa/services/s_visibilidade.py::VisibilidadeLoaService.loa_visivel`.
 - LOA-PCT-013 [observado] Passadas as checagens, o `get` do CRUD busca a LOA de novo pelo `pk` e
   monta o contexto só com `object` e `loa`, sem listagem, porque não há `model_set`. Evidência:
-  `sapl/crud/base.py:936-947`, `sapl/crud/base.py:966-994`.
+  `sapl/crud/base.py::CrudDetailView.get`, `sapl/crud/base.py::CrudDetailView.get_context_data`.
 - LOA-PCT-014 [acordado] O contexto ganha `path = " prestacaoconta-detail"`. As classes
   `container container-loa` e a troca do subnav para `subnav_loa_em_tramitacao.yaml` são de
-  `LoaContextDataMixin`, que esta view não herda. Evidência: `cmj/loa/views/v_loa.py:602-619`,
-  `cmj/loa/views/v_mixins.py:6-9`.
+  `LoaContextDataMixin`, que esta view não herda. Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`,
+  `cmj/loa/views/v_mixins.py::LoaContextDataMixin.get_context_data`.
 - LOA-PCT-015 [observado] A resposta é 200 com `loa/prestacaoconta_detail.html`, sem cookie novo
-  para anônimo (executado na LOA 2026). Evidência: `cmj/loa/views/v_loa.py:538`.
+  para anônimo (executado na LOA 2026). Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`.
 
 ### Exportação: página de escolha, reCAPTCHA e formatos
 
@@ -135,28 +141,29 @@ Não foi executado:
   sem o script do Google, e o mesmo vale para todos com `DEBUG` ligado, o que só acontece em
   desenvolvimento. Decidido em 2026-12-15. Até essa data, o ícone de impressora levava a
   `?print=True`, um gate do reCAPTCHA para todos, logados ou não, com o único botão "Acessar
-  Conteúdo", e com `DEBUG` o relatório saía direto. Evidência: `cmj/loa/views/v_loa.py:535-568`,
-  `cmj/mixins.py:857-873`, `cmj/mixins.py:1005-1041`,
+  Conteúdo", e com `DEBUG` o relatório saía direto. Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`, `cmj/mixins.py::MultiFormatOutputMixin`,
   `cmj/loa/services/s_listagem_emendas.py:74-81`.
 - LOA-PCT-072 [implementado] O endereço antigo do relatório continua valendo: `GET` com `print` no
   valor exato `True` redireciona para a mesma URL com `exportar` no lugar de `print`, com os mesmos
   filtros. Outro valor, como `print=true`, é ignorado, e a tela abre normalmente. A conferência da
   LOA (LOA-PCT-064) vem antes do redirecionamento. Decidido em 2026-12-15. Evidência:
-  `cmj/loa/views/v_loa.py:584-593`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.dispatch`.
 - LOA-PCT-073 [implementado] "Html imprimível" pede o formato `relatorio` e recebe, no lugar da
   página, o relatório para impressão descrito nas seções seguintes, com a seleção da LOA-PCT-066. Um
   formato fora de `relatorio` e `xlsx` volta ao painel com "Formato de exportação inválido."
   (CORE-MFO-003). Filtro inválido responde 400 nos dois formatos. O botão não mostra o aviso de
   download (CORE-MFO-036). O `POST` sem formato responde 405. Evidência:
-  `cmj/loa/views/v_loa.py:603-612`, `cmj/loa/views/v_loa.py:614-659`,
-  `cmj/loa/views/v_loa.py:685-744`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_response`,
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView._selecao`,
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`.
 - LOA-PCT-022 [observado] As chaves vêm de `GOOGLE_RECAPTCHA_SITE_KEY` e
   `GOOGLE_RECAPTCHA_SECRET_KEY`, com default vazio. Com a chave secreta vazia a validação é
   recusada, sem consultar o Google (INFRA-PRF-049). Evidência: `cmj/settings/auth.py:47-48`,
-  `cmj/mixins.py:533-546`.
+  `cmj/mixins.py::recaptcha_confirmado`.
 - LOA-PCT-023 [observado] Cada exportação de quem passa pelo reCAPTCHA exige um reCAPTCHA novo: a
   validação não fica guardada em sessão nem em cookie. Evidência:
-  `cmj/core/services/s_exportacao.py:468-473`.
+  `cmj/core/services/s_exportacao.py::VerificacaoRecaptcha.erro`.
 - LOA-PCT-069 [implementado] A consulta ao Google fica numa função só, `recaptcha_confirmado`: a
   chave secreta e a resposta do usuário vão no corpo da requisição, e não na URL, e a chamada tem
   tempo limite de 5 segundos, sem novas tentativas. Sem resposta nesse tempo, com falha de rede ou
@@ -164,8 +171,8 @@ Não foi executado:
   função as views com `GoogleRecapthaViewMixin`, a verificação do `MultiFormatOutputMixin`, que
   inclui a exportação desta tela (LOA-PCT-071), e os formulários com reCAPTCHA: recuperação de
   senha, acompanhamento de matéria e de documento administrativo, e denúncia da ouvidoria.
-  Evidência: `cmj/mixins.py:512-551`, `cmj/mixins.py:652-665`, `cmj/mixins.py:591-594`,
-  `cmj/ouvidoria/forms.py:154-157`.
+  Evidência: `cmj/mixins.py:512-551`, `cmj/mixins.py::GoogleRecapthaViewMixin`,
+  `cmj/mixins.py::GoogleRecapthaFormMixin.clean`, `cmj/ouvidoria/forms.py::DenunciaForm.clean`.
 
 ### Relatório e XLSX: conjunto e filtros
 
@@ -177,38 +184,44 @@ Não foi executado:
   `REGISTRADO` é a fase 30 (aprovada), `IMPEDIMENTO` a 40, `EM_EXECUCAO` a 60 e `FINALIZADO` a 99.
   Para ajustes, os mesmos nomes levam às fases registrado, impedido, em execução e finalizado do
   ajuste. Nenhum valor reconhecido, ou os quatro juntos, não filtra. Evidência:
-  `cmj/api/forms.py:77-114`, `cmj/api/forms.py:176-212`.
+  `cmj/api/forms.py::EmendaLoaFilterSet.filter_situacao`,
+  `cmj/api/forms.py::RegistroAjusteLoaFilterSet.filter_situacao`.
 - LOA-PCT-029 [observado] O filtro `search` com um único termo numérico busca pelo número da matéria
   (emendas) ou pelo número do registro (ajustes). Nos demais casos exige todos os termos no campo
-  `search` do model, sem acento e sem diferenciar caixa. Evidência: `cmj/api/forms.py:116-131`,
-  `cmj/api/forms.py:158-174`.
+  `search` do model, sem acento e sem diferenciar caixa. Evidência:
+  `cmj/api/forms.py::EmendaLoaFilterSet.filter_search`,
+  `cmj/api/forms.py::RegistroAjusteLoaFilterSet.filter_search`.
 - LOA-PCT-030 [retirada] Substituída por LOA-PCC-002.
 - LOA-PCT-031 [observado] `tipo__in` aceita os tipos separados por vírgula num parâmetro só, que é a
   forma que o painel envia; repetido (`tipo__in=10&tipo__in=99`), valem todos. Evidência:
-  `cmj/loa/views/v_loa.py:628-638`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView._selecao`.
 - LOA-PCT-032 [retirada] Substituída por LOA-PCT-066.
 
 ### Relatório: contexto e `InfoFilterMixin`
 
 - LOA-PCT-033 [observado] O contexto do relatório tem `emendaloa_list` e `registroajusteloa_list`,
   `loa_title` e `infofilter`. Não tem `object`, e por isso o subnav da LOA não aparece. Evidência:
-  `cmj/loa/views/v_loa.py:698-705`, `cmj/core/templatetags/menus.py:176-185`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`,
+  `cmj/core/templatetags/menus.py::nav_run`.
 - LOA-PCT-034 [observado] `loa_title` é "Prestação de Contas das Emendas Impositivas", uma quebra de
-  linha e o `str` da LOA da rota (LOA-PCT-070). Evidência: `cmj/loa/views/v_loa.py:701-704`.
+  linha e o `str` da LOA da rota (LOA-PCT-070). Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`.
 - LOA-PCT-070 [implementado] No título do relatório, o nome da LOA sai como texto: a única marcação
-  é a quebra de linha entre o título e o nome. Evidência: `cmj/loa/views/v_loa.py:701-704`,
+  é a quebra de linha entre o título e o nome. Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`,
   `_templates/v2018/loa/prestacaoconta_print.html:173`.
 - LOA-PCT-035 [observado] `infofilter` é montado com o formulário do filterset das emendas, ou com o
   dos ajustes quando só os ajustes entram (`ajustes=True` sem `tipo__in`), caso em que
   `parlamentares` é lido como `parlamentares_valor`. Com `ajustes=True` o texto ganha "- Registros
   de Ajuste Técnico", e com mais de um exercício, a linha "Exercícios" com os anos. Evidência:
-  `cmj/loa/views/v_loa.py:707-742`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`.
 - LOA-PCT-066 [implementado] O relatório usa a mesma seleção das consultas do painel
   (`PrestacaoContaService`, LOA-PCC-070): os mesmos filtros, lidos da query string da página
   (`situacao`, `unidade`, `entidade`, `parlamentares`, `search`, `tipo__in`, `ajustes` e `loas`), as
   mesmas condições de exercício e a mesma regra de valor. Cobre os exercícios extras selecionados no
   painel. Filtro inválido responde 400 com uma mensagem, e não mais erro 500. Parâmetros que não são
-  filtro, como `print` e `view`, são ignorados. Evidência: `cmj/loa/views/v_loa.py:621-696`.
+  filtro, como `print` e `view`, são ignorados. Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`.
 - LOA-PCT-036 [observado] `InfoFilterMixin.infofilter` percorre os dados limpos do formulário e
   ignora os campos vazios, `ordenacao` e `tipo_listagem`. Para cada campo restante gera
   `<strong>rótulo:</strong> valor`, e o valor depende do tipo do campo:
@@ -222,23 +235,27 @@ Não foi executado:
   - qualquer outro, como `search` e `situacao`: o valor recebido.
 
   Havendo ao menos um filtro, a lista começa com "FILTROS APLICADOS". Os itens são unidos por
-  `<br>`. Evidência: `cmj/search/views.py:111-183`.
+  `<br>`. Evidência: `cmj/search/views.py::InfoFilterMixin`.
 - LOA-PCT-079 [implementado] O campo `<nome>__in` cujo `<nome>` não é campo do model, ou sem model,
   sai com os valores separados por vírgula, sem erro e sem repetir outro filtro. Evidência:
-  `cmj/search/views.py:161-173`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
+  `cmj/search/views.py::InfoFilterMixin.infofilter`. Teste:
+  `cmj/search/tests/test_info_filter_mixin.py`.
 - LOA-PCT-037 [retirada] Substituída por LOA-PCT-067.
 - LOA-PCT-067 [implementado] No texto dos filtros do relatório, as situações saem com o nome legível
   ("Registrado", "Impedimento", "Em Execução" e "Finalizado"), separadas por vírgula e espaço:
   `situacao=EM_EXECUCAO,REGISTRADO` aparece como "Situação: Em Execução, Registrado". Evidência:
-  `cmj/loa/views/v_loa.py:553-558`, `cmj/loa/views/v_loa.py:705-712`.
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView`,
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_relatorio`.
 - LOA-PCT-038 [observado] O template emite `infofilter` e `loa_title` com `|safe`. Evidência:
   `_templates/v2018/loa/prestacaoconta_print.html:173`,
   `_templates/v2018/loa/prestacaoconta_print.html:186-188`.
 - LOA-PCT-063 [implementado] No texto de `infofilter`, rótulos e valores saem como texto, com os
   caracteres de marcação convertidos em entidades. A marcação se limita ao negrito do título e dos
   rótulos e à quebra de linha entre os itens. Vale para as três telas que usam o método: este
-  relatório e as buscas de matérias e de normas. Evidência: `cmj/search/views.py:113-116`,
-  `cmj/search/views.py:183`. Teste: `cmj/search/tests/test_info_filter_mixin.py`.
+  relatório e as buscas de matérias e de normas. Evidência:
+  `cmj/search/views.py::InfoFilterMixin._infofilter_item`,
+  `cmj/search/views.py::InfoFilterMixin.infofilter`. Teste:
+  `cmj/search/tests/test_info_filter_mixin.py`.
 
 ### Relatório: página
 
@@ -275,14 +292,14 @@ Não foi executado:
   unidade orçamentária, entidade e finalidade. A finalidade exibida é `ementa_format`, a frase
   montada pelo model, e não o campo digitado. Evidência:
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:21-44`,
-  `cmj/loa/models/m_emendaloa.py:354-373`.
+  `cmj/loa/models/m_emendaloa.py::EmendaLoa`.
 - LOA-PCT-046 [observado] A emenda que vale zero mostra "Valor Final: R$ 0,00" com o motivo: valor
   remanejado para os registros de ajuste, ou impedimento técnico (LOA-PCC-010). Antes o campo se
   chamava "Valor Redefinido" e nunca aparecia, por um erro na marcação das emendas com ajuste.
   (executado) Na LOA 2026 o relatório passou a mostrar a linha em 75 emendas, e o restante do HTML
   ficou idêntico ao anterior. Evidência:
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:30-33`,
-  `cmj/loa/services/s_prestacaoconta.py:756-763`.
+  `cmj/loa/services/s_prestacaoconta.py::PrestacaoContaService._emendas_do_relatorio`.
 - LOA-PCT-047 [observado] A entidade aparece pelo nome fantasia, seguido do CNES, se houver, ou
   senão do CPF/CNPJ. Evidência: `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:38-41`.
 - LOA-PCT-048 [observado] O bloco "Prestação de Contas (N)" aparece quando a emenda tem registros
@@ -294,7 +311,7 @@ Não foi executado:
   vez, e uma tabela de detalhes, com uma linha por vínculo: código, data, fornecedor, CPF/CNPJ,
   modalidade, histórico e dotação, e os quatro valores. Evidência:
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:98-152`,
-  `cmj/loa/models/m_financeiro_execucao.py:360-397`.
+  `cmj/loa/models/m_financeiro_execucao.py::EmpenhoEmendaAjusteManager.aggregate_sum_dos_empenhos`.
 - LOA-PCT-050 [observado] O bloco "Ajustes Técnicos (N)" lista os registros de ajuste ligados à
   emenda: identificação, ofício, fase, unidade, descrição e valor. Evidência:
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:159-185`.
@@ -318,7 +335,8 @@ Não foi executado:
   `_templates/v2018/loa/prestacaocontaloa_ajuste_print.html:104-160`.
 - LOA-PCT-055 [observado] Os links de arquivo do relatório não apontam para a mídia: `arquivo.url`
   devolve a rota da action `arquivo` da API do model, ou vazio quando não há arquivo. Evidência:
-  `sapl/utils.py:292-310`, `cmj/api/loa/views/arquivoprestacaocontaloa.py:7-9`.
+  `sapl/utils.py::PortalFieldFile.url`,
+  `cmj/api/loa/views/arquivoprestacaocontaloa.py::ArquivoPrestacaoContaLoaViewSet.arquivo`.
 - LOA-PCT-056 [observado] Os dois parciais não usam `|safe`: todo texto vindo do banco sai com
   escape. Evidência: `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:4`,
   `_templates/v2018/loa/prestacaocontaloa_ajuste_print.html:4`.
@@ -329,7 +347,8 @@ Não foi executado:
   exibição de uma prestação de contas recém-registrada. (executado em 2026-11-23) O relatório
   completo da LOA 2026 tem 3 MB, leva 3,5 s e faz 328 consultas, 281 delas do menu do portal; antes
   de usar o serviço levava 12,7 s e fazia 2.601. Evidência:
-  `cmj/loa/services/s_prestacaoconta.py:672-805`, `cmj/mixins.py:962-995`.
+  `cmj/loa/services/s_prestacaoconta.py::PrestacaoContaService`,
+  `cmj/mixins.py::MultiFormatOutputMixin`.
 
 ### XLSX
 
@@ -342,11 +361,13 @@ Não foi executado:
   por item: o que o serviço ainda não carregou vem em lote. Esta primeira versão usa só as emendas,
   os ofícios e os registros de ajuste e os empenhos, com os nomes dos parlamentares e o texto da
   unidade e da entidade; prestação de contas, registros contábeis, tramitações e documentos
-  acessórios ficam de fora. Decidido em 2026-12-15. Evidência: `cmj/loa/views/v_loa.py:567-568`,
-  `cmj/loa/views/v_loa.py:661-668`, `cmj/loa/services/s_planilhas_prestacaoconta.py:174-215`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:219-230`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:326-330`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:388-409`.
+  acessórios ficam de fora. Decidido em 2026-12-15. Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.get_exportacao_nome`,
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_xlsx`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta.montar`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta._planilha`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta._url`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta._carregar`.
 - LOA-PCT-075 [implementado] A aba "Emendas" tem uma linha por emenda, na ordem do relatório. As
   colunas, nesta ordem, são ID, LOA (ano), a matéria em três colunas (Tipo, a sigla; Número e Ano,
   como números, vazios sem matéria, como na LOA-LST-093), Área de Aplicação, Fase, Valor Original,
@@ -355,8 +376,8 @@ Não foi executado:
   Parlamentares, Entidade (nome fantasia), CNES ou CPF/CNPJ da Entidade, Finalidade, os códigos dos
   empenhos ligados, os totais empenhado, liquidado, pago bruto e anulado, que contam cada empenho
   uma vez, e a URL. Decidido em 2026-12-15. Evidência:
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:72-106`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:234-258`.
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta._linha_da_emenda`.
 - LOA-PCT-076 [implementado] A aba "Registros de Ajuste" traz, sem repetição, os registros da
   seleção de ajustes e os ligados às emendas da aba "Emendas": tudo o que o relatório mostra, até
   quando o filtro deixa a seção de ajustes de fora. A ordem é a do ano da LOA, do mais recente, e
@@ -367,21 +388,20 @@ Não foi executado:
   abas, o registro aparece pela epígrafe curta (`RAT 003/2025`). A aba "Ofícios de Ajuste" traz os
   ofícios desses registros, sem repetição, do ano mais recente, com ID, LOA, Epígrafe, Parlamentares
   e os registros da aba que pertencem a cada um, e a URL. Decidido em 2026-12-15. Evidência:
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:108-137`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:260-295`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:357-385`.
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta`.
 - LOA-PCT-077 [implementado] A aba "Empenhos" tem uma linha por empenho, pelo código, mesmo quando
   ele se liga a mais de uma emenda ou registro, de modo que a soma das colunas não conta o mesmo
   empenho duas vezes. Entram só os empenhos ligados às emendas e aos registros das outras abas. As
   colunas, nesta ordem, são Código, Data, Emendas Vinculadas e Registros de Ajuste Vinculados (os
   das abas), Dotação, os valores empenhado, liquidado, pago bruto e anulado, Fornecedor, CPF/CNPJ do
   Fornecedor, Tipo, Modalidade, Número da Licitação, Processo, Histórico e URL. Decidido em
-  2026-12-15. Evidência: `cmj/loa/services/s_planilhas_prestacaoconta.py:21-62`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:139-158`,
-  `cmj/loa/services/s_planilhas_prestacaoconta.py:297-319`.
+  2026-12-15. Evidência: `cmj/loa/services/s_planilhas_prestacaoconta.py::ColetorDeEmpenhos`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta`,
+  `cmj/loa/services/s_planilhas_prestacaoconta.py::PlanilhasDaPrestacaoConta._linha_do_empenho`.
 - LOA-PCT-078 [implementado] Um erro na montagem do XLSX vai para o log, com a LOA e os parâmetros,
   e a pessoa volta ao painel com os filtros e o aviso "Não foi possível gerar o XLSX da prestação de
-  contas com esses filtros.". Evidência: `cmj/loa/views/v_loa.py:669-683`.
+  contas com esses filtros.". Evidência:
+  `cmj/loa/views/v_loa.py::LoaCrud.PrestacaoContaView.render_to_xlsx`.
 
 ### Página do painel e passagem para o v2018
 
@@ -396,7 +416,7 @@ Não foi executado:
 - LOA-PCT-060 [acordado] A página carrega só a entrada `app` do v2018. `crud/list.html` carregaria
   também a entrada indicada em `view.crud.frontend` (`loa`), mas a view não tem `crud`
   (LOA-PCT-002). Evidência: `_templates/v2018/crud/list.html:5-16`,
-  `cmj/loa/views/v_loa.py:47`.
+  `cmj/loa/views/v_loa.py::LoaCrud.get_urls`.
 - LOA-PCT-061 [observado] A entrada `app` monta o Vue em `#app`, com roteador em modo `history`. O
   roteador casa a URL do navegador com `/loa/:pkloa(\d+)/prestacaoconta` (`prestacaoconta_route`),
   filha de `/loa/`, e carrega `PrestacaoContaLoaLayout` sob demanda dentro de `LoaLayout`. A mesma
@@ -435,10 +455,11 @@ Incoerências pequenas do relatório, por leitura, sem decisão de negócio envo
 - Desmarcar as duas caixas de empenhos deixa o título "Empenhos (N)" sem tabela: as classes estão
   nas tabelas, não no bloco (`_templates/v2018/loa/prestacaocontaloa_emenda_print.html:99-102`).
 - "Empenhos (N)" e a tabela de detalhes contam vínculos, e os totais contam empenhos distintos
-  (`cmj/loa/models/m_financeiro_execucao.py:360-397`).
+  (`cmj/loa/models/m_financeiro_execucao.py::EmpenhoEmendaAjusteManager.aggregate_sum_dos_empenhos`).
 - O "Valor Total" do ajuste usa a soma bruta mesmo em impedimento técnico
   (`_templates/v2018/loa/prestacaocontaloa_ajuste_print.html:28-29`).
-- Arquivo ausente gera link com `href` vazio e texto clicável (`sapl/utils.py:309-310`).
+- Arquivo ausente gera link com `href` vazio e texto clicável
+  (`sapl/utils.py::PortalFieldFile.url`).
 - O menu do portal faz 281 consultas em cada página que usa o template base, o relatório inclusive
   (tabela `sigad_classe`, executado em 2026-11-23). É de todo o portal, fora deste recorte.
 

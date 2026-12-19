@@ -34,8 +34,8 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
 - CRUD-GER-001 [implementado] O `build_class` monta o CRUD de cada model e o guarda no registro:
   o contêiner, com o model, e as cinco views, cada uma com o model e o contêiner a que pertence.
   As rotas saem do contêiner registrado na hora do `get_urls`, então uma customização feita
-  depois do `build_class` chega às URLs. Evidência: `autocrud/autocrud.py:972-986`,
-  `autocrud/autocrud.py:998-1003`, `autocrud/autocrud.py:600-612`.
+  depois do `build_class` chega às URLs. Evidência: `autocrud/autocrud.py::AutoCrudConstructor`,
+  `autocrud/autocrud.py::CrudType`.
 
 ### Customização
 
@@ -43,29 +43,29 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
   decorada e põe o resultado no registro: o contêiner novo herda da classe decorada e do montado,
   e cada view declarada é combinada com a montada correspondente, com o que foi declarado na
   frente. Toda view, declarada ou não, aponta para o contêiner novo, e nenhuma classe que já
-  estava no registro é alterada. Evidência: `autocrud/autocrud.py:879-911`,
-  `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:1018-1044`.
+  estava no registro é alterada. Evidência: `autocrud/autocrud.py::CrudBuilder`,
+  `autocrud/autocrud.py:1018-1044`.
 - CRUD-GER-003 [implementado] A view declarada pode herdar, como no `Crud` do legado
   (`class CreateView(Crud.CreateView)`): da view genérica do tipo do CRUD
   (`class CreateView(CrudType.CreateView)`) ou da view montada do model
   (`AutoCrudConstructor.get_crud_for_model(M).ListView`). A classe decorada pode herdar do tipo
   do CRUD (`class _Trecho(CrudType)`), e o que ela herda dele não conta como declaração.
-  Evidência: `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:943-952`.
+  Evidência: `autocrud/autocrud.py::CrudBuilder`.
 - CRUD-GER-004 [implementado] Os atributos que pertencem ao contêiner (`public`, `help_topic`,
   `url_prefix`, `form_class`, `filterset_class`, `BaseMixin`) chegam às views sem que elas sejam
   montadas de novo: as views os leem do contêiner na hora da requisição. Evidência:
-  `autocrud/autocrud.py:297-308`, `autocrud/autocrud.py:1018-1044`.
+  `autocrud/autocrud.py::CrudBaseMixin`, `autocrud/autocrud.py:1018-1044`.
 - CRUD-GER-005 [implementado] Dois `customize_crud` do mesmo model se acumulam: o segundo
-  estende o resultado do primeiro. Evidência: `autocrud/autocrud.py:879-911`.
+  estende o resultado do primeiro. Evidência: `autocrud/autocrud.py::CrudBuilder`.
 - CRUD-GER-006 [implementado] `<View> = None` na classe decorada tira a ação do CRUD e a rota
-  dela. Evidência: `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:600-612`.
+  dela. Evidência: `autocrud/autocrud.py::CrudBuilder`, `autocrud/autocrud.py::CrudType`.
 
 ### A view declarada é uma view do Django
 
 - CRUD-GER-007 [implementado] Na view declarada vale qualquer atributo ou método de uma view
   genérica do Django, e ele vence o do CRUD montado. Método que chama `super()` segue para a view
   montada e para a base do CRUD. As regras 008 a 011 tratam do que o CRUD calcula no lugar da
-  view. Evidência: `autocrud/autocrud.py:913-932`.
+  view. Evidência: `autocrud/autocrud.py::CrudBuilder`.
 - CRUD-GER-008 [implementado] O `form_class` ou o `fields` declarado na `CreateView` ou na
   `UpdateView` vale só para a ação dela. O `form_class` do contêiner vale para as duas. Com
   `fields`, o form é o padrão (`GLOBAL_FORM_MIXIN`) com esses campos, como no Django, e não o do
@@ -73,21 +73,20 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
   layout, `Meta.model` e diagrama da ação, CRUD-LAY-013) e é montado no `customize_crud`, não a
   cada requisição. A declaração na view vence a do contêiner, também quando vem de uma
   customização anterior. Evidência: `autocrud/autocrud.py:724-750`,
-  `autocrud/autocrud.py:847-860`, `autocrud/autocrud.py:879-911`,
-  `autocrud/autocrud.py:652-660`.
+  `autocrud/autocrud.py::CrudBuilder`, `autocrud/autocrud.py::ModelClassFactory`.
 - CRUD-GER-009 [implementado] O `filterset_class` ou o `filterset_fields` declarado na `ListView`
   vale para a busca, com a regra da CRUD-GER-008: `filterset_fields` dá o filterset padrão
   (`GLOBAL_FILTERSET_MIXIN`) com esses filtros, e o resultado passa pela montagem do CRUD (mixins
   do contrato e do layout). `filterset_class = None` é o filterset padrão do layout, como no
   Django, e não a listagem sem busca: quem decide se há busca é o layout. Evidência:
-  `autocrud/autocrud.py:724-750`, `autocrud/autocrud.py:862-871`,
-  `autocrud/autocrud.py:402-407`.
+  `autocrud/autocrud.py:724-750`, `autocrud/autocrud.py::CrudBuilder`,
+  `autocrud/autocrud.py::CrudListView`.
 - CRUD-GER-010 [implementado] O `template_name` declarado na view vence os nomes do CRUD gerado
-  (CRUD-TEL-005). Evidência: `autocrud/autocrud.py:326-337`.
+  (CRUD-TEL-005). Evidência: `autocrud/autocrud.py::CrudBaseMixin.get_template_names`.
 - CRUD-GER-011 [implementado] O `success_url` declarado na criação, na alteração ou na exclusão
   vence a URL calculada, formatado com os campos do registro, como no Django
-  (`"/feito/{id}/"`). Evidência: `autocrud/autocrud.py:382-389`,
-  `autocrud/autocrud.py:474-477`.
+  (`"/feito/{id}/"`). Evidência: `autocrud/autocrud.py::CrudFormViewMixin.get_success_url`,
+  `autocrud/autocrud.py::CrudDeleteView`.
 - CRUD-GER-012 [implementado] A view que declara `form_class` e `fields`, ou `filterset_class` e
   `filterset_fields`, interrompe a montagem com `ImproperlyConfigured`, como o Django recusa
   `form_class` com `fields`. Evidência: `autocrud/autocrud.py:724-750`.
@@ -96,7 +95,7 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
   (`<Model>Form`, `<Model>FilterSet`) em módulo nenhum, e `DEFAULT_FORM_MODULE` e
   `DEFAULT_FILTER_MODULE` em `settings.AUTOCRUD` não valem. Sem declaração, vale a base global
   (`GLOBAL_FORM_MIXIN`, `GLOBAL_FILTERSET_MIXIN`) montada do layout (D1). Evidência:
-  `autocrud/autocrud.py:794-811`.
+  `autocrud/autocrud.py::CrudBuilder.from_settings`.
 
 ## Requisitos de segurança
 
@@ -104,7 +103,7 @@ mudança que faz cada view do contêiner se comportar como uma view do Django (D
   herdada, continua com a base do CRUD, que confere os radicais `RP_*` da ação, o `public` do
   contêiner e o `pode` do serviço. Anônimo vai para o login, e usuário sem permissão recebe 403
   nas cinco telas e no envio dos forms. Itens da varredura: 1. Evidência:
-  `autocrud/autocrud.py:913-932`, `autocrud/autocrud.py:297-308`.
+  `autocrud/autocrud.py::CrudBuilder`, `autocrud/autocrud.py::CrudBaseMixin`.
 
 Itens 2 a 7 da varredura:
 

@@ -99,63 +99,73 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
 
 - CMS-PAC-001 [implementado] O pacote de fotos continua para a página que tem galeria e para o álbum do
   acervo (D1). O pacote de uma página leva as imagens de todas as galerias dela, na ordem dos
-  blocos e, dentro de cada bloco, na ordem dos itens. Evidência: `cmj/cms/services/s_pacote.py:112`, `cmj/cms/models/m_pacote.py:12`.
+  blocos e, dentro de cada bloco, na ordem dos itens. Evidência:
+  `cmj/cms/services/s_pacote.py::ConteudoDoPacote`, `cmj/cms/models/m_pacote.py::Pacote`.
 - CMS-PAC-002 [implementado] O pacote é guardado e gerado fora da requisição, por uma task, e não
-  montado a cada pedido (D1). Evidência: `cmj/cms/services/s_pacote.py:308`, `cmj/cms/tasks/t_pacotes.py:16`.
+  montado a cada pedido (D1). Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote`,
+  `cmj/cms/tasks/t_pacotes.py::task_cms_pacote`.
 - CMS-PAC-003 [implementado] O contêiner de arquivos não ganha arquivo único: os arquivos dele aparecem
   um a um, como blocos, como já hoje no `cms` (`arquivo.md`, CMS-ARQ-005). Nenhum endereço do
-  `cms` devolve PDF montado de imagens (D2). Evidência: `cmj/cms/services/s_despacho.py:43`.
+  `cms` devolve PDF montado de imagens (D2). Evidência:
+  `cmj/cms/services/s_despacho.py::PedidoDePacote`.
 
 ### Conteúdo do pacote
 
 - CMS-PAC-010 [implementado] O pacote leva o arquivo da versão em uso de cada mídia, o original, sem
   conversão (D3). A mídia repetida na mesma página entra uma vez, na primeira posição.
-  Evidência: `cmj/cms/services/s_pacote.py:121`.
+  Evidência: `cmj/cms/services/s_pacote.py::ConteudoDoPacote.de`.
 - CMS-PAC-011 [implementado] Só entram mídias cujo tipo está na lista de tipos de imagem entregues
   pelo `cms` (`midia.md`, CMS-MID-022). A mídia de outro tipo, ou sem versão com arquivo, fica
-  de fora e é contada no registro do pacote. Evidência: `cmj/cms/services/s_pacote.py:121`, `cmj/cms/services/s_pacote.py:102`.
+  de fora e é contada no registro do pacote. Evidência:
+  `cmj/cms/services/s_pacote.py::ConteudoDoPacote.de`,
+  `cmj/cms/services/s_pacote.py::ConteudoPronto`.
 - CMS-PAC-012 [implementado] O nome de cada arquivo dentro do pacote é formado pela posição, com três
   algarismos, e por um trecho saneado do título da mídia ou, sem título, do nome do arquivo, com
   a extensão do tipo. O nome tem só letras sem acento, algarismos, hífen e ponto, não tem barra
   nem `..`, e é único no pacote. Nenhum nome vem do caminho no armazenamento além do último
-  trecho. Evidência: `cmj/cms/services/s_pacote.py:198`.
+  trecho. Evidência: `cmj/cms/services/s_pacote.py::NomesNoPacote`.
 - CMS-PAC-013 [implementado] O pacote leva também um arquivo de texto com o título da página ou do
   álbum, o endereço dela e, para cada imagem, o nome no pacote, o título, a descrição em texto
-  puro e o crédito (D8). Evidência: `cmj/cms/services/s_pacote.py:422`.
+  puro e o crédito (D8). Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote._creditos`.
 - CMS-PAC-014 [implementado] O arquivo compactado não comprime de novo as imagens: guarda cada uma como
-  está. Evidência: `cmj/cms/services/s_pacote.py:398`.
+  está. Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote._montar`.
 
 ### Endereço e despacho
 
 - CMS-PAC-020 [implementado] O endereço do pacote é o endereço canônico da página ou do álbum do acervo
   seguido de `.zip` (D5). É a segunda exceção à regra de que endereço com ponto fica com o portal
   atual, ao lado da largura da mídia (muda `despachante.md`, CMS-DSP-010, e `midia.md`,
-  CMS-MID-002). Evidência: `cmj/cms/services/s_despacho.py:43`, `cmj/cms/services/s_despacho.py:160`.
+  CMS-MID-002). Evidência: `cmj/cms/services/s_despacho.py::PedidoDePacote`,
+  `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 - CMS-PAC-021 [implementado] O pedido de pacote de endereço que não é de página com galeria nem de
   álbum do acervo, que não existe, ou que o usuário não lê recebe a resposta de endereço
   inexistente do v8. Não há pacote de seção, de mídia solta nem de página sem galeria.
-  Evidência: `cmj/cms/views/v_pacote.py:40`.
+  Evidência: `cmj/cms/views/v_pacote.py::AlvoDoPedido`.
 - CMS-PAC-022 [implementado] O apelido da página leva o pedido de pacote ao endereço do pacote no
-  canônico, como a página (`apelidos-erros.md`). Evidência: `cmj/cms/views/v_pacote.py:89`.
+  canônico, como a página (`apelidos-erros.md`). Evidência:
+  `cmj/cms/views/v_pacote.py::PacoteDoCmsView.get`.
 - CMS-PAC-023 [implementado] O endereço `?zipfile` do portal atual não é atendido pelo `cms`: continua
   com o portal atual até a virada de leitura, que decide o que fazer com ele (D5).
-  Evidência: `cmj/cms/services/s_despacho.py:43`.
+  Evidência: `cmj/cms/services/s_despacho.py::PedidoDePacote`.
 
 ### Geração
 
 - CMS-PAC-030 [implementado] O pedido de um pacote que ainda não existe, ou que existe para um
   conteúdo que mudou, deixa um pedido de geração na fila e responde com a página de espera
   (CMS-PAC-034). A requisição nunca abre, mede, gera nem grava arquivo, e não grava no banco,
-  como a da mídia (`midia.md`, CMS-MID-036). Evidência: `cmj/cms/services/s_pacote.py:512`, `cmj/cms/views/v_pacote.py:89`.
+  como a da mídia (`midia.md`, CMS-MID-036). Evidência:
+  `cmj/cms/services/s_pacote.py::LocalizadorDePacote.situacao`,
+  `cmj/cms/views/v_pacote.py::PacoteDoCmsView.get`.
 - CMS-PAC-031 [implementado] O conteúdo do pacote tem uma impressão digital, formada pela lista
   ordenada de mídias e versões. O pacote guardado vale enquanto a impressão digital dele for a do
-  conteúdo de agora; com outra, é um pacote novo. Evidência: `cmj/cms/services/s_pacote.py:187`.
+  conteúdo de agora; com outra, é um pacote novo. Evidência:
+  `cmj/cms/services/s_pacote.py::DigitalDoPacote`.
 - CMS-PAC-032 [implementado] A geração tem teto, como a das miniaturas (`midia.md`, CMS-MID-061):
   - uma task por alvo e impressão digital, sem repetição enquanto houver uma pendente;
   - um máximo de pedidos pendentes; acima dele o pedido não é enfileirado, e a resposta continua
     sendo a página de espera.
 
-  Evidência: `cmj/cms/services/s_pacote.py:248`.
+  Evidência: `cmj/cms/services/s_pacote.py::FilaDePacotes`.
 - CMS-PAC-033 [implementado] A task confere os limites antes de montar (D4):
   - número máximo de imagens: 150 para a página e 600 para o álbum do acervo;
   - tamanho máximo do pacote: 1 GiB, somado arquivo a arquivo pelo tamanho no armazenamento.
@@ -165,41 +175,44 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
   `CMS_PACOTE_IMAGENS_DA_PAGINA`, `CMS_PACOTE_IMAGENS_DO_ALBUM`, `CMS_PACOTE_MAXIMO_DE_BYTES` e
   `CMS_PACOTE_MAXIMO_DE_PENDENTES`, declaradas nas settings do `cms`, com esses valores como
   padrão; valor que não é número positivo vale o padrão. Até 2026-12-05 elas não estavam
-  declaradas, e só os padrões valiam. Evidência: `cmj/settings/cms.py:39`, `cmj/cms/services/s_pacote.py:57`, `cmj/cms/services/s_pacote.py:336`.
+  declaradas, e só os padrões valiam. Evidência: `cmj/settings/cms.py::CMS_PACOTE_IMAGENS_DA_PAGINA`, `cmj/cms/services/s_pacote.py::LimitesDoPacote`, `cmj/cms/services/s_pacote.py::GeradorDePacote.gerar`.
 - CMS-PAC-034 [implementado] A task monta o pacote arquivo a arquivo, lendo e escrevendo em blocos,
   sem carregar uma imagem inteira em memória. Grava num arquivo provisório e troca o nome no fim,
   para ninguém receber pacote pela metade. Só depois registra o pacote como pronto, com o número
-  de imagens e o tamanho. Evidência: `cmj/cms/services/s_pacote.py:398`.
+  de imagens e o tamanho. Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote._montar`.
 - CMS-PAC-035 [implementado] O pacote fica no armazenamento protegido, num prefixo próprio do `cms`
   para pacotes, ao lado dos prefixos de mídia (muda `midia.md`, CMS-MID-021 e 056, que passam a
   aceitar esse prefixo para a entrega). O nome do arquivo vem do tipo e do número do alvo e da
-  impressão digital, nunca do título nem da requisição. Evidência: `cmj/cms/services/s_pacote.py:235`.
+  impressão digital, nunca do título nem da requisição. Evidência:
+  `cmj/cms/services/s_pacote.py::CaminhoDePacote`.
 - CMS-PAC-036 [implementado] Ao registrar um pacote novo, a task apaga o arquivo do pacote anterior do
   mesmo alvo, só dentro do prefixo de pacotes (D7). Nada fora desse prefixo é apagado.
-  Evidência: `cmj/cms/services/s_pacote.py:438`, `cmj/cms/services/s_pacote.py:463`.
+  Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote.registrar`,
+  `cmj/cms/services/s_pacote.py::GeradorDePacote._apagar`.
 - CMS-PAC-037 [implementado] A falha da task deixa o alvo sem pacote e libera o pedido; a página de
   espera continua valendo, e um novo pedido pode tentar de novo depois do prazo da trava.
-  Evidência: `cmj/cms/services/s_pacote.py:336`.
+  Evidência: `cmj/cms/services/s_pacote.py::GeradorDePacote.gerar`.
 
 ### Entrega e cache
 
 - CMS-PAC-040 [implementado] O pacote pronto é entregue como a mídia (`midia.md`, CMS-MID-020 e 021): a
   aplicação confere a leitura e indica ao servidor web o local interno, que entrega os bytes.
-  Fora do container, em modo de desenvolvimento, a entrega é em fluxo. Evidência: `cmj/cms/views/v_pacote.py:131`.
+  Fora do container, em modo de desenvolvimento, a entrega é em fluxo. Evidência:
+  `cmj/cms/views/v_pacote.py::PacoteDoCmsView.entregar`.
 - CMS-PAC-041 [implementado] A resposta é de arquivo para baixar, de tipo `application/zip`, sem que o
   navegador adivinhe o tipo. O nome sugerido sai do último trecho do endereço da página ou do
-  álbum, com a extensão `.zip`. Evidência: `cmj/cms/views/v_pacote.py:131`.
+  álbum, com a extensão `.zip`. Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView.entregar`.
 - CMS-PAC-042 [implementado] A resposta ao anônimo, de pacote de página que o anônimo lê, pode ficar em
   cache compartilhado pelo prazo da mídia, com o validador formado pelo alvo e pela impressão
   digital. Toda outra resposta de pacote é privada (`roteiro.md`, CMS-ROT-033).
-  Evidência: `cmj/cms/views/v_pacote.py:131`.
+  Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView.entregar`.
 - CMS-PAC-043 [implementado] A página de espera é do v8, sem cache nenhum, com o código 202 e o
   cabeçalho de nova tentativa, de 10 segundos. Tem o título "Baixar as fotos", que vale também
   depois que as fotos ficam prontas. Diz que o arquivo está sendo preparado e que o
   download começa sozinho quando ele ficar pronto (CMS-PAC-044); sem JavaScript, diz que o botão
   baixa as fotos quando o arquivo estiver pronto. Não pede para tentar de novo em alguns minutos
   (mudança do responsável em 2026-12-05). O alvo acima do limite recebe uma página do v8 que diz
-  que as fotos são muitas para um arquivo só, com o link para a página (D6). Evidência: `cmj/cms/views/v_pacote.py:89`, `_templates/v8/v8/cms/pacote_espera.html:1`, `_templates/v8/v8/cms/pacote_limite.html:1`.
+  que as fotos são muitas para um arquivo só, com o link para a página (D6). Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView.get`, `_templates/v8/v8/cms/pacote_espera.html:1`, `_templates/v8/v8/cms/pacote_limite.html:1`.
 - CMS-PAC-044 [implementado] Na página de espera, uma ilha do v8 confere a cada 10 segundos se o
   arquivo ficou pronto, sem recarregar a página: o e-MAG pede para não criar página com
   atualização automática periódica, e o leitor de tela perderia a posição a cada recarga
@@ -215,7 +228,8 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
 - CMS-PAC-045 [implementado] O pedido do cliente do v8 ao endereço do pacote recebe só o estado
   (espera, pronto ou limite) e o número de imagens, em JSON, sem cache, e nunca o arquivo. O
   pedido de geração e a conferência de leitura são os mesmos do pedido da página. Item da
-  varredura: 3. Evidência: `cmj/cms/views/v_pacote.py:100`, `_frontend/v8/src/modules/cms/api.js:7`.
+  varredura: 3. Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView.get`,
+  `_frontend/v8/src/modules/cms/api.js:7`.
 
 ### Botão
 
@@ -223,9 +237,9 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
   mostram o botão "Baixar as fotos", que leva ao endereço do pacote (D9). Na página com mais de
   uma galeria, o botão aparece uma vez, depois da primeira galeria. O botão é um link comum, sem o
   atributo `download`: o pacote ainda não pronto abre a página de espera no navegador, e o pronto é
-  baixado pelo `Content-Disposition` da entrega (CMS-PAC-041). Evidência: `cmj/cms/services/s_pacote.py:548`, `_templates/v8/v8/partials/cms/blocos.html:46`, `_templates/v8/v8/cms/album.html:10`.
+  baixado pelo `Content-Disposition` da entrega (CMS-PAC-041). Evidência: `cmj/cms/services/s_pacote.py::MontadorDoBotao`, `_templates/v8/v8/partials/cms/blocos.html:46`, `_templates/v8/v8/cms/album.html:10`.
 - CMS-PAC-051 [implementado] O botão diz o número de imagens e, quando o pacote já está pronto, o
-  tamanho. O alvo registrado como acima do limite não mostra o botão. Evidência: `cmj/cms/services/s_pacote.py:574`, `_templates/v8/v8/partials/cms/botao_do_pacote.html:2`.
+  tamanho. O alvo registrado como acima do limite não mostra o botão. Evidência: `cmj/cms/services/s_pacote.py::MontadorDoBotao._botao`, `_templates/v8/v8/partials/cms/botao_do_pacote.html:2`.
 - CMS-PAC-052 [implementado] O botão é HTML do Django, sem Vue, num parcial, e aparece só para quem lê
   a página ou o álbum, porque a tela inteira já é só dele. Evidência: `_templates/v8/v8/partials/cms/botao_do_pacote.html:2`.
 
@@ -234,12 +248,13 @@ com um PDF. No `cms`, ela já mostra o arquivo como um bloco (`arquivo.md`, CMS-
 - CMS-PAC-060 [implementado] O command `cms_conferir` ganha a camada `pacote`. Para uma amostra das
   páginas com galeria que o anônimo lê, compara a lista de imagens que o pacote do `cms` levaria
   com a lista de imagens citadas pela galeria no portal atual, na ordem. Lê só o banco: não pede o
-  arquivo compactado do portal atual nem gera pacote. Evidência: `cmj/cms/conferencia/pacote.py:26`, `cmj/cms/conferencia/pacote.py:59`, `cmj/cms/conferencia/pacote.py:78`.
+  arquivo compactado do portal atual nem gera pacote. Evidência: `cmj/cms/conferencia/pacote.py::ConferidorDePacotes.comparar`, `cmj/cms/conferencia/pacote.py::ConferidorDePacotes._do_cms`, `cmj/cms/conferencia/pacote.py::ConferidorDePacotes._do_portal_atual`.
 - CMS-PAC-061 [implementado] A mesma camada confere, com o cookie, que o endereço do pacote responde
   com a página de espera ou com o arquivo, e que o de uma página restrita responde como
-  inexistente ao anônimo. Evidência: `cmj/cms/conferencia/pacote.py:100`.
+  inexistente ao anônimo. Evidência: `cmj/cms/conferencia/pacote.py::ConferidorDePacotes._tela`.
 - CMS-PAC-062 [implementado] As diferenças esperadas desta spec ficam declaradas na lista da
-  conferência (`conferencia.md`, CMS-CNF-013). Evidência: `cmj/cms/conferencia/pacote.py:18`.
+  conferência (`conferencia.md`, CMS-CNF-013). Evidência:
+  `cmj/cms/conferencia/pacote.py::ConferidorDePacotes`.
 
 ## Requisitos de segurança
 
@@ -249,25 +264,27 @@ pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-PAC-070 [implementado] Todo pedido confere a leitura pelo serviço da página ou do álbum, com o
   usuário da requisição. A página restrita e o álbum do acervo respondem como inexistentes a quem
   não os lê, sem título nem tamanho, e sem deixar pedido na fila. Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_pacote.py:40`, `cmj/cms/services/s_leitura.py:189`.
+  Evidência: `cmj/cms/views/v_pacote.py::AlvoDoPedido`, `cmj/cms/services/s_leitura.py:189`.
 - CMS-PAC-071 [implementado] O registro do pacote não é público na API. Os campos de arquivo no
   armazenamento ficam reservados ao superusuário, como os da versão de mídia (`api-acesso.md`).
-  Item da varredura: 2. Evidência: `cmj/cms/services/s_campos.py:54`.
+  Item da varredura: 2. Evidência: `cmj/cms/services/s_campos.py::CAMPOS_RESERVADOS`.
 - CMS-PAC-072 [implementado] Da requisição, o pacote só usa o caminho, o usuário e se o pedido é do
   cliente do v8, que recebe só o estado (CMS-PAC-045). Nenhum parâmetro escolhe as imagens, a
   largura, o limite ou o nome. Itens da varredura: 1 e 3.
-  Evidência: `cmj/cms/views/v_pacote.py:73`.
+  Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView`.
 - CMS-PAC-073 [implementado] O caminho entregue ao servidor web vem só do registro do pacote e é
   conferido de novo na saída, como o da mídia (`midia.md`, CMS-MID-021 e 056). O nome sugerido e
   os nomes dentro do pacote são saneados (CMS-PAC-012 e 041), sem travessia de pasta nem
-  caractere de controle. Item da varredura: 4. Evidência: `cmj/cms/services/s_pacote.py:235`, `cmj/cms/services/s_pacote.py:198`.
+  caractere de controle. Item da varredura: 4. Evidência:
+  `cmj/cms/services/s_pacote.py::CaminhoDePacote`, `cmj/cms/services/s_pacote.py::NomesNoPacote`.
 - CMS-PAC-074 [implementado] A resposta de pacote de página que não é pública, e a de quem entrou, é
   privada; a página de espera e a de limite não vão para cache nenhum. Item da varredura: 5.
-  Evidência: `cmj/cms/views/v_pacote.py:131`, `cmj/cms/views/v_pacote.py:89`.
+  Evidência: `cmj/cms/views/v_pacote.py::PacoteDoCmsView.entregar`,
+  `cmj/cms/views/v_pacote.py::PacoteDoCmsView.get`.
 - CMS-PAC-075 [implementado] Nenhuma imagem de outro site entra no pacote: só arquivos do armazenamento
-  protegido, sob os prefixos de mídia do `cms`. Item da varredura: 6. Evidência: `cmj/cms/services/s_pacote.py:235`, `cmj/cms/services/s_pacote.py:121`.
+  protegido, sob os prefixos de mídia do `cms`. Item da varredura: 6. Evidência: `cmj/cms/services/s_pacote.py::CaminhoDePacote`, `cmj/cms/services/s_pacote.py::ConteudoDoPacote.de`.
 - CMS-PAC-076 [implementado] O custo tem teto em todos os pontos (contra o risco alto do portal atual).
-  Item da varredura: 7. Evidência: `cmj/cms/services/s_pacote.py:248`, `cmj/cms/services/s_pacote.py:57`, `cmj/cms/services/s_pacote.py:398`.
+  Item da varredura: 7. Evidência: `cmj/cms/services/s_pacote.py::FilaDePacotes`, `cmj/cms/services/s_pacote.py::LimitesDoPacote`, `cmj/cms/services/s_pacote.py::GeradorDePacote._montar`.
   - A requisição faz um número fixo de consultas e não abre arquivo.
   - A geração tem uma task por alvo e conteúdo, um máximo de pendentes e os limites de número e
     de tamanho.

@@ -15,13 +15,14 @@ de um model ou campo.
 - CORE-PSQ-001 [implementado] Em `/pesquisar/`, com `fix_model`, o título nomeia o conteúdo pedido
   em `models` só quando ele é um dos indexados na busca, no formato `app_label.model`. Com qualquer
   outro valor, ou sem `models`, a tela responde normalmente e o título não nomeia conteúdo.
-  Evidência: `cmj/search/services/s_model_fixo.py:19`, `cmj/search/views.py:82`,
-  `_templates/v2018/search/search.html:9`.
+  Evidência: `cmj/search/services/s_model_fixo.py::ModelFixoDaPesquisa.nome_plural`,
+  `cmj/search/views.py::CmjSearchView.get_context`, `_templates/v2018/search/search.html:9`.
 - CORE-PSQ-002 [implementado] As tags de nome de model e de campo recebem `label.Model` ou
   `<app>.models.Model` e procuram o model no registro de apps. O que não está registrado não
   resolve, e o nome no plural sai vazio.
-  Evidência: `cmj/core/services/s_referencia_de_model.py:19`,
-  `cmj/core/templatetags/common_cmj_tags.py:138`, `sapl/base/templatetags/common_tags.py:61`.
+  Evidência: `cmj/core/services/s_referencia_de_model.py::ReferenciaDeModel.model`,
+  `cmj/core/templatetags/common_cmj_tags.py::model_verbose_name_plural`,
+  `sapl/base/templatetags/common_tags.py::model_verbose_name_plural`.
 
 ## Riscos de segurança
 

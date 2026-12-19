@@ -84,45 +84,50 @@ Sondagem de 2026-12-03, na API real:
 
 - TGV-MET-001 [implementado] O catálogo ganha as fontes da tabela "Fontes do lote", cada uma depois
   da fonte-pai, com a consulta que o tipo do filtro permite (TGV-INS-001 e 002) (D1).
-  Evidência: `cmj/transferegov/coleta/catalogo.py:230`, `cmj/transferegov/coleta/catalogo.py:487`.
+  Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-MET-002 [implementado] Campos descartados: o endereço e o CEP das metas e das etapas das
   discricionárias (D4) e os dados bancários do executor das especiais (banco, agência, conta,
-  dígitos e situação do dado bancário). Evidência: `cmj/transferegov/coleta/catalogo.py:123`, `cmj/transferegov/coleta/catalogo.py:125`.
+  dígitos e situação do dado bancário). Evidência:
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-MET-003 [implementado] A ligação vale em cadeia: a captura de detalhe de um detalhe guarda a
-  captura de detalhe de que depende, como a etapa guarda a meta (TGV-INS-006). Evidência: `cmj/transferegov/coleta/detalhes.py:54`.
+  captura de detalhe de que depende, como a etapa guarda a meta (TGV-INS-006). Evidência:
+  `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.ligar_fonte`.
 - TGV-MET-004 [implementado] O hash dos detalhes de uma captura inclui, de cada detalhe presente, a
   fonte, a chave, o hash e o hash dos detalhes dele. Ele é refeito de baixo para cima, na
   transação da unidade: a mudança numa etapa muda o hash da meta e o da captura principal, e a
-  transferência é refeita (TGV-INS-007 e 026). Evidência: `cmj/transferegov/coleta/detalhes.py:44`, `cmj/transferegov/coleta/detalhes.py:76`.
+  transferência é refeita (TGV-INS-007 e 026). Evidência: `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.ligar`, `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.refazer_hashes`.
 
 ### Registro unificado
 
 - TGV-MET-020 [implementado] A meta e a etapa da transferência são registros derivados, apagados e
   refeitos inteiros a cada transformação da transferência, como os eventos (TGV-UNI-032) (D6).
-  Evidência: `cmj/transferegov/models/m_unificado.py:319`, `cmj/transferegov/models/m_unificado.py:356`, `cmj/transferegov/unificado/transformador.py:345`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::MetaDaTransferencia`, `cmj/transferegov/models/m_unificado.py::EtapaDaTransferencia`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.refazer_derivados`.
 - TGV-MET-021 [implementado] Os campos da meta e da etapa são os da tabela "Campos da meta e da
   etapa": número, descrição, início, fim e valor. Na meta e na etapa, o que a fonte não traz fica
-  vazio, e a conversão segue a TGV-UNI-003. Evidência: `cmj/transferegov/unificado/cronograma.py:59`, `cmj/transferegov/unificado/cronograma.py:135`, `cmj/transferegov/unificado/cronograma.py:212`, `cmj/transferegov/unificado/cronograma.py:237`.
+  vazio, e a conversão segue a TGV-UNI-003. Evidência: `cmj/transferegov/unificado/cronograma.py::Cronograma`, `cmj/transferegov/unificado/cronograma.py::CronogramaDasDiscricionarias`, `cmj/transferegov/unificado/cronograma.py::CronogramaDasEspeciais`, `cmj/transferegov/unificado/cronograma.py::CronogramaDoTed`.
 - TGV-MET-022 [implementado] A etapa só tem período quando a fonte traz as duas datas. A etapa das
-  parcerias com meses relativos fica sem período (D5). Evidência: `cmj/transferegov/unificado/cronograma.py:102`, `cmj/transferegov/unificado/cronograma.py:157`.
+  parcerias com meses relativos fica sem período (D5). Evidência: `cmj/transferegov/unificado/cronograma.py::Cronograma.periodo`, `cmj/transferegov/unificado/cronograma.py::CronogramaDasParcerias`.
 - TGV-MET-023 [implementado] Metas e etapas ficam na ordem do número da fonte, comparado como número
-  quando é número e como texto quando não é, com desempate pela chave. Evidência: `cmj/transferegov/unificado/cronograma.py:41`.
+  quando é número e como texto quando não é, com desempate pela chave. Evidência:
+  `cmj/transferegov/unificado/cronograma.py::OrdemDoNumero`.
 - TGV-MET-024 [implementado] As metas e as etapas não entram no histórico campo a campo (D7). As
   versões delas continuam nas capturas, e o histórico só percorre as versões das fontes de detalhe
-  que mudam os campos da transferência, como o instrumento (TGV-INS-025). Evidência: `cmj/transferegov/unificado/transformador.py:253`, `cmj/transferegov/unificado/normalizadores.py:392`.
+  que mudam os campos da transferência, como o instrumento (TGV-INS-025). Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.historico`, `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores.fontes_do_historico`.
 - TGV-MET-025 [implementado] O normalizador passa à versão 4, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:313`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-MET-040 [implementado] O dossiê tem a seção "Metas e etapas", quando há meta: uma tabela com
   número, descrição, período e valor de cada meta e, abaixo de cada uma, as etapas dela. Sem
-  JavaScript, a mesma tabela vem no HTML. Evidência: `cmj/transferegov/services/s_telas.py:967`, `_templates/v8/v8/partials/transferegov/dossie.html:73`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:213`.
+  JavaScript, a mesma tabela vem no HTML. Evidência: `cmj/transferegov/services/s_telas.py::CronogramaDoDossie`, `_templates/v8/v8/partials/transferegov/dossie.html:73`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:213`.
 - TGV-MET-041 [implementado] O Gantt do dossiê mostra, abaixo da linha da transferência, uma linha
   por meta e por etapa que tenha período, na ordem da TGV-MET-023, com a etapa sob a meta e o
-  recuo de cada nível (D2 e D3). Evidência: `cmj/transferegov/services/s_telas.py:1013`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:439`.
+  recuo de cada nível (D2 e D3). Evidência: `cmj/transferegov/services/s_telas.py::CronogramaDoDossie.linhas`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:439`.
 - TGV-MET-042 [implementado] O JSON do dossiê leva as metas, cada uma com as etapas, e as linhas do
-  cronograma no formato do Gantt (TGV-TEL-050). Evidência: `cmj/transferegov/services/s_telas.py:727`.
+  cronograma no formato do Gantt (TGV-TEL-050). Evidência:
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`.
 - TGV-MET-043 [implementado] O componente `LinhaDoTempo` aceita um `nivel` em cada linha (0, 1 ou 2),
   que recua o rótulo, sem conhecer o domínio (D3). Evidência: `_frontend/v8/src/componentes/LinhaDoTempo.vue:357`, `_frontend/v8/src/css/temas/oficial/dados.css:296`.
 
@@ -131,13 +136,16 @@ Sondagem de 2026-12-03, na API real:
 - TGV-MET-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. As metas e as
   etapas saem só pelo dossiê, que exige a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
   (TGV-TEL-002), e os models novos seguem o serviço dos registros do app (TGV-COL-006). Item da
-  varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:319`.
+  varredura: 1. Evidência:
+  `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`,
+  `cmj/transferegov/models/m_unificado.py::MetaDaTransferencia`.
 - TGV-MET-061 [implementado] Endereço, CEP e dados bancários não são guardados (TGV-MET-002), e a
-  meta e a etapa não têm campo de pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py:123`, `cmj/transferegov/models/m_unificado.py:319`.
+  meta e a etapa não têm campo de pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`, `cmj/transferegov/models/m_unificado.py::MetaDaTransferencia`.
 - TGV-MET-062 [implementado] A descrição da meta e da etapa é texto puro, nunca marcado como HTML
   seguro (TGV-ROT-022). Item da varredura: 4. Evidência: `_templates/v8/v8/partials/transferegov/dossie.html:73`.
 - TGV-MET-063 [implementado] O dossiê lê as metas e as etapas de uma transferência num número fixo
-  de consultas, qualquer que seja a quantidade delas. Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:701`.
+  de consultas, qualquer que seja a quantidade delas. Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`.
 
 ## Riscos de segurança
 

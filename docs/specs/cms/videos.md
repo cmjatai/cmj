@@ -72,24 +72,28 @@ divergência (`incorporacao.md`, CMS-INC-005).
 - CMS-VID-001 [implementado] O documento de vídeo é copiado como página do tipo vídeo, com as datas,
   a visibilidade, a marca de listagem, os parlamentares e os blocos dele, como as demais
   páginas. A parte de vídeo vira bloco de incorporação (`incorporacao.md`, CMS-INC-002 a 006).
-  Evidência: `cmj/cms/migrador/origem.py:72`, `cmj/cms/migrador/transformacao.py:336`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`,
+  `cmj/cms/migrador/transformacao.py::TransformadorDePagina`.
 - CMS-VID-002 [implementado] A página de vídeo cuja seção é a do espelho do canal aponta o registro
   do vídeo, achado pelo vínculo de vídeo do documento. A página de vídeo de outra seção é uma
   página de vídeo comum, sem apontar registro, mesmo quando o documento tem vínculo
   (`modelo.md`, D12).
-  Evidência: `cmj/cms/migrador/transformacao.py:393`, `cmj/cms/migrador/transformacao.py:64`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/transformacao.py::Acertos`.
 - CMS-VID-003 [implementado] A página guarda o título e a descrição do documento do sigad. Os dados
   do vídeo (identificador, duração, contagens, miniatura e estado de transmissão) não são
   copiados: a tela os lê do registro do vídeo.
-  Evidência: `cmj/cms/migrador/gravacao.py:367`, `cmj/cms/services/s_videos.py:182`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino._gravar_pagina`,
+  `cmj/cms/services/s_videos.py::VideosDoCanal`.
 - CMS-VID-004 [implementado] A cópia só lê o banco: não pede nada ao YouTube nem a outro serviço, e
   não abre arquivo.
-  Evidência: `cmj/cms/migrador/origem.py:291`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem._citacoes`.
 - CMS-VID-005 [implementado] A página de uma classe de redirecionamento que não tem seção acima vai
   para a seção a que a classe redireciona, com o mesmo endereço. É o caso de `tv-cmj/ao-vivo`,
   que vai para `galerias/videos`. Sem seção de destino, o caso continua saindo como
   divergência.
-  Evidência: `cmj/cms/migrador/transformacao.py:267`, `cmj/cms/migrador/transformacao.py:134`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDeSecoes`,
+  `cmj/cms/migrador/transformacao.py:134`.
 
 ### Página de vídeo
 
@@ -97,17 +101,19 @@ divergência (`incorporacao.md`, CMS-INC-005).
   descrição, a data de publicação e o player, que é o bloco de incorporação, com o isolamento de
   `incorporacao.md`, CMS-INC-021. A imagem própria da página é só a miniatura dela nas listas e
   não aparece na página, como hoje.
-  Evidência: `cmj/cms/views/v_pagina.py:35`, `_templates/v8/v8/cms/video.html:12`, `cmj/cms/services/s_videos.py:414`.
+  Evidência: `cmj/cms/views/v_pagina.py::PaginaDoCmsView`, `_templates/v8/v8/cms/video.html:12`,
+  `cmj/cms/services/s_videos.py::MontadorDoVideo`.
 - CMS-VID-011 [implementado] Quando a página aponta um registro de vídeo, a tela mostra também a
   duração e as contagens guardadas nele. Sem registro, ou com o registro sem esses dados, a tela
   mostra só o que a página tem.
-  Evidência: `cmj/cms/services/s_videos.py:408`, `_templates/v8/v8/partials/cms/dados_do_video.html:7`.
+  Evidência: `cmj/cms/services/s_videos.py::MontadorDoVideo`,
+  `_templates/v8/v8/partials/cms/dados_do_video.html:7`.
 - CMS-VID-012 [implementado] A página de vídeo mostra a anterior e a próxima, que são páginas de
   vídeo da mesma seção que o usuário lê e que têm a marca de listagem, e os parlamentares
   ligados, como a notícia (`noticia.md`, CMS-NOT-012 e 020). Não mostra relacionadas.
-  Evidência: `cmj/cms/services/s_videos.py:350`, `_templates/v8/v8/cms/video.html:17`.
+  Evidência: `cmj/cms/services/s_videos.py::VizinhosDoVideo`, `_templates/v8/v8/cms/video.html:17`.
 - CMS-VID-013 [implementado] Quem não lê a página recebe a resposta de endereço inexistente do v8.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:137`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::LocalizadorDePagina.pagina_de`.
 
 ### Lista de vídeos
 
@@ -115,22 +121,28 @@ divergência (`incorporacao.md`, CMS-INC-005).
   lista das páginas do tipo vídeo da própria seção que o usuário lê e que têm a marca de
   listagem, da publicação mais nova para a mais antiga, em páginas de 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-011 a 014).
-  Evidência: `cmj/cms/services/s_videos.py:243`, `cmj/cms/services/s_videos.py:296`, `cmj/cms/views/v_ligados.py:61`.
+  Evidência: `cmj/cms/services/s_videos.py::ListaDeVideosDaSecao`,
+  `cmj/cms/services/s_videos.py::MontadorDeVideos`, `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-VID-021 [implementado] O cartão tem a miniatura, a duração, o título, que é o link para a
   página, a data de publicação e as contagens. A miniatura é a primeira imagem da página ou, sem
   ela, a do registro do vídeo. Sem nenhuma das duas, o cartão sai sem imagem.
-  Evidência: `_templates/v8/v8/partials/cms/cartao_de_video.html:3`, `cmj/cms/services/s_videos.py:212`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao_de_video.html:3`,
+  `cmj/cms/services/s_videos.py::RetratosDeVideo`.
 - CMS-VID-022 [implementado] O vídeo que o registro diz estar em transmissão aparece marcado como "Ao
   vivo agora", e o que está agendado, como "Estreia programada", com a data. Esses dois não
   mostram duração nem contagens.
-  Evidência: `_templates/v8/v8/partials/cms/dados_do_video.html:3`, `cmj/cms/services/s_videos.py:121`.
+  Evidência: `_templates/v8/v8/partials/cms/dados_do_video.html:3`,
+  `cmj/cms/services/s_videos.py::LeitorDoVideo.ler`.
 - CMS-VID-023 [implementado] A seção sem vídeo mostra o aviso de que não há vídeos, e as seções logo
   abaixo que o usuário lê aparecem como links, como na listagem de seção (`listagem.md`,
   CMS-LIS-024). A trilha é Início, as seções acima e a seção, por último e sem link.
-  Evidência: `_templates/v8/v8/cms/videos.html:25`, `cmj/cms/services/s_listagem.py:269`, `cmj/cms/services/s_pagina_tela.py:91`.
+  Evidência: `_templates/v8/v8/cms/videos.html:25`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.subsecoes`,
+  `cmj/cms/services/s_pagina_tela.py::TrilhaDasSecoes.niveis_da_secao`.
 - CMS-VID-024 [implementado] A página restrita aparece na lista, marcada como restrita, só para quem
   a lê.
-  Evidência: `cmj/cms/services/s_videos.py:343`, `_templates/v8/v8/partials/cms/cartao_de_video.html:7`.
+  Evidência: `cmj/cms/services/s_videos.py::MontadorDeVideos.cartoes`,
+  `_templates/v8/v8/partials/cms/cartao_de_video.html:7`.
 
 ## Requisitos de segurança
 
@@ -140,28 +152,35 @@ de `docs/specs/README.md`.
 - CMS-VID-030 [implementado] A seção e as páginas são buscadas pelos serviços delas, com o usuário
   da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta. O registro do
   vídeo só é lido por meio de uma página que o usuário lê. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_videos.py:306`, `cmj/cms/services/s_listagem.py:183`, `cmj/cms/services/s_videos.py:232`.
+  Evidência: `cmj/cms/services/s_videos.py::MontadorDeVideos.montar`,
+  `cmj/cms/services/s_listagem.py::LocalizadorDeSecao.secao_de`,
+  `cmj/cms/services/s_videos.py::RetratosDeVideo.de`.
 - CMS-VID-031 [implementado] Do registro do vídeo saem só o identificador, a duração, as contagens,
   a miniatura e o estado de transmissão. Quem criou ou alterou o registro, a execução da coleta
   e o restante dos dados guardados não aparecem. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_videos.py:187`, `cmj/cms/services/s_videos.py:74`.
+  Evidência: `cmj/cms/services/s_videos.py::VideosDoCanal`,
+  `cmj/cms/services/s_videos.py::DadosDoVideo`.
 - CMS-VID-032 [implementado] O endereço da miniatura só é usado se for `https` e de um host de uma
   lista fechada, que começa com `i.ytimg.com`. Fora disso o cartão sai sem imagem. O endereço do
   player segue `incorporacao.md`, CMS-INC-020. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_videos.py:48`, `cmj/cms/services/s_videos.py:163`.
+  Evidência: `cmj/cms/services/s_videos.py::MiniaturasAceitas`,
+  `cmj/cms/services/s_videos.py::LeitorDoVideo.miniatura`.
 - CMS-VID-033 [implementado] Todo texto vindo do registro do vídeo ou da página sai com escape, e a
   descrição, como texto sem marcação. A duração e as contagens só são exibidas depois de
   conferidas como duração e como número; valor fora do formato não aparece. Item da
   varredura: 4.
-  Evidência: `cmj/cms/services/s_videos.py:139`, `cmj/cms/services/s_videos.py:149`, `_templates/v8/v8/cms/video.html:14`.
+  Evidência: `cmj/cms/services/s_videos.py::LeitorDoVideo.duracao`,
+  `cmj/cms/services/s_videos.py::LeitorDoVideo.contagem`, `_templates/v8/v8/cms/video.html:14`.
 - CMS-VID-034 [implementado] Nenhuma tela do `cms` chama o YouTube nem outro serviço: os dados do
   vídeo são os já guardados pelo app de vídeos. Da requisição só é lido o parâmetro `page`,
   convertido para inteiro antes de qualquer consulta. Itens da varredura: 3 e 6.
-  Evidência: `cmj/cms/views/v_listagem.py:54`, `cmj/cms/services/s_videos.py:182`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`,
+  `cmj/cms/services/s_videos.py::VideosDoCanal`.
 - CMS-VID-035 [implementado] A lista e a página fazem um número fixo de consultas, qualquer que seja
   o número de vídeos, e a lista nunca lê mais de 24 páginas nem os registros de vídeo de outras.
   Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_videos.py:324`, `cmj/cms/services/s_videos.py:296`.
+  Evidência: `cmj/cms/services/s_videos.py::MontadorDeVideos.cartoes`,
+  `cmj/cms/services/s_videos.py::MontadorDeVideos`.
 
 ## Desenho
 

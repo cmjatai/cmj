@@ -88,50 +88,58 @@ As especiais não têm texto de justificativa nestas fontes.
 ### Coleta
 
 - TGV-JUS-001 [implementado] O catálogo ganha as fontes da tabela "Fontes do lote", cada uma depois
-  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py:253`, `cmj/transferegov/coleta/catalogo.py:581`.
+  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-JUS-002 [implementado] O campo de capacidade técnica das justificativas das discricionárias é
-  descartado na captura (D2). Evidência: `cmj/transferegov/coleta/catalogo.py:142`.
+  descartado na captura (D2). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-JUS-003 [implementado] Nos campos de texto do lote (as fontes novas e os campos de texto das
   tabelas acima que já vêm nas capturas principais), o CPF, o e-mail e o telefone escritos no
   texto são trocados por "[CPF omitido]", "[e-mail omitido]" e "[telefone omitido]" na captura,
-  antes do hash: nada disso é guardado (D3). Evidência: `cmj/transferegov/coleta/mascara.py:12`, `cmj/transferegov/coleta/conteudo.py:18`.
+  antes do hash: nada disso é guardado (D3). Evidência:
+  `cmj/transferegov/coleta/mascara.py::MascaraDeDadosPessoais`,
+  `cmj/transferegov/coleta/conteudo.py::ConteudoDaFonte.__init__`.
 
 ### Registro unificado
 
 - TGV-JUS-020 [implementado] O texto e a análise da transferência são registros derivados, apagados
   e refeitos inteiros a cada transformação dela, como as metas (TGV-MET-020) (D4).
-  Evidência: `cmj/transferegov/models/m_unificado.py:458`, `cmj/transferegov/models/m_unificado.py:494`, `cmj/transferegov/unificado/transformador.py:406`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::TextoDaTransferencia`, `cmj/transferegov/models/m_unificado.py::AnaliseDaTransferencia`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.gravar_textos`.
 - TGV-JUS-021 [implementado] Os textos são os da tabela "Textos da transferência", na ordem dela; o
-  texto vazio não entra. Evidência: `cmj/transferegov/unificado/textos.py:49`.
+  texto vazio não entra. Evidência: `cmj/transferegov/unificado/textos.py::Textos`.
 - TGV-JUS-022 [implementado] As análises são as da tabela "Análises da transferência", da mais
-  recente para a mais antiga, com as sem data no fim e desempate pela chave. Evidência: `cmj/transferegov/unificado/textos.py:140`, `cmj/transferegov/unificado/textos.py:125`.
+  recente para a mais antiga, com as sem data no fim e desempate pela chave. Evidência: `cmj/transferegov/unificado/textos.py::Analises`, `cmj/transferegov/unificado/textos.py::OrdemDasAnalises`.
 - TGV-JUS-023 [implementado] Os textos e as análises ficam fora do histórico campo a campo e fora
-  do texto de busca (D5). Evidência: `cmj/transferegov/unificado/normalizadores.py:157`, `cmj/transferegov/unificado/transformador.py:336`.
+  do texto de busca (D5). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::Normalizador.fontes_de_detalhe`,
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.texto_de_busca`.
 - TGV-JUS-024 [implementado] O normalizador passa à versão 6, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:315`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-JUS-040 [implementado] O dossiê tem a seção "Justificativa", quando há texto, com o rótulo e
   o texto de cada um, e a seção "Análises e pareceres", quando há análise, com a data, o tipo, o
   resultado e o parecer de cada uma, o parecer recolhido (D6). Sem JavaScript, as mesmas seções
-  vêm no HTML. Evidência: `cmj/transferegov/services/s_telas.py:912`, `_templates/v8/v8/partials/transferegov/dossie.html:16`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:108`.
+  vêm no HTML. Evidência: `cmj/transferegov/services/s_telas.py::JustificativaDoDossie`, `_templates/v8/v8/partials/transferegov/dossie.html:16`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:108`.
 
 ## Requisitos de segurança
 
 - TGV-JUS-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. Os textos saem
   só pelo dossiê, que exige a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal (TGV-TEL-002), e os
   models novos seguem o serviço dos registros do app (TGV-COL-006). Item da varredura: 1.
-  Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:458`.
+  Evidência: `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`,
+  `cmj/transferegov/models/m_unificado.py::TextoDaTransferencia`.
 - TGV-JUS-061 [implementado] Os nomes e cargos dos responsáveis pelas análises (fundo a fundo e
   especiais) não são coletados, a capacidade técnica é descartada e CPF, e-mail e telefone no
   texto são mascarados na captura (TGV-JUS-002 e 003). Itens da varredura: 2 e 5.
-  Evidência: `cmj/transferegov/coleta/catalogo.py:142`, `cmj/transferegov/coleta/mascara.py:12`.
+  Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`,
+  `cmj/transferegov/coleta/mascara.py::MascaraDeDadosPessoais`.
 - TGV-JUS-062 [implementado] Os textos e os pareceres são texto puro, nunca marcados como HTML
   seguro, com as quebras de linha da fonte mostradas como texto (TGV-ROT-022). Item da varredura:
   4. Evidência: `_templates/v8/v8/partials/transferegov/dossie.html:19`.
 - TGV-JUS-063 [implementado] O dossiê lê os textos e as análises de uma transferência num número
-  fixo de consultas. Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:701`.
+  fixo de consultas. Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`.
 
 ## Riscos de segurança
 

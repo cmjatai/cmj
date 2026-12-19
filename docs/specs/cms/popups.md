@@ -32,7 +32,7 @@ continuam com a view e o template do portal atual (`docs/specs/v8/portal.md`, V8
 o `popups.html` não confere a troca: a janela aparece nelas do mesmo jeito.
 
 O que entra é decidido pelo filtro `caixa_publicacao_popup`
-(`cmj/sigad/templatetags/sigad_filters.py:104`):
+(`cmj/sigad/templatetags/sigad_filters.py::caixa_publicacao_popup`):
 
 - com o cookie `popup_closed`, ou com o parâmetro `popup` no endereço, não mostra nada
   (linha 109);
@@ -40,10 +40,11 @@ O que entra é decidido pelo filtro `caixa_publicacao_popup`
   documentos dela na ordem em que as relações com a caixa foram criadas (linha 129), deixando
   de fora os que estão nos cookies `popup_viewed_<n>` (linhas 112 a 115). O formulário da caixa
   apaga as relações e as recria a cada gravação, na ordem da data de publicação dos documentos,
-  da mais antiga para a mais nova (`cmj/sigad/forms.py:401` e 453, `cmj/sigad/models.py:1328`).
-  A ordem da caixa, que a tela de detalhe ajusta (`cmj/sigad/views.py:1661`), não conta: logo
-  depois da gravação, ela vai do documento de número mais alto para o mais baixo
-  (`cmj/sigad/models.py:1900`), quase a inversa da do popup;
+  da mais antiga para a mais nova (`cmj/sigad/forms.py:401` e 453,
+  `cmj/sigad/models.py::Documento.Meta`). A ordem da caixa, que a tela de detalhe ajusta
+  (`cmj/sigad/views.py::CaixaPublicacaoCrud.DetailView.get`), não conta: logo depois da gravação,
+  ela vai do documento de número mais alto para o mais baixo
+  (`cmj/sigad/models.py::CaixaPublicacaoRelationship.Meta`), quase a inversa da do popup;
 - de cada documento busca a primeira imagem, numa consulta por documento (linha 144);
 - não confere visibilidade, data de início, data de fim nem a marca de listagem: um aviso com
   início marcado para depois aparece na hora. Qualquer erro vira "nada a mostrar" (linha 155),

@@ -8,10 +8,10 @@ Quando ler: Antes de criar unicidade num model ou de mexer em `CmjCleanMixin` e
 `UniqueConstraint(nulls_distinct=False)`.
 
 O `unique_together` do Django e o índice único do PostgreSQL tratam dois valores nulos como
-diferentes. O `CmjCleanMixin` (`cmj/mixins.py:286-317`) tratava como iguais, numa consulta no
-`clean()`. Desde o Django 5.0, a `UniqueConstraint` com `nulls_distinct=False` faz o mesmo no
-banco (`UNIQUE NULLS NOT DISTINCT`, PostgreSQL 15 ou mais novo) e na validação do Django e do
-DRF. Esta spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE-015
+diferentes. O `CmjCleanMixin` (`cmj/mixins.py::CmjCleanMixin`) tratava como iguais, numa consulta no
+`clean()`. Desde o Django 5.0, a `UniqueConstraint` com `nulls_distinct=False` faz o mesmo no banco
+(`UNIQUE NULLS NOT DISTINCT`, PostgreSQL 15 ou mais novo) e na validação do Django e do DRF. Esta
+spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE-015
 (`docs/specs/core/trecho.md`), onde está a decisão (D5).
 
 ## Escopo
@@ -22,8 +22,8 @@ DRF. Esta spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE
   - o form do vínculo no CRUD do diário (`VinculoDocDiarioOficialForm`);
   - a API gerada dos dois models;
   - quem grava pelo ORM: a classificação por IA grava o metadado de um objeto
-    (`cmj/utils/genia/classificacao.py:139-158`), e o diário vincula as certidões
-    (`cmj/diarios/views.py:141-150`).
+    (`cmj/utils/genia/classificacao.py::IAClassificacaoMateriaService`), e o diário vincula as
+    certidões (`cmj/diarios/views.py::DiarioOficialCrud.DetailView.associar_certidoes`).
 - **Legado tocado:** só o `Meta` dos dois models. Quem grava pelo ORM já confere a existência
   antes de criar, nos dois pontos acima, e não conta com a recusa do `clean`.
 
@@ -38,13 +38,14 @@ DRF. Esta spec registra a troca, model a model. A do `core.Trecho` é a CORE-TRE
 - CORE-UNI-001 [implementado] Há um metadado por objeto (`content_type`, `object_id`), e o campo
   vazio conta como valor. A regra é uma `UniqueConstraint` com `nulls_distinct=False`, garantida
   pelo banco e pela validação do Django e do validador que o DRF tira dela, no lugar do
-  `unique_together` com o `CmjCleanMixin`. Evidência: `sapl/base/models.py:477-486`,
+  `unique_together` com o `CmjCleanMixin`. Evidência: `sapl/base/models.py::Metadata.Meta`,
   `sapl/base/migrations/0004_alter_metadata_unique_together_and_more.py:1-26`.
 - CORE-UNI-002 [implementado] Há um vínculo por documento (`object_id`, `content_type`) e diário,
   e o campo vazio conta como valor, pela mesma `UniqueConstraint`. O form do vínculo recusa com a
   mensagem de sempre, "Documento Já Registrado no Diário", porque o erro da restrição mantém o
-  código `unique_together` que o form traduz (`cmj/diarios/forms.py:77-81`). Evidência:
-  `cmj/diarios/models.py:130-139`,
+  código `unique_together` que o form traduz
+  (`cmj/diarios/forms.py::VinculoDocDiarioOficialForm.Meta`). Evidência:
+  `cmj/diarios/models.py::VinculoDocDiarioOficial.Meta`,
   `cmj/diarios/migrations/0003_alter_vinculodocdiariooficial_unique_together_and_more.py:1-26`.
 
 ## Requisitos de segurança

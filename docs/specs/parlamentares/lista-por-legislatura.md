@@ -151,7 +151,8 @@ filtro por legislatura e em forma de tabela: é outra tela, pública, que contin
   cadastro dos cargos. A sessão com duas Mesas no mesmo período deixa os dois presidentes no meio,
   e a Mesa sem presidente não destaca ninguém. Pedido do responsável em 2026-12-12: a ordem pelo
   nome do cargo punha o secretário no meio, e o destaque era da posição. Evidência:
-  `cmj/sigad/views.py:968`, `cmj/sigad/views.py:1099`,
+  `cmj/sigad/views.py::PathParlamentarView.get_context_data`,
+  `cmj/sigad/views.py::PathParlamentarView._presidente_ao_centro`,
   `_templates/v2018/path/path_parlamentares.html:72`,
   `_frontend/v2018/src/__globals/2018/scss/apps/__app_parlamentares.scss:111`.
 

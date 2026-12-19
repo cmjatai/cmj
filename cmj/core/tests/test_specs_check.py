@@ -11,7 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from cmj.core.services.s_specs_check import checar, filtrar_por_spec, ids_citados
+from cmj.core.services.s_specs_check import (
+    SimbolosDoPython,
+    checar,
+    filtrar_por_spec,
+    ids_citados,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -173,6 +178,115 @@ def test_evidencia_ausente_inexistente_ou_fora_do_arquivo(repo):
     achados = checar(repo)
     assert codigos(achados) == ["SPEC-EVID"] * 4
     assert any("fora do arquivo (10 linhas)" in a.mensagem for a in achados)
+
+
+MODULO = """\
+import functools
+
+LIMITE = 10
+PRAZO: int = 5
+a, b = 1, 2
+
+if LIMITE:
+
+    def condicional():
+        pass
+
+
+@functools.cache
+def funcao():
+    local = 1
+
+    class Interna:
+        pass
+
+    return local
+
+
+async def assincrona():
+    pass
+
+
+class Classe:
+    campo = 1
+
+    class Meta:
+        pass
+
+    @property
+    def nome(self):
+        return 1
+
+    @nome.setter
+    def nome(self, valor):
+        def ajuda():
+            pass
+"""
+
+
+@pytest.mark.parametrize(
+    "simbolo",
+    [
+        "funcao",
+        "assincrona",
+        "condicional",
+        "Classe",
+        "Classe.Meta",
+        "Classe.nome",  # definido duas vezes: a propriedade e o setter
+        "Classe.nome.ajuda",
+        "funcao.Interna",
+        "LIMITE",
+        "PRAZO",
+    ],
+)
+def test_evidencia_por_simbolo_que_existe(repo, simbolo):
+    escrever(repo, "app/modulo.py", MODULO)
+    spec(repo, f"- TST-CAP-001 [observado] A. Evidência: `app/modulo.py::{simbolo}`.\n")
+    assert checar(repo) == []
+
+
+@pytest.mark.parametrize(
+    "simbolo",
+    [
+        "sumiu",
+        "Classe.sumiu",
+        "Meta",  # o aninhado exige o nome de fora
+        "Interna",
+        "funcao.local",
+        "Classe.campo",  # atributo de classe não é símbolo: cita-se a classe
+        "a",
+    ],
+)
+def test_evidencia_por_simbolo_que_nao_existe(repo, simbolo):
+    escrever(repo, "app/modulo.py", MODULO)
+    spec(repo, f"- TST-CAP-001 [observado] A. Evidência: `app/modulo.py::{simbolo}`.\n")
+    achados = checar(repo)
+    assert codigos(achados) == ["SPEC-EVID"]
+    assert f"app/modulo.py::{simbolo}: o símbolo não existe" in achados[0].mensagem
+
+
+def test_evidencia_por_simbolo_so_vale_em_python_que_compila(repo):
+    escrever(repo, "app/quebrado.py", "def funcao(:\n")
+    escrever(repo, "app/tela.js", "function funcao() {}\n")
+    spec(
+        repo,
+        """\
+        - TST-CAP-001 [observado] `app/quebrado.py::funcao`
+        - TST-CAP-002 [observado] `app/tela.js::funcao`
+        - TST-CAP-003 [observado] `app/sumiu.py::funcao`
+        """,
+    )
+    achados = checar(repo)
+    assert codigos(achados) == ["SPEC-EVID"] * 3
+    assert "arquivo inexistente: app/sumiu.py" in achados[2].mensagem
+
+
+def test_simbolo_vai_do_primeiro_decorador_ao_fim(repo):
+    escrever(repo, "app/modulo.py", MODULO)
+    simbolos = {s.nome: s for s in SimbolosDoPython(repo).do_arquivo("app/modulo.py")}
+    linhas = MODULO.splitlines()
+    assert linhas[simbolos["funcao"].inicio - 1] == "@functools.cache"
+    assert linhas[simbolos["funcao"].fim - 1] == "    return local"
 
 
 def test_risco_seg_no_master_e_sem_duvida(repo):

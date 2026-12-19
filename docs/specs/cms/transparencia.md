@@ -117,43 +117,47 @@ Transparência e de 86 a 91 KB nas demais.
 
 - CMS-TRA-001 [implementado] O endereço da seção de apresentação Transparência sem página de capa tem
   o tipo `secao:transparencia` e é atendido pela tela da Transparência. A seção com página de
-  capa abre a página de capa, como hoje. Evidência: `cmj/cms/services/s_caminhos.py:114`, `cmj/cms/views/v_ligados.py:70`.
+  capa abre a página de capa, como hoje. Evidência:
+  `cmj/cms/services/s_caminhos.py::ResolvedorDeCaminhos._resolver`,
+  `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-TRA-002 [implementado] A seção com destino de redirecionamento leva a ele, como as demais seções
   (`listagem.md`, CMS-LIS-007), e quem não lê a seção recebe a resposta de endereço inexistente
-  do v8. Evidência: `cmj/cms/views/v_listagem.py:46`, `cmj/cms/views/v_listagem.py:48`.
+  do v8. Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-TRA-003 [implementado] O tipo é um só para as quatro raízes e para as categorias delas: ligá-lo
-  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py:96`.
+  abre todas, sem exceção por endereço. Evidência: `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 
 ### Árvore da tela
 
 - CMS-TRA-010 [implementado] A árvore da tela vem da navegação pronta do usuário (`navegacao.md`,
   CMS-NAV-050). Se a seção é a raiz de uma navegação, a árvore é a navegação inteira. Se não é,
   vale o primeiro item que aponta a seção e tem itens abaixo, procurado fora do menu geral, na
-  ordem das navegações e da árvore, e a árvore são os itens abaixo dele. Evidência: `cmj/cms/services/s_transparencia.py:135`.
+  ordem das navegações e da árvore, e a árvore são os itens abaixo dele. Evidência:
+  `cmj/cms/services/s_transparencia.py::RaizDaTransparencia`.
 - CMS-TRA-011 [implementado] Se a seção fica sem árvore, ou se a árvore sai vazia para o usuário, a
   tela mostra o título e o aviso "Não há itens nesta seção.", sem erro. Evidência: `_templates/v8/v8/cms/transparencia.html:29`.
 - CMS-TRA-012 [implementado] Os itens finais aparecem agrupados pela categoria mais próxima, que é o
   item com itens abaixo, na ordem da árvore. Os itens finais logo abaixo da raiz vêm primeiro, sem
   título de grupo. O título de cada grupo é o rótulo da categoria, com link para o alvo dela.
-  Evidência: `cmj/cms/services/s_transparencia.py:178`, `_templates/v8/v8/partials/cms/transparencia_grupos.html:4`.
+  Evidência: `cmj/cms/services/s_transparencia.py::ConteudoEmArvore`,
+  `_templates/v8/v8/partials/cms/transparencia_grupos.html:4`.
 - CMS-TRA-013 [implementado] O atalho que está em duas categorias aparece nas duas, cada vez sob a sua.
-  Evidência: `cmj/cms/services/s_transparencia.py:187`.
+  Evidência: `cmj/cms/services/s_transparencia.py::ConteudoEmArvore.grupos`.
 - CMS-TRA-014 [implementado] A tela tem o menu de categorias da navegação de onde veio a árvore: a
   raiz e as categorias, aninhadas, cada uma com link para o alvo dela. A categoria da tela atual,
   ou a raiz na tela da raiz, sai marcada como a página atual. Em tela estreita, o menu vem antes
   da lista. A categoria cuja seção tem destino leva a ele, como qualquer link para a seção; os
-  itens dela aparecem na tela da raiz. Evidência: `cmj/cms/services/s_transparencia.py:269`, `_templates/v8/v8/partials/cms/transparencia_menu.html:4`.
+  itens dela aparecem na tela da raiz. Evidência: `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.menu`, `_templates/v8/v8/partials/cms/transparencia_menu.html:4`.
 - CMS-TRA-015 [implementado] A categoria é escolhida pelo endereço, porque cada categoria é uma seção
   com tela própria. A tela não lê o parâmetro `categoria`: o pedido que o traz é atendido como se
-  ele não existisse (D2). Evidência: `cmj/cms/views/v_transparencia.py:25`.
+  ele não existisse (D2). Evidência: `cmj/cms/views/v_transparencia.py::TransparenciaDoCmsView.get`.
 - CMS-TRA-016 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por último
   e sem link (`trilhas.md`, CMS-TRI-017). O título da tela e o do documento são o da seção.
-  Evidência: `cmj/cms/views/v_listagem.py:74`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-TRA-017 [implementado] As categorias do Acesso Rápido seguem a regra geral e mostram a árvore
   da navegação dele. O conteúdo principal da tela é trocável por navegação: a árvore é o padrão,
   e a página da raiz do Acesso Rápido mostra o bloco de abas e cartões da D17
   (`acesso-rapido.md`, CMS-ARS-020) (D1).
-  Evidência: `cmj/cms/services/s_transparencia.py:216`.
+  Evidência: `cmj/cms/services/s_transparencia.py::ConteudosDaTransparencia`.
 
 ### Cartão
 
@@ -165,12 +169,12 @@ Transparência e de 86 a 91 KB nas demais.
 
   Antes do rótulo vem o ícone guardado no atalho, do Font Awesome, escrito como SVG no HTML
   (`docs/specs/v8/fontawesome.md`, V8-FA-010; D7, revista em 2026-12-05). O atalho sem ícone, ou
-  com nome que o pacote não tem, fica só com o rótulo. Evidência: `cmj/cms/services/s_transparencia.py:321`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:4`.
+  com nome que o pacote não tem, fica só com o rótulo. Evidência: `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.cartao`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:4`.
 - CMS-TRA-021 [implementado] O subtítulo e a descrição saem só pela tag de HTML do `cms`, que aplica a
-  política de HTML. O rótulo e o código saem com escape. Evidência: `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:7`, `cmj/cms/migrador/navegacao.py:446`.
+  política de HTML. O rótulo e o código saem com escape. Evidência: `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:7`, `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes._atalho`.
 - CMS-TRA-022 [implementado] O link do cartão leva direto ao alvo do atalho: a seção, a página, o
   caminho do portal ou o endereço externo. Ele não passa pelo endereço antigo da classe, que
-  continua redirecionando (`navegacao.md`, CMS-NAV-013). Evidência: `cmj/cms/services/s_navegacao.py:299`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:5`.
+  continua redirecionando (`navegacao.md`, CMS-NAV-013). Evidência: `cmj/cms/services/s_navegacao.py::MontadorDeNavegacao._do_atalho`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:5`.
 - CMS-TRA-023 [implementado] O link para fora do portal abre em outra aba, sem dar à página aberta
   acesso à do portal, como no menu e no mapa do site. Evidência: `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:5`.
 - CMS-TRA-024 [implementado] A tela não tem link de operador: nem o de administrar a classe, nem o de
@@ -185,14 +189,17 @@ Transparência e de 86 a 91 KB nas demais.
   navegação inteira; na de uma categoria, só nela. Os campos procurados são o rótulo, o
   subtítulo, a descrição sem marcação e o código de transparência. O texto é dividido em
   palavras, sem acento e sem diferença de maiúsculas, e todas as palavras têm de aparecer, como na
-  busca textual padrão do projeto (D4). Evidência: `cmj/cms/services/s_transparencia.py:156`, `cmj/cms/services/s_transparencia.py:299`.
+  busca textual padrão do projeto (D4). Evidência:
+  `cmj/cms/services/s_transparencia.py::ItemComAsPalavras`,
+  `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.buscar`.
 - CMS-TRA-032 [implementado] O resultado lista os itens na ordem da árvore, cada um com o rótulo da
   categoria dele. O atalho que está em duas categorias sai uma vez só, com a primeira. A tela
   diz quantos itens foram achados; sem nenhum, mostra o aviso de que nada foi achado para o texto
-  buscado. O menu de categorias continua na tela. Evidência: `cmj/cms/services/s_transparencia.py:299`, `_templates/v8/v8/cms/transparencia.html:20`.
+  buscado. O menu de categorias continua na tela. Evidência: `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.buscar`, `_templates/v8/v8/cms/transparencia.html:20`.
 - CMS-TRA-033 [implementado] O texto buscado vale até 100 caracteres, sem espaços nas pontas e sem
   caracteres de controle; o que passa disso é cortado. Texto vazio, ou só com espaços, dá a tela
-  sem busca. Nenhum texto faz a tela responder erro. Evidência: `cmj/cms/services/s_transparencia.py:30`.
+  sem busca. Nenhum texto faz a tela responder erro. Evidência:
+  `cmj/cms/services/s_transparencia.py::TextoDaBusca`.
 - CMS-TRA-034 [implementado] O campo de busca volta preenchido com o texto buscado. Evidência: `_templates/v8/v8/cms/transparencia.html:9`.
 
 ### Documentos marcados como PNTP
@@ -201,10 +208,13 @@ Transparência e de 86 a 91 KB nas demais.
   atalho para a página dele, logo abaixo do item da classe do documento, depois das classes, em
   cada navegação em que a classe está. Na navegação em que a classe aparece mais de uma vez, o
   documento fica só sob a primeira. Como qualquer item, o da página que o usuário não lê não é
-  entregue (D5). Evidência: `cmj/cms/migrador/navegacao.py:339`, `cmj/cms/migrador/origem.py:388`.
+  entregue (D5). Evidência: `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes._documentos`,
+  `cmj/cms/migrador/origem.py::LeitorDaOrigem.relacoes`.
 - CMS-TRA-041 [implementado] O item do documento é achado pela origem, e a cópia é repetível: o
   documento que perde a marca ou deixa de ser público perde o item. A mudança avança a versão do
-  transformador (`migrador.md`, CMS-MIG-025). Evidência: `cmj/cms/migrador/gravacao.py:1049`, `cmj/cms/migrador/projecao.py:22`.
+  transformador (`migrador.md`, CMS-MIG-025). Evidência:
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`,
+  `cmj/cms/migrador/projecao.py::VERSAO_DO_TRANSFORMADOR`.
 
 ### Conferência
 
@@ -213,12 +223,15 @@ Transparência e de 86 a 91 KB nas demais.
   cada uma, compara os itens finais da tela do v8 com a árvore que o portal atual monta para a
   mesma classe, lida sem o cache da página: rótulo e endereço de cada item, na ordem. O endereço
   antigo de uma classe conta pelo destino do caminho de redirecionamento dele.
-  Evidência: `cmj/cms/conferencia/transparencia.py:58`, `cmj/cms/conferencia/transparencia.py:202`.
+  Evidência: `cmj/cms/conferencia/transparencia.py::ArvoreDoPortalAtual`,
+  `cmj/cms/conferencia/transparencia.py::ConferidorDaTransparencia._arvore`.
 - CMS-TRA-051 [implementado] A mesma camada confere, para o anônimo, que a seção restrita responde
   como inexistente no v8 e que a seção com destino leva ao mesmo lugar nos dois portais.
-  Evidência: `cmj/cms/conferencia/transparencia.py:180`, `cmj/cms/conferencia/transparencia.py:186`.
+  Evidência: `cmj/cms/conferencia/transparencia.py::ConferidorDaTransparencia._restrita`,
+  `cmj/cms/conferencia/transparencia.py::ConferidorDaTransparencia._com_destino`.
 - CMS-TRA-052 [implementado] As diferenças esperadas desta spec ficam declaradas na lista da
-  conferência (`conferencia.md`, CMS-CNF-013). Evidência: `cmj/cms/conferencia/transparencia.py:153`.
+  conferência (`conferencia.md`, CMS-CNF-013). Evidência:
+  `cmj/cms/conferencia/transparencia.py::ConferidorDaTransparencia.comparar`.
 
 ## Requisitos de segurança
 
@@ -227,25 +240,29 @@ camada de conferência, pelos sete itens da varredura de `docs/specs/README.md`.
 
 - CMS-TRA-060 [implementado] A seção é buscada pelo serviço dela, com o usuário da requisição. A
   restrita responde como inexistente a quem não a lê, sem título nem destino.
-  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py:46`.
+  Item da varredura: 1. Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-TRA-061 [implementado] A árvore, o menu e a busca usam só os itens que a navegação pronta
   entrega ao usuário. O item inativo e o item cujo alvo ele não lê não aparecem em nenhum deles,
-  nem na contagem do resultado. Item da varredura: 1. Evidência: `cmj/cms/services/s_transparencia.py:251`.
+  nem na contagem do resultado. Item da varredura: 1. Evidência:
+  `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.montar`.
 - CMS-TRA-062 [implementado] O texto buscado nunca entra numa consulta ao banco nem num endereço: é
   comparado em memória com os itens já lidos e volta à tela só com escape.
-  Itens da varredura: 4 e 5. Evidência: `cmj/cms/services/s_transparencia.py:165`.
+  Itens da varredura: 4 e 5. Evidência:
+  `cmj/cms/services/s_transparencia.py::ItemComAsPalavras.atende`.
 - CMS-TRA-063 [implementado] O endereço de cada link vem do registro do atalho, conferido na cópia.
-  Nenhum valor da requisição entra num link. Itens da varredura: 3 e 4. Evidência: `cmj/cms/services/s_transparencia.py:321`.
+  Nenhum valor da requisição entra num link. Itens da varredura: 3 e 4. Evidência:
+  `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.cartao`.
 - CMS-TRA-064 [implementado] A resposta da seção restrita, ou pedida por usuário autenticado, não é
   guardada em cache compartilhado, como a da listagem (`listagem.md`, CMS-LIS-036).
-  Item da varredura: 5. Evidência: `cmj/v8/views.py:122`.
+  Item da varredura: 5. Evidência: `cmj/v8/views.py::responder_pagina`.
 - CMS-TRA-065 [implementado] A tela faz um número fixo de consultas, com ou sem busca, qualquer que
-  seja o número de itens e de navegações. Item da varredura: 7. Evidência: `cmj/cms/services/s_transparencia.py:251`.
+  seja o número de itens e de navegações. Item da varredura: 7. Evidência:
+  `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.montar`.
 - CMS-TRA-066 [implementado] A parte não cria rota na API. Navegação, item e atalho continuam fora do
   que é público na API (`navegacao.md`, CMS-NAV-072). Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 - CMS-TRA-067 [implementado] Só o documento público vira item. O alvo dele é a página do `cms`, cuja
   leitura é conferida a cada pedido, e não um endereço copiado. Item da varredura: 1.
-  Evidência: `cmj/cms/migrador/navegacao.py:369`.
+  Evidência: `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes._atalho_do_documento`.
 
 ## Desenho
 

@@ -190,9 +190,9 @@ desenvolvimento, com a sessão em somente leitura.
 ### Destaque
 
 - CMS-MOD-080 [implementado] O destaque é uma lista nomeada de páginas, com ordem, achada pela chave.
-  Evidência: `cmj/cms/models/m_destaque.py:11`.
+  Evidência: `cmj/cms/models/m_destaque.py::Destaque`.
 - CMS-MOD-081 [implementado] A mesma página não entra duas vezes no mesmo destaque.
-  Evidência: `cmj/cms/models/m_destaque.py:48`.
+  Evidência: `cmj/cms/models/m_destaque.py::ItemDeDestaque.Meta`.
 
 ### Regra de acesso
 

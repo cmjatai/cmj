@@ -65,7 +65,7 @@ Regras de outras specs que mudaram com esta (D9):
   `_templates/v8/v8/layouts/app_sidebar.html:1`, `_templates/v8/v8/layouts/minimal.html:1`.
 - V8-TPL-003 [implementado] Layout cujo nome de arquivo começa com `_` é abstrato: nenhuma página o
   estende. Nenhuma view renderiza direto um arquivo de `v8/layouts/` nem `base_v8.html`. Evidência:
-  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py:289`.
+  `_templates/v8/v8/layouts/_shell.html:3`, `cmj/v8/views.py::FragmentoV8View.dispatch`.
 
 ### Nível 1: base
 
@@ -178,8 +178,8 @@ Regras de outras specs que mudaram com esta (D9):
   CEP, município e UF; telefone; fax; e-mail, num link `mailto:`; e a informação geral. A página
   na web, a sigla, o nome e o código do cadastro não entram (D11). Sem casa cadastrada, a
   localização não sai. O texto do cadastro sai escapado. Evidência:
-  `cmj/v8/services/s_casa.py:99`, `cmj/v8/services/s_casa.py:115`,
-  `cmj/v8/templatetags/v8_tags.py:80`, `_templates/v8/v8/layouts/_shell.html:104`,
+  `cmj/v8/services/s_casa.py::LocalizacaoDaCasa`, `cmj/v8/services/s_casa.py::FonteDaLocalizacao`,
+  `cmj/v8/templatetags/v8_tags.py::v8_localizacao`, `_templates/v8/v8/layouts/_shell.html:104`,
   `_frontend/v8/src/css/temas/oficial/shell.css:1715`.
 - V8-TPL-028 [implementado] Depois da localização, o `footer_info` traz o funcionamento da casa,
   com o texto do rodapé do v2018 (`_templates/v2018/base_footer.html`), sem as quebras de linha
@@ -221,7 +221,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-035 [implementado] Template que mostra uma imagem fixa do frontend, de `src/assets/imgs/`,
   usa a tag `{% v8_imagem 'caminho' %}`, com o caminho escrito no template. Ela dá o endereço do
   build em produção e o da pasta de origem em desenvolvimento. Imagem que é só enfeite continua no
-  CSS. Evidência: `cmj/v8/services/s_imagens.py:25`, `cmj/v8/templatetags/v8_tags.py:316`, `_templates/v8/v8/partials/cms/capa/abertura.html:15`.
+  CSS. Evidência: `cmj/v8/services/s_imagens.py::ImagensDoV8.endereco`, `cmj/v8/templatetags/v8_tags.py::v8_imagem`, `_templates/v8/v8/partials/cms/capa/abertura.html:15`.
 
 ### Includes
 
@@ -259,7 +259,7 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-052 [implementado] A zona SPA é uma página, `v8/paginas/zona.html`, que põe o elemento
   `[data-vue-zone]` no block `content`. O layout dela vem do registro de zonas, e o padrão é
   `app_sidebar`. Evidência: `_templates/v8/v8/paginas/zona.html:1`,
-  `cmj/v8/services/s_global.py:123`, `cmj/v8/views.py:297`.
+  `cmj/v8/services/s_global.py::Zona`, `cmj/v8/views.py::FragmentoV8View.responder_fragmento`.
 - V8-TPL-053 [implementado] `/v8/` usa `landing`, as páginas da demonstração usam `app_sidebar`, e o
   403 e o 404 do v8 usam `app_topbar`, para que a pessoa siga navegando
   (`docs/specs/cms/apelidos-erros.md`, CMS-APE-012). Evidência: `_templates/v8/v8/paginas/inicio.html:1`,
@@ -272,8 +272,10 @@ Regras de outras specs que mudaram com esta (D9):
 - V8-TPL-060 [implementado] O layout de uma página nunca vem da requisição: nem da query string, nem
   do caminho, nem de cabeçalho, nem de cookie. As páginas têm o nome do layout escrito no `extends`.
   O layout de uma zona vem só do registro de zonas, e um nome fora da lista dos quatro impede o
-  projeto de subir. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_global.py:126`,
-  `cmj/v8/views.py:297`, `cmj/v8/urls.py:75`.
+  projeto de subir. Itens da varredura: 3 e 4. Evidência:
+  `cmj/v8/services/s_global.py::Zona.__post_init__`,
+  `cmj/v8/views.py::FragmentoV8View.responder_fragmento`,
+  `cmj/v8/urls.py::urlpatterns_demo_layouts`.
 - V8-TPL-061 [implementado] `#v8-global`, `#v8-messages` e o token CSRF nunca ficam dentro de `{%
   cache %}` nem dentro de um block que layout ou página possa sobrescrever. Item da varredura: 5.
   Evidência: `_templates/v8/base_v8.html:16`, `_templates/v8/v8/shell/menu.html:6`.

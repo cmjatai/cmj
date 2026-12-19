@@ -87,7 +87,7 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
 
 - V2018-EST-020 [observado] O Django lê os chunks pelo `webpack_loader`. Com `DEBUG`, usa
   `dev-webpack-stats.json` se o arquivo existir, e `webpack-stats.json` se não existir. Sem
-  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py:121-131`,
+  `DEBUG`, usa sempre `webpack-stats.json`. Evidência: `cmj/settings/frontend.py::WEBPACK_LOADER`,
   `cmj/settings/frontend.py:174-178`.
 - V2018-EST-021 [observado] `base.html` carrega a entrada `app` em toda página que o estende, e a
   entrada `libsuserauth` só quando o usuário está autenticado. Evidência:
@@ -96,10 +96,11 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   Templates filhos esvaziam o bloco ou trocam o conteúdo de `#app`. Evidência:
   `_templates/v2018/base.html:119-121`, `_templates/v2018/path/path_pntp.html:27-34`.
 - V2018-EST-023 [observado] `/app/<slug>` entrega `app_vue_v2018.html`, que só tem o `#app` e a
-  entrada `app`. Evidência: `cmj/core/urls.py:115`, `cmj/core/views.py:120-121`.
+  entrada `app`. Evidência: `cmj/core/urls.py::urlpatterns`,
+  `cmj/core/views.py::app_vue_view_v2018`.
 - V2018-EST-024 [observado] Os templates de CRUD carregam a entrada cujo nome está em
   `view.crud.frontend`. O padrão é vazio, e só views de `cmj/loa` o definem, com `loa`. Evidência:
-  `sapl/crud/base.py:1091`, `_templates/v2018/crud/form.html:8`.
+  `sapl/crud/base.py::Crud`, `_templates/v2018/crud/form.html:8`.
 - V2018-EST-025 [observado] Toda entrada é pedida por algum template: `construct` em
   `sigad/documento_construct.html`, `compilacao` em `compilacao/base_compilacao.html` e
   `norma/normajuridica_detail.html`, `loa` pelos templates de CRUD. Evidência:
@@ -109,12 +110,12 @@ A spec registra que os módulos existem. Não descreve o que cada um faz.
   `global`, `painel` e `draft`, que não eram entradas, foram removidos (D1).
 - V2018-EST-027 [observado] `/service-worker.js` é servido pelo Django a partir de
   `dist/v2018/service-worker.js`, com `Service-Worker-Allowed: /`. Evidência:
-  `cmj/globalrules/urls.py:16`, `cmj/globalrules/views.py:72-75`.
+  `cmj/globalrules/urls.py::urlpatterns`, `cmj/globalrules/views.py::service_worker_proxy`.
 - V2018-EST-044 [implementado] Com `DEBUG`, a view do service worker tenta antes o dev server, no
   endereço que vem da configuração: `DEV_HOST_NAME` ou, quando o acesso é pela porta publicada do
   container do backend (9099), o container do frontend. O host pedido não entra na URL consultada.
   Sem `DEBUG`, nenhum dev server é consultado. Vale para v2018, v6 e v8. Evidência:
-  `cmj/globalrules/views.py:46-55`.
+  `cmj/globalrules/views.py::service_worker_proxy`.
 - V2018-EST-028 [observado] Sem `DEBUG`, `dist/` do v2018 entra em `STATICFILES_DIRS`, e os arquivos
   saem em `/static/v2018/`. Evidência: `cmj/settings/frontend.py:166-171`.
 

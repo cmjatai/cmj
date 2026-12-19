@@ -23,43 +23,47 @@ repositório e fora desta spec.
 - INFRA-OPS-001 [implementado] O `EndpointRestrictionMiddleware` decide pelo IP do cabeçalho
   `X-Real-IP` e, sem ele, pelo `REMOTE_ADDR`. Responde 403 quando o IP não está em nenhuma faixa de
   `ALLOWED_IPS`, e deixa passar quando está. Evidência:
-  `cmj/middleware/endpoint_restriction.py:32-41`, `cmj/middleware/endpoint_restriction.py:52-65`,
-  `cmj/settings/middleware.py:11`.
+  `cmj/middleware/endpoint_restriction.py::ip_do_cliente`,
+  `cmj/middleware/endpoint_restriction.py::EndpointRestrictionMiddleware.__call__`,
+  `cmj/settings/middleware.py::MIDDLEWARE`.
 - INFRA-OPS-002 [implementado] O `X-Forwarded-For` não entra na decisão. O proxy da frente o repassa
   com `$proxy_add_x_forwarded_for`, e o nginx do container sempre reescreve o `X-Real-IP` com o
-  endereço resolvido pelo `real_ip`. Evidência: `cmj/middleware/endpoint_restriction.py:41`,
-  `docker/nginx/cmj_docker.conf:17-26`.
+  endereço resolvido pelo `real_ip`. Evidência:
+  `cmj/middleware/endpoint_restriction.py::ip_do_cliente`, `docker/nginx/cmj_docker.conf:17-26`.
 - INFRA-OPS-003 [implementado] IP que não é um endereço válido, ou ausente, recebe 403. Evidência:
-  `cmj/middleware/endpoint_restriction.py:66-68`.
+  `cmj/middleware/endpoint_restriction.py::EndpointRestrictionMiddleware.__call__`.
 - INFRA-OPS-004 [implementado] O middleware compara `request.path` de forma exata com
   `RESTRICTED_ENDPOINTS`: `/metrics` e as rotas de saúde e versão com e sem barra final. Qualquer
-  outro caminho segue sem checagem. Evidência: `cmj/middleware/endpoint_restriction.py:19-27`,
-  `cmj/middleware/endpoint_restriction.py:52`.
+  outro caminho segue sem checagem. Evidência:
+  `cmj/middleware/endpoint_restriction.py::RESTRICTED_ENDPOINTS`,
+  `cmj/middleware/endpoint_restriction.py::EndpointRestrictionMiddleware.__call__`.
 - INFRA-OPS-005 [observado] O nginx do container repete a restrição com `allow` para as mesmas
   faixas de `ALLOWED_IPS` e `deny all` em `/metrics`, em `/health`, `/ready` e `/version` (com ou
   sem barra final) e em `/nginx_status`, sem `access_log`. Evidência:
   `docker/nginx/cmj_docker.conf:102-112`, `docker/nginx/cmj_docker.conf:114-124`.
 - INFRA-OPS-006 [implementado] As rotas reais, `/metrics`, `/health/`, `/ready/` e `/version/`,
-  respondem 403 a IP público. Evidência: `cmj/urls.py:101-104`,
-  `cmj/middleware/endpoint_restriction.py:19-27`.
+  respondem 403 a IP público. Evidência: `cmj/urls.py::urlpatterns_all`,
+  `cmj/middleware/endpoint_restriction.py::RESTRICTED_ENDPOINTS`.
 - INFRA-OPS-007 [implementado] `/health/`, `/ready/` e `/version/` informam a versão de
   `PORTALCMJ_VERSION` e, para a rede privada, `/health/` e `/version/` respondem 200 (`/ready/`
-  responde 503 quando o banco ou o cache falham). Evidência: `cmj/api/views_health.py:39`,
-  `cmj/api/views_health.py:81`, `cmj/api/views_health.py:113`, `cmj/settings/project.py:117`.
+  responde 503 quando o banco ou o cache falham). Evidência:
+  `cmj/api/views_health.py::HealthzView.get`, `cmj/api/views_health.py::ReadyzView.get`,
+  `cmj/api/views_health.py::AppzVersionView.get`, `cmj/settings/project.py::PORTALCMJ_VERSION`.
 - INFRA-OPS-008 [implementado] `ALLOWED_IPS` aceita só loopback (`127.0.0.1` e `::1`) e as redes
   privadas `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `fc00::/7`. Evidência:
-  `cmj/middleware/endpoint_restriction.py:8-15`.
+  `cmj/middleware/endpoint_restriction.py::ALLOWED_IPS`.
 - INFRA-OPS-009 [acordado] Sem o nginx do container na frente (runserver do dev, por exemplo), o
   `X-Real-IP` vem do próprio cliente. Fica assim: na produção e na produção simulada o nginx do
   container está sempre na frente e reescreve o cabeçalho. Evidência:
-  `cmj/middleware/endpoint_restriction.py:41`.
+  `cmj/middleware/endpoint_restriction.py::ip_do_cliente`.
 - INFRA-OPS-010 [implementado] O `/ready/` também confere o broker do Celery: no processo que
   atende a requisição, pega um producer do pool (`producer_or_acquire`, o caminho de um envio de
   tarefa pelas telas) e conecta ao broker, sem publicar mensagem. Se falhar, responde 503, com a
   mensagem genérica de erro no JSON. O `docker/deploy.sh` só troca o tráfego para a cor nova
   depois de um 200 do `/ready/`: um pool de conexões quebrado nos workers aborta o deploy, como o
   que tirou do ar o login e as gravações em 2026-11-30. Evidência:
-  `cmj/api/views_health.py:74`, `cmj/core/services/s_saude.py:36-44`, `docker/deploy.sh:183-191`.
+  `cmj/api/views_health.py::ReadyzView.get`,
+  `cmj/core/services/s_saude.py::VerificacaoDoBroker.__call__`, `docker/deploy.sh:183-191`.
 
 ## Riscos de segurança
 

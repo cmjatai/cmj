@@ -61,13 +61,15 @@ como dado.
 ### Rota e acesso à tela
 
 - PADM-PSQ-001 [observado] A rota é `/doc`, sem barra final; `/doc/` não é desta tela e cai na
-  captura de endereços do CMS. Evidência: `sapl/protocoloadm/urls.py:40-50`, `cmj/urls.py:95`,
-  `sapl/protocoloadm/views.py:609-611`; rotas resolvidas (executado).
+  captura de endereços do CMS. Evidência:
+  `sapl/protocoloadm/urls.py::urlpatterns_documento_administrativo`, `cmj/urls.py::urlpatterns_all`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.get_url_regex`; rotas resolvidas
+  (executado).
 - PADM-PSQ-002 [observado] A tela responde a qualquer pessoa, com ou sem login: nenhuma classe da
   herança confere permissão, e a `permission_required` declarada não é usada. A permissão de
   listar entra só na regra de acesso, para dizer quem é operador (PADM-ACS-038). Evidência:
-  `sapl/protocoloadm/views.py:559-568`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:50-56`.
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::AcessoAosDocumentos.ids_do_operador`.
 - PADM-PSQ-003 [retirada] Substituída por PADM-PSQ-054.
 
 ### Formulário
@@ -78,15 +80,16 @@ como dado.
 - PADM-PSQ-007 [retirada] Substituída por PADM-PSQ-061.
 - PADM-PSQ-008 [observado] A situação aceita pelo parâmetro `tas` é um dos status de tramitação
   das áreas da pesquisa (PADM-PSQ-054) que têm `filtro` ligado. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:863-870`, `sapl/protocoloadm/forms_pesquisa.py:144`.
+  `sapl/protocoloadm/services/s_pesquisa.py::OpcoesDaPesquisa.situacoes`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.definir_escolhas`.
 - PADM-PSQ-009 [retirada] Substituída por PADM-PSQ-065.
 - PADM-PSQ-010 [observado] O select de localização atual, que só aparece para o operador
   (PADM-PSQ-066), traz todas as unidades de tramitação, sem recorte por área. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:872-877`,
-  `sapl/protocoloadm/forms_pesquisa.py:145-147`.
+  `sapl/protocoloadm/services/s_pesquisa.py::OpcoesDaPesquisa.localizacoes`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.definir_escolhas`.
 - PADM-PSQ-011 [observado] Os períodos usam dois campos de data cada, com os parâmetros `data_0` e
   `data_1`, e `data_vencimento_0` e `data_vencimento_1`. Evidência:
-  `sapl/protocoloadm/forms_pesquisa.py:82-85`.
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm`.
 
 ### Filtros
 
@@ -118,9 +121,9 @@ como dado.
 
 - PADM-PSQ-029 [retirada] Substituída por PADM-PSQ-055.
 - PADM-PSQ-030 [observado] Os links de página e de exportação repetem todos os parâmetros da URL,
-  menos `page`. Evidência: `sapl/protocoloadm/views.py:646-648`,
-  `sapl/protocoloadm/views.py:663`, `_templates/v2018/paginacao.html:6`,
-  `_templates/v2018/crud/format_options.html:8`.
+  menos `page`. Evidência:
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.pagina`,
+  `_templates/v2018/paginacao.html:6`, `_templates/v2018/crud/format_options.html:8`.
 - PADM-PSQ-031 [retirada] Substituída por PADM-PSQ-055.
 - PADM-PSQ-032 [retirada] Substituída por PADM-PSQ-071.
 
@@ -130,7 +133,8 @@ como dado.
 - PADM-PSQ-034 [retirada] Substituída por PADM-PSQ-072.
 - PADM-PSQ-035 [observado] O operador que pesquisa na área dele (PADM-PSQ-054) recebe, acima do
   conteúdo, a lista das áreas de trabalho dele; com `area=publica`, a lista não aparece.
-  Evidência: `sapl/protocoloadm/views.py:621`, `_templates/v2018/base.html:87-95`.
+  Evidência: `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.get`,
+  `_templates/v2018/base.html:87-95`.
 
 ### Cartão do resultado
 
@@ -153,7 +157,7 @@ como dado.
   `protocoloadm.detail_documentoadministrativo`, e só com o envio de e-mail configurado. Os
   documentos de dentro do processo, no cartão, não têm o botão. Evidência:
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:163-165`,
-  `sapl/context_processors.py:22-29`.
+  `sapl/context_processors.py::mail_service_configured`.
 - PADM-PSQ-041 [retirada] Substituída por PADM-PSQ-070.
 - PADM-PSQ-042 [retirada] Substituída por PADM-PSQ-070.
 - PADM-PSQ-043 [retirada] Substituída por PADM-PSQ-070.
@@ -166,7 +170,7 @@ como dado.
   sigla e descrição do tipo, link, epígrafe e assunto. O link é o endereço do detalhe do documento
   (`/doc/<id>`), na coluna "Link para o Processo/Documento", e o assunto sai com as quebras de
   linha em texto. O PDF traz sigla, número, ano, epígrafe e assunto. Evidência:
-  `sapl/protocoloadm/views.py:575-607`.
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView`.
 - PADM-PSQ-047 [retirada] Substituída por PADM-PSQ-074.
 
 ### Pesquisa por processo (acordada em 2026-12-09)
@@ -182,8 +186,8 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   em todas as áreas. Um documento de dentro de um processo nunca é um item solto: quando ele atende
   à pesquisa, o item é o processo de mais alto nível que o contém, com o documento indicado no
   cartão. Substitui PADM-PSQ-023 e 024. Decisão D4. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:286-311`,
-  `sapl/protocoloadm/services/s_pesquisa.py:623-629`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py::ArvoreDosProcessos`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.executar`. Testes:
   `test_documento_de_dentro_que_atende_leva_ao_processo`,
   `test_documento_de_subprocesso_que_atende_leva_a_raiz_de_mais_alto_nivel`,
   `test_documento_de_dentro_de_processo_nunca_e_item`,
@@ -191,28 +195,32 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
 - PADM-PSQ-052 [implementado] O andamento de uma raiz é a data mais recente entre a da última
   atualização dela e as datas de publicação dos documentos de dentro dela, em qualquer nível,
   calculada na consulta. Substitui PADM-PSQ-028. Decisão D5. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:286-307`,
-  `sapl/protocoloadm/services/s_pesquisa.py:660-665`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py::ArvoreDosProcessos.carregar`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.raizes`. Testes:
   `test_andamento_e_a_data_mais_recente_entre_a_raiz_e_os_documentos_de_dentro`,
   `test_andamento_de_raiz_sem_data_de_atualizacao_vem_dos_documentos_de_dentro`.
 - PADM-PSQ-053 [implementado] O formulário de pesquisa está sempre na página, com ou sem
   resultado. Sem nenhum parâmetro, a tela mostra o formulário e as raízes de andamento mais
-  recente. Substitui PADM-PSQ-012. Decisão D17. Evidência: `sapl/protocoloadm/views.py:623-637`,
-  `sapl/protocoloadm/services/s_pesquisa.py:421-424`,
+  recente. Substitui PADM-PSQ-012. Decisão D17. Evidência:
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.get`,
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.texto`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:31-32`. Testes:
   `test_tela_sem_parametros_mostra_o_formulario_e_as_raizes`,
   `test_formulario_fica_na_pagina_com_resultado_e_com_resultado_vazio`.
 - PADM-PSQ-054 [implementado] O operador pesquisa, por padrão, na área dele; `area=publica` troca
   para as áreas públicas. Quem não é operador pesquisa sempre nas públicas. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:581-585`, `sapl/protocoloadm/views.py:618-620`,
-  `sapl/protocoloadm/forms_pesquisa.py:226`. Testes: `test_operador_pesquisa_na_area_dele_por_padrao`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.areas`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.get`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.criterios`. Testes:
+  `test_operador_pesquisa_na_area_dele_por_padrao`,
   `test_servico_escolhe_as_areas_pelo_operador_e_pelo_pedido`,
   `test_quem_nao_e_operador_pesquisa_nas_publicas_e_ignora_o_parametro_area`.
 - PADM-PSQ-055 [implementado] São 20 raízes por página; página fora do intervalo responde 404. O
   total mostra a quantidade de raízes e, quando a pesquisa olha os documentos, a de documentos
   encontrados. Substitui PADM-PSQ-029 e 031. Decisão D19. Evidência:
-  `sapl/protocoloadm/views.py:568`, `sapl/protocoloadm/views.py:641-645`,
-  `sapl/protocoloadm/services/s_pesquisa.py:636-640`. Testes:
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.pagina`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.executar`. Testes:
   `test_pagina_traz_vinte_raizes_e_o_total_de_raizes`, `test_pagina_fora_do_intervalo_responde_404`,
   `test_total_mostra_os_documentos_encontrados_quando_a_pesquisa_olha_os_documentos`,
   `test_total_sem_filtro_de_documento_mostra_so_as_raizes`.
@@ -223,11 +231,12 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   procuradas em qualquer ordem, sem distinguir acentos nem maiúsculas, e todas têm de estar no
   documento, entre epígrafe, assunto, interessado, observação e sigla e descrição do tipo. O
   parâmetro antigo `assunto` vale como `q`. Substitui PADM-PSQ-016 e 017. Decisão D7. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:340-347`,
-  `sapl/protocoloadm/services/s_pesquisa.py:425-435`, `sapl/protocoloadm/forms_pesquisa.py:29-31`.
-  Testes: `test_palavras_em_qualquer_ordem_sem_acento_nem_caixa`,
-  `test_todas_as_palavras_sao_exigidas`, `test_palavra_e_procurada_na_sigla_e_na_descricao_do_tipo`,
-  `test_parametro_assunto_vale_como_q` e outros do arquivo.
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa`,
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.texto`,
+  `sapl/protocoloadm/forms_pesquisa.py::EntradaDaPesquisa.traduzida`. Testes:
+  `test_palavras_em_qualquer_ordem_sem_acento_nem_caixa`, `test_todas_as_palavras_sao_exigidas`,
+  `test_palavra_e_procurada_na_sigla_e_na_descricao_do_tipo`, `test_parametro_assunto_vale_como_q` e
+  outros do arquivo.
 - PADM-PSQ-057 [implementado] A numeração na caixa única é lida assim: "N/AAAA" é número e ano,
   e um número sozinho é só o número. Zeros à esquerda não contam. Cada referência é procurada no
   que está escrito no documento: na epígrafe e, quando traz o ano, também no assunto. O campo
@@ -238,19 +247,20 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   texto recebe só as palavras: um documento que ele acha pelo conteúdo do arquivo também tem de
   trazer a numeração pedida na epígrafe ou no assunto, e uma busca só de numeração não consulta
   o índice. O parâmetro antigo `numero` vale como texto da caixa única. Substitui PADM-PSQ-015 e
-  060. Decisão D6. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:109-133`,
-  `sapl/protocoloadm/services/s_pesquisa.py:136-165`,
-  `sapl/protocoloadm/services/s_pesquisa.py:438-464`,
-  `sapl/protocoloadm/services/s_pesquisa.py:514-544`, `sapl/protocoloadm/forms_pesquisa.py:29-34`.
-  Testes: `test_referencia_casa_pelo_que_esta_escrito_e_nao_pelo_campo_numero`,
+  060. Decisão D6. Evidência: `sapl/protocoloadm/services/s_pesquisa.py::ReferenciaNumerica`,
+  `sapl/protocoloadm/services/s_pesquisa.py::InterpreteDeReferencia`,
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa`,
+  `sapl/protocoloadm/services/s_pesquisa.py::OrdenacaoDaPesquisa`,
+  `sapl/protocoloadm/forms_pesquisa.py::EntradaDaPesquisa.traduzida`. Testes:
+  `test_referencia_casa_pelo_que_esta_escrito_e_nao_pelo_campo_numero`,
   `test_numeracao_da_epigrafe_vale_mais_que_o_numero_do_registro`,
   `test_documento_do_indice_so_entra_com_a_numeracao_pedida`,
   `test_parametro_numero_vale_como_texto_da_caixa_unica` e outros do arquivo.
 - PADM-PSQ-058 [implementado] O conteúdo dos arquivos é procurado no Solr, limitado às áreas da
   pesquisa e a 2.000 documentos por relevância, e soma ao que o banco achou. Com o Solr fora do
   ar, a pesquisa segue pelo banco e a tela avisa que o conteúdo dos arquivos não foi consultado.
-  Decisões D7 e D21. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:180-228`,
-  `sapl/protocoloadm/services/s_pesquisa.py:602-621`,
+  Decisões D7 e D21. Evidência: `sapl/protocoloadm/services/s_pesquisa.py::IndiceDeTexto`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.executar`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:34-38`. Testes:
   `test_indice_soma_ids_ao_que_o_banco_achou`, `test_indice_recebe_so_as_areas_da_pesquisa`,
   `test_indice_fora_do_ar_deixa_o_resultado_do_banco`,
@@ -262,9 +272,9 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   o ano são corrigidos, ela é refeita; a epígrafe escrita por alguém nunca é alterada. Os
   registros que estavam sem epígrafe receberam a padrão por migration, sem mudar a data de
   atualização deles. Decisão do responsável em 2026-12-10. Evidência:
-  `sapl/protocoloadm/models.py:684-685`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:154-210`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:254-258`,
+  `sapl/protocoloadm/models.py::DocumentoAdministrativo.save`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::EpigrafePadrao`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::DocumentoAdministrativoService`,
   `sapl/protocoloadm/migrations/0005_epigrafe_padrao.py:8-51`. Testes:
   `test_documento_gravado_sem_epigrafe_recebe_a_padrao`,
   `test_epigrafe_padrao_acompanha_a_correcao_do_registro`,
@@ -276,16 +286,17 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   a sigla e a descrição do tipo, o protocolo e o interessado, além da epígrafe, do assunto, da
   observação e do conteúdo do arquivo. O número do registro não vai ao índice: a numeração que
   vale é a escrita na epígrafe (PADM-PSQ-057). Vale para cada documento a partir da próxima
-  indexação dele. Evidência: `cmj/search/search_indexes.py:376-387`,
-  `sapl/protocoloadm/models.py:629-642`, `sapl/protocoloadm/models.py:644-646`. Testes:
+  indexação dele. Evidência: `cmj/search/search_indexes.py::DocumentoAdministrativoIndex`,
+  `sapl/protocoloadm/models.py::DocumentoAdministrativo.identificacao_para_busca`,
+  `sapl/protocoloadm/models.py::DocumentoAdministrativo.__str__`. Testes:
   `test_texto_do_indice_traz_a_identificacao_do_documento`,
   `test_texto_do_indice_nao_traz_o_numero_do_registro`,
   `test_numeracao_vai_ao_indice_pela_epigrafe`.
 - PADM-PSQ-059 [implementado] O trecho do arquivo em que as palavras foram achadas aparece no
   cartão, só para documento que o usuário alcança. Decisão D20. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:230-255`,
-  `sapl/protocoloadm/services/s_pesquisa.py:812-818`,
-  `sapl/protocoloadm/services/s_exibicao.py:37-61`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py::IndiceDeTexto.trechos`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PaginaDaPesquisa.trechos`,
+  `sapl/protocoloadm/services/s_exibicao.py::TrechoEncontrado`. Testes:
   `test_indice_de_texto_devolve_o_trecho_destacado_de_cada_documento`,
   `test_trecho_do_arquivo_aparece_no_cartao`,
   `test_trecho_encontrado_escapa_o_html_e_destaca_so_as_marcas` e outros do arquivo.
@@ -298,9 +309,9 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   agrupam os tipos pelos grupos de tipos (PADM-GRP-006) e só trazem tipos com documento nas áreas
   da pesquisa (PADM-PSQ-054), que o usuário alcança. O parâmetro antigo `tipo` vale como
   "Documento". Substitui PADM-PSQ-007 e 018. Decisões D9, D10 e D18. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:359-360`,
-  `sapl/protocoloadm/services/s_pesquisa.py:651-654`,
-  `sapl/protocoloadm/services/s_pesquisa.py:830-853`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.campos`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.raizes`,
+  `sapl/protocoloadm/services/s_pesquisa.py::OpcoesDaPesquisa`. Testes:
   `test_documento_filtra_pelo_tipo_de_qualquer_documento`, `test_processo_filtra_pelo_tipo_da_raiz`,
   `test_parametro_tipo_vale_como_documento`,
   `test_selects_agrupam_os_tipos_e_processo_traz_so_tipos_de_processo` e outros do arquivo.
@@ -308,8 +319,8 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   interessado, número do protocolo, número externo, localização atual e assinatura são conferidos
   em cada documento; a raiz entra no resultado quando ela ou um documento de dentro atende a todos
   os filtros informados. Filtros diferentes combinam com E. Substitui PADM-PSQ-013. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:354-391`,
-  `sapl/protocoloadm/services/s_pesquisa.py:623-627`. Testes:
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.campos`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.executar`. Testes:
   `test_filtro_e_conferido_no_documento`, `test_filtros_sao_conferidos_no_mesmo_documento`,
   `test_raiz_entra_quando_ela_mesma_atende`, `test_dv_filtra_pelo_vencimento_em_relacao_a_hoje` e
   outros do arquivo.
@@ -319,30 +330,33 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   2026-12-10: o parâmetro `tas` continua valendo pela URL, que é como os links dos menus a usam
   (PADM-PSQ-076), e aparece entre as etiquetas dos filtros em uso, com o rótulo "Situação".
   Substitui PADM-PSQ-019 e 039. Decisão D8.
-  Evidência: `sapl/protocoloadm/services/s_pesquisa.py:393-410`,
-  `sapl/protocoloadm/services/s_pesquisa.py:796-810`, `sapl/protocoloadm/forms_pesquisa.py:92`.
-  Testes: `test_ultima_tramitacao_e_a_mais_recente_pela_data`,
-  `test_ultima_tramitacao_desempata_pelo_id`, `test_cartao_mostra_a_ultima_tramitacao`,
+  Evidência: `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.pela_ultima_tramitacao`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PaginaDaPesquisa.ultimas_tramitacoes`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm`. Testes:
+  `test_ultima_tramitacao_e_a_mais_recente_pela_data`, `test_ultima_tramitacao_desempata_pelo_id`,
+  `test_cartao_mostra_a_ultima_tramitacao`,
   `test_situacao_nao_e_campo_do_formulario_e_vale_pela_url` e outros do arquivo.
 - PADM-PSQ-064 [implementado] "Sem assinatura digital" traz todos os documentos que não têm
   assinatura registrada, com ou sem a lista vazia nos metadados. O filtro de assinatura não é
   campo do formulário, por decisão do responsável em 2026-12-10: o parâmetro `signeds` continua
   valendo pela URL e aparece entre as etiquetas dos filtros em uso. Substitui PADM-PSQ-020.
-  Decisão D10. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:381-388`. Testes:
-  `test_filtro_de_assinatura`, `test_filtro_de_assinatura_pela_tela`,
+  Decisão D10. Evidência: `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.campos`.
+  Testes: `test_filtro_de_assinatura`, `test_filtro_de_assinatura_pela_tela`,
   `test_assinatura_nao_e_campo_do_formulario`.
 - PADM-PSQ-065 [implementado] O select de ano traz os anos dos documentos das áreas da pesquisa
   (PADM-PSQ-054), que o usuário alcança. Substitui PADM-PSQ-009. Decisão D9. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:855-861`, `sapl/protocoloadm/forms_pesquisa.py:143`.
-  Teste: `test_anos_sao_so_dos_documentos_das_areas_da_pesquisa`.
+  `sapl/protocoloadm/services/s_pesquisa.py::OpcoesDaPesquisa.anos`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.definir_escolhas`. Teste:
+  `test_anos_sao_so_dos_documentos_das_areas_da_pesquisa`.
 - PADM-PSQ-066 [implementado] Interessado, número do protocolo, número externo e localização
   atual aparecem no formulário só para o operador; todos os filtros continuam valendo pela
   URL, com os nomes de parâmetro de hoje. Valor inválido num campo é ignorado, e o erro aparece
   no campo. O número do registro não é campo nem filtro: o parâmetro `numero` vale como texto da
   caixa única, sem erro (PADM-PSQ-057). Substitui PADM-PSQ-005, 006 e 014. Decisão D10.
-  Evidência: `sapl/protocoloadm/forms_pesquisa.py:120-125`,
-  `sapl/protocoloadm/forms_pesquisa.py:181-192`, `sapl/protocoloadm/forms_pesquisa.py:199-203`,
-  `sapl/protocoloadm/forms_pesquisa.py:29-34`. Testes:
+  Evidência: `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.layout`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.valor`,
+  `sapl/protocoloadm/forms_pesquisa.py::EntradaDaPesquisa.traduzida`. Testes:
   `test_campos_do_operador_so_aparecem_para_o_operador`,
   `test_valor_invalido_e_ignorado_e_o_erro_aparece_no_campo`,
   `test_filtros_do_operador_valem_pela_url_para_quem_nao_e_operador`,
@@ -351,7 +365,8 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   aparecem como atalhos, quando há mais de um grupo ou mais de um ano, e os filtros em uso
   aparecem como etiquetas que os removem. O título calculado pelos filtros deixa de existir.
   Substitui PADM-PSQ-033. Decisões D13 e D22. Evidência:
-  `sapl/protocoloadm/forms_pesquisa.py:253-266`, `sapl/protocoloadm/forms_pesquisa.py:325-345`,
+  `sapl/protocoloadm/forms_pesquisa.py::EtiquetasDosFiltros.lista`,
+  `sapl/protocoloadm/forms_pesquisa.py::AtalhosDaPesquisa`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:40-66`. Testes:
   `test_etiquetas_mostram_os_filtros_em_uso_e_o_endereco_sem_cada_um`,
   `test_atalhos_contam_as_raizes_por_grupo_e_por_ano`,
@@ -369,11 +384,10 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   relevância, andamento mais recente, e data do documento e vencimento, nos dois sentidos, e os
   valores antigos de `o` continuam aceitos. A regra é a mesma em todas as áreas. Substitui
   PADM-PSQ-025 a 027. Decisão D11. Evidência:
-  `sapl/protocoloadm/services/s_pesquisa.py:332-338`,
-  `sapl/protocoloadm/services/s_pesquisa.py:444-464`,
-  `sapl/protocoloadm/services/s_pesquisa.py:610-621`,
-  `sapl/protocoloadm/services/s_pesquisa.py:514-544`,
-  `sapl/protocoloadm/services/s_pesquisa.py:514-544`. Testes: `test_ordem_escolhida`,
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa`,
+  `sapl/protocoloadm/services/s_pesquisa.py::FiltrosDaPesquisa.numeracao`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PesquisaDeDocumentos.executar`,
+  `sapl/protocoloadm/services/s_pesquisa.py::OrdenacaoDaPesquisa`. Testes: `test_ordem_escolhida`,
   `test_relevancia_poe_a_numeracao_na_epigrafe_antes_da_citada_so_no_assunto`,
   `test_relevancia_poe_a_numeracao_antes_dos_do_indice_e_dos_so_do_banco`,
   `test_relevancia_poe_os_do_indice_antes_dos_so_do_banco`,
@@ -393,8 +407,9 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   pesquisa, até 10, ou, quando a pesquisa não olha os documentos, os 5 de publicação mais
   recente; a ordem é da publicação mais recente para a mais antiga, e o que não coube fica a um
   link do processo. `mostrar_anexos` continua aceito e não muda a página. Substitui PADM-PSQ-041 a
-  043. Decisão D12. Evidência: `sapl/protocoloadm/services/s_pesquisa.py:316-322`,
-  `sapl/protocoloadm/services/s_pesquisa.py:786-794`,
+  043. Decisão D12. Evidência:
+  `sapl/protocoloadm/services/s_pesquisa.py::ArvoreDosProcessos.documentos`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PaginaDaPesquisa.escolher`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:201-205`. Testes:
   `test_sem_filtro_de_documento_o_cartao_mostra_os_cinco_mais_recentes`,
   `test_com_filtro_de_documento_o_cartao_mostra_ate_dez_encontrados`,
@@ -403,8 +418,8 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
 - PADM-PSQ-071 [implementado] A listagem não calcula nem grava a quantidade de páginas de arquivo
   nenhum, e a montagem de uma página faz um número fixo de consultas, que não cresce com a
   quantidade de itens nem de documentos por processo. Substitui PADM-PSQ-032 e 045. Decisão D16.
-  Evidência: `sapl/protocoloadm/services/s_pesquisa.py:686-700`,
-  `sapl/protocoloadm/services/s_pesquisa.py:735-749`. Testes:
+  Evidência: `sapl/protocoloadm/services/s_pesquisa.py::DocumentoNoCartao.de`,
+  `sapl/protocoloadm/services/s_pesquisa.py::PaginaDaPesquisa.montar`. Testes:
   `test_pesquisa_e_pagina_fazem_numero_fixo_de_consultas`,
   `test_tela_faz_o_mesmo_numero_de_consultas_com_poucas_e_muitas_raizes`,
   `test_listagem_nao_le_nem_grava_a_quantidade_de_paginas`.
@@ -414,7 +429,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   tela são "Fazer nova pesquisa", que abre `/doc` sem parâmetros, o bloco "Exportar" e "Adicionar
   Documento Administrativo", este para quem tem `protocoloadm.add_documentoadministrativo`.
   Substitui PADM-PSQ-034, 038 e 044. Decisões D14 e D23. Evidência:
-  `sapl/protocoloadm/views.py:667-669`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.pagina`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:84-88`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:121-127`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:14-28`. Testes:
@@ -425,21 +440,22 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
 - PADM-PSQ-078 [implementado] A quantidade de páginas do arquivo de um documento é contada na
   gravação do documento, uma vez, quando ainda não há contagem. A listagem, o detalhe e a página
   do link de compartilhamento só leem o valor gravado: nenhuma delas abre o arquivo nem grava no
-  banco. Evidência: `sapl/protocoloadm/models.py:695`, `sapl/protocoloadm/models.py:699-722`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:133-151`. Testes, em
+  banco. Evidência: `sapl/protocoloadm/models.py::DocumentoAdministrativo.save`,
+  `sapl/protocoloadm/models.py::DocumentoAdministrativo`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::ContagemDePaginas`. Testes, em
   `test_acesso_documentos.py`: `test_contagem_de_paginas_le_o_pdf`,
   `test_gravacao_registra_as_paginas_uma_vez`,
   `test_detalhe_do_documento_nao_grava_a_contagem_de_paginas`.
 - PADM-PSQ-073 [implementado] O assunto é exibido com as marcações `br`, `b`, `strong`, `i`, `em` e
   `a` com endereço `http` ou `https`; qualquer outra marcação sai do texto. Vale na listagem, no
   detalhe, na página do link de compartilhamento e na tela de acompanhamento. Os registros não
-  são alterados. Evidência: `sapl/protocoloadm/services/s_exibicao.py:14-34`,
-  `sapl/protocoloadm/templatetags/docadm_tags.py:8-11`,
+  são alterados. Evidência: `sapl/protocoloadm/services/s_exibicao.py::MarcacaoPermitida`,
+  `sapl/protocoloadm/templatetags/docadm_tags.py::assunto_seguro`,
   `_templates/v2018/protocoloadm/documentoadministrativo_filter.html:141`. Testes:
   `test_marcacao_permitida_fica`, `test_marcacao_nao_permitida_sai`,
   `test_tela_limpa_o_assunto_sem_alterar_o_registro`,
-  `test_detalhe_mostra_o_assunto_com_a_marcacao_permitida` (em `test_acesso_documentos.py`) e
-  outros de `test_pesquisa_documentos.py`.
+  `test_detalhe_mostra_o_assunto_com_a_marcacao_permitida` (em `test_acesso_documentos.py`) e outros
+  de `test_pesquisa_documentos.py`.
 
 #### Exportação e entrada
 
@@ -447,19 +463,22 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
   XLSX, JSON e PDF, pelo `MultiFormatOutputMixin`, com a verificação e o teto de linhas dele. O
   parâmetro antigo `relatorio` vale como pedido do PDF, e o relatório próprio deixa de existir.
   Substitui PADM-PSQ-047; as colunas continuam as da PADM-PSQ-046. Decisão D24. Evidência:
-  `sapl/protocoloadm/views.py:571-573`, `sapl/protocoloadm/views.py:627-635`,
-  `cmj/mixins.py:848-851`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
-  `test_pdf_e_o_parametro_antigo_relatorio`, `test_anonimo_passa_pela_verificacao_antes_de_exportar`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView`,
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.ListView.get`,
+  `cmj/mixins.py::MultiFormatOutputMixin`. Testes: `test_csv_traz_as_raizes_na_ordem_da_tela`,
+  `test_pdf_e_o_parametro_antigo_relatorio`,
+  `test_anonimo_passa_pela_verificacao_antes_de_exportar`,
   `test_teto_de_linhas_do_pdf_conta_as_raizes` e outros do arquivo.
 - PADM-PSQ-075 [implementado] Situação, localização, tipo e os demais parâmetros numéricos com
   valor que não é número são tratados como valor inválido do campo (PADM-PSQ-066), sem erro do
-  servidor. Evidência: `sapl/protocoloadm/forms_pesquisa.py:38-45`,
-  `sapl/protocoloadm/forms_pesquisa.py:199-203`. Teste:
+  servidor. Evidência: `sapl/protocoloadm/forms_pesquisa.py::CampoDeInteiroEscolhido`,
+  `sapl/protocoloadm/forms_pesquisa.py::PesquisaDocumentoForm.valor`. Teste:
   `test_parametro_numerico_com_texto_e_valor_invalido_do_campo`.
 - PADM-PSQ-076 [implementado] Os links fixos dos menus continuam como estão e continuam trazendo o
   que traziam, agora na forma de raízes (PADM-PSQ-048 e 050). Decisão D15. Evidência:
-  `sapl/protocoloadm/forms_pesquisa.py:17-35`, `sapl/protocoloadm/services/s_pesquisa.py:504-510`.
-  Teste: `test_links_dos_menus_continuam_trazendo_resultado`.
+  `sapl/protocoloadm/forms_pesquisa.py::EntradaDaPesquisa`,
+  `sapl/protocoloadm/services/s_pesquisa.py::OrdenacaoDaPesquisa`. Teste:
+  `test_links_dos_menus_continuam_trazendo_resultado`.
 
 ### Links que chegam à tela
 
@@ -473,7 +492,7 @@ partida é sempre o da regra de acesso (PADM-ACS-038).
 - PADM-PSQ-049 [observado] O menu do usuário mostra "Documentos" para quem tem
   `protocoloadm.list_documentoadministrativo`, e as telas de criação e de exclusão de documento
   voltam para `/doc` sem parâmetros. Evidência: `_templates/v2018/navbar/navbar_superuser.yaml:20-22`,
-  `sapl/protocoloadm/views.py:313-316`.
+  `sapl/protocoloadm/views.py::DocumentoAdministrativoCrud.BaseMixin.search_url`.
 - PADM-PSQ-050 [observado] Os links de "contratos" filtram pelo vencimento de qualquer tipo de
   documento, não pelo tipo Contrato. Evidência: `_templates/v2018/base_sidebar.html:62-66`.
 

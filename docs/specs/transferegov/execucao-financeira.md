@@ -87,45 +87,51 @@ Sondagem de 2026-12-04, na API real, com os três municípios de desenvolvimento
 ### Coleta
 
 - TGV-FIN-001 [implementado] O catálogo ganha as fontes da tabela "Fontes do lote", cada uma depois
-  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py:303`, `cmj/transferegov/coleta/catalogo.py:521`.
+  da fonte-pai (D1). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`.
 - TGV-FIN-002 [implementado] Os textos livres dos relatórios de gestão do fundo a fundo passam pela
-  máscara de dado pessoal na captura (TGV-JUS-003). Evidência: `cmj/transferegov/coleta/catalogo.py:160`.
+  máscara de dado pessoal na captura (TGV-JUS-003). Evidência:
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 
 ### Registro unificado
 
 - TGV-FIN-020 [implementado] A transferência ganha os valores da tabela "Valores da execução":
   empenhado, desembolsado, executado declarado e saldo em conta. As somas são simples, dos
   documentos presentes da fonte, sem deduzir anulação; o que o módulo não tem fica vazio (D2).
-  Evidência: `cmj/transferegov/models/m_unificado.py:139`, `cmj/transferegov/unificado/execucao.py:102`, `cmj/transferegov/unificado/execucao.py:132`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::Transferencia`, `cmj/transferegov/unificado/execucao.py::Execucao.soma`, `cmj/transferegov/unificado/execucao.py::ExecucaoDasDiscricionarias`.
 - TGV-FIN-021 [implementado] Os valores da execução ficam fora do histórico campo a campo e são
-  refeitos a cada transformação da transferência (D3). Evidência: `cmj/transferegov/unificado/transformador.py:304`, `cmj/transferegov/unificado/transformador.py:79`.
+  refeitos a cada transformação da transferência (D3). Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.preencher`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas`.
 - TGV-FIN-022 [implementado] O lançamento financeiro da transferência é um registro derivado, com
   tipo, data, número, situação e valor, da tabela "Lançamentos", do mais recente para o mais
   antigo, os sem data no fim. Nenhum dado do favorecido ou do credor vai para ele (D3 e D4).
-  Evidência: `cmj/transferegov/models/m_unificado.py:526`, `cmj/transferegov/unificado/execucao.py:55`, `cmj/transferegov/unificado/transformador.py:390`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::LancamentoDaTransferencia`, `cmj/transferegov/unificado/execucao.py::OrdemDosLancamentos`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.gravar_lancamentos`.
 - TGV-FIN-023 [implementado] O relatório de gestão mais recente é o de data mais recente, com
-  desempate pela maior chave. Evidência: `cmj/transferegov/unificado/execucao.py:113`.
+  desempate pela maior chave. Evidência:
+  `cmj/transferegov/unificado/execucao.py::Execucao.mais_recente`.
 - TGV-FIN-024 [implementado] O normalizador passa à versão 8, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:320`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-FIN-040 [implementado] O dossiê tem a seção "Execução financeira", quando há valor ou
   lançamento: os valores da execução, o percentual desembolsado do repasse, rotulado como
   calculado (D5), e a tabela dos lançamentos. Sem JavaScript, a mesma seção vem no HTML.
-  Evidência: `cmj/transferegov/services/s_telas.py:861`, `_templates/v8/v8/partials/transferegov/dossie.html:37`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:137`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ExecucaoDoDossie`, `_templates/v8/v8/partials/transferegov/dossie.html:37`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:137`.
 
 ## Requisitos de segurança
 
 - TGV-FIN-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada; os valores e os
   lançamentos saem só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de
   portal (TGV-TEL-002), e o model novo segue o serviço dos registros do app (TGV-COL-006). Item da
-  varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:526`.
+  varredura: 1. Evidência:
+  `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`,
+  `cmj/transferegov/models/m_unificado.py::LancamentoDaTransferencia`.
 - TGV-FIN-061 [implementado] Do favorecido e do credor, nada vai para a transferência nem para o
   lançamento, e os textos dos relatórios são mascarados na captura (D4). Itens da varredura: 2 e
-  5. Evidência: `cmj/transferegov/unificado/execucao.py:20`.
+  5. Evidência: `cmj/transferegov/unificado/execucao.py::LancamentoNormalizado`.
 - TGV-FIN-062 [implementado] O dossiê lê os lançamentos de uma transferência num número fixo de
-  consultas. Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:705`.
+  consultas. Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`.
 
 ## Riscos de segurança
 

@@ -27,27 +27,30 @@ Vale para todo model com `FIELDFILE_NAME` e `metadata`, entre eles o `User`, pel
   os que têm arquivo com `running_extraction`, e o `post_save` enfileira `signed_files_extraction`
   (fila `cq_core`, 3 s depois) com app, model e id. Com `DEBUG` fora do container, a extração roda
   na hora, sem fila. Evidência: `cmj/core/signals.py:33-39`,
-  `cmj/core/services/s_extracao_assinaturas.py:35-38`, `cmj/core/signals_functions.py:275-277`,
-  `cmj/core/signals_functions.py:301`, `cmj/core/signals_functions.py:307`,
-  `cmj/core/tasks.py:223-224`.
+  `cmj/core/services/s_extracao_assinaturas.py::GravacaoComArquivos.pede_extracao`,
+  `cmj/core/signals_functions.py::signed_files_extraction_post_signal_function`,
+  `cmj/core/signals_functions.py::signed_files_extraction_pre_signal_function`,
+  `cmj/core/tasks.py::signed_files_extraction`.
 - CORE-EXT-002 [implementado] O save com `update_fields` só marca e enfileira quando grava um dos
   campos de arquivo ou o `metadata`. Nos demais (`last_login`, `checkcheck`, `em_tramitacao`,
   `finalidade` e outros), o `metadata` em memória não muda e nada vai para a fila. Antes de
   2026-12-11 esses saves também marcavam e enfileiravam, mas a marca, só em memória, não chegava ao
   banco, e a task não achava o que extrair (CORE-EXT-004): o resultado no banco é o mesmo. Evidência:
-  `cmj/core/services/s_extracao_assinaturas.py:40`, `cmj/core/signals_functions.py:267`,
-  `cmj/core/signals_functions.py:283`.
+  `cmj/core/services/s_extracao_assinaturas.py::GravacaoComArquivos.pede_extracao`,
+  `cmj/core/signals_functions.py::signed_files_extraction_post_signal_function`,
+  `cmj/core/signals_functions.py::signed_files_extraction_pre_signal_function`.
 - CORE-EXT-003 [implementado] O login não marca nem enfileira a extração: o Django grava o
   `last_login` com `save(update_fields=["last_login"])`, que cai em CORE-EXT-002. O broker do
   Celery fica fora do caminho do login; em 2026-11-30, com o pool do broker fechado, esse envio
-  transformou o login em 500. Evidência: `cmj/core/signals_functions.py:267`.
+  transformou o login em 500. Evidência:
+  `cmj/core/signals_functions.py::signed_files_extraction_post_signal_function`.
 - CORE-EXT-004 [observado] A task só extrai os campos cuja marca `running_extraction` está no
   `metadata` gravado no banco, e grava o `metadata` de volta com os signals de `pre_save` e
   `post_save` desligados e `update_fields=["metadata"]`. Por leitura do código. Evidência:
-  `cmj/core/tasks.py:459-464`, `cmj/core/tasks.py:512-515`.
+  `cmj/core/tasks.py::task_signed_files_extraction_function`.
 - CORE-EXT-005 [observado] A proposição já enviada (`data_envio` preenchida) não é remarcada no
   `pre_save`, mas a task ainda é enfileirada no `post_save`. Por leitura do código. Evidência:
-  `cmj/core/signals_functions.py:286-288`.
+  `cmj/core/signals_functions.py::signed_files_extraction_pre_signal_function`.
 
 ## Requisitos de segurança
 
@@ -70,8 +73,9 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-12-11).
   histórico de acessos (o `last_login` guarda só o último), com custo pequeno e sem o broker; (b)
   não auditar o save só de `last_login`; (c) trocar por um registro de acesso próprio, como
   funcionalidade nova. Recomendação: (a). Decisão (2026-12-11): (a), sem mudança de código
-  (`cmj/core/signals.py:18-19`, `cmj/core/signals_functions.py:30`,
-  `cmj/core/signals_functions.py:101`).
+  (`cmj/core/signals.py::signal_post_auditlog`,
+  `cmj/core/signals_functions.py::auditlog_signal_function`,
+  `cmj/core/signals_functions.py::auditlog_signal_function`).
 
 ## Fora do escopo
 

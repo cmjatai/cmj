@@ -55,25 +55,26 @@ container, sem Django.
   no arquivo que o nginx inclui. O repositório não traz faixa nenhuma. A variável é fixada na criação
   do container: mudança nela vale no próximo `docker/deploy.sh`, e não num `docker restart`.
   Evidência:
-  `cmj/core/services/s_arq_rede_interna.py:102-106`,
-  `cmj/core/services/s_arq_rede_interna.py:89-90`, `docker/start.sh:116-118`,
+  `cmj/core/services/s_arq_rede_interna.py::RedeInternaDoArq.from_ambiente`,
+  `cmj/core/services/s_arq_rede_interna.py::ListaDeFaixas.para_o_nginx`, `docker/start.sh:116-118`,
   `docker/docker-compose.yaml:83`, `docker/docker-compose.yaml:123`, `docker/.env.example:31-35`.
 - INFRA-ARQ-011 [implementado] Sem a variável, ou sem nenhuma faixa válida nela, as rotas restritas
   respondem 403 a todos. A imagem já traz o arquivo vazio. Evidência:
   `cmj/core/services/s_arq_rede_interna.py:108-123`, `docker/Dockerfile:56-57`.
 - INFRA-ARQ-012 [implementado] Entrada que não é endereço nem faixa é ignorada, com aviso no log da
   subida, e as válidas continuam valendo. Evidência:
-  `cmj/core/services/s_arq_rede_interna.py:53-59`,
-  `cmj/core/services/s_arq_rede_interna.py:114-115`.
+  `cmj/core/services/s_arq_rede_interna.py::RegraDeFaixa.conferir`,
+  `cmj/core/services/s_arq_rede_interna.py::RedeInternaDoArq.gravar`.
 - INFRA-ARQ-013 [implementado] Faixa mais larga que `/8` em IPv4 ou `/32` em IPv6 é recusada, com
-  aviso. Evidência: `cmj/core/services/s_arq_rede_interna.py:60-61`.
+  aviso. Evidência: `cmj/core/services/s_arq_rede_interna.py::RegraDeFaixa.conferir`.
 - INFRA-ARQ-014 [implementado] Faixa que cruza a rede do próprio container é recusada, com aviso:
   sem o cabeçalho do proxy da frente, o endereço visto pelo nginx é o do gateway dessa rede, e todo
-  visitante pareceria interno. Evidência: `cmj/core/services/s_arq_rede_interna.py:30-42`,
-  `cmj/core/services/s_arq_rede_interna.py:62-66`.
+  visitante pareceria interno. Evidência:
+  `cmj/core/services/s_arq_rede_interna.py::RedesDoContainer`,
+  `cmj/core/services/s_arq_rede_interna.py::RegraDeFaixa.conferir`.
 - INFRA-ARQ-015 [implementado] A lista é esvaziada antes de ser refeita a cada subida. Uma falha ao
   montá-la deixa as rotas restritas fechadas e não impede o resto do portal de subir. Evidência:
-  `cmj/core/services/s_arq_rede_interna.py:109-112`,
+  `cmj/core/services/s_arq_rede_interna.py::RedeInternaDoArq.gravar`,
   `cmj/core/services/s_arq_rede_interna.py:125-129`, `docker/start.sh:116-118`.
 
 ### Admin do Django
@@ -89,12 +90,13 @@ Documento e classe do arq e Draft protegem o usuário a que estão ligados: ele 
 Os outros registros com dono, do portal todo, fazem o mesmo.
 
 - INFRA-ARQ-021 [implementado] A exclusão de usuário no admin informa quantos registros do arq e do
-  Draft a impedem, por tipo, sem título nem descrição. Evidência: `cmj/core/admin.py:85-93`,
-  `cmj/core/services/s_exclusao_usuario.py:62-78`.
+  Draft a impedem, por tipo, sem título nem descrição. Evidência:
+  `cmj/core/admin.py::UserAdmin.get_deleted_objects`,
+  `cmj/core/services/s_exclusao_usuario.py::RegistrosProtegidos.resumir`.
 - INFRA-ARQ-022 [implementado] Em `/sistema/usuario/<pk>/delete`, o usuário com registros protegidos
   não é excluído, e a tela volta à confirmação com a quantidade de cada tipo, de qualquer app, sem
   título nem descrição. Vale para o POST da tela e para o método HTTP DELETE. Evidência:
-  `cmj/core/views_auth.py:148-177`.
+  `cmj/core/views_auth.py::UserCrud.DeleteView`.
 - INFRA-ARQ-023 [implementado] O log da recusa leva os ids de quem pediu e de quem seria excluído e
   a quantidade de cada tipo. O `ProtectedError` do Django, que traz o título dos registros no texto,
   não chega ao log. Evidência: `cmj/core/services/s_exclusao_usuario.py:81-115`.
@@ -102,8 +104,9 @@ Os outros registros com dono, do portal todo, fazem o mesmo.
   os registros: há conta com centenas de milhares. O registro ligado duas vezes ao usuário, como dono
   e como último a alterar, conta uma vez. Se a contagem não achar nada e o Django recusar, como
   quando o registro protege outro que sairia junto com o usuário, a resposta é a mesma, com a
-  contagem tirada da recusa. Evidência: `cmj/core/services/s_exclusao_usuario.py:42-60`,
-  `cmj/core/services/s_exclusao_usuario.py:109-116`.
+  contagem tirada da recusa. Evidência:
+  `cmj/core/services/s_exclusao_usuario.py::RegistrosProtegidos`,
+  `cmj/core/services/s_exclusao_usuario.py::ExclusaoDeUsuario._excluir_ou_impedimentos`.
 
 ### Google Analytics
 

@@ -56,25 +56,29 @@ publicação.
 
 - CMS-NOT-001 [implementado] É copiada a notícia cujo conteúdo é só texto e imagem. A que tem vídeo,
   áudio, galeria ou arquivo não é copiada nesta parte e continua só no portal atual.
-  Evidência: `cmj/cms/migrador/origem.py:123`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem.capas`.
 - CMS-NOT-002 [implementado] A notícia migra como página do tipo notícia, pelas mesmas regras da
   página institucional: agregado inteiro, identidade pela origem, impressão digital em dois
   níveis, exclusão por ausência e HTML pela política do `cms` (`migrador.md`).
-  Evidência: `cmj/cms/migrador/transformacao.py:332`, `cmj/cms/migrador/origem.py:68`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/origem.py::LeitorDaOrigem`.
 - CMS-NOT-003 [implementado] As ligações da notícia com parlamentares, com matérias legislativas e
   com seções relacionadas são copiadas.
-  Evidência: `cmj/cms/migrador/transformacao.py:389`, `cmj/cms/migrador/gravacao.py:425`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina.projetar`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino._gravar_pagina`.
 - CMS-NOT-004 [implementado] A página institucional ligada a matéria ou a parlamentar, que a parte
   C3 deixou de fora, passa a ser copiada, com as mesmas ligações.
-  Evidência: `cmj/cms/migrador/origem.py:123`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem.capas`.
 - CMS-NOT-005 [implementado] O endereço do portal anterior vira apelido da página, e o de uma parte
   de imagem, apelido da mídia (`migrador.md`, CMS-MIG-092). O apelido que colide com outro
   endereço não é gravado e sai como divergência. O endereço antigo com ponto ou com parâmetros
   não é endereço de conteúdo do `cms`: não vira apelido e continua atendido pelo portal atual.
-  Evidência: `cmj/cms/migrador/transformacao.py:715`, `cmj/cms/migrador/gravacao.py:425`, `cmj/cms/migrador/gravacao.py:481`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino._gravar_pagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino._midia`.
 - CMS-NOT-006 [implementado] A carga inicial das notícias é feita pelo command, sem teto. Depois
   dela, a task leva as mudanças, com o teto dela.
-  Evidência: `cmj/cms/management/commands/cms_migrar.py:71`.
+  Evidência: `cmj/cms/management/commands/cms_migrar.py::Command.handle`.
 
 ### Tela
 
@@ -82,7 +86,8 @@ publicação.
   v8. O tipo só é ligado no despachante depois da aprovação visual do responsável; antes, pela
   configuração de conferência (`pagina-institucional.md`, CMS-PIN-034). A notícia foi aprovada
   em 2026-11-29 e está ligada.
-  Evidência: `cmj/cms/views/v_ligados.py:35`, `cmj/cms/views/v_pagina.py:34`.
+  Evidência: `cmj/cms/views/v_ligados.py::DespachoDoCms`,
+  `cmj/cms/views/v_pagina.py::PaginaDoCmsView`.
 - CMS-NOT-011 [implementado] A página usa o layout `app_topbar` e mostra, nesta ordem: os
   parlamentares ligados, o título, a descrição, o autor e a data de publicação, os blocos, as
   matérias ligadas, a anterior e a próxima, e as relacionadas.
@@ -93,19 +98,23 @@ publicação.
   256 px, decorativo porque o nome vem ao lado; sem fotografia, as iniciais do nome. (Até
   2026-12-05 saía o arquivo original da fotografia, e o parlamentar sem fotografia aparecia só
   com o nome.)
-  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`, `cmj/cms/services/s_noticia.py:72`, `cmj/cms/services/s_noticia.py:114`.
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:8`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina.parlamentares_de`.
 - CMS-NOT-013 [implementado] Cada matéria ligada aparece com a sigla do tipo, o número e o ano, a
   data de apresentação, a autoria e a ementa, e leva à tela da matéria. O texto original é
   oferecido quando existe.
-  Evidência: `_templates/v8/v8/partials/cms/materias.html:1`, `cmj/cms/services/s_noticia.py:115`.
+  Evidência: `_templates/v8/v8/partials/cms/materias.html:1`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina.parlamentares_de`.
 - CMS-NOT-014 [implementado] A trilha é o Início, as seções acima e a notícia (`trilhas.md`,
   CMS-TRI-017).
-  Evidência: `cmj/cms/views/v_pagina.py:45`.
+  Evidência: `cmj/cms/views/v_pagina.py::PaginaDoCmsView`.
 - CMS-NOT-015 [implementado] A página tem título de aba e descrição nas metatags e não tem Vue.
   Evidência: `_templates/v8/v8/cms/noticia.html:4`.
 - CMS-NOT-016 [implementado] A página institucional ligada a parlamentar ou a matéria mostra essas
   ligações com as mesmas peças da notícia.
-  Evidência: `_templates/v8/v8/cms/pagina.html:1`, `cmj/cms/services/s_noticia.py:291`.
+  Evidência: `_templates/v8/v8/cms/pagina.html:1`,
+  `cmj/cms/services/s_noticia.py::VizinhasDaNoticia._prontas`.
 
 ### Anterior, próxima e relacionadas
 
@@ -113,20 +122,22 @@ publicação.
   as notícias da mesma seção que o usuário lê e que têm a marca de aparecer nas listagens: as
   que têm algum dos parlamentares da notícia ou, quando ela não tem parlamentar, as que também
   não têm. A notícia sem data de publicação não tem as duas.
-  Evidência: `cmj/cms/services/s_noticia.py:237`, `cmj/cms/services/s_noticia.py:216`.
+  Evidência: `cmj/cms/services/s_noticia.py::VizinhasDaNoticia.candidatas`,
+  `cmj/cms/services/s_noticia.py::PrimeiraImagem._de_galeria`.
 - CMS-NOT-021 [implementado] As relacionadas são até 4 notícias, as mais recentes, de qualquer
   seção, que o usuário lê e que têm a marca de aparecer nas listagens: com algum dos
   parlamentares da notícia ou, quando ela não tem, sem parlamentar.
-  Evidência: `cmj/cms/services/s_noticia.py:237`.
+  Evidência: `cmj/cms/services/s_noticia.py::VizinhasDaNoticia.candidatas`.
 - CMS-NOT-022 [implementado] Anterior, próxima e relacionadas são sempre do tipo notícia, e a
   própria notícia nunca aparece entre elas.
-  Evidência: `cmj/cms/services/s_noticia.py:216`.
+  Evidência: `cmj/cms/services/s_noticia.py::PrimeiraImagem._de_galeria`.
 - CMS-NOT-023 [implementado] Cada uma aparece com o título, a data de publicação e a primeira
   imagem dela, quando tem, e leva ao endereço canônico.
-  Evidência: `cmj/cms/services/s_noticia.py:261`, `_templates/v8/v8/partials/cms/vizinha.html:1`.
+  Evidência: `cmj/cms/services/s_noticia.py::VizinhasDaNoticia.de`,
+  `_templates/v8/v8/partials/cms/vizinha.html:1`.
 - CMS-NOT-024 [implementado] A regra fica num serviço só, que recebe a página e o usuário. A tela
   não escreve consulta.
-  Evidência: `cmj/cms/services/s_noticia.py:204`.
+  Evidência: `cmj/cms/services/s_noticia.py::PrimeiraImagem._de_galeria`.
 
 ## Requisitos de segurança
 
@@ -136,10 +147,10 @@ varredura de `docs/specs/README.md`.
 - CMS-NOT-030 [implementado] A notícia que o usuário não lê responde como endereço inexistente, pelo
   v8. Vale para a restrita, a privada, a pública fora do período e a pública sob seção restrita.
   Item da varredura: 1.
-  Evidência: `cmj/cms/views/v_pagina.py:45`.
+  Evidência: `cmj/cms/views/v_pagina.py::PaginaDoCmsView`.
 - CMS-NOT-031 [implementado] Anterior, próxima e relacionadas saem do serviço de leitura da página:
   a notícia que o usuário não lê não aparece ali, nem o título. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_noticia.py:216`.
+  Evidência: `cmj/cms/services/s_noticia.py::PrimeiraImagem._de_galeria`.
 - CMS-NOT-032 [implementado] A tela só responde a `GET` e `HEAD` e não grava nada: abrir a notícia
   não cria endereço curto nem registro nenhum. Item da varredura: 1.
   Evidência: `cmj/cms/views/v_pagina.py:21`.
@@ -152,11 +163,12 @@ varredura de `docs/specs/README.md`.
   Evidência: `_templates/v8/v8/cms/noticia.html:9`, `_templates/v8/v8/partials/cms/materias.html:1`.
 - CMS-NOT-035 [implementado] A página faz um número fixo de consultas, que não cresce com o número
   de blocos, de parlamentares, de matérias nem de notícias da seção. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_noticia.py:261`, `cmj/cms/services/s_noticia.py:72`.
+  Evidência: `cmj/cms/services/s_noticia.py::VizinhasDaNoticia.de`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina`.
 - CMS-NOT-036 [implementado] A execução da task continua com custo limitado depois da carga: a
   detecção de mudança das notícias é feita no banco, e só a que mudou é lida e transformada.
   Item da varredura: 7.
-  Evidência: `cmj/cms/migrador/origem.py:152`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem.ids_de_album`.
 
 ## Desenho
 

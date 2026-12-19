@@ -87,7 +87,7 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
 
 - TGV-COL-001 [implementado] O app `cmj.transferegov` existe, com rótulo `transferegov`, e está em
   `CMJ_APPS`. O código fica em classes com padrão de projeto declarado, sem funções soltas nos
-  módulos. Evidência: `cmj/transferegov/apps.py:5`, `cmj/settings/apps.py:80`.
+  módulos. Evidência: `cmj/transferegov/apps.py::AppConfig`, `cmj/settings/apps.py::CMJ_APPS`.
 - TGV-COL-002 [implementado] A configuração vem de settings próprias do app, lidas por uma peça só.
   Valor ausente ou inválido vale o padrão:
 
@@ -100,98 +100,110 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
   | `TRANSFEREGOV_TETO_CHAMADAS` | Teto de chamadas por execução | 500 (era 300 até 2026-12-04) |
   | `TRANSFEREGOV_COLETA_INTERVALO` | Intervalo da agenda, em segundos | 3.600 |
 
-  Evidência: `cmj/transferegov/coleta/configuracao.py:62`, `cmj/settings/transferegov.py:11`.
+  Evidência: `cmj/transferegov/coleta/configuracao.py::ConfiguracaoDaColeta`,
+  `cmj/settings/transferegov.py::TRANSFEREGOV_URL_BASE`.
 - TGV-COL-003 [implementado] Um teste de arquitetura reprova função definida no nível do módulo em
   `cmj/transferegov`, fora das tasks do Celery, dos testes e das migrations, e reprova o uso de
-  marcação de texto como HTML seguro no app. Evidência: `cmj/transferegov/tests/test_arquitetura.py:47`, `cmj/transferegov/tests/test_arquitetura.py:60`, `cmj/transferegov/tests/test_arquitetura.py:76`.
+  marcação de texto como HTML seguro no app. Evidência: `cmj/transferegov/tests/test_arquitetura.py::test_nenhuma_funcao_no_nivel_do_modulo_fora_das_tasks`, `cmj/transferegov/tests/test_arquitetura.py::test_nenhuma_classe_montada_dentro_de_funcao`, `cmj/transferegov/tests/test_arquitetura.py::test_nenhum_texto_marcado_como_html_seguro`.
 
 ### Registros
 
 - TGV-COL-005 [implementado] A parte cria cinco registros: o município monitorado, a execução, o
-  resultado de cada unidade na execução, a captura e a versão da captura. Evidência: `cmj/transferegov/models/m_abrangencia.py:10`, `cmj/transferegov/models/m_coleta.py:15`, `cmj/transferegov/models/m_coleta.py:57`, `cmj/transferegov/models/m_coleta.py:125`, `cmj/transferegov/models/m_coleta.py:192`.
+  resultado de cada unidade na execução, a captura e a versão da captura. Evidência: `cmj/transferegov/models/m_abrangencia.py::MunicipioMonitorado`, `cmj/transferegov/models/m_coleta.py::ExecucaoDaColeta`, `cmj/transferegov/models/m_coleta.py::ResultadoDaColeta`, `cmj/transferegov/models/m_coleta.py::Captura`, `cmj/transferegov/models/m_coleta.py::VersaoDaCaptura`.
 - TGV-COL-006 [implementado] Nenhum dos cinco aceita gravação por usuário. O serviço de cada um, pelo
   contrato do serviço do model, recusa criar, alterar e excluir. Lê quem tem a permissão de
   leitura do model (o superusuário tem todas; `docs/specs/transferegov/telas.md`, TGV-TEL-002). Só a coleta grava as execuções, os resultados, as capturas e as versões, e só o serviço da
-  abrangência grava o município monitorado. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/services/s_abrangencia.py:95`.
+  abrangência grava o município monitorado. Evidência: `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`, `cmj/transferegov/services/s_abrangencia.py::ServicoDeAbrangencia.monitorar`.
 
 ### Cliente da API
 
 - TGV-COL-010 [implementado] Um cliente só fala com a API. Ele faz só GET, só por HTTPS, só para o
   host configurado, com tempo limite de conexão e de leitura. Não segue redirecionamento, e a
-  resposta tem de ser um objeto JSON. Evidência: `cmj/transferegov/coleta/cliente.py:137`, `cmj/transferegov/coleta/cliente.py:155`, `cmj/transferegov/coleta/cliente.py:189`.
+  resposta tem de ser um objeto JSON. Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`, `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.json`.
 - TGV-COL-011 [implementado] Erro de conexão, tempo esgotado e resposta 5xx são tentados até três vezes
   no total, com espera crescente entre as tentativas. Resposta 4xx não é tentada de novo.
-  Evidência: `cmj/transferegov/coleta/cliente.py:171`, `cmj/transferegov/coleta/cliente.py:176`.
+  Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`.
 - TGV-COL-012 [implementado] As páginas são lidas com `tamanho_da_pagina=200`, o máximo da API. O
   envelope tem de trazer `data` (lista), `total_pages`, `total_items`, `page_number` e
-  `page_size`; fora disso, a unidade falha. Evidência: `cmj/transferegov/coleta/cliente.py:55`, `cmj/transferegov/coleta/cliente.py:110`.
+  `page_size`; fora disso, a unidade falha. Evidência:
+  `cmj/transferegov/coleta/cliente.py::EnvelopeDaPagina`,
+  `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.pagina`.
 - TGV-COL-013 [implementado] O cliente faz uma pausa mínima entre as chamadas e recusa a resposta acima
-  de um tamanho máximo. Evidência: `cmj/transferegov/coleta/cliente.py:148`, `cmj/transferegov/coleta/cliente.py:183`.
+  de um tamanho máximo. Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`,
+  `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.json`.
 - TGV-COL-014 [implementado] O cliente se identifica por um `User-Agent` fixo, sem e-mail nem dado de
-  pessoa. Evidência: `cmj/transferegov/coleta/cliente.py:88`, `cmj/transferegov/coleta/cliente.py:157`.
+  pessoa. Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov`,
+  `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`.
 
 ### Abrangência
 
 - TGV-COL-015 [implementado] A abrangência é o conjunto dos municípios monitorados ativos. Cada um
   aponta para um município do cadastro do portal, cujo `id` é o código IBGE, e guarda as siglas
-  das unidades do TED com sede nele. Evidência: `cmj/transferegov/models/m_abrangencia.py:10`, `cmj/transferegov/services/s_abrangencia.py:45`.
+  das unidades do TED com sede nele. Evidência: `cmj/transferegov/models/m_abrangencia.py::MunicipioMonitorado`, `cmj/transferegov/services/s_abrangencia.py::ServicoDeAbrangencia.ativos`.
 - TGV-COL-016 [implementado] Monitorar um município exige que ele exista no cadastro, com uma das 27
   UFs, e que os ativos continuem dentro do teto de municípios. Fora disso, o pedido é recusado.
   Deixar de monitorar desativa o registro sem apagá-lo, e as capturas do município ficam.
-  Evidência: `cmj/transferegov/services/s_abrangencia.py:95`, `cmj/transferegov/services/s_abrangencia.py:107`, `cmj/transferegov/services/s_abrangencia.py:120`.
+  Evidência: `cmj/transferegov/services/s_abrangencia.py::ServicoDeAbrangencia.monitorar`, `cmj/transferegov/services/s_abrangencia.py::ServicoDeAbrangencia.deixar_de_monitorar`.
 - TGV-COL-017 [implementado] A abrangência só muda pelo command. Enquanto não há nenhum município
   monitorado, nem inativo, a primeira execução grava a abrangência inicial das settings, cujo
   formato é `código[:sigla,sigla][;código...]`. O padrão é Jataí, com a UFJ. Entrada inválida é
-  ignorada. Evidência: `cmj/transferegov/services/s_abrangencia.py:76`, `cmj/transferegov/coleta/configuracao.py:25`, `cmj/transferegov/services/s_coleta.py:180`.
+  ignorada. Evidência: `cmj/transferegov/services/s_abrangencia.py::ServicoDeAbrangencia.semear_se_vazia`, `cmj/transferegov/coleta/configuracao.py::EntradaDaAbrangencia.ler`, `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`.
 - TGV-COL-018 [implementado] Se os municípios ativos passam do teto (porque o teto baixou), a execução
-  não coleta nada e registra o resultado "abrangência acima do teto". Evidência: `cmj/transferegov/services/s_coleta.py:184`.
+  não coleta nada e registra o resultado "abrangência acima do teto". Evidência:
+  `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`.
 
 ### Catálogo
 
 - TGV-COL-020 [implementado] Um catálogo declara cada fonte usada: módulo, caminho, filtros
   permitidos, campo da chave, campos descartados, fonte-pai e a estratégia que monta as consultas
   de um município e confere o registro. As fontes de um módulo são lidas na ordem do catálogo,
-  com a fonte-pai antes. Evidência: `cmj/transferegov/coleta/catalogo.py:47`, `cmj/transferegov/coleta/catalogo.py:101`.
+  com a fonte-pai antes. Evidência: `cmj/transferegov/coleta/catalogo.py::Fonte`,
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-COL-021 [implementado] O OpenAPI de cada módulo fica versionado no app. Um teste reprova o
   catálogo que use filtro, chave ou campo descartado que não exista na cópia versionada.
-  Evidência: `cmj/transferegov/coleta/contrato.py:87`.
+  Evidência: `cmj/transferegov/coleta/contrato.py::ContratoOpenApi.divergencias`.
 - TGV-COL-022 [implementado] O cliente recusa, antes de chamar, o filtro que o catálogo não permite
   para a fonte. A API ignora filtro desconhecido sem erro: em 2026-12-03, `/propostas` com um
-  filtro de nome errado devolveu as 1.162.662 propostas do país. Evidência: `cmj/transferegov/coleta/catalogo.py:93`, `cmj/transferegov/coleta/cliente.py:115`.
+  filtro de nome errado devolveu as 1.162.662 propostas do país. Evidência: `cmj/transferegov/coleta/catalogo.py::Fonte.nao_permitidos`, `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.pagina`.
 - TGV-COL-023 [implementado] Se o total de uma consulta passa do teto de registros por consulta, a
-  unidade não é baixada nem aplicada, e o resultado dela é "teto excedido". Evidência: `cmj/transferegov/coleta/unidade.py:151`.
+  unidade não é baixada nem aplicada, e o resultado dela é "teto excedido". Evidência:
+  `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 - TGV-COL-024 [implementado] A opção `--conferir-openapi` do command baixa o OpenAPI publicado de cada
   módulo e relata as fontes do catálogo cujo filtro, chave ou campo descartado sumiu ou não está
-  na cópia versionada. A task não faz essa comparação. Evidência: `cmj/transferegov/coleta/contrato.py:131`, `cmj/transferegov/management/commands/transferegov_coletar.py:192`.
+  na cópia versionada. A task não faz essa comparação. Evidência: `cmj/transferegov/coleta/contrato.py::ConferenciaDoOpenApi`, `cmj/transferegov/management/commands/transferegov_coletar.py::Command.acao_conferir_openapi`.
 
 ### Plano e orçamento
 
 - TGV-COL-025 [implementado] Nada é baixado sem plano. Antes de ler as páginas de uma fonte numa
   unidade, a coleta sonda cada consulta (uma página de um registro), para saber o total e as
-  páginas de que vai precisar. Evidência: `cmj/transferegov/coleta/plano.py:20`, `cmj/transferegov/coleta/unidade.py:150`.
+  páginas de que vai precisar. Evidência:
+  `cmj/transferegov/coleta/plano.py::PlanoDaConsulta.sondar`,
+  `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 - TGV-COL-026 [implementado] O orçamento é o teto de chamadas da execução, contadas as sondas e as
   novas tentativas. Antes de baixar as páginas de uma fonte, se o que já foi gasto mais o
   previsto passa do orçamento, a execução para ali. A unidade em curso e as que faltavam ficam
   com "orçamento excedido", e a execução também. O cliente também recusa a chamada que passaria
-  do teto. Evidência: `cmj/transferegov/coleta/unidade.py:160`, `cmj/transferegov/coleta/cliente.py:144`, `cmj/transferegov/services/s_coleta.py:242`.
+  do teto. Evidência: `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`, `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`, `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`.
 - TGV-COL-027 [implementado] A fonte que depende de outra (os planos das especiais, do beneficiário) é
-  planejada depois que a fonte-pai da mesma unidade foi lida e conferida. Evidência: `cmj/transferegov/coleta/alcance.py:163`, `cmj/transferegov/coleta/unidade.py:141`.
+  planejada depois que a fonte-pai da mesma unidade foi lida e conferida. Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorPai`, `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 - TGV-COL-028 [implementado] A opção `--planejar` do command sonda as consultas das fontes sem pai e
   mostra o plano de cada unidade: as consultas, os totais e as chamadas previstas. Ela não baixa
-  páginas, não grava nada e respeita o orçamento. Evidência: `cmj/transferegov/services/s_coleta.py:269`.
+  páginas, não grava nada e respeita o orçamento. Evidência:
+  `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.planejar`.
 
 ### O que é coletado
 
 - TGV-COL-030 [implementado] Cada execução lê as fontes principais da tabela acima para cada município
-  da abrangência. Evidência: `cmj/transferegov/coleta/catalogo.py:200`, `cmj/transferegov/services/s_coleta.py:205`.
+  da abrangência. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`,
+  `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`.
 - TGV-COL-031 [implementado] Todo registro é conferido contra o município da consulta, pela coluna de
-  conferência da tabela. O que não confere é descartado e contado na execução. Evidência: `cmj/transferegov/coleta/unidade.py:175`, `cmj/transferegov/coleta/alcance.py:121`, `cmj/transferegov/coleta/alcance.py:246`.
+  conferência da tabela. O que não confere é descartado e contado na execução. Evidência: `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`, `cmj/transferegov/coleta/alcance.py::AlcancePorNomeConferidoPeloIbge.confere`, `cmj/transferegov/coleta/alcance.py::AlcancePorUnidades.confere`.
 - TGV-COL-032 [implementado] Cada fonte tem capturas próprias: a mesma chave em duas fontes, como uma
   proposta em `propostas` e em `propostas-canceladas`, são duas capturas. Juntá-las é da parte 2.
-  Evidência: `cmj/transferegov/models/m_coleta.py:178`.
+  Evidência: `cmj/transferegov/models/m_coleta.py::Captura.Meta`.
 - TGV-COL-033 [implementado] Os campos descartados saem do conteúdo antes do cálculo do hash e antes de
   qualquer gravação: o e-mail, o telefone e o fax do proponente nas duas fontes das
-  discricionárias, e o e-mail da Câmara nos planos das especiais. Evidência: `cmj/transferegov/coleta/catalogo.py:105`, `cmj/transferegov/coleta/conteudo.py:18`.
+  discricionárias, e o e-mail da Câmara nos planos das especiais. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`, `cmj/transferegov/coleta/conteudo.py::ConteudoDaFonte.__init__`.
 
 ### Captura e versões
 
@@ -200,36 +212,42 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
   - quando foi vista pela primeira e pela última vez, e a execução que a viu por último;
   - quando for o caso, desde quando está ausente da fonte.
 
-  Evidência: `cmj/transferegov/models/m_coleta.py:125`, `cmj/transferegov/coleta/aplicador.py:43`.
+  Evidência: `cmj/transferegov/models/m_coleta.py::Captura`,
+  `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 - TGV-COL-041 [implementado] Cada conteúdo distinto de uma captura vira uma versão, gravada só quando o
   hash muda. A primeira versão nasce com a captura, e a coleta nunca altera nem apaga uma versão.
-  Evidência: `cmj/transferegov/coleta/aplicador.py:90`.
+  Evidência: `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 - TGV-COL-042 [implementado] O hash é o SHA-256 do conteúdo sem os campos descartados, em JSON com as
-  chaves em ordem: mudança só em campo descartado não cria versão. Evidência: `cmj/transferegov/coleta/conteudo.py:27`.
+  chaves em ordem: mudança só em campo descartado não cria versão. Evidência:
+  `cmj/transferegov/coleta/conteudo.py::ConteudoDaFonte.hash`.
 - TGV-COL-043 [implementado] A captura que volta a aparecer na fonte perde a marca de ausente; se o
-  conteúdo mudou, ganha versão. Evidência: `cmj/transferegov/coleta/aplicador.py:76`, `cmj/transferegov/coleta/aplicador.py:101`.
+  conteúdo mudou, ganha versão. Evidência:
+  `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 - TGV-COL-044 [implementado] Quando a consulta de um município traz uma chave que já tem captura de
   outro município, a captura não muda, e a execução conta o registro como repetido.
-  Evidência: `cmj/transferegov/coleta/aplicador.py:75`.
+  Evidência: `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 
 ### Aplicação e ausência
 
 - TGV-COL-050 [implementado] A unidade lê todas as fontes do módulo antes de gravar, e grava tudo numa
-  transação: ou a unidade é aplicada inteira, ou nada dela é gravado. Evidência: `cmj/transferegov/coleta/unidade.py:90`.
+  transação: ou a unidade é aplicada inteira, ou nada dela é gravado. Evidência:
+  `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.executar`.
 - TGV-COL-051 [implementado] A falha de uma unidade não impede as outras, e a execução registra o
-  resultado de cada uma. Evidência: `cmj/transferegov/coleta/unidade.py:111`.
+  resultado de cada uma. Evidência: `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.executar`.
 - TGV-COL-052 [implementado] A captura da unidade que não veio na leitura completa da fonte é marcada
-  como ausente, nunca apagada. Evidência: `cmj/transferegov/coleta/aplicador.py:109`.
+  como ausente, nunca apagada. Evidência:
+  `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 - TGV-COL-053 [implementado] A marcação de ausência tem duas travas:
   - leitura vazia de uma fonte que tem capturas presentes nunca marca ausência;
   - quando as ausências de uma fonte passam do maior entre 5% das capturas presentes e 10
     registros, nenhuma é marcada, o resto é aplicado, e a unidade fica com "ausência retida".
 
   A marcação acima do limite só acontece pelo command, com `--ausencias-acima-do-limite`.
-  Evidência: `cmj/transferegov/coleta/aplicador.py:12`, `cmj/transferegov/coleta/aplicador.py:128`, `cmj/transferegov/coleta/aplicador.py:133`.
+  Evidência: `cmj/transferegov/coleta/aplicador.py::LimiteDeAusencia`, `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.ausentes`.
 - TGV-COL-054 [implementado] A coleta grava em lote e por atualização de queryset, sem os sinais
   globais (auditoria, rede social e aviso de sincronização) e sem índice de busca.
-  Evidência: `cmj/transferegov/coleta/aplicador.py:88`, `cmj/transferegov/coleta/diario.py:28`.
+  Evidência: `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`,
+  `cmj/transferegov/coleta/diario.py::DiarioDaExecucao.abrir`.
 
 ### Execução
 
@@ -241,20 +259,25 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
   - os registros lidos, novos, alterados, ausentes, descartados pela conferência e repetidos;
   - a mensagem de falha.
 
-  Evidência: `cmj/transferegov/coleta/diario.py:33`, `cmj/transferegov/models/m_coleta.py:57`.
+  Evidência: `cmj/transferegov/coleta/diario.py::DiarioDaExecucao.registrar`,
+  `cmj/transferegov/models/m_coleta.py::ResultadoDaColeta`.
 - TGV-COL-061 [implementado] O resultado de uma unidade é um destes: coletada, sem carga nova na fonte,
   falhou, teto excedido, ausência retida ou orçamento excedido. O da execução é um destes:
   concluída, concluída com falhas (alguma unidade falhou ou passou do teto), orçamento excedido
-  ou abrangência acima do teto. Evidência: `cmj/transferegov/models/m_coleta.py:57`, `cmj/transferegov/services/s_coleta.py:92`.
+  ou abrangência acima do teto. Evidência: `cmj/transferegov/models/m_coleta.py::ResultadoDaColeta`,
+  `cmj/transferegov/services/s_coleta.py::SituacaoDaExecucao`.
 - TGV-COL-062 [implementado] Antes das unidades de um módulo, a execução lê a data da fonte. A unidade
   cuja última aplicação (coletada ou ausência retida) tem a mesma data fica "sem carga nova na
-  fonte" e não é lida. `--forcar` coleta mesmo assim. Evidência: `cmj/transferegov/services/s_coleta.py:226`, `cmj/transferegov/coleta/diario.py:71`.
+  fonte" e não é lida. `--forcar` coleta mesmo assim. Evidência: `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`, `cmj/transferegov/coleta/diario.py::DiarioDaExecucao.ultima_data_aplicada`.
 - TGV-COL-063 [implementado] Uma execução por vez. A trava é a consultiva do PostgreSQL, de sessão, com
   chave constante do app. Quem não a consegue não espera, não lê a fonte e não grava. O command e
-  a task disputam a mesma trava. Evidência: `cmj/transferegov/coleta/trava.py:6`, `cmj/transferegov/services/s_coleta.py:165`.
+  a task disputam a mesma trava. Evidência: `cmj/transferegov/coleta/trava.py::TravaDaColeta`,
+  `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.executar`.
 - TGV-COL-064 [implementado] A execução concluída em que nenhuma unidade foi lida é apagada depois de
   7 dias, com os resultados dela; as demais ficam. A mais recente nunca é apagada. A limpeza é
-  feita pela própria execução. Evidência: `cmj/transferegov/coleta/diario.py:82`, `cmj/transferegov/services/s_coleta.py:250`.
+  feita pela própria execução. Evidência:
+  `cmj/transferegov/coleta/diario.py::DiarioDaExecucao.limpar`,
+  `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`.
 
 ### Command
 
@@ -275,61 +298,69 @@ Goiás inteiro tem 56.234 propostas, e o país, 1.162.662.
   | `--monitorar CÓDIGO` | Monitora ou reativa um município; com `--unidades-ted A,B`, grava as unidades do TED dele |
   | `--deixar-de-monitorar CÓDIGO` | Desativa um município |
 
-  Evidência: `cmj/transferegov/management/commands/transferegov_coletar.py:37`.
+  Evidência: `cmj/transferegov/management/commands/transferegov_coletar.py::Command.add_arguments`.
 - TGV-COL-071 [implementado] O command termina com código 1 quando a execução não termina como
   concluída, quando não consegue a trava e quando a abrangência recusa o pedido.
-  Evidência: `cmj/transferegov/management/commands/transferegov_coletar.py:123`.
+  Evidência: `cmj/transferegov/management/commands/transferegov_coletar.py::Command.acao_executar`.
 
 ### Task e agenda
 
 - TGV-COL-080 [implementado] A task `task_transferegov_coletar` roda na fila `cq_base`, sem argumento,
-  e chama o mesmo serviço do command. Evidência: `cmj/transferegov/tasks/t_coleta.py:33`.
+  e chama o mesmo serviço do command. Evidência:
+  `cmj/transferegov/tasks/t_coleta.py::task_transferegov_coletar`.
 - TGV-COL-081 [implementado] A agenda é montada a partir do intervalo da configuração por uma classe
   própria, em `cmj/celery.py`, como a do migrador do `cms`. Por padrão a coleta roda a cada hora,
-  e o intervalo zero a desliga. Evidência: `cmj/transferegov/coleta/configuracao.py:142`, `cmj/celery.py:44`.
+  e o intervalo zero a desliga. Evidência:
+  `cmj/transferegov/coleta/configuracao.py::AgendaDaColeta`, `cmj/celery.py:44`.
 - TGV-COL-082 [implementado] A task agendada expira no intervalo e tem limite de tempo. O resultado
   dela não é guardado no banco de resultados do Celery: o registro é a execução.
-  Evidência: `cmj/transferegov/tasks/t_coleta.py:36`, `cmj/transferegov/coleta/configuracao.py:155`.
+  Evidência: `cmj/transferegov/tasks/t_coleta.py::task_transferegov_coletar`,
+  `cmj/transferegov/coleta/configuracao.py::AgendaDaColeta.entradas`.
 
 ### Testes
 
 - TGV-COL-090 [implementado] Os testes usam respostas gravadas da API real, em
   `cmj/transferegov/tests/respostas/`, servidas por um dublê da sessão HTTP. As respostas são
   reduzidas a poucos registros, e os campos de contato levam valores fictícios.
-  Evidência: `cmj/transferegov/tests/dubles.py:83`, `cmj/transferegov/tests/dubles.py:27`.
+  Evidência: `cmj/transferegov/tests/dubles.py::ApiFalsa`,
+  `cmj/transferegov/tests/dubles.py::Respostas`.
 - TGV-COL-091 [implementado] Um teste de contrato fala com a API real: confere que cada consulta do
   catálogo para Jataí continua filtrando (total abaixo do teto) e que o envelope não mudou. Ele só
   roda quando o `-m` do pytest pede o marcador `transferegov_api_real`; fora disso, é pulado.
-  Evidência: `cmj/transferegov/tests/test_contrato_api.py:28`, `conftest.py:464`.
+  Evidência:
+  `cmj/transferegov/tests/test_contrato_api.py::test_cada_consulta_de_jatai_continua_filtrando`,
+  `conftest.py::ExcecaoDoVigia.pedida`.
 
 ## Requisitos de segurança
 
 - TGV-COL-100 [implementado] A parte não cria rota HTTP, tela nem rota na API gerada. A task não recebe
   argumento, e o command só alcança quem tem acesso ao servidor. Item da varredura: 1.
-  Evidência: `cmj/transferegov/tasks/t_coleta.py:40`.
+  Evidência: `cmj/transferegov/tasks/t_coleta.py::task_transferegov_coletar`.
 - TGV-COL-101 [implementado] O cliente só alcança o host configurado, por HTTPS e com GET. Ele não
   segue redirecionamento, e o caminho de cada chamada vem do catálogo ou de uma lista fixa do
-  código, nunca de entrada externa. Itens da varredura: 4 e 6. Evidência: `cmj/transferegov/coleta/cliente.py:138`, `cmj/transferegov/coleta/cliente.py:155`.
+  código, nunca de entrada externa. Itens da varredura: 4 e 6. Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.obter`.
 - TGV-COL-102 [implementado] Os campos de contato descartados (TGV-COL-033) não são guardados, e nenhum
   conteúdo da fonte vai para log, registro de execução ou saída do command. A falha leva a fonte,
-  a página e o código da resposta. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/cliente.py:29`, `cmj/transferegov/coleta/conteudo.py:18`.
+  a página e o código da resposta. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/cliente.py::FalhaDaFonte.mensagem`, `cmj/transferegov/coleta/conteudo.py::ConteudoDaFonte.__init__`.
 - TGV-COL-103 [implementado] O conteúdo da fonte é dado, nunca código. É lido como JSON e gravado pelo
   ORM, sem SQL montado com ele, e nenhum texto dele é marcado como HTML seguro. Item da varredura:
-  4. Evidência: `cmj/transferegov/coleta/cliente.py:186`, `cmj/transferegov/tests/test_arquitetura.py:76`.
+  4. Evidência: `cmj/transferegov/coleta/cliente.py::ClienteTransferegov.json`, `cmj/transferegov/tests/test_arquitetura.py::test_nenhum_texto_marcado_como_html_seguro`.
 - TGV-COL-104 [implementado] O custo de uma execução é limitado: teto de municípios, teto de registros
   por consulta, teto de chamadas, pausa entre chamadas, tamanho máximo de resposta, limite de tempo
-  da task e uma execução por vez. Item da varredura: 7. Evidência: `cmj/transferegov/coleta/configuracao.py:69`, `cmj/transferegov/coleta/cliente.py:84`.
+  da task e uma execução por vez. Item da varredura: 7. Evidência: `cmj/transferegov/coleta/configuracao.py::ConfiguracaoDaColeta`, `cmj/transferegov/coleta/cliente.py::ClienteTransferegov`.
 - TGV-COL-105 [implementado] A configuração tem padrão seguro. Sem variável, valem o host oficial,
   Jataí, o intervalo e os tetos padrão. Valor inválido vale o padrão, e endereço que não seja
-  HTTPS com host volta ao oficial. Item da varredura: 6. Evidência: `cmj/transferegov/coleta/configuracao.py:114`, `cmj/transferegov/coleta/configuracao.py:124`.
+  HTTPS com host volta ao oficial. Item da varredura: 6. Evidência: `cmj/transferegov/coleta/configuracao.py::ConfiguracaoDaColeta.inteiro`, `cmj/transferegov/coleta/configuracao.py::ConfiguracaoDaColeta.endereco`.
 - TGV-COL-106 [implementado] As respostas gravadas no repositório, que é público, não trazem dado de
-  contato real. Item da varredura: 2. Evidência: `cmj/transferegov/tests/test_seguranca.py:50`.
+  contato real. Item da varredura: 2. Evidência:
+  `cmj/transferegov/tests/test_seguranca.py::test_respostas_gravadas_nao_trazem_contato_real`.
 - TGV-COL-107 [implementado] A coleta não provoca envio à rede social, registro de auditoria por
   captura, atualização do índice de busca nem aviso pelo WebSocket (TGV-COL-054). Item da
-  varredura: 5. Evidência: `cmj/transferegov/coleta/aplicador.py:88`.
+  varredura: 5. Evidência: `cmj/transferegov/coleta/aplicador.py::AplicadorDeCapturas.aplicar`.
 - TGV-COL-108 [implementado] A exceção do vigia de rede vale só para o teste marcado e só para o host
   da API e os endereços que esse nome resolve; os outros testes e os outros destinos continuam
-  barrados. Item da varredura: 6. Evidência: `conftest.py:258`, `conftest.py:456`.
+  barrados. Item da varredura: 6. Evidência: `conftest.py::VigiaDeRede.excecao`,
+  `conftest.py::ExcecaoDoVigia`.
 
 ## Desenho
 

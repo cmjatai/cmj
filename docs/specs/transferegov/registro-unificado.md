@@ -76,29 +76,34 @@ O beneficiário das especiais não é transferência: é o ente que recebe, e d�
 ### Registro
 
 - TGV-UNI-001 [implementado] Cada captura de fonte de transferência tem uma transferência, única por
-  captura e garantida pelo banco. A captura do beneficiário das especiais não tem. Evidência: `cmj/transferegov/models/m_unificado.py:43`, `cmj/transferegov/unificado/normalizadores.py:306`.
+  captura e garantida pelo banco. A captura do beneficiário das especiais não tem. Evidência: `cmj/transferegov/models/m_unificado.py::Transferencia`, `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 - TGV-UNI-002 [implementado] A transferência guarda o módulo, a fonte, a chave de origem e as
   segmentações, que são campos indexados: UF, município, tipo de recebedor, recebedor, órgão,
   programa, modalidade, situação na fonte, situação normalizada, parlamentar, emenda e ano.
-  Evidência: `cmj/transferegov/models/m_unificado.py:17`, `cmj/transferegov/models/m_unificado.py:219`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::Transferencia`,
+  `cmj/transferegov/models/m_unificado.py::Transferencia.Meta`.
 - TGV-UNI-003 [implementado] Os valores ficam em decimal e as datas em data. O que a fonte não traz
   fica vazio, nunca zero nem data inventada: "não informado" é diferente de zero.
-  Evidência: `cmj/transferegov/unificado/conversao.py:9`, `cmj/transferegov/unificado/conversao.py:78`.
+  Evidência: `cmj/transferegov/unificado/conversao.py::ConversorDaFonte`,
+  `cmj/transferegov/unificado/conversao.py::CamposNormalizados`.
 - TGV-UNI-004 [implementado] A transferência guarda o hash da captura de onde veio e a versão do
-  normalizador que a montou. Evidência: `cmj/transferegov/unificado/transformador.py:300`, `cmj/transferegov/unificado/transformador.py:317`.
+  normalizador que a montou. Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.preencher`.
 - TGV-UNI-005 [implementado] A transferência de uma captura ausente da fonte fica marcada como
-  ausente, desde a mesma data, e nunca é apagada. Evidência: `cmj/transferegov/unificado/transformador.py:316`.
+  ausente, desde a mesma data, e nunca é apagada. Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.preencher`.
 
 ### Normalização
 
 - TGV-UNI-010 [implementado] Cada fonte de transferência tem um normalizador, escolhido por um
-  registro de normalizadores, que faz o mapeamento da tabela acima. Evidência: `cmj/transferegov/unificado/normalizadores.py:87`, `cmj/transferegov/unificado/normalizadores.py:306`.
+  registro de normalizadores, que faz o mapeamento da tabela acima. Evidência: `cmj/transferegov/unificado/normalizadores.py::Normalizador`, `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 - TGV-UNI-011 [implementado] Valor que não se converte (data inválida, número em texto quebrado) fica
   vazio, e a transferência anota o campo que não se converteu. A transformação não falha por
-  isso. Evidência: `cmj/transferegov/unificado/conversao.py:18`, `cmj/transferegov/unificado/conversao.py:33`.
+  isso. Evidência: `cmj/transferegov/unificado/conversao.py::ConversorDaFonte.__init__`,
+  `cmj/transferegov/unificado/conversao.py::ConversorDaFonte.data`.
 - TGV-UNI-012 [implementado] Vigência com início depois do fim é guardada como veio e marcada como
-  inconsistente. Nada é corrigido em silêncio. Evidência: `cmj/transferegov/unificado/normalizadores.py:134`.
-- TGV-UNI-013 [implementado] O valor das especiais é a soma de custeio e investimento. Evidência: `cmj/transferegov/unificado/normalizadores.py:269`.
+  inconsistente. Nada é corrigido em silêncio. Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::Normalizador.normalizar`.
+- TGV-UNI-013 [implementado] O valor das especiais é a soma de custeio e investimento. Evidência: `cmj/transferegov/unificado/normalizadores.py::NormalizadorDeEspecial.extrair`.
 
 ### Situação e recebedor
 
@@ -106,13 +111,14 @@ O beneficiário das especiais não é transferência: é o ente que recebe, e d�
   complementação, aprovada, aceita, em execução, rejeitada, cancelada ou outra. O mapa de cada
   módulo leva o texto da fonte, comparado sem acento, sem maiúsculas e sem a diferença entre
   espaço e sublinhado, à situação normalizada (D1). O lote do instrumento acrescentou quatro, da
-  prestação de contas (`instrumento.md`, TGV-INS-022). Evidência: `cmj/transferegov/unificado/situacao.py:11`, `cmj/transferegov/unificado/normalizadores.py:205`.
+  prestação de contas (`instrumento.md`, TGV-INS-022). Evidência: `cmj/transferegov/unificado/situacao.py::MapaDeSituacao`, `cmj/transferegov/unificado/normalizadores.py::NormalizadorDeProposta.situacao`.
 - TGV-UNI-021 [implementado] Texto de situação fora do mapa vira "outra", e o `--relatorio` lista os
-  textos sem mapa, com a quantidade de cada um. Evidência: `cmj/transferegov/unificado/situacao.py:62`, `cmj/transferegov/coleta/relatorio.py:119`.
+  textos sem mapa, com a quantidade de cada um. Evidência: `cmj/transferegov/unificado/situacao.py::MapaDeSituacao.normalizar`, `cmj/transferegov/coleta/relatorio.py::RelatorioDaColeta.linhas_das_situacoes_sem_mapa`.
 - TGV-UNI-022 [implementado] As propostas da fonte de canceladas têm a situação normalizada
-  "cancelada", seja qual for o texto. Evidência: `cmj/transferegov/unificado/normalizadores.py:216`.
+  "cancelada", seja qual for o texto. Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::NormalizadorDeCancelada.situacao`.
 - TGV-UNI-023 [implementado] O tipo de recebedor é decidido por regras de cada módulo, pela natureza
-  jurídica e pelo nome (D2). O que nenhuma regra decide vira "outro". Evidência: `cmj/transferegov/unificado/recebedor.py:28`, `cmj/transferegov/unificado/recebedor.py:51`.
+  jurídica e pelo nome (D2). O que nenhuma regra decide vira "outro". Evidência: `cmj/transferegov/unificado/recebedor.py::ClassificadorPorRegras`, `cmj/transferegov/unificado/recebedor.py::ClassificadoresDeRecebedor`.
 
 ### Linha do tempo
 
@@ -121,53 +127,62 @@ O beneficiário das especiais não é transferência: é o ente que recebe, e d�
     instrumento acrescentou a assinatura e o prazo da prestação de contas (TGV-INS-024);
   - a vigência é um período.
 
-  Todo evento diz que a origem dele é a fonte. Evidência: `cmj/transferegov/unificado/eventos.py:27`.
+  Todo evento diz que a origem dele é a fonte. Evidência: `cmj/transferegov/unificado/eventos.py::MontadorDeEventos.eventos`.
 - TGV-UNI-031 [implementado] Quando a transferência não tem fim de vigência, um evento de fim
   projetado sai da data de resultado ou, sem ela, do envio mais 180 dias, e diz que a origem dele
-  é estimada (D3). Evidência: `cmj/transferegov/unificado/eventos.py:61`.
+  é estimada (D3). Evidência:
+  `cmj/transferegov/unificado/eventos.py::MontadorDeEventos.fim_projetado`.
 - TGV-UNI-032 [implementado] Os eventos de uma transferência são refeitos inteiros a cada mudança
-  dela: são derivados, e não guardam histórico próprio. Evidência: `cmj/transferegov/unificado/transformador.py:345`, `cmj/transferegov/unificado/transformador.py:365`.
+  dela: são derivados, e não guardam histórico próprio. Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.refazer_derivados`.
 
 ### Histórico
 
 - TGV-UNI-040 [implementado] Cada troca de valor de um campo da transferência entre duas versões
   consecutivas da captura vira uma mudança. A mudança guarda o campo, o valor anterior, o valor
-  novo, a data da versão nova e a versão (D5). Evidência: `cmj/transferegov/unificado/historico.py:22`, `cmj/transferegov/unificado/transformador.py:247`.
+  novo, a data da versão nova e a versão (D5). Evidência: `cmj/transferegov/unificado/historico.py::ComparadorDeCampos.diferencas`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.historico`.
 - TGV-UNI-041 [implementado] A primeira versão não gera mudança: o registro só nasce.
-  Evidência: `cmj/transferegov/unificado/transformador.py:247`.
+  Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.historico`.
 - TGV-UNI-042 [implementado] O histórico é reconstruído a partir das versões das capturas: a primeira
   transformação de uma captura percorre todas as versões dela, em ordem. Assim, o histórico conta
   desde a primeira carga da parte 1, mesmo que esta parte chegue à produção depois
-  (TGV-ROT-005). Evidência: `cmj/transferegov/unificado/transformador.py:173`, `cmj/transferegov/unificado/transformador.py:247`.
+  (TGV-ROT-005). Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.transformar`,
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.historico`.
 
 ### Execução
 
 - TGV-UNI-050 [implementado] Depois de aplicar as capturas de uma unidade, na mesma transação, a
   coleta transforma as capturas novas, as alteradas e as que mudaram de presente para ausente, ou
-  o contrário. Evidência: `cmj/transferegov/coleta/unidade.py:96`, `cmj/transferegov/coleta/unidade.py:121`.
+  o contrário. Evidência: `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.executar`,
+  `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.transformar`.
 - TGV-UNI-051 [implementado] A transformação é incremental: só refaz a transferência cujo hash de
-  captura ou versão do normalizador mudou. Evidência: `cmj/transferegov/unificado/transformador.py:147`.
+  captura ou versão do normalizador mudou. Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.pendentes`.
 - TGV-UNI-052 [implementado] Quando a versão do normalizador sobe, a execução seguinte refaz as
   transferências da versão antiga, e com elas os eventos e o histórico. A falha dessa
   transformação fica registrada na execução, que termina como concluída com falhas, sem cair.
-  `--refazer-unificado` no command faz o mesmo sob pedido, sem chamar a API. Evidência: `cmj/transferegov/services/s_coleta.py:253`, `cmj/transferegov/services/s_unificado.py:22`, `cmj/transferegov/management/commands/transferegov_coletar.py:176`.
+  `--refazer-unificado` no command faz o mesmo sob pedido, sem chamar a API. Evidência: `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.transformar_pendentes`, `cmj/transferegov/services/s_unificado.py::ServicoDoRegistroUnificado.refazer`, `cmj/transferegov/management/commands/transferegov_coletar.py::Command.acao_refazer_unificado`.
 - TGV-UNI-053 [implementado] A transformação grava em lote, sem os sinais globais, como a coleta
   (TGV-COL-054). O resultado da unidade conta as transferências criadas e alteradas.
-  Evidência: `cmj/transferegov/unificado/transformador.py:226`, `cmj/transferegov/unificado/transformador.py:365`.
+  Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.transformar`,
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.refazer_derivados`.
 
 ## Requisitos de segurança
 
 - TGV-UNI-060 [implementado] A parte não cria rota HTTP, tela nem rota na API gerada. Os registros
   novos seguem o serviço dos registros do app: ninguém grava por usuário, e lê quem tem a permissão de
-  leitura do model (TGV-COL-006). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py:13`, `cmj/transferegov/models/m_unificado.py:17`.
+  leitura do model (TGV-COL-006). Item da varredura: 1. Evidência: `cmj/transferegov/services/s_registros.py::ServicoDeRegistroDoTransferegov`, `cmj/transferegov/models/m_unificado.py::Transferencia`.
 - TGV-UNI-061 [implementado] A transferência não tem campo de contato, e o recebedor é sempre uma
   pessoa jurídica: ente, fundo, entidade ou órgão. O histórico só registra campos da
   transferência, nunca o conteúdo cru da captura. Itens da varredura: 2 e 5.
-  Evidência: `cmj/transferegov/models/m_unificado.py:17`, `cmj/transferegov/unificado/historico.py:7`.
+  Evidência: `cmj/transferegov/models/m_unificado.py::Transferencia`,
+  `cmj/transferegov/unificado/historico.py::ComparadorDeCampos`.
 - TGV-UNI-062 [implementado] Texto da fonte (objeto, recebedor, programa) é texto puro, nunca marcado
-  como HTML seguro (TGV-ROT-022). Item da varredura: 4. Evidência: `cmj/transferegov/tests/test_arquitetura.py:76`.
+  como HTML seguro (TGV-ROT-022). Item da varredura: 4. Evidência:
+  `cmj/transferegov/tests/test_arquitetura.py::test_nenhum_texto_marcado_como_html_seguro`.
 - TGV-UNI-063 [implementado] Refazer o registro unificado não chama a API e tem custo limitado ao
-  volume das capturas da abrangência. Item da varredura: 7. Evidência: `cmj/transferegov/services/s_unificado.py:22`.
+  volume das capturas da abrangência. Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_unificado.py::ServicoDoRegistroUnificado.refazer`.
 
 ## Riscos de segurança
 

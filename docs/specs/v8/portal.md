@@ -33,7 +33,8 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 
 - V8-PORTAL-001 [implementado] Sem cookie `v8_portal` válido, a requisição usa o `ROOT_URLCONF`
   (`cmj.urls`) e nada muda. O `PortalV8Middleware` vem logo depois do `AuthenticationMiddleware`.
-  Evidência: `cmj/v8/middleware.py:14`, `cmj/settings/middleware.py:14`.
+  Evidência: `cmj/v8/middleware.py::PortalV8Middleware.__call__`,
+  `cmj/settings/middleware.py::MIDDLEWARE`.
 - V8-PORTAL-002 [implementado] Com cookie válido, a requisição usa `cmj.v8.urls_raiz`: `/` responde
   com a capa do `cms`, com o tipo dela ligado, ou com a página inicial do v8, que é a reserva da
   capa (`docs/specs/cms/capa-destaques.md`, CMS-CAP-030), as duas no layout `landing`; e
@@ -45,7 +46,8 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   (V8-PORTAL-013); e as duas rotas de conteúdo do CMS, que mantêm o padrão e o nome e passam pelo
   despachante do `cms`, que as entrega à view do portal (`docs/specs/cms/despachante.md`,
   CMS-DSP-002). O `reverse()` dos nomes do portal devolve os mesmos caminhos nos dois modos.
-  Evidência: `cmj/v8/middleware.py:16`, `cmj/v8/urls_raiz.py:59`, `cmj/v8/urls_raiz.py:123-124`.
+  Evidência: `cmj/v8/middleware.py::PortalV8Middleware.__call__`, `cmj/v8/urls_raiz.py:59`,
+  `cmj/v8/urls_raiz.py::urlpatterns`.
 
 ### Cookie
 
@@ -53,7 +55,8 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   `Secure` fora do DEBUG e validade de 12 horas. O valor é o pk de quem o emitiu, assinado com data
   (`TimestampSigner`, `salt` próprio). A validade é conferida na leitura: cookie adulterado, sem
   assinatura, de outro `salt` ou vencido conta como ausente. O cookie continua valendo depois do
-  logout (D1). Evidência: `cmj/v8/services/s_portal.py:40`, `cmj/v8/services/s_portal.py:64`.
+  logout (D1). Evidência: `cmj/v8/services/s_portal.py::cookie_ativar`,
+  `cmj/v8/services/s_portal.py::ativo`.
 
 ### Ligar e desligar
 
@@ -62,14 +65,14 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   usuário): o superusuário, que tem todas, e quem a recebe, como os grupos de V8-PORTAL-014 e 015 (D2).
   Conta inativa não emite. Anônimo vai para o login e quem não tem a permissão recebe o 403 do v8,
   os dois sem cookie. Depois volta para o destino de V8-PORTAL-006. Evidência:
-  `cmj/v8/views.py:584-591`, `cmj/v8/services/s_portal.py:20`, `cmj/v8/services/s_portal.py:28-37`,
-  `cmj/globalrules/__init__.py:131`.
+  `cmj/v8/views.py:584-591`, `cmj/v8/services/s_portal.py::PERMISSAO_ATIVAR`,
+  `cmj/v8/services/s_portal.py::pode_ativar`, `cmj/globalrules/__init__.py::PERMS_FOR_USERS`.
 - V8-PORTAL-005 [implementado] `POST /v8/portal/desativar/` apaga o cookie para qualquer pessoa,
-  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência: `cmj/v8/views.py:602`,
-  `cmj/v8/services/s_portal.py:59`.
+  inclusive anônima, e volta para o destino de V8-PORTAL-006. Evidência:
+  `cmj/v8/views.py::DsVitrineView.get`, `cmj/v8/services/s_portal.py::cookie_desativar`.
 - V8-PORTAL-006 [implementado] O destino é o campo `next` só quando ele é caminho do mesmo host:
   começa por `/`, não por `//`, não tem `\` e passa em `url_has_allowed_host_and_scheme`. Senão, o
-  destino é `/`. Evidência: `cmj/v8/services/s_portal.py:75`.
+  destino é `/`. Evidência: `cmj/v8/services/s_portal.py::destino`.
 - V8-PORTAL-014 [implementado] O grupo "Testadores do V8" recebe a permissão de V8-PORTAL-004 e a
   leitura das telas das transferências federais (`docs/specs/transferegov/telas.md`, TGV-TEL-002)
   e do zoneamento (`docs/specs/zoneamento/dados.md`, ZON-DAD-080), e nasce vazio; o `post_migrate` o cria pelo `cmj/globalrules/map_rules.py`. As pessoas entram e saem dele
@@ -79,18 +82,19 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
 - V8-PORTAL-015 [implementado] O grupo "Zoneamento - Gestão", que opera telas que só existem no v8
   (`docs/specs/zoneamento/atualizacao.md`, ZON-ATU-080), também recebe a permissão de V8-PORTAL-004, para
   não depender de outro grupo, e nasce vazio. Item da varredura: 1. Evidência:
-  `cmj/globalrules/map_rules.py:413`.
+  `cmj/globalrules/map_rules.py::rules_zoneamento_gestao`.
 
 ### Botões
 
 - V8-PORTAL-007 [implementado] O botão "Conferir o novo portal" aparece na página inicial do v2018
   só para quem pode ligar o v8 (V8-PORTAL-004). O `include` fica fora dos fragmentos `{% cache %}` da página, de modo que
   nenhum cache guarda o botão para outro usuário. Evidência:
-  `_templates/v2018/path/pagina_inicial.html:10`, `cmj/v8/templatetags/v8_tags.py:275`.
+  `_templates/v2018/path/pagina_inicial.html:10`,
+  `cmj/v8/templatetags/v8_tags.py::v8_portal_pode_ativar`.
 - V8-PORTAL-008 [implementado] O botão "Voltar ao portal antigo" aparece na barra de serviço, à
   direita, antes da área do usuário (`shell.md`, V8-SHELL-064), nas páginas do v8 com shell quando a requisição tem o cookie válido, inclusive para anônimo, e volta para o mesmo
   caminho. Sem o cookie, não aparece. Evidência: `_templates/v8/v8/layouts/_shell.html:13`,
-  `cmj/v8/templatetags/v8_tags.py:281`.
+  `cmj/v8/templatetags/v8_tags.py::v8_portal_ativo`.
 
 ### Rotas da raiz
 
@@ -110,7 +114,7 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
     403 do v8.
 
   Evidência: `cmj/v8/urls_raiz.py:60-61`, `cmj/v8/views.py:253-270`,
-  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py:90`.
+  `_templates/v8/v8/paginas/admin.html:1`, `cmj/globalrules/map_rules.py::rules_group_admin`.
 
 ## Requisitos de segurança
 
@@ -119,24 +123,25 @@ telas do CRUD gerado respondem nos prefixos escritos em `cmj/v8/urls_raiz.py`.
   `Cache-Control: private`, e o serviço não recebe a requisição. Por isso, quem liga o v8 pelo grupo
   de V8-PORTAL-014 vê só o que as próprias permissões, ou a falta de login, já alcançam. Itens da
   varredura: 1 e 5.
-  Evidência: `cmj/v8/middleware.py:15`, `cmj/v8/views.py:591`.
+  Evidência: `cmj/v8/middleware.py::PortalV8Middleware.__call__`, `cmj/v8/views.py::DsVitrineView`.
 - V8-PORTAL-011 [implementado] Ligar e desligar aceitam só `POST` com CSRF. Um cookie forjado não
   vale, porque a assinatura depende da `SECRET_KEY`. Item da varredura: 6. Evidência:
-  `cmj/v8/views.py:592`, `cmj/v8/views.py:605`, `cmj/v8/services/s_portal.py:24`.
+  `cmj/v8/views.py::DsVitrineView`, `cmj/v8/views.py::DsVitrineView.get`,
+  `cmj/v8/services/s_portal.py::_assinador`.
 - V8-PORTAL-012 [implementado] As preferências do shell do v8 (tema, modo e sidebar) valem também
   nas páginas do v8 que respondem nos caminhos do portal, como as telas do CRUD gerado: os cookies
   delas têm `Path=/` (V8-ARQ-004). Antes, com `Path=/v8/`, o modo escolhido numa dessas páginas
   não chegava à seguinte. Item da varredura: 6; os cookies continuam só com valores da lista
   (V8-ARQ-067). Evidência: `_frontend/v8/src/core/cookies.js:27-37`,
-  `cmj/v8/services/s_global.py:192-209`.
+  `cmj/v8/services/s_global.py::cookie_tema`.
 
 ## Riscos de segurança
 
 Nenhum risco encontrado nos itens 1 a 7, em 2026-11-25, na revisão do código escrito. Nem em
 2026-12-03, na revisão do grupo de testadores (V8-PORTAL-014): a permissão só emite o cookie; o
 grupo é dado pelas telas de usuário e de operador de área de trabalho, que só o grupo de
-administradores alcança (`cmj/globalrules/map_rules.py:85-96`); e o model de usuário não tem rota
-na API.
+administradores alcança (`cmj/globalrules/map_rules.py::rules_group_admin`); e o model de usuário
+não tem rota na API.
 
 ## Dúvidas
 

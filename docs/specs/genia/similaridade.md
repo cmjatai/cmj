@@ -22,36 +22,39 @@ percentual em `AnaliseSimilaridade`, de forma síncrona ou em batch.
 
 - GENIA-SIM-002 [implementado] O prompt em uso é `PROMPT_V2`, preenchido com os dois textos e as
   epígrafes curtas das matérias. Os outros prompts do módulo são histórico. Evidência:
-  `cmj/utils/genia/similaridade.py:31-41`, `cmj/utils/genia/prompts_similaridade.py:87`.
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService`,
+  `cmj/utils/genia/prompts_similaridade.py::PROMPT_V2`.
 - GENIA-SIM-004 [observado] Os textos vêm do PDF do texto original de cada matéria, com a mesma
-  extração da classificação (GENIA-CLA-004). Evidência: `cmj/utils/genia/similaridade.py:52-60`.
+  extração da classificação (GENIA-CLA-004). Evidência:
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.extract_text_from_similaridade`.
 - GENIA-SIM-001 [implementado] O percentual é o número entre `[[` e `%` da resposta. Resposta sem
   essa marcação grava similaridade 0. A análise recebe também o texto integral, o modelo usado e a
-  data. Evidência: `cmj/utils/genia/similaridade.py:62-74`.
+  data. Evidência: `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.apply_answer`.
 
 ### Execução síncrona
 
 - GENIA-SIM-003 [implementado] `run` consome a cota autorizada para a chave
   `IAAnaliseSimilaridadeService`, escolhendo a de maior `quota_diaria`, responde em `text/plain` e
   salva a análise, a menos que receba `save=False`. Com `quota=`, repassa a cota já obtida
-  (GENIA-BASE-015). Evidência: `cmj/utils/genia/similaridade.py:28-29`,
-  `cmj/utils/genia/similaridade.py:76-89`.
+  (GENIA-BASE-015). Evidência: `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService`,
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.run`.
 
 ### Execução em batch
 
 - GENIA-SIM-005 [observado] `batch_run` cria `get_threads` jobs na API de batch, com até
   `batch_size` análises cada. Os dois valores vêm da `IAQuota` selecionada. As análises além desse
-  total ficam para outra execução. Evidência: `cmj/utils/genia/similaridade.py:91-140`.
+  total ficam para outra execução. Evidência:
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.batch_run`.
 - GENIA-SIM-006 [acordado] As requisições do batch usam a mesma configuração de geração da
   execução síncrona (temperatura, `top_k`, `top_p`, mime type), vinda de `build_generation_config`.
-  Evidência: `cmj/utils/genia/similaridade.py:102-104`, `cmj/utils/genia/similaridade.py:124`.
+  Evidência: `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.batch_run`.
 - GENIA-SIM-007 [observado] O método bloqueia, consultando os jobs a cada 60 segundos, até todos
   chegarem a um estado final. Job que não termina com sucesso só gera log de erro. Evidência:
-  `cmj/utils/genia/similaridade.py:144-182`.
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.batch_run`.
 - GENIA-SIM-008 [acordado] Cada resposta com texto registra um consumo de peso 1 e salva a
   análise, casada com a requisição pela posição original (resposta vazia não desloca as seguintes).
   A margem da cota só é verificada uma vez, antes de criar os jobs. Evidência:
-  `cmj/utils/genia/similaridade.py:97`, `cmj/utils/genia/similaridade.py:150-163`.
+  `cmj/utils/genia/similaridade.py::IAAnaliseSimilaridadeService.batch_run`.
 
 ### Quem chama
 
@@ -64,14 +67,17 @@ percentual em `AnaliseSimilaridade`, de forma síncrona ou em batch.
 - GENIA-SIM-010 [implementado] As duas tasks de similaridade rodam na fila `cq_ia`, atendida por um
   nó próprio do Celery (`ia`, com 1 processo na produção). Uma análise com uma matéria específica
   leva minutos (até 100 chamadas de IA em sequência) e não ocupa os nós das tarefas curtas
-  (`cq_core`) nem o das emendas da LOA (`cq_base`). Evidência: `sapl/base/tasks.py:269`,
-  `sapl/base/tasks.py:285`, `docker/start_celery.sh:74`, `docker/start-dev.sh:64`.
+  (`cq_core`) nem o das emendas da LOA (`cq_base`). Evidência:
+  `sapl/base/tasks.py::task_analise_similaridade_entre_materias`,
+  `sapl/base/tasks.py::task_analise_similaridade_entre_materia_via_classificacao`,
+  `docker/start_celery.sh:74`, `docker/start-dev.sh:64`.
 - GENIA-SIM-011 [implementado] Gravar ou apagar uma `AnaliseSimilaridade` não manda aviso ao canal
   de sincronização por WebSocket (`group_sync_refresh_channel`): o model responde `ws_sync()` com
   `False`, e o signal o respeita. Nenhuma tela usa o canal para esse model (as listas do v2018 são
   templates Django), e a task grava um registro por par de matérias, milhares de uma vez.
-  Evidência: `sapl/materia/models.py:2383`, `cmj/painelset/signals_sync_refresh.py:48`,
-  `sapl/base/tasks.py:230`.
+  Evidência: `sapl/materia/models.py::AnaliseSimilaridade.ws_sync`,
+  `cmj/painelset/signals_sync_refresh.py::send_signal_for_websocket_sync_refresh`,
+  `sapl/base/tasks.py::task_analise_similaridade_entre_materias_function.gera_registros_de_analise_vazios`.
 
 ## Decisões
 

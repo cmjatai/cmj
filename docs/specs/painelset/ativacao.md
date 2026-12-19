@@ -58,52 +58,57 @@ activates:
 
 - PSET-ATV-001 [implementado] `activates` é uma lista de alternativas, e basta uma atendida. Cada
   alternativa é um objeto com a chave `activate`, e todas as condições dela são exigidas. Evidência:
-  `cmj/painelset/services/s_ativacao.py:177-205`, `cmj/painelset/services/s_ativacao.py:231-250`.
+  `cmj/painelset/services/s_ativacao.py:177-205`,
+  `cmj/painelset/services/s_ativacao.py::InterpretadorDeAtivacao`.
 - PSET-ATV-002 [implementado] Uma condição pergunta, por `exists` ou por `count`, sobre os registros
   que têm o valor informado. Com as duas funções, as duas são exigidas. Evidência:
-  `cmj/painelset/services/s_ativacao.py:47-67`, `cmj/painelset/services/s_ativacao.py:163-174`.
+  `cmj/painelset/services/s_ativacao.py:47-67`, `cmj/painelset/services/s_ativacao.py::Condicao`.
 - PSET-ATV-003 [observado] A condição só enxerga os registros ligados ao evento, ao painel e à
   sessão plenária da visão: toda relação do model com um deles entra no filtro, sem que a
-  configuração a cite. Evidência: `cmj/painelset/services/s_ativacao.py:146-160`.
+  configuração a cite. Evidência:
+  `cmj/painelset/services/s_ativacao.py::RepositorioDeCondicoes.do_contexto`.
 - PSET-ATV-004 [observado] Painel sem sessão plenária associada não restringe pela sessão: as
   condições da ordem do dia e das matérias do expediente enxergam os registros de qualquer sessão. A
   condição da própria sessão plenária continua presa ao painel e, sem sessão associada, não encontra
-  registro. Evidência: `cmj/painelset/services/s_ativacao.py:154-160`.
+  registro. Evidência: `cmj/painelset/services/s_ativacao.py::RepositorioDeCondicoes.do_contexto`.
 - PSET-ATV-005 [observado] Entre os painéis de seleção automática de eventos não encerrados, fica no
   ar a primeira visão, pela posição, cuja regra é atendida. Sem nenhuma, a última. Evidência:
-  `cmj/painelset/tasks_function.py:23-32`, `cmj/painelset/tasks_function.py:50-77`.
+  `cmj/painelset/tasks_function.py::task_refresh_states_from_visaodepainel_function`.
 - PSET-ATV-006 [observado] A visão sem `activates` não é avaliada e conserva a situação que tinha,
   ativa ou não, a menos que uma visão anterior a ela entre no ar, o que a desativa. Se ela já estava
   ativa, pode ficar ativa junto com uma visão posterior. Evidência:
-  `cmj/painelset/tasks_function.py:52-61`.
+  `cmj/painelset/tasks_function.py::task_refresh_states_from_visaodepainel_function`.
 
 ### Catálogo
 
 - PSET-ATV-010 [implementado] As condições e as funções são as das tabelas acima, e só elas. O
   catálogo cobre todos os painéis padrão. Uma condição nova entra no catálogo, por código, e não só
-  na configuração. Evidência: `cmj/painelset/services/s_ativacao.py:87-124`.
+  na configuração. Evidência: `cmj/painelset/services/s_ativacao.py::CatalogoDeCondicoes`.
 - PSET-ATV-011 [implementado] Na avaliação, a alternativa com uma condição, um valor, uma função ou
   um formato que o catálogo não aceita conta como não atendida, e nada é consultado por ela. As outras
   alternativas da visão, as outras visões e os outros painéis seguem avaliados. Evidência:
-  `cmj/painelset/services/s_ativacao.py:185-190`, `cmj/painelset/services/s_ativacao.py:231-243`,
-  `cmj/painelset/services/s_ativacao.py:299-318`.
+  `cmj/painelset/services/s_ativacao.py::Alternativa.atendida`,
+  `cmj/painelset/services/s_ativacao.py::InterpretadorDeAtivacao.ler`,
+  `cmj/painelset/services/s_ativacao.py::InterpretadorDeAtivacao._motivo_da_recusa`.
 - PSET-ATV-012 [implementado] A recusa na avaliação deixa um aviso no log, com a visão e o motivo, no
   máximo um a cada 10 minutos por visão. O texto da configuração sai numa linha só e com tamanho
-  limitado. Evidência: `cmj/painelset/services/s_ativacao.py:208-220`,
-  `cmj/painelset/services/s_ativacao.py:320-322`.
+  limitado. Evidência: `cmj/painelset/services/s_ativacao.py::AvisoDeRecusa`,
+  `cmj/painelset/services/s_ativacao.py::InterpretadorDeAtivacao._nome`.
 - PSET-ATV-013 [implementado] Um erro ao avaliar uma alternativa vai para o log e conta como não
-  atendida: não impede as outras. Evidência: `cmj/painelset/services/s_ativacao.py:252-263`.
+  atendida: não impede as outras. Evidência:
+  `cmj/painelset/services/s_ativacao.py::InterpretadorDeAtivacao._avaliar`.
 
 ## Requisitos de segurança
 
 - PSET-ATV-020 [implementado] A visão com condição fora do catálogo não é gravada: a API responde 400
   com o motivo no campo `config`, e o admin do Django mostra o erro no campo. A configuração sem
-  condição é aceita. Item da varredura: 1. Evidência: `cmj/painelset/services/s_ativacao.py:328-337`,
-  `cmj/painelset/models.py:721`, `cmj/painelset/models.py:770-774`.
+  condição é aceita. Item da varredura: 1. Evidência:
+  `cmj/painelset/services/s_ativacao.py::ServicoDaVisaoDePainel`,
+  `cmj/painelset/models.py::VisaoDePainel`, `cmj/painelset/models.py::VisaoDePainel.clean`.
 - PSET-ATV-021 [implementado] A troca da visão no ar e a cópia de um painel não passam pela
   conferência da gravação, para uma configuração antiga não parar o painel durante a sessão. Nelas
   vale a recusa da avaliação (PSET-ATV-011). Item da varredura: 1. Evidência:
-  `cmj/painelset/models.py:770-783`, `cmj/painelset/models.py:682-713`.
+  `cmj/painelset/models.py::VisaoDePainel`, `cmj/painelset/models.py::Painel.copy`.
 
 Itens 2 a 4 e 6 da varredura: a regra não serializa campos, não toca arquivos, não executa comandos e
 não lê configuração. Item 5: o log leva só o texto da configuração, nunca dado consultado. Item 7: cada

@@ -60,43 +60,48 @@ As 405 páginas ainda adiadas têm todas galeria: esta parte as destrava.
 - CMS-GAL-001 [implementado] A parte cria `Album` e `ItemDeGaleria`, com os campos de `modelo.md`,
   CMS-MOD-040 e 053, e dá à mídia o álbum a que ela pertence e a ordem dela nele. Uma mídia
   pertence a no máximo um álbum.
-  Evidência: `cmj/cms/models/m_midia.py:14`, `cmj/cms/models/m_pagina.py:237`, `cmj/cms/models/m_midia.py:57`.
+  Evidência: `cmj/cms/models/m_midia.py::Album`, `cmj/cms/models/m_pagina.py::ItemDeGaleria`,
+  `cmj/cms/models/m_midia.py::Midia`.
 - CMS-GAL-002 [implementado] O banco garante que a ordem não se repete dentro do bloco, e o
   registro recusa item em bloco que não é do tipo galeria.
-  Evidência: `cmj/cms/models/m_pagina.py:267`, `cmj/cms/models/m_pagina.py:274`.
+  Evidência: `cmj/cms/models/m_pagina.py::ItemDeGaleria.Meta`,
+  `cmj/cms/models/m_pagina.py::ItemDeGaleria.clean`.
 - CMS-GAL-003 [implementado] Os campos de HTML dos dois registros estão declarados no registro de
   campos de texto do `cms` e no saneamento global.
-  Evidência: `cmj/cms/services/s_html.py:129`, `sapl/sanitize.py:137`.
+  Evidência: `cmj/cms/services/s_html.py::CAMPOS_DE_TEXTO`, `sapl/sanitize.py::RICH_TEXT_FIELDS`.
 
 ### Cópia
 
 - CMS-GAL-010 [implementado] Passa a ser copiada a notícia ou a página que tem galeria: nenhuma
   página dos tipos notícia e página fica adiada por causa do tipo de uma parte.
-  Evidência: `cmj/cms/migrador/origem.py:82`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`.
 - CMS-GAL-011 [implementado] A parte de galeria vira bloco de galeria, com o título e a descrição
   dela, e cada citação vira um item, na ordem, com o título, a descrição e o autor próprios.
-  Evidência: `cmj/cms/migrador/transformacao.py:576`, `cmj/cms/migrador/gravacao.py:625`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-012 [implementado] A imagem citada do Banco de Imagens vira mídia do álbum dela, com as
   versões e o caminho do arquivo. O álbum é criado com o título, a descrição, a data e a seção do
   documento de origem. Nesta parte só são copiadas as imagens que alguma galeria cita. A imagem de álbum privado vem sem o álbum
   (`acervo.md`, CMS-ACV-004).
-  Evidência: `cmj/cms/migrador/transformacao.py:627`, `cmj/cms/migrador/gravacao.py:489`, `cmj/cms/migrador/transformacao.py:647`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-013 [implementado] A imagem citada de outra notícia aponta a mídia dessa imagem, sem
   álbum, criada se ainda não existir.
-  Evidência: `cmj/cms/migrador/transformacao.py:647`, `cmj/cms/migrador/gravacao.py:625`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-014 [implementado] O endereço de cada citação vira um caminho que aponta a mídia: é o
   endereço em que a imagem daquela galeria abre hoje.
-  Evidência: `cmj/cms/migrador/gravacao.py:47`, `cmj/cms/migrador/gravacao.py:625`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-015 [implementado] A citação cuja imagem não tem mídia com arquivo não vira item e sai
   como divergência. A galeria que fica sem nenhum item não vira bloco, e também sai como
   divergência.
-  Evidência: `cmj/cms/migrador/transformacao.py:588`, `cmj/cms/migrador/transformacao.py:610`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina.galeria`.
 - CMS-GAL-016 [implementado] A mídia que deixa de ser citada por qualquer bloco e por qualquer item
   é apagada do `cms` quando não é de álbum; a de álbum fica. O arquivo nunca é tocado.
-  Evidência: `cmj/cms/migrador/gravacao.py:731`, `cmj/cms/migrador/gravacao.py:665`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-017 [implementado] A mudança numa imagem citada, ou no álbum dela, é percebida na origem
   e leva a página que a cita a ser transformada de novo.
-  Evidência: `cmj/cms/migrador/origem.py:198`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem.digitais`.
 
 ### Leitura
 
@@ -115,13 +120,15 @@ As 405 páginas ainda adiadas têm todas galeria: esta parte as destrava.
   itens. Cada miniatura leva à imagem grande, no endereço da citação, e tem como texto
   alternativo e legenda o título do item ou, sem ele, o da mídia, com o autor do item ou o
   crédito da mídia.
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:38`, `cmj/cms/services/s_pagina_tela.py:284`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:38`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._itens_de_galeria`.
 - CMS-GAL-031 [implementado] As miniaturas carregam sob demanda, e a página é legível e navegável
   sem JavaScript.
   Evidência: `_templates/v8/v8/partials/cms/blocos.html:30`.
 - CMS-GAL-032 [implementado] O título e a descrição da galeria aparecem acima da grade. O item cuja
   mídia não tem endereço não é exibido.
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:33`, `cmj/cms/services/s_pagina_tela.py:284`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:33`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._itens_de_galeria`.
 
 ## Requisitos de segurança
 
@@ -137,14 +144,16 @@ varredura de `docs/specs/README.md`.
   Evidência: `cmj/cms/services/s_leitura.py:160`.
 - CMS-GAL-042 [implementado] O endereço de cada imagem é montado do caminho gravado e de uma largura
   de lista fechada; o caminho do arquivo no armazenamento não aparece. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:284`, `cmj/cms/services/s_pagina_tela.py:164`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._itens_de_galeria`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina`.
 - CMS-GAL-043 [implementado] Títulos e autores saem com escape, e as descrições, pela tag de
   conteúdo do `cms`. Item da varredura: 4.
   Evidência: `_templates/v8/v8/partials/cms/blocos.html:38`.
 - CMS-GAL-044 [implementado] A página faz um número fixo de consultas, que não cresce com o número
   de galerias nem de imagens. A cópia de uma galeria grande é feita em lote.
   Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:284`, `cmj/cms/migrador/gravacao.py:625`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._itens_de_galeria`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-GAL-045 [implementado] Nenhum dos registros novos é público na API. Item da varredura: 2.
   Evidência: `cmj/api/views_cms.py:11`.
 

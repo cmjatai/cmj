@@ -27,27 +27,30 @@ workers (`GUNICORN_WORKERS`, `docs/specs/infra/celery.md`) e o `--max-requests` 
 - INFRA-GUN-001 [implementado] Antes de cada fork, o mestre congela os objetos do Python
   (`gc.freeze()`): o coletor de lixo dos workers não os percorre e não os copia, e as páginas de
   memória da carga continuam compartilhadas com o mestre. Vale também para o worker que substitui um
-  reciclado pelo `--max-requests`. Evidência: `docker/gunicorn.conf.py:48-54`,
-  `cmj/core/services/s_gunicorn.py:49-50`.
+  reciclado pelo `--max-requests`. Evidência: `docker/gunicorn.conf.py::pre_fork`,
+  `cmj/core/services/s_gunicorn.py::MestreDoGunicorn.congelar_objetos`.
 - INFRA-GUN-002 [implementado] Com `--preload`, o mestre monta as rotas no `when_ready`, antes de fechar
   as conexões e antes do primeiro fork: o urlconf, a API gerada e os filtros chegam prontos aos
   workers, em vez de cada worker montá-los na primeira requisição. A conexão com o banco aberta
-  nessa montagem é fechada logo depois, com as da carga. Evidência: `docker/gunicorn.conf.py:36-37`,
-  `cmj/core/services/s_gunicorn.py:33-38`.
+  nessa montagem é fechada logo depois, com as da carga. Evidência:
+  `docker/gunicorn.conf.py::when_ready`,
+  `cmj/core/services/s_gunicorn.py::MestreDoGunicorn.montar_rotas`.
 - INFRA-GUN-003 [implementado] Montar as rotas não consulta o banco, exceto os tipos de conteúdo do
   formulário de tipo de proposição, que só mudam com migration, e a migration chega com o deploy,
   que sobe a cor de novo. O que fosse consultado ali ficaria congelado no mestre até a cor
   reiniciar. Verificado pelas consultas feitas ao montar as rotas num processo à parte. Evidência:
-  `sapl/materia/forms.py:2157`.
+  `sapl/materia/forms.py::TipoProposicaoForm`.
 - INFRA-GUN-004 [implementado] As escolhas de anos com matéria (busca e dashboard), de anos com norma
   (busca) e de usuários (filtro da auditoria) são calculadas ao montar o formulário: ano e usuário
-  novos aparecem na próxima tela, sem esperar a cor reiniciar. Evidência: `cmj/search/forms.py:203`,
-  `sapl/materia/dashboards.py:69`, `cmj/search/forms.py:755`, `cmj/core/forms.py:122`.
+  novos aparecem na próxima tela, sem esperar a cor reiniciar. Evidência:
+  `cmj/search/forms.py::MateriaSearchForm`, `sapl/materia/dashboards.py::MateriaFilterSet`,
+  `cmj/search/forms.py::NormaSearchForm.__init__`, `cmj/core/forms.py::AuditLogFilterSet`.
 - INFRA-GUN-005 [implementado] Antes dos forks, o mestre fecha as conexões com o banco e também o
   pool de conexões do psycopg, que a produção usa e a montagem das rotas abre. Fechar só a
   conexão a devolveria ao pool, que ficaria aberto no mestre: cada worker o herdaria sem as threads
   que o mantêm e com o socket do mestre, o mesmo dos outros workers. Evidência:
-  `docker/gunicorn.conf.py:37`, `cmj/core/services/s_gunicorn.py:40-47`.
+  `docker/gunicorn.conf.py::when_ready`,
+  `cmj/core/services/s_gunicorn.py::MestreDoGunicorn.fechar_conexoes_do_banco`.
 
 ## Requisitos de segurança
 

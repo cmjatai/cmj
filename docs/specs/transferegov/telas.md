@@ -64,7 +64,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   | JSON do dossiê | `/v8/transferegov/transferencias/<id>/` |
   | Página de operador | `/admin/transferegov/coletas` |
 
-  Evidência: `cmj/v8/urls_raiz.py:71`, `cmj/v8/urls_raiz.py:118`.
+  Evidência: `cmj/v8/urls_raiz.py::urlpatterns`.
 - TGV-TEL-002 [implementado] Toda rota de `/transferencias-federais` e do JSON delas (explorador,
   dossiê, linha do tempo, painel, programas abertos e sala de situação) exige, na própria view,
   a permissão de leitura da transferência (`transferegov.list_transferencia`), além do cookie da
@@ -73,13 +73,17 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   V8-PORTAL-014), que recebe a leitura da transferência (`list_` e `detail_`) pelo
   `map_rules`; como são permissões comuns, também podem ser dadas a outro usuário ou grupo
   pelas telas de usuário. A página de operador das coletas continua só com o superusuário (D1).
-  Evidência: `cmj/transferegov/views/v_telas.py:30`, `cmj/transferegov/views/v_telas.py:133`, `cmj/globalrules/map_rules.py:399`.
+  Evidência: `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`,
+  `cmj/transferegov/views/v_telas.py::ColetasView`,
+  `cmj/globalrules/map_rules.py::rules_v8_testadores`.
 - TGV-TEL-003 [implementado] A leitura passa pelo serviço do model (`visiveis` e `pode`), com o
   usuário, que confere a permissão de leitura do model (`list_` ou `detail_`). A view não decide
-  quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py:558`, `cmj/transferegov/services/s_telas.py:694`.
+  quem vê o quê. Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.base`,
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`.
 - TGV-TEL-004 [implementado] Abrir as telas ao público é decisão do responsável (TGV-ROT-025) e
   muda o `exige` das views e o serviço, numa parte própria; o cartão da capa do v8 acompanha
-  (`docs/specs/cms/capa-solucoes.md`, CMS-CSO-040). Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  (`docs/specs/cms/capa-solucoes.md`, CMS-CSO-040). Evidência:
+  `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`.
 
 ### Explorador
 
@@ -91,25 +95,29 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - a primeira página da lista, em tabela.
 
   Os dados iniciais da aplicação vão em `json_script`, e a ilha `transferegov-explorador` monta
-  a aplicação sobre esse conteúdo. Evidência: `cmj/transferegov/views/v_telas.py:38`, `_templates/v8/v8/transferegov/explorador.html:15`.
+  a aplicação sobre esse conteúdo. Evidência: `cmj/transferegov/views/v_telas.py::ExploradorView`,
+  `_templates/v8/v8/transferegov/explorador.html:15`.
 - TGV-TEL-011 [implementado] Na aplicação, filtro, busca, ordenação, página e visão (lista ou linha do
   tempo) atualizam o endereço sem recarregar a página e pedem os dados ao JSON do v8, pelo cliente
-  HTTP do v8. Abrir o mesmo endereço em outra aba dá a mesma tela (D10). Evidência: `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:258`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:287`, `cmj/transferegov/services/s_telas.py:66`.
+  HTTP do v8. Abrir o mesmo endereço em outra aba dá a mesma tela (D10). Evidência: `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:258`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:287`, `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta.do_get`.
 - TGV-TEL-012 [implementado] Os filtros são: UF, município, módulo, tipo de recebedor, órgão,
   situação, ano, parlamentar e busca. O de parlamentar lê as emendas, pela chave normalizada do
   nome (`emendas.md`, TGV-EME-040). Os nomes dos parâmetros e dos valores vêm de listas
   fechadas, ou são convertidos para o tipo do campo; valor desconhecido é ignorado, sem erro.
-  Evidência: `cmj/transferegov/services/s_telas.py:66`, `cmj/transferegov/services/s_telas.py:111`.
+  Evidência: `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta.do_get`,
+  `cmj/transferegov/services/s_telas.py::LeitorDeParametro`.
 - TGV-TEL-013 [implementado] Cada filtro oferece as opções presentes no resultado dos outros filtros,
-  com a quantidade de cada uma: são as facetas (D9). Evidência: `cmj/transferegov/services/s_telas.py:408`, `cmj/transferegov/services/s_telas.py:480`, `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:224`.
+  com a quantidade de cada uma: são as facetas (D9). Evidência: `cmj/transferegov/services/s_telas.py::FacetasDaConsulta`, `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.calcular`, `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:224`.
 - TGV-TEL-014 [implementado] A ordenação vem de uma lista fechada de chaves (ano, número, repasse,
   situação, envio e fim da vigência), nos dois sentidos. O padrão é o envio mais recente
-  primeiro. Evidência: `cmj/transferegov/services/s_telas.py:140`, `cmj/transferegov/services/s_telas.py:160`.
+  primeiro. Evidência: `cmj/transferegov/services/s_telas.py::OrdemDaConsulta`,
+  `cmj/transferegov/services/s_telas.py::OrdemDaConsulta.ordenar`.
 - TGV-TEL-015 [implementado] A busca divide o texto em palavras sem acento e exige todas no campo de
   busca da transferência, que junta número, objeto, recebedor, órgão, programa, código do
   programa (`programas-abertos.md`, TGV-PAB-007), parlamentar e emenda. É a `BuscaTextual` do
   projeto, com o índice de trigramas dela (D4).
-  Evidência: `cmj/transferegov/services/s_telas.py:435`, `cmj/transferegov/unificado/transformador.py:336`.
+  Evidência: `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.filtrar`,
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.texto_de_busca`.
 - TGV-TEL-016 [implementado] A lista vem em páginas de 50. Colunas: ano, número, módulo, recebedor,
   órgão ou parlamentar, objeto resumido, valor de repasse, situação, prazo, envio e fim da
   vigência. A transferência ausente da fonte aparece com a marca "ausente da fonte desde" (D8).
@@ -117,7 +125,7 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   dividindo a largura (uma por linha no celular), com o rótulo no canto superior esquerdo e o
   valor centralizado:
   quantidade, soma do repasse e soma da contrapartida.
-  Evidência: `cmj/transferegov/services/s_telas.py:594`, `cmj/transferegov/services/s_telas.py:765`, `_frontend/v8/src/modules/transferegov/componentes/TabelaDeTransferencias.vue:3`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.lista`, `cmj/transferegov/services/s_telas.py::ServicoDasTelas.linha_da_lista`, `_frontend/v8/src/modules/transferegov/componentes/TabelaDeTransferencias.vue:3`.
 - TGV-TEL-017 [implementado] Clicar numa linha, na lista ou na linha do tempo, abre o dossiê num
   painel lateral, com os dados do JSON do dossiê, e oferece o endereço da página própria dele.
   Evidência: `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:305`, `_frontend/v8/src/modules/transferegov/componentes/PainelDoDossie.vue:82`.
@@ -142,15 +150,15 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - zoom (tudo, 10 anos, 5 anos, 2 anos e ano corrente) e intervalo de anos;
   - cor da barra pelo prazo.
 
-  Evidência: `cmj/transferegov/services/s_telas.py:785`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:1`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.linha_do_gantt`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:1`.
 - TGV-TEL-021 [implementado] Acima do Gantt fica um painel com os maiores riscos de prazo, até 10:
   as vencidas primeiro (as mais recentes antes, D11), depois as a vencer (as mais próximas
   antes) e depois as análises paradas (as mais antigas antes). Vigência encerrada não é risco. O
   painel é uma tabela compacta do design system (prazo, número, recebedor e repasse à direita),
   e cada linha abre o dossiê (decisão do responsável, 2026-12-04).
-  Evidência: `cmj/transferegov/services/s_telas.py:672`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:27`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:88`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.maiores_riscos`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:27`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:88`.
 - TGV-TEL-022 [implementado] A linha do tempo traz até 1.000 linhas. Acima disso, o JSON devolve só a
-  contagem, e a tela pede mais filtro (D6). Evidência: `cmj/transferegov/services/s_telas.py:636`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:4`.
+  contagem, e a tela pede mais filtro (D6). Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dados_da_linha_do_tempo`, `_frontend/v8/src/modules/transferegov/componentes/LinhaDoTempoDeTransferencias.vue:4`.
 - TGV-TEL-023 [implementado] O Gantt é um componente próprio, sem biblioteca, reaproveitado no dossiê
   com a linha de uma transferência só. Evidência: `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:248`.
 
@@ -169,35 +177,39 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   | Com fim de vigência mais longe | em dia |
   | Sem fim de vigência | sem prazo |
 
-  Evidência: `cmj/transferegov/services/s_telas.py:191`, `cmj/transferegov/services/s_telas.py:236`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ClassificadorDePrazo`,
+  `cmj/transferegov/services/s_telas.py::ClassificadorDePrazo.classificar`.
 - TGV-TEL-031 [implementado] O prazo usa as cores semânticas que os temas do v8 já têm (perigo,
-  aviso, informação e sucesso), sem cor nova. Evidência: `cmj/transferegov/services/s_telas.py:275`, `_frontend/v8/src/modules/transferegov/componentes/TabelaDeTransferencias.vue:15`.
+  aviso, informação e sucesso), sem cor nova. Evidência: `cmj/transferegov/services/s_telas.py::TomDaSituacao`, `_frontend/v8/src/modules/transferegov/componentes/TabelaDeTransferencias.vue:15`.
 
 ### Dossiê
 
 - TGV-TEL-040 [implementado] O dossiê mostra os campos da transferência com rótulos, a situação
   normalizada ao lado do texto da fonte, os valores, as datas, o tipo de recebedor e, quando for
-  o caso, a ausência da fonte. Evidência: `cmj/transferegov/services/s_telas.py:1036`, `cmj/transferegov/services/s_telas.py:1095`.
+  o caso, a ausência da fonte. Evidência: `cmj/transferegov/services/s_telas.py::CamposDoDossie`,
+  `cmj/transferegov/services/s_telas.py::CamposDoDossie.campos`.
 - TGV-TEL-041 [implementado] A linha do tempo do registro mostra o Gantt de uma linha e a lista dos
   eventos em ordem, com a origem de cada um (fonte ou estimada) e a vigência inconsistente
-  marcada. Evidência: `cmj/transferegov/services/s_telas.py:694`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:269`.
+  marcada. Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:269`.
 - TGV-TEL-042 [implementado] O histórico lista as mudanças em ordem: o campo com rótulo, o valor
-  anterior, o valor novo e a data. Evidência: `cmj/transferegov/services/s_telas.py:694`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:296`.
+  anterior, o valor novo e a data. Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.dossie`, `_frontend/v8/src/modules/transferegov/componentes/DossieDaTransferencia.vue:296`.
 - TGV-TEL-043 [implementado] A página própria do dossiê sai renderizada pelo Django, legível sem
   JavaScript, e a ilha `transferegov-dossie` monta o mesmo componente do painel lateral, com os
-  dados da própria página (D7). Evidência: `cmj/transferegov/views/v_telas.py:70`, `_templates/v8/v8/transferegov/dossie.html:9`, `_frontend/v8/src/modules/transferegov/ilhas/PaginaDoDossie.vue:2`.
+  dados da própria página (D7). Evidência: `cmj/transferegov/views/v_telas.py::DossieView`, `_templates/v8/v8/transferegov/dossie.html:9`, `_frontend/v8/src/modules/transferegov/ilhas/PaginaDoDossie.vue:2`.
 - TGV-TEL-044 [implementado] Transferência que não existe ou que o usuário não vê responde 404, na
-  página e no JSON. Evidência: `cmj/transferegov/views/v_telas.py:70`, `cmj/transferegov/views/v_telas.py:121`.
+  página e no JSON. Evidência: `cmj/transferegov/views/v_telas.py::DossieView`,
+  `cmj/transferegov/views/v_telas.py::DossieJsonView`.
 
 ### JSON do v8
 
 - TGV-TEL-050 [implementado] Os três endpoints são só de leitura e usam o mesmo serviço da página,
   com os mesmos parâmetros do endereço dela. A resposta da lista e a da linha do tempo trazem
-  também as facetas, os totais e a fonte. Evidência: `cmj/transferegov/views/v_telas.py:101`, `cmj/transferegov/views/v_telas.py:107`, `cmj/transferegov/views/v_telas.py:121`.
+  também as facetas, os totais e a fonte. Evidência: `cmj/transferegov/views/v_telas.py::ListaJsonView`, `cmj/transferegov/views/v_telas.py::LinhaDoTempoJsonView`, `cmj/transferegov/views/v_telas.py::DossieJsonView`.
 - TGV-TEL-051 [implementado] Os endpoints só respondem GET, e o erro segue o formato de resposta do
-  v8. Evidência: `cmj/transferegov/views/v_telas.py:31`.
+  v8. Evidência: `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`.
 - TGV-TEL-052 [implementado] Nenhum model do app fica público na API gerada (TGV-ROT-021): o JSON do
-  v8 entrega só os campos que as telas mostram. Evidência: `cmj/transferegov/views/v_telas.py:91`.
+  v8 entrega só os campos que as telas mostram. Evidência:
+  `cmj/transferegov/views/v_telas.py::JsonDoTransferegov`.
 
 ### Coletas
 
@@ -208,18 +220,19 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - a data da fonte de cada módulo;
   - as situações sem mapa.
 
-  É uma página própria, só de leitura (D3). Evidência: `cmj/transferegov/views/v_telas.py:129`, `cmj/transferegov/services/s_telas.py:1113`.
+  É uma página própria, só de leitura (D3). Evidência: `cmj/transferegov/views/v_telas.py::ColetasView`, `cmj/transferegov/services/s_telas.py::PainelDasColetas`.
 - TGV-TEL-061 [implementado] Nenhuma tela nem endpoint grava ou dispara coleta, task ou chamada à API
-  do Transferegov: a operação continua pelo command. Evidência: `cmj/transferegov/views/v_telas.py:129`, `cmj/transferegov/services/s_telas.py:518`.
+  do Transferegov: a operação continua pelo command. Evidência: `cmj/transferegov/views/v_telas.py::ColetasView`, `cmj/transferegov/services/s_telas.py::ServicoDasTelas`.
 
 ### Fonte e cálculo
 
 - TGV-TEL-070 [implementado] O explorador e o dossiê mostram a fonte (dados abertos do Transferegov),
   a data da última carga de cada módulo e a data da última execução concluída (TGV-ROT-024). No
   explorador, a fonte fica no fim, depois das visões (decisão do responsável, 2026-12-04).
-  Evidência: `cmj/transferegov/services/s_telas.py:368`, `_frontend/v8/src/modules/transferegov/componentes/FonteDosDados.vue:15`.
+  Evidência: `cmj/transferegov/services/s_telas.py::FrescorDaFonte`,
+  `_frontend/v8/src/modules/transferegov/componentes/FonteDosDados.vue:15`.
 - TGV-TEL-071 [implementado] O que o portal calcula aparece rotulado como calculado ou estimado: a
-  situação normalizada, o tipo de recebedor, o prazo e o fim projetado. Evidência: `cmj/transferegov/services/s_telas.py:1036`, `_templates/v8/v8/partials/transferegov/fonte.html:7`.
+  situação normalizada, o tipo de recebedor, o prazo e o fim projetado. Evidência: `cmj/transferegov/services/s_telas.py::CamposDoDossie`, `_templates/v8/v8/partials/transferegov/fonte.html:7`.
 
 ### Trilha
 
@@ -228,7 +241,8 @@ views e os templates ficam no app, sobre as bases do v8 (`docs/frontend/v8.md`;
   - o dossiê tem o explorador como nível.
 
   A âncora vem do orquestrador de trilhas do `cms`. Sem registro, a trilha é o Início, os
-  níveis e a tela. Evidência: `cmj/transferegov/views/v_telas.py:57`, `cmj/transferegov/views/v_telas.py:85`.
+  níveis e a tela. Evidência: `cmj/transferegov/views/v_telas.py::ExploradorView.get`,
+  `cmj/transferegov/views/v_telas.py::DossieView.get`.
 
 ### Frontend
 
@@ -337,22 +351,23 @@ As situações e os prazos da prestação de contas, que vieram com o instrument
   páginas e em todos os endpoints, como o v8 recusa (V8-PORTAL-010). Veem as telas quem tem a
   leitura da transferência (TGV-TEL-002), e a página das coletas, só o superusuário. Testes por
   perfil (anônimo, conta comum, grupo "Testadores do V8" e superusuário), com e sem o cookie.
-  Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`.
 - TGV-TEL-081 [implementado] Nenhum valor do endereço vira nome de campo, SQL ou template
-  (TGV-TEL-012 e 014). Item da varredura: 4. Evidência: `cmj/transferegov/services/s_telas.py:111`, `cmj/transferegov/services/s_telas.py:160`.
+  (TGV-TEL-012 e 014). Item da varredura: 4. Evidência: `cmj/transferegov/services/s_telas.py::LeitorDeParametro`, `cmj/transferegov/services/s_telas.py::OrdemDaConsulta.ordenar`.
 - TGV-TEL-082 [implementado] O texto da fonte é escapado: no template, sem `|safe`; no Vue, sem
   `v-html`. Os dados iniciais só chegam por `json_script` (V8-TPL-063 e V8-ARQ-062). Itens da
   varredura: 4 e 5. Evidência: `_templates/v8/v8/transferegov/explorador.html:15`, `_templates/v8/v8/partials/transferegov/lista.html:1`.
 - TGV-TEL-083 [implementado] Nenhuma tela nem endpoint entrega dado de contato nem o conteúdo cru da
-  captura (TGV-ROT-023). Item da varredura: 2. Evidência: `cmj/transferegov/services/s_telas.py:765`, `cmj/transferegov/services/s_telas.py:1036`.
+  captura (TGV-ROT-023). Item da varredura: 2. Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.linha_da_lista`, `cmj/transferegov/services/s_telas.py::CamposDoDossie`.
 - TGV-TEL-084 [implementado] O custo é limitado:
   - lista em páginas de 50 e linha do tempo com teto de linhas;
   - número de consultas por resposta que não cresce com o número de linhas;
   - nenhuma resposta dispara coleta, task ou chamada externa (V8-ARQ-069).
 
-  Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py:521`, `cmj/transferegov/services/s_telas.py:522`.
+  Item da varredura: 7. Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas`.
 - TGV-TEL-085 [implementado] As respostas são privadas (`Cache-Control: private`), e nenhum trecho
-  vai para cache compartilhado. Item da varredura: 5. Evidência: `cmj/transferegov/views/v_telas.py:97`.
+  vai para cache compartilhado. Item da varredura: 5. Evidência:
+  `cmj/transferegov/views/v_telas.py::JsonDoTransferegov.responder`.
 
 ## Riscos de segurança
 

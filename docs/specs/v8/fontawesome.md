@@ -52,25 +52,26 @@ e o Acesso Rápido do v8 saíram sem ícone (`docs/specs/cms/transparencia.md`, 
   um por família (sólido, regular e marcas), com a caixa e o traçado de cada ícone, e um com os
   apelidos, os nomes do Font Awesome 4, a versão e a atribuição da licença. Os arquivos ficam em
   `dist/v8/fontawesome/` e, como o resto do `dist/`, também saem publicados entre os estáticos,
-  sem que nenhuma página os peça (D5). Evidência: `_frontend/v8/build/fontawesome.mjs:43`, `_frontend/v8/build/fontawesome.mjs:76`, `_frontend/v8/vite.config.js:116`, `cmj/settings/frontend.py:137`.
+  sem que nenhuma página os peça (D5). Evidência: `_frontend/v8/build/fontawesome.mjs:43`, `_frontend/v8/build/fontawesome.mjs:76`, `_frontend/v8/vite.config.js:116`, `cmj/settings/frontend.py::V8_FONTAWESOME_DIR`.
 - V8-FA-003 [implementado] A tag `v8_fa` escreve o ícone como `<svg>` no HTML, com a classe `v8-icone`
   (o tamanho dos ícones do v8 e a cor do texto), a caixa do desenho e um comentário curto com a
   atribuição da licença (D4). O ícone é decorativo: oculto ao leitor de tela e fora do Tab. Com
-  rótulo, leva `role="img"` e o rótulo. Evidência: `cmj/v8/templatetags/v8_tags.py:306`, `_templates/v8/v8/partials/icone_fa.html:1`, `cmj/v8/services/s_fontawesome.py:162`.
+  rótulo, leva `role="img"` e o rótulo. Evidência: `cmj/v8/templatetags/v8_tags.py::v8_fa`, `_templates/v8/v8/partials/icone_fa.html:1`, `cmj/v8/services/s_fontawesome.py::IconePronto.atribuicao`.
 - V8-FA-004 [implementado] O nome aceita as formas gravadas hoje: a família longa (`fa-solid`,
   `fa-regular`, `fa-brands`), a curta (`fas`, `far`, `fab`), o `fa` do Font Awesome 4 e o nome sem
   família, procurado no sólido e, sem ele, no regular e nas marcas. Os modificadores (`fa-fw`,
   `fa-lg`, `fa-2xs`, `fa-classic` e os demais) são ignorados, e vale o primeiro nome do texto que
   existe. O nome de hoje e o apelido vêm primeiro, como no CSS do pacote que o v6 e o v2018
   usam; o nome do Font Awesome 4 só vale quando o texto não diz a família e nenhum nome dele existe
-  hoje, e então vira o nome e a família que o pacote indica. Evidência: `cmj/v8/services/s_fontawesome.py:67`, `cmj/v8/services/s_fontawesome.py:86`, `cmj/v8/services/s_fontawesome.py:80`.
+  hoje, e então vira o nome e a família que o pacote indica. Evidência: `cmj/v8/services/s_fontawesome.py::TradutorDeNomes.ler`, `cmj/v8/services/s_fontawesome.py::TradutorDeNomes.candidatos`, `cmj/v8/services/s_fontawesome.py::TradutorDeNomes.familias_de`.
 - V8-FA-005 [implementado] Nome que não existe, família sem o ícone ou arquivo de ícones ausente não
-  desenham nada e não derrubam a tela; o caso fica no log, sem o texto do nome. Evidência: `cmj/v8/services/s_fontawesome.py:138`, `cmj/v8/services/s_fontawesome.py:183`.
+  desenham nada e não derrubam a tela; o caso fica no log, sem o texto do nome. Evidência: `cmj/v8/services/s_fontawesome.py::ArquivosDeIcones._ler`, `cmj/v8/services/s_fontawesome.py::IconesFontAwesome.icone`.
 - V8-FA-006 [implementado] Nas ilhas do Vue, o componente `IconeFa` recebe o desenho já resolvido pelo
   Django, nos dados da ilha (largura, altura e traçado), e desenha o mesmo desenho, com a mesma
   classe e o mesmo tratamento para o leitor de tela. O Vue não lê os arquivos dos ícones nem monta
   HTML. A atribuição da licença fica no HTML da página, escrito pelo Django: o compilador do Vue
-  tira os comentários do template. Evidência: `cmj/v8/services/s_fontawesome.py:170`, `_frontend/v8/src/core/IconeFa.vue:1`.
+  tira os comentários do template. Evidência: `cmj/v8/services/s_fontawesome.py::IconePronto.dados`,
+  `_frontend/v8/src/core/IconeFa.vue:1`.
 - V8-FA-007 [implementado] Os ícones do shell e da interface continuam no sprite do v8. O Font Awesome
   serve aos ícones que vêm do conteúdo e às telas novas que precisem de um ícone que o sprite não
   tem (D3). Evidência: `_templates/v8/v8/shell/icones.html:1`.
@@ -80,7 +81,7 @@ e o Acesso Rápido do v8 saíram sem ícone (`docs/specs/cms/transparencia.md`, 
 - V8-FA-010 [implementado] Os cartões da Transparência e dos Serviços (`docs/specs/cms/transparencia.md`)
   e os do Acesso Rápido, na página dele e na capa (`docs/specs/cms/acesso-rapido.md`), mostram o
   ícone do atalho antes do rótulo, quando o atalho tem um (D2). O cartão é o mesmo das demais telas
-  da D15, que mostram o ícone do mesmo jeito. Evidência: `cmj/cms/services/s_transparencia.py:332`, `cmj/cms/services/s_acesso_rapido.py:107`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:5`, `_templates/v8/v8/partials/cms/acesso_rapido.html:11`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:22`.
+  da D15, que mostram o ícone do mesmo jeito. Evidência: `cmj/cms/services/s_transparencia.py::MontadorDaTransparencia.cartao`, `cmj/cms/services/s_acesso_rapido.py::MontadorDoAcessoRapido.grupos`, `_templates/v8/v8/partials/cms/cartao_da_transparencia.html:5`, `_templates/v8/v8/partials/cms/acesso_rapido.html:11`, `_frontend/v8/src/modules/cms/ilhas/AcessoRapido.vue:22`.
 
 ## Requisitos de segurança
 
@@ -88,14 +89,15 @@ Modelagem feita em 2026-12-05, pelos sete itens da varredura de `docs/specs/READ
 
 - V8-FA-040 [implementado] O nome do ícone vem do registro, nunca da requisição. Ele é reduzido a uma
   família de lista fechada e a um nome de letras, números e hífen; nada do nome entra no HTML, que
-  recebe só o desenho do arquivo gerado do pacote. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_fontawesome.py:67`, `_templates/v8/v8/partials/icone_fa.html:1`.
+  recebe só o desenho do arquivo gerado do pacote. Itens da varredura: 3 e 4. Evidência: `cmj/v8/services/s_fontawesome.py::TradutorDeNomes.ler`, `_templates/v8/v8/partials/icone_fa.html:1`.
 - V8-FA-041 [implementado] O ícone é embutido no HTML: nenhuma requisição a outra origem, nenhum
   script e nenhuma fonte baixada. Item da varredura: 6. Evidência: `_templates/v8/v8/partials/icone_fa.html:1`.
 - V8-FA-042 [implementado] Cada arquivo de família é lido uma vez por processo, só quando um ícone dela
   é pedido: com as três famílias, são cerca de 2 MB por processo (1,1 MB do sólido, 0,7 MB das
   marcas e 0,1 MB do regular e dos nomes, medidos em 2026-12-05). Cada ícone acrescenta cerca de
   0,6 KB ao HTML; no Acesso Rápido, o desenho vai também nos dados da ilha. Item da varredura: 7.
-  Evidência: `cmj/v8/services/s_fontawesome.py:118`, `cmj/v8/services/s_fontawesome.py:131`.
+  Evidência: `cmj/v8/services/s_fontawesome.py::ArquivosDeIcones.from_settings`,
+  `cmj/v8/services/s_fontawesome.py::ArquivosDeIcones._arquivo`.
 
 ## Desenho
 

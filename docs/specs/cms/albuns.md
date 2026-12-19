@@ -60,43 +60,50 @@ Imagens, que são restritas e têm outra tela, foram copiadas com a mesma aprese
   título, a descrição, o texto, as datas, a visibilidade e os blocos dele, como as demais
   páginas. A parte de galeria vira bloco de galeria, com os itens e as mídias de álbum
   (`galeria.md`, CMS-GAL-010 a 017).
-  Evidência: `cmj/cms/migrador/origem.py:71`, `cmj/cms/migrador/transformacao.py:335`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`,
+  `cmj/cms/migrador/transformacao.py::TransformadorDePagina`.
 - CMS-ALB-002 [implementado] A cópia não abre, não mede e não move arquivo: das imagens citadas são
   copiados só os registros.
-  Evidência: `cmj/cms/migrador/gravacao.py:489`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-ALB-003 [implementado] A seção do Banco de Imagens é copiada com apresentação própria, de
   acervo, e não mais como seção de galerias.
-  Evidência: `cmj/cms/migrador/transformacao.py:162`, `cmj/cms/models/m_secao.py:24`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDeSecoes`,
+  `cmj/cms/models/m_secao.py::Secao.Apresentacao`.
 
 ### Página de álbum
 
 - CMS-ALB-010 [implementado] O endereço da página do tipo galeria abre a página no v8, com o título,
   a descrição, o texto e a grade de miniaturas da galeria, como a galeria numa notícia
   (`galeria.md`, CMS-GAL-030 a 032).
-  Evidência: `cmj/cms/views/v_ligados.py:60`, `_templates/v8/v8/partials/cms/blocos.html:38`.
+  Evidência: `cmj/cms/views/v_ligados.py::DespachoDoCms`,
+  `_templates/v8/v8/partials/cms/blocos.html:38`.
 - CMS-ALB-011 [implementado] Quem não lê a página recebe a resposta de endereço inexistente do v8.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:137`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::LocalizadorDePagina.pagina_de`.
 
 ### Lista de álbuns
 
 - CMS-ALB-020 [implementado] O endereço da seção de apresentação galerias abre a lista de álbuns:
   um cartão para cada bloco de galeria, com pelo menos uma imagem, de página que o usuário lê e
   que tem a marca de aparecer nas listagens, qualquer que seja a seção e o tipo da página.
-  Evidência: `cmj/cms/services/s_albuns.py:49`, `cmj/cms/views/v_ligados.py:59`.
+  Evidência: `cmj/cms/services/s_albuns.py::AlbunsQueOUsuarioLe`,
+  `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-ALB-021 [implementado] A ordem é a da publicação da página, da mais nova para a mais antiga; no
   empate, da criada por último para a primeira. A lista é paginada em 24, pelo parâmetro `page`,
   como a listagem de seção (`listagem.md`, CMS-LIS-012 e 013).
-  Evidência: `cmj/cms/services/s_albuns.py:63`, `cmj/cms/services/s_albuns.py:75`.
+  Evidência: `cmj/cms/services/s_albuns.py::AlbunsQueOUsuarioLe.do`,
+  `cmj/cms/services/s_albuns.py::MontadorDeAlbuns`.
 - CMS-ALB-022 [implementado] O cartão tem a primeira imagem da galeria, o título e a descrição da
   página, sem marcação, a data de publicação e o número de fotos. O título é o link para a
   página que tem a galeria, na altura do bloco dela.
-  Evidência: `_templates/v8/v8/partials/cms/cartao_de_album.html:2`, `cmj/cms/services/s_albuns.py:127`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao_de_album.html:2`,
+  `cmj/cms/services/s_albuns.py::MontadorDeAlbuns.cartoes`.
 - CMS-ALB-023 [implementado] A página restrita aparece na lista, marcada como restrita, só para quem
   a lê.
-  Evidência: `cmj/cms/services/s_albuns.py:133`, `_templates/v8/v8/partials/cms/cartao_de_album.html:6`.
+  Evidência: `cmj/cms/services/s_albuns.py::MontadorDeAlbuns.cartoes`,
+  `_templates/v8/v8/partials/cms/cartao_de_album.html:6`.
 - CMS-ALB-024 [implementado] A trilha é Início, as seções acima que o usuário lê e a seção, por
   último e sem link.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:91`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::TrilhaDasSecoes.niveis_da_secao`.
 
 ## Requisitos de segurança
 
@@ -106,21 +113,24 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
 - CMS-ALB-030 [implementado] A seção e as páginas são buscadas pelos serviços delas, com o usuário
   da requisição, e a contagem de páginas da lista é feita sobre a mesma consulta: o número de
   páginas não revela álbum que o usuário não lê. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_albuns.py:55`, `cmj/cms/services/s_listagem.py:183`.
+  Evidência: `cmj/cms/services/s_albuns.py::AlbunsQueOUsuarioLe.do`,
+  `cmj/cms/services/s_listagem.py::LocalizadorDeSecao.secao_de`.
 - CMS-ALB-031 [implementado] A imagem de um álbum do acervo só aparece no cartão quando uma página
   que o usuário lê a cita; o álbum interno continua fora do alcance de quem não consulta o
   acervo (`galeria.md`, CMS-GAL-040). Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_albuns.py:139`.
+  Evidência: `cmj/cms/services/s_albuns.py::MontadorDeAlbuns._primeiras_imagens`.
 - CMS-ALB-032 [implementado] O cartão não mostra quem criou ou alterou a página nem o caminho do
   arquivo no armazenamento. Item da varredura: 2.
   Evidência: `_templates/v8/v8/partials/cms/cartao_de_album.html:5`.
 - CMS-ALB-033 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Títulos e descrições saem com escape. Itens da varredura: 3 e 4.
-  Evidência: `cmj/cms/views/v_listagem.py:54`, `_templates/v8/v8/partials/cms/cartao_de_album.html:7`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`,
+  `_templates/v8/v8/partials/cms/cartao_de_album.html:7`.
 - CMS-ALB-034 [implementado] A lista faz um número fixo de consultas, qualquer que seja o número de
   álbuns e de fotos, e nunca lê mais de 24 álbuns nem conta as fotos uma a uma. Item da
   varredura: 7.
-  Evidência: `cmj/cms/services/s_albuns.py:118`, `cmj/cms/services/s_albuns.py:146`.
+  Evidência: `cmj/cms/services/s_albuns.py::MontadorDeAlbuns.cartoes`,
+  `cmj/cms/services/s_albuns.py::MontadorDeAlbuns._primeiras_imagens`.
 
 ## Desenho
 

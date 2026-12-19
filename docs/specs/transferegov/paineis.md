@@ -65,38 +65,44 @@ e está registrada na seção Dúvidas.
 
 - TGV-PAI-001 [implementado] O explorador tem a visão `painel`, ao lado da lista e da linha do tempo,
   com os mesmos filtros, facetas, busca, totais e fonte (TGV-TEL-010 a 013) (D1). Evidência:
-  `cmj/transferegov/services/s_telas.py:61`, `cmj/transferegov/services/s_telas.py:619`,
+  `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta`,
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.painel`,
   `_templates/v8/v8/transferegov/explorador.html:19`,
   `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:189`.
 - TGV-PAI-002 [implementado] Os números dos painéis saem do serviço, por agregação no banco sobre a
-  seleção filtrada; o Vue só desenha (TGV-TEL-077). Evidência: `cmj/transferegov/services/s_paineis.py:133`,
+  seleção filtrada; o Vue só desenha (TGV-TEL-077). Evidência:
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.montar`,
   `_frontend/v8/src/modules/transferegov/componentes/PainelDeTransferencias.vue:51`.
 - TGV-PAI-003 [implementado] Os painéis são os da tabela "Painéis" (D2). Os indicadores ficam numa
   linha a partir da largura média, cada cartão com a largura do conteúdo, o rótulo no canto
   superior esquerdo e o valor inteiro e centralizado; abaixo,
   dois por linha, e um no celular (D13). Os gráficos vão dois por linha, e o último, quando fica
-  sozinho, ocupa a linha inteira (decisão do responsável, 2026-12-04). Evidência: `cmj/transferegov/services/s_paineis.py:176`,
+  sozinho, ocupa a linha inteira (decisão do responsável, 2026-12-04). Evidência: `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.indicadores`,
   `_frontend/v8/src/modules/transferegov/componentes/PainelDeTransferencias.vue:11`,
-  `cmj/transferegov/services/s_paineis.py:261`, `cmj/transferegov/services/s_paineis.py:304`, `cmj/transferegov/services/s_paineis.py:344`, `cmj/transferegov/services/s_paineis.py:372`, `cmj/transferegov/services/s_paineis.py:372`.
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.evolucao`, `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.por_modulo`, `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.pareto_de_orgaos`, `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.execucao_por_ano`.
 - TGV-PAI-004 [implementado] A taxa de aprovação é a parte das decididas que foi aprovada: as dos
   grupos aprovada, em execução e concluída, sobre essas mais as do grupo rejeitada ou cancelada.
-  Ela é rotulada como calculada (TGV-TEL-071) (D7). Evidência: `cmj/transferegov/services/s_paineis.py:150`.
+  Ela é rotulada como calculada (TGV-TEL-071) (D7). Evidência:
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.taxa_de_aprovacao`.
 - TGV-PAI-005 [implementado] A evolução anual agrupa as situações pela tabela "Grupos de situação da
-  evolução", e a transferência sem ano fica de fora dela (D3). Evidência: `cmj/transferegov/services/s_paineis.py:28`,
-  `cmj/transferegov/services/s_paineis.py:261`.
+  evolução", e a transferência sem ano fica de fora dela (D3). Evidência:
+  `cmj/transferegov/services/s_paineis.py::GruposDeSituacao`,
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.evolucao`.
 - TGV-PAI-006 [implementado] Os Paretos mostram os dez maiores e, quando há mais, um "Outros" com a
   soma do resto, e o percentual acumulado sobre o total. O de autor soma as emendas da seleção
   pela chave do autor (TGV-EME-040), seja parlamentar, bancada ou comissão, e tem esse nome (D4 e
-  D8). Evidência: `cmj/transferegov/services/s_paineis.py:86`, `cmj/transferegov/services/s_paineis.py:355`.
+  D8). Evidência: `cmj/transferegov/services/s_paineis.py::Pareto`,
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.pareto_de_parlamentares`.
 - TGV-PAI-007 [implementado] A prestação de contas atrasada conta as transferências da seleção com
-  esse prazo (TGV-INS-042). Evidência: `cmj/transferegov/services/s_paineis.py:163`.
+  esse prazo (TGV-INS-042). Evidência:
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.contas_atrasadas`.
 - TGV-PAI-008 [implementado] Sem JavaScript, a visão traz os indicadores e uma tabela por gráfico,
   com os mesmos números (D5). Evidência: `_templates/v8/v8/partials/transferegov/painel.html:2`,
-  `cmj/transferegov/services/s_paineis.py:237`.
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.tabela`.
 - TGV-PAI-009 [implementado] Os gráficos usam o componente `Grafico` do design system, com a paleta
   do tema e um só azul por gráfico (D6), e cada um tem título e rótulo acessível. Evidência:
   `_frontend/v8/src/modules/transferegov/componentes/PainelDeTransferencias.vue:51`,
-  `cmj/transferegov/services/s_paineis.py:32`.
+  `cmj/transferegov/services/s_paineis.py::GruposDeSituacao`.
 
 ### Período
 
@@ -106,13 +112,15 @@ dele (D9), o período é um filtro do explorador e vale nas três visões.
 
 - TGV-PAI-010 [implementado] O explorador tem um período de anos (`de` e `ate`), filtro comum às três
   visões, como os outros filtros, que fica no endereço ao trocar de visão e aparece como ficha
-  (D9). Evidência: `cmj/transferegov/services/s_telas.py:51`, `_frontend/v8/src/modules/transferegov/endereco.js:49`,
+  (D9). Evidência: `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta`,
+  `_frontend/v8/src/modules/transferegov/endereco.js:49`,
   `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:180`.
 - TGV-PAI-011 [implementado] O período filtra a seleção pelo ano da transferência, o mesmo que agrupa
   a evolução e a execução: indicadores, totais, facetas, a lista, a linha do tempo e todos os
   gráficos acompanham. Com um período escolhido, a transferência sem ano fica de fora; o período
-  que cobre o domínio inteiro vale como "Tudo" (D10). Evidência: `cmj/transferegov/services/s_telas.py:442`,
-  `cmj/transferegov/services/s_periodo.py:38`.
+  que cobre o domínio inteiro vale como "Tudo" (D10). Evidência:
+  `cmj/transferegov/services/s_telas.py::FacetasDaConsulta.filtrar`,
+  `cmj/transferegov/services/s_periodo.py::DominioDoPeriodo.intervalo`.
 - TGV-PAI-012 [implementado] O controle é o componente `IntervaloDeAnos` do design system, o mesmo da
   linha do tempo (`docs/specs/v8/componentes.md`, V8-CMP-053): atalhos Tudo, 10 anos, 5 anos,
   2 anos e Ano corrente, contados do ano de hoje, e um deslizante entre o menor e o maior ano do
@@ -121,8 +129,10 @@ dele (D9), o período é um filtro do explorador e vale nas três visões.
   `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:270`.
 - TGV-PAI-013 [implementado] O serviço devolve o período em vigor, o domínio (menor e maior ano da
   seleção sem o período, estendidos até o ano de hoje) e os atalhos com o intervalo de cada um,
-  para o controle e os links se montarem sem calcular regra. Evidência: `cmj/transferegov/services/s_periodo.py:44`,
-  `cmj/transferegov/services/s_periodo.py:75`, `cmj/transferegov/services/s_telas.py:581`.
+  para o controle e os links se montarem sem calcular regra. Evidência:
+  `cmj/transferegov/services/s_periodo.py::PeriodoDaConsulta`,
+  `cmj/transferegov/services/s_periodo.py::PeriodoDaConsulta.ativo`,
+  `cmj/transferegov/services/s_telas.py::ServicoDasTelas.comum`.
 - TGV-PAI-014 [implementado] Sem JavaScript, os atalhos aparecem como links, e o formulário dos
   filtros leva o período em vigor (D12). Evidência:
   `_templates/v8/v8/partials/transferegov/filtros.html:36`,
@@ -133,19 +143,23 @@ dele (D9), o período é um filtro do explorador e vale nas três visões.
 - TGV-PAI-060 [implementado] A rota do JSON fica só no conjunto da troca de portal
   (`cmj/v8/urls_raiz.py`) e exige a permissão de leitura, como as outras da parte 3 (TGV-TEL-001 e 002):
   anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência:
-  `cmj/v8/urls_raiz.py:110`, `cmj/transferegov/views/v_telas.py:113`.
+  `cmj/v8/urls_raiz.py::urlpatterns`, `cmj/transferegov/views/v_telas.py::PainelJsonView`.
 - TGV-PAI-061 [implementado] Os painéis só agregam campos da transferência e das emendas, sem dado de
-  pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/services/s_paineis.py:133`.
+  pessoa. Itens da varredura: 2 e 5. Evidência:
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.montar`.
 - TGV-PAI-062 [implementado] Os parâmetros da visão são os mesmos do explorador, de listas fechadas
   ou convertidos (TGV-TEL-012), e nomes e rótulos saem como texto. Item da varredura: 4.
-  Evidência: `cmj/transferegov/services/s_telas.py:61`,
+  Evidência: `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta`,
   `_templates/v8/v8/partials/transferegov/painel.html:10`.
 - TGV-PAI-063 [implementado] O painel é montado num número fixo de consultas agregadas, qualquer que
   seja o tamanho da seleção, além da leitura dos campos do prazo para a contagem das atrasadas.
-  Item da varredura: 7. Evidência: `cmj/transferegov/services/s_paineis.py:133`.
+  Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_paineis.py::PainelDasTransferencias.montar`.
 - TGV-PAI-064 [implementado] `de` e `ate` são anos inteiros entre 1900 e 2100; valor fora disso, ou
   `de` depois de `ate`, é ignorado, e o período não acrescenta mais que uma consulta agregada (o
-  domínio). Itens da varredura: 4 e 7. Evidência: `cmj/transferegov/services/s_telas.py:91`, `cmj/transferegov/services/s_periodo.py:55`.
+  domínio). Itens da varredura: 4 e 7. Evidência:
+  `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta.periodo_do_get`,
+  `cmj/transferegov/services/s_periodo.py::PeriodoDaConsulta.dominio`.
 
 ## Riscos de segurança
 

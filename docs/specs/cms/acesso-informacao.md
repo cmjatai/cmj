@@ -114,63 +114,77 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
 
 - CMS-AIN-001 [implementado] O painel é a navegação `acesso-a-informacao`, de título "Acesso à
   Informação", copiada das classes marcadas para o Acesso à Informação, com a mesma árvore que o
-  portal atual mostra (D1). Ela não tem atalho de raiz. Evidência: `cmj/cms/migrador/navegacao.py:96`, `cmj/cms/migrador/navegacao.py:144`.
+  portal atual mostra (D1). Ela não tem atalho de raiz. Evidência:
+  `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao`,
+  `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao.raiz_id`.
 - CMS-AIN-002 [implementado] As categorias são os itens de primeiro nível da navegação; os itens, os
   de segundo; e os subitens, os de terceiro. Só a categoria tem número de coluna (`modelo.md`,
-  CMS-MOD-065). Evidência: `cmj/cms/migrador/navegacao.py:150`, `cmj/cms/migrador/navegacao.py:160`.
+  CMS-MOD-065). Evidência: `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao.sob`,
+  `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao.coluna`.
 - CMS-AIN-003 [implementado] A navegação `transparencia` deixa de guardar o número de coluna, que só
-  existe na navegação do painel (muda `navegacao.md`, CMS-NAV-033). Evidência: `cmj/cms/migrador/navegacao.py:219`.
+  existe na navegação do painel (muda `navegacao.md`, CMS-NAV-033). Evidência:
+  `cmj/cms/migrador/navegacao.py::ArvorePntp.coluna`.
 - CMS-AIN-004 [implementado] A navegação do painel não entra no mapa do site, para não acrescentar a
   ele um bloco que repete a Transparência (muda `mapa-do-site.md`, CMS-MAP-004).
-  Evidência: `cmj/cms/services/s_mapa.py:72`.
+  Evidência: `cmj/cms/services/s_mapa.py::MontadorDoMapa`.
 
 ### Cópia
 
 - CMS-AIN-010 [implementado] A raiz é a classe raiz marcada para o Acesso à Informação que tem o
   menor código. As categorias são as filhas marcadas dela; os itens, as filhas marcadas de cada
   categoria; e os subitens, as filhas marcadas de cada item. Relações entre classes e a marca
-  PNTP não contam. Evidência: `cmj/cms/migrador/navegacao.py:96`.
+  PNTP não contam. Evidência: `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao`.
 - CMS-AIN-011 [implementado] Entre as categorias, a ordem é a do número de coluna, como está gravado,
   e, no empate, a do código da classe; nos outros níveis, a do código. A categoria sem número de
   coluna, gravada com zero, fica na coluna 1, antes das outras dela, como hoje.
-  Evidência: `cmj/cms/migrador/navegacao.py:128`.
+  Evidência: `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao.__init__`.
 - CMS-AIN-012 [implementado] Cada classe vira um item de atalho, com o atalho da classe, o mesmo das
   outras navegações (`navegacao.md`, CMS-NAV-010 a 016): a seção, o destino do redirecionamento
-  ou, sem alvo válido, nenhum, com a divergência. Evidência: `cmj/cms/migrador/navegacao.py:253`.
+  ou, sem alvo válido, nenhum, com a divergência. Evidência:
+  `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes.arvores`.
 - CMS-AIN-013 [implementado] A classe marcada que não é pública vira item inativo (`navegacao.md`,
-  CMS-NAV-032). Evidência: `cmj/cms/migrador/navegacao.py:253`.
+  CMS-NAV-032). Evidência: `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes.arvores`.
 - CMS-AIN-014 [implementado] Não vira item e sai como divergência, como no menu geral (CMS-NAV-023) e
   conforme a D7:
   - a classe marcada cujo pai, abaixo da raiz, não é marcado (hoje são 5);
   - a classe marcada mais funda que o terceiro nível (hoje nenhuma).
 
-  Evidência: `cmj/cms/migrador/navegacao.py:150`, `cmj/cms/migrador/navegacao.py:399`.
+  Evidência: `cmj/cms/migrador/navegacao.py::ArvoreDoAcessoAInformacao.sob`,
+  `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes._fora_da_arvore`.
 - CMS-AIN-015 [implementado] A navegação é copiada com as outras, na segunda passada, e segue as
   regras de cópia delas (`navegacao.md`, CMS-NAV-040 a 044):
   - é achada pela origem;
   - não grava nada quando nada mudou;
   - o que sumiu é apagado.
 
-  Evidência: `cmj/cms/migrador/navegacao.py:253`, `cmj/cms/migrador/gravacao.py:828`.
+  Evidência: `cmj/cms/migrador/navegacao.py::TransformadorDeNavegacoes.arvores`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 
 ### Painel
 
 - CMS-AIN-020 [implementado] O painel de um usuário é a navegação do painel pronta para ele, com uma
   regra só em todos os níveis: só os itens ativos, com os de cima ativos, cujo alvo ele lê
   (`navegacao.md`, CMS-NAV-050). Vale também para o superusuário: o painel não mostra item
-  inativo nem link de edição (D4). Evidência: `cmj/cms/services/s_acesso_informacao.py:55`, `cmj/cms/services/s_acesso_informacao.py:88`.
+  inativo nem link de edição (D4). Evidência:
+  `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao.montar`,
+  `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao._itens`.
 - CMS-AIN-021 [implementado] A categoria que fica sem item para o usuário não aparece, e a coluna sem
-  categoria também não. Evidência: `cmj/cms/services/s_acesso_informacao.py:60`, `cmj/cms/services/s_acesso_informacao.py:29`.
+  categoria também não. Evidência:
+  `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao.montar`,
+  `cmj/cms/services/s_acesso_informacao.py::DistribuicaoEmColunas.colunas`.
 - CMS-AIN-022 [implementado] A coluna da categoria é o algarismo das unidades do número de coluna,
   de 1 a 9; o zero vale como coluna 10, a última (`dados.md`, SIGAD-DAD-047). As colunas vazias
   não ocupam lugar, e as demais ficam na ordem do número delas. Dentro da coluna, as categorias
-  seguem a ordem da navegação. Evidência: `cmj/cms/services/s_acesso_informacao.py:21`, `cmj/cms/services/s_acesso_informacao.py:36`.
+  seguem a ordem da navegação. Evidência:
+  `cmj/cms/services/s_acesso_informacao.py::DistribuicaoEmColunas`,
+  `cmj/cms/services/s_acesso_informacao.py::DistribuicaoEmColunas.coluna`.
 - CMS-AIN-023 [implementado] O título da categoria é texto, sem link, como hoje (D8). O item e o
   subitem são links para o alvo do atalho, com o rótulo dele, e o subitem fica abaixo do item.
   Evidência: `_templates/v8/v8/shell/acesso_informacao.html:16`, `_templates/v8/v8/shell/acesso_informacao_itens.html:3`.
 - CMS-AIN-024 [implementado] A descrição do atalho, quando existe, sai abaixo do rótulo como texto
   puro, sem marcação. O ícone e o código de transparência do atalho não são mostrados, como hoje.
-  Evidência: `cmj/cms/services/s_acesso_informacao.py:82`, `_templates/v8/v8/shell/acesso_informacao_itens.html:3`.
+  Evidência: `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao._itens`,
+  `_templates/v8/v8/shell/acesso_informacao_itens.html:3`.
 - CMS-AIN-025 [implementado] O link para fora do portal abre em outra aba, sem dar à página aberta
   acesso à do portal, como no menu (`menu-do-site.md`, CMS-MEN-014). Evidência: `_templates/v8/v8/shell/acesso_informacao_itens.html:3`.
 
@@ -178,10 +192,10 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
 
 - CMS-AIN-030 [implementado] A porta de menu do v8 entrega também o painel: a fonte registrada o
   monta, e a fonte padrão, sem o `cms`, entrega o painel vazio. O v8 continua sem importar o
-  `cms` (muda CMS-MEN-001 e V8-SHELL-001). Evidência: `cmj/v8/services/s_menu.py:134`, `cmj/v8/services/s_menu.py:165`, `cmj/v8/services/s_menu.py:210`, `cmj/cms/services/s_menu_do_site.py:85`.
+  `cms` (muda CMS-MEN-001 e V8-SHELL-001). Evidência: `cmj/v8/services/s_menu.py::PainelDeAcesso`, `cmj/v8/services/s_menu.py::FonteDeMenuPadrao.painel`, `cmj/v8/services/s_menu.py::PortaDeMenu.painel`, `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite.painel`.
 - CMS-AIN-031 [implementado] A falha da fonte ao montar o painel não derruba a página. O painel fica
   vazio, e do erro fica só o nome da classe no registro de erros, como no menu (CMS-MEN-003).
-  Evidência: `cmj/v8/services/s_menu.py:210`.
+  Evidência: `cmj/v8/services/s_menu.py::PortaDeMenu.painel`.
 - CMS-AIN-032 [implementado] Nos três layouts com shell, o painel fica na faixa da marca, à direita,
   com o botão "Acesso à Informação" e o selo (D2; muda V8-SHELL-060 e V8-TPL-021). O `minimal` não o tem, e o portal atual continua com o painel dele.
   Evidência: `_templates/v8/v8/layouts/_shell.html:48`, `_templates/v8/v8/shell/acesso_informacao.html:8`.
@@ -225,11 +239,13 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
 - CMS-AIN-050 [implementado] O HTML do painel fica em cache, numa entrada própria. A chave é formada
   pela versão do menu e pela parte que a fonte informa: a geração do conteúdo e o grupo de
   leitura do usuário (`menu-do-site.md`, CMS-MEN-020 e 021). Mudança copiada pelo migrador
-  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py:132`.
+  aparece no painel na requisição seguinte. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/v8/templatetags/v8_tags.py::v8_menu_fonte`.
 - CMS-AIN-051 [implementado] Com o cache preenchido, o painel não faz consulta: a parte da chave é
-  calculada uma vez por requisição e serve ao menu e ao painel. Evidência: `cmj/v8/templatetags/v8_tags.py:128`.
+  calculada uma vez por requisição e serve ao menu e ao painel. Evidência:
+  `cmj/v8/templatetags/v8_tags.py::_CHAVE_DA_FONTE`.
 - CMS-AIN-052 [implementado] Sem cache, montar o painel custa um número fixo de consultas, que não
-  cresce com o número de itens. Evidência: `cmj/cms/services/s_acesso_informacao.py:55`.
+  cresce com o número de itens. Evidência:
+  `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao.montar`.
 
 ### Conferência
 
@@ -237,7 +253,8 @@ também sem o cookie da troca de portal, e o menu do `cms` aparece nele.
   a navegação do painel com a árvore que o portal atual monta para o painel (muda `navegacao.md`,
   CMS-NAV-060). Compara as categorias, as colunas, a ordem, os níveis, os rótulos e o endereço de
   cada item; o endereço de uma classe de redirecionamento é igualado ao destino dela.
-  Evidência: `cmj/cms/conferencia/navegacao.py:80`, `cmj/cms/conferencia/navegacao.py:225`.
+  Evidência: `cmj/cms/conferencia/navegacao.py::ArvoresDoPortalAtual._acesso`,
+  `cmj/cms/conferencia/navegacao.py::ConferidorDeNavegacao._nivel`.
 
 ## Requisitos de segurança
 
@@ -246,11 +263,12 @@ itens da varredura de `docs/specs/README.md`.
 
 - CMS-AIN-070 [implementado] O painel não protege nada, só esconde. O item cujo alvo o usuário não lê
   não aparece em nenhum nível, nem o rótulo nem o endereço. Quem protege cada tela é a view dela.
-  Item da varredura: 1. Evidência: `cmj/cms/services/s_acesso_informacao.py:55`.
+  Item da varredura: 1. Evidência:
+  `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao.montar`.
 - CMS-AIN-071 [implementado] O conteúdo do painel não depende de permissão: não há item marcado para
   operador nem link de edição. Assim, nada que só um perfil vê entra numa entrada de cache que
   outro recebe. Item da varredura: 5. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`.
-- CMS-AIN-072 [implementado] Isolamento no cache. Itens da varredura: 2 e 5. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/cms/services/s_menu_do_site.py:28`.
+- CMS-AIN-072 [implementado] Isolamento no cache. Itens da varredura: 2 e 5. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:4`, `cmj/cms/services/s_menu_do_site.py::GrupoDeLeitura`.
   - Usuários de grupos de leitura diferentes nunca recebem o painel um do outro, e o usuário com
     regra de acesso tem entrada só dele.
   - O trecho em cache não tem nome, e-mail, token nem outro dado do usuário.
@@ -268,7 +286,7 @@ itens da varredura de `docs/specs/README.md`.
   vem de configuração nem de arquivo apontado por valor de fora. Itens da varredura: 3 e 6.
   Evidência: `_templates/v8/v8/layouts/_shell.html:147`, `_templates/v8/v8/shell/acesso_informacao_marcas.html:2`.
 - CMS-AIN-076 [implementado] Abrir e fechar o painel não faz requisição ao servidor, e montá-lo custa
-  um número fixo de consultas (CMS-AIN-052). Item da varredura: 7. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:8`, `cmj/cms/services/s_acesso_informacao.py:55`.
+  um número fixo de consultas (CMS-AIN-052). Item da varredura: 7. Evidência: `_templates/v8/v8/shell/acesso_informacao.html:8`, `cmj/cms/services/s_acesso_informacao.py::PainelDoAcessoAInformacao.montar`.
 
 ## Desenho
 

@@ -115,7 +115,7 @@ desenvolvimento, com a sessão em somente leitura.
 - CMS-SRV-038 [acordado] O item de navegação é entregue quando está ativo, os itens acima dele
   estão ativos e, se o atalho aponta uma seção ou uma página, o usuário a lê. A regra é a mesma
   em todos os níveis e em todas as navegações. Evidência: a criar.
-- CMS-SRV-039 [implementado] O destaque entrega só as páginas que o usuário lê. Evidência: `cmj/cms/services/s_leitura.py:230`.
+- CMS-SRV-039 [implementado] O destaque entrega só as páginas que o usuário lê. Evidência: `cmj/cms/services/s_leitura.py::ServicoDoItemDeDestaque`.
 - CMS-SRV-040 [acordado] Um endereço só é resolvido quando o usuário lê o alvo dele, e o apelido
   só redireciona nessa mesma condição. Evidência: a criar.
 - CMS-SRV-041 [acordado] Quem não lê um registro recebe a resposta de registro inexistente, em

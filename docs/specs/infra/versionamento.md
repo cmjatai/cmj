@@ -26,11 +26,11 @@ build da imagem (passo do usuário).
 - INFRA-VER-001 [implementado] A versão do backend para um commit é `vAAAA.MM.N`: `AAAA.MM` é o mês da
   data do committer desse commit no fuso `America/Sao_Paulo`, e `N` é a posição dele entre os
   commits da linha principal (first-parent) desse mês, contando a partir de 1. O mesmo commit
-  sempre tem a mesma versão. Evidência: `cmj/core/services/s_versao.py:36-57`.
+  sempre tem a mesma versão. Evidência: `cmj/core/services/s_versao.py::calcular_versao`.
 - INFRA-VER-002 [implementado] Commits que entram no master por merge, fora da linha principal, não
-  contam no `N`. Evidência: `cmj/core/services/s_versao.py:45`.
+  contam no `N`. Evidência: `cmj/core/services/s_versao.py::calcular_versao`.
 - INFRA-VER-003 [implementado] Em clone raso a versão não é calculada: o serviço termina com erro em vez
-  de devolver um `N` menor. Evidência: `cmj/core/services/s_versao.py:37-40`.
+  de devolver um `N` menor. Evidência: `cmj/core/services/s_versao.py::calcular_versao`.
 - INFRA-VER-004 [implementado] `PORTALCMJ_VERSION` vem da variável de ambiente de mesmo nome; sem ela,
   é calculada do git do diretório do projeto; sem git, vale `master`. Evidência: `cmj/settings/project.py:117-124`.
 - INFRA-VER-005 [implementado] A imagem de produção recebe a versão pelo argumento de build
@@ -40,7 +40,8 @@ build da imagem (passo do usuário).
   `docker/prodsim/up.sh:36-41`.
 - INFRA-VER-006 [implementado] A cada push no master o CI cria e envia a tag com a versão do último
   commit do push. Tag que já existe no mesmo commit não é recriada nem é erro; tag que existe em
-  outro commit é erro (histórico reescrito). Evidência: `cmj/core/services/s_versao.py:60-81`, `.github/workflows/ci.yml:32`.
+  outro commit é erro (histórico reescrito). Evidência: `cmj/core/services/s_versao.py::criar_tag`,
+  `.github/workflows/ci.yml:32`.
 - INFRA-VER-007 [implementado] A cada `npm run build`, o `prebuild` de cada frontend grava a versão
   `<frontend>.AAAA.MM.N` no `package.json` e no `package-lock.json`: `N` soma 1 quando a versão
   anterior é do mesmo frontend e do mês atual (fuso `America/Sao_Paulo`), e volta a 1 nos outros
@@ -59,7 +60,7 @@ build da imagem (passo do usuário).
 
 - INFRA-VER-020 [implementado] O serviço chama o `git` com lista de argumentos, sem shell, e nenhum
   argumento vem de requisição: só `rev`, `repo` e o remoto, dados por quem roda o script. Item da
-  varredura: 4. Evidência: `cmj/core/services/s_versao.py:23-33`.
+  varredura: 4. Evidência: `cmj/core/services/s_versao.py::_git`.
 - INFRA-VER-021 [implementado] Só o job de tag do CI tem `contents: write`; os demais jobs continuam
   sem permissão de escrita, e o job de tag não roda em pull request. Item da varredura: 6.
   Evidência: `.github/workflows/ci.yml:12-23`.

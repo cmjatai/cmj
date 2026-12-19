@@ -31,27 +31,29 @@ Os dois quadros ficam em `_templates/v2018/path/pagina_inicial.html`.
 A transmissão ao vivo (`_templates/v2018/path/pagina_inicial_video_aovivo.html`) fica num
 fragmento em cache de 60 segundos (`pagina_inicial.html:24`). Ela aparece quando algum registro
 do app de vídeos está em transmissão. O registro é lido direto, sem passar pelo documento
-(`transmissao_ao_vivo`, `cmj/core/templatetags/common_cmj_tags.py:116`), e, com mais de um, vale
-o criado por último (`cmj/videos/models.py:41`). A data de criação do registro é a de publicação
-que a busca do canal devolve quando o acha, em geral o momento do agendamento, e não muda mais
-(`cmj/videos/functions.py:263`). O título do quadro é "TV Câmara - Ao Vivo". O player é um
-`iframe` do YouTube (`youtube.com/embed`), sem isolamento, carregado ao abrir a capa, com
-reprodução automática permitida.
+(`transmissao_ao_vivo`, `cmj/core/templatetags/common_cmj_tags.py::transmissao_ao_vivo`), e, com
+mais de um, vale o criado por último (`cmj/videos/models.py::Video.Meta`). A data de criação do
+registro é a de publicação que a busca do canal devolve quando o acha, em geral o momento do
+agendamento, e não muda mais (`cmj/videos/functions.py::pull_youtube`). O título do quadro é "TV
+Câmara - Ao Vivo". O player é um `iframe` do YouTube (`youtube.com/embed`), sem isolamento,
+carregado ao abrir a capa, com reprodução automática permitida.
 
 O "TV Câmara" (`_templates/v2018/path/pagina_inicial_ultimos_videos.html`) abre o fragmento em
 cache de 7 dias (`pagina_inicial.html:31`, `pagina_inicial_parte3.html:2`) e termina com o link
 "VEJA MAIS VÍDEOS", para `/galerias/videos`. Os vídeos são escolhidos por `get_ultimos_videos`
-(`cmj/sigad/views.py:88`), sobre os dados do vídeo copiados no documento:
+(`cmj/sigad/views.py::PaginaInicialView.get_ultimos_videos`), sobre os dados do vídeo copiados no
+documento:
 
 - olha os 100 documentos de vídeo mais novos que o anônimo vê, de qualquer classe, com a marca
   de aparecer nas listagens; o template chama a regra sem usuário;
 - primeiro pega os agendados, até quatro, sem olhar a data de estreia;
 - se faltar, completa com os demais, pulando os que estão ao vivo ou agendados, e de cada
   programa diário deixa entrar só o primeiro. O programa diário é reconhecido por quatro nomes
-  fixos no código, procurados no título em minúsculas (`cmj/sigad/views.py:96`): "manhã cmj",
-  "doação de corpos", "nada se perde" e "sessão ordinária";
+  fixos no código, procurados no título em minúsculas
+  (`cmj/sigad/views.py::PaginaInicialView.get_ultimos_videos`): "manhã cmj", "doação de corpos",
+  "nada se perde" e "sessão ordinária";
 - os escolhidos vão da publicação mais nova para a mais antiga e, no empate, da criação mais
-  nova para a mais antiga (`cmj/sigad/views.py:145`).
+  nova para a mais antiga (`cmj/sigad/views.py::PaginaInicialView.get_ultimos_videos`).
 
 Cada cartão (`_templates/v2018/path/path_galeria_video_item.html`) tem a miniatura, do YouTube,
 como fundo de CSS, pedida ao abrir a capa (`path_galeria_video_item.html:7`), a duração, o
@@ -64,12 +66,13 @@ registro e, na mesma execução, o documento da galeria (`cmj/videos/tasks.py:15
 depois revisita os que estão ao vivo a cada 5 minutos e os agendados na hora da estreia mais
 próxima, se ela cair na próxima hora, e, passada a estreia, a cada minuto
 (`cmj/videos/tasks.py:70` e `108` a `128`). A cada revisita, a publicação do documento passa a
-ser o início real da transmissão, quando há (`cmj/videos/functions.py:120`). O registro guarda o
-início e o fim reais da transmissão, mas não quando a coleta mudou o estado. A coleta só
-regrava o registro quando o serviço responde com sucesso (`cmj/videos/functions.py:58` a `56`):
-numa falha, como a cota esgotada, o registro fica com o estado anterior, e o que estava ao vivo
-continua a ser revisitado a cada 5 minutos (`cmj/videos/tasks.py:54` a `72`). Com `DEBUG`
-ligado a coleta não roda (`cmj/videos/functions.py:18`).
+ser o início real da transmissão, quando há
+(`cmj/videos/functions.py::pull_youtube_metadata_video`). O registro guarda o início e o fim reais
+da transmissão, mas não quando a coleta mudou o estado. A coleta só regrava o registro quando o
+serviço responde com sucesso (`cmj/videos/functions.py:58` a `56`): numa falha, como a cota
+esgotada, o registro fica com o estado anterior, e o que estava ao vivo continua a ser revisitado a
+cada 5 minutos (`cmj/videos/tasks.py:54` a `72`). Com `DEBUG` ligado a coleta não roda
+(`cmj/videos/functions.py::DEBUG_TASKS`).
 
 ## O que os dados mostram
 
@@ -139,25 +142,31 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   CMS-VID-020). A página sem data de publicação, ou com publicação futura, não é candidata,
   qualquer que seja a leitura do usuário. O estado de transmissão e a data de estreia de cada
   uma são lidos do registro do vídeo que ela aponta (D2); a página sem registro conta como vídeo
-  gravado. Evidência: `cmj/cms/services/s_capa_videos.py:67`, `cmj/cms/services/s_capa_videos.py:107`.
+  gravado. Evidência: `cmj/cms/services/s_capa_videos.py::PaginasDeVideoDaCapa`,
+  `cmj/cms/services/s_capa_videos.py::CandidatosDaTvCamara`.
 - CMS-CVI-002 [implementado] Primeiro entram os agendados, na ordem dos candidatos, até quatro. Só
   entra o agendado que tem data de estreia e cuja estreia foi há menos de 24 horas, ou ainda não
-  chegou (D3). Evidência: `cmj/cms/services/s_capa_videos.py:186`, `cmj/cms/services/s_capa_videos.py:48`.
+  chegou (D3). Evidência: `cmj/cms/services/s_capa_videos.py::EscolhaDaTvCamara.dos`,
+  `cmj/cms/services/s_capa_videos.py::JanelaDoRegistro`.
 - CMS-CVI-003 [implementado] Se faltar vídeo, a lista é completada com os gravados, na ordem dos
   candidatos. O que está ao vivo ou agendado não entra por aqui, nem o agendado que ficou de fora
   pela CMS-CVI-002, nem o registro em transmissão que ficou de fora pela CMS-CVI-012.
-  Evidência: `cmj/cms/services/s_capa_videos.py:180`.
+  Evidência: `cmj/cms/services/s_capa_videos.py::EscolhaDaTvCamara.dos`.
 - CMS-CVI-004 [implementado] Entre os gravados, de cada programa diário entra só o mais novo. O
   programa diário é reconhecido por um nome contido no título, comparado em minúsculas, de uma
   lista fechada, num lugar só, no código, com os quatro nomes de hoje: "manhã cmj", "doação de
   corpos", "nada se perde" e "sessão ordinária" (D4). O título com mais de um nome entra se um
   deles ainda não tem vídeo escolhido, e conta para o primeiro desses, na ordem da lista.
-  Evidência: `cmj/cms/services/s_capa_videos.py:151`, `cmj/cms/services/s_capa_videos.py:180`.
+  Evidência: `cmj/cms/services/s_capa_videos.py::ProgramasDiarios`,
+  `cmj/cms/services/s_capa_videos.py::EscolhaDaTvCamara.dos`.
 - CMS-CVI-005 [implementado] Os escolhidos, no máximo quatro, vão na ordem dos candidatos: da
   publicação mais nova para a mais antiga, depois pela criação mais nova e pelo número da
-  página. Evidência: `cmj/cms/services/s_capa_videos.py:101`, `cmj/cms/services/s_capa_videos.py:203`.
+  página. Evidência: `cmj/cms/services/s_capa_videos.py::PaginasDeVideoDaCapa.linhas`,
+  `cmj/cms/services/s_capa_videos.py::EscolhaDaTvCamara.dos`.
 - CMS-CVI-006 [implementado] Sem nenhum vídeo para o usuário, o bloco não aparece, nem como espaço
-  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência: `cmj/cms/services/s_capa_videos.py:232`, `cmj/cms/services/s_capa.py:449`.
+  vazio (`capa-destaques.md`, CMS-CAP-034). Evidência:
+  `cmj/cms/services/s_capa_videos.py::VideosDaCapaProntos`,
+  `cmj/cms/services/s_capa.py::MontadorDaCapa`.
 
 ### Transmissão ao vivo
 
@@ -167,14 +176,17 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   CMS-CVI-012. A página sem data de publicação, ou com publicação futura, não conta, para
   ninguém. Com mais de uma, vale só a que começou por último, que é a de publicação mais nova,
   depois a de criação mais nova e a de número maior (D5). O registro em transmissão que ainda não
-  tem página no `cms` não aparece. Evidência: `cmj/cms/services/s_capa_videos.py:125`, `cmj/cms/services/s_capa_videos.py:101`.
+  tem página no `cms` não aparece. Evidência:
+  `cmj/cms/services/s_capa_videos.py::TransmissaoAoVivo`,
+  `cmj/cms/services/s_capa_videos.py::PaginasDeVideoDaCapa.linhas`.
 - CMS-CVI-011 [implementado] O estado é lido do registro a cada pedido: o bloco aparece enquanto o
   registro diz que há transmissão, dentro da janela da CMS-CVI-012, e some quando a coleta muda
-  o estado ou quando a janela passa. Sem transmissão, o bloco não aparece. Evidência: `cmj/cms/services/s_capa_videos.py:244`, `cmj/cms/services/s_capa_videos.py:143`.
+  o estado ou quando a janela passa. Sem transmissão, o bloco não aparece. Evidência: `cmj/cms/services/s_capa_videos.py::BlocoDaTransmissaoAoVivo`, `cmj/cms/services/s_capa_videos.py::TransmissaoAoVivo.de`.
 - CMS-CVI-012 [implementado] Só conta como transmissão o registro cujo início real, lido do registro,
   ou, sem ele, a publicação da página, foi há menos de 24 horas (D7). O registro em transmissão
   fora dessa janela não aparece em nenhum dos dois blocos: nem como transmissão, nem como vídeo
-  gravado. Evidência: `cmj/cms/services/s_capa_videos.py:48`, `cmj/cms/services/s_capa_videos.py:146`.
+  gravado. Evidência: `cmj/cms/services/s_capa_videos.py::JanelaDoRegistro`,
+  `cmj/cms/services/s_capa_videos.py::TransmissaoAoVivo.de`.
 
 ### Blocos na capa
 
@@ -182,18 +194,18 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   destaques principais, emendado a eles (`capa-destaques.md`, CMS-CAP-034 e D14). O título dele, de segundo nível, é
   "Ao vivo agora na TV Câmara", e o da transmissão, de terceiro. A miniatura, o título e o botão
   "Assistir agora" levam à página do vídeo, onde está o player. A capa não tem player (D1).
-  Evidência: `cmj/cms/services/s_capa_videos.py:250`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:4`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6-8`.
+  Evidência: `cmj/cms/services/s_capa_videos.py::BlocoDaTransmissaoAoVivo`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:4`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:6-8`.
 - CMS-CVI-021 [implementado] O bloco "TV Câmara" é registrado depois dos destaques e das sessões e
   antes das notícias, com título de segundo nível. Cada vídeo sai no cartão da
   lista de vídeos (`videos.md`, CMS-VID-021 e 022), com título de terceiro nível: miniatura,
   duração, título, que é o link para a página, data de publicação e contagens; o agendado sai
   marcado como "Estreia programada", com a data. O título do cartão tem o mesmo tamanho e as
-  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py:420`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:829`.
+  mesmas margens na capa e na lista de vídeos. Evidência: `cmj/cms/services/s_capa.py::BlocosDaCapa.todos`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:6`, `_frontend/v8/src/css/temas/oficial/elementos.css:829`.
 - CMS-CVI-022 [implementado] Na linha do título, à direita, o link "Veja mais vídeos" leva à seção do espelho do
   canal, que é a seção das páginas de vídeo que apontam um registro (`videos.md`, CMS-VID-002;
   hoje `galerias/videos`), pelo endereço gravado dela, quando o usuário a lê. A seção é a da
   candidata mais nova que aponta um registro, sem endereço fixo nos serviços (D9); sem ela, ou
-  sem leitura da seção, o link não aparece. Evidência: `cmj/cms/services/s_capa_videos.py:206`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:4`.
+  sem leitura da seção, o link não aparece. Evidência: `cmj/cms/services/s_capa_videos.py::SecaoDoCanal`, `_templates/v8/v8/partials/cms/capa/tv-camara.html:4`.
 - CMS-CVI-023 [implementado] A página restrita aparece marcada como restrita para quem a lê
   (`videos.md`, CMS-VID-024; D6). Evidência: `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:3`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:7`, `_templates/v8/v8/partials/cms/cartao_de_video.html:3`.
 - CMS-CVI-024 [implementado] Os dois blocos ocupam a largura toda da capa. Os cartões da TV Câmara
@@ -221,7 +233,9 @@ diz que eles não coletam informação pessoal e não cita o YouTube nem outro s
   o portal atual tem em transmissão; com um só registro em transmissão, os dois lados mostram o
   mesmo, e a transmissão que só o portal atual mostra sai como divergência. Com o tipo da capa
   ligado no servidor, confere que a tela mostra os mesmos títulos no bloco "TV Câmara".
-  Evidência: `cmj/cms/conferencia/capa.py:130`, `cmj/cms/conferencia/capa.py:144`, `cmj/cms/conferencia/capa.py:278`.
+  Evidência: `cmj/cms/conferencia/capa.py::ConferidorDaCapa._tv_camara`,
+  `cmj/cms/conferencia/capa.py::ConferidorDaCapa._ao_vivo`,
+  `cmj/cms/conferencia/capa.py::ConferidorDaCapa._tela`.
 
 ## Requisitos de segurança
 
@@ -231,22 +245,24 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 - CMS-CVI-040 [implementado] As páginas são buscadas pelo serviço da página, com o usuário da
   requisição, e a seção do link, pelo serviço da seção. O registro do vídeo só é lido por meio
   de uma página que o usuário lê (`videos.md`, CMS-VID-030): a página que deixou de ser lida
-  some dos dois blocos sem cópia nova. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_videos.py:90`, `cmj/cms/services/s_capa_videos.py:221`.
+  some dos dois blocos sem cópia nova. Item da varredura: 1. Evidência: `cmj/cms/services/s_capa_videos.py::PaginasDeVideoDaCapa.linhas`, `cmj/cms/services/s_capa_videos.py::SecaoDoCanal.endereco`.
 - CMS-CVI-041 [implementado] Do registro do vídeo saem só o estado de transmissão, a data de estreia,
   a duração, as contagens e a miniatura, já conferidos (`videos.md`, CMS-VID-031 e 033). A
   consulta dos candidatos lê do registro só o estado e a data de estreia, e a da transmissão, só
   o estado e o início real; o restante dos dados guardados não é lido nelas. O identificador do
   vídeo só aparece dentro do endereço da miniatura, como na lista de vídeos (`videos.md`,
   CMS-VID-031 e 032); não sai em texto, atributo nem link próprio. Quem criou ou alterou a
-  página ou o registro não aparece. Item da varredura: 2. Evidência: `cmj/cms/services/s_capa_videos.py:33`, `cmj/cms/services/s_capa_videos.py:113`, `cmj/cms/services/s_capa_videos.py:134`.
+  página ou o registro não aparece. Item da varredura: 2. Evidência: `cmj/cms/services/s_capa_videos.py::CandidatoDaTvCamara`, `cmj/cms/services/s_capa_videos.py::CandidatosDaTvCamara`, `cmj/cms/services/s_capa_videos.py::TransmissaoAoVivo`.
 - CMS-CVI-042 [implementado] Os blocos não leem parâmetro nenhum da requisição. O endereço dos
   cartões e o do link vêm dos caminhos gravados no `cms`, e o da miniatura só é usado se for
   `https` e de host da lista fechada (`videos.md`, CMS-VID-032). Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_capa_videos.py:228`, `cmj/cms/services/s_videos.py:48`, `cmj/cms/views/v_capa.py:29`.
+  Evidência: `cmj/cms/services/s_capa_videos.py::SecaoDoCanal.endereco`,
+  `cmj/cms/services/s_videos.py::MiniaturasAceitas`, `cmj/cms/views/v_capa.py::CapaDoCmsView`.
 - CMS-CVI-043 [implementado] Título e marcas saem com escape, sem marcação: hoje o título do cartão
   sai como HTML. Os nomes dos programas diários são comparados como texto, sem expressão montada
   a partir de dado. Nenhum HTML de conteúdo é montado por script. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_capa_videos.py:161`, `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:7`.
+  Evidência: `cmj/cms/services/s_capa_videos.py::ProgramasDiarios.contidos`,
+  `_templates/v8/v8/partials/cms/capa/transmissao-ao-vivo.html:7`.
 - CMS-CVI-044 [implementado] Os dois blocos não põem na capa player, script, quadro nem fonte de
   outra origem (D1). O único pedido deles a outra origem é o das miniaturas: até cinco imagens,
   sem script, de host da lista fechada, pedidas sem o endereço da página e com carregamento
@@ -257,7 +273,8 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
 - CMS-CVI-045 [implementado] A resposta da capa para o anônimo não leva nada de um usuário, e a de
   quem entrou é privada (`capa-destaques.md`, CMS-CAP-045). A falha de um bloco fica registrada
   só com o nome da classe do erro, sem título nem endereço. Item da varredura: 5.
-  Evidência: `cmj/cms/services/s_capa.py:465`, `cmj/cms/views/v_capa.py:29`.
+  Evidência: `cmj/cms/services/s_capa.py::MontadorDaCapa.montar`,
+  `cmj/cms/views/v_capa.py::CapaDoCmsView`.
 - CMS-CVI-046 [implementado] Os dois blocos fazem um número fixo de consultas, qualquer que seja o
   número de vídeos. A consulta dos candidatos traz do banco no máximo 100 páginas, com só o
   estado e a data de estreia do registro de cada uma. A busca da transmissão confere o estado de
@@ -266,7 +283,7 @@ Modelagem feita em 2026-12-05 sobre os dois blocos, pelos sete itens da varredur
   do cartão (duração, contagens e miniatura) são lidos de no máximo cinco registros: os quatro
   escolhidos e a transmissão. Os blocos não geram miniatura, não disparam task e não fazem
   requisição do servidor a outra origem: os dados do vídeo são os já guardados pelo app de
-  vídeos. Itens da varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa_videos.py:101`, `cmj/cms/services/s_capa_videos.py:262`, `cmj/cms/services/s_capa_videos.py:291`.
+  vídeos. Itens da varredura: 6 e 7. Evidência: `cmj/cms/services/s_capa_videos.py::PaginasDeVideoDaCapa.linhas`, `cmj/cms/services/s_capa_videos.py::BlocoDaTransmissaoAoVivo.dados`, `cmj/cms/services/s_capa_videos.py::BlocoDaTvCamara.dados`.
 
 ## Desenho
 
@@ -498,15 +515,14 @@ continua, com carregamento adiado e sem o endereço da página (CMS-CVI-044, D8)
   transparência pede a menção ao serviço na política de privacidade, com o aviso da LGPD (F7).
   Decisão (2026-12-05, por delegação do responsável, na recomendação): (a).
 - D9. Onde o bloco acha a seção do canal (CMS-CVI-022). O endereço `galerias/videos` hoje está
-  só no migrador (`cmj/cms/migrador/transformacao.py:65`), num módulo que importa o sigad, e os
-  serviços não podem importá-lo (`roteiro.md`, CMS-ROT-012). Opções: (a) pelos dados: a seção da
-  candidata mais nova que aponta um registro de vídeo, que pela CMS-VID-002 é a do espelho do
-  canal, sem endereço fixo nos serviços; (b) mover a lista para um módulo sem sigad, lido pelo
-  migrador e pelos serviços, como fonte única; (c) uma segunda cópia do endereço no serviço.
-  Recomendação: (a): não copia o texto fixo, não muda o migrador e segue a regra que já define a
-  seção do canal; (b) mexe no migrador por um ganho só desta parte, e (c) cria duas fontes para
-  a mesma lista.
-  Decisão (2026-12-05, por delegação do responsável, na recomendação): (a).
+  só no migrador (`cmj/cms/migrador/transformacao.py::Acertos`), num módulo que importa o sigad, e
+  os serviços não podem importá-lo (`roteiro.md`, CMS-ROT-012). Opções: (a) pelos dados: a seção da
+  candidata mais nova que aponta um registro de vídeo, que pela CMS-VID-002 é a do espelho do canal,
+  sem endereço fixo nos serviços; (b) mover a lista para um módulo sem sigad, lido pelo migrador e
+  pelos serviços, como fonte única; (c) uma segunda cópia do endereço no serviço. Recomendação: (a):
+  não copia o texto fixo, não muda o migrador e segue a regra que já define a seção do canal; (b)
+  mexe no migrador por um ganho só desta parte, e (c) cria duas fontes para a mesma lista. Decisão
+  (2026-12-05, por delegação do responsável, na recomendação): (a).
 - D10. O desenho da transmissão na capa (CMS-CVI-020 e 024). O cartão laranja claro mostrava o
   aviso no menor texto do bloco, sem nada que convidasse a clicar. Visto na tela, com a transmissão
   simulada, o responsável pediu a versão proposta (2026-12-12): a tarja na cor profunda, com o aviso

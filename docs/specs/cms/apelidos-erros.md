@@ -150,22 +150,26 @@ caminho do `cms` começa por `j`.
   endereço canônico do alvo com redirecionamento permanente (301), quando o usuário lê o alvo
   (D1). Quem não lê o alvo recebe a resposta de endereço inexistente (CMS-APE-010), igual à de um
   endereço que não existe. O caminho de mídia continua entregando a mídia sem redirecionar
-  (`midia.md`, CMS-MID-004). Evidência: `cmj/cms/services/s_apelidos.py:79`, `cmj/cms/views/v_pagina.py:67`, `cmj/cms/views/v_listagem.py:69`.
+  (`midia.md`, CMS-MID-004). Evidência: `cmj/cms/services/s_apelidos.py::DestinoDoCaminho.da_pagina`, `cmj/cms/views/v_pagina.py::PaginaDoCmsView.get`, `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-APE-002 [implementado] A decisão de redirecionar, o destino e o código de status ficam numa peça
   só, no serviço. As telas de página, de seção e de notícia sob a página do parlamentar a
-  consultam, e deixam de decidir cada uma a sua. Evidência: `cmj/cms/services/s_apelidos.py:69`, `cmj/cms/views/v_parlamentar.py:51`.
+  consultam, e deixam de decidir cada uma a sua. Evidência:
+  `cmj/cms/services/s_apelidos.py::DestinoDoCaminho`,
+  `cmj/cms/views/v_parlamentar.py::NoticiaSobParlamentarView.get`.
 - CMS-APE-003 [implementado] O endereço que começa pelo segmento `portal/` e não é caminho do `cms` é
   procurado sem esse primeiro segmento. Se o resto leva a um alvo de tipo ligado, a resposta é um
   301 para o endereço canônico desse alvo. Se não leva, o pedido segue para o portal atual, como
   hoje. Só o primeiro segmento sai: a palavra `portal` no meio do endereço fica (D2).
-  Evidência: `cmj/cms/services/s_apelidos.py:36`, `cmj/cms/services/s_caminhos.py:97`, `cmj/cms/views/v_ligados.py:132`.
+  Evidência: `cmj/cms/services/s_apelidos.py::PrefixoDoPortalAnterior`,
+  `cmj/cms/services/s_caminhos.py::ResolvedorDeCaminhos.resolver`,
+  `cmj/cms/views/v_ligados.py::DespachoDoCms.tipos`.
 - CMS-APE-004 [implementado] O caminho de redirecionamento, deixado pela classe de redirecionamento
   por endereço (`navegacao.md`, CMS-NAV-013), passa a ser atendido pelo `cms`. Ele leva ao destino
   guardado: permanente (301) quando o caminho tem a marca de permanente, e temporário (302) nos
-  demais casos, como hoje (D3). Evidência: `cmj/cms/services/s_apelidos.py:110`, `cmj/cms/views/v_redirecionamento.py:38`, `cmj/cms/views/v_ligados.py:74`.
+  demais casos, como hoje (D3). Evidência: `cmj/cms/services/s_apelidos.py::DestinoDoCaminho.do_caminho_de_redirecionamento`, `cmj/cms/views/v_redirecionamento.py::RedirecionamentoDoCmsView`, `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-APE-005 [implementado] O endereço que o `cms` não conhece continua indo ao portal atual
   (CMS-ROT-003). A D25 não apaga nenhuma resposta que o portal atual dá hoje.
-  Evidência: `cmj/cms/services/s_caminhos.py:97`.
+  Evidência: `cmj/cms/services/s_caminhos.py::ResolvedorDeCaminhos.resolver`.
 
 ### Páginas de erro
 
@@ -176,10 +180,12 @@ caminho do `cms` começa por `j`.
   - a resolução de rotas.
 
   Para o mesmo usuário, a página e os cabeçalhos são iguais quando o registro existe e ele não o
-  lê, e quando o endereço não existe (D4). Evidência: `cmj/v8/views.py:171`, `cmj/v8/urls_raiz.py:30`, `cmj/v8/views.py:267`.
+  lê, e quando o endereço não existe (D4). Evidência: `cmj/v8/views.py::PaginaNaoEncontrada`,
+  `cmj/v8/urls_raiz.py::_erros`, `cmj/v8/views.py::AcessoV8Mixin.responder_nao_encontrado`.
 - CMS-APE-011 [implementado] Com o cookie, toda resposta 403 a uma navegação é a página "Acesso
   negado" do v8. Exceção: o limite de tentativas continua respondendo 429, com o mesmo texto e o
-  mesmo `Retry-After` de hoje (muda V8-PORTAL-009). Evidência: `cmj/v8/views.py:180`, `cmj/v8/views.py:189`, `cmj/v8/urls_raiz.py:31`.
+  mesmo `Retry-After` de hoje (muda V8-PORTAL-009). Evidência: `cmj/v8/views.py::AcessoNegado`,
+  `cmj/v8/views.py::ErrosDoPortal`, `cmj/v8/urls_raiz.py::handler404`.
 - CMS-APE-012 [implementado] As duas páginas usam o layout `app_topbar`, com o cabeçalho, o menu, o
   painel de Acesso à Informação e o rodapé, para que a pessoa siga navegando. A trilha tem só o
   Início. O conteúdo traz:
@@ -187,19 +193,20 @@ caminho do `cms` começa por `j`.
   - uma frase;
   - os links para o Início, para o mapa do site e para a pesquisa.
 
-  Muda V8-TPL-053 (D5). Evidência: `_templates/v8/v8/erros/404.html:1`, `_templates/v8/v8/partials/erros/caminhos.html:2`, `cmj/v8/views.py:148`.
+  Muda V8-TPL-053 (D5). Evidência: `_templates/v8/v8/erros/404.html:1`, `_templates/v8/v8/partials/erros/caminhos.html:2`, `cmj/v8/views.py::RespostaDeErro`.
 - CMS-APE-013 [implementado] O conteúdo das páginas de erro não reproduz nada do pedido: nem o
   caminho, nem a consulta, nem a mensagem da exceção. Só os links de entrar e de voltar ao portal
   antigo, do cabeçalho comum a todas as páginas, levam de volta ao endereço pedido, escapado, como
   em qualquer página: quem entra cai no endereço que pediu, e o link não muda entre o registro
   que existe e o que não existe. Decisão de 2026-12-04, na implementação. Evidência: `_templates/v8/v8/erros/404.html:5`.
 - CMS-APE-014 [implementado] O pedido do cliente HTTP do frontend recebe o corpo JSON de erro do v8
-  (`docs/specs/v8/http.md`), como o `AcessoV8Mixin` já responde. Evidência: `cmj/v8/views.py:137`.
+  (`docs/specs/v8/http.md`), como o `AcessoV8Mixin` já responde. Evidência:
+  `cmj/v8/views.py::RespostaDeErro`.
 - CMS-APE-015 [implementado] Se montar a página de erro falhar, a resposta é um texto simples com o
   mesmo código de status, e o erro fica só com o nome da classe no registro. A página de erro
-  nunca vira um 500. Evidência: `cmj/v8/views.py:158`.
+  nunca vira um 500. Evidência: `cmj/v8/views.py::RespostaDeErro.responder`.
 - CMS-APE-016 [implementado] Sem o cookie, nada muda: o portal atual responde os erros dele.
-  Evidência: `cmj/v8/urls_raiz.py:30`.
+  Evidência: `cmj/v8/urls_raiz.py::_erros`.
 
 ### Metadados das telas
 
@@ -220,28 +227,33 @@ caminho do `cms` começa por `j`.
     largura 1024, da lista fechada de miniaturas;
   - sem imagem própria, vale a imagem padrão do portal (D6).
 
-  Evidência: `cmj/cms/services/s_metadados.py:97`, `cmj/cms/services/s_metadados.py:114`.
+  Evidência: `cmj/cms/services/s_metadados.py::MontadorDeMetadados.__init__`,
+  `cmj/cms/services/s_metadados.py::MontadorDeMetadados.da_pagina`.
 - CMS-APE-022 [implementado] O endereço canônico e o `og:url` são o endereço base do portal seguido do
   caminho canônico do alvo, sem consulta. A exceção é a página da lista com número maior que 1, que
   leva o parâmetro `page`. A busca da Transparência e qualquer outro parâmetro ficam fora do
-  canônico. Evidência: `cmj/cms/services/s_metadados.py:46`, `cmj/cms/services/s_metadados.py:114`.
+  canônico. Evidência: `cmj/cms/services/s_metadados.py::EnderecoBase`,
+  `cmj/cms/services/s_metadados.py::MontadorDeMetadados.da_pagina`.
 - CMS-APE-023 [implementado] A tela cujo registro não é público emite `meta name="robots"` com
   `noindex, nofollow` e o cabeçalho `X-Robots-Tag` igual, e não emite Open Graph nem imagem.
-  Evidência: `cmj/cms/services/s_metadados.py:71`, `cmj/cms/views/v_redirecionamento.py:26`, `_templates/v8/v8/partials/cms/metadados.html:19`.
+  Evidência: `cmj/cms/services/s_metadados.py::MetadadosDaTela`, `cmj/cms/views/v_redirecionamento.py::CabecalhoDeRobots`, `_templates/v8/v8/partials/cms/metadados.html:19`.
 - CMS-APE-024 [implementado] Os metadados são montados por uma peça só, no serviço. A tela recebe
   apenas o valor pronto e o entrega a um parcial único, no block `meta`. Os valores fixos do
   portal, como o nome do site e a conta da rede social, ficam num registro só.
-  Evidência: `cmj/cms/services/s_metadados.py:25`, `cmj/cms/services/s_metadados.py:75`, `_templates/v8/v8/partials/cms/metadados.html:4`.
+  Evidência: `cmj/cms/services/s_metadados.py::ValoresDoPortal`,
+  `cmj/cms/services/s_metadados.py::MetadadosDaTela`,
+  `_templates/v8/v8/partials/cms/metadados.html:4`.
 
 ### Endereço curto
 
 - CMS-APE-030 [implementado] A página e a capa de subsite mostram o endereço curto que já existe para
   o endereço canônico delas, como link, no fim do conteúdo, como hoje. A página sem endereço curto
-  não mostra nada (D7). Evidência: `_templates/v8/v8/partials/cms/endereco_curto.html:2`, `cmj/cms/views/v_pagina.py:88`, `cmj/cms/views/v_listagem.py:87`.
+  não mostra nada (D7). Evidência: `_templates/v8/v8/partials/cms/endereco_curto.html:2`, `cmj/cms/views/v_pagina.py::PaginaDoCmsView.get`, `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`.
 - CMS-APE-031 [implementado] O `cms` só lê o encurtador do portal atual, por uma peça trocável. Ele não
   cria endereço curto, nem na leitura nem em momento nenhum (`modelo.md`, D11; `noticia.md`, D4).
   Sem a peça, ou na falha dela, a página sai sem o endereço curto e sem erro.
-  Evidência: `cmj/cms/services/s_endereco_curto.py:25`, `cmj/cms/services/s_endereco_curto.py:35`.
+  Evidência: `cmj/cms/services/s_endereco_curto.py::EnderecoCurtoDoPortal`,
+  `cmj/cms/services/s_endereco_curto.py::EnderecoCurtoDoPortal.de`.
 - CMS-APE-032 [implementado] O código de barras não aparece, como hoje. O endereço curto e o código de
   barras continuam atendidos pelo portal atual. Evidência: `_templates/v8/v8/partials/cms/endereco_curto.html:2`.
 
@@ -253,12 +265,15 @@ caminho do `cms` começa por `j`.
   - em todos os caminhos de redirecionamento, que o v8 leva ao mesmo destino do portal atual,
     com o mesmo código.
 
-  Evidência: `cmj/cms/conferencia/apelidos.py:48`, `cmj/cms/conferencia/apelidos.py:72`.
+  Evidência: `cmj/cms/conferencia/apelidos.py::ConferidorDeApelidos._apelidos`,
+  `cmj/cms/conferencia/apelidos.py::ConferidorDeApelidos._redirecionamentos`.
 - CMS-APE-041 [implementado] A camada confere, numa amostra de páginas restritas e de endereços que não
   existem, que o v8 responde 404 com o mesmo título e o mesmo layout nos dois casos.
-  Evidência: `cmj/cms/conferencia/apelidos.py:112`.
+  Evidência: `cmj/cms/conferencia/apelidos.py::ConferidorDeApelidos._erros`.
 - CMS-APE-042 [implementado] As diferenças esperadas desta spec ficam declaradas na lista da
-  conferência (`conferencia.md`, CMS-CNF-013). Evidência: `cmj/cms/conferencia/apelidos.py:101`, `cmj/cms/conferencia/conferencia.py:506`.
+  conferência (`conferencia.md`, CMS-CNF-013). Evidência:
+  `cmj/cms/conferencia/apelidos.py::ConferidorDeApelidos._sob_o_parlamentar`,
+  `cmj/cms/conferencia/conferencia.py::Conferencia.executar`.
 
 ## Requisitos de segurança
 
@@ -270,24 +285,31 @@ de conferência.
   guardado de um caminho de redirecionamento, conferido na cópia: caminho relativo do portal ou
   endereço `http` ou `https` (`navegacao.md`, CMS-NAV-073). Nenhum valor da requisição entra no
   `Location`. O endereço sem o segmento `portal/` só serve para procurar um caminho, e nunca vira
-  destino. Itens da varredura: 3 e 4. Evidência: `cmj/cms/services/s_apelidos.py:110`, `cmj/cms/services/s_apelidos.py:36`.
+  destino. Itens da varredura: 3 e 4. Evidência:
+  `cmj/cms/services/s_apelidos.py::DestinoDoCaminho.do_caminho_de_redirecionamento`,
+  `cmj/cms/services/s_apelidos.py::PrefixoDoPortalAnterior`.
 - CMS-APE-051 [implementado] O registro que o usuário não lê não se distingue do que não existe: nem
   pelo código, nem pelo corpo, nem pelos cabeçalhos, nem pela existência de um redirecionamento.
-  Item da varredura: 1. Evidência: `cmj/v8/views.py:171`, `cmj/v8/views.py:148`.
+  Item da varredura: 1. Evidência: `cmj/v8/views.py::PaginaNaoEncontrada`,
+  `cmj/v8/views.py::RespostaDeErro`.
 - CMS-APE-052 [implementado] O redirecionamento para um alvo que não é público, e as páginas de erro,
   levam cache privado. O 301 de um apelido de alvo público pode ser guardado por cache
   compartilhado, porque não revela nada que a página canônica não revele.
-  Item da varredura: 5. Evidência: `cmj/cms/views/v_redirecionamento.py:14`, `cmj/cms/services/s_apelidos.py:50`.
+  Item da varredura: 5. Evidência:
+  `cmj/cms/views/v_redirecionamento.py::RespostaDeRedirecionamento.de`,
+  `cmj/cms/services/s_apelidos.py::LeituraPublica`.
 - CMS-APE-053 [implementado] Os metadados saem com o escape do template, sem `|safe`, e a descrição
   passa pela política de HTML do `cms` como texto puro. O endereço base vem da configuração, lida
   num lugar só, e nunca do cabeçalho `Host` da requisição. Itens da varredura: 4 e 6.
   Evidência: `_templates/v8/v8/partials/cms/metadados.html:4`, `cmj/cms/services/s_metadados.py:43`.
 - CMS-APE-054 [implementado] A leitura de uma página não grava nada: nem endereço curto, nem registro
   de acesso. O endereço curto só aparece para quem lê a página. Itens da varredura: 1 e 7.
-  Evidência: `cmj/cms/services/s_endereco_curto.py:35`.
+  Evidência: `cmj/cms/services/s_endereco_curto.py::EnderecoCurtoDoPortal.de`.
 - CMS-APE-055 [implementado] As páginas de erro custam um número fixo de consultas, as do shell, e
   não fazem nenhuma consulta que dependa do caminho pedido. A tela com metadados e endereço curto
-  continua com um número fixo de consultas. Item da varredura: 7. Evidência: `cmj/v8/views.py:137`, `cmj/cms/services/s_metadados.py:97`.
+  continua com um número fixo de consultas. Item da varredura: 7. Evidência:
+  `cmj/v8/views.py::RespostaDeErro`,
+  `cmj/cms/services/s_metadados.py::MontadorDeMetadados.__init__`.
 - CMS-APE-056 [implementado] A parte não cria rota na API. Item da varredura: 2. Evidência: `cmj/api/views_cms.py:11`.
 
 ## Desenho

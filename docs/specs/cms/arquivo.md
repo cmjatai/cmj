@@ -44,33 +44,38 @@ esperando a parte D4.
 
 - CMS-ARQ-001 [implementado] É copiada a notícia ou a página cujo conteúdo é só texto, imagem,
   vídeo, áudio e arquivo. A que tem galeria continua esperando a parte dela.
-  Evidência: `cmj/cms/migrador/origem.py:82`, `cmj/cms/migrador/origem.py:123`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`,
+  `cmj/cms/migrador/origem.py::LeitorDaOrigem.capas`.
 - CMS-ARQ-002 [implementado] A parte de arquivo vira bloco de arquivo, com o título, a descrição e
   o autor dela, apontando a mídia, com as versões e o caminho do arquivo copiados como os da
   imagem.
-  Evidência: `cmj/cms/migrador/transformacao.py:521`, `cmj/cms/migrador/gravacao.py:440`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-ARQ-003 [implementado] A parte de arquivo sem mídia, ou cuja mídia fica sem versão com
   arquivo, não vira bloco e sai como divergência (`migrador.md`, CMS-MIG-067 e 083).
-  Evidência: `cmj/cms/migrador/transformacao.py:527`, `cmj/cms/migrador/transformacao.py:680`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina.arquivo`,
+  `cmj/cms/migrador/transformacao.py::TransformadorDePagina`.
 - CMS-ARQ-004 [implementado] O endereço da parte vira o caminho canônico da mídia: é o endereço em
   que o arquivo abre hoje.
-  Evidência: `cmj/cms/migrador/gravacao.py:475`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino._midia`.
 - CMS-ARQ-005 [implementado] O contêiner de arquivos é tratado como um contêiner comum: os arquivos
   dele viram blocos, um a um, na ordem.
-  Evidência: `cmj/cms/migrador/origem.py:77`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`.
 
 ### Exibição
 
 - CMS-ARQ-010 [implementado] O bloco de arquivo aparece como um cartão com o título, ou "Arquivo"
   quando não há, a descrição, o autor e o tipo do arquivo. O título é o link, que abre o arquivo
   em outra aba, no endereço da mídia.
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:22`, `cmj/cms/services/s_pagina_tela.py:240`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:22`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._bloco`.
 - CMS-ARQ-011 [implementado] O tipo exibido sai do tipo de conteúdo da versão em uso, por uma lista
   curta de nomes (PDF, documento, planilha, imagem); fora dela, "Arquivo". O `cms` não lê o
   arquivo para saber o tipo nem o tamanho.
-  Evidência: `cmj/cms/services/s_arquivo.py:4`, `cmj/cms/services/s_pagina_tela.py:327`.
+  Evidência: `cmj/cms/services/s_arquivo.py::NomeDoTipoDeArquivo`,
+  `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._tipos_de_conteudo`.
 - CMS-ARQ-012 [implementado] O bloco cuja mídia não tem endereço não é exibido.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:240`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._bloco`.
 
 ## Requisitos de segurança
 
@@ -80,10 +85,12 @@ Modelagem feita em 2026-11-29 sobre a cópia e a exibição, pelos sete itens da
 - CMS-ARQ-020 [implementado] O link do arquivo é montado do caminho gravado da mídia, nunca de valor
   da requisição nem do caminho do arquivo no armazenamento, que não aparece na página.
   Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_pagina_tela.py:240`, `_templates/v8/v8/partials/cms/blocos.html:25`.
+  Evidência: `cmj/cms/services/s_pagina_tela.py::MontadorDaPagina._bloco`,
+  `_templates/v8/v8/partials/cms/blocos.html:25`.
 - CMS-ARQ-021 [implementado] A cópia não abre, não mede e não move arquivo: copia o caminho, o tipo
   de conteúdo, quem enviou e a data da versão. Item da varredura: 3.
-  Evidência: `cmj/cms/migrador/transformacao.py:641`, `cmj/cms/migrador/gravacao.py:686`.
+  Evidência: `cmj/cms/migrador/transformacao.py::TransformadorDePagina`,
+  `cmj/cms/migrador/gravacao.py::GravadorDoDestino`.
 - CMS-ARQ-022 [implementado] O bloco segue a leitura da página, e a página não mostra quem enviou o
   arquivo nem a data de revisão dele. Item da varredura: 2.
   Evidência: `cmj/cms/services/s_leitura.py:133`, `_templates/v8/v8/partials/cms/blocos.html:24`.

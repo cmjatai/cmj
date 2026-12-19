@@ -26,8 +26,9 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   resposta 500 do Django, que volta por todos os middlewares (o `RequestIdMiddleware` põe nela o
   `X-Request-ID`) e entra uma vez, com status 500, na contagem do projeto (INFRA-ERR-005) e nas
   duas contagens por status do `django_prometheus` (`django_http_responses_total_by_status` e
-  `django_http_responses_total_by_status_view_method`). Evidência: `cmj/settings/middleware.py:22`,
-  `cmj/urls.py:146`, `cmj/middleware/contagem_de_respostas.py:53`.
+  `django_http_responses_total_by_status_view_method`). Evidência:
+  `cmj/settings/middleware.py::MIDDLEWARE`, `cmj/urls.py::handler500`,
+  `cmj/middleware/contagem_de_respostas.py::ContagemDeRespostasMiddleware.__call__`.
 - INFRA-ERR-002 [implementado] O `500.html` é independente: HTML e CSS embutidos, sem `extends`,
   `include`, tag carregada nem consulta ao banco. O `handler500` o renderiza só com o código do
   erro no contexto, sem `request` e sem context processors, como o `server_error` do Django. Se essa
@@ -35,24 +36,24 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   responde com o 500 próprio dele. Foi o que aconteceu até 2026-12-11, quando o `500.html` estendia
   o `base.html`, que precisa do `request`: todo erro não tratado da produção saía como o 500 do
   gunicorn, fora das contagens por status, inclusive os do incidente de 2026-11-30. Evidência:
-  `_templates/v2018/500.html:1`, `cmj/core/views_erro_interno.py:47`.
+  `_templates/v2018/500.html:1`, `cmj/core/views_erro_interno.py::PaginaDeErroInterno.__call__`.
 - INFRA-ERR-003 [observado] O `DisabledMiddleware` registra no log toda exceção de view, menos
   `Http404`, e devolve `None`: não responde, e a resposta fica com o Django. Por leitura do código.
-  Evidência: `cmj/middleware/disabled.py:103-113`.
+  Evidência: `cmj/middleware/disabled.py::DisabledMiddleware.process_exception`.
 - INFRA-ERR-004 [observado] As contagens por status do `django_prometheus` ficam no
   `PrometheusAfterMiddleware`, o último da lista. Um 500 gerado por exceção num middleware acima
   dele (no `process_request` ou no `process_response` da sessão, do CSRF, da autenticação, da
   troca de portal ou de outro) chega ao cliente, mas só entra em
   `django_http_responses_before_middlewares_total`, que não tem status. Por isso o alerta e o
   painel leem a contagem do projeto (INFRA-ERR-006). Verificado localmente, com um middleware que
-  levanta exceção logo depois do `SessionMiddleware`. Evidência: `cmj/settings/middleware.py:9`,
-  `cmj/settings/middleware.py:22`.
+  levanta exceção logo depois do `SessionMiddleware`. Evidência:
+  `cmj/settings/middleware.py::MIDDLEWARE`.
 - INFRA-ERR-005 [implementado] O `ContagemDeRespostasMiddleware` é o primeiro da lista e conta
   cada resposta que sai do Django em `cmj_http_respostas_total`, pelo status, inclusive o 500
   gerado num middleware do meio da cadeia. A exceção que atravessa a cadeia inteira, quando nem a
   página 500 sai, conta como 500 e segue para o servidor. O contador fica no `MedidorDeRespostas`,
-  que o middleware recebe no construtor. Evidência: `cmj/settings/middleware.py:6`,
-  `cmj/middleware/contagem_de_respostas.py:47-53`.
+  que o middleware recebe no construtor. Evidência: `cmj/settings/middleware.py::MIDDLEWARE`,
+  `cmj/middleware/contagem_de_respostas.py::ContagemDeRespostasMiddleware.__call__`.
 - INFRA-ERR-006 [implementado] O alerta "Erros 5xx" (mais de 5% de respostas 5xx há 5 min, com
   mais de 0,1 req/s) e o painel "Respostas 4xx e 5xx/s" leem `cmj_http_respostas_total`.
   Evidência: `docker/grafana/provisioning/alerting/regras.yml:53-55`,
@@ -62,16 +63,16 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
   id da requisição, o mesmo do cabeçalho `X-Request-ID`. O `handler500` é uma instância de
   `PaginaDeErroInterno`, a mesma com e sem a troca de portal, e o código sai do `CodigoDoErro`.
   Sem id na requisição (exceção num middleware acima do `RequestIdMiddleware`), a página sai sem o
-  código. Evidência: `cmj/urls.py:146`, `cmj/v8/urls_raiz.py:34`,
-  `cmj/core/views_erro_interno.py:23-27`, `_templates/v2018/500.html:60-65`.
+  código. Evidência: `cmj/urls.py::handler500`, `cmj/v8/urls_raiz.py::handler500`,
+  `cmj/core/views_erro_interno.py::CodigoDoErro`, `_templates/v2018/500.html:60-65`.
 - INFRA-ERR-008 [implementado] Toda linha de log escrita durante a requisição traz o id completo
   entre colchetes, depois da data: o `RequestIdMiddleware` guarda o id num `ContextVar`, e o
   `RequestIdFilter`, ligado aos três handlers que usam o formato `verbose`, o põe no registro. Fora
   de uma requisição (Celery, comandos), sai `-`. Para rastrear um erro, a busca pelo código da
   página nos logs acha as linhas com o id inteiro, entre elas a do `DisabledMiddleware`, seguida do
-  traceback (INFRA-ERR-003), e a do `django.request`. Evidência: `cmj/middleware/request_id.py:22`,
-  `cmj/logging/filters.py:20`, `cmj/settings/logs.py:56`, `cmj/settings/logs.py:63`,
-  `cmj/settings/logs.py:72`, `cmj/settings/logs.py:81`, `cmj/settings/logs.py:90`.
+  traceback (INFRA-ERR-003), e a do `django.request`. Evidência:
+  `cmj/middleware/request_id.py::RequestIdMiddleware.__call__`,
+  `cmj/logging/filters.py::RequestIdFilter.filter`, `cmj/settings/logs.py::LOGGING`.
 
 ## Requisitos de segurança
 
@@ -80,11 +81,11 @@ requisição nas linhas de log; a contagem das respostas no primeiro middleware 
 - INFRA-ERR-021 [implementado] O único rótulo de `cmj_http_respostas_total` é o status HTTP: o
   contador não leva caminho, usuário nem outro valor da requisição, e o número de séries não cresce
   com o tráfego. Itens da varredura: 5 e 7. Evidência:
-  `cmj/middleware/contagem_de_respostas.py:19-23`.
+  `cmj/middleware/contagem_de_respostas.py::MedidorDeRespostas`.
 - INFRA-ERR-022 [implementado] O id da requisição pode vir do cliente, no cabeçalho
   `X-Request-ID` (o nginx do container não o define), e o código sai escapado na página, pelo
-  autoescape do template. Item da varredura: 4. Evidência: `cmj/middleware/request_id.py:19-20`,
-  `_templates/v2018/500.html:62`.
+  autoescape do template. Item da varredura: 4. Evidência:
+  `cmj/middleware/request_id.py::RequestIdMiddleware.__call__`, `_templates/v2018/500.html:62`.
 
 ## Riscos de segurança
 
@@ -114,6 +115,7 @@ Nenhum risco encontrado nos itens 1 a 7 (2026-12-11).
 - As respostas 502 e 504 do nginx quando um worker do gunicorn morre (tempo limite ou falta de
   memória): não passam pelo Django.
 - As páginas 404 e 403, que têm handlers próprios: com a troca de portal, renderizam com `request`
-  (`cmj/v8/urls_raiz.py:31-32`); sem ela, o 403 é um texto (`cmj/core/views_acesso_negado.py:12`).
+  (`cmj/v8/urls_raiz.py:31-32`); sem ela, o 403 é um texto
+  (`cmj/core/views_acesso_negado.py::custom_permission_denied_view`).
 - Os demais painéis que leem as métricas do `django_prometheus` (latência, requisições por view),
   que continuam como estão.

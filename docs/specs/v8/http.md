@@ -56,7 +56,7 @@ entregar os erros sempre no mesmo formato.
   `_frontend/v8/src/http/errors.js:1`.
 - V8-HTTP-013 [implementado] Os endpoints do v8 respondem erro de validação com 400 e o corpo
   `{"detail", "errors", "non_field_errors"}`, montado por uma única função a partir dos erros do
-  formulário Django. Evidência: `cmj/v8/services/s_respostas.py:18`.
+  formulário Django. Evidência: `cmj/v8/services/s_respostas.py::erro_validacao`.
 - V8-HTTP-014 [implementado] O cliente não mostra aviso por conta própria. A exceção é o fluxo de
   sessão expirada. Quem chama decide entre toast, erro no formulário ou nada. Evidência:
   `_frontend/v8/src/http/client.js:5`.
@@ -85,7 +85,7 @@ entregar os erros sempre no mesmo formato.
   modal: a requisição rejeita com `nao_autenticado`. Evidência: `_frontend/v8/src/http/sessao.js:1`.
 - V8-HTTP-026 [implementado] Endpoint ou fragmento do v8 que exige autenticação responde 401 em JSON
   a uma requisição do cliente, e redireciona ao login uma navegação comum. Evidência:
-  `cmj/v8/views.py:166`.
+  `cmj/v8/views.py::RespostaDeErro`.
 
 ### Código existente do v8
 

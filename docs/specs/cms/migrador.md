@@ -34,9 +34,9 @@ Três sinais do projeto escutam a gravação de qualquer model e agiriam sobre o
 `cms` a cada `save()`:
 
 - o saneamento de todo campo de texto, que tira a marcação de campo não registrado
-  (`sapl/base/signals.py:41`);
-- a auditoria, que grava uma linha por registro salvo (`cmj/core/signals.py:18`), cerca de 300
-  mil na carga inicial;
+  (`sapl/base/signals.py::signal_sanitize_textfields_pre_save_signal`);
+- a auditoria, que grava uma linha por registro salvo (`cmj/core/signals.py::signal_post_auditlog`),
+  cerca de 300 mil na carga inicial;
 - a leitura de assinaturas de model com arquivo, que abre o arquivo
   (`cmj/core/signals_functions.py:263`), num armazenamento que é remoto.
 
@@ -236,7 +236,9 @@ que precisa ser feito: sanear o HTML, validar e preencher datas e dono.
   mesma chave e os documentos na ordem. A caixa sem leitor e a caixa vazia de chave repetida não
   migram (SIGAD-DAD-058 e 059). A caixa de popups deixou de migrar em 2026-12-05, e o destaque
   já copiado de uma chave que sai da lista é apagado (`capa-destaques.md`, CMS-CAP-015).
-  Evidência: `cmj/cms/migrador/destaques.py:25`, `cmj/cms/migrador/destaques.py:39`, `cmj/cms/migrador/destaques.py:143`.
+  Evidência: `cmj/cms/migrador/destaques.py::ChavesDeDestaque`,
+  `cmj/cms/migrador/destaques.py::TransformadorDeDestaques`,
+  `cmj/cms/migrador/destaques.py::GravadorDeDestaques._excluir`.
 - CMS-MIG-101 [acordado] A regra de classe ou de documento que tem usuário vira regra de acesso
   de leitor. A regra só de permissão e a regra posta num álbum não migram. Evidência: a criar.
 

@@ -87,113 +87,130 @@ Como o portal atual entrega:
 - CMS-MID-001 [implementado] O endereço de um caminho de mídia, o canônico, o de uma citação ou um
   apelido, é do tipo mídia e, com o tipo ligado, é atendido pelo `cms`, que entrega o arquivo da
   versão em uso.
-  Evidência: `cmj/cms/views/v_ligados.py:67`, `cmj/cms/services/s_midia.py:551`.
+  Evidência: `cmj/cms/views/v_ligados.py::DespachoDoCms`,
+  `cmj/cms/services/s_midia.py::RespostaDeMidia`.
 - CMS-MID-002 [implementado] O endereço de um caminho de mídia seguido de um ponto e de uma largura
   só de algarismos também é do tipo mídia e pede a miniatura dessa largura. É uma das duas
   exceções à regra de que endereço com ponto fica com o portal atual (`despachante.md`,
   CMS-DSP-010), ao lado do pedido do pacote de fotos (`pacote-galeria.md`, CMS-PAC-020):
   qualquer outro endereço com ponto continua com ele.
-  Evidência: `cmj/cms/services/s_despacho.py:29`, `cmj/cms/services/s_despacho.py:173`.
+  Evidência: `cmj/cms/services/s_despacho.py::PedidoDeMiniatura`,
+  `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 - CMS-MID-003 [implementado] A largura tem de estar na lista fechada do `cms`. O pedido de largura
   numérica fora da lista é redirecionado para o mesmo endereço com a largura da lista mais
   próxima; o sufixo que não é número responde como endereço inexistente. Nenhuma miniatura é
   gerada fora da lista.
-  Evidência: `cmj/cms/services/s_midia.py:89`, `cmj/cms/services/s_midia.py:601`.
+  Evidência: `cmj/cms/services/s_midia.py::LargurasDeMiniatura.mais_proxima`,
+  `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 - CMS-MID-004 [implementado] O endereço de citação e o apelido entregam a mesma mídia que o
   canônico, sem redirecionar.
-  Evidência: `cmj/cms/services/s_midia.py:585`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 - CMS-MID-005 [implementado] Com o tipo mídia desligado, todos esses endereços continuam com o
   portal atual, como hoje. Ligar e desligar o tipo é a virada e a volta atrás desta parte: o
   tipo está em `DespachoDoCms.APROVADOS` desde 2026-12-05.
-  Evidência: `cmj/cms/services/s_despacho.py:174`.
+  Evidência: `cmj/cms/services/s_despacho.py::Despacho.decidir`.
 
 ### Leitura
 
 - CMS-MID-010 [implementado] Todo pedido confere a leitura pelo serviço da mídia, com o usuário da
   requisição: lê a mídia quem lê alguma página que a cita e, a de álbum, também quem consulta o
   acervo (`servicos.md`, CMS-SRV-036).
-  Evidência: `cmj/cms/services/s_midia.py:204`.
+  Evidência: `cmj/cms/services/s_midia.py::LocalizadorDeMidia.le`.
 - CMS-MID-011 [implementado] O pedido de imagem (original ou largura de JPEG ou PNG) que o usuário
   não lê, ou que não existe, recebe uma imagem substituta, pequena, sem cache e igual nos dois
   casos: a resposta não diz se a imagem existe (D11). O pedido de arquivo que não é imagem, por
   quem não o lê, recebe a resposta de endereço inexistente do v8.
-  Evidência: `cmj/cms/services/s_midia.py:629`, `cmj/cms/services/s_midia.py:521`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia._recusar`,
+  `cmj/cms/services/s_midia.py::ImagemSubstituta`.
 - CMS-MID-012 [implementado] A imagem do acervo que nenhuma página cita só abre para quem consulta
   o acervo, mesmo a que hoje é pública no portal atual (`acervo.md`, CMS-ACV-012).
   Evidência: `cmj/cms/services/s_leitura.py:140`.
 - CMS-MID-013 [implementado] A mídia sem versão com arquivo responde como inexistente.
-  Evidência: `cmj/cms/services/s_midia.py:199`.
+  Evidência: `cmj/cms/services/s_midia.py::LocalizadorDeMidia.versao_de`.
 - CMS-MID-014 [implementado] A versão entregue é a mais recente da mídia.
-  Evidência: `cmj/cms/services/s_midia.py:200`.
+  Evidência: `cmj/cms/services/s_midia.py::LocalizadorDeMidia.versao_de`.
 
 ### Entrega do arquivo
 
 - CMS-MID-020 [implementado] A aplicação não lê o conteúdo do arquivo: responde com os cabeçalhos e
   com a indicação de um local interno do servidor web, que entrega os bytes. Esse local só
   responde a pedido vindo da aplicação.
-  Evidência: `cmj/cms/services/s_midia.py:489`, `docker/nginx/cmj_docker.conf:93`.
+  Evidência: `cmj/cms/services/s_midia.py::EntregaPeloServidorWeb`,
+  `docker/nginx/cmj_docker.conf:93`.
 - CMS-MID-021 [implementado] O caminho entregue ao servidor web vem só do registro da versão, nunca
   da requisição, e é conferido de novo na saída: relativo, sem subir de pasta, sem caractere de
   controle e dentro dos prefixos de mídia do `cms`. O que não passa responde como inexistente.
-  Evidência: `cmj/cms/services/s_midia.py:123`, `cmj/cms/services/s_midia.py:347`.
+  Evidência: `cmj/cms/services/s_midia.py::CaminhoDeArquivo`,
+  `cmj/cms/services/s_midia.py::GeradorDeMiniatura.estado`.
 - CMS-MID-022 [implementado] O tipo de conteúdo da resposta é o do registro, quando está na lista de
   tipos entregues; fora dela sai como arquivo genérico. A resposta sempre proíbe o navegador de
   adivinhar o tipo.
-  Evidência: `cmj/cms/services/s_midia.py:108`, `cmj/cms/services/s_midia.py:476`.
+  Evidência: `cmj/cms/services/s_midia.py::TiposDeEntrega.tipo`,
+  `cmj/cms/services/s_midia.py::EntregaDeArquivo.responder`.
 - CMS-MID-023 [implementado] JPEG, PNG e PDF abrem no navegador; qualquer outro tipo é entregue para
   baixar. Nenhum arquivo enviado é interpretado como página do portal.
-  Evidência: `cmj/cms/services/s_midia.py:101`, `cmj/cms/services/s_midia.py:478`.
+  Evidência: `cmj/cms/services/s_midia.py::TiposDeEntrega`,
+  `cmj/cms/services/s_midia.py::EntregaDeArquivo.responder`.
 - CMS-MID-024 [implementado] O nome sugerido do arquivo sai do último trecho do endereço da mídia,
   com a extensão do tipo, e nunca do caminho no armazenamento.
-  Evidência: `cmj/cms/services/s_midia.py:447`.
+  Evidência: `cmj/cms/services/s_midia.py::NomeSugerido`.
 - CMS-MID-025 [implementado] O pedido de parte do arquivo e o pedido só de cabeçalhos são atendidos
   pelo mesmo caminho, com a mesma conferência de leitura.
-  Evidência: `cmj/cms/views/v_midia.py:19`, `cmj/cms/services/s_midia.py:500`.
+  Evidência: `cmj/cms/views/v_midia.py::MidiaDoCmsView`,
+  `cmj/cms/services/s_midia.py::EntregaPeloServidorWeb.corpo`.
 - CMS-MID-026 [implementado] Fora do container, no servidor de desenvolvimento, a entrega é feita
   em fluxo pela aplicação, e só em modo de desenvolvimento.
-  Evidência: `cmj/cms/services/s_midia.py:506`, `cmj/cms/services/s_midia.py:71`.
+  Evidência: `cmj/cms/services/s_midia.py::EntregaEmFluxo`,
+  `cmj/cms/services/s_midia.py::ConfiguracaoDeMidia.from_settings`.
 
 ### Miniaturas
 
 - CMS-MID-030 [implementado] As larguras aceitas são as que as telas do `cms` pedem: 256, 512 e
   1.024.
-  Evidência: `cmj/cms/services/s_midia.py:84`.
+  Evidência: `cmj/cms/services/s_midia.py::LargurasDeMiniatura`.
 - CMS-MID-031 [implementado] A miniatura fica ao lado do original, com o nome que o portal atual já
   usa, a largura antes do nome do arquivo: as que ele gerou são reaproveitadas.
-  Evidência: `cmj/cms/services/s_midia.py:149`.
+  Evidência: `cmj/cms/services/s_midia.py::CaminhoDeArquivo.miniatura`.
 - CMS-MID-032 [implementado] O registro da versão guarda as larguras que têm miniatura e as que não
   precisam dela. O pedido de largura registrada recebe a miniatura; o de largura ainda não
   registrada recebe o original e deixa um pedido de geração na fila.
-  Evidência: `cmj/cms/services/s_midia.py:273`, `cmj/cms/models/m_midia.py:101`, `cmj/cms/services/s_midia.py:159`.
+  Evidência: `cmj/cms/services/s_midia.py::EscolhaDeMiniatura`,
+  `cmj/cms/models/m_midia.py::VersaoDeMidia`, `cmj/cms/services/s_midia.py::LargurasRegistradas`.
 - CMS-MID-033 [implementado] A geração é feita por uma task, fora da requisição, uma por versão e
   largura. Ela primeiro confere se a miniatura já existe e, existindo, só registra. Quando
   gera, grava num arquivo provisório e troca o nome no fim, para ninguém receber miniatura pela
   metade.
-  Evidência: `cmj/cms/services/s_midia.py:303`, `cmj/cms/services/s_midia.py:386`, `cmj/cms/tasks/t_miniaturas.py:16`.
+  Evidência: `cmj/cms/services/s_midia.py::GeradorDeMiniatura`,
+  `cmj/cms/services/s_midia.py::GeradorDeMiniatura._gerar`,
+  `cmj/cms/tasks/t_miniaturas.py::task_cms_miniatura`.
 - CMS-MID-034 [implementado] Só JPEG e PNG ganham miniatura. A imagem menor que a largura pedida
   não ganha: a largura é registrada como o próprio original.
-  Evidência: `cmj/cms/services/s_midia.py:377`, `cmj/cms/services/s_midia.py:349`.
+  Evidência: `cmj/cms/services/s_midia.py::GeradorDeMiniatura._gerar`,
+  `cmj/cms/services/s_midia.py::GeradorDeMiniatura.estado`.
 - CMS-MID-035 [implementado] A task recusa o arquivo acima de um tamanho em bytes e a imagem acima
   de um número de pontos, sem abrir a imagem inteira, e registra a largura como sem miniatura,
   para o pedido não se repetir.
-  Evidência: `cmj/cms/services/s_midia.py:358`, `cmj/cms/services/s_midia.py:375`.
+  Evidência: `cmj/cms/services/s_midia.py::GeradorDeMiniatura.estado`,
+  `cmj/cms/services/s_midia.py::GeradorDeMiniatura._gerar`.
 - CMS-MID-036 [implementado] A requisição nunca abre, mede, gera nem grava arquivo, e não grava no
   banco.
-  Evidência: `cmj/cms/services/s_midia.py:292`.
+  Evidência: `cmj/cms/services/s_midia.py::EscolhaDeMiniatura.escolher`.
 
 ### Cache
 
 - CMS-MID-040 [implementado] A resposta ao anônimo, de mídia que o anônimo lê, pode ficar em cache
   compartilhado, por um prazo fixo, de um dia, com revalidação. Toda outra resposta de mídia é
   privada.
-  Evidência: `cmj/cms/services/s_midia.py:405`, `cmj/cms/services/s_midia.py:417`.
+  Evidência: `cmj/cms/services/s_midia.py::PoliticaDeCache`,
+  `cmj/cms/services/s_midia.py::PoliticaDeCache.cabecalho`.
 - CMS-MID-041 [implementado] A resposta leva um validador formado pela versão e pela largura, e a
   data da versão. O pedido condicional recebe a resposta de não alterado só depois da
   conferência de leitura.
-  Evidência: `cmj/cms/services/s_midia.py:420`, `cmj/cms/services/s_midia.py:608`.
+  Evidência: `cmj/cms/services/s_midia.py::PoliticaDeCache.validador`,
+  `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 - CMS-MID-042 [implementado] A resposta de quem não lê, a imagem substituta ou a de endereço
   inexistente, não vai para cache nenhum.
-  Evidência: `cmj/cms/services/s_midia.py:535`.
+  Evidência: `cmj/cms/services/s_midia.py::ImagemSubstituta.resposta`.
 
 ## Requisitos de segurança
 
@@ -203,7 +220,7 @@ a task de miniatura, pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-MID-050 [implementado] A leitura é conferida em todo pedido, no serviço da mídia, e não uma
   vez por sessão nem pelo endereço: a mídia que deixa de ser citada por página pública deixa de
   abrir para o público no pedido seguinte. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_midia.py:589`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 - CMS-MID-051 [implementado] O local interno do servidor web não é alcançável de fora, em nenhum
   dos blocos dele, e o armazenamento protegido continua sem endereço público. Item da
   varredura: 1.
@@ -211,46 +228,49 @@ a task de miniatura, pelos sete itens da varredura de `docs/specs/README.md`.
 - CMS-MID-052 [implementado] A resposta de quem não lê é a mesma para mídia que existe e para
   largura válida ou inválida dela: não dá para saber, de fora, se a mídia existe. Item da
   varredura: 1.
-  Evidência: `cmj/cms/services/s_midia.py:591`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 - CMS-MID-053 [implementado] Nenhuma miniatura é gerada, e nenhum pedido de geração é enfileirado,
   por pedido de quem não lê a mídia. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_midia.py:299`.
+  Evidência: `cmj/cms/services/s_midia.py::EscolhaDeMiniatura.escolher`.
 - CMS-MID-054 [implementado] Nenhum cabeçalho e nenhum registro de log mostra o caminho do arquivo
   no armazenamento, o id de origem, a chave de armazenamento externo, quem enviou ou o título
   da mídia. O log leva o id da mídia e o resultado. Item da varredura: 2.
-  Evidência: `cmj/cms/services/s_midia.py:636`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia._registrar`.
 - CMS-MID-055 [implementado] Da requisição só são lidos o caminho e a largura, e a largura é
   convertida para inteiro e conferida contra a lista antes de qualquer consulta. Nenhum
   parâmetro escolhe versão, arquivo, tipo ou nome. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_despacho.py:33`, `cmj/cms/services/s_midia.py:332`.
+  Evidência: `cmj/cms/services/s_despacho.py::PedidoDeMiniatura`,
+  `cmj/cms/services/s_midia.py::GeradorDeMiniatura.gerar`.
 - CMS-MID-056 [implementado] O caminho interno é montado só do registro e codificado para o
   cabeçalho, sem quebra de linha nem caractere que o servidor web interprete. Travessia de
   pasta, caminho absoluto e prefixo fora da lista são recusados. Item da varredura: 3.
-  Evidência: `cmj/cms/services/s_midia.py:501`.
+  Evidência: `cmj/cms/services/s_midia.py::EntregaPeloServidorWeb.corpo`.
 - CMS-MID-057 [implementado] O arquivo de tipo que o navegador executa ou monta como página, como
   imagem vetorial e HTML, nunca abre no navegador: sai para baixar, como arquivo genérico, com
   política de conteúdo que não deixa nada rodar. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_midia.py:100`, `cmj/cms/services/s_midia.py:468`.
+  Evidência: `cmj/cms/services/s_midia.py::TiposDeEntrega`,
+  `cmj/cms/services/s_midia.py::EntregaDeArquivo`.
 - CMS-MID-058 [implementado] O nome sugerido do arquivo é saneado e codificado: sem aspas, sem
   quebra de linha e sem separador de pasta. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_midia.py:452`.
+  Evidência: `cmj/cms/services/s_midia.py::NomeSugerido`.
 - CMS-MID-059 [implementado] Só os métodos de leitura são atendidos, e a leitura não muda estado
   visível: o único efeito é o pedido de geração de miniatura, limitado pela CMS-MID-061. Item
   da varredura: 5.
-  Evidência: `cmj/cms/views/v_midia.py:19`.
+  Evidência: `cmj/cms/views/v_midia.py::MidiaDoCmsView`.
 - CMS-MID-060 [implementado] A entrega e a geração não buscam nada fora do armazenamento do portal:
   nenhum endereço externo é pedido, e as chaves de armazenamento externo não são usadas. Item
   da varredura: 6.
-  Evidência: `cmj/cms/services/s_midia.py:345`.
+  Evidência: `cmj/cms/services/s_midia.py::GeradorDeMiniatura.estado`.
 - CMS-MID-061 [implementado] A geração tem teto: uma task por versão e largura, sem repetição
   enquanto houver uma pendente, concorrência limitada pela fila e um máximo de pedidos
   pendentes; acima dele o pedido não é enfileirado, e a resposta continua sendo o original.
   Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_midia.py:210`, `cmj/cms/services/s_midia.py:236`.
+  Evidência: `cmj/cms/services/s_midia.py::FilaDeMiniaturas`,
+  `cmj/cms/services/s_midia.py::FilaDeMiniaturas.pedir`.
 - CMS-MID-062 [implementado] O pedido de mídia faz um número fixo e pequeno de consultas, e a
   aplicação não carrega arquivo em memória, qualquer que seja o tamanho dele. Item da
   varredura: 7.
-  Evidência: `cmj/cms/services/s_midia.py:584`.
+  Evidência: `cmj/cms/services/s_midia.py::RespostaDeMidia.montar`.
 
 ## Desenho
 

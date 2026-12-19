@@ -32,41 +32,45 @@ implementadas, com teste.
 
 - CMS-FUN-001 [implementado] O app `cmj.cms` existe, com rótulo `cms`, e está em `CMJ_APPS`. Nesta
   parte ele não tem models, migrations nem rotas.
-  Evidência: `cmj/cms/apps.py:8`, `cmj/settings/apps.py:79`.
+  Evidência: `cmj/cms/apps.py::AppConfig`, `cmj/settings/apps.py::CMJ_APPS`.
 - CMS-FUN-002 [implementado] O código do app fica em pacotes por papel: serviços, tags de template e
   testes. O migrador e a conferência terão cada um o seu pacote, criados nas partes deles.
-  Evidência: `cmj/cms/services/s_base.py:9`, `cmj/cms/templatetags/cms_tags.py:7`.
+  Evidência: `cmj/cms/services/s_base.py::ServicoDoCms`,
+  `cmj/cms/templatetags/cms_tags.py::register`.
 
 ### Política de HTML
 
 - CMS-FUN-010 [implementado] O `cms` tem uma política de HTML só, usada pelos serviços, pelo migrador
   e pela exibição. Ela parte da política de texto rico do projeto e é mais estreita: do estilo
   embutido fica só o alinhamento do texto, e o atributo de classe não é aceito.
-  Evidência: `cmj/cms/services/s_html.py:18`, `cmj/cms/services/s_html.py:39`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml`,
+  `cmj/cms/services/s_html.py::PoliticaDeHtml.from_settings`.
 - CMS-FUN-011 [implementado] A política não aceita `script`, `style`, `iframe`, manipulador de evento
   nem endereço de esquema diferente de `http`, `https`, `mailto` e `tel`.
-  Evidência: `cmj/cms/services/s_html.py:51`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.html`.
 - CMS-FUN-012 [implementado] A política é idempotente: aplicada duas vezes dá o mesmo resultado da
   primeira.
-  Evidência: `cmj/cms/services/s_html.py:51`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.html`.
 - CMS-FUN-013 [implementado] A política tem um segundo modo, de texto puro, que tira toda a marcação.
   É o dos títulos e dos rótulos.
-  Evidência: `cmj/cms/services/s_html.py:67`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.texto`.
 - CMS-FUN-014 [implementado] O HTML de conteúdo chega ao template por uma tag só, que aplica a
   política de novo antes de marcar o valor como seguro.
-  Evidência: `cmj/cms/templatetags/cms_tags.py:11`, `cmj/cms/services/s_html.py:73`.
+  Evidência: `cmj/cms/templatetags/cms_tags.py::cms_html`,
+  `cmj/cms/services/s_html.py::PoliticaDeHtml.seguro`.
 - CMS-FUN-015 [implementado] A política é o único lugar do `cms` que marca um texto como HTML seguro.
-  Evidência: `cmj/cms/services/s_html.py:73`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.seguro`.
 
 ### Estado de somente leitura
 
 - CMS-FUN-020 [implementado] O estado de somente leitura do `cms` vem da configuração
   `CMS_SOMENTE_LEITURA`, lida do ambiente num módulo de settings do `cms`. Sem a variável, o
   valor é verdadeiro.
-  Evidência: `cmj/settings/cms.py:8`, `cmj/settings/project.py:10`.
+  Evidência: `cmj/settings/cms.py::CMS_SOMENTE_LEITURA`, `cmj/settings/project.py:10`.
 - CMS-FUN-021 [implementado] Uma peça só lê essa configuração e responde se o `cms` aceita gravação.
   Os serviços a recebem no construtor e não leem settings.
-  Evidência: `cmj/cms/services/s_virada.py:19`, `cmj/cms/services/s_base.py:26`.
+  Evidência: `cmj/cms/services/s_virada.py::EstadoDaVirada.from_settings`,
+  `cmj/cms/services/s_base.py::ServicoDoCms.__init__`.
 
 ### Base dos serviços
 
@@ -74,34 +78,39 @@ implementadas, com teste.
   aplica o estado de somente leitura antes da regra de cada model: com ele ligado, o `pode`
   recusa criação, alteração e exclusão a qualquer usuário, e o `validar` recusa a gravação
   (`servicos.md`, CMS-SRV-002).
-  Evidência: `cmj/cms/services/s_base.py:38`, `cmj/cms/services/s_base.py:43`.
+  Evidência: `cmj/cms/services/s_base.py::ServicoDoCms.pode`,
+  `cmj/cms/services/s_base.py::ServicoDoCms.validar`.
 - CMS-FUN-031 [implementado] O serviço pode declarar que o registro dele é próprio do `cms`, e então
   o estado de somente leitura não o alcança. É o caso da trilha de rota (`trilhas.md`,
   CMS-TRI-004).
-  Evidência: `cmj/cms/services/s_base.py:24`, `cmj/cms/services/s_base.py:35`.
+  Evidência: `cmj/cms/services/s_base.py::ServicoDoCms`,
+  `cmj/cms/services/s_base.py::ServicoDoCms.gravacao_fechada`.
 - CMS-FUN-032 [implementado] Com o estado desligado, a base não recusa nada por conta própria: vale a
   regra de cada serviço.
-  Evidência: `cmj/cms/services/s_base.py:55`.
+  Evidência: `cmj/cms/services/s_base.py::ServicoDoCms.pode_no_model`.
 
 ### Testes de arquitetura
 
 - CMS-FUN-040 [implementado] Um teste reprova qualquer módulo do `cms` que importe o sigad fora dos
   pacotes do migrador e da conferência (`roteiro.md`, CMS-ROT-012).
-  Evidência: `cmj/cms/tests/test_fundacao.py:343`, `cmj/cms/tests/varredura.py:8`.
+  Evidência: `cmj/cms/tests/test_fundacao.py::test_so_o_migrador_e_a_conferencia_importam_o_sigad`,
+  `cmj/cms/tests/varredura.py::VarreduraDoCodigo`.
 - CMS-FUN-041 [implementado] Um teste reprova qualquer módulo do app do v8 que importe o `cms`, fora
   do módulo que monta as rotas da troca de portal (`roteiro.md`, CMS-ROT-011).
-  Evidência: `cmj/cms/tests/test_fundacao.py:354`.
+  Evidência: `cmj/cms/tests/test_fundacao.py::test_app_do_v8_nao_importa_o_cms`.
 - CMS-FUN-042 [implementado] Um teste reprova, fora dos serviços, do migrador e da conferência,
   qualquer módulo do `cms` que consulte ou grave um model direto (`servicos.md`, CMS-SRV-102).
-  Evidência: `cmj/cms/tests/test_fundacao.py:366`.
+  Evidência: `cmj/cms/tests/test_fundacao.py::test_fora_dos_servicos_ninguem_consulta_model_direto`.
 - CMS-FUN-043 [implementado] Um teste reprova qualquer uso de marcação de texto como seguro no `cms`
   fora da política de HTML, e qualquer serviço do `cms` que receba a requisição.
-  Evidência: `cmj/cms/tests/test_fundacao.py:377`.
+  Evidência:
+  `cmj/cms/tests/test_fundacao.py::test_marca_de_seguro_so_na_politica_e_servico_sem_requisicao`.
 - CMS-FUN-044 [implementado] Um teste confere que todo campo de texto de model do `cms` está
   declarado, na política, como HTML ou como texto puro, e que todo campo declarado como HTML
   está também registrado como texto rico no saneamento global do projeto. Sem models, o teste
   passa vazio; cada parte que cria um model o satisfaz.
-  Evidência: `cmj/cms/services/s_html.py:103`, `cmj/cms/tests/test_fundacao.py:418`.
+  Evidência: `cmj/cms/services/s_html.py::RegistroDeCamposDeTexto.pendencias`,
+  `cmj/cms/tests/test_fundacao.py::test_todo_campo_de_texto_do_cms_esta_declarado_e_registrado`.
 
 ## Requisitos de segurança
 
@@ -111,18 +120,18 @@ de `docs/specs/README.md` foram aplicados à tag de HTML e às peças que as out
 - CMS-FUN-050 [implementado] Texto com `script`, manipulador de evento, endereço `javascript:` ou
   `data:`, `iframe`, `style` ou comentário sai da política sem nenhum deles, nos dois modos.
   Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_html.py:51`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.html`.
 - CMS-FUN-051 [implementado] A tag de HTML não confia no que está gravado: o valor que chegou ao
   banco por fora do serviço é saneado na exibição. Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_html.py:73`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.seguro`.
 - CMS-FUN-052 [implementado] O padrão da configuração é o seguro: sem a variável de ambiente, ou com
   valor que não se lê como falso, o `cms` não aceita gravação pelas telas nem pela API.
   Item da varredura: 6.
-  Evidência: `cmj/settings/cms.py:8`.
+  Evidência: `cmj/settings/cms.py::CMS_SOMENTE_LEITURA`.
 - CMS-FUN-053 [implementado] Do estilo embutido nenhuma propriedade além do alinhamento sobrevive, de
   modo que conteúdo gravado não muda posição, tamanho, cor nem visibilidade de nada na página.
   Item da varredura: 4.
-  Evidência: `cmj/cms/services/s_html.py:51`.
+  Evidência: `cmj/cms/services/s_html.py::PoliticaDeHtml.html`.
 
 Itens 1, 2, 3, 5 e 7: a parte não tem rota, não serializa dado, não toca arquivo, não usa cache
 nem dispara tarefa.

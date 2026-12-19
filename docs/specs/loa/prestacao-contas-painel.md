@@ -453,37 +453,38 @@ Não foi executado:
   `loa/prestacaocontaregistro` e `loa/empenhoemendaajuste` (conteúdo das abas),
   `materia/documentoacessorio` e `materia/tramitacao`. Todos respondem 200 a anônimo (executado). O
   painel não chama mais a lista de `loa/emendaloa`, os `totalize_empenhos`, `loa/entidade` nem
-  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py:252-267`,
-  `cmj/globalrules/map_rules.py:293-296`, `sapl/rules/map_rules.py:152-161`,
-  `sapl/api/permissions.py:51-57`.
+  `loa/unidadeorcamentaria`. Evidência: `cmj/globalrules/map_rules.py::rules_loa_group_operador`,
+  `sapl/rules/map_rules.py::rules_group_materia`,
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - LOA-PCL-076 [observado] A lista de emendas segue a visibilidade da listagem (LOA-LST-083): anônimo
   recebe as emendas de LOA publicada, em qualquer fase. Na LOA 2027, publicada e ainda sem norma, a
   API entrega as 164 emendas das fases 12 e 15 (executado). `owner`, `metadata` e `search` não são
   entregues a quem não edita a emenda (LOA-LST-091). Evidência:
-  `cmj/api/loa/views/emendaloa.py:61-67`, `cmj/api/loa/serializers/__init__.py:101-125`.
+  `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.get_queryset`,
+  `cmj/api/loa/serializers/__init__.py::OcultaCamposInternosDaEmendaMixin`.
 - LOA-PCL-077 [retirada] Substituída por LOA-PCL-086.
 - LOA-PCL-086 [implementado] Os demais endpoints que o painel consulta seguem a mesma visibilidade
   das emendas, pela LOA a que o registro pertence (API-ACS-051): a lista de LOAs e o detalhe, os
   ofícios e registros de ajuste e os seus totais, os registros de prestação de contas e os empenhos
   vinculados. Em LOA não publicada, anônimo e conta comum não recebem nada, e o detalhe responde
-  404. Evidência: `cmj/loa/services/s_visibilidade.py:69-80`,
+  404. Evidência: `cmj/loa/services/s_visibilidade.py::VisibilidadeLoaService.visiveis`,
   `cmj/api/loa/views/__init__.py:130-143`.
 - LOA-PCL-078 [observado] A paginação padrão é de 10 itens, com `page_size` até 100. `get_all=true`
   desliga a paginação; para quem não tem `list_` do model, só até 2.000 itens, e acima disso a
   resposta é 400 (API-CUS-020; executado: a lista de empenhos, com 117 mil linhas, responde 400 a
   anônimo). O painel só usa `get_all` no conteúdo das abas, com filtro por registro pai
   (LOA-PCL-050, API-CUS-017), e nenhum desses pedidos chega perto do teto. Evidência:
-  `sapl/api/pagination.py:9-35`.
+  `sapl/api/pagination.py::StandardPagination`.
 - LOA-PCL-079 [observado] `totalize_empenhos` aplica os filtros da lista, reúne os empenhos
   distintos ligados aos itens filtrados e soma empenhado, liquidado, pago bruto e anulado.
-  Evidência: `cmj/api/loa/views/emendaloa.py:374-391`,
-  `cmj/api/loa/views/registroajusteloa.py:16-33`.
+  Evidência: `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.totalize_empenhos`,
+  `cmj/api/loa/views/registroajusteloa.py::RegistroAjusteLoaViewSet.totalize_empenhos`.
 - LOA-PCL-080 [observado] Cada item de emenda traz valores calculados no serializer: `str_valor`,
   `str_valor_computado`, `valor_inicial`, `valor_computado`, `valor_inicial_por_parlamentar`,
   `has_ajustes`, `ementa_format`, `epigrafe_short` e as quatro somas de empenhos. O ajuste traz
   `valor` (soma das partes), `valor_por_parlamentar` (zerado quando o valor computado é zero) e as
-  mesmas somas. Evidência: `cmj/api/loa/serializers/__init__.py:177-219`,
-  `cmj/api/loa/serializers/__init__.py:222-274`.
+  mesmas somas. Evidência: `cmj/api/loa/serializers/__init__.py::RegistroAjusteLoaSerializer`,
+  `cmj/api/loa/serializers/__init__.py::EmendaLoaSerializer`.
 - LOA-PCL-081 [observado] (executado na LOA 2026, em 2026-11-23) As rotas `loa/emendaloa` e
   `loa/registroajusteloa`, que o painel percorria e não percorre mais (LOA-PCL-099), deixaram de
   custar 13 consultas por item (LOA-PCC-080): uma página de 100 emendas faz 7 consultas, e uma de
@@ -495,13 +496,14 @@ Não foi executado:
   `_frontend/v2018/src/modules/loa/pcl/PclDetalheEmenda.vue:425-429`.
 - LOA-PCL-083 [implementado] A consulta de entidades por `loa` devolve as que têm emenda ou registro
   de ajuste na LOA; o filtro `emendaloa_set__loa`, as que têm emenda. A emenda transformada em
-  coletiva (fase -10) não conta (LOA-CRUD-065). Evidência: `cmj/api/forms.py:36-47`. Teste:
-  `test_entidades_da_loa_na_api_ignoram_a_emenda_transformada_em_coletiva`.
+  coletiva (fase -10) não conta (LOA-CRUD-065). Evidência: `cmj/api/forms.py::EntidadeFilterSet`.
+  Teste: `test_entidades_da_loa_na_api_ignoram_a_emenda_transformada_em_coletiva`.
 - LOA-PCL-085 [observado] (executado, 2026-11-23) O painel não depende de campo que a API esconde
   de anônimo. As tramitações chegam sem `ip` e `user` (API-SER-028), e as emendas sem `owner`,
   `metadata` e `search`, que para anônimo também não valem como filtro nem como ordenação
   (API-FIL-022). A busca do painel usa o filtro declarado `search`, que continua valendo para todos.
-  Evidência: `cmj/api/forms.py:61-63`, `cmj/api/loa/serializers/__init__.py:101-117`,
+  Evidência: `cmj/api/forms.py::EmendaLoaFilterSet`,
+  `cmj/api/loa/serializers/__init__.py::OcultaCamposInternosDaEmendaMixin`,
   `_frontend/v2018/src/modules/loa/pcl/PrestacaoContaLoaLayout.vue:320-322`.
 - LOA-PCL-087 [acordado] Nome e documento do credor de cada empenho são dado público de
   transparência, na API e nas telas: `loa/empenho` e `loa/empenhoemendaajuste` entregam `nome`,
@@ -513,14 +515,15 @@ Não foi executado:
   município. (executado) Na base de desenvolvimento, dos 117.327 empenhos, 76.829 têm CNPJ e 40.498
   têm CPF mascarado; nenhum tem CPF completo. Um CPF completo na base, como um que chegue à
   importação sem pontuação e escape da máscara, exige rever esta regra. Evidência:
-  `cmj/loa/management/commands/scrap_centi.py:580-584`, `cmj/globalrules/map_rules.py:264-265`,
+  `cmj/loa/management/commands/scrap_centi.py::Command.update_or_create_empenho`,
+  `cmj/globalrules/map_rules.py::rules_loa_group_operador`,
   `_frontend/v2018/src/modules/loa/pcl/tabs/PclTabEmpenhos.vue:51`,
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:142`.
 - LOA-PCL-088 [acordado] `loa/entidade` entrega o `cpfcnpj` da entidade a qualquer usuário, como o
   relatório da prestação de contas e o cartão da listagem de emendas. Aceito em 2026-11-23 pela
   mesma razão de LOA-PCL-087. (executado) As 353 entidades da base têm CNPJ, e nenhuma das 276 com
   campos de importação traz CPF neles. Cadastrar entidade pessoa física exige rever esta regra.
-  Evidência: `cmj/api/forms.py:21-34`,
+  Evidência: `cmj/api/forms.py::EntidadeFilterSet`,
   `_templates/v2018/loa/prestacaocontaloa_emenda_print.html:40`,
   `_templates/v2018/loa/emendaloa_filter_cache.html:91-92`.
 

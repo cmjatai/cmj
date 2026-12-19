@@ -47,32 +47,33 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 ### Permissão padrão
 
 - API-ACS-001 [observado] A permissão padrão é `SaplModelPermissions`, e a autenticação aceita
-  token e sessão. Evidência: `cmj/settings/drf.py:18-22`.
+  token e sessão. Evidência: `cmj/settings/drf.py::REST_FRAMEWORK`.
 - API-ACS-002 [observado] `GET`, `HEAD` e `OPTIONS` exigem as duas permissões `list_<model>` e
   `detail_<model>`; `POST` exige `add_`, `PUT` e `PATCH` exigem `change_`, e `DELETE` exige
-  `delete_`. Evidência: `sapl/api/permissions.py:12-29`.
+  `delete_`. Evidência: `sapl/api/permissions.py::SaplModelPermissions`.
 - API-ACS-003 [observado] A permissão é só por model: não há checagem por objeto
   (`has_object_permission`). Quem tem a permissão do model alcança todos os registros que o
-  queryset do viewset devolver. Evidência: `sapl/api/permissions.py:31-63`.
+  queryset do viewset devolver. Evidência:
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-004 [observado] Se todas as permissões exigidas pelo método estão no mapa de permissões
   públicas do model, a requisição passa sem autenticação. Evidência:
-  `sapl/api/permissions.py:47-57`.
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-005 [observado] O mapa público junta o terceiro elemento de cada regra de
   `sapl/rules/map_rules.py` e de `cmj/globalrules/map_rules.py`, que soma as regras dos módulos
-  opcionais do servidor (INFRA-PRF-007); o conjunto usado é `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py:70`,
-  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py:471-476`,
+  opcionais do servidor (INFRA-PRF-007); o conjunto usado é `{list, detail}`. Evidência: `sapl/api/permissions.py:6-7`, `sapl/rules/map_rules.py::__perms_publicas__`,
+  `sapl/rules/map_rules.py:399-420`, `cmj/globalrules/map_rules.py::rules_patterns`,
   `cmj/globalrules/map_rules.py:490-513`.
 - API-ACS-006 [observado] Fora do mapa público, anônimo recebe 401 e autenticado sem a permissão
-  recebe 403. Evidência: `sapl/api/permissions.py:59-63`.
+  recebe 403. Evidência: `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-007 [observado] `has_permission` chama `view.get_queryset()` antes de decidir. Um
   `get_queryset` que filtre por `request.user` sem tratar o anônimo falha com erro 500, em vez de
   401. (executado) Hoje nenhuma lista de rota gerada falha assim. Evidência:
-  `sapl/api/permissions.py:35-36`.
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 
 ### O que anônimo lê
 
 - API-ACS-008 [observado] (executado, inventário) Anônimo recebe 200 na lista de 141 das 234 rotas
-  e 401 nas outras 93. Evidência: `sapl/api/permissions.py:51-57`.
+  e 401 nas outras 93. Evidência: `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 
 | App | Rotas | Lista a anônimo | App | Rotas | Lista a anônimo |
 | --- | --- | --- | --- | --- | --- |
@@ -91,37 +92,39 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 
 - API-ACS-009 [observado] (executado, sonda) Um usuário autenticado sem grupo e sem permissão lê
   exatamente as mesmas rotas que anônimo: nenhuma lista e nenhuma action passa para ele e não para
-  anônimo. Evidência: `sapl/api/permissions.py:59-63`.
+  anônimo. Evidência: `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-010 [implementado] (executado) `contenttypes/contenttype` é público e só de leitura:
   lista os 304 models do sistema, com id, app e nome, inclusive os de apps sem rota na API. Fica
   público por decisão de 2026-11-22: a lista não traz dado, e os models instalados já estão no
-  código, que é público. Evidência: `sapl/rules/map_rules.py:83`, `sapl/api/views_base.py:23-25`.
+  código, que é público. Evidência: `sapl/rules/map_rules.py::rules_group_administrativo`,
+  `sapl/api/views_base.py::_ContentTypeSet`.
 - API-ACS-011 [implementado] (executado) `GET /api/schema/` (OpenAPI), `/api/schema/swagger-ui/` e
   `/api/schema/redoc/` respondem a anônimo. O esquema é o mesmo para qualquer usuário e descreve
   as 215 rotas, inclusive as restritas, com campos e filtros; traz só estrutura, nenhum dado
   (conferido em 2026-11-22 no esquema gerado). Fica público por decisão de 2026-11-22: é a
   documentação da API de dados abertos, não revela nada além do código, que é público, e quem
-  protege as rotas restritas é a permissão de cada uma. Evidência: `sapl/api/urls.py:24-36`,
-  `cmj/settings/drf.py:77-81`.
+  protege as rotas restritas é a permissão de cada uma. Evidência:
+  `sapl/api/urls.py::urlpatterns_api_doc`, `cmj/settings/drf.py::SPECTACULAR_SETTINGS`.
 - API-ACS-012 [retirada] Substituída por API-ACS-050.
 - API-ACS-050 [implementado] Requisição anônima com o parâmetro `u` na URL é recusada com status
   444, sem corpo, antes de a view rodar, em qualquer rota do portal. O parâmetro era o carimbo de
   tempo que as telas acrescentavam às prévias de PDF; hoje nenhuma tela o envia, e a recusa fica
   para robôs que repetem URLs antigas com ele. Quem está autenticado por sessão é atendido.
-  Evidência: `cmj/middleware/disabled.py:48-52`.
+  Evidência: `cmj/middleware/disabled.py::DisabledMiddleware.process_view`.
 - API-ACS-032 [implementado] `parlamentares/dependente` e `parlamentares/votante` não são públicas
   na API: a leitura exige `list_` e `detail_` do model, como as telas desses models, que pedem
   login. Anônimo recebe 401 e autenticado sem a permissão recebe 403. O canal de sincronização
   por WebSocket lê o mesmo mapa: para anônimo, o aviso de alteração desses models segue sem o
-  conteúdo do registro. Evidência: `sapl/rules/map_rules.py:311`, `sapl/rules/map_rules.py:318`,
-  `cmj/core/consumers.py:62-82`.
+  conteúdo do registro. Evidência: `sapl/rules/map_rules.py::rules_group_geral`,
+  `cmj/core/consumers.py::TimeRefreshConsumerDeprecated.time_refresh_message`.
 
 ### Permissões próprias de viewset
 
 - API-ACS-013 [observado] (executado, inventário) 202 rotas usam `SaplModelPermissions` e 13 trocam
-  a classe, conforme a tabela. Evidência: `sapl/api/views_materia.py:78-93`,
-  `sapl/api/views_parlamentares.py:23-32`, `sapl/api/permissions.py:66-77`,
-  `cmj/api/loa/views/loa.py:52-76`, `cmj/api/loa/views/emendaloa.py:25`.
+  a classe, conforme a tabela. Evidência: `sapl/api/views_materia.py::_ProposicaoViewSet`,
+  `sapl/api/views_parlamentares.py::_ParlamentarViewSet`,
+  `sapl/api/permissions.py::ContainerPermission`, `cmj/api/loa/views/loa.py:52-76`,
+  `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.EmendaLoaPermission`.
 
 | Rotas | Classe | O que muda |
 | --- | --- | --- |
@@ -137,91 +140,95 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   operador com as permissões exigidas, os das áreas em que opera. Em `protocoloadm` ele decide o
   recorte do tipo de documento e do grupo de tipos; documento administrativo, documento
   acessório, tramitação e anexação seguem a regra única dos documentos (PADM-ACS-042).
-  Evidência: `sapl/api/mixins.py:492-514`.
+  Evidência: `sapl/api/mixins.py::ControlAccessFileForContainerMixin.get_queryset`.
 - API-ACS-016 [retirada] Substituída por API-ACS-031.
 - API-ACS-017 [observado] (executado, sonda) Nenhum `POST`, `PUT`, `PATCH` ou `DELETE` padrão passa
   para anônimo nem para autenticado sem vínculo, em nenhuma das 215 rotas. Evidência:
-  `sapl/api/permissions.py:59-63`.
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-030 [implementado] `ContainerPermission` libera `GET`, `HEAD` e `OPTIONS` sem conferir
   permissão de model, e deixa a visibilidade dos registros para o `get_queryset` do viewset. Em
   qualquer outro método vale `SaplModelPermissions`: usuário autenticado com a permissão do model
-  para o método. Evidência: `sapl/api/permissions.py:66-77`.
+  para o método. Evidência: `sapl/api/permissions.py::ContainerPermission`.
 - API-ACS-031 [implementado] As seis rotas de `protocoloadm` que usam `ContainerPermission` (tipo
   de documento, grupo de tipos de documento, documento administrativo, documento acessório,
   tramitação e anexação) são só de leitura na API. `POST`, `PUT`, `PATCH` e `DELETE` respondem 401
   a anônimo, 403 a autenticado sem a permissão do model e 405 a quem a tem; a leitura anônima
   continua respondendo 200. Evidência: `sapl/api/views_protocoloadm.py:31-154`,
-  `autoapi/autoapi.py:269-270`.
+  `autoapi/autoapi.py::BusinessRulesNotImplementedMixin`.
 
 ### Escrita pelos viewsets gerados
 
 - API-ACS-018 [acordado] Os métodos de escrita ficam abertos nas rotas geradas, menos em
   `contenttypes/contenttype` e nas seis de `protocoloadm` que usam
-  `BusinessRulesNotImplementedMixin` (API-ACS-031). Evidência: `autoapi/autoapi.py:269-279`,
-  `sapl/api/views_base.py:25`.
+  `BusinessRulesNotImplementedMixin` (API-ACS-031). Evidência:
+  `autoapi/autoapi.py::BusinessRulesNotImplementedMixin`, `sapl/api/views_base.py::_ContentTypeSet`.
 - API-ACS-019 [acordado] Quem tem `add_`, `change_` ou `delete_` de um model grava pela rota
   gerada com o que o serializer gerado validar; os forms das telas e as regras que eles aplicam
   não participam. Mantido por decisão de 2026-11-22: a regra de negócio de cada model passa a ser
   concentrada em classes de serviço, chamadas do mesmo jeito pela API, pelos forms e pelas views,
   e fechar a escrita pela API seria uma barreira provisória. Enquanto a regra de um model não
   estiver num serviço, a gravação dele pela API não passa pelas validações do form da tela.
-  Evidência: `autoapi/autoapi.py:637-641`.
+  Evidência:
+  `autoapi/autoapi.py::ApiViewSetConstrutor.build_class.build.create_class.ModelApiViewSet`.
 - API-ACS-020 [retirada] Substituída por API-ACS-039.
 - API-ACS-039 [implementado] O model de usuário não tem rota na API: o app `core` é registrado sem
   ele, e `core/user` responde 404 a qualquer usuário, em qualquer método. Contas, senhas, grupos e
   permissões são administrados só pelas telas de usuário (`/sistema/usuario`). Nos demais models, a
   relação com usuário continua saindo como id, sem `expand` (API-SER-008). Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py:110-140`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views_auth.py::UserCrud`.
 - API-ACS-040 [retirada] Substituída por API-ACS-041 e API-ACS-042.
 - API-ACS-041 [implementado] O registro de auditoria (`AuditLog`) não tem rota na API: o app `core`
   é registrado sem ele, e `core/auditlog` responde 404 a qualquer usuário, em qualquer método. A
   auditoria é consultada só pela tela de pesquisa, que exige `base.list_appconfig`. Em
   `sigad/midia`, a relação com o registro de auditoria sai como id, sem `expand`. Evidência:
-  `cmj/api/views_core.py:19-30`, `cmj/core/views.py:1021-1026`.
+  `cmj/api/views_core.py:19-30`, `cmj/core/views.py::PesquisarAuditLogView.get_context_data`.
 - API-ACS-042 [implementado] O registro de auditoria guarda o objeto serializado por inteiro, menos
   o campo `password`, que não é gravado para model nenhum. Os registros gravados antes dessa regra
   são limpos pelo command `auditlog_limpa_credenciais`, que retira só esse campo e mantém os
   demais; com `--dry-run`, ele só conta. (executado) Na base local, 15 registros de auditoria de
   usuário ainda têm o campo e são os que o command alcança. Evidência:
-  `cmj/core/services/s_auditoria.py:13-42`, `cmj/core/signals_functions.py:87-89`,
-  `cmj/core/management/commands/auditlog_limpa_credenciais.py:20-29`.
+  `cmj/core/services/s_auditoria.py::AuditoriaService`,
+  `cmj/core/signals_functions.py::auditlog_signal_function`,
+  `cmj/core/management/commands/auditlog_limpa_credenciais.py::Command.handle`.
 
 ### Actions
 
 - API-ACS-021 [observado] Uma `@action` sem `permission_classes` herda a permissão do viewset e é
   julgada pelo método HTTP: action `GET` de model público é pública. Evidência:
-  `sapl/api/permissions.py:45`.
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
 - API-ACS-022 [observado] (executado, sonda) Das 49 actions com método de escrita, anônimo passa em
   duas: `loa/loa/<pk>/despesas_agrupadas` e `loa/loa/<pk>/espelho` (`POST`), que só consultam, e
   só em LOA que o usuário vê (API-ACS-045). As demais negam o acesso a anônimo e ao autenticado sem
-  vínculo. Evidência: `cmj/api/loa/views/loa.py:61-73`.
+  vínculo. Evidência: `cmj/api/loa/views/loa.py::LoaViewSet.LoaPermission.has_permission`.
 - API-ACS-045 [implementado] As consultas `despesas_agrupadas` e `espelho` de `loa/loa` seguem a
   visibilidade da LOA, como o detalhe (API-ACS-051): em LOA publicada, qualquer um consulta; na
   LOA que o usuário não vê, a resposta é 404, para anônimo e para conta comum. Evidência:
-  `cmj/api/loa/views/loa.py:64-75`.
+  `cmj/api/loa/views/loa.py::LoaViewSet.LoaPermission.has_permission`.
 - API-ACS-023 [retirada] Substituída por API-ACS-049.
 - API-ACS-049 [implementado] `materia/tipoproposicao/tipos_do_autor_contectado/` devolve os tipos
   de proposição do tipo do autor que o usuário opera. Anônimo recebe 401; usuário autenticado que
-  não opera nenhum autor recebe a lista vazia. Evidência: `sapl/api/views_materia.py:32-48`.
+  não opera nenhum autor recebe a lista vazia. Evidência:
+  `sapl/api/views_materia.py::_TipoProposicaoViewset.tipos_do_autor_contectado`.
 
 ### Visibilidade dos registros
 
 - API-ACS-024 [observado] (executado, inventário) Sem `get_queryset` próprio, o viewset gerado
   devolve `Model.objects.all()`. Quarenta e oito viewsets têm `get_queryset` próprio, conforme a
   tabela.
-  Evidência: `autoapi/autoapi.py:639`.
+  Evidência:
+  `autoapi/autoapi.py::ApiViewSetConstrutor.build_class.build.create_class.ModelApiViewSet`.
 
 | Rota | Restrição | Evidência |
 | --- | --- | --- |
-| `materia/proposicao` | anônimo vê só as recebidas; autor vê as suas | `sapl/api/views_materia.py:95-115` |
+| `materia/proposicao` | anônimo vê só as recebidas; autor vê as suas | `sapl/api/views_materia.py::_ProposicaoViewSet.get_queryset` |
 | 5 de `compilacao` | visibilidade do texto articulado e da nota (API-ACS-034, 035) | `sapl/api/views_compilacao.py:22-58` |
-| 6 de `protocoloadm` | área de trabalho pública ativa ou do operador (PADM-ACS-042; tipo e grupo, pelo mixin da API-ACS-015) | `sapl/api/mixins.py:492-514`, `sapl/protocoloadm/services/s_documentoadministrativo.py:231-243` |
-| `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py:61-67` |
+| 6 de `protocoloadm` | área de trabalho pública ativa ou do operador (PADM-ACS-042; tipo e grupo, pelo mixin da API-ACS-015) | `sapl/api/mixins.py::ControlAccessFileForContainerMixin.get_queryset`, `sapl/protocoloadm/services/s_documentoadministrativo.py::DocumentoAdministrativoService` |
+| `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.get_queryset` |
 | 31 de `loa`, `loa/emendaloa` inclusive | leitura segue a visibilidade da LOA (API-ACS-051) | `cmj/api/loa/views/__init__.py:130-143` |
-| `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py:3-11` |
-| `draft/draft` e `draft/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_draft.py:95-97`, `cmj/api/views_draft.py:180-182` |
+| `loa/subfuncao` | filtro opcional, sem efeito de visibilidade | `cmj/api/loa/views/subfuncao.py::SubFuncaoViewSet.get_queryset` |
+| `draft/draft` e `draft/draftmidia` | só os do usuário (API-ACS-037) | `cmj/api/views_draft.py::_Draft.get_queryset`, `cmj/api/views_draft.py::_DraftMidia.get_queryset` |
 | `search/chatsession` e `search/chatmessage` | só os do usuário (API-ACS-036) | `cmj/api/views_search.py:18-32` |
-| `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159` |
+| `agenda/evento` e `protocoloadm/statustramitacaoadministrativo` | só os das áreas em que o usuário opera (API-ACS-044) | `cmj/api/views_agenda.py::_EventoViewSet`, `sapl/api/views_protocoloadm.py::_StatusTramitacaoAdministrativoViewSet` |
 
 - API-ACS-025 [retirada] Substituída por API-ACS-034.
 - API-ACS-026 [retirada] Substituída por API-ACS-035.
@@ -234,27 +241,31 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   restritas, e é conferida quando a requisição traz o código. (executado) Na base local, a área
   pública tem 6.394 documentos, 2.594 deles "Privado": 2.490 são de 2020 ou antes e têm a marca por
   ser o valor padrão de quando o campo foi criado, e 104 são posteriores. Evidência:
-  `sapl/api/views_protocoloadm.py:55-101`, `autoapi/autoapi.py:328-334`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:42-48`,
-  `sapl/protocoloadm/services/s_documentoadministrativo.py:234-235`,
-  `sapl/protocoloadm/models.py:394-403`.
+  `sapl/api/views_protocoloadm.py::_DocumentoAdministrativoViewSet.get_queryset`,
+  `autoapi/autoapi.py::ServicoViewSetMixin.get_queryset`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::AcessoAosDocumentos`,
+  `sapl/protocoloadm/services/s_documentoadministrativo.py::DocumentoAdministrativoService.visiveis`,
+  `sapl/protocoloadm/models.py::DocumentoAdministrativo`.
 
 - API-ACS-033 [acordado] A visibilidade dos registros de um model na API fica no `get_queryset`
   do seu viewset, e a regra de negócio fica numa classe de serviço do app do model, que recebe o
   usuário e o queryset. É esse o ponto que o `expand` e as actions de arquivo consultam. Evidência:
-  `autoapi/autoapi.py:1137-1155`, `sapl/api/mixins.py:294`,
-  `sapl/compilacao/services/s_visibilidade.py:15-22`.
+  `autoapi/autoapi.py::expand_object_is_visible`,
+  `sapl/api/mixins.py::ResponseFileMixin._response_file`,
+  `sapl/compilacao/services/s_visibilidade.py::VisibilidadeCompilacaoService`.
 - API-ACS-034 [implementado] Um texto articulado só é consultado por quem o vê nas telas: texto
   "Público" ou "Imutável Público", por todos; os demais, pelo dono ou por quem tem a permissão do
   estado (`view_restricted_textoarticulado` para "Imutável Restrito" e
   `change_dispositivo_edicao_dinamica` para "Em Edição"); o "Privado", só pelo dono, nem pelo
   superusuário. `compilacao/dispositivo` e `compilacao/publicacao` seguem o texto a que pertencem,
   e `compilacao/vide` segue o texto do dispositivo de origem. Evidência:
-  `sapl/compilacao/services/s_visibilidade.py:24-58`, `sapl/api/views_compilacao.py:22-51`.
+  `sapl/compilacao/services/s_visibilidade.py::VisibilidadeCompilacaoService`,
+  `sapl/api/views_compilacao.py:22-51`.
 - API-ACS-035 [implementado] Uma nota só é consultada se o texto do seu dispositivo for visível
   (API-ACS-034) e conforme a publicidade: "Nota Pública" por todos, "Nota Institucional" por quem
   está autenticado e "Nota Privada" pelo dono; superusuário consulta todas. Evidência:
-  `sapl/compilacao/services/s_visibilidade.py:60-71`, `sapl/api/views_compilacao.py:54-58`.
+  `sapl/compilacao/services/s_visibilidade.py::VisibilidadeCompilacaoService.notas_visiveis`,
+  `sapl/api/views_compilacao.py::_NotaViewSet`.
 
 - API-ACS-053 [implementado] Em `compilacao/dispositivo`, alterar e excluir exigem, além da permissão
   do model, que a pessoa edite o texto articulado do dispositivo, pela regra do editor das telas
@@ -262,48 +273,51 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   edição dinâmica; o "Público" e o "Em Edição", por quem tem `change_dispositivo_edicao_dinamica`, com o
   texto desbloqueado ou com a permissão de desbloquear, e só pelos donos se o texto for só deles; o
   imutável, por ninguém. Fora disso a resposta é 403. A leitura segue API-ACS-034. Evidência:
-  `sapl/compilacao/services/s_edicao.py:25-46`, `sapl/compilacao/services/s_edicao.py:135-138`,
-  `sapl/compilacao/models.py:405-462`.
+  `sapl/compilacao/services/s_edicao.py::EdicaoDoTexto`,
+  `sapl/compilacao/services/s_edicao.py::ServicoDoDispositivo.pode`,
+  `sapl/compilacao/models.py::TextoArticulado.has_edit_permission`.
 - API-ACS-054 [implementado] Um dispositivo só é criado num texto que a pessoa edita, e só se liga a
   texto, publicação ou dispositivo de texto que ela edita. O dispositivo e o superior dele são do
   mesmo texto. A recusa responde 400, com o campo. A ligação que já estava no registro não é conferida
   de novo. Registrar ou corrigir a alteração que uma norma faz em outra, já bloqueada, fica no editor
-  das telas (API-ACS-057). Evidência: `sapl/compilacao/services/s_edicao.py:116-180`.
+  das telas (API-ACS-057). Evidência: `sapl/compilacao/services/s_edicao.py::ServicoDoDispositivo`.
 - API-ACS-055 [implementado] Só superusuário exclui um texto articulado em
   `compilacao/textoarticulado`, como na tela: a exclusão leva todos os dispositivos. Evidência:
-  `sapl/compilacao/services/s_edicao.py:95-97`.
+  `sapl/compilacao/services/s_edicao.py::ServicoDoTextoArticulado.pode`.
 - API-ACS-058 [implementado] Desbloquear um texto em `compilacao/textoarticulado` exige
   `unlock_textoarticulado`, além de `change_textoarticulado`. Sem ela a resposta é 400. Evidência:
-  `sapl/compilacao/services/s_edicao.py:99-107`.
+  `sapl/compilacao/services/s_edicao.py::ServicoDoTextoArticulado.validar`.
 - API-ACS-057 [implementado] O editor das telas (`/ta/<texto>/text/<dispositivo>/refresh`) age no texto
   aberto. No dispositivo de outro texto que o aberto altera, só faz o que a tela oferece nele: abrir,
   editar, excluir o próprio dispositivo e movê-lo entre os blocos. Alcançar os demais faz parte só do
   registro de compilação (alteração, revogação e inclusão), que exige
   `change_dispositivo_registros_compilacao` e parte de um bloco do texto aberto. Definir a vigência do
   texto inteiro exige `change_dispositivo_de_vigencia_global` e vale só para o texto aberto. Fora disso
-  a resposta é 403. Evidência: `sapl/compilacao/services/s_edicao.py:49-90`,
-  `sapl/compilacao/views.py:3785-3810`.
+  a resposta é 403. Evidência: `sapl/compilacao/services/s_edicao.py::AcaoDoEditor`,
+  `sapl/compilacao/views.py::DispositivoDinamicEditView.has_permission`.
 - API-ACS-056 [implementado] O autor cria e edita o texto articulado da própria proposição, nas telas
   e na API: é requisito do sistema, mesmo onde o módulo está desligado
   (`texto_articulado_proposicao`). O texto nasce pela proposição, privado e com a conta que o abriu
   como dona; fecha quando a proposição é enviada, reabre quando ela é devolvida ou retornada e fica
   imutável quando é recebida. O texto da proposição de outro autor não é alcançado (404), nem recebe
-  dispositivo (400). Evidência: `sapl/materia/views.py:537-555`, `sapl/compilacao/views.py:353-355`,
-  `sapl/materia/views.py:1355-1357`, `sapl/materia/views.py:1434-1436`, `sapl/materia/forms.py:3034-3036`,
-  `sapl/rules/map_rules.py:244-257`.
+  dispositivo (400). Evidência: `sapl/materia/views.py::ProposicaoTaView`,
+  `sapl/compilacao/views.py::IntegracaoTaView.get`,
+  `sapl/materia/views.py::ProposicaoCrud.DetailView.get`,
+  `sapl/materia/forms.py::DevolverProposicaoForm.save`, `sapl/rules/map_rules.py:244-257`.
 - API-ACS-036 [implementado] Em `search/chatsession` e `search/chatmessage`, cada usuário alcança
   só as próprias sessões e as mensagens delas, qualquer que seja a permissão de model que tenha,
   inclusive superusuário; anônimo recebe 401. Uma mensagem só é criada ou movida para uma sessão do
   próprio usuário; para a de outro, a resposta é 403. Evidência:
-  `cmj/search/services/s_chat.py:1-23`, `cmj/api/views_search.py:15-47`.
+  `cmj/search/services/s_chat.py::ChatHistoricoService`, `cmj/api/views_search.py:15-47`.
 - API-ACS-037 [implementado] Em `draft/draft` e `draft/draftmidia`, cada usuário alcança só os próprios
   drafts e as mídias deles, qualquer que seja a
   permissão que tenha, inclusive superusuário. Vale também nas actions, que buscam o registro no
   `get_queryset` do viewset: o de outro usuário responde 404. Anônimo recebe 401. A mídia não é
   criada nem alterada direto na rota, que responde 405 a POST, PUT e PATCH: ela entra pelo envio e
   muda pelas actions, que conferem o arquivo.
-  Evidência: `cmj/draft/services/s_draft.py:1-18`, `cmj/api/views_draft.py:95-97`,
-  `cmj/api/views_draft.py:180-182`, `cmj/api/views_draft.py:185-186`, `cmj/api/views_draft.py:188-189`.
+  Evidência: `cmj/draft/services/s_draft.py::DraftService`,
+  `cmj/api/views_draft.py::_Draft.get_queryset`, `cmj/api/views_draft.py::_DraftMidia.get_queryset`,
+  `cmj/api/views_draft.py::_DraftMidia.create`, `cmj/api/views_draft.py::_DraftMidia.update`.
 - API-ACS-038 [retirada] Substituída por API-ACS-044 e API-ACS-046.
 - API-ACS-044 [implementado] Em `agenda/evento` e `protocoloadm/statustramitacaoadministrativo`, o
   usuário com a permissão do model alcança só os registros das áreas de trabalho em que opera,
@@ -313,9 +327,11 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   fica em `AreaTrabalhoService`, no app do model de área de trabalho, por valer para models de
   apps diferentes. (executado) Na base local os 498 eventos são da área pública e os 6 status se
   dividem entre a área pública e um setor administrativo. Evidência:
-  `cmj/core/services/s_areatrabalho.py:4-26`, `sapl/api/mixins.py:517-545`,
-  `cmj/api/views_agenda.py:19-21`, `sapl/api/views_protocoloadm.py:157-159`,
-  `cmj/agenda/views.py:15-19`, `sapl/protocoloadm/views.py:255-258`.
+  `cmj/core/services/s_areatrabalho.py::AreaTrabalhoService`,
+  `sapl/api/mixins.py::RegistrosDaAreaDoOperadorMixin`, `cmj/api/views_agenda.py::_EventoViewSet`,
+  `sapl/api/views_protocoloadm.py::_StatusTramitacaoAdministrativoViewSet`,
+  `cmj/agenda/views.py::EventoCrud`,
+  `sapl/protocoloadm/views.py::StatusTramitacaoAdministrativoCrud`.
 - API-ACS-051 [implementado] Todo registro que pertence a uma LOA segue a visibilidade dela na
   consulta: a LOA, as emendas e o que pertence a elas, ofícios e registros de ajuste, agrupamentos,
   a peça orçamentária (órgãos, unidades, funções, ações, naturezas, fontes, despesas e receitas), os
@@ -325,12 +341,13 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   LOA que o usuário não vê some das listas, dos totais e das actions, e o detalhe responde 404. O
   vínculo do empenho com emenda ou ajuste segue a LOA de um ou de outro. A regra vale na leitura
   (`GET`, `HEAD`, `OPTIONS`) e no `expand`; a escrita continua decidida pelas permissões de edição.
-  Evidência: `cmj/loa/services/s_visibilidade.py:19-80`, `cmj/api/loa/views/__init__.py:130-143`,
-  `cmj/loa/services/s_emendaloa.py:436-457`.
+  Evidência: `cmj/loa/services/s_visibilidade.py::VisibilidadeLoaService`,
+  `cmj/api/loa/views/__init__.py:130-143`,
+  `cmj/loa/services/s_emendaloa.py::EmendaLoaService.loas_visiveis`.
 - API-ACS-046 [observado] `cerimonial/visita` não pertence a uma área de trabalho: o model guarda
   só os setores visitados, e a tela de visitas também não filtra por área. Quem tem a permissão do
-  model lê todas as visitas, na tela e na API. Evidência: `cmj/cerimonial/models.py:1153-1174`,
-  `cmj/cerimonial/views.py:78-86`, `cmj/api/views_cerimonial.py:16-22`.
+  model lê todas as visitas, na tela e na API. Evidência: `cmj/cerimonial/models.py::Visita`,
+  `cmj/cerimonial/views.py::VisitaCrud`, `cmj/api/views_cerimonial.py:16-22`.
 - API-ACS-047 [implementado] O canal de sincronização por WebSocket (`/ws/sync/`) avisa a todos os
   clientes conectados cada gravação e exclusão dos models dos apps `painelset`, `sessao`,
   `parlamentares`, `materia`, `base` e `norma`, com app, model, id e hora. O registro vai junto
@@ -341,14 +358,17 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   registro para todos, inclusive superusuário: quem pode vê-lo busca pela API, que aplica a
   visibilidade (API-ACS-033). (executado) Dos 93 models desses apps, só `materia/proposicao` está
   nessa condição; o v6 e o v8 já buscam pela API quando o aviso chega sem o registro. Evidência:
-  `cmj/painelset/signals_sync_refresh.py:14-33`, `cmj/painelset/signals_sync_refresh.py:66-78`,
-  `autoapi/autoapi.py:378-389`, `cmj/painelset/consumers.py:164-198`,
+  `cmj/painelset/signals_sync_refresh.py:14-33`,
+  `cmj/painelset/signals_sync_refresh.py::send_signal_for_websocket_sync_refresh`,
+  `autoapi/autoapi.py::ApiViewSetConstrutor.restricts_queryset`,
+  `cmj/painelset/consumers.py::SyncRefreshConsumer.sync_refresh_message`,
   `_frontend/v6/src/stores/SyncStore.js:213-235`.
 - API-ACS-052 [implementado] O canal de sincronização é a única rota de WebSocket do painel. Por ele
   também chegam os comandos de cronômetro (iniciar, pausar, retomar, parar e acrescentar tempo), que
   exigem `painelset.change_cronometro`: anônimo e conta sem a permissão recebem um erro, e nada é
   executado. A permissão conferida é a da conta como foi carregada na conexão. Evidência:
-  `cmj/painelset/routing.py:6-8`, `cmj/painelset/consumers.py:84-97`.
+  `cmj/painelset/routing.py::websocket_urlpatterns`,
+  `cmj/painelset/consumers.py::SyncRefreshConsumer.receive`.
 - API-ACS-048 [acordado] O nginx do container responde em `/api` com
   `Access-Control-Allow-Origin: *`, sem `Access-Control-Allow-Credentials`: a API é legível por
   script de qualquer origem, sem os cookies do visitante. O cabeçalho `Authorization` está entre

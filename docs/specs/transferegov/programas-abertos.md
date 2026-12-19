@@ -61,53 +61,55 @@ Sondagem de 2026-12-04, na API real (`dados` de 2026-12-04):
 
 - TGV-PAB-001 [implementado] Um programa está aberto para o município numa janela quando a data de
   hoje está entre o início e o fim dela, o programa está disponibilizado e o município se enquadra
-  (D1). Evidência: `cmj/transferegov/services/s_programas_abertos.py:209`, `cmj/transferegov/services/s_programas_abertos.py:342`.
+  (D1). Evidência: `cmj/transferegov/services/s_programas_abertos.py::ClassificadorDaJanela`,
+  `cmj/transferegov/services/s_programas_abertos.py::ServicoDeProgramasAbertos.linhas`.
 - TGV-PAB-002 [implementado] Nas discricionárias, o município se enquadra quando a UF dele e a natureza
   "Administração Pública Municipal" estão habilitadas no programa; a natureza é conferida em cada
   linha, porque o filtro da API não a garante. Na janela de beneficiário
   específico, só entra o fundo a fundo, em que a lista de beneficiários traz o município pelo
-  código IBGE; nas discricionárias a fonte não diz quem é o específico (D1). Evidência: `cmj/transferegov/coleta/alcance.py:287`, `cmj/transferegov/coleta/catalogo.py:175`, `cmj/transferegov/services/s_programas_abertos.py:87`, `cmj/transferegov/services/s_programas_abertos.py:121`.
+  código IBGE; nas discricionárias a fonte não diz quem é o específico (D1). Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorUf.confere`, `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`, `cmj/transferegov/services/s_programas_abertos.py::LeitorDeProgramaDiscricionario`, `cmj/transferegov/services/s_programas_abertos.py::LeitorDeProgramaDoFundo`.
 - TGV-PAB-003 [implementado] A coleta lê os programas das discricionárias por UF dos municípios
   monitorados, situação "DISPONIBILIZADO", natureza "Administração Pública Municipal" e os anos
   anterior, corrente e seguinte, numa consulta por UF e ano, compartilhada pelos municípios da
   mesma UF; e
   os programas do fundo a fundo inteiros, com os beneficiários por código IBGE de cada município
-  (D3). Evidência: `cmj/transferegov/coleta/alcance.py:252`, `cmj/transferegov/coleta/alcance.py:296`, `cmj/transferegov/coleta/catalogo.py:262`, `cmj/transferegov/coleta/catalogo.py:433`, `cmj/transferegov/coleta/catalogo.py:438`, `cmj/transferegov/coleta/catalogo.py:76`, `cmj/transferegov/coleta/conteudo.py:37`, `cmj/transferegov/coleta/unidade.py:145`.
+  (D3). Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorUf`, `cmj/transferegov/coleta/alcance.py::AlcanceFixo`, `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`, `cmj/transferegov/coleta/catalogo.py::Fonte.endereco`, `cmj/transferegov/coleta/conteudo.py::ConteudoDaFonte.chave`, `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 - TGV-PAB-004 [implementado] A lista `programas_propostas` é descartada na captura: um programa vira um
   registro por UF, e o hash não muda a cada proposta nova de outro município do país.
-  Evidência: `cmj/transferegov/coleta/catalogo.py:179`.
+  Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-PAB-005 [implementado] Os programas são lidos uma vez por dia: as fontes estão na unidade do
   módulo, que só roda quando a carga da fonte muda (a data de atualização do módulo, diária),
-  dentro do teto de chamadas por execução (TGV-ROT-014) (D4). Evidência: `cmj/transferegov/services/s_coleta.py:226`, `cmj/transferegov/coleta/unidade.py:82`.
+  dentro do teto de chamadas por execução (TGV-ROT-014) (D4). Evidência: `cmj/transferegov/services/s_coleta.py::ServicoDeColeta.conduzir`, `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.__init__`.
 - TGV-PAB-006 [implementado] A tela lista os programas abertos de um município monitorado, do prazo
   mais próximo ao mais distante, com programa, órgão, modalidade, janela, fim do prazo, dias
   restantes (rotulados como calculados, TGV-TEL-071; em tom de perigo até 7 dias e de aviso até
   30), se há chamamento público e os textos de descrição, critérios de seleção e observação
   recolhidos. A janela vai numa etiqueta, com um filtro por janela (D2). A tela é uma página
-  própria, ligada a partir do explorador, renderizada pelo Django sem Vue (D5). Evidência: `cmj/transferegov/services/s_programas_abertos.py:301`, `cmj/transferegov/services/s_programas_abertos.py:228`, `_templates/v8/v8/transferegov/programas_abertos.html:38`, `_templates/v8/v8/transferegov/explorador.html:10`.
+  própria, ligada a partir do explorador, renderizada pelo Django sem Vue (D5). Evidência: `cmj/transferegov/services/s_programas_abertos.py::ServicoDeProgramasAbertos.listar`, `cmj/transferegov/services/s_programas_abertos.py::ClassificadorDaJanela.prazo`, `_templates/v8/v8/transferegov/programas_abertos.html:38`, `_templates/v8/v8/transferegov/explorador.html:10`.
 - TGV-PAB-007 [implementado] O programa em que o município já tem transferência, pelo código do
   programa (`programas.md`, TGV-PRO), traz a marca "já tem transferência", que abre o explorador
   com o município e a busca pelo código; o código do programa entra na busca da transferência
-  (normalizador na versão 9) (D6). Evidência: `cmj/transferegov/services/s_programas_abertos.py:375`, `cmj/transferegov/unificado/transformador.py:330`.
+  (normalizador na versão 9) (D6). Evidência: `cmj/transferegov/services/s_programas_abertos.py::ServicoDeProgramasAbertos.transferencias`, `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas`.
 - TGV-PAB-008 [implementado] As janelas que abrem nos próximos 30 dias também aparecem, marcadas "abre
-  em" com a data (D7). Evidência: `cmj/transferegov/services/s_programas_abertos.py:209`, `cmj/transferegov/services/s_programas_abertos.py:228`.
+  em" com a data (D7). Evidência: `cmj/transferegov/services/s_programas_abertos.py::ClassificadorDaJanela`, `cmj/transferegov/services/s_programas_abertos.py::ClassificadorDaJanela.prazo`.
 
 ## Requisitos de segurança
 
 - TGV-PAB-060 [implementado] A rota da tela fica só no conjunto da troca de portal
   (`cmj/v8/urls_raiz.py`) e exige a permissão de leitura, como as outras telas do app (TGV-TEL-001 e 002):
-  anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência: `cmj/v8/urls_raiz.py:84`, `cmj/transferegov/views/v_telas.py:158`.
+  anônimo e usuário comum não a alcançam. Item da varredura: 1. Evidência: `cmj/v8/urls_raiz.py::urlpatterns`, `cmj/transferegov/views/v_telas.py::ProgramasAbertosView`.
 - TGV-PAB-061 [implementado] Descrição, critérios de seleção e observação são texto puro: escapados no
   template, sem `|safe` (TGV-ROT-022), e com CPF, e-mail e telefone mascarados na captura, antes do
   hash (TGV-ROT-023, como em `justificativas.md`). A lista de beneficiários do fundo a fundo não
   guarda nome de parlamentar nem número de emenda além do que a tela mostra. Itens da varredura: 2,
-  4 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py:179`, `_templates/v8/v8/transferegov/programas_abertos.html:59`.
+  4 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`,
+  `_templates/v8/v8/transferegov/programas_abertos.html:59`.
 - TGV-PAB-062 [implementado] Os parâmetros da tela são de listas fechadas: o município entre os
   monitorados e a janela entre as três; valor desconhecido é ignorado. Item da varredura: 4.
-  Evidência: `cmj/transferegov/services/s_programas_abertos.py:248`.
+  Evidência: `cmj/transferegov/services/s_programas_abertos.py::FiltrosDosProgramas`.
 - TGV-PAB-063 [implementado] A tela é montada num número fixo de consultas, qualquer que seja o número
   de programas, e a coleta não passa dos tetos (TGV-ROT-014). Item da varredura: 7.
-  Evidência: `cmj/transferegov/services/s_programas_abertos.py:164`.
+  Evidência: `cmj/transferegov/services/s_programas_abertos.py::RepositorioDeProgramasAbertos`.
 
 ## Riscos de segurança
 

@@ -33,20 +33,20 @@ comparação.
 
 - API-CUS-001 [observado] As listas usam `StandardPagination`: 10 itens por página, tamanho
   ajustável pelo parâmetro `page_size` até o teto de 100. (executado) `page_size=1000` devolve 100
-  itens, e página inexistente responde 404. Evidência: `sapl/api/pagination.py:8-11`,
-  `cmj/settings/drf.py:24`.
+  itens, e página inexistente responde 404. Evidência: `sapl/api/pagination.py::StandardPagination`,
+  `cmj/settings/drf.py::REST_FRAMEWORK`.
 - API-CUS-002 [observado] A resposta paginada tem `pagination` (links, página anterior e seguinte,
   índices, `total_entries`, `total_pages` e `page`) e `results`. Evidência:
-  `sapl/api/pagination.py:115-139`.
+  `sapl/api/pagination.py::StandardPagination.get_paginated_response`.
 - API-CUS-003 [observado] `get_all=true`, com qualquer caixa, desliga a paginação: a resposta é a
   lista inteira, sem envelope, dentro do teto de API-CUS-020. (executado) `get_all=1` não tem
-  efeito. Evidência: `sapl/api/pagination.py:13-17`.
+  efeito. Evidência: `sapl/api/pagination.py::StandardPagination.paginate_queryset`.
 - API-CUS-020 [implementado] Com `get_all`, a lista inteira só sai se tiver até
   `API_GET_ALL_MAX_ITEMS` itens (2.000 por padrão, configurável por variável de ambiente). Acima
   disso a resposta é 400, com a chave `get_all` pedindo filtro ou paginação. Fica sem teto quem
   tem a permissão `list_` do model listado; anônimo e conta sem essa permissão, inclusive a criada
   por login social, ficam com o teto. A contagem para até o teto, sem percorrer a tabela. Evidência:
-  `sapl/api/pagination.py:19-46`, `cmj/settings/drf.py:38-40`.
+  `sapl/api/pagination.py::StandardPagination.check_get_all_limit`, `cmj/settings/drf.py:38-40`.
 - API-CUS-021 [observado] (executado) Os maiores pedidos de `get_all` dos frontends hoje: 819 itens
   no dashboard da LOA (emendas de todas as LOAs com orçamento impositivo de uma vez) e 415 na ordem
   do dia de uma sessão, em telas públicas. O maior de todos, 21.232 documentos de uma classe em
@@ -55,7 +55,8 @@ comparação.
   `_frontend/v6/src/modules/sessao/SessaoPlenariaView.vue:122`.
 - API-CUS-004 [observado] `get_all` vale também nas actions que devolvem lista pelo mesmo
   paginador. (executado) `norma/normajuridica/destaques/?get_all=true` devolve os 17 itens.
-  Evidência: `sapl/api/pagination.py:13-17`, `autoapi/autoapi.py:705-710`.
+  Evidência: `sapl/api/pagination.py::StandardPagination.paginate_queryset`,
+  `autoapi/autoapi.py::wrapper_queryset_response_for_drf_action.__call__.wrapper`.
 - API-CUS-005 [observado] A aplicação não limita o número de requisições (throttling) em nenhuma
   rota gerada: as settings do DRF não declaram classes de throttle, e o limite por IP existente
   cobre só o login. O nginx do container também não limita `/api`. Evidência:
@@ -72,19 +73,24 @@ comparação.
 - API-CUS-006 [observado] (executado) Toda lista gerada faz 4 consultas fixas: configuração da casa,
   a da resposta condicional (API-GER-033), a contagem total e a página. A rota com visibilidade
   por registro e a requisição com `expand` não fazem a da resposta condicional (API-GER-034).
-  Evidência: `sapl/api/views.py:131-148`, `sapl/api/pagination.py:13-17`.
+  Evidência: `sapl/api/views.py::RespostaCondicionalMixin.last_modified_func`,
+  `sapl/api/pagination.py::StandardPagination.paginate_queryset`.
 - API-CUS-025 [acordado] A contagem total de cada lista e a montagem da resposta de `get_all` na
   memória ficam como estão, por decisão de 2026-11-22: a contagem é o que permite a paginação
   com total, a resposta condicional custa uma consulta (API-GER-033) e o `get_all` tem o teto de
-  API-CUS-020. Evidência: `sapl/api/pagination.py:13-17`, `sapl/api/pagination.py:19-45`.
+  API-CUS-020. Evidência: `sapl/api/pagination.py::StandardPagination.paginate_queryset`,
+  `sapl/api/pagination.py::StandardPagination.check_get_all_limit`.
 - API-CUS-007 [observado] O viewset gerado consulta `Model.objects.all()`, sem `select_related` nem
-  `prefetch_related`. Evidência: `autoapi/autoapi.py:639`.
+  `prefetch_related`. Evidência:
+  `autoapi/autoapi.py::ApiViewSetConstrutor.build_class.build.create_class.ModelApiViewSet`.
 - API-CUS-008 [observado] (executado) As consultas por item do caminho genérico vêm do campo
   `__str__`: o `__str__` do model lê objetos relacionados, uma consulta para cada um. Em
   `materia/tramitacao`, a página de 100 faz 305 consultas, e a mesma página com
-  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py:879-880`.
+  `exclude=__str__` faz 5. Evidência: `autoapi/autoapi.py::AutoapiSerializerMixin.get___str__`.
 - API-CUS-009 [observado] (executado) Consultas por página de 100 itens, sem `expand`, conforme a
-  tabela. Evidência: `autoapi/autoapi.py:639`, `autoapi/autoapi.py:879-880`.
+  tabela. Evidência:
+  `autoapi/autoapi.py::ApiViewSetConstrutor.build_class.build.create_class.ModelApiViewSet`,
+  `autoapi/autoapi.py::AutoapiSerializerMixin.get___str__`.
 
 | Rota | Linhas na tabela | Consultas | Por item | Tempo | Resposta |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +110,8 @@ comparação.
   As duas da LOA com serializer próprio, `loa/emendaloa` e `loa/registroajusteloa`, custavam 13 por
   item e, desde 2026-11-23, têm custo fixo por página, porque o queryset carrega de uma vez o que o
   serializer lê (LOA-PCC-080); as linhas delas na tabela são dessa data. Evidência:
-  `cmj/api/loa/serializers/__init__.py:24-76`, `autoapi/autoapi.py:879-880`.
+  `cmj/api/loa/serializers/__init__.py:24-76`,
+  `autoapi/autoapi.py::AutoapiSerializerMixin.get___str__`.
 
 ### `get_all` medido
 
@@ -115,7 +122,7 @@ comparação.
   chamadas feitas em sequência na ordem em que o pico cresceu. A resposta é montada inteira na
   memória antes de sair. Não foram medidas `compilacao/dispositivo` (160 mil linhas) nem
   `materia/analisesimilaridade` (600 mil), também públicas. Evidência:
-  `sapl/api/pagination.py:13-17`.
+  `sapl/api/pagination.py::StandardPagination.paginate_queryset`.
 
 | Rota | Itens | Consultas | Tempo | Resposta | Memória do processo |
 | --- | --- | --- | --- | --- | --- |
@@ -140,7 +147,8 @@ comparação.
   Quando o viewset do model expandido restringe o queryset, há mais uma consulta por objeto
   distinto (API-SER-026): 21 numa página de 40 ajustes da LOA com `expand=emendaloa`. Nas rotas da
   tabela o número de consultas não mudou com essa conferência. Evidência:
-  `autoapi/autoapi.py:1017-1053`, `autoapi/autoapi.py:868`.
+  `autoapi/autoapi.py::AutoapiSerializerMixin.get_fields`,
+  `autoapi/autoapi.py::AutoapiSerializerMixin`.
 
 | Requisição | Consultas | Tempo | Resposta |
 | --- | --- | --- | --- |
@@ -154,18 +162,19 @@ comparação.
 - API-CUS-014 [observado] (executado) Filtros e ordenação sobre colunas sem índice, em página de 1
   item: `texto__icontains` em `compilacao/dispositivo` (160 mil linhas) leva de 0,2 a 0,5 s;
   `texto__iregex`, 0,2 s; `o=?` em `materia/analisesimilaridade` (600 mil linhas), 0,2 s; a última
-  página de `materia/tramitacao`, 0,1 s. Evidência: `autoapi/autoapi.py:169-174`,
-  `autoapi/autoapi.py:188-233`.
+  página de `materia/tramitacao`, 0,1 s. Evidência:
+  `autoapi/autoapi.py::ApiFilterSetMixin.filter_o`,
+  `autoapi/autoapi.py::ApiFilterSetMixin.get_fields`.
 - API-CUS-015 [retirada] Substituída por API-CUS-022.
 - API-CUS-022 [implementado] `GET /api/schema/` guarda no cache, por uma hora, a resposta já
   convertida, uma por versão, perfil de implantação, formato e idioma. Enquanto ela está no cache, o
   esquema não é gerado nem convertido de novo, para nenhum usuário. Os parâmetros `version` e `lang`
   com valor que não muda o esquema não criam outra cópia. Evidência:
-  `sapl/api/views_schema.py:7-57`, `sapl/api/urls.py:35`.
+  `sapl/api/views_schema.py::CachedSchemaAPIView`, `sapl/api/urls.py::urlpatterns_api_doc`.
 - API-CUS-023 [observado] (executado) Sem cache, o esquema custa 10 s e 10,4 MB em YAML, o formato
   padrão: 2,1 s para gerar e 8,0 s para converter; em JSON, 1,7 s e 22,1 MB. Com cache, a resposta
   seguinte sai em menos de 0,01 s. Em `DEBUG` o cache é `DummyCache`, e o esquema é gerado a cada
-  requisição. Evidência: `sapl/api/views_schema.py:17-33`.
+  requisição. Evidência: `sapl/api/views_schema.py::CachedSchemaAPIView.get`.
 
 ### Quem usa `get_all`
 
@@ -205,7 +214,7 @@ comparação.
   `_frontend/v2018/src/stores/sync/sync.js:67-68`.
 - API-CUS-019 [observado] O maior `page_size` pedido pelos frontends é 100, o teto do servidor.
   Evidência: `_frontend/v6/src/modules/loa/pcl/PclFiltros.vue:111`,
-  `sapl/api/pagination.py:11`.
+  `sapl/api/pagination.py::StandardPagination`.
 
 ## Riscos de segurança
 

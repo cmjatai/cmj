@@ -178,6 +178,18 @@ def test_codigo_citado_em_regra_roda_so_os_testes_dessas_regras(repo):
 
 
 @pytest.mark.spec("INFRA-TST-007")
+def test_evidencia_por_simbolo_leva_aos_mesmos_testes_que_a_por_linha(repo):
+    por_linha = plano(repo, "app/codigo.py")
+
+    com_simbolo = SPEC.replace("`app/codigo.py:1`", "`app/codigo.py::Classe.metodo`")
+    com_simbolo = com_simbolo.replace("`app/codigo.py:2`", "`app/codigo.py::funcao`")
+    assert "app/codigo.py:1" not in com_simbolo and "app/codigo.py:2" not in com_simbolo
+    escrever(repo, "docs/specs/tst/cap.md", com_simbolo)
+
+    assert plano(repo, "app/codigo.py") == por_linha
+
+
+@pytest.mark.spec("INFRA-TST-007")
 def test_regra_retirada_nao_liga_arquivo_a_teste(repo):
     p = plano(repo, "app/antigo.py")
 

@@ -38,8 +38,8 @@ do Solr também sai da URL das conexões (INFRA-CEL-016).
   `cmj.videos`, que agenda o `task_pull_youtube` com `inspect()`, retorna antes da chamada quando
   o processo é um worker; o agendamento continua no gunicorn e no daphne. `ProcessoAtual`
   reconhece o worker pela linha de comando (`celery ... worker` ou `python -m celery ... worker`,
-  como o `celery multi` o sobe). Evidência: `cmj/videos/apps.py:43`, `cmj/videos/apps.py:47`,
-  `cmj/core/services/s_processo.py:23`.
+  como o `celery multi` o sobe). Evidência: `cmj/videos/apps.py::AppConfig.ready`,
+  `cmj/core/services/s_processo.py::ProcessoAtual.e_worker_do_celery`.
 - INFRA-CEL-002 [implementado] Na produção, seis nós: `tempo_real` (`cq_painelset`, 2 processos),
   `geral` (`celery` e `cq_core`, 4), `longas` (`cq_videos` e `cq_cms`, 3), `base` (`cq_base`, 3),
   `ia` (`cq_ia`, 1) e `ocr` (`cq_arq`, 2). No desenvolvimento, um nó por fila, todos com um
@@ -91,7 +91,7 @@ do Solr também sai da URL das conexões (INFRA-CEL-016).
 - INFRA-CEL-009 [implementado] Sem nenhuma das variáveis da subida, o container sobe como a
   produção: espera o banco pela URL de sempre, sobe os seis nós, o beat e 12 workers do gunicorn, e
   usa o Solr em `cmjsolr`. Variável vazia vale como ausente. Evidência: `docker/start.sh:23-24`,
-  `docker/start_celery.sh:33-35`, `docker/start_gunicorn.sh:7`, `cmj/settings/project.py:128`.
+  `docker/start_celery.sh:33-35`, `docker/start_gunicorn.sh:7`, `cmj/settings/project.py::SOLR_URL`.
 - INFRA-CEL-010 [implementado] Valor inválido numa variável da subida impede a subida: o `start.sh`
   diz qual variável e que valor ela aceita e sai com erro antes de esperar o banco, do `migrate` e
   de subir qualquer processo. Inválido é nó fora da lista do `start_celery.sh` ou repetido em
@@ -116,7 +116,7 @@ do Solr também sai da URL das conexões (INFRA-CEL-016).
   `docker/start.sh:7-23`, `docker/start.sh:38`, `docker/wait-for-pg.sh:5-6`.
 - INFRA-CEL-015 [implementado] As settings leem o `SOLR_URL` do ambiente, o mesmo que o `start.sh`
   usa para criar as coleções; sem ele, `http://solr:solr@cmjsolr:8983`. No host, com `DEBUG`,
-  continua `localhost`. Evidência: `cmj/settings/project.py:128`,
+  continua `localhost`. Evidência: `cmj/settings/project.py::SOLR_URL`,
   `cmj/settings/project.py:136-139`.
 - INFRA-CEL-016 [implementado] As conexões com o Solr levam a URL sem usuário e senha, e a
   credencial do `SOLR_URL` vai à parte, em `auth`: o pysolr e o haystack gravam a URL da conexão no
@@ -124,8 +124,8 @@ do Solr também sai da URL das conexões (INFRA-CEL-016).
   conexões do haystack e para o cliente da pesquisa de documentos. Usuário e senha com caractere
   especial vão codificados na URL (`%40` para `@`); com só o usuário, sem `:`, nenhuma
   credencial é enviada, como antes. Evidência:
-  `cmj/core/services/s_endereco_solr.py:15-41`, `cmj/settings/project.py:142-165`,
-  `sapl/protocoloadm/services/s_pesquisa.py:192-199`.
+  `cmj/core/services/s_endereco_solr.py::EnderecoDoSolr`, `cmj/settings/project.py:142-165`,
+  `sapl/protocoloadm/services/s_pesquisa.py::IndiceDeTexto.from_settings`.
 - INFRA-CEL-017 [implementado] A troca do tráfego só vale com o `nginx -t` e o `nginx -s reload`
   do host bem-sucedidos. Se um dos dois falha, o deploy devolve o arquivo do upstream ao que era,
   para a cor nova e sai com erro, sem drenar nem parar a cor ativa; os nós pesados são religados

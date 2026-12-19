@@ -49,16 +49,16 @@ quando a faixa sai da tela.
   do Django, resolvido ao montar o menu, para as telas do portal. A porta entrega também o
   painel de Acesso à Informação da faixa da marca, vazio sem fonte
   (`docs/specs/cms/acesso-informacao.md`, CMS-AIN-030).
-  Evidência: `cmj/v8/services/s_menu_item.py:7`, `cmj/v8/services/s_menu.py:170`,
-  `cmj/v8/services/s_menu.py:125`.
+  Evidência: `cmj/v8/services/s_menu_item.py::ItemMenu`, `cmj/v8/services/s_menu.py::PortaDeMenu`,
+  `cmj/v8/services/s_menu.py::MENUS`.
 - V8-SHELL-002 [implementado] `menu_para(usuario, ativo, contexto)` devolve só os itens do contexto
   que o usuário pode ver. Item sem permissão exigida aparece para todos, inclusive anônimo. Grupo
   sem filho visível some, e também o item cuja rota não existe no conjunto de rotas da requisição:
-  o menu não leva a página que não responde. Evidência: `cmj/v8/services/s_menu.py:270-295`,
-  `cmj/v8/services/s_menu.py:298`.
+  o menu não leva a página que não responde. Evidência:
+  `cmj/v8/services/s_menu.py::MenuVisivel._filtrar`, `cmj/v8/services/s_menu.py::menu_para`.
 - V8-SHELL-003 [implementado] A view informa o item ativo pelo `id`. Esse item sai com
   `aria-current="page"`, e os grupos acima dele saem abertos, também no menu do usuário
-  (V8-SHELL-024). Evidência: `cmj/v8/services/s_menu.py:290`,
+  (V8-SHELL-024). Evidência: `cmj/v8/services/s_menu.py::MenuVisivel._filtrar`,
   `_templates/v8/v8/shell/menu_itens.html:14`, `_templates/v8/v8/shell/menu_usuario_itens.html:10`.
 - V8-SHELL-004 [implementado] Sem fonte registrada na porta de menu, o menu principal só tem
   "Início", para todos. Com o `cms`, ele tem "Início" e, depois, o menu geral do site
@@ -66,8 +66,8 @@ quando a faixa sai da tela.
   `/v8/`, pelo nome da rota da página inicial (V8-SHELL-001, D5). O grupo "Demonstração", com os
   itens de `demo.md`, e o grupo "Design system", com os de `ds.md`, ficam no menu do usuário
   (V8-SHELL-024, D3). A sidebar da demonstração tem só os itens do grupo "Demonstração" (D1).
-  Evidência: `cmj/v8/services/s_menu.py:78`, `cmj/v8/services/s_menu.py:147`,
-  `cmj/v8/services/s_menu.py:35`, `cmj/v8/services/s_menu.py:125`.
+  Evidência: `cmj/v8/services/s_menu.py::MENU`, `cmj/v8/services/s_menu.py::FonteDeMenuPadrao`,
+  `cmj/v8/services/s_menu.py::MENU_DEMONSTRACAO`, `cmj/v8/services/s_menu.py::MENUS`.
 - V8-SHELL-005 [implementado] O menu principal está no cabeçalho de todo layout com shell; só o
   `minimal` não o tem. A página informa o contexto do menu (`dados_layout(..., contexto=...)`), e a
   sidebar é sempre a do contexto (D1):
@@ -79,8 +79,9 @@ quando a faixa sai da tela.
   - as páginas da demonstração usam o contexto dela; o design system não tem contexto.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:3-27`,
-  `cmj/v8/templatetags/v8_tags.py:165-175`, `cmj/v8/services/s_menu.py:245-249`,
-  `cmj/v8/views.py:43-77`, `_templates/v8/v8/shell/menu.html:2-3`.
+  `cmj/v8/templatetags/v8_tags.py::v8_menu_lateral`,
+  `cmj/v8/services/s_menu.py::MenuVisivel.tem_itens`, `cmj/v8/views.py:43-77`,
+  `_templates/v8/v8/shell/menu.html:2-3`.
 - V8-SHELL-007 [implementado] A primeira linha da sidebar é um botão com o título do contexto, em
   negrito, e uma seta (D1). Detalhes:
   - o título é o mesmo texto que a trilha da página do contexto mostra ("Administração",
@@ -92,7 +93,7 @@ quando a faixa sai da tela.
   - o cabeçalho fica com um botão de menu só, o do menu principal.
 
   Evidência: `_templates/v8/v8/layouts/app_sidebar.html:19-23`, `cmj/v8/services/s_menu.py:117-121`,
-  `cmj/v8/services/s_menu.py:241-243`, `_frontend/v8/src/css/temas/oficial/shell.css:1094-1131`, `_frontend/v8/src/css/temas/oficial/shell.css:1137-1176`.
+  `cmj/v8/services/s_menu.py::MenuVisivel.titulo`, `_frontend/v8/src/css/temas/oficial/shell.css:1094-1131`, `_frontend/v8/src/css/temas/oficial/shell.css:1137-1176`.
 - V8-SHELL-006 [implementado] A árvore da Administração é o contexto da página Administração e das
   telas do CRUD gerado, e reproduz as tabelas auxiliares do v2018. Detalhes:
   - é a junção de `cmj_sistema.html` e `menu_tabelas_auxiliares.yaml`, na ordem da página
@@ -111,7 +112,7 @@ quando a faixa sai da tela.
   - nas telas do CRUD gerado, o item ativo é `<app_label>-<model_name>`.
 
   Evidência: `cmj/v8/services/s_menu_administracao.py:1-18`, `cmj/v8/views.py:268`,
-  `cmj/v8/autocrud.py:49-55`, `cmj/v8/services/s_autocrud.py:26-30`.
+  `cmj/v8/autocrud.py::V8CrudMixin`, `cmj/v8/services/s_autocrud.py::TelasDoCrud.menu_ativo`.
 
 ### Cache do menu
 
@@ -121,7 +122,8 @@ quando a faixa sai da tela.
   item ativo. Usuários com as mesmas permissões, e a mesma parte da fonte, compartilham a entrada.
   Evidência: `_templates/v8/v8/shell/menu.html:6`.
 - V8-SHELL-011 [implementado] Mudança nas permissões de um usuário aparece no menu na requisição
-  seguinte, sem invalidação, porque o hash muda. Evidência: `cmj/v8/services/s_global.py:252`.
+  seguinte, sem invalidação, porque o hash muda. Evidência:
+  `cmj/v8/services/s_global.py::hash_permissoes`.
 - V8-SHELL-012 [implementado] O trecho em cache não contém nome, avatar, token CSRF, mensagem nem
   outro dado próprio de um usuário. Evidência: `_templates/v8/v8/shell/menu.html:6`,
   `_templates/v8/v8/layouts/_shell.html:15`.
@@ -141,8 +143,9 @@ quando a faixa sai da tela.
   "Início", na raiz do portal, `/`, como o item do menu e o brasão da faixa (D5). O último item
   não é link e tem `aria-current="page"`. A página que não declara níveis não mostra
   breadcrumbs, e o layout `landing` também não.
-  Evidência: `_templates/v8/v8/layouts/_shell.html:65`, `cmj/v8/services/s_global.py:34`,
-  `cmj/v8/views.py:80`, `cmj/v8/services/s_trilha.py:47`.
+  Evidência: `_templates/v8/v8/layouts/_shell.html:65`,
+  `cmj/v8/services/s_global.py::TRILHA_INICIO`, `cmj/v8/views.py::dados_layout`,
+  `cmj/v8/services/s_trilha.py::FonteDeTrilhaPadrao`.
 - V8-SHELL-022 [implementado] Dentro de uma zona SPA, a rota atual acrescenta seus níveis às
   breadcrumbs do servidor, a partir de `meta.breadcrumb`. Evidência:
   `_frontend/v8/src/core/ZoneOutlet.vue:31`.
@@ -168,8 +171,9 @@ quando a faixa sai da tela.
   - "Sair" é sempre a última opção.
 
   Evidência: `_templates/v8/v8/layouts/_shell.html:18-34`,
-  `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py:84`,
-  `cmj/v8/templatetags/v8_tags.py:179-183`, `_frontend/v8/src/css/temas/oficial/shell.css:752`,
+  `_templates/v8/v8/shell/menu_usuario_itens.html:5`, `cmj/v8/services/s_menu.py::MENU_USUARIO`,
+  `cmj/v8/templatetags/v8_tags.py::v8_primeiro_nome`,
+  `_frontend/v8/src/css/temas/oficial/shell.css:752`,
   `_frontend/v8/src/css/temas/oficial/shell.css:841`.
 - V8-SHELL-025 [implementado] O menu do usuário fecha como os grupos do menu do cabeçalho
   (V8-SHELL-035), em qualquer largura: ao clicar fora dele, ao abrir um grupo do menu ou o painel
@@ -303,9 +307,9 @@ quando a faixa sai da tela.
     guardada na requisição: uma miniatura por página, que o navegador reduz a 3.5rem na faixa e
     mostra com 128 px de largura no rodapé (D6).
 
-  Evidência: `cmj/v8/services/s_casa.py:17`, `cmj/v8/services/s_casa.py:33`,
-  `cmj/v8/services/s_casa.py:41`, `cmj/v8/services/s_casa.py:53`,
-  `cmj/v8/templatetags/v8_tags.py:67`, `_templates/v8/v8/layouts/_shell.html:98`.
+  Evidência: `cmj/v8/services/s_casa.py::IdentidadeDaCasa`,
+  `cmj/v8/services/s_casa.py::MiniaturaDoBrasao`, `cmj/v8/services/s_casa.py::FonteDaIdentidade`,
+  `cmj/v8/templatetags/v8_tags.py::v8_identidade`, `_templates/v8/v8/layouts/_shell.html:98`.
 
 - V8-SHELL-063 [implementado] O cadastro da casa, lido pelo `casa_cache()` em toda página (a
   faixa, a marca compacta, a marca e a localização do rodapé e o context processor do SAPL), fica
@@ -313,8 +317,9 @@ quando a faixa sai da tela.
   casa no banco: a mudança aparece na página seguinte. A chave e a invalidação ficam na classe
   `CacheDaCasaLegislativa`, ligada ao `post_save` e ao `post_delete` da `CasaLegislativa` (D7).
   O update em lote não dispara signal e não limpa o cache. Evidência:
-  `sapl/base/services/s_casa_legislativa.py:9`, `sapl/base/signals.py:112`,
-  `sapl/base/models.py:83`.
+  `sapl/base/services/s_casa_legislativa.py::CacheDaCasaLegislativa`,
+  `sapl/base/signals.py::signal_materia_materialegislativa_disable_cache`,
+  `sapl/base/models.py::CasaLegislativa.casa_cache`.
 - V8-SHELL-064 [implementado] A barra de serviço é a primeira região dos três layouts com shell,
   depois do link de pular: uma linha fina, na cor profunda do tema, que sai da tela com a rolagem
   (D8). Detalhes:
@@ -391,10 +396,11 @@ quando a faixa sai da tela.
 ## Requisitos de segurança
 
 - V8-SHELL-050 [implementado] O menu não protege nada: a URL de um item escondido responde 403 ou
-  redireciona ao login conforme a view dela. Item da varredura: 1. Evidência: `cmj/v8/views.py:173`.
+  redireciona ao login conforme a view dela. Item da varredura: 1. Evidência:
+  `cmj/v8/views.py::PaginaNaoEncontrada`.
 - V8-SHELL-051 [implementado] Com cache real, dois usuários de permissões diferentes recebem menus
   diferentes, e nenhum recebe item que não pode ver. Item da varredura: 5. Evidência:
-  `cmj/v8/services/s_global.py:252`.
+  `cmj/v8/services/s_global.py::hash_permissoes`.
 - V8-SHELL-052 [implementado] Valor de `v8_sidebar` ou `v8_modo` fora da lista válida é ignorado e
   nunca chega ao HTML. Item da varredura: 6. Evidência: `_frontend/v8/src/core/shell.js:65`.
 - V8-SHELL-053 [implementado] O link "Entrar" leva como retorno só o caminho e a query da página

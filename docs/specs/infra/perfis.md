@@ -55,29 +55,30 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
 
 - INFRA-PRF-001 [implementado] O perfil vem da variável `PERFIL_DE_IMPLANTACAO`, lida do ambiente ou,
   na falta dela, do `.env`, com os valores `completo`, `publico` e `isolado`. Sem ela nos dois, vale
-  `completo`. Evidência: `cmj/settings/perfil.py:227-274`, `cmj/settings/perfil.py:280-292`.
+  `completo`. Evidência: `cmj/settings/perfil.py::PERFIS`,
+  `cmj/settings/perfil.py::EscolhaDoPerfil`.
 - INFRA-PRF-002 [implementado] Qualquer outro valor impede a subida, inclusive o vazio e o nome
   escrito com maiúscula, acento ou espaço: nenhum processo carrega as settings, e a mensagem diz os
   valores aceitos. Um erro de digitação no valor não vira `completo`; no nome da variável, sim, porque
   ela conta como ausente. No deploy, com a variável no compose (INFRA-PRF-006), a cor nova não
-  responde ao `/ready/`, e a que está no ar continua. Evidência: `cmj/settings/perfil.py:293-297`,
-  `docker/deploy.sh:183-198`.
+  responde ao `/ready/`, e a que está no ar continua. Evidência:
+  `cmj/settings/perfil.py::EscolhaDoPerfil.perfil`, `docker/deploy.sh:183-198`.
 - INFRA-PRF-003 [implementado] O perfil é escolhido uma vez, na importação das settings. Só as
   settings, o `cmj/celery.py` e o `cmj/asgi.py` o consultam: nenhuma view, signal ou task o testa.
   Quem roda depois da carga lê o valor que as settings já trazem pronto: `MODULOS_ATIVOS`,
   `NOME_DO_PERFIL`, `TAREFAS_DA_SUBIDA`, `REDES_SOCIAIS`, `SAIDAS_EXTERNAS`, `CONTAS_POR_COMANDO` e as
-  chaves dos serviços. Evidência: `cmj/settings/perfil.py:315`,
-  `cmj/celery.py:47`, `cmj/asgi.py:25`.
+  chaves dos serviços. Evidência: `cmj/settings/perfil.py::PERFIL`, `cmj/celery.py:47`,
+  `cmj/asgi.py::ROTAS_DE_WEBSOCKET`.
 - INFRA-PRF-004 [implementado] Cada lista continua escrita inteira no arquivo de sempre, e o perfil
   entrega o recorte dela. O recorte que cita um item que a lista não tem impede a subida: renomear um
-  middleware não o devolve ao perfil que o retira. Evidência: `cmj/settings/perfil.py:33-47`,
-  `cmj/settings/apps.py:85`, `cmj/settings/auth.py:62`, `cmj/settings/middleware.py:26`,
-  `cmj/settings/project.py:180`.
+  middleware não o devolve ao perfil que o retira. Evidência: `cmj/settings/perfil.py::Recorte`,
+  `cmj/settings/apps.py::CMJ_APPS`, `cmj/settings/auth.py::AUTHENTICATION_BACKENDS`,
+  `cmj/settings/middleware.py::MIDDLEWARE`, `cmj/settings/project.py::HAYSTACK_CONNECTIONS`.
 - INFRA-PRF-005 [implementado] Módulo opcional é o app que pode faltar num perfil. O catálogo diz, só
   em texto, o que sai das settings junto com ele e o que ele acrescenta ao portal (INFRA-PRF-007). Tem
   um, o `arq`: o app `cmj.arq` e a conexão `cmjarq` do Solr. A setting `MODULOS_ATIVOS` diz quais o
   perfil tem. Evidência: `cmj/settings/perfil.py:84-125`,
-  `cmj/settings/perfil.py:200-216`, `cmj/settings/apps.py:86`.
+  `cmj/settings/perfil.py::PerfilDeImplantacao`, `cmj/settings/apps.py::MODULOS_ATIVOS`.
 - INFRA-PRF-006 [acordado] No servidor, a variável fica no bloco `environment` do compose, versionado,
   com o valor por extenso, e não no `.env` do volume `cmj_data`. As duas cores leem esse arquivo, e
   todo processo novo o relê, como os nós do Celery que o deploy religa: um valor errado ali atingiria
@@ -90,20 +91,21 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   rotas de tela, antes das do CMS; os viewsets e os serializers da API; as regras do grupo; os models
   indexados e a conexão deles; a contagem do comando `bi`; a indexação por ano, com o campo de data que
   o índice informa; e a seção da página de números. Com o módulo, o resultado é o de antes de ele ser
-  opcional. Evidência: `cmj/urls.py:82-83`, `cmj/api/views.py:42-43`, `cmj/settings/drf.py:42-50`,
-  `cmj/globalrules/map_rules.py:471-476`, `cmj/haystack.py:30-41`,
-  `cmj/core/management/commands/bi.py:34-35`,
-  `cmj/core/management/commands/update_index_by_year.py:51-63`,
-  `cmj/core/views_estatisticas.py:448-450`.
+  opcional. Evidência: `cmj/urls.py::urlpatterns_all`, `cmj/api/views.py:42-43`,
+  `cmj/settings/drf.py::AUTOAPI`, `cmj/globalrules/map_rules.py::rules_patterns`,
+  `cmj/haystack.py:30-41`, `cmj/core/management/commands/bi.py::Command.contagens_dos_modulos`,
+  `cmj/core/management/commands/update_index_by_year.py::Command.models_dos_modulos`,
+  `cmj/core/views_estatisticas.py::get_numeros`.
 - INFRA-PRF-008 [implementado] `/api/version` informa o nome do perfil, em `perfil`, e os módulos
   opcionais do servidor, em `modulos`, também a quem não entrou: o frontend é um só e precisa saber o
-  que mostrar. Evidência: `cmj/api/views.py:65-67`.
+  que mostrar. Evidência: `cmj/api/views.py::AppVersionView.get`.
 - INFRA-PRF-009 [implementado] O pytest roda no perfil que a variável pede, e cada perfil tem o próprio
   banco de teste: o nome de sempre no `completo`, e com o perfil no fim nos outros, também quando o nome
   vem de `DATABASE_TEST_NAME`. A pasta de um módulo que o perfil não tem fica fora da coleta, e teste de
   outra pasta não importa o módulo. O que só vale no `publico` é pulado nos demais, e há marcadores para
   o que só vale no `isolado` (INFRA-PRF-074) e para o que ele não tem (INFRA-PRF-078). Evidência:
-  `cmj/settings/perfil.py:218-224`, `cmj/settings/project.py:106-113`, `conftest.py:17-24`.
+  `cmj/settings/perfil.py::PerfilDeImplantacao.banco_de_teste`, `cmj/settings/project.py:106-113`,
+  `conftest.py::collect_ignore_glob`.
 
 ### Perfil `completo`
 
@@ -116,49 +118,54 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   valores de teste, as redes sociais e se há contas por comando, e confere que nada disso sumiu, mudou de valor nem
   trocou de ordem. O que entra depois não é diferença, exceto nos índices que uma conexão do Solr
   exclui. A setting que passar a depender do perfil entra no retrato antes da mudança, com o valor
-  que tinha. Evidência: `cmj/settings/perfil.py:178-198`, `cmj/settings/perfil.py:228`.
+  que tinha. Evidência: `cmj/settings/perfil.py::PerfilDeImplantacao`,
+  `cmj/settings/perfil.py::PERFIS`.
 
 ### Perfil `publico`
 
 - INFRA-PRF-020 [implementado] As settings do `publico` são as do `completo` sem o app `cmj.arq`, sem
   a conexão `cmjarq` do Solr e sem os serializers do arq. O Draft, que é outro app, fica. Evidência:
-  `cmj/settings/perfil.py:229`.
+  `cmj/settings/perfil.py::PERFIS`.
 - INFRA-PRF-021 [implementado] O `publico` sobe sem importar o arq: as telas de `/arqadmin/` e as
   rotas `/api/arq/` do módulo respondem 404, e as regras de acesso do grupo do arq não são
-  carregadas. O endereço das telas cai no CMS, que não tem página nele. Evidência: `cmj/urls.py:82-83`,
-  `cmj/api/views.py:42-43`, `cmj/globalrules/map_rules.py:471-476`, `sapl/api/urls.py:18-21`.
+  carregadas. O endereço das telas cai no CMS, que não tem página nele. Evidência:
+  `cmj/urls.py::urlpatterns_all`, `cmj/api/views.py:42-43`,
+  `cmj/globalrules/map_rules.py::rules_patterns`, `sapl/api/urls.py:18-21`.
 - INFRA-PRF-022 [implementado] Sem o módulo, o menu não mostra o ARQ nem ao superusuário, que tem
   toda permissão, até a de um app ausente: os templates recebem `modulos`, e o menu o confere antes da
   permissão. O link do Draft no menu direito continua. A página de estatísticas não traz a seção do arq
   nem soma a contagem que o comando `bi` guardou dele, como a de qualquer app que o servidor não tem,
-  e os comandos que o contam ou indexam rodam sem ele. Evidência: `cmj/context_processors.py:21-24`,
-  `_templates/v2018/navbar/navbar_restrict_arq.yaml:2`, `cmj/core/views.py:878-889`,
-  `cmj/core/views_estatisticas.py:448-450`, `cmj/core/management/commands/bi.py:34-35`,
-  `cmj/core/management/commands/update_index_by_year.py:51-63`.
+  e os comandos que o contam ou indexam rodam sem ele. Evidência:
+  `cmj/context_processors.py::modulos`, `_templates/v2018/navbar/navbar_restrict_arq.yaml:2`,
+  `cmj/core/views.py::BiView.get_global`, `cmj/core/views_estatisticas.py::get_numeros`,
+  `cmj/core/management/commands/bi.py::Command.contagens_dos_modulos`,
+  `cmj/core/management/commands/update_index_by_year.py::Command.models_dos_modulos`.
 - INFRA-PRF-023 [implementado] Trocar o perfil não altera o banco. O grupo do arq que ele já tem
   conserva usuários e permissões, inclusive as do Draft: o `post_migrate` só refaz os grupos das regras
   carregadas. As tabelas do arq também ficam, até a remoção, que é à parte. Evidência:
-  `cmj/globalrules/apps.py:54-66`, `cmj/globalrules/apps.py:78-81`.
+  `cmj/globalrules/apps.py::signal_post_migrate_update_groups_cmj.Rules._config_group`,
+  `cmj/globalrules/apps.py::signal_post_migrate_update_groups_cmj.Rules.update_groups`.
 
 ### Perfil `isolado`
 
 - INFRA-PRF-030 [implementado] O `isolado` tem todos os apps instalados, com o arq, e o
-  `ROOT_URLCONF` dele é `cmj.urls_isolado`. Evidência: `cmj/settings/perfil.py:230-232`,
-  `cmj/settings/project.py:65`.
+  `ROOT_URLCONF` dele é `cmj.urls_isolado`. Evidência: `cmj/settings/perfil.py::PERFIS`,
+  `cmj/settings/project.py::ROOT_URLCONF`.
 - INFRA-PRF-031 [implementado] No `isolado`, a troca de portal por cookie e o tratamento de erro do
-  login social não estão entre os middlewares. Evidência: `cmj/settings/perfil.py:233-236`.
+  login social não estão entre os middlewares. Evidência: `cmj/settings/perfil.py::PERFIS`.
 - INFRA-PRF-032 [implementado] No `isolado`, o único login é por e-mail e senha. Evidência:
-  `cmj/settings/perfil.py:237`.
+  `cmj/settings/perfil.py::PERFIS`.
 - INFRA-PRF-033 [implementado] No `isolado`, o projeto não entrega tarefa periódica ao beat, que fica
   só com a limpeza de resultados do próprio Celery. O beat não apaga as tarefas que o banco já
   guardava de outro perfil: o banco do `isolado` nasce novo. Evidência:
-  `cmj/settings/perfil.py:244`, `cmj/celery.py:47`, `cmj/settings/project.py:200`.
+  `cmj/settings/perfil.py::PERFIS`, `cmj/celery.py:47`,
+  `cmj/settings/project.py::CELERY_BEAT_SCHEDULER`.
 - INFRA-PRF-034 [implementado] No `isolado`, o único WebSocket é o do core: sem o do painel e sem o
-  do chat, cujos módulos nem são importados. Evidência: `cmj/settings/perfil.py:246`,
+  do chat, cujos módulos nem são importados. Evidência: `cmj/settings/perfil.py::PERFIS`,
   `cmj/asgi.py:25-41`.
 - INFRA-PRF-035 [implementado] No `isolado`, a pasta `_templates/isolado/` é lida antes das pastas do
-  v2018, inclusive da que o `TEMPLATE_MODE` acrescenta. Evidência: `cmj/settings/perfil.py:238`,
-  `cmj/settings/frontend.py:25-36`.
+  v2018, inclusive da que o `TEMPLATE_MODE` acrescenta. Evidência: `cmj/settings/perfil.py::PERFIS`,
+  `cmj/settings/frontend.py::front_version`.
 - INFRA-PRF-036 [implementado] As rotas do `isolado` são uma lista explícita, em `cmj/urls_isolado.py`:
 
   | O que é | Endereços |
@@ -174,10 +181,10 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   worker e a página `/app/` do v2018. Sem entrar, as telas levam ao login e a API responde 401. A do
   Draft abre, como no portal, e só a API dela recusa (ARQ-DFT-003). A de criar classe do arq sem
   classe pai responde 500, também como no portal. O admin do Django segue sem os models do arq, como
-  no portal (INFRA-ARQ-020). Evidência: `cmj/urls_isolado.py:59-69`.
+  no portal (INFRA-ARQ-020). Evidência: `cmj/urls_isolado.py::urlpatterns`.
 - INFRA-PRF-037 [implementado] O `isolado` não procura serviço algum fora dele: sem envio de e-mail,
   rede social, IA, YouTube, reCAPTCHA nem S3, mesmo com as chaves no ambiente (INFRA-PRF-046 a 051).
-  Evidência: `cmj/settings/perfil.py:150-170`, `cmj/settings/perfil.py:270`.
+  Evidência: `cmj/settings/perfil.py::SaidasExternas`, `cmj/settings/perfil.py::PERFIS`.
 - INFRA-PRF-038 [implementado] No `isolado`, `BASE_URL` (o endereço do site, com o protocolo) e
   `ALLOWED_HOSTS` (os hosts aceitos, separados por vírgula) são obrigatórias no ambiente. O perfil
   não sobe se faltar uma delas ou se ela estiver mal formada, e a mensagem diz qual e o formato:
@@ -187,42 +194,45 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   consulta as rotas de operação de dentro do servidor usa outro host (`127.0.0.1`, o nome do
   container), que também precisa estar em `ALLOWED_HOSTS`: fora dela, a resposta é 400. Nos outros
   perfis, `ALLOWED_HOSTS` é opcional e só acrescenta à lista, que já aceita qualquer host.
-  Evidência: `cmj/settings/perfil.py:128-146`, `cmj/settings/perfil.py:247-269`,
-  `cmj/settings/perfil.py:302-312`, `cmj/settings/project.py:35-44`.
+  Evidência: `cmj/settings/perfil.py::VariavelExigida`, `cmj/settings/perfil.py::PERFIS`,
+  `cmj/settings/perfil.py::EscolhaDoPerfil.conferir_ambiente`, `cmj/settings/project.py:35-44`.
 - INFRA-PRF-039 [implementado] As contas do `isolado` são criadas nele ou chegam importadas, sem senha e
   inativas. Nos dois casos a senha é definida lá, no servidor (INFRA-PRF-063) ou na tela de usuários, e a
   conta não entra no grupo de login social. O `createsuperuser` do Django, que a poria nele, não é o caminho
   lá. Não há recuperação de senha por e-mail. Evidência:
-  `cmj/core/services/s_habilitacao_conta.py:120-139`,
-  `cmj/core/services/s_habilitacao_conta.py:104-118`, `cmj/core/views_auth.py:133-134`.
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`,
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.nova`,
+  `cmj/core/views_auth.py::UserCrud.CreateView`.
 - INFRA-PRF-040 [implementado] A raiz do `isolado` encaminha cada um para onde ele trabalha, porque
   entrar, sair e o "Ver o site" do admin levam a ela. Nos outros perfis, sair mostra a página de
   sessão encerrada. A raiz leva: sem login, para a tela de entrar; com a permissão da tela inicial
   de um módulo opcional, para essa tela (no arq, a lista de classes, com `arq.view_arqclasse`); os
   demais, para o Draft. O catálogo diz a tela e a permissão de cada módulo. A permissão só escolhe o
-  destino: cada tela confere a dela. Evidência: `cmj/core/views_entrada.py:16-24`,
-  `cmj/settings/perfil.py:122-123`, `cmj/settings/perfil.py:272`, `cmj/settings/project.py:55`.
+  destino: cada tela confere a dela. Evidência:
+  `cmj/core/views_entrada.py::EntradaView.get_redirect_url`, `cmj/settings/perfil.py::MODULOS`,
+  `cmj/settings/perfil.py::PERFIS`, `cmj/settings/project.py::LOGOUT_REDIRECT_URL`.
 - INFRA-PRF-041 [implementado] A API do `isolado` tem as rotas geradas do Draft e dos módulos
   opcionais, a raiz que as lista, `/api/version`, `/api/auth/session`, `/api/auth/token` e
   `/api/recriar-token/<id>`, que a tela de usuários chama. Não tem o esquema nem as páginas do
   Swagger e do Redoc, que carregam arquivos de fora do servidor. Os viewsets dos outros apps são
   montados, como no portal, mas sem rota. Evidência: `cmj/urls_isolado.py:45-57`,
-  `autoapi/autoapi.py:431-446`.
+  `autoapi/autoapi.py::ApiViewSetConstrutor.router`.
 - INFRA-PRF-042 [implementado] As rotas do `cmj.core` e da API que o `isolado` tem são as do portal,
   com a mesma view e o mesmo nome, escolhidas pelo texto do padrão. Padrão que o portal não tem mais
   e app sem viewset registrado impedem a subida: mudar uma delas não a tira do `isolado` em
-  silêncio. Evidência: `cmj/urls_isolado.py:20-41`, `autoapi/autoapi.py:419-428`.
+  silêncio. Evidência: `cmj/urls_isolado.py:20-41`,
+  `autoapi/autoapi.py::ApiViewSetConstrutor.built_sets_for`.
 - INFRA-PRF-043 [implementado] `TAREFAS_DA_SUBIDA` diz que tarefas o portal agenda sozinho ao subir,
   fora do beat: hoje, a busca no YouTube. No `isolado`, nenhuma, e o broker nem é consultado.
-  Evidência: `cmj/settings/project.py:206-208`, `cmj/settings/perfil.py:245`,
-  `cmj/videos/apps.py:34-36`.
+  Evidência: `cmj/settings/project.py::TAREFAS_DA_SUBIDA`, `cmj/settings/perfil.py::PERFIS`,
+  `cmj/videos/apps.py::AppConfig.ready`.
 - INFRA-PRF-044 [implementado] Montar as rotas do `isolado` não consulta o banco, nem os tipos de
   conteúdo que o portal consulta (INFRA-GUN-003). Evidência: `cmj/urls_isolado.py:34-69`.
 - INFRA-PRF-045 [implementado] As respostas de erro do `isolado` são as do portal: 429 para o
   excesso de tentativas em `/login/` e no login da API (API-AUTH-001), 403 para a falta de permissão
   de quem entrou e a página 500 com o código do erro (INFRA-ERR-007). Muda o que a falta de permissão
   mostra nas telas (INFRA-PRF-056). Evidência: `cmj/urls_isolado.py:73-74`,
-  `cmj/core/views_acesso_negado.py:20-35`.
+  `cmj/core/views_acesso_negado.py::PaginaDeAcessoNegado`.
 
 ### Telas do `isolado`
 
@@ -241,13 +251,13 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   `_templates/isolado/base.html:63-74`,
   `_templates/isolado/crud/confirm_delete.html:9-10`,
   `_templates/isolado/crud/detail_column_widget.html:1-16`,
-  `cmj/arq/views.py:50-54`,
-  `cmj/arq/views.py:366-384`, `_templates/v2018/arq/search.html:90`.
+  `cmj/arq/views.py::ArqClasseParentMixin.title`, `cmj/arq/views.py::ArqDocDetailView`,
+  `_templates/v2018/arq/search.html:90`.
 - INFRA-PRF-054 [implementado] O menu do `isolado` só aparece a quem entrou, e cada item, a quem tem a
   permissão da tela: o menu do módulo opcional, o mesmo do portal; o Draft (`draft.list_draft`);
   Usuários (`core.list_user`); Auditoria (`base.list_appconfig`); e Administração, o admin do Django,
   a quem é da equipe. A página de um endereço que não existe também o mostra. Evidência:
-  `_templates/isolado/navbar_principal.html:1-32`, `cmj/core/templatetags/menus.py:196-199`.
+  `_templates/isolado/navbar_principal.html:1-32`, `cmj/core/templatetags/menus.py::nav_run`.
 - INFRA-PRF-055 [implementado] A tela de entrar do `isolado` pede só o e-mail e a senha, sem o botão do
   Google, o texto do primeiro acesso nem "Esqueci minha senha": ela diz que quem administra o sistema
   define outra senha. Evidência: `_templates/isolado/core/user/login_portlet.html:1-29`.
@@ -256,58 +266,61 @@ ficam nos scripts de subida ([celery.md](celery.md)), e não na peça.
   menu de quem entrou. Quem não entrou e recebe a recusa vai para o login, com o endereço pedido, sem o
   motivo: a classe arquivada e a aberta respondem igual. A recusa que vem antes de se saber quem é o
   usuário segue com o texto do portal. Evidência: `_templates/isolado/404.html:1-12`,
-  `_templates/isolado/403.html:1-12`, `cmj/core/views_acesso_negado.py:30-35`.
+  `_templates/isolado/403.html:1-12`,
+  `cmj/core/views_acesso_negado.py::PaginaDeAcessoNegado.__call__`.
 - INFRA-PRF-057 [implementado] Abrir as telas do `isolado` não põe a conta no grupo de login social.
   No portal, é o menu que o faz, ao perguntar se a conta só tem esse grupo. Evidência:
-  `_templates/isolado/navbar_principal.html:2`, `cmj/core/models.py:228-230`.
+  `_templates/isolado/navbar_principal.html:2`, `cmj/core/models.py::User`.
 - INFRA-PRF-058 [implementado] No `isolado`, os templates não recebem os dados do login social nem o
   resultado da conferência do servidor de e-mail, que deixa de ser feita a cada tela. Evidência:
-  `cmj/settings/perfil.py:239-243`, `cmj/settings/frontend.py:50`.
+  `cmj/settings/perfil.py::PERFIS`, `cmj/settings/frontend.py::TEMPLATES`.
 
 ### Contas do `isolado`
 
 - INFRA-PRF-063 [implementado] `conta_habilitar <e-mail> --acesso <acesso>`, rodado no próprio servidor,
   liga uma conta que já existe: ativa, define a senha e acrescenta os grupos do acesso. Com `--criar` e
   `--nome`, cria a conta antes. É por ele que entra a primeira pessoa, porque a tela de usuários exige
-  quem já tenha entrado. Evidência: `cmj/core/management/commands/conta_habilitar.py:39-91`,
-  `cmj/core/services/s_habilitacao_conta.py:120-146`.
+  quem já tenha entrado. Evidência: `cmj/core/management/commands/conta_habilitar.py::Command`,
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`.
 - INFRA-PRF-064 [implementado] Criar e habilitar não se confundem: sem `--criar`, o e-mail que não existe é
   recusado; com ele, o que já existe também. A comparação ignora maiúsculas, e a conta encontrada mantém
-  o e-mail como está gravado. Evidência: `cmj/core/services/s_habilitacao_conta.py:89-118`,
-  `cmj/core/services/s_habilitacao_conta.py:148-149`.
+  o e-mail como está gravado. Evidência:
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta`,
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta._com_email`.
 - INFRA-PRF-065 [implementado] Os acessos são `draft`, com o grupo "Usuário do Draft", e o nome de cada
   módulo opcional do servidor, com os grupos das regras dele; o do arq já inclui o Draft. Grupo que o
   banco ainda não tem é recusa, e não um grupo novo e sem permissão. Evidência:
   `cmj/core/services/s_habilitacao_conta.py:32-65`.
 - INFRA-PRF-066 [implementado] A conta habilitada sai do grupo de login social, se estiver nele. Os outros
   grupos e as permissões que ela já tinha ficam, e o comando mostra os grupos no fim. Evidência:
-  `cmj/core/services/s_habilitacao_conta.py:133-137`,
-  `cmj/core/management/commands/conta_habilitar.py:85-91`.
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`,
+  `cmj/core/management/commands/conta_habilitar.py::Command.habilitar`.
 - INFRA-PRF-067 [implementado] Só com `--superusuario` a conta vira superusuário e da equipe, que é quem abre
   o admin do Django. Sem a opção, o comando não dá nem tira esse poder. Evidência:
-  `cmj/core/services/s_habilitacao_conta.py:129-131`.
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`.
 - INFRA-PRF-068 [implementado] A senha é digitada duas vezes no terminal, sem aparecer, e passa pelas regras
   de senha do portal. Não há opção para ela na linha de comando, que fica no histórico e na lista de
   processos, e sem terminal o comando recusa. A senha não sai em mensagem nem em log. Evidência:
-  `cmj/core/management/commands/conta_habilitar.py:12-28`,
-  `cmj/core/services/s_habilitacao_conta.py:123`, `cmj/core/services/s_habilitacao_conta.py:140-145`.
+  `cmj/core/management/commands/conta_habilitar.py::SenhaNoTerminal`,
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`.
 - INFRA-PRF-069 [implementado] A recusa, qualquer que seja, não grava nada: nem a conta, nem a senha, nem
-  os grupos. Evidência: `cmj/core/services/s_habilitacao_conta.py:120-139`.
+  os grupos. Evidência: `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`.
 - INFRA-PRF-070 [implementado] O comando só roda no servidor que administra contas assim, o `isolado`
   (`CONTAS_POR_COMANDO`). Nos outros perfis ele recusa antes de procurar a conta. Evidência:
-  `cmj/core/services/s_habilitacao_conta.py:82-87`, `cmj/settings/perfil.py:271`,
-  `cmj/settings/project.py:212-214`.
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.exigir_servidor`,
+  `cmj/settings/perfil.py::PERFIS`, `cmj/settings/project.py:212-214`.
 - INFRA-PRF-071 [implementado] No `isolado`, `SECRET_KEY` também é obrigatória no ambiente, com 50
   caracteres ou mais, ao menos 5 diferentes, sem espaço e sem o começo `django-insecure-`. Ela é gerada no servidor, e não a
   do portal: a subida não tem como conferir isso. A mensagem de recusa não mostra o valor. Evidência:
-  `cmj/settings/perfil.py:262-268`, `cmj/settings/project.py:29`.
+  `cmj/settings/perfil.py::PERFIS`, `cmj/settings/project.py::SECRET_KEY`.
 - INFRA-PRF-072 [implementado] O `isolado` só é servido por HTTPS: `BASE_URL` com `http://` impede a subida, e,
   fora do `DEBUG`, o navegador só devolve o cookie da sessão por HTTPS. Evidência:
-  `cmj/settings/perfil.py:250-256`, `cmj/settings/project.py:50`.
+  `cmj/settings/perfil.py::PERFIS`, `cmj/settings/project.py::SESSION_COOKIE_SECURE`.
 
 - INFRA-PRF-073 [implementado] A conta habilitada recebe um token da API novo, e o que ela tinha deixa
-  de valer junto com a senha. Evidência: `cmj/core/services/s_habilitacao_conta.py:133-139`,
-  `cmj/core/services/s_token_api.py:66-72`.
+  de valer junto com a senha. Evidência:
+  `cmj/core/services/s_habilitacao_conta.py::HabilitacaoDeConta.habilitar`,
+  `cmj/core/services/s_token_api.py::TokenDaApi.trocar`.
 
 ### Tela do Draft no v6
 
@@ -331,7 +344,7 @@ O v6 não tem testes automatizados: o comportamento dele foi conferido no navega
 - INFRA-PRF-062 [implementado] O Django escreve o perfil na página do v6 e na do painel, em
   `data-perfil`: o `dist/` é o mesmo em todos os servidores, e o v6 sabe o que mostrar antes da primeira
   chamada, sem esperar o `/api/version`. Página sem o perfil conta como do portal. Evidência:
-  `_templates/v6/base_v6.html:3`, `cmj/context_processors.py:27-29`,
+  `_templates/v6/base_v6.html:3`, `cmj/context_processors.py::nome_do_perfil`,
   `_frontend/v6/src/stores/AuthStore.js:7`, `_frontend/v6/src/stores/AuthStore.js:12-14`.
 
 ### Saídas externas
@@ -342,21 +355,23 @@ O v6 não tem testes automatizados: o comportamento dele foi conferido no navega
   vazia, inclusive a que tem padrão escrito nas settings. A `SECRET_KEY` e as do certificado com que o
   servidor assina os PDFs não são de serviço externo e continuam lidas, assim como o endereço da API
   do Transferegov, que é pública e não tem chave (INFRA-PRF-051). Uma chave ou um endereço novo lido
-  sem o perfil reprova o teste. Evidência: `cmj/settings/perfil.py:159-162`, `cmj/settings/auth.py:6`,
-  `cmj/settings/email.py:8`, `cmj/settings/email.py:10-13`.
+  sem o perfil reprova o teste. Evidência: `cmj/settings/perfil.py::SaidasExternas.chave`,
+  `cmj/settings/auth.py::_chave_externa`, `cmj/settings/email.py::EMAIL_HOST`,
+  `cmj/settings/email.py:10-13`.
 - INFRA-PRF-047 [implementado] No `isolado`, o backend de e-mail é o que não envia: quem manda uma
   mensagem segue sem erro, e a mensagem se perde. A conferência do servidor de e-mail também não sai,
-  e responde que ele está disponível. Evidência: `cmj/settings/perfil.py:169-170`,
-  `cmj/settings/email.py:6`.
+  e responde que ele está disponível. Evidência: `cmj/settings/perfil.py::SaidasExternas.email`,
+  `cmj/settings/email.py::EMAIL_BACKEND`.
 - INFRA-PRF-048 [implementado] `REDES_SOCIAIS` diz as redes em que o servidor publica: as que têm
   chave. Hoje, só o Telegram. Sem a rede, salvar uma matéria ou um documento do site não marca o
   envio no registro nem enfileira a tarefa, e a tarefa que já estiver na fila não publica. O endereço
-  do site (`BASE_URL`) não entra na decisão. Evidência: `cmj/settings/auth.py:38-40`,
-  `cmj/core/signals_functions.py:205`, `cmj/core/tasks.py:48-49`.
+  do site (`BASE_URL`) não entra na decisão. Evidência: `cmj/settings/auth.py::REDES_SOCIAIS`,
+  `cmj/core/signals_functions.py::redesocial_post_function`,
+  `cmj/core/tasks.py::task_send_rede_social`.
 - INFRA-PRF-049 [implementado] Sem a chave do serviço, o portal não o consulta, em perfil nenhum: a
   resposta do reCAPTCHA conta como não confirmada, e a busca no YouTube termina sem gravar nada. A IA
-  já recusa sem a dela (GENIA-BASE-001). Evidência: `cmj/mixins.py:533-534`,
-  `cmj/videos/functions.py:28-30`, `cmj/videos/functions.py:160-162`.
+  já recusa sem a dela (GENIA-BASE-001). Evidência: `cmj/mixins.py::recaptcha_confirmado`,
+  `cmj/videos/functions.py::pull_youtube_metadata_video`, `cmj/videos/functions.py::pull_youtube`.
 - INFRA-PRF-050 [implementado] No servidor sem saída externa (`SAIDAS_EXTERNAS` falsa, no `isolado`),
   os commands que falam com um serviço de fora recusam rodar, com uma mensagem, antes de fazer
   qualquer coisa: `s3_backup`, `s3_restore`, `scrap`, `scrap_sigep`, `scrap_centi`,
@@ -364,33 +379,36 @@ O v6 não tem testes automatizados: o comportamento dele foi conferido no navega
   IA, que recusa sem a chave. O S3 precisa da recusa além da chave vazia, porque o cliente dele procura
   credenciais no ambiente por conta própria. Command novo que importe um cliente de rede e não
   recuse reprova o teste; o que chega à rede por um serviço do app não é percebido. Evidência:
-  `cmj/core/services/s_saidas_externas.py:7-17`, `cmj/settings/project.py:211`.
+  `cmj/core/services/s_saidas_externas.py::ComandoDeSaidaExterna`,
+  `cmj/settings/project.py::SAIDAS_EXTERNAS`.
 - INFRA-PRF-051 [implementado] No `isolado`, o intervalo da coleta do Transferegov é zero, qualquer que
   seja o do ambiente. A coleta não tem chave que a desligue: sem intervalo, ela não entra na agenda, e
   a tarefa que alguém agende pelo admin do Django responde "desligada", sem procurar a API. Evidência:
-  `cmj/settings/perfil.py:164-167`, `cmj/settings/transferegov.py:33-35`,
-  `cmj/transferegov/tasks/t_coleta.py:23-26`.
+  `cmj/settings/perfil.py::SaidasExternas.intervalo`,
+  `cmj/settings/transferegov.py::TRANSFEREGOV_COLETA_INTERVALO`,
+  `cmj/transferegov/tasks/t_coleta.py::ExecucaoPelaTask.executar`.
 
 ### Testes do `isolado`
 
 - INFRA-PRF-074 [implementado] O teste marcado com `perfil_isolado` só roda num pytest do perfil
   `isolado`, que pede no ambiente as variáveis que o perfil exige. Nos outros ele é pulado, e o motivo
-  diz o comando. Evidência: `conftest.py:476-502`, `pyproject.toml:41`.
+  diz o comando. Evidência: `conftest.py::MarcadoresDoPerfil`, `pyproject.toml:41`.
 - INFRA-PRF-075 [implementado] No teste marcado, o vigia de rede do pytest só deixa passar o próprio
   servidor: o loopback e o banco, o Redis e o Solr das settings, pelo endereço configurado ou pelo que
   o nome deles resolve. Outra máquina da rede privada, que os demais testes alcançam, é barrada, e a
   tentativa reprova o teste ainda que o código engula o erro. Nele, o vigia confere também três funções
   de socket que não confere nos demais (`sendmsg`, `gethostbyaddr` e `getnameinfo`). O vigia só vê os sockets do Python: o
   que sai de um processo à parte, como o conversor de PDF, quem barra é a rede do servidor. Evidência:
-  `conftest.py:243-255`, `conftest.py:269-296`, `conftest.py:504-507`.
+  `conftest.py::VigiaDeRede.so_o_servidor`, `conftest.py::VigiaDeRede`,
+  `conftest.py::MarcadoresDoPerfil.alcance`.
 - INFRA-PRF-076 [implementado] A fumaça faz, com as settings do perfil, o trabalho de quem opera o arq:
   entra pela tela, por HTTPS e com o CSRF conferido; troca a senha e sai; cria um draft, envia um PDF,
   gira e exclui página, converte para PDF/A e exclui o draft; cria, altera e exclui classe; e leva o
   arquivo do draft a um documento, altera e o exclui. A pesquisa do arq é feita por um superusuário,
   porque a tela ainda recusa o operador, como no portal. Nenhum e-mail sai, e a única coleção procurada
   no Solr é a do arq. O Solr é de mentira, e a conversão é a de verdade. Não cobre os
-  documentos do LibreOffice nem o navegador. Evidência: `cmj/arq/tests/test_fumaca_isolado.py:37-56`,
-  `cmj/arq/tests/servidor_isolado.py:19-140`.
+  documentos do LibreOffice nem o navegador. Evidência:
+  `cmj/arq/tests/test_fumaca_isolado.py::servidor`, `cmj/arq/tests/servidor_isolado.py:19-140`.
 - INFRA-PRF-077 [implementado] O trabalho no Draft, no arq e nas contas, pelas telas, só enfileira três
   tarefas: a conversão para PDF/A
   (`cq_arq`), a extração das assinaturas (`cq_core`), que salvar uma conta também pede, e a indexação no
@@ -398,11 +416,11 @@ O v6 não tem testes automatizados: o comportamento dele foi conferido no navega
   servidor não consomem ficaria parada. Ficam fora da regra a limpeza de resultados do beat
   (INFRA-PRF-033) e o que se grave ou dispare pelo admin do Django. Evidência:
   `cmj/arq/tests/test_fumaca_isolado.py:33-34`,
-  `cmj/draft/tasks.py:22`, `cmj/core/tasks.py:223`.
+  `cmj/draft/tasks.py::task_ocrmypdf`, `cmj/core/tasks.py::signed_files_extraction`.
 - INFRA-PRF-078 [implementado] O teste marcado com `portal` usa tela ou rota que só o portal tem, e é
   pulado num pytest do `isolado`. O marcador só é preciso nos testes que o degrau largo roda nesse perfil
   (INFRA-TST-019): nos apps que ele não põe no ar, as rotas respondem 404 e a suíte não roda. Evidência:
-  `conftest.py:492-502`, `cmj/core/services/testes_alcance.toml:26-37`.
+  `conftest.py::MarcadoresDoPerfil.pular`, `cmj/core/services/testes_alcance.toml:26-37`.
 
 ## Riscos de segurança
 

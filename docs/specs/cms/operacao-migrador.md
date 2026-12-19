@@ -47,152 +47,170 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
 - CMS-OPE-001 [implementado] A parte cria `ExecucaoDoMigrador` e `Divergencia`, com os campos de
   `modelo.md`, CMS-MOD-095 e 096. Eles não herdam a base dos registros do `cms`: não têm dono
   nem origem (CMS-MOD-097).
-  Evidência: `cmj/cms/models/m_migrador.py:13`, `cmj/cms/models/m_migrador.py:62`.
+  Evidência: `cmj/cms/models/m_migrador.py::ExecucaoDoMigrador`,
+  `cmj/cms/models/m_migrador.py::Divergencia`.
 - CMS-OPE-002 [implementado] A execução guarda também quem a pediu (task ou command), quantas
   páginas falharam, quantas ficaram pendentes e se houve exclusão retida.
-  Evidência: `cmj/cms/models/m_migrador.py:13`, `cmj/cms/migrador/diario.py:91`.
+  Evidência: `cmj/cms/models/m_migrador.py::ExecucaoDoMigrador`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar`.
 - CMS-OPE-003 [implementado] O resultado da execução é um destes: concluída, falhou ou versão
   antiga.
-  Evidência: `cmj/cms/models/m_migrador.py:13`.
+  Evidência: `cmj/cms/models/m_migrador.py::ExecucaoDoMigrador`.
 - CMS-OPE-004 [implementado] A divergência guarda a raiz examinada em que foi vista, além da origem
   dela. A unicidade continua por tipo e origem, garantida pelo banco.
-  Evidência: `cmj/cms/models/m_migrador.py:87`, `cmj/cms/migrador/transformacao.py:121`.
+  Evidência: `cmj/cms/models/m_migrador.py::Divergencia.Meta`,
+  `cmj/cms/migrador/transformacao.py::Relator`.
 - CMS-OPE-005 [implementado] Os dois registros só são gravados pelo migrador. O serviço de cada um
   recusa criar, alterar e excluir a qualquer usuário, e a leitura é do superusuário e do grupo
   de estrutura (`servicos.md`, tabela de quem grava; `trilhas.md`, CMS-TRI-042).
-  Evidência: `cmj/cms/services/s_migrador.py:10`.
+  Evidência: `cmj/cms/services/s_migrador.py::ServicoDoRegistroDoMigrador`.
 
 ### Execução
 
 - CMS-OPE-010 [implementado] Toda execução que não é simulação e que consegue a trava deixa um
   registro, inclusive a que falha e a que não tinha nada a gravar. A simulação não grava nada,
   nem registro de execução, nem divergência.
-  Evidência: `cmj/cms/migrador/migrador.py:189`, `cmj/cms/migrador/diario.py:91`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar`.
 - CMS-OPE-011 [implementado] A execução que falha por inteiro desfaz o que tinha gravado no conteúdo
   e deixa o registro com o resultado de falha e o nome da classe do erro, sem a mensagem.
-  Evidência: `cmj/cms/migrador/migrador.py:206`, `cmj/cms/migrador/diario.py:115`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad.executar`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar_falha`.
 - CMS-OPE-012 [implementado] A falha de uma página não muda o resultado da execução: ela conta nas
   falhas, vira divergência e as demais páginas seguem (`migrador.md`, CMS-MIG-115).
-  Evidência: `cmj/cms/migrador/migrador.py:360`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad._paginas`.
 - CMS-OPE-013 [implementado] A geração do conteúdo é a da execução anterior, mais um quando a
   execução gravou ou excluiu algo no conteúdo. Gravar só registro de execução ou divergência não
   avança a geração.
-  Evidência: `cmj/cms/migrador/diario.py:91`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar`.
 - CMS-OPE-014 [implementado] Uma peça só responde qual é a geração atual, lendo a execução mais
   recente.
-  Evidência: `cmj/cms/services/s_migrador.py:39`.
+  Evidência: `cmj/cms/services/s_migrador.py::GeracaoDoConteudo`.
 - CMS-OPE-015 [implementado] A versão do transformador em vigor é a maior entre as execuções
   registradas. A execução de código com versão menor não lê a origem nem grava conteúdo: deixa o
   registro com o resultado de versão antiga e termina.
-  Evidência: `cmj/cms/migrador/diario.py:46`, `cmj/cms/migrador/migrador.py:217`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.versao_em_vigor`,
+  `cmj/cms/migrador/migrador.py::MigradorDoSigad.executar`.
 
 ### Trava
 
 - CMS-OPE-020 [implementado] A trava é a trava consultiva do PostgreSQL, com chave fixa do `cms`,
   presa à transação da execução: é solta quando a transação termina, mesmo que o processo morra.
-  Evidência: `cmj/cms/migrador/trava.py:14`.
+  Evidência: `cmj/cms/migrador/trava.py::TravaDeExecucao.pegar`.
 - CMS-OPE-021 [implementado] Quem não consegue a trava não espera, não lê a origem, não grava nada e
   termina sem erro. O command avisa na saída que há outra execução em andamento.
-  Evidência: `cmj/cms/migrador/migrador.py:189`, `cmj/cms/management/commands/cms_migrar.py:84`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`,
+  `cmj/cms/management/commands/cms_migrar.py::Command.handle`.
 - CMS-OPE-022 [implementado] O command e a task disputam a mesma trava.
-  Evidência: `cmj/cms/migrador/migrador.py:189`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 
 ### Teto
 
 - CMS-OPE-030 [implementado] A execução da task transforma no máximo o teto configurado de páginas
   candidatas, 200 por padrão. As que sobram ficam pendentes, são contadas no registro e entram
   na execução seguinte.
-  Evidência: `cmj/cms/migrador/selecao.py:15`, `cmj/cms/migrador/migrador.py:322`.
+  Evidência: `cmj/cms/migrador/selecao.py::SelecaoDeCandidatas.escolher`,
+  `cmj/cms/migrador/migrador.py::MigradorDoSigad._destaques`.
 - CMS-OPE-031 [implementado] As seções, as capas e a exclusão por ausência não dependem do teto: são
   vistas inteiras em toda execução que não é limitada a uma página.
-  Evidência: `cmj/cms/migrador/migrador.py:255`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 - CMS-OPE-032 [implementado] A candidata que é pública no destino e deixou de ser pública na origem
   é sempre transformada na mesma execução, fora da conta do teto (`migrador.md`, CMS-MIG-122).
-  Evidência: `cmj/cms/migrador/selecao.py:15`.
+  Evidência: `cmj/cms/migrador/selecao.py::SelecaoDeCandidatas.escolher`.
 - CMS-OPE-033 [implementado] Dentro do teto, as candidatas entram pela ordem do id de origem, e a
   página que falhou não fica na frente das demais para sempre: as que nunca foram copiadas e as
   que mudaram vêm antes das que falharam na execução anterior.
-  Evidência: `cmj/cms/migrador/selecao.py:15`, `cmj/cms/migrador/diario.py:63`.
+  Evidência: `cmj/cms/migrador/selecao.py::SelecaoDeCandidatas.escolher`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.falharam`.
 
 ### Limite de exclusão
 
 - CMS-OPE-040 [implementado] O limite de exclusão de uma execução é o maior entre o percentual
   configurado das páginas de origem sigad que estão no destino, 5% por padrão, e um piso de 10
   páginas.
-  Evidência: `cmj/cms/migrador/configuracao.py:110`.
+  Evidência: `cmj/cms/migrador/configuracao.py::LimiteDeExclusao.maximo`.
 - CMS-OPE-041 [implementado] Quando as páginas a excluir passam do limite, a execução não exclui
   nenhuma página nem seção, marca a exclusão retida no registro, grava uma divergência desse
   tipo e segue com as demais mudanças.
-  Evidência: `cmj/cms/migrador/migrador.py:461`, `cmj/cms/migrador/migrador.py:471`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad._excluir_albuns`.
 - CMS-OPE-042 [implementado] A mesma regra vale para as seções, com o mesmo percentual e o mesmo
   piso sobre as seções do destino.
-  Evidência: `cmj/cms/migrador/migrador.py:480`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 - CMS-OPE-043 [implementado] A exclusão acima do limite só acontece pelo command, com a opção
   `--excluir-acima-do-limite`. A task nunca passa do limite.
-  Evidência: `cmj/cms/migrador/migrador.py:456`, `cmj/cms/management/commands/cms_migrar.py:44`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad._album`,
+  `cmj/cms/management/commands/cms_migrar.py::Command.add_arguments`.
 
 ### Divergências
 
 - CMS-OPE-050 [implementado] Ao fim da execução, as divergências vistas são gravadas: a que já
   existia passa a apontar a execução atual, e a nova é criada. Nenhuma se repete.
-  Evidência: `cmj/cms/migrador/diario.py:130`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.conciliar`.
 - CMS-OPE-051 [implementado] A divergência de uma raiz examinada que não foi vista de novo é
   apagada. A de raiz que a execução não examinou fica como está.
-  Evidência: `cmj/cms/migrador/diario.py:170`, `cmj/cms/migrador/transformacao.py:108`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao._sumiu`,
+  `cmj/cms/migrador/transformacao.py::Relator.examinando`.
 - CMS-OPE-052 [implementado] A divergência de raiz cuja origem não existe mais é apagada na
   execução sem recorte.
-  Evidência: `cmj/cms/migrador/diario.py:170`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao._sumiu`.
 - CMS-OPE-053 [implementado] As divergências que não são de uma raiz, a de página pública sob seção
   restrita e a de exclusão retida, são recalculadas por inteiro em toda execução sem recorte, com teto ou sem.
-  Evidência: `cmj/cms/migrador/diario.py:170`, `cmj/cms/migrador/transformacao.py:128`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao._sumiu`,
+  `cmj/cms/migrador/transformacao.py::Relator`.
 - CMS-OPE-054 [implementado] As seções são todas examinadas a cada execução, e por isso a
   divergência de seção é emitida mesmo quando a seção não muda. O endereço de seção que não
   pôde ser gravado é tentado de novo a cada execução.
-  Evidência: `cmj/cms/migrador/gravacao.py:164`, `cmj/cms/migrador/transformacao.py:117`.
+  Evidência: `cmj/cms/migrador/gravacao.py::GravadorDoDestino`,
+  `cmj/cms/migrador/transformacao.py::Relator`.
 
 ### Command
 
 - CMS-OPE-060 [implementado] Sem opção, o command faz a cópia incremental sem teto: transforma
   todas as candidatas.
-  Evidência: `cmj/cms/management/commands/cms_migrar.py:63`.
+  Evidência: `cmj/cms/management/commands/cms_migrar.py::Command.handle`.
 - CMS-OPE-061 [implementado] Com `--completa`, toda página é candidata, mesmo com a impressão
   digital de origem igual à guardada. A gravação continua decidida pela impressão digital da
   projeção.
-  Evidência: `cmj/cms/migrador/migrador.py:322`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad._destaques`.
 - CMS-OPE-062 [implementado] `--teto N` aplica o teto ao command. `--tipo secao` ou `--tipo pagina`
   limita a execução a um tipo, e `--pagina <id>` a uma página, pelo id do documento no sigad.
-  Evidência: `cmj/cms/management/commands/cms_migrar.py:29`, `cmj/cms/migrador/configuracao.py:65`.
+  Evidência: `cmj/cms/management/commands/cms_migrar.py::Command.add_arguments`,
+  `cmj/cms/migrador/configuracao.py::PedidoDeExecucao`.
 - CMS-OPE-063 [implementado] A execução limitada a um tipo ou a uma página não exclui por ausência e
   não recalcula as divergências que não são de raiz.
-  Evidência: `cmj/cms/migrador/configuracao.py:83`, `cmj/cms/migrador/migrador.py:255`.
+  Evidência: `cmj/cms/migrador/configuracao.py::PedidoDeExecucao.com_recorte`,
+  `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 - CMS-OPE-064 [implementado] `--simular` relata o que a execução gravaria, com as mesmas opções, e
   não pede a trava.
-  Evidência: `cmj/cms/migrador/migrador.py:189`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 - CMS-OPE-065 [implementado] `--relatorio` não executa: escreve as últimas execuções e as
   divergências em aberto, por tipo.
-  Evidência: `cmj/cms/management/commands/cms_migrar.py:114`, `cmj/cms/migrador/diario.py:71`.
+  Evidência: `cmj/cms/management/commands/cms_migrar.py::Command.relatorio`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.relatorio`.
 - CMS-OPE-066 [implementado] O command termina com código 1 quando a execução falha, quando o `cms`
   não está em somente leitura ou quando a versão do código é antiga.
-  Evidência: `cmj/cms/management/commands/cms_migrar.py:87`.
+  Evidência: `cmj/cms/management/commands/cms_migrar.py::Command.handle`.
 
 ### Task
 
 - CMS-OPE-070 [implementado] A task `task_cms_migrar` roda na fila `cq_cms`, sem argumento, e chama
   a mesma condução do command, incremental e com o teto.
-  Evidência: `cmj/cms/tasks/t_migrador.py:59`, `cmj/cms/tasks/t_migrador.py:18`.
+  Evidência: `cmj/cms/tasks/t_migrador.py::task_cms_migrar`,
+  `cmj/cms/tasks/t_migrador.py::ExecucaoPelaTask`.
 - CMS-OPE-071 [implementado] O agendamento vem da configuração `CMS_MIGRADOR_INTERVALO`, em
   segundos, 60 por padrão. Com zero, a task não é agendada e, se um agendamento antigo a
   chamar, termina sem fazer nada.
-  Evidência: `cmj/cms/migrador/configuracao.py:130`, `cmj/celery.py:39`, `cmj/cms/tasks/t_migrador.py:36`.
+  Evidência: `cmj/cms/migrador/configuracao.py::AgendaDoMigrador.entradas`, `cmj/celery.py:39`,
+  `cmj/cms/tasks/t_migrador.py::ExecucaoPelaTask.executar`.
 - CMS-OPE-072 [implementado] A task agendada expira no intervalo: com o trabalhador parado, as
   chamadas não se acumulam na fila.
-  Evidência: `cmj/cms/migrador/configuracao.py:139`.
+  Evidência: `cmj/cms/migrador/configuracao.py::AgendaDoMigrador.entradas`.
 - CMS-OPE-073 [implementado] O resultado da task não é guardado no banco de resultados do Celery: a
   execução de um minuto não grava fora das tabelas do `cms`.
-  Evidência: `cmj/cms/tasks/t_migrador.py:55`.
+  Evidência: `cmj/cms/tasks/t_migrador.py::task_cms_migrar`.
 - CMS-OPE-074 [implementado] Com o `cms` fora do estado de somente leitura, a task termina sem
   erro, sem ler a origem e sem registro, com uma linha de aviso no log.
-  Evidência: `cmj/cms/tasks/t_migrador.py:41`.
+  Evidência: `cmj/cms/tasks/t_migrador.py::ExecucaoPelaTask.executar`.
 - CMS-OPE-075 [implementado] Na produção, a fila `cq_cms` é atendida pelo nó `longas` do
   `docker/start_celery.sh`, junto de `cq_videos`, sem nó próprio; no desenvolvimento, por
   um trabalhador com um processo. A execução simultânea do migrador não depende do número de
@@ -203,14 +221,14 @@ conteúdo copiados não mudam nesta parte: continuam as seções e as páginas i
 
 - CMS-OPE-080 [implementado] A execução concluída ou de versão antiga que não gravou, não excluiu, não teve falha nem
   exclusão retida é apagada depois do prazo configurado, 7 dias por padrão. As demais ficam.
-  Evidência: `cmj/cms/migrador/diario.py:185`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.limpar`.
 - CMS-OPE-081 [implementado] A limpeza nunca apaga a execução mais recente, a mais recente da
   maior versão do transformador nem a que uma divergência aponta: a geração e a versão em
   vigor não se perdem.
-  Evidência: `cmj/cms/migrador/diario.py:185`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.limpar`.
 - CMS-OPE-082 [implementado] A limpeza é feita pela própria execução, depois de gravar o registro
   dela.
-  Evidência: `cmj/cms/migrador/migrador.py:217`.
+  Evidência: `cmj/cms/migrador/migrador.py::MigradorDoSigad.executar`.
 
 ## Requisitos de segurança
 
@@ -220,30 +238,35 @@ Modelagem feita em 2026-11-29 sobre o command e a task, pelos sete itens da varr
 - CMS-OPE-090 [implementado] A parte não cria rota HTTP. A task não recebe argumento, e as opções do
   command são número, palavra de lista fechada ou marca: nenhuma vira trecho de consulta nem
   caminho de arquivo. Item da varredura: 1.
-  Evidência: `cmj/cms/tasks/t_migrador.py:59`, `cmj/cms/management/commands/cms_migrar.py:18`.
+  Evidência: `cmj/cms/tasks/t_migrador.py::task_cms_migrar`,
+  `cmj/cms/management/commands/cms_migrar.py::Command.add_arguments`.
 - CMS-OPE-091 [implementado] O teto nunca atrasa o que tira conteúdo do público: exclusão dentro do
   limite, redução de visibilidade de seção e de página valem na mesma execução.
   Item da varredura: 1.
-  Evidência: `cmj/cms/migrador/selecao.py:15`, `cmj/cms/migrador/migrador.py:255`.
+  Evidência: `cmj/cms/migrador/selecao.py::SelecaoDeCandidatas.escolher`,
+  `cmj/cms/migrador/migrador.py::MigradorDoSigad`.
 - CMS-OPE-092 [implementado] O registro de execução, a divergência, a saída do command e o log levam
   só tipo, id, contagem e nome de classe de erro: nenhum título, endereço, nome de pessoa,
   mensagem de erro ou trecho de conteúdo. Item da varredura: 2.
-  Evidência: `cmj/cms/migrador/diario.py:115`, `cmj/cms/migrador/migrador.py:206`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar_falha`,
+  `cmj/cms/migrador/migrador.py::MigradorDoSigad.executar`.
 - CMS-OPE-093 [implementado] A chave da trava é uma constante do código: nada vindo de fora entra na
   consulta que a pede. Item da varredura: 4.
-  Evidência: `cmj/cms/migrador/trava.py:12`.
+  Evidência: `cmj/cms/migrador/trava.py::TravaDeExecucao`.
 - CMS-OPE-094 [implementado] A task não provoca envio à rede social, atualização do índice de busca
   nem aviso de sincronização, e os dois registros novos são gravados em lote, sem os sinais
   globais. Item da varredura: 5.
-  Evidência: `cmj/cms/migrador/diario.py:91`, `cmj/cms/migrador/diario.py:130`.
+  Evidência: `cmj/cms/migrador/diario.py::DiarioDeExecucao.registrar`,
+  `cmj/cms/migrador/diario.py::DiarioDeExecucao.conciliar`.
 - CMS-OPE-095 [implementado] Intervalo, teto, percentual e prazo de retenção têm padrão seguro: valor
   ausente, que não é número ou que é negativo vale o padrão; o teto mínimo é 1; o percentual
   fica entre 0 e 100. Item da varredura: 6.
-  Evidência: `cmj/cms/migrador/configuracao.py:46`.
+  Evidência: `cmj/cms/migrador/configuracao.py::ConfiguracaoDoMigrador.inteiro`.
 - CMS-OPE-096 [implementado] A execução da task tem custo limitado: teto de páginas, uma execução
   por vez (pela trava), chamada que expira e limite de tempo, depois do qual o Celery a encerra
   e a transação se desfaz. Item da varredura: 7.
-  Evidência: `cmj/cms/tasks/t_migrador.py:56`, `cmj/cms/migrador/configuracao.py:139`.
+  Evidência: `cmj/cms/tasks/t_migrador.py::task_cms_migrar`,
+  `cmj/cms/migrador/configuracao.py::AgendaDoMigrador.entradas`.
 - CMS-OPE-097 [implementado] Um teste conta as gravações por tabela numa execução da task e reprova
   qualquer gravação fora das tabelas do `cms` (`migrador.md`, CMS-MIG-130).
   Item da varredura: 1.

@@ -18,7 +18,7 @@ recuperação) está em `docs/tutorials/rag/04-chat-websocket-e-llm.md`.
 ### Configuração
 
 - GENIA-CHAT-001 [implementado] Só o chat usa `rag_system_instruction`, e responde em `text/plain`.
-  Evidência: `cmj/utils/genia/chat.py:21-22`.
+  Evidência: `cmj/utils/genia/chat.py::IAChatService`.
 - GENIA-CHAT-004 [observado] Com `DEBUG=True`, a system instruction inclui a regra da palavra-chave
   `RAGRAG`, que libera conversa técnica sobre o RAG. Evidência:
   `cmj/utils/genia/genia_system_instruction_v3.py:3-6`.
@@ -28,31 +28,35 @@ recuperação) está em `docs/tutorials/rag/04-chat-websocket-e-llm.md`.
 - GENIA-CHAT-002 [implementado] Cada mensagem consome a cota autorizada para a chave `IAChatService`,
   escolhendo a de menor `quota_diaria` com margem. O modelo da cota é o usado na conversa e fica em
   `ia_model_name`, que o `ChatManager` grava no metadata da resposta. Evidência:
-  `cmj/utils/genia/chat.py:19`, `cmj/utils/genia/chat.py:30-43`, `cmj/search/chat_manager.py:96-107`.
+  `cmj/utils/genia/chat.py::IAChatService`,
+  `cmj/utils/genia/chat.py::IAChatService.chat_send_message`,
+  `cmj/search/chat_manager.py::ChatManager.add_message_to_context`.
 - GENIA-CHAT-003 [implementado] Sem cota disponível, nenhuma conversa é aberta na API e
   `IAQuotaUnavailableError` sobe até o `ChatConsumer`, que devolve a mensagem de erro ao usuário.
-  Evidência: `cmj/utils/genia/chat.py:33`, `cmj/search/consumers.py:153`.
+  Evidência: `cmj/utils/genia/chat.py::IAChatService.chat_send_message`,
+  `cmj/search/consumers.py::ChatConsumer.receive`.
 - GENIA-CHAT-005 [implementado] Cada mensagem abre um `Chat` novo na API com o histórico recebido e
-  registra um consumo de peso 1 depois da resposta. Evidência: `cmj/utils/genia/chat.py:34-41`.
-  Teste: `cmj/search/tests/test_chat_manager.py` (`test_chat_e_criado_a_cada_mensagem_e_cota_registrada`).
+  registra um consumo de peso 1 depois da resposta. Evidência:
+  `cmj/utils/genia/chat.py::IAChatService.chat_send_message`. Teste:
+  `cmj/search/tests/test_chat_manager.py` (`test_chat_e_criado_a_cada_mensagem_e_cota_registrada`).
 
 ### Limites de uso por usuário
 
-Os valores ficam em `IAChatService` (`cmj/utils/genia/chat.py:26-28`). Quem aplica é o
-`ChatManager`, que os reexpõe com os mesmos nomes (`cmj/search/chat_manager.py:14-16`), porque a
-verificação depende de `ChatSession` e `ChatMessage`.
+Os valores ficam em `IAChatService` (`cmj/utils/genia/chat.py::IAChatService`). Quem aplica é o
+`ChatManager`, que os reexpõe com os mesmos nomes (`cmj/search/chat_manager.py::ChatManager`),
+porque a verificação depende de `ChatSession` e `ChatMessage`.
 
 - GENIA-CHAT-006 [observado] Um usuário cria no máximo 2 conversas por dia. Evidência:
-  `cmj/search/chat_manager.py:116-126`.
+  `cmj/search/chat_manager.py::ChatManager.add_message_to_context`.
 - GENIA-CHAT-007 [observado] Uma conversa aceita no máximo 8 mensagens, somando as do usuário e as do
-  modelo. Evidência: `cmj/search/chat_manager.py:134-140`.
+  modelo. Evidência: `cmj/search/chat_manager.py::ChatManager.add_message_to_context`.
 - GENIA-CHAT-008 [observado] A mensagem do usuário tem no máximo 200 caracteres. Evidência:
-  `cmj/search/consumers.py:118-125`.
+  `cmj/search/consumers.py::ChatConsumer.receive`.
 - GENIA-CHAT-009 [observado] Superusuário não tem limite de conversas nem de mensagens, e pode enviar
-  até 10000 caracteres. Evidência: `cmj/search/chat_manager.py:123`,
-  `cmj/search/chat_manager.py:135`, `cmj/search/consumers.py:119-120`.
+  até 10000 caracteres. Evidência: `cmj/search/chat_manager.py::ChatManager.add_message_to_context`,
+  `cmj/search/consumers.py::ChatConsumer.receive`.
 - GENIA-CHAT-010 [observado] Quando um superusuário conecta, a lista de modelos da API é sincronizada
-  com `IAQuota` (GENIA-BASE-012). Evidência: `cmj/search/consumers.py:51-55`.
+  com `IAQuota` (GENIA-BASE-012). Evidência: `cmj/search/consumers.py::ChatConsumer.connect`.
 
 ## Chave de cota
 

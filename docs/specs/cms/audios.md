@@ -71,32 +71,35 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
   a descrição, o texto, as datas, a visibilidade, a marca de listagem, os parlamentares ligados
   e os blocos dele, como as demais páginas. A parte de áudio vira bloco de incorporação
   (`incorporacao.md`, CMS-INC-002 a 006).
-  Evidência: `cmj/cms/migrador/origem.py:73`, `cmj/cms/migrador/transformacao.py:337`.
+  Evidência: `cmj/cms/migrador/origem.py::LeitorDaOrigem`,
+  `cmj/cms/migrador/transformacao.py::TransformadorDePagina`.
 - CMS-AUD-002 [implementado] A cópia não pede nada ao serviço de áudio nem ao da transmissão: do
   código colado só é aproveitado o endereço do `iframe`.
-  Evidência: `cmj/cms/services/s_incorporacao.py:46`.
+  Evidência: `cmj/cms/services/s_incorporacao.py::EnderecosDeIncorporacao.do_codigo`.
 - CMS-AUD-003 [implementado] A seção `radio-cmj` migra como pública, por acerto decidido, na mesma
   lista dos demais acertos de seção (`migrador.md`, CMS-MIG-053): ela só guarda a página da
   rádio, que é pública.
-  Evidência: `cmj/cms/migrador/transformacao.py:51`.
+  Evidência: `cmj/cms/migrador/transformacao.py::Acertos`.
 
 ### Página de áudio
 
 - CMS-AUD-010 [implementado] O endereço da página do tipo áudio abre a página no v8, com a tela da
   notícia: título, descrição, data de publicação, parlamentares ligados e os blocos, entre eles o
   player.
-  Evidência: `cmj/cms/views/v_pagina.py:36`, `cmj/cms/services/s_audios.py:29`.
+  Evidência: `cmj/cms/views/v_pagina.py::PaginaDoCmsView`,
+  `cmj/cms/services/s_audios.py::MontadorDoAudio`.
 - CMS-AUD-011 [implementado] A página de áudio mostra a anterior e a próxima entre as páginas de
   áudio da mesma seção que o usuário lê e que têm a marca de listagem. Não mostra relacionadas.
-  Evidência: `cmj/cms/services/s_audios.py:21`, `cmj/cms/services/s_videos.py:368`.
+  Evidência: `cmj/cms/services/s_audios.py::VizinhosDoAudio`,
+  `cmj/cms/services/s_videos.py::VizinhosDoVideo.de`.
 - CMS-AUD-012 [implementado] Na página do tipo áudio, todo bloco de incorporação sai no formato de
   áudio, baixo, qualquer que seja o host do endereço. Nas demais páginas o formato continua
   decidido pelo host (`incorporacao.md`, CMS-INC-011).
-  Evidência: `cmj/cms/services/s_audios.py:54`.
+  Evidência: `cmj/cms/services/s_audios.py::MontadorDoAudio.no_formato`.
 - CMS-AUD-013 [implementado] A página da rádio é uma página de áudio como as outras: abre no
   endereço de hoje, `/radio-cmj/ao-vivo`, e o item do menu geral e o redirecionamento que levam
   a ela continuam valendo.
-  Evidência: `cmj/cms/views/v_ligados.py:64`.
+  Evidência: `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 
 ### Lista de áudios
 
@@ -104,15 +107,19 @@ entre os de áudio, e o mesmo serviço também transmite vídeo.
   tipo áudio da própria seção que o usuário lê e que têm a marca de listagem, da publicação mais
   nova para a mais antiga, 24 por página, pelo parâmetro `page`, como a listagem de seção
   (`listagem.md`, CMS-LIS-010 a 014).
-  Evidência: `cmj/cms/services/s_listagem.py:103`, `cmj/cms/views/v_listagem.py:113`, `cmj/cms/views/v_ligados.py:63`.
+  Evidência: `cmj/cms/services/s_listagem.py::ListaDaSecao`,
+  `cmj/cms/views/v_listagem.py::ListagemDoCmsView.contexto`,
+  `cmj/cms/views/v_ligados.py::DespachoDoCms`.
 - CMS-AUD-021 [implementado] O cartão é o da listagem de seção: imagem, quando a página tem, data,
   título, que é o link para a página, descrição e parlamentares. O cartão não traz o player:
   a lista não carrega nada de outra origem.
-  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`, `cmj/cms/services/s_listagem.py:242`.
+  Evidência: `_templates/v8/v8/partials/cms/cartao.html:2`,
+  `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`.
 - CMS-AUD-022 [implementado] A tela, a paginação, a página fora do intervalo, a seção sem áudio, as
   seções abaixo, a trilha e o título do documento seguem a listagem de seção (`listagem.md`,
   CMS-LIS-013 e 020 a 026).
-  Evidência: `cmj/cms/views/v_listagem.py:117`, `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
+  Evidência: `cmj/cms/views/v_listagem.py::AudiosDoCmsView`,
+  `_templates/v8/v8/partials/cms/lista_de_noticias.html:9`.
 
 ## Requisitos de segurança
 
@@ -122,22 +129,27 @@ Modelagem feita em 2026-11-29 sobre os dois endereços, pelos sete itens da varr
 - CMS-AUD-030 [implementado] A seção e as páginas são buscadas pelos serviços delas, com o usuário
   da requisição: quem não lê recebe a resposta de endereço inexistente do v8, e a contagem de
   páginas da lista é feita sobre a mesma consulta. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_listagem.py:183`, `cmj/cms/services/s_listagem.py:119`.
+  Evidência: `cmj/cms/services/s_listagem.py::LocalizadorDeSecao.secao_de`,
+  `cmj/cms/services/s_listagem.py::ListaDaSecao.da`.
 - CMS-AUD-031 [implementado] O player é o `iframe` do bloco de incorporação, com o endereço gravado
   na cópia, `http` ou `https`, escapado como atributo e com o mesmo isolamento
   (`incorporacao.md`, CMS-INC-020 a 022). O formato de áudio só muda a altura. Itens da
   varredura: 3 e 4.
-  Evidência: `_templates/v8/v8/partials/cms/blocos.html:20`, `cmj/cms/services/s_audios.py:57`.
+  Evidência: `_templates/v8/v8/partials/cms/blocos.html:20`,
+  `cmj/cms/services/s_audios.py::MontadorDoAudio.no_formato`.
 - CMS-AUD-032 [implementado] Da requisição só é lido o parâmetro `page`, convertido para inteiro
   antes de qualquer consulta. Título, descrição e nomes saem com escape. Itens da varredura: 3
   e 4.
-  Evidência: `cmj/cms/views/v_listagem.py:54`, `_templates/v8/v8/partials/cms/cartao.html:6`.
+  Evidência: `cmj/cms/views/v_listagem.py::SecaoDoCmsView.get`,
+  `_templates/v8/v8/partials/cms/cartao.html:6`.
 - CMS-AUD-033 [implementado] A página e o cartão não mostram quem criou ou alterou o documento. Do
   parlamentar saem só o nome parlamentar e a fotografia. Item da varredura: 2.
-  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:9`, `cmj/cms/services/s_noticia.py:80`.
+  Evidência: `_templates/v8/v8/partials/cms/parlamentares.html:9`,
+  `cmj/cms/services/s_noticia.py::LigacoesDaPagina.parlamentares_de`.
 - CMS-AUD-034 [implementado] A lista e a página fazem um número fixo de consultas, e o servidor não
   faz requisição a outra origem para montar nenhuma das duas. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_listagem.py:242`, `cmj/cms/services/s_audios.py:41`.
+  Evidência: `cmj/cms/services/s_listagem.py::MontadorDaListagem.cartoes`,
+  `cmj/cms/services/s_audios.py::MontadorDoAudio.montar`.
 
 ## Desenho
 

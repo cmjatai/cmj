@@ -37,7 +37,10 @@ RE_DEF = re.compile(
     r"^(?P<tipo>-|\|)\s*\**(?P<id>[A-Z][\w-]*?-\d+)\**(?=[\s|]|$)(?P<resto>.*)$"
 )
 RE_MARCADORES = re.compile(r"\s*\[([^\]]+)\]")
-RE_EVIDENCIA = re.compile(r"`([\w./@~-]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?`")
+# Grupos: 1 arquivo, 2 linha, 3 fim do intervalo, 4 símbolo (só em arquivo Python).
+RE_EVIDENCIA = re.compile(
+    r"`([\w./@~-]+\.[A-Za-z0-9]+)(?::(\d+)(?:-(\d+))?|::([A-Za-z_][\w.]*))`"
+)
 RE_CAMPO_CAB = re.compile(r"^(" + "|".join(CABECALHO) + r"):\s*(.*)$")
 RE_CAMINHO = re.compile(r"`([^`\s]+)`")
 RE_DUVIDA = re.compile(r"^\s*(?:[-*]|#+)\s*\**D(\d+)\b", re.M)
@@ -111,6 +114,73 @@ class Spec:
     linha_cabecalho: dict = field(default_factory=dict)
     regras: list = field(default_factory=list)
     duvidas: set = field(default_factory=set)
+
+
+@dataclass(frozen=True)
+class Simbolo:
+    """Value Object: um nome que a evidência pode citar e o trecho dele no arquivo."""
+
+    nome: str
+    inicio: int
+    fim: int
+
+
+class SimbolosDoPython:
+    """Repository: os símbolos dos arquivos Python, lidos uma vez pela árvore sintática.
+
+    São símbolos todo ``def``, ``async def`` e ``class``, com os aninhados juntados por
+    ponto (``Classe.metodo``, ``funcao.interna``) e o trecho contado do primeiro
+    decorador, e a atribuição do módulo a um nome simples.
+    """
+
+    DEFINICOES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    BLOCOS = (ast.stmt, ast.ExceptHandler, ast.match_case)
+
+    def __init__(self, raiz):
+        self.raiz = Path(raiz)
+        self._por_arquivo = {}
+
+    def do_arquivo(self, rel):
+        """Os símbolos, na ordem do arquivo, ou ``None`` se ele não é Python que compila."""
+        if rel not in self._por_arquivo:
+            self._por_arquivo[rel] = self._ler(rel)
+        return self._por_arquivo[rel]
+
+    def existe(self, rel, nome):
+        return any(s.nome == nome for s in self.do_arquivo(rel) or ())
+
+    def _ler(self, rel):
+        texto = _ler_texto(self.raiz / rel) if rel.endswith(".py") else None
+        if texto is None:
+            return None
+        try:
+            arvore = ast.parse(texto)
+        except (SyntaxError, ValueError):
+            return None
+        return tuple(self._simbolos(arvore, ()))
+
+    def _simbolos(self, no, escopo):
+        for filho in ast.iter_child_nodes(no):
+            if isinstance(filho, self.DEFINICOES):
+                nomes = (*escopo, filho.name)
+                inicio = min(n.lineno for n in (filho, *filho.decorator_list))
+                yield Simbolo(".".join(nomes), inicio, filho.end_lineno)
+                yield from self._simbolos(filho, nomes)
+            elif isinstance(filho, self.BLOCOS):
+                nome = None if escopo else self._nome_atribuido(filho)
+                if nome:
+                    yield Simbolo(nome, filho.lineno, filho.end_lineno)
+                yield from self._simbolos(filho, escopo)
+
+    @staticmethod
+    def _nome_atribuido(no):
+        if isinstance(no, ast.Assign) and len(no.targets) == 1:
+            alvo = no.targets[0]
+        elif isinstance(no, ast.AnnAssign):
+            alvo = no.target
+        else:
+            return None
+        return alvo.id if isinstance(alvo, ast.Name) else None
 
 
 def prefixo(id_):
@@ -485,6 +555,7 @@ def checar(raiz, branch=None):
 def _checar_specs(raiz, specs, branch):
     achados = []
     cache_linhas = {}
+    simbolos = SimbolosDoPython(raiz)
     dono_prefixo = {}
     for spec in specs:
         for campo in CABECALHO:
@@ -533,7 +604,7 @@ def _checar_specs(raiz, specs, branch):
                 continue
             bases.add(prefixo_base(r.id))
             achados += _checar_marcadores(r, spec, branch)
-            achados += _checar_evidencia(raiz, r, cache_linhas)
+            achados += _checar_evidencia(raiz, r, cache_linhas, simbolos)
 
         if len(bases) > 1:
             achados.append(
@@ -607,7 +678,7 @@ def _checar_marcadores(r, spec, branch):
     return achados
 
 
-def _checar_evidencia(raiz, r, cache_linhas):
+def _checar_evidencia(raiz, r, cache_linhas, simbolos):
     achados = []
     evidencias = RE_EVIDENCIA.findall(r.texto)
     if not evidencias:
@@ -620,12 +691,12 @@ def _checar_evidencia(raiz, r, cache_linhas):
                 "SPEC-EVID",
                 r.arquivo,
                 r.linha,
-                f"{r.id}: sem evidência `arquivo:linha`",
+                f"{r.id}: sem evidência `arquivo.py::simbolo` ou `arquivo:linha`",
                 r.id,
             )
         )
         return achados
-    for arq, ini, fim in evidencias:
+    for arq, ini, fim, simbolo in evidencias:
         total = _linhas_arquivo(raiz, arq, cache_linhas)
         if total == -1:
             achados.append(
@@ -637,6 +708,18 @@ def _checar_evidencia(raiz, r, cache_linhas):
                     r.id,
                 )
             )
+        elif simbolo:
+            if not simbolos.existe(arq, simbolo):
+                achados.append(
+                    Achado(
+                        "SPEC-EVID",
+                        r.arquivo,
+                        r.linha,
+                        f"{r.id}: evidência {arq}::{simbolo}: o símbolo não existe "
+                        "no arquivo",
+                        r.id,
+                    )
+                )
         elif total is not None:
             ultima = int(fim or ini)
             if int(ini) < 1 or ultima > total or int(ini) > ultima:

@@ -89,39 +89,46 @@ anterior à assinatura, e parece ser a do modelo do termo, não a do termo assin
 
 - TGV-INS-001 [implementado] O catálogo ganha as fontes de detalhe da tabela "Fontes do lote", uma por
   módulo, cada uma com a fonte principal do módulo como pai. Elas são lidas na mesma unidade que a
-  fonte principal, depois dela (TGV-COL-020 e 027). Evidência: `cmj/transferegov/coleta/catalogo.py:221`, `cmj/transferegov/coleta/catalogo.py:603`.
+  fonte principal, depois dela (TGV-COL-020 e 027). Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.padrao`, `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes.com_pai`.
 - TGV-INS-002 [implementado] A fonte de detalhe consulta pelas chaves dos pais conferidos na mesma
   unidade. Quando a cópia versionada do OpenAPI tipa o filtro como texto, as chaves vão em lotes de
   até 100, separadas por vírgula, numa consulta por lote; quando o tipa de outro jeito, vai uma
   consulta por pai. Um teste reprova a fonte que usa lote num filtro que não é texto (D1).
-  Evidência: `cmj/transferegov/coleta/alcance.py:201`, `cmj/transferegov/coleta/contrato.py:58`, `cmj/transferegov/coleta/contrato.py:104`.
+  Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorPaiEmLote`,
+  `cmj/transferegov/coleta/contrato.py::ContratoOpenApi.aceita_lista`,
+  `cmj/transferegov/coleta/contrato.py::ContratoOpenApi.divergencias`.
 - TGV-INS-003 [implementado] Entram todos os pais conferidos da unidade, qualquer que seja a situação
-  deles (D2). Evidência: `cmj/transferegov/coleta/alcance.py:180`, `cmj/transferegov/coleta/unidade.py:135`.
+  deles (D2). Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorPai.valores`,
+  `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 - TGV-INS-004 [implementado] O registro de detalhe só entra se o valor do campo do pai está entre as
-  chaves consultadas; o resto é descartado e contado (TGV-COL-031). Evidência: `cmj/transferegov/coleta/alcance.py:197`.
+  chaves consultadas; o resto é descartado e contado (TGV-COL-031). Evidência:
+  `cmj/transferegov/coleta/alcance.py::AlcancePorPai.confere`.
 - TGV-INS-005 [implementado] Os campos descartados do instrumento das discricionárias são as
   contagens de dias que a fonte refaz a cada carga (`dia_expirar` e `dia_pc_atrasado`), para que o
   passar dos dias não crie versão, e os nomes de pessoas (`nm_resp_ex_proponente`,
-  `nm_resp_concedente` e `responsavel_analise_tecnica`) (D3, TGV-COL-033). Evidência: `cmj/transferegov/coleta/catalogo.py:113`.
+  `nm_resp_concedente` e `responsavel_analise_tecnica`) (D3, TGV-COL-033). Evidência:
+  `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`.
 - TGV-INS-006 [implementado] A captura de detalhe guarda a captura principal: a da fonte-pai, do mesmo
-  município, cuja chave é o valor do campo do pai. Evidência: `cmj/transferegov/models/m_coleta.py:159`, `cmj/transferegov/coleta/detalhes.py:54`.
+  município, cuja chave é o valor do campo do pai. Evidência: `cmj/transferegov/models/m_coleta.py::Captura`, `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.ligar_fonte`.
 - TGV-INS-007 [implementado] A captura principal guarda o hash dos detalhes: o SHA-256 da lista
   ordenada de fonte, chave e hash das capturas de detalhe presentes dela. Ele é refeito na mesma
   transação da unidade, depois da aplicação de todas as fontes, para as capturas principais da
-  unidade. Evidência: `cmj/transferegov/coleta/detalhes.py:18`, `cmj/transferegov/coleta/detalhes.py:76`, `cmj/transferegov/coleta/unidade.py:95`.
+  unidade. Evidência: `cmj/transferegov/coleta/detalhes.py::HashDosDetalhes`, `cmj/transferegov/coleta/detalhes.py::LigadorDeDetalhes.refazer_hashes`, `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.executar`.
 - TGV-INS-008 [implementado] As fontes de detalhe seguem sem mudança o teto por consulta, o plano, o
   orçamento e a marcação de ausência da parte 1 (TGV-COL-023 a 027 e 052 a 053).
-  Evidência: `cmj/transferegov/coleta/unidade.py:135`.
+  Evidência: `cmj/transferegov/coleta/unidade.py::ColetaDaUnidade.ler`.
 
 ### Registro unificado
 
 - TGV-INS-020 [implementado] O normalizador da fonte principal recebe, além do conteúdo, os conteúdos
   das capturas de detalhe presentes dela. Quando há mais de um registro da mesma fonte de detalhe,
-  vale o de maior chave (D6). Evidência: `cmj/transferegov/unificado/instrumento.py:24`, `cmj/transferegov/unificado/normalizadores.py:115`.
+  vale o de maior chave (D6). Evidência:
+  `cmj/transferegov/unificado/instrumento.py::Instrumento.escolher`,
+  `cmj/transferegov/unificado/normalizadores.py::Normalizador.normalizar`.
 - TGV-INS-021 [implementado] A transferência ganha os campos da tabela "Campos do instrumento na
   transferência": número do instrumento, situação do instrumento na fonte, assinatura, publicação
   e prazo da prestação de contas. O que o módulo não tem fica vazio, e a conversão segue a
-  TGV-UNI-003. Evidência: `cmj/transferegov/unificado/instrumento.py:57`, `cmj/transferegov/unificado/instrumento.py:76`, `cmj/transferegov/unificado/instrumento.py:106`, `cmj/transferegov/unificado/instrumento.py:132`, `cmj/transferegov/models/m_unificado.py:174`.
+  TGV-UNI-003. Evidência: `cmj/transferegov/unificado/instrumento.py::InstrumentoDasDiscricionarias`, `cmj/transferegov/unificado/instrumento.py::InstrumentoDasParcerias`, `cmj/transferegov/unificado/instrumento.py::InstrumentoDoFundoAFundo`, `cmj/transferegov/unificado/instrumento.py::InstrumentoDoTed`, `cmj/transferegov/models/m_unificado.py::Transferencia`.
 - TGV-INS-022 [implementado] Há quatro situações normalizadas novas:
   - aguardando prestação de contas;
   - em prestação de contas;
@@ -144,35 +151,40 @@ anterior à assinatura, e parece ser a do modelo do termo, não a do termo assin
   | Discricionárias | Proposta/Plano de Trabalho Aprovado | (não decide: o convênio não foi assinado) |
   | TED | CUMPRIMENTO_OBJETO_INICIADO | em execução |
 
-  Evidência: `cmj/transferegov/unificado/situacao.py:65`, `cmj/transferegov/unificado/normalizadores.py:162`, `cmj/transferegov/coleta/relatorio.py:138`, `cmj/transferegov/models/m_unificado.py:35`.
+  Evidência: `cmj/transferegov/unificado/situacao.py::MapaDeSituacaoDoInstrumento`, `cmj/transferegov/unificado/normalizadores.py::Normalizador.situacao_final`, `cmj/transferegov/coleta/relatorio.py::RelatorioDaColeta.linhas_das_situacoes_do_instrumento_sem_mapa`, `cmj/transferegov/models/m_unificado.py::Transferencia.Situacao`.
 - TGV-INS-023 [implementado] Nas especiais, a vigência vem do período de execução do plano de
-  trabalho (D9). Evidência: `cmj/transferegov/unificado/instrumento.py:119`.
+  trabalho (D9). Evidência: `cmj/transferegov/unificado/instrumento.py::InstrumentoDasEspeciais`.
 - TGV-INS-024 [implementado] A linha do tempo ganha dois marcos, com origem na fonte: a assinatura e o
-  prazo da prestação de contas (TGV-UNI-030). Evidência: `cmj/transferegov/unificado/eventos.py:23`.
+  prazo da prestação de contas (TGV-UNI-030). Evidência:
+  `cmj/transferegov/unificado/eventos.py::MontadorDeEventos`.
 - TGV-INS-025 [implementado] O histórico campo a campo inclui as versões das capturas de detalhe: as
   versões da captura principal e as dos detalhes são percorridas juntas, em ordem de captura, com
   desempate pelo id. A mudança que veio de uma versão de detalhe aponta para ela (TGV-UNI-040 a
   042). A primeira versão de um detalhe não gera mudança: ela completa o registro, como a primeira
   versão da captura (TGV-UNI-041). Assim, a chegada do lote não enche o histórico de mudanças
-  datadas do dia da carga, e a data real da assinatura fica no marco dela. Evidência: `cmj/transferegov/unificado/transformador.py:247`.
+  datadas do dia da carga, e a data real da assinatura fica no marco dela. Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.historico`.
 - TGV-INS-026 [implementado] A transferência também é refeita quando o hash dos detalhes da captura
-  principal difere do que ela gravou (TGV-UNI-051). Evidência: `cmj/transferegov/unificado/transformador.py:155`.
+  principal difere do que ela gravou (TGV-UNI-051). Evidência:
+  `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas.pendentes`.
 - TGV-INS-027 [implementado] O número do instrumento entra no texto de busca (TGV-TEL-015).
-  Evidência: `cmj/transferegov/unificado/transformador.py:324`.
+  Evidência: `cmj/transferegov/unificado/transformador.py::TransformadorDeCapturas`.
 - TGV-INS-028 [implementado] O normalizador passa à versão 3, e a execução seguinte refaz todas as
-  transferências (TGV-UNI-052). Evidência: `cmj/transferegov/unificado/normalizadores.py:312`.
+  transferências (TGV-UNI-052). Evidência:
+  `cmj/transferegov/unificado/normalizadores.py::RegistroDeNormalizadores`.
 
 ### Telas
 
 - TGV-INS-040 [implementado] O dossiê mostra os campos do instrumento que não estão vazios, com o
-  rótulo de cada um (TGV-TEL-040). Evidência: `cmj/transferegov/services/s_telas.py:1042`.
+  rótulo de cada um (TGV-TEL-040). Evidência:
+  `cmj/transferegov/services/s_telas.py::CamposDoDossie`.
 - TGV-INS-041 [implementado] Os tons das situações novas são:
   - aguardando prestação de contas: `aviso`;
   - em prestação de contas: `info`;
   - concluída: `neutra`;
   - contas rejeitadas: `perigo`.
 
-  O filtro e as facetas de situação mostram as quatro (TGV-TEL-012). Evidência: `cmj/transferegov/services/s_telas.py:286`.
+  O filtro e as facetas de situação mostram as quatro (TGV-TEL-012). Evidência: `cmj/transferegov/services/s_telas.py::TomDaSituacao`.
 - TGV-INS-042 [implementado] O prazo calculado considera a prestação de contas (D7). As regras que já
   existiam continuam valendo para o que não está abaixo:
 
@@ -185,7 +197,8 @@ anterior à assinatura, e parece ser a do modelo do termo, não a do termo assin
   | Em execução ou aguardando prestação de contas, com prazo da prestação de contas, depois da vigência e até o prazo | "prestação de contas até DD/MM/AAAA" | `aviso` |
   | Em execução ou aguardando prestação de contas, com prazo da prestação de contas, depois do prazo | "prestação de contas atrasada há N dias", sem o limite de um ano da D11 de `telas.md` | `perigo` |
 
-  Evidência: `cmj/transferegov/services/s_telas.py:202`, `cmj/transferegov/services/s_telas.py:251`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ClassificadorDePrazo`,
+  `cmj/transferegov/services/s_telas.py::ClassificadorDePrazo.prestacao_de_contas`.
 - TGV-INS-043 [implementado] A lista dos maiores riscos segue esta ordem:
   1. a prestação de contas atrasada;
   2. a vencida;
@@ -195,23 +208,24 @@ anterior à assinatura, e parece ser a do modelo do termo, não a do termo assin
 
   Dentro de cada nível: a atrasada de maior atraso antes; a vencida mais recente antes; a que vence
   e a que está no prazo, as mais próximas antes; e a análise parada mais antiga antes.
-  Evidência: `cmj/transferegov/services/s_telas.py:664`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas`.
 - TGV-INS-044 [implementado] O Gantt do explorador e o do dossiê mostram os marcos de assinatura e de
   prazo da prestação de contas, com a estrela e o triângulo, e os dois na legenda (D8). As formas
   são do componente `LinhaDoTempo`, que continua sem conhecer o domínio: quem o usa escolhe a forma
   de cada tipo de marco (`docs/specs/v8/componentes.md`, V8-CMP-049).
-  Evidência: `cmj/transferegov/services/s_telas.py:815`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:361`, `_frontend/v8/src/modules/transferegov/formatos.js:62`.
+  Evidência: `cmj/transferegov/services/s_telas.py::ServicoDasTelas.linha_do_gantt`, `_frontend/v8/src/componentes/LinhaDoTempo.vue:361`, `_frontend/v8/src/modules/transferegov/formatos.js:62`.
 
 ## Requisitos de segurança
 
 - TGV-INS-060 [implementado] O lote não cria rota HTTP, tela nem rota na API gerada. Os campos novos
   saem só pelas telas da parte 3, que exigem a permissão de leitura (TGV-TEL-002) e o cookie da troca de portal
-  (TGV-TEL-002). Item da varredura: 1. Evidência: `cmj/transferegov/views/v_telas.py:30`.
+  (TGV-TEL-002). Item da varredura: 1. Evidência:
+  `cmj/transferegov/views/v_telas.py::AcessoDoTransferegov`.
 - TGV-INS-061 [implementado] Nome de pessoa do instrumento não é guardado (TGV-INS-005), e a
-  transferência não ganha campo de pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py:113`, `cmj/transferegov/models/m_unificado.py:174`.
+  transferência não ganha campo de pessoa. Itens da varredura: 2 e 5. Evidência: `cmj/transferegov/coleta/catalogo.py::CatalogoDeFontes`, `cmj/transferegov/models/m_unificado.py::Transferencia`.
 - TGV-INS-062 [implementado] A lista de valores de uma consulta em lote só leva chaves de capturas
   conferidas, só com dígitos, no máximo 100 por consulta. O cliente continua recusando o filtro fora
-  do catálogo (TGV-COL-022). Item da varredura: 7. Evidência: `cmj/transferegov/coleta/alcance.py:180`, `cmj/transferegov/coleta/alcance.py:201`.
+  do catálogo (TGV-COL-022). Item da varredura: 7. Evidência: `cmj/transferegov/coleta/alcance.py::AlcancePorPai.valores`, `cmj/transferegov/coleta/alcance.py::AlcancePorPaiEmLote`.
 - TGV-INS-063 [implementado] O texto do instrumento (situação, documento publicado) é texto puro, nunca
   marcado como HTML seguro (TGV-ROT-022). Item da varredura: 4. Evidência: `_templates/v8/v8/partials/transferegov/dossie.html:10`.
 

@@ -73,24 +73,26 @@ proposta (`emendas.md`, fora do escopo).
 
 - TGV-SAL-001 [implementado] A sala de situação é uma página do v8 no layout `minimal`, em tela cheia,
   com o cabeçalho (município, fonte e data da carga, relógio e contador de alertas), os filtros e
-  as abas da tabela "Abas" (D1, D8). Evidência: `cmj/transferegov/services/s_sala.py:38`, `cmj/transferegov/views/v_telas.py:191`, `_templates/v8/v8/transferegov/sala.html:6`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:8`.
+  as abas da tabela "Abas" (D1, D8). Evidência: `cmj/transferegov/services/s_sala.py::AbaDaSala`, `cmj/transferegov/views/v_telas.py::SalaView`, `_templates/v8/v8/transferegov/sala.html:6`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:8`.
 - TGV-SAL-002 [implementado] Os filtros são os do explorador, inclusive o período, comuns a todas as
   abas e guardados no endereço; um link leva a seleção ao explorador e o explorador leva a dele à
-  sala (D2). Evidência: `cmj/transferegov/services/s_telas.py:84`, `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:9`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:356`, `_templates/v8/v8/transferegov/explorador.html:12`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:66`.
+  sala (D2). Evidência: `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta.do_get`, `_frontend/v8/src/modules/transferegov/componentes/FiltrosDasTransferencias.vue:9`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:356`, `_templates/v8/v8/transferegov/explorador.html:12`, `_frontend/v8/src/modules/transferegov/ilhas/ExploradorDeTransferencias.vue:66`.
 - TGV-SAL-003 [implementado] Todo número sai do serviço, sobre as situações normalizadas e os prazos do
   portal (D3); o Vue só desenha (TGV-TEL-077). O que é calculado é rotulado (TGV-TEL-071).
-  Evidência: `cmj/transferegov/services/s_sala.py:722`.
+  Evidência: `cmj/transferegov/services/s_sala.py::ServicoDaSala.montar`.
 - TGV-SAL-004 [implementado] Os indicadores da visão geral são os da D4, e cada um abre a carteira
   filtrada pelo que ele conta: um recorte de lista fechada no endereço (`recorte`: aprovadas, em
   análise, valor em jogo, com emenda, vigência vencida, a vencer, análise parada e prestação de
   contas atrasada), aplicado à base antes dos filtros, das facetas e dos totais, e que vale também
-  no explorador, como ficha removível. Os recortes de prazo usam o próprio classificador. Evidência: `cmj/transferegov/services/s_sala.py:166`, `cmj/transferegov/services/s_recortes.py:29`, `cmj/transferegov/services/s_recortes.py:109`, `cmj/transferegov/services/s_telas.py:564`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:385`.
+  no explorador, como ficha removível. Os recortes de prazo usam o próprio classificador. Evidência: `cmj/transferegov/services/s_sala.py::IndicadoresDaSala`, `cmj/transferegov/services/s_recortes.py::RecortesDaSelecao`, `cmj/transferegov/services/s_recortes.py::RecortesDaSelecao.aplicar`, `cmj/transferegov/services/s_telas.py::ServicoDasTelas.comum`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:385`.
 - TGV-SAL-005 [implementado] O funil conta as transferências que chegaram a cada etapa (enviada,
   decidida, aprovada, celebrada, em execução ou concluída) e mostra o tempo mediano entre uma
-  etapa e a seguinte, pelas datas registradas. Evidência: `cmj/transferegov/services/s_sala.py:262`.
+  etapa e a seguinte, pelas datas registradas. Evidência:
+  `cmj/transferegov/services/s_sala.py::FunilDaSala`.
 - TGV-SAL-006 [implementado] A concentração traz a parte do órgão líder e o índice de
   Herfindahl-Hirschman do repasse aprovado por órgão, com a faixa (desconcentrado abaixo de
-  1.500, moderado até 2.500, concentrado acima). Evidência: `cmj/transferegov/services/s_sala.py:442`.
+  1.500, moderado até 2.500, concentrado acima). Evidência:
+  `cmj/transferegov/services/s_sala.py::ConcentracaoDaSala`.
 - TGV-SAL-007 [implementado] A aba Diagnóstico segue a D5 e começa pelos achados por regra, cada um com o
   nível (crítico, atenção ou informação), o número no título e, quando há, o destino na sala: a
   aba, com o recorte ou os filtros que mostram o que ele conta. Os gatilhos do painel de origem,
@@ -98,9 +100,9 @@ proposta (`emendas.md`, fora do escopo).
   mediana do tempo em análise passa de 180 dias), vigências a vencer, concentração pela faixa do
   índice (TGV-SAL-006), a taxa de aprovação fora do padrão pela carta de controle (TGV-SAL-010),
   a parte das rejeições sem motivo registrado (a partir de 50%) e o tipo de objeto com rejeição
-  alta (TGV-SAL-012). No mesmo nível, os prazos vêm primeiro. Evidência: `cmj/transferegov/services/s_diagnostico.py:740`, `cmj/transferegov/services/s_diagnostico.py:951`, `cmj/transferegov/services/s_sala.py:764`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:8`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:391`.
+  alta (TGV-SAL-012). No mesmo nível, os prazos vêm primeiro. Evidência: `cmj/transferegov/services/s_diagnostico.py::AchadosDoDiagnostico`, `cmj/transferegov/services/s_diagnostico.py::DiagnosticoDaSala`, `cmj/transferegov/services/s_sala.py::ServicoDaSala.montar`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:8`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:391`.
 - TGV-SAL-008 [implementado] Os alertas seguem a tabela "Alertas": o contador fica no cabeçalho, e uma
-  gaveta lista os alertas por tipo, cada um abrindo o dossiê (D6). Evidência: `cmj/transferegov/services/s_sala.py:85`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:494`, `_frontend/v8/src/modules/transferegov/componentes/sala/AlertasDaSala.vue:57`.
+  gaveta lista os alertas por tipo, cada um abrindo o dossiê (D6). Evidência: `cmj/transferegov/services/s_sala.py::AlertasDaSala`, `_frontend/v8/src/modules/transferegov/ilhas/SalaDeSituacao.vue:494`, `_frontend/v8/src/modules/transferegov/componentes/sala/AlertasDaSala.vue:57`.
 - TGV-SAL-009 [implementado] O modo de apresentação segue a D7: desligado por padrão, o botão
   "Apresentar" do cabeçalho o liga e o desliga ("Parar apresentação"). Ligado, a sala troca de
   aba a cada 60 s, na ordem das abas, e cada troca, pelo rodízio ou por quem olha, recomeça a
@@ -115,35 +117,40 @@ proposta (`emendas.md`, fora do escopo).
   ano com menos de 3 decididas fica fora, citado. Os sinais seguem as regras de Western Electric
   da D5 (um ponto além de 3σ; dois de três seguidos além de 2σ, do mesmo lado; oito seguidos do
   mesmo lado da média), com o lado, os anos e o ponto em destaque (abaixo, em perigo; acima, em
-  sucesso); os números ficam numa tabela. Evidência: `cmj/transferegov/services/s_diagnostico.py:532`, `cmj/transferegov/services/s_diagnostico.py:589`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:57`.
+  sucesso); os números ficam numa tabela. Evidência: `cmj/transferegov/services/s_diagnostico.py::RegrasDeWesternElectric`, `cmj/transferegov/services/s_diagnostico.py::CartaDeControleP`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:57`.
 - TGV-SAL-011 [implementado] As causas prováveis de rejeição (o grupo "rejeitada ou cancelada" do
   portal) saem do motivo registrado, procurado nesta ordem: o parecer (o da análise que rejeitou,
   senão o da última com parecer), a situação na fonte e a situação do portal (cancelada, contas
   rejeitadas). O motivo é a primeira classe de uma lista fechada com um termo no texto; parecer
   sem termo conhecido é "outro motivo", e sem nada, "sem motivo registrado", que fica por último.
   Cada motivo traz a quantidade, a parte, a base e até 5 exemplos, o parecer primeiro, com o trecho
-  em volta do termo, como texto. Evidência: `cmj/transferegov/services/s_diagnostico.py:305`, `cmj/transferegov/services/s_diagnostico.py:328`, `cmj/transferegov/services/s_diagnostico.py:354`, `cmj/transferegov/services/s_diagnostico.py:56`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:147`.
+  em volta do termo, como texto. Evidência: `cmj/transferegov/services/s_diagnostico.py::ClassificadorDeMotivo`, `cmj/transferegov/services/s_diagnostico.py::PareceresDasRejeitadas`, `cmj/transferegov/services/s_diagnostico.py::CausasDeRejeicao`, `cmj/transferegov/services/s_diagnostico.py::TrechoDoTexto`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:147`.
 - TGV-SAL-012 [implementado] A rejeição por tipo de objeto: cada decidida ganha um tipo pelos termos do
   objeto (lista fechada, com "outros objetos" no fim), e cada tipo traz as decididas, as
   rejeitadas e a taxa, contra a do conjunto; o tipo com pelo menos 5 decididas e 15 pontos acima
-  dela é destacado. Evidência: `cmj/transferegov/services/s_diagnostico.py:192`, `cmj/transferegov/services/s_diagnostico.py:354`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:207`.
+  dela é destacado. Evidência: `cmj/transferegov/services/s_diagnostico.py::TiposDeObjeto`, `cmj/transferegov/services/s_diagnostico.py::CausasDeRejeicao`, `_frontend/v8/src/modules/transferegov/componentes/sala/DiagnosticoDaSala.vue:207`.
 - TGV-SAL-013 [implementado] Na visão geral, o funil usa o tipo `funil` do design system, e os eixos dos
   módulos, o tipo `radar` (D9), além da tabela: cada eixo vai de 0 a 100, volume e valor em
   relação ao maior módulo, aprovação e execução em percentual, e regularidade sobre os anos do
-  período da seleção, do primeiro ao último com transferência. Evidência: `cmj/transferegov/services/s_sala.py:404`, `_frontend/v8/src/modules/transferegov/componentes/sala/VisaoGeralDaSala.vue:73`, `_frontend/v8/src/modules/transferegov/componentes/sala/VisaoGeralDaSala.vue:144`.
+  período da seleção, do primeiro ao último com transferência. Evidência: `cmj/transferegov/services/s_sala.py::ModulosDaSala.radar`, `_frontend/v8/src/modules/transferegov/componentes/sala/VisaoGeralDaSala.vue:73`, `_frontend/v8/src/modules/transferegov/componentes/sala/VisaoGeralDaSala.vue:144`.
 
 ## Requisitos de segurança
 
 - TGV-SAL-060 [implementado] As duas rotas ficam só no conjunto da troca de portal e exigem a
   permissão de leitura, como as outras telas do app (TGV-TEL-001 e 002). Item da varredura: 1.
-  Evidência: `cmj/v8/urls_raiz.py:90`, `cmj/transferegov/views/v_telas.py:191`, `cmj/transferegov/views/v_telas.py:216`.
+  Evidência: `cmj/v8/urls_raiz.py::urlpatterns`, `cmj/transferegov/views/v_telas.py::SalaView`,
+  `cmj/transferegov/views/v_telas.py::SalaJsonView`.
 - TGV-SAL-061 [implementado] A sala só mostra campos que as outras telas já mostram: nada de dado
   pessoal, e os textos da fonte (objeto, parecer) como texto puro (TGV-ROT-022 e 023). Itens da
-  varredura: 2, 4 e 5. Evidência: `cmj/transferegov/services/s_sala.py:85`, `cmj/transferegov/services/s_sala.py:666`.
+  varredura: 2, 4 e 5. Evidência: `cmj/transferegov/services/s_sala.py::AlertasDaSala`,
+  `cmj/transferegov/services/s_sala.py::ServicoDaSala`.
 - TGV-SAL-062 [implementado] Os parâmetros são os do explorador, de listas fechadas ou convertidos
-  (TGV-TEL-012). Item da varredura: 4. Evidência: `cmj/transferegov/services/s_telas.py:84`, `cmj/transferegov/services/s_sala.py:38`.
+  (TGV-TEL-012). Item da varredura: 4. Evidência:
+  `cmj/transferegov/services/s_telas.py::FiltrosDaConsulta.do_get`,
+  `cmj/transferegov/services/s_sala.py::AbaDaSala`.
 - TGV-SAL-063 [implementado] O JSON da sala é montado num número fixo de consultas agregadas,
-  qualquer que seja a seleção, e a carteira é paginada. Item da varredura: 7. Evidência: `cmj/transferegov/services/s_sala.py:722`.
+  qualquer que seja a seleção, e a carteira é paginada. Item da varredura: 7. Evidência:
+  `cmj/transferegov/services/s_sala.py::ServicoDaSala.montar`.
 - TGV-SAL-064 [implementado] O modo de apresentação pede o JSON só quando a aba à vista muda ou a
   cada 5 minutos, um pedido por vez (o anterior é cancelado); com a página escondida, não troca de
   aba nem pede nada, e a atualização vencida é feita uma vez quando ela volta. Item da varredura:

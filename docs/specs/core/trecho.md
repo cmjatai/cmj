@@ -43,13 +43,13 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
     `core.Cep.None`.
   - Os 1.688 trechos com CEP tinham o número no `search`, e só por causa dos FIXME.
 - **A busca da listagem:** o campo `q` dividia o texto em palavras sem acento e exigia todas no
-  `search` (`sapl/crud/base.py:609-623`). O `TrechoJsonSearchView` fazia o mesmo.
+  `search` (`sapl/crud/base.py::CrudListView.get_queryset`). O `TrechoJsonSearchView` fazia o mesmo.
 - **As permissões:** o `CrudAux` declara `base.view_tabelas_auxiliares`, mas as views do trecho só
   exigiam as do model, `core.<ação>_trecho`.
 - **O padrão da `EmendaLoa`:** índice GIN trigram sobre `search`
-  (`cmj/loa/models/m_emendaloa.py:273-278`) e filtro `search__unaccent__icontains`
-  (`cmj/loa/forms/f_emendaloa.py:981-990`). O filtro compara `UPPER(UNACCENT(search))`, e o
-  `EXPLAIN` no banco de dev é `Seq Scan`: o índice não é usado.
+  (`cmj/loa/models/m_emendaloa.py::EmendaLoa.Meta`) e filtro `search__unaccent__icontains`
+  (`cmj/loa/forms/f_emendaloa.py::EmendaLoaFilterSet.filter_search`). O filtro compara
+  `UPPER(UNACCENT(search))`, e o `EXPLAIN` no banco de dev é `Seq Scan`: o índice não é usado.
 
 ## Regras
 
@@ -57,12 +57,12 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 
 - CORE-TRE-001 [implementado] Relação múltipla citada no `fields_search` entra no `search` pelos
   seus itens, como os números de CEP do trecho, e não pelo texto do manager. Evidência:
-  `cmj/mixins.py:423-444`.
+  `cmj/mixins.py::CmjSearchMixin`.
 - CORE-TRE-002 [implementado] Quando a relação muda, por qualquer lado, o `search` do registro é
   refeito, porque o `save` roda antes dela na criação e antes da nova na alteração. A gravação é
   só do `search`, por `update`, sem os signals do `save`. Evidência: `cmj/mixins.py:447-486`.
 - CORE-TRE-003 [implementado] O `fields_search` do trecho inclui a UF do município, que o
-  `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py:598`.
+  `str(trecho)` dos FIXME trazia. Evidência: `cmj/core/models.py::Trecho.fields_search`.
 - CORE-TRE-004 [implementado] A busca textual padrão no `search` divide o texto em palavras, tira
   os acentos e exige cada palavra. Detalhes:
   - a comparação é `UPPER(search) LIKE`, e o índice trigram do model é sobre `UPPER(search)`,
@@ -72,9 +72,9 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
     migrada (D3).
 
   Evidência: `cmj/mixins.py:489-509`, `cmj/core/forms.py:183-207`,
-  `cmj/core/models.py:635-640`, `cmj/settings/drf.py:72`.
+  `cmj/core/models.py::Trecho.Meta`, `cmj/settings/drf.py::AUTOCRUD`.
 - CORE-TRE-005 [implementado] A busca de endereços do cerimonial usa a mesma busca textual.
-  Evidência: `cmj/core/views.py:185`.
+  Evidência: `cmj/core/views.py::TrechoJsonSearchView.get_queryset`.
 
 ### Telas
 
@@ -91,39 +91,40 @@ legado cuidavam, o CEP dentro do `search`, foi para o `CmjSearchMixin`, e a busc
 - CORE-TRE-012 [implementado] Nenhuma view do trecho grava o `search` à mão. As views padrão do CRUD
   gerado e as do `CrudAux` bastam, e o `TrechoCrud` do legado perdeu as `CreateView` e
   `UpdateView` dos FIXME.
-  Evidência: `cmj/core/views.py:124-143`.
+  Evidência: `cmj/core/views.py::TrechoCrud`.
 - CORE-TRE-014 [implementado] O form do trecho enviado vazio, ou sem uma relação obrigatória, volta
   com os erros dos campos, sem erro do servidor. A causa era do legado: o `CmjCleanMixin.clean()`
   lia pelo nome os campos do `unique_together`, e a relação obrigatória ainda vazia (o
   `municipio`) levantava `RelatedObjectDoesNotExist`; ele passa a ler o valor guardado (o id). A
   regra de unicidade com valor nulo não muda para os models que ainda dependem dele, e a do trecho
-  passou à CORE-TRE-015. Evidência: `cmj/mixins.py:294-317`.
+  passou à CORE-TRE-015. Evidência: `cmj/mixins.py::CmjCleanMixin.clean`.
 - CORE-TRE-015 [implementado] Só existe um trecho para cada combinação de município, região,
   distrito, bairro, logradouro, tipo, lado e números, e o campo vazio conta como valor. A regra é
   uma `UniqueConstraint` com `nulls_distinct=False`, no lugar do `unique_together` com o
   `CmjCleanMixin`. O banco a garante (`UNIQUE NULLS NOT DISTINCT`, migration `0012` do `core`), e
   ela vale também na validação: o form do v8 recusa com o erro do form, e a API gerada com 400,
-  pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py:613-632`,
+  pelo validador que o DRF tira da restrição. Evidência: `cmj/core/models.py::Trecho.Meta`,
   `cmj/core/migrations/0012_alter_trecho_unique_together_and_more.py:1-35`.
 - CORE-TRE-013 [implementado] A rota do `TrechoCrud` continua no ar, em `/sistema/core/trecho`,
   com e sem a troca de portal, e o comentário padrão dela aponta as telas do v8. O link do menu da
   direita do v2018 leva à tela do v8 com a troca de portal e à do legado sem ela; o das tabelas
   auxiliares leva só ao legado (D6). Evidência:
-  `cmj/core/urls.py:155-157`, `_templates/v2018/base_menu_right.html:57-58`,
+  `cmj/core/urls.py::urlpatterns`, `_templates/v2018/base_menu_right.html:57-58`,
   `_templates/v2018/cmj_sistema.html:10`.
 
 ## Requisitos de segurança
 
 - CORE-TRE-020 [implementado] As telas exigem as permissões que o legado exigia, as do model
   (`core.list_trecho`, `detail_`, `add_`, `change_`, `delete_`). Anônimo vai ao login, e quem só
-  consulta não cria nem altera. Item da varredura: 1. Evidência: `autocrud/autocrud.py:297-308`.
+  consulta não cria nem altera. Item da varredura: 1. Evidência:
+  `autocrud/autocrud.py::CrudBaseMixin`.
 - CORE-TRE-021 [implementado] Sem a troca de portal, nenhuma página do v2018 mostra link para
   tela que não responde: o link vai ao legado, e o caminho do v8 não é tela nenhuma. Item da
   varredura: 1. Evidência:
   `_templates/v2018/base_menu_right.html:58`, `_templates/v2018/cmj_sistema.html:10`.
 - CORE-TRE-022 [implementado] A busca textual não monta SQL com o texto. As palavras vão como
   parâmetro do `LIKE`, e `%` e `_` valem como texto, não como curinga. Item da varredura: 4.
-  Evidência: `cmj/mixins.py:502-509`.
+  Evidência: `cmj/mixins.py::BuscaTextual`.
 
 Itens 2, 3, 5, 6 e 7 da varredura: a tela mostra o que o layout cita, sem dado pessoal; não há
 arquivo; o `update` do `search` não passa pela auditoria, como todo índice; e a única configuração

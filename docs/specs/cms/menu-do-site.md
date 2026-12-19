@@ -56,59 +56,64 @@ navegação aceita endereço externo.
 - CMS-MEN-001 [implementado] O v8 tem uma porta de menu para o menu principal e para o painel de
   Acesso à Informação (`acesso-informacao.md`, CMS-AIN-030). Sem fonte registrada, o menu
   principal é o de hoje, só "Início", e o painel fica vazio. O v8 não importa o `cms`.
-  Evidência: `cmj/v8/services/s_menu.py:170`, `cmj/v8/services/s_menu.py:147`.
+  Evidência: `cmj/v8/services/s_menu.py::PortaDeMenu`,
+  `cmj/v8/services/s_menu.py::FonteDeMenuPadrao`.
 - CMS-MEN-002 [implementado] O `cms` registra na porta a fonte que entrega a navegação `menu`, pelo
   serviço de navegação, para o usuário da requisição: só os itens ativos cujo alvo ele lê, com a
   poda de grupo vazio, de cabeçalho sem item e de separador sobrando (`navegacao.md`).
-  Evidência: `cmj/cms/apps.py:24`, `cmj/cms/services/s_menu_do_site.py:76`.
+  Evidência: `cmj/cms/apps.py::AppConfig.ready`,
+  `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite.itens`.
 - CMS-MEN-003 [implementado] A falha da fonte não derruba a página: o menu principal volta a ser o
   de sem fonte, e do erro fica só o nome da classe no registro de erros.
-  Evidência: `cmj/v8/services/s_menu.py:186`.
+  Evidência: `cmj/v8/services/s_menu.py::PortaDeMenu._pedir`.
 - CMS-MEN-004 [implementado] Os outros menus do v8, o do usuário, o da Administração e o da
   demonstração, continuam escritos no código.
-  Evidência: `cmj/v8/services/s_menu.py:232`.
+  Evidência: `cmj/v8/services/s_menu.py::MenuVisivel.arvore`.
 
 ### O que o menu mostra
 
 - CMS-MEN-010 [implementado] "Início" continua sendo o primeiro item, fixo, e leva à raiz do portal.
   Depois dele vêm os itens da navegação, na ordem dela.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:78`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite.itens`.
 - CMS-MEN-011 [implementado] O grupo vira grupo do menu, com os itens dele dentro. O atalho sem
   itens abaixo vira link.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:138`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite._item`.
 - CMS-MEN-012 [implementado] O atalho que tem itens abaixo vira grupo com o rótulo dele, e o
   endereço próprio dele entra como o primeiro link do grupo, com o mesmo rótulo.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:151`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite._item`.
 - CMS-MEN-013 [implementado] Dentro de um grupo, o cabeçalho aparece como título, sem link, e o
   separador, como uma linha. Nenhum dos dois recebe foco.
-  Evidência: `_templates/v8/v8/shell/menu_itens.html:3`, `_templates/v8/v8/shell/menu_itens.html:5`, `cmj/cms/services/s_menu_do_site.py:130`.
+  Evidência: `_templates/v8/v8/shell/menu_itens.html:3`, `_templates/v8/v8/shell/menu_itens.html:5`, `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite._item`.
 - CMS-MEN-014 [implementado] O link para fora do portal abre em outra aba, sem dar à página aberta
   acesso à do portal.
   Evidência: `_templates/v8/v8/shell/menu_itens.html:14`.
 - CMS-MEN-015 [implementado] O ícone guardado no atalho não é usado no menu do cabeçalho: os ícones
   do v8 são de uma lista própria.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:144`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite._item`.
 - CMS-MEN-016 [implementado] O item marcado como o da página atual é aquele em que a trilha da tela
   se pendura, quando ele está no menu; o grupo dele sai aberto para a barra lateral e para a
   tela estreita. A view que informa um item ativo pelo `id` continua valendo.
-  Evidência: `cmj/v8/views.py:113`, `cmj/cms/services/s_menu_do_site.py:106`.
+  Evidência: `cmj/v8/views.py::TrilhaDaPagina.resolver`,
+  `cmj/cms/services/s_menu_do_site.py::FonteDoMenuDoSite.ativo`.
 - CMS-MEN-017 [implementado] A página e a seção do `cms` se penduram no item do menu geral que
   aponta o nível da trilha mais próximo da tela, ou a própria tela: uma notícia de `noticias`
   marca "Notícias". Só item ativo ancora, e a busca é uma consulta.
-  Evidência: `cmj/cms/services/s_trilhas.py:108`, `cmj/cms/services/s_trilhas.py:193`.
+  Evidência: `cmj/cms/services/s_trilhas.py::AncoraPelaTrilha`,
+  `cmj/cms/services/s_trilhas.py::TrilhaDaPaginaDoCms.trilha`.
 
 ### Cache
 
 - CMS-MEN-020 [implementado] O HTML do menu principal continua em cache, e a chave ganha a parte
   que a fonte informa: a geração do conteúdo e o grupo de leitura do usuário. Mudança copiada
   pelo migrador aparece no menu na requisição seguinte.
-  Evidência: `_templates/v8/v8/shell/menu.html:6`, `cmj/v8/templatetags/v8_tags.py:132`, `cmj/cms/services/s_menu_do_site.py:53`.
+  Evidência: `_templates/v8/v8/shell/menu.html:6`, `cmj/v8/templatetags/v8_tags.py::v8_menu_fonte`,
+  `cmj/cms/services/s_menu_do_site.py::GrupoDeLeitura.chave`.
 - CMS-MEN-021 [implementado] O grupo de leitura é um de três: quem lê só o público, quem lê os
   restritos, e o próprio usuário, quando ele tem regra de acesso em seção ou página.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:45`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::GrupoDeLeitura.de`.
 - CMS-MEN-022 [implementado] Com o cache preenchido, a página gasta com o menu principal um número
   fixo e pequeno de consultas, só para montar a chave.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:54`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::GrupoDeLeitura.chave`.
 
 ## Requisitos de segurança
 
@@ -117,20 +122,21 @@ Modelagem feita em 2026-11-29 sobre o menu principal, pelos sete itens da varred
 
 - CMS-MEN-030 [implementado] O menu não protege nada, só esconde: o item cujo alvo o usuário não lê
   não aparece nem com o rótulo, e quem protege cada tela é a view dela. Item da varredura: 1.
-  Evidência: `cmj/cms/services/s_navegacao.py:268`.
+  Evidência: `cmj/cms/services/s_navegacao.py::MontadorDeNavegacao._do_atalho`.
 - CMS-MEN-031 [implementado] Usuários de grupos de leitura diferentes nunca recebem o menu um do
   outro pelo cache, e o usuário com regra de acesso tem entrada só dele. Item da varredura: 5.
-  Evidência: `cmj/cms/services/s_menu_do_site.py:50`.
+  Evidência: `cmj/cms/services/s_menu_do_site.py::GrupoDeLeitura.de`.
 - CMS-MEN-032 [implementado] O trecho em cache não tem nome, e-mail nem outro dado do usuário; a
   parte da chave que identifica o usuário não aparece no HTML. Item da varredura: 2.
   Evidência: `_templates/v8/v8/shell/menu.html:6`.
 - CMS-MEN-033 [implementado] O endereço de cada link vem do registro do atalho, conferido na cópia:
   caminho do portal ou endereço `http` ou `https`. Rótulos e títulos saem com escape. Nenhum
   valor da requisição entra no menu. Itens da varredura: 3 e 4.
-  Evidência: `_templates/v8/v8/shell/menu_itens.html:14`, `cmj/cms/services/s_navegacao.py:287`.
+  Evidência: `_templates/v8/v8/shell/menu_itens.html:14`,
+  `cmj/cms/services/s_navegacao.py::MontadorDeNavegacao._do_atalho`.
 - CMS-MEN-034 [implementado] Montar o menu faz um número fixo de consultas, qualquer que seja o
   número de itens. Item da varredura: 7.
-  Evidência: `cmj/cms/services/s_navegacao.py:186`.
+  Evidência: `cmj/cms/services/s_navegacao.py::MontadorDeNavegacao._montar`.
 
 ## Desenho
 
