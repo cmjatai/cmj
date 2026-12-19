@@ -51,6 +51,7 @@ class RegraImpressa:
     marcadores: tuple
     texto: str
     titulos: tuple = ()
+    situacao: str = ""  # na folha de acordo: "nova" ou "alterada"
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,7 @@ class Resultado:
     ausentes: tuple = ()
     contado: bool = True
     indice: tuple = ()
+    folha: bool = False  # só as regras novas ou alteradas de um branch
 
     @property
     def regras(self):
@@ -308,6 +310,27 @@ class RegrasDasSpecs:
         return self._por_id.get(id_)
 
 
+class SpecsNaBase:
+    """Repository: as specs como estavam no commit de onde o branch saiu."""
+
+    def __init__(self, raiz, git, diff):
+        self.raiz = Path(raiz)
+        self.git = git
+        self.diff = diff
+
+    def alteradas(self):
+        """Os arquivos que o branch alterou, entre eles as specs."""
+        return set(self.diff.arquivos())
+
+    def regras(self, nome):
+        """As regras da spec na base; nenhuma, se ela não existia."""
+        base = self.diff.ponto_comum()
+        if not self.git("ls-tree", "--name-only", base, "--", nome).strip():
+            return []
+        texto = self.git("show", f"{base}:{nome}")
+        return specs.ler_spec(self.raiz, self.raiz / nome, texto=texto).regras
+
+
 # --- Consultas ------------------------------------------------------------------
 
 
@@ -428,6 +451,39 @@ class PorSpec(Consulta):
         raise ErroDeLeitura(f"não é uma spec de {specs.DIR_SPECS}: {self.caminho!r}")
 
 
+class NovasDoBranch(Consulta):
+    """Folha de acordo: as regras que o branch criou ou alterou (INFRA-LER-046 a
+    048)."""
+
+    def __init__(self, repositorio, texto_da_regra, na_base):
+        super().__init__(repositorio, texto_da_regra)
+        self.na_base = na_base
+        self.comparavel = TextoDaRegra(SemEvidencia())
+
+    def consultar(self):
+        alteradas = self.na_base.alteradas()
+        blocos = []
+        for nome, spec in self.repositorio.specs().items():
+            if nome not in alteradas:
+                continue
+            antes = {r.id: self._conteudo(r) for r in self.na_base.regras(nome)}
+            regras = tuple(
+                replace(
+                    self.impressa(r), situacao="alterada" if r.id in antes else "nova"
+                )
+                for r in spec.regras
+                if antes.get(r.id) != self._conteudo(r)
+            )
+            if regras:
+                blocos.append(spec.bloco(regras=regras))
+        avisos = () if blocos else ("nenhuma regra nova nem alterada no branch",)
+        return Resultado(tuple(blocos), avisos, folha=True)
+
+    def _conteudo(self, regra):
+        """O que conta como alteração: o marcador e o texto sem a evidência."""
+        return tuple(regra.marcadores), " ".join(self.comparavel(regra).split())
+
+
 class PorTexto(Consulta):
     """As regras em vigor que têm todas as palavras (INFRA-LER-007 e 008)."""
 
@@ -528,7 +584,10 @@ class Formato:
 
 class FormatoDeTexto(Formato):
     def formatar(self, resultado):
-        partes = [self._bloco(b, resultado.contado) for b in resultado.blocos]
+        if resultado.folha:
+            partes = [self._bloco_da_folha(b) for b in resultado.blocos]
+        else:
+            partes = [self._bloco(b, resultado.contado) for b in resultado.blocos]
         if resultado.indice:
             partes.append("\n".join(map(self._entrada, resultado.indice)))
         partes += list(resultado.avisos)
@@ -568,13 +627,27 @@ class FormatoDeTexto(Formato):
             )
         return "\n".join(linhas)
 
+    def _bloco_da_folha(self, bloco):
+        situacoes = [regra.situacao for regra in bloco.regras]
+        contagem = ", ".join(
+            f"{self._milhar(total)} {situacao}{'' if total == 1 else 's'}"
+            for situacao in ("nova", "alterada")
+            if (total := situacoes.count(situacao))
+        )
+        regras = [f"{regra.situacao:<10}{regra.texto}" for regra in bloco.regras]
+        return "\n".join([f"{bloco.arquivo}: {contagem}", *regras])
+
     def _rodape(self, resultado):
         specs_listadas = len({b.arquivo for b in resultado.blocos})
-        return (
+        rodape = (
             f"{self._contar(specs_listadas, 'spec')}, "
             f"{self._contar(resultado.regras, 'regra')}, "
-            f"{self._contar(resultado.palavras, 'palavra')} "
-            f"(specs inteiras: {self._milhar(resultado.palavras_das_specs)})"
+            f"{self._contar(resultado.palavras, 'palavra')}"
+        )
+        if resultado.folha:
+            return rodape
+        return (
+            f"{rodape} (specs inteiras: {self._milhar(resultado.palavras_das_specs)})"
         )
 
     def _contar(self, numero, nome):
@@ -601,6 +674,7 @@ class FormatoJson(Formato):
                             "id": r.id,
                             "marcadores": list(r.marcadores),
                             "texto": r.texto,
+                            **({"situacao": r.situacao} if r.situacao else {}),
                         }
                         for r in b.regras
                     ],
@@ -636,18 +710,25 @@ class Saida:
 class ServicoDeLeitura:
     """Facade: escolhe as consultas das opções e formata o que elas devolvem."""
 
-    def __init__(self, repositorio, grafo, diff):
+    def __init__(self, repositorio, grafo, diff, na_base):
         self.repositorio = repositorio
         self.grafo = grafo
         self.diff = diff  # base -> objeto com ``arquivos()``
+        self.na_base = na_base  # base -> ``SpecsNaBase``
 
     @classmethod
     def from_settings(cls, raiz=None):
         raiz = Path(raiz or RAIZ_DO_PROJETO)
+        git = alcance.Git(raiz)
+
+        def diff(base):
+            return alcance.DiffDoBranch(base, git)
+
         return cls(
             repositorio=RegrasDasSpecs(raiz),
             grafo=alcance.GrafoDasSpecs(raiz, alcance.ArquivosDoRepositorio(raiz)),
-            diff=lambda base: alcance.DiffDoBranch(base, alcance.Git(raiz)),
+            diff=diff,
+            na_base=lambda base: SpecsNaBase(raiz, git, diff(base)),
         )
 
     def ler(self, opcoes):
@@ -682,6 +763,8 @@ class ServicoDeLeitura:
             )
         if opcoes.get("base") and not opcoes.get("diff"):
             raise ErroDeLeitura("--base só vale com --diff")
+        if opcoes.get("novas") and not opcoes.get("diff"):
+            raise ErroDeLeitura("--novas só vale com --diff")
         if opcoes.get("area") and opcoes.get("busca") is None:
             raise ErroDeLeitura("--area só vale com --busca")
 
@@ -693,6 +776,9 @@ class ServicoDeLeitura:
             return [PorSpec(*comum, opcoes["spec"])]
         if opcoes.get("busca") is not None:
             return [PorTexto(*comum, opcoes["busca"], opcoes.get("area"))]
+        if opcoes.get("novas"):
+            na_base = self.na_base(opcoes.get("base") or "master")
+            return [NovasDoBranch(*comum, na_base)]
         if opcoes.get("diff"):
             arquivos = self.diff(opcoes.get("base") or "master").arquivos()
             if not arquivos:
@@ -747,6 +833,11 @@ class LinhaDeComando:
         )
         parser.add_argument(
             "--base", help="Com --diff, o branch de onde a tarefa saiu (padrão: master)"
+        )
+        parser.add_argument(
+            "--novas",
+            action="store_true",
+            help="Com --diff, só as regras novas ou alteradas",
         )
         parser.add_argument(
             "--spec", metavar="CAMINHO", help="As regras em vigor de uma spec"

@@ -205,7 +205,7 @@ O processo (regras para quem executa a tarefa, escritas no `CLAUDE.md`):
 - INFRA-TST-040 [implementado] O serviço chama o `git` com lista de argumentos, sem shell, e recusa
   base que começa por `-`, para ela não ser lida como opção. Item da varredura: 4. Evidência:
   `cmj/core/services/s_testes_alcance.py::Git.__call__`,
-  `cmj/core/services/s_testes_alcance.py::DiffDoBranch._ponto_comum`.
+  `cmj/core/services/s_testes_alcance.py::DiffDoBranch.ponto_comum`.
 - INFRA-TST-041 [implementado] O comando só lê e imprime: não executa teste nem outro processo
   além do `git`, e não grava arquivo. Itens da varredura: 3 e 4. Evidência:
   `cmj/core/services/s_testes_alcance.py::ServicoDeAlcance.plano`.

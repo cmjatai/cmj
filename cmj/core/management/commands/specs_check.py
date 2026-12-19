@@ -2,9 +2,10 @@ import json
 import sys
 from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from cmj.core.services.s_specs_check import checar, filtrar_por_spec
+from cmj.core.services.s_specs_manutencao import RelatorioDeManutencao
 
 RAIZ = Path(__file__).resolve().parents[4]
 
@@ -22,8 +23,19 @@ class Command(BaseCommand):
             help="Limita a saída a uma spec, ex.: docs/specs/loa/fases-emenda.md",
         )
         parser.add_argument("--json", action="store_true", help="Saída em JSON")
+        parser.add_argument(
+            "--frescor",
+            action="store_true",
+            help="Em vez da checagem, o relatório de manutenção; não falha",
+        )
 
     def handle(self, *args, **options):
+        if options["frescor"]:
+            if options["spec"] or options["json"]:
+                raise CommandError("--frescor não combina com --spec nem --json")
+            self.stdout.write(RelatorioDeManutencao.from_settings(RAIZ).texto())
+            return
+
         achados = checar(RAIZ)
         if options["spec"]:
             achados = filtrar_por_spec(RAIZ, achados, options["spec"])

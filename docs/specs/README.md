@@ -109,16 +109,22 @@ Como a checagem lê:
 A checagem não diz se o símbolo ou a linha citada como evidência ainda mostra o que a regra afirma,
 nem se o teste cobre de fato a regra. Isso continua sendo revisão humana.
 
+`python manage.py specs_check --frescor` (ou `python cmj/core/services/s_specs_manutencao.py`) é um
+relatório à parte, que não falha nada: as specs cujo `Código principal:` teve commit depois da
+`Última verificação` sem que a spec fosse alterada junto, as specs com mais de 2.500 palavras de
+regras e as regras com mais de 80, a dividir quando forem alteradas.
+
 ## Leitura
 
 `python cmj/core/services/s_specs_ler.py` (ou `python manage.py specs_ler`) imprime só as regras que
-interessam, sem a evidência (`--evidencias` a mantém), em cinco modos
+interessam, sem a evidência (`--evidencias` a mantém), em cinco modos, e a folha de acordo
 (`docs/specs/infra/specs-ler.md`):
 
 | Chamada | O que sai |
 | --- | --- |
 | `<arquivo>...` ou `<ID>...` | As regras em vigor que citam o arquivo, ou a regra do ID com as dúvidas que ela cita |
 | `--diff [--base BRANCH]` | O mesmo para os arquivos que o branch alterou |
+| `--diff --novas [--base BRANCH]` | Folha de acordo: só as regras que o branch criou ou alterou, para o responsável confirmar o `[acordado]` |
 | `--spec <área>/<capacidade>.md` | As regras em vigor de uma spec, por seção |
 | `--busca "palavras" [--area ÁREA]` | As regras em vigor com todas as palavras, sem contar caixa nem acento |
 | `--indice [ÁREA]` | Uma linha por spec, com o título e o `Quando ler:` |

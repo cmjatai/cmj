@@ -1,19 +1,23 @@
-# Infra: leitura das specs
+# Infra: leitura e manutenção das specs
 
 Status: implementado
-Última verificação: 2026-12-18 (branch `infra-specs-evidencia-simbolo`, sobre o commit
-`12245d41e`)
+Última verificação: 2026-12-18 (branch `infra-specs-manutencao`, sobre o commit
+`16b991c50`)
 Código principal: `cmj/core/services/s_specs_ler.py`,
-`cmj/core/management/commands/specs_ler.py`
-Testes: `cmj/core/tests/test_specs_ler.py`
-Quando ler: Antes de mexer em `s_specs_ler.py` ou no formato de regra, dúvida e cabeçalho das specs.
+`cmj/core/services/s_specs_manutencao.py`, `cmj/core/management/commands/specs_ler.py`,
+`cmj/core/management/commands/specs_check.py`
+Testes: `cmj/core/tests/test_specs_ler.py`, `cmj/core/tests/test_specs_manutencao.py`
+Quando ler: Antes de mexer no `specs_ler`, no relatório de manutenção ou no formato de regra,
+dúvida e cabeçalho das specs.
 
 O comando `specs_ler` imprime só as regras das specs que interessam a uma tarefa, para ninguém
-precisar abrir a spec inteira.
+precisar abrir a spec inteira. Para a manutenção, há um relatório das specs desatualizadas ou
+grandes demais e a folha de acordo, com as regras que um branch criou ou alterou.
 
 ```text
-s_specs_ler.py [ALVO ...] [--diff [--base BRANCH]] [--spec CAMINHO] [--busca TEXTO [--area ÁREA]]
-               [--indice [ÁREA]] [--evidencias] [--json]
+s_specs_ler.py [ALVO ...] [--diff [--base BRANCH] [--novas]] [--spec CAMINHO]
+               [--busca TEXTO [--area ÁREA]] [--indice [ÁREA]] [--evidencias] [--json]
+s_specs_manutencao.py                          (ou: manage.py specs_check --frescor)
 ```
 
 Medição de 2026-12-18, nas regras que valem para um arquivo contra as specs inteiras que as contêm:
@@ -24,8 +28,9 @@ Medição de 2026-12-18, nas regras que valem para um arquivo contra as specs in
 
 Serviço `cmj/core/services/s_specs_ler.py`, no `cmj.core`, ao lado do `s_specs_check.py`, de quem
 reusa a leitura das specs, e do `s_testes_alcance.py`, de quem reusa o grafo das specs e o diff do
-branch. Só usa a biblioteca padrão. Pontos de entrada: `python manage.py specs_ler` e a execução
-direta do arquivo do serviço.
+branch. O relatório de manutenção fica no `cmj/core/services/s_specs_manutencao.py`, ao lado. Só
+usam a biblioteca padrão. Pontos de entrada: `python manage.py specs_ler`,
+`python manage.py specs_check --frescor` e a execução direta do arquivo de cada serviço.
 
 "Regra em vigor" é a que não é `[retirada]` nem risco `-SEG-`.
 
@@ -135,6 +140,57 @@ Casos de borda:
   `cmj/core/services/s_specs_ler.py::PorTexto.consultar`,
   `cmj/core/services/s_specs_ler.py::ServicoDeLeitura._consultas`.
 
+Folha de acordo:
+
+- INFRA-LER-046 [implementado] `--diff --novas [--base BRANCH]` imprime só as regras que o branch
+  criou ou alterou, por spec, com a contagem de cada caso e cada regra precedida de `nova` ou
+  `alterada`. Nova é o ID que a spec não tinha na base; alterada, a regra cujo texto sem a
+  evidência ou cujo marcador mudou. Mudança só de evidência não conta, e a spec que não existia na
+  base tem todas as regras novas. Evidência: `cmj/core/services/s_specs_ler.py::NovasDoBranch`,
+  `cmj/core/services/s_specs_ler.py::SpecsNaBase.regras`.
+- INFRA-LER-047 [implementado] `--novas` sem `--diff` é erro de uso, com código 2. Sem regra nova
+  nem alterada, sai uma linha dizendo isso, com código 0. Evidência:
+  `cmj/core/services/s_specs_ler.py::ServicoDeLeitura._conferir`,
+  `cmj/core/services/s_specs_ler.py::NovasDoBranch.consultar`.
+- INFRA-LER-048 [implementado] Na folha de acordo, a base é o commit de onde o branch saiu, o mesmo
+  do `--diff`, e não a ponta dela. Entram as regras de qualquer marcador e os riscos; mudança só de
+  quebra de linha não conta, e regra apagada do arquivo não aparece. O rodapé não soma as specs
+  inteiras, e o `--json` leva `situacao` em cada regra. Evidência:
+  `cmj/core/services/s_specs_ler.py::SpecsNaBase.regras`,
+  `cmj/core/services/s_specs_ler.py::NovasDoBranch._conteudo`,
+  `cmj/core/services/s_specs_ler.py::FormatoDeTexto._rodape`.
+
+## Relatório de manutenção
+
+Nada dele é achado do `specs_check`: nenhum item falha o CI.
+
+- INFRA-LER-040 [implementado] O relatório sai por `python manage.py specs_check --frescor` e pela
+  execução direta do serviço, sempre com código 0. O `specs_check` sem a opção não muda. Evidência:
+  `cmj/core/management/commands/specs_check.py::Command.handle`,
+  `cmj/core/services/s_specs_manutencao.py::LinhaDeComando.principal`.
+- INFRA-LER-041 [implementado] O frescor lista a spec cujo `Código principal:` teve commit depois
+  da `Última verificação`, sem contar o commit que também alterou a própria spec (D2). Sai da que
+  tem mais commits para a que tem menos, com a data, e a spec sem commit não aparece. Evidência:
+  `cmj/core/services/s_specs_manutencao.py::Frescor.consultar`.
+- INFRA-LER-042 [implementado] A contagem parte do hash da `Última verificação` quando o git o
+  conhece e ele é ancestral do `HEAD`; senão, parte do fim do dia da data. Evidência:
+  `cmj/core/services/s_specs_manutencao.py::Frescor._faixa`,
+  `cmj/core/services/s_specs_manutencao.py::Frescor._ancestral`.
+- INFRA-LER-043 [implementado] O tamanho lista a regra em vigor com mais de 80 palavras, sem a
+  evidência, e a spec com mais de 2.500 na visão de contrato. Evidência:
+  `cmj/core/services/s_specs_manutencao.py::Tamanho`.
+- INFRA-LER-044 [implementado] No frescor, valem o primeiro hash e a primeira data do campo, e os
+  caminhos do `Código principal:` como o `testes_alcance` os lê; a spec sem caminho não entra. A
+  spec sem data nem hash válido sai numa linha própria. Se o git falhar, o frescor diz que não foi
+  calculado e o tamanho sai assim mesmo. Evidência:
+  `cmj/core/services/s_specs_manutencao.py::Frescor`,
+  `cmj/core/services/s_specs_manutencao.py::RelatorioDeManutencao._frescor`,
+  `cmj/core/services/s_testes_alcance.py::GrafoDasSpecs.codigo_principal`.
+- INFRA-LER-045 [implementado] No tamanho saem primeiro as specs e depois as regras, da maior para a
+  menor, e a spec conta o mesmo que o rodapé do `--spec`. `--frescor` com `--spec` ou `--json` é
+  erro de uso. Evidência: `cmj/core/services/s_specs_manutencao.py::Tamanho.consultar`,
+  `cmj/core/management/commands/specs_check.py::Command.handle`.
+
 ## Requisitos de segurança
 
 - INFRA-LER-020 [implementado] O comando só lê e imprime: não altera arquivo nem grava cache. Item
@@ -143,7 +199,7 @@ Casos de borda:
   shell, no `--diff`, e base que começa com `-` é recusada. Item da varredura: 4. Evidência:
   `cmj/core/services/s_specs_ler.py::ServicoDeLeitura.from_settings`,
   `cmj/core/services/s_testes_alcance.py::Git`,
-  `cmj/core/services/s_testes_alcance.py::DiffDoBranch._ponto_comum`.
+  `cmj/core/services/s_testes_alcance.py::DiffDoBranch.ponto_comum`.
 - INFRA-LER-022 [implementado] Argumento não faz o comando ler arquivo fora de `docs/specs`:
   `--spec` que não resolve para uma spec de lá dá código 2, e o alvo de arquivo é só comparado com
   o que as specs citam. Item da varredura: 3. Evidência:
@@ -151,6 +207,11 @@ Casos de borda:
   `cmj/core/services/s_specs_ler.py::PorArquivo.consultar`.
 - INFRA-LER-023 [implementado] Roda sem Django, sem banco e sem dependência do projeto. Item da
   varredura: 6. Evidência: `cmj/core/services/s_specs_ler.py:7-20`.
+- INFRA-LER-049 [implementado] O relatório e a folha de acordo só leem, e o `git` é chamado por
+  lista de argumentos, sem shell. Itens da varredura: 3 e 4. Evidência:
+  `cmj/core/services/s_testes_alcance.py::Git`,
+  `cmj/core/services/s_specs_manutencao.py::Frescor._commits`,
+  `cmj/core/services/s_specs_ler.py::SpecsNaBase.regras`.
 
 ## Riscos de segurança
 
@@ -163,6 +224,12 @@ desenvolve, sem ponto de entrada web, API, task ou consumer.
   do intervalo. Pela leitura de uma entrada por número, elas sairiam em branco. Decisão
   (2026-12-18): a entrada vale para o intervalo inteiro (INFRA-LER-014), sem mudar a outra spec.
 
+- D2. Contando todo commit no `Código principal:` depois da `Última verificação`, o frescor
+  listava 100 das 124 specs: o hash da linha é o do commit anterior ao squash, e o próprio commit
+  que atualizou spec e código contava como atraso. Decisão (2026-12-18): o commit que altera a
+  spec não conta.
+
 ## Fora do escopo
 
-- Relatório de frescor.
+- Falhar o CI por frescor ou tamanho.
+- Dividir ou corrigir as specs que o relatório aponta.

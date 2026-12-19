@@ -189,7 +189,7 @@ class DiffDoBranch:
         return f"base {self.base}"
 
     def arquivos(self):
-        referencia = self._ponto_comum()
+        referencia = self.ponto_comum()
         nomes = set(
             self.git("diff", "--name-only", "--no-renames", "-z", referencia).split(
                 "\0"
@@ -200,7 +200,8 @@ class DiffDoBranch:
         )
         return sorted(nome for nome in nomes if nome)
 
-    def _ponto_comum(self):
+    def ponto_comum(self):
+        """O commit de onde o branch saiu."""
         if not self.base or self.base.startswith("-"):
             raise ErroDeAlcance(f"base inválida: {self.base!r}")
         for referencia in (self.base, f"origin/{self.base}"):
@@ -292,6 +293,11 @@ class GrafoDasSpecs:
         """IDs das regras em vigor com evidência no arquivo."""
         self._carregar_specs()
         return set(self._regras_do_arquivo.get(arquivo, ()))
+
+    def codigo_principal(self):
+        """Spec -> os caminhos do ``Código principal:`` dela."""
+        self._carregar_specs()
+        return dict(self._codigo_da_spec)
 
     def testes_das_regras(self, ids):
         """Arquivo de teste Python -> IDs, entre os dados, que ele liga."""

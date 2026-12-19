@@ -451,3 +451,92 @@ def test_indice_em_json(ler):
             },
         ]
     }
+
+
+@pytest.fixture
+def branch(repo):
+    """O ``repo`` num branch próprio, saído de um ``master`` já commitado."""
+    git(repo, "init", "-b", "master")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "base")
+    git(repo, "checkout", "-b", "tarefa")
+    return repo
+
+
+def alterar(raiz, rel, antigo, novo):
+    arquivo = raiz / rel
+    arquivo.write_text(arquivo.read_text().replace(antigo, novo), encoding="utf-8")
+
+
+@pytest.mark.spec("INFRA-LER-046", "INFRA-LER-048")
+def test_folha_de_acordo_so_traz_regra_nova_ou_alterada(ler, branch):
+    cap = "docs/specs/tst/cap.md"
+    alterar(branch, cap, "A primeira regra vale sempre", "A primeira regra mudou")
+    alterar(branch, cap, "[observado] Votação", "[acordado] Votação")
+    # só a evidência e só a quebra de linha: não contam
+    alterar(branch, cap, "`app/sub.py:2`", "`app/sub.py:9`")
+    alterar(branch, cap, "[acordado] Ainda sem", "[acordado]\n  Ainda sem")
+    escrever(branch, "docs/specs/aaa/nova.md", "- TST-NOV-001 [desejado] Nova.\n")
+    git(branch, "commit", "-am", "um commit")  # a spec nova fica sem rastrear
+
+    codigo, saida, _ = ler("--diff", "--novas")
+    assert codigo == 0
+    assert saida == (
+        "docs/specs/aaa/nova.md: 1 nova\n"
+        "nova      TST-NOV-001 [desejado] Nova.\n"
+        "\n"
+        "docs/specs/tst/cap.md: 2 alteradas\n"
+        "alterada  TST-CAP-001 [implementado] A primeira regra mudou (D2).\n"
+        "alterada  TST-CAP-002 [acordado] Votação com `app/codigo.py:9` no meio da "
+        "frase fica.\n  o resto da frase fica.\n  Outra frase.\n"
+        "\n"
+        "2 specs, 3 regras, 27 palavras\n"
+    )
+    _, saida, _ = ler("--diff", "--novas", "--json")
+    regras = [r for s in json.loads(saida)["specs"] for r in s["regras"]]
+    assert [r["situacao"] for r in regras] == ["nova", "alterada", "alterada"]
+
+
+@pytest.mark.spec("INFRA-LER-048")
+def test_folha_compara_com_o_commit_de_onde_o_branch_saiu(ler, branch):
+    git(branch, "checkout", "master")
+    alterar(branch, "docs/specs/aaa/dois.md", "cita a dúvida", "citava a dúvida")
+    git(branch, "commit", "-am", "master andou")
+    git(branch, "checkout", "tarefa")
+    assert ler("--diff", "--novas")[1] == "nenhuma regra nova nem alterada no branch\n"
+
+
+@pytest.mark.spec("INFRA-LER-047")
+def test_folha_sem_mudanca_e_fora_do_diff(ler, branch):
+    escrever(branch, "app/dois.py", "a = 1\n")
+    assert ler("--diff", "--novas")[:2] == (
+        0,
+        "nenhuma regra nova nem alterada no branch\n",
+    )
+    codigo, saida, erro = ler("app/dois.py", "--novas")
+    assert (codigo, saida) == (2, "")
+    assert "--novas só vale com --diff" in erro
+
+
+@pytest.mark.spec("INFRA-LER-048")
+def test_folha_traz_risco_e_retirada_e_nao_a_regra_apagada(ler, branch):
+    cap = "docs/specs/tst/cap.md"
+    alterar(branch, cap, "[implementado] A primeira", "[retirada] A primeira")
+    alterar(branch, cap, "Risco. Evidência", "Outro risco. Evidência")
+    alterar(
+        branch,
+        "docs/specs/aaa/dois.md",
+        "- TST-OUT-001 [observado] Regra que cita a dúvida D4 e D9. "
+        "Evidência: `app/dois.py:1`.\n",
+        "",
+    )
+    _, saida, _ = ler("--diff", "--novas")
+    assert ids(saida) == []
+    assert [
+        li.split()[1] for li in saida.splitlines() if li.startswith("alterada")
+    ] == [
+        "TST-CAP-001",
+        "TST-CAP-SEG-001",
+    ]
+    assert "aaa/dois.md" not in saida
+    assert saida.strip().endswith("palavras")

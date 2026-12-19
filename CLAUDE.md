@@ -26,7 +26,9 @@ python manage.py makemigrations <app_label>
 python manage.py migrate                            # em dev não roda ao subir o container
 python manage.py runserver 0.0.0.0:9098             # backend no host (porta do launch.json)
 python manage.py specs_check                        # consistência das specs com testes e código
+python manage.py specs_check --frescor              # specs desatualizadas ou grandes; só informa
 python cmj/core/services/s_specs_ler.py <arquivo|ID>...  # regras das specs que valem para o arquivo, ou a regra do ID (sem Django)
+python cmj/core/services/s_specs_ler.py --diff --novas  # regras que o branch criou ou alterou, para pedir o [acordado]
 python manage.py testes_alcance                     # até onde testar: os comandos de teste da tarefa, pelo diff
 
 # Testes (config em pyproject.toml: --no-migrations --reuse-db)

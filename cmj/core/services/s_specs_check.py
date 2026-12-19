@@ -203,9 +203,12 @@ def arquivos_spec(raiz):
     return sorted(p for p in base.glob("*/*.md") if p.name != "README.md")
 
 
-def ler_spec(raiz, caminho):
+def ler_spec(raiz, caminho, texto=None):
+    """Com ``texto``, lê esse conteúdo (a spec como estava num commit) e não o arquivo."""
     rel = str(Path(caminho).relative_to(raiz))
-    linhas = Path(caminho).read_text(encoding="utf-8").splitlines()
+    if texto is None:
+        texto = Path(caminho).read_text(encoding="utf-8")
+    linhas = texto.splitlines()
     spec = Spec(arquivo=rel)
     spec.duvidas = {int(n) for n in RE_DUVIDA.findall("\n".join(linhas))}
 
