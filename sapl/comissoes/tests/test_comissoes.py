@@ -87,6 +87,7 @@ def test_incluir_comissao_submit(admin_client):
             "sigla": "CT",
             "data_criacao": "2016-03-22",
             "unidade_deliberativa": True,
+            "ativa": True,
             "salvar": "salvar",
         },
         follow=True,
@@ -96,6 +97,7 @@ def test_incluir_comissao_submit(admin_client):
     comissao = Comissao.objects.first()
     assert comissao.nome == "Comissão Teste"
     assert comissao.tipo == tipo
+    assert comissao.ativa
 
 
 @pytest.mark.django_db(transaction=False)

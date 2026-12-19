@@ -38,6 +38,7 @@ from sapl.base.models import AppConfig as BaseAppConfig
 from sapl.base.models import Autor, Metadata, TipoAutor
 from sapl.comissoes.models import Comissao, Reuniao
 from sapl.compilacao.models import PerfilEstruturalTextoArticulado, TextoArticulado
+from sapl.materia.services.s_proposicao import ServicoDaProposicao
 from sapl.parlamentares.models import Legislatura, Parlamentar
 from sapl.utils import (
     RANGE_ANOS,
@@ -1858,6 +1859,8 @@ class Parecer(models.Model):
 class Proposicao(CommonMixin):
 
     FIELDFILE_NAME = ("texto_original",)
+
+    service = ServicoDaProposicao()
 
     metadata = JSONField(
         verbose_name=_("Metadados"),

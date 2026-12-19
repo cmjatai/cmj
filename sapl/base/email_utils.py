@@ -200,7 +200,7 @@ def criar_email_tramitacao(
         )
         autores = ""
         ementa = doc_mat.assunto
-        tramitacao = doc_mat.tramitacaoadministrativo_set.last()
+        tramitacao = doc_mat.tramitacaoadministrativo_set.first()
 
     templates = load_email_templates(
         ["email/tramitacao.txt", "email/tramitacao.html"],

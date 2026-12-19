@@ -26,6 +26,8 @@ from sapl.sessao.models import (
     VotoParlamentar,
 )
 
+pytestmark = pytest.mark.django_db
+
 
 def test_valida_campos_obrigatorios_sessao_plenaria_form():
     form = forms.SessaoPlenariaForm(data={})
@@ -99,9 +101,6 @@ def test_numero_duplicado_sessao_plenaria_form():
     ]
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_expediente_materia_form_valido():
     tipo_materia = mommy.make(TipoMateriaLegislativa)
@@ -126,9 +125,6 @@ def test_expediente_materia_form_valido():
     assert form.is_valid()
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_registro_votacao_tem_ordem_xor_expediente():
 
@@ -169,13 +165,22 @@ def create_materia_legislativa():
     return mommy.make(MateriaLegislativa, tipo=tipo_materia)
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
+@pytest.fixture
+def sem_selo_de_votacao(monkeypatch):
+    # o registro de votação aciona o selo no PDF da matéria (tem teste próprio)
+    monkeypatch.setattr(
+        "sapl.sessao.signals.SeloDeVotacao.acionar", lambda self, registro_id: None
+    )
+    monkeypatch.setattr(
+        "sapl.sessao.signals.tasks.task_add_selo_votacao_function", lambda ids: None
+    )
+
+
 @pytest.mark.django_db(transaction=False)
-def test_delete_sessao_plenaria_cascade_registro_votacao_ordemdia():
+def test_delete_sessao_plenaria_cascade_registro_votacao_ordemdia(sem_selo_de_votacao):
     materia = create_materia_legislativa()
     sessao_plenaria = create_sessao_plenaria()
+    sessao_id = sessao_plenaria.pk
     ordem = mommy.make(
         OrdemDia, sessao_plenaria=sessao_plenaria, materia=materia, tipo_votacao="2"
     )
@@ -193,9 +198,9 @@ def test_delete_sessao_plenaria_cascade_registro_votacao_ordemdia():
     )
     sessao_plenaria.delete()
     presenca_filter = PresencaOrdemDia.objects.filter(
-        sessao_plenaria=sessao_plenaria
+        sessao_plenaria_id=sessao_id
     ).exists()
-    ordem_filter = OrdemDia.objects.filter(sessao_plenaria=sessao_plenaria).exists()
+    ordem_filter = OrdemDia.objects.filter(sessao_plenaria_id=sessao_id).exists()
     registro_filter = RegistroVotacao.objects.filter(
         tipo_resultado_votacao=tipo_resultado_votacao, materia=materia, ordem=ordem
     ).exists()
@@ -210,13 +215,11 @@ def test_delete_sessao_plenaria_cascade_registro_votacao_ordemdia():
     assert parlamentar_filter  # Não exclui Parlamentar
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_delete_sessao_plenaria_cascade_registro_votacao_expediente():
     materia = create_materia_legislativa()
     sessao_plenaria = create_sessao_plenaria()
+    sessao_id = sessao_plenaria.pk
     expediente = mommy.make(
         ExpedienteMateria,
         sessao_plenaria=sessao_plenaria,
@@ -240,7 +243,7 @@ def test_delete_sessao_plenaria_cascade_registro_votacao_expediente():
     )
     sessao_plenaria.delete()
     expediente_filter = ExpedienteMateria.objects.filter(
-        sessao_plenaria=sessao_plenaria
+        sessao_plenaria_id=sessao_id
     ).exists()
     registro_filter = RegistroVotacao.objects.filter(
         tipo_resultado_votacao=tipo_resultado_votacao,
@@ -248,7 +251,7 @@ def test_delete_sessao_plenaria_cascade_registro_votacao_expediente():
         expediente=expediente,
     ).exists()
     presenca_filter = SessaoPlenariaPresenca.objects.filter(
-        sessao_plenaria=sessao_plenaria
+        sessao_plenaria_id=sessao_id
     ).exists()
     parlamentar_filter = Parlamentar.objects.exists()
     voto_parlamentar_filter = VotoParlamentar.objects.filter(
@@ -264,21 +267,21 @@ def test_delete_sessao_plenaria_cascade_registro_votacao_expediente():
 @pytest.mark.django_db(transaction=False)
 def test_delete_sessao_plenaria_cascade_integrante_mesa():
     sessao_plenaria = create_sessao_plenaria()
+    sessao_id = sessao_plenaria.pk
     mesa = mommy.make(IntegranteMesa, sessao_plenaria=sessao_plenaria)
     sessao_plenaria.delete()
-    mesa_filter = IntegranteMesa.objects.filter(
-        sessao_plenaria=sessao_plenaria
-    ).exists()
+    mesa_filter = IntegranteMesa.objects.filter(sessao_plenaria_id=sessao_id).exists()
     assert not mesa_filter
 
 
 @pytest.mark.django_db(transaction=False)
 def test_delete_sessao_plenaria_cascade_expedientesessao():
     sessao_plenaria = create_sessao_plenaria()
+    sessao_id = sessao_plenaria.pk
     expediente_sessao = mommy.make(ExpedienteSessao, sessao_plenaria=sessao_plenaria)
     sessao_plenaria.delete()
     expediente_sessao_filter = ExpedienteSessao.objects.filter(
-        sessao_plenaria=sessao_plenaria
+        sessao_plenaria_id=sessao_id
     ).exists()
     assert not expediente_sessao_filter
 
@@ -286,7 +289,8 @@ def test_delete_sessao_plenaria_cascade_expedientesessao():
 @pytest.mark.django_db(transaction=False)
 def test_delete_sessao_plenaria_cascade_orador():
     sessao_plenaria = create_sessao_plenaria()
+    sessao_id = sessao_plenaria.pk
     expediente_sessao = mommy.make(Orador, sessao_plenaria=sessao_plenaria)
     sessao_plenaria.delete()
-    orador_filter = Orador.objects.filter(sessao_plenaria=sessao_plenaria).exists()
+    orador_filter = Orador.objects.filter(sessao_plenaria_id=sessao_id).exists()
     assert not orador_filter

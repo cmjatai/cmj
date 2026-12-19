@@ -406,7 +406,7 @@ class ProtocoloDocumentForm(ModelForm):
         )
         super(ProtocoloDocumentForm, self).__init__(*args, **kwargs)
 
-        if not config.protocolo_manual:
+        if not protocolo_manual:
             self.fields["data_hora_manual"].widget = forms.HiddenInput()
 
         self.fields["tipo_documento"].choices = [
@@ -533,7 +533,7 @@ class ProtocoloDocumentoAcessorioForm(ModelForm):
         )
         super(ProtocoloDocumentoAcessorioForm, self).__init__(*args, **kwargs)
 
-        if not config.protocolo_manual:
+        if not protocolo_manual:
             self.fields["data_hora_manual"].widget = forms.HiddenInput()
 
 
@@ -739,7 +739,7 @@ class ProtocoloMateriaForm(ModelForm):
 
         super(ProtocoloMateriaForm, self).__init__(*args, **kwargs)
 
-        if not config.protocolo_manual:
+        if not protocolo_manual:
             self.fields["data_hora_manual"].widget = forms.HiddenInput()
 
 
@@ -926,7 +926,7 @@ class TramitacaoAdmForm(ModelForm):
             for da in anexados_list:
                 if (
                     not da.tramitacaoadministrativo_set.all()
-                    or da.tramitacaoadministrativo_set.last().unidade_tramitacao_destino
+                    or da.tramitacaoadministrativo_set.first().unidade_tramitacao_destino
                     == tramitacao.unidade_tramitacao_local
                 ):
                     da.tramitacao = (
@@ -1061,7 +1061,7 @@ class TramitacaoAdmEditForm(TramitacaoAdmForm):
         if tramitar_anexados:
             anexados_list = lista_anexados(documento, False)
             for da in anexados_list:
-                tram_anexada = da.tramitacaoadministrativo_set.last()
+                tram_anexada = da.tramitacaoadministrativo_set.first()
                 if compara_tramitacoes_doc(ant_tram_principal, tram_anexada):
                     tram_anexada.status = nova_tram_principal.status
                     tram_anexada.data_tramitacao = nova_tram_principal.data_tramitacao
@@ -2108,7 +2108,7 @@ class TramitacaoEmLoteAdmForm(ModelForm):
                 for da in anexados:
                     if (
                         not da.tramitacaoadministrativo_set.all()
-                        or da.tramitacaoadministrativo_set.last().unidade_tramitacao_destino
+                        or da.tramitacaoadministrativo_set.first().unidade_tramitacao_destino
                         == tramitacao.unidade_tramitacao_local
                     ):
                         da.tramitacao = (

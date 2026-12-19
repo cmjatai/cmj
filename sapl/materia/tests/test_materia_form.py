@@ -40,21 +40,6 @@ def test_ficha_pesquisa_form_datas_invalidas():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_ficha_pesquisa_form_invalido():
-    tipo = mommy.make(TipoMateriaLegislativa)
-
-    form = forms.FichaPesquisaForm(
-        data={
-            "tipo_materia": str(tipo.pk),
-            "data_inicial": "10/11/2017",
-            "data_final": "09/11/2017",
-        }
-    )
-
-    assert not form.is_valid()
-
-
-@pytest.mark.django_db(transaction=False)
 def test_valida_campos_obrigatorios_ficha_seleciona_form():
     form = forms.FichaSelecionaForm(data={})
 
@@ -67,9 +52,6 @@ def test_valida_campos_obrigatorios_ficha_seleciona_form():
     assert len(errors) == 1
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_ficha_seleciona_form_valido():
     materia = mommy.make(MateriaLegislativa)

@@ -1,19 +1,20 @@
 # API: acesso às rotas geradas
 
-Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 058 implementadas e
+Status: observado, com API-ACS-010, 011, 030, 031, 032, 034 a 037, 039, 041 a 045, 047 e 049 a 062 implementadas e
 API-ACS-018, 019, 033 e 048 acordadas (2026-11-21 e 22)
 Última verificação: 2026-11-21 (commit `2452ae3d8`)
 Código principal: `sapl/api/permissions.py`, `cmj/settings/drf.py`, `sapl/rules/map_rules.py`,
 `cmj/globalrules/map_rules.py`, `sapl/api/urls.py`, `sapl/api/mixins.py`, `sapl/api/views_*.py`,
 `cmj/api/views_*.py`, `cmj/api/loa/views/`, `sapl/compilacao/services/s_visibilidade.py`,
-`sapl/compilacao/services/s_edicao.py`,
+`sapl/compilacao/services/s_edicao.py`, `sapl/materia/services/s_proposicao.py`,
 `cmj/search/services/s_chat.py`, `cmj/draft/services/s_draft.py`, `cmj/core/services/s_auditoria.py`,
 `cmj/core/services/s_areatrabalho.py`, `cmj/loa/services/s_visibilidade.py`,
 `cmj/painelset/signals_sync_refresh.py`, `cmj/painelset/consumers.py`
 Testes: `sapl/api/tests/test_api_acesso.py`, `sapl/api/tests/test_api_esquema.py`,
 `cmj/painelset/tests/test_sync_refresh.py`, `cmj/painelset/tests/test_comandos_cronometro.py`,
 `sapl/compilacao/tests/test_visibilidade.py`, `sapl/compilacao/tests/test_edicao.py`, `cmj/search/tests/test_chat_service.py`,
-`cmj/draft/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`
+`cmj/draft/tests/test_draft_service.py`, `cmj/core/tests/test_auditoria.py`, `cmj/loa/tests/test_visibilidade_api.py`,
+`sapl/materia/tests/test_proposicao_api.py`
 Quando ler: Antes de expor um model novo na API ou de mexer em permissão, acesso anônimo ou
 visibilidade das rotas geradas.
 
@@ -51,10 +52,11 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 - API-ACS-002 [observado] `GET`, `HEAD` e `OPTIONS` exigem as duas permissões `list_<model>` e
   `detail_<model>`; `POST` exige `add_`, `PUT` e `PATCH` exigem `change_`, e `DELETE` exige
   `delete_`. Evidência: `sapl/api/permissions.py::SaplModelPermissions`.
-- API-ACS-003 [observado] A permissão é só por model: não há checagem por objeto
-  (`has_object_permission`). Quem tem a permissão do model alcança todos os registros que o
-  queryset do viewset devolver. Evidência:
-  `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
+- API-ACS-003 [observado] A permissão padrão é só por model: a classe não tem
+  `has_object_permission`. Quem tem a permissão do model alcança os registros que o queryset do
+  viewset devolver, salvo o que o serviço do model recusar (SRV-CTR-028). Evidência:
+  `sapl/api/permissions.py::SaplModelPermissions.has_permission`,
+  `autoapi/autoapi.py::ServicoViewSetMixin.check_object_permissions`.
 - API-ACS-004 [observado] Se todas as permissões exigidas pelo método estão no mapa de permissões
   públicas do model, a requisição passa sem autenticação. Evidência:
   `sapl/api/permissions.py::SaplModelPermissions.has_permission`.
@@ -220,7 +222,7 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
 
 | Rota | Restrição | Evidência |
 | --- | --- | --- |
-| `materia/proposicao` | anônimo vê só as recebidas; autor vê as suas | `sapl/api/views_materia.py::_ProposicaoViewSet.get_queryset` |
+| `materia/proposicao` | anônimo vê só as incorporadas; operador, as do seu autor (API-ACS-059) | `sapl/api/views_materia.py::_ProposicaoViewSet.get_queryset` |
 | 5 de `compilacao` | visibilidade do texto articulado e da nota (API-ACS-034, 035) | `sapl/api/views_compilacao.py:22-58` |
 | 6 de `protocoloadm` | área de trabalho pública ativa ou do operador (PADM-ACS-042; tipo e grupo, pelo mixin da API-ACS-015) | `sapl/api/mixins.py::ControlAccessFileForContainerMixin.get_queryset`, `sapl/protocoloadm/services/s_documentoadministrativo.py::DocumentoAdministrativoService` |
 | `loa/emendaloa` | leitura segue a visibilidade da listagem | `cmj/api/loa/views/emendaloa.py::EmendaLoaViewSet.get_queryset` |
@@ -304,6 +306,27 @@ negócio de cada viewset customizado entram só como inventário. O mecanismo de
   `sapl/compilacao/views.py::IntegracaoTaView.get`,
   `sapl/materia/views.py::ProposicaoCrud.DetailView.get`,
   `sapl/materia/forms.py::DevolverProposicaoForm.save`, `sapl/rules/map_rules.py:244-257`.
+- API-ACS-059 [implementado] Em `materia/proposicao`, o operador consulta as proposições dos autores que
+  opera. O operador com visibilidade restrita só consulta as ainda não recebidas que ele mesmo criou,
+  como na lista das telas. Quem tem `protocoloadm.list_protocolo` consulta também as enviadas, as
+  devolvidas e as incorporadas, e o superusuário, todas. Anônimo e as demais contas consultam só as
+  incorporadas. Vale na lista, no detalhe, no arquivo e no `expand`. Evidência:
+  `sapl/materia/services/s_proposicao.py::VisibilidadeDaProposicao`,
+  `sapl/api/views_materia.py::_ProposicaoViewSet.get_queryset`.
+- API-ACS-060 [implementado] Proposição é criada e excluída só pelas telas, que a numeram e geram o código
+  do documento: em `materia/proposicao`, `POST` e `DELETE` respondem 403 a qualquer conta, inclusive
+  superusuário. Evidência:
+  `sapl/materia/services/s_proposicao.py::ServicoDaProposicao.pode`.
+- API-ACS-061 [implementado] Uma proposição é alterada em `materia/proposicao` só por operador do autor
+  dela ou por superusuário, e só enquanto não foi enviada nem recebida, como nas telas. Fora disso a
+  resposta é 403; a que a conta não consulta responde 404 (API-ACS-059). Evidência:
+  `sapl/materia/services/s_proposicao.py::ServicoDaProposicao.pode`.
+- API-ACS-062 [implementado] Pela API só mudam os campos que o autor preenche no formulário da proposição:
+  `tipo`, `descricao`, `observacao`, `texto_original`, `materia_de_vinculo`, `proposicao_vinculada` e
+  `numero_materia_futuro`. Os demais são do sistema: um valor diferente do gravado responde 400, com o
+  campo, e repetir o gravado é aceito. O envio do arquivo assinado, um `PATCH` só com
+  `texto_original`, segue valendo. Evidência:
+  `sapl/materia/services/s_proposicao.py::ServicoDaProposicao.validar`.
 - API-ACS-036 [implementado] Em `search/chatsession` e `search/chatmessage`, cada usuário alcança
   só as próprias sessões e as mensagens delas, qualquer que seja a permissão de model que tenha,
   inclusive superusuário; anônimo recebe 401. Uma mensagem só é criada ou movida para uma sessão do

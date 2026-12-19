@@ -1264,6 +1264,11 @@ class TramitacaoAdmCrud(MasterDetailCrud):
 
         logger = logging.getLogger(__name__)
 
+        def post(self, request, *args, **kwargs):
+            # O BaseDeleteView do Django 4+ apaga em form_valid e não chama
+            # delete(); sem isto a regra abaixo só rodaria no método DELETE.
+            return self.delete(request, *args, **kwargs)
+
         def delete(self, request, *args, **kwargs):
             tramitacao = TramitacaoAdministrativo.objects.get(id=self.kwargs["pk"])
             documento = tramitacao.documento
@@ -1298,7 +1303,7 @@ class TramitacaoAdmCrud(MasterDetailCrud):
                 if tramitar_anexados:
                     docs_anexados = lista_anexados(documento, False)
                     for da in docs_anexados:
-                        tram_anexada = da.tramitacaoadministrativo_set.last()
+                        tram_anexada = da.tramitacaoadministrativo_set.first()
                         if compara_tramitacoes_doc(tram_anexada, tramitacao):
                             tramitacoes_deletar.append(tram_anexada.id)
                             if da.tramitacaoadministrativo_set.count() == 0:

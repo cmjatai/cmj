@@ -25,8 +25,9 @@ from sapl.parlamentares.models import (
 )
 from sapl.utils import verifica_afastamento_parlamentar
 
+pytestmark = pytest.mark.django_db
 
-@pytest.mark.django_db(transaction=False)
+
 def test_cadastro_parlamentar(admin_client):
     legislatura = mommy.make(Legislatura)
 
@@ -51,7 +52,6 @@ def test_cadastro_parlamentar(admin_client):
     assert parlamentar.ativo is True
 
 
-@pytest.mark.django_db(transaction=False)
 def test_incluir_parlamentar_errors(admin_client):
     url = reverse("sapl.parlamentares:parlamentar_create")
     response = admin_client.post(url)
@@ -61,12 +61,12 @@ def test_incluir_parlamentar_errors(admin_client):
             "nome_parlamentar",
             "nome_completo",
             "sexo",
+            "ativo",
         ]
     }
     assert response.context_data["form"].errors == erros_esperados
 
 
-@pytest.mark.django_db(transaction=False)
 def test_filiacao_submit(admin_client):
     mommy.make(Parlamentar, pk=14)
     mommy.make(Partido, pk=32)
@@ -81,7 +81,6 @@ def test_filiacao_submit(admin_client):
     assert 32 == filiacao.partido.pk
 
 
-@pytest.mark.django_db(transaction=False)
 def test_dependente_submit(admin_client):
     mommy.make(Parlamentar, pk=14)
     mommy.make(Partido, pk=32)
@@ -98,7 +97,6 @@ def test_dependente_submit(admin_client):
     assert "Eduardo" == dependente.nome
 
 
-@pytest.mark.django_db(transaction=False)
 def test_form_errors_dependente(admin_client):
     mommy.make(Parlamentar, pk=14)
     response = admin_client.post(
@@ -118,7 +116,6 @@ def test_form_errors_dependente(admin_client):
     ]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_form_errors_filiacao(admin_client):
     mommy.make(Parlamentar, pk=14)
 
@@ -136,29 +133,31 @@ def test_form_errors_filiacao(admin_client):
     ]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_mandato_submit(admin_client):
     mommy.make(Parlamentar, pk=14)
-    mommy.make(Legislatura, pk=5)
+    mommy.make(Legislatura, pk=5, data_inicio="2017-01-01", data_fim="2020-12-31")
 
     admin_client.post(
         reverse("sapl.parlamentares:mandato_create", kwargs={"pk": 14}),
         {
             "parlamentar": 14,  # hidden field
             "legislatura": 5,
-            "data_inicio_mandato": Legislatura.objects.get(id=5).data_inicio,
+            "data_inicio_mandato": "2017-01-01",
+            "data_fim_mandato": "2020-12-31",
             "data_expedicao_diploma": "2016-03-22",
+            "titular": True,
             "observacao": "Observação do mandato",
             "salvar": "salvar",
         },
         follow=True,
     )
 
-    mandato = Mandato.objects.first()
-    assert str(_("Observação do mandato")) == str(_(mandato.observacao))
+    mandato = Mandato.objects.get()
+    assert mandato.parlamentar_id == 14
+    assert mandato.legislatura_id == 5
+    assert mandato.observacao == "Observação do mandato"
 
 
-@pytest.mark.django_db(transaction=False)
 def test_form_errors_mandato(admin_client):
     mommy.make(Parlamentar, pk=14)
     response = admin_client.post(
@@ -183,15 +182,16 @@ def test_mandato_form_invalido():
     assert errors["parlamentar"] == [_("Este campo é obrigatório.")]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_mandato_form_duplicado():
     parlamentar = mommy.make(Parlamentar, pk=1)
-    legislatura = mommy.make(Legislatura, pk=1)
+    legislatura = mommy.make(
+        Legislatura, pk=1, data_inicio="2017-01-01", data_fim="2021-12-31"
+    )
 
     Mandato.objects.create(
         parlamentar=parlamentar,
         legislatura=legislatura,
-        data_expedicao_diploma="2017-07-25",
+        data_expedicao_diploma="2016-07-25",
         data_inicio_mandato=legislatura.data_inicio,
     )
 
@@ -199,8 +199,9 @@ def test_mandato_form_duplicado():
         data={
             "parlamentar": str(parlamentar.pk),
             "legislatura": str(legislatura.pk),
-            "data_expedicao_diploma": "01/07/2015",
-            "data_inicio_mandato": legislatura.data_inicio,
+            "data_expedicao_diploma": "01/07/2016",
+            "data_inicio_mandato": "2017-01-01",
+            "data_fim_mandato": "2021-12-31",
             "titular": True,
         }
     )
@@ -210,7 +211,6 @@ def test_mandato_form_duplicado():
     assert form.errors["__all__"] == [_("Mandato nesta legislatura já existe.")]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_mandato_form_datas_invalidas():
     parlamentar = mommy.make(Parlamentar, pk=1)
     legislatura = mommy.make(
@@ -224,6 +224,7 @@ def test_mandato_form_datas_invalidas():
             "data_expedicao_diploma": "2016-11-01",
             "data_inicio_mandato": "2016-12-12",
             "data_fim_mandato": "2019-10-09",
+            "titular": True,
         }
     )
 
@@ -239,6 +240,7 @@ def test_mandato_form_datas_invalidas():
             "data_expedicao_diploma": "2016-11-01",
             "data_inicio_mandato": "2017-02-02",
             "data_fim_mandato": "2022-01-01",
+            "titular": True,
         }
     )
 
@@ -264,7 +266,6 @@ def test_legislatura_form_invalido():
     assert len(errors) == 4
 
 
-@pytest.mark.django_db(transaction=False)
 def test_legislatura_form_datas_invalidas():
 
     legislatura_form = LegislaturaForm(
@@ -309,7 +310,6 @@ def test_legislatura_form_datas_invalidas():
     assert legislatura_form.errors["__all__"] == [expected]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_legislatura_form_numeros_invalidos():
 
     legislatura_form = LegislaturaForm(
@@ -342,6 +342,9 @@ def test_legislatura_form_numeros_invalidos():
     )
 
     assert not legislatura_form.is_valid()
+    assert legislatura_form.errors["__all__"][0].startswith(
+        "O Número deve ser menor que 5"
+    )
 
     legislatura_form = LegislaturaForm(
         data={
@@ -353,6 +356,9 @@ def test_legislatura_form_numeros_invalidos():
     )
 
     assert not legislatura_form.is_valid()
+    assert legislatura_form.errors["__all__"] == [
+        "Número deve ser maior que o da legislatura anterior (4)."
+    ]
 
     legislatura_form = LegislaturaForm(
         data={
@@ -397,7 +403,6 @@ def test_legislatura_form_numeros_invalidos():
     assert not legislatura_form.is_valid()
 
 
-@pytest.mark.django_db(transaction=False)
 def test_valida_campos_obrigatorios_frente_form():
     form = FrenteForm(data={})
 
@@ -411,7 +416,6 @@ def test_valida_campos_obrigatorios_frente_form():
     assert len(errors) == 2
 
 
-@pytest.mark.django_db(transaction=False)
 def test_frente_form_valido():
     parlamentares = mommy.make(Parlamentar)
 
@@ -428,7 +432,6 @@ def test_frente_form_valido():
     assert form.is_valid()
 
 
-@pytest.mark.django_db(transaction=False)
 def test_valida_campos_obrigatorios_bancada_form():
     form = forms.BancadaForm(data={})
 
@@ -447,7 +450,6 @@ def data(valor):
     return datetime.strptime(valor, "%Y-%m-%d").date()
 
 
-@pytest.mark.django_db(transaction=False)
 def test_bancada_form_valido():
     legislatura = mommy.make(
         Legislatura,
@@ -470,7 +472,6 @@ def test_bancada_form_valido():
     assert form.is_valid()
 
 
-@pytest.mark.django_db(transaction=False)
 def test_bancada_form_datas_invalidas():
     legislatura = mommy.make(
         Legislatura,
@@ -479,20 +480,31 @@ def test_bancada_form_datas_invalidas():
     )
     partido = mommy.make(Partido)
 
-    form = forms.BancadaForm(
-        data={
-            "legislatura": str(legislatura.pk),
-            "nome": "Nome da Bancada",
-            "partido": str(partido.pk),
-            "data_criacao": "2016-11-01",
-            "data_extincao": "2016-10-01",
-            "descricao": "teste",
-        }
-    )
-    assert not form.is_valid()
+    def erros(data_criacao, data_extincao):
+        form = forms.BancadaForm(
+            data={
+                "legislatura": str(legislatura.pk),
+                "nome": "Nome da Bancada",
+                "partido": str(partido.pk),
+                "data_criacao": data_criacao,
+                "data_extincao": data_extincao,
+                "descricao": "teste",
+            }
+        )
+        assert not form.is_valid()
+        return form.errors["__all__"]
+
+    assert erros("2016-11-01", "2017-12-01") == [
+        "Data de criação da bancada fora do intervalo de legislatura informada"
+    ]
+    assert erros("2017-11-20", "2018-01-01") == [
+        "Data fim da bancada fora do intervalo de legislatura informada"
+    ]
+    assert erros("2017-12-01", "2017-11-20") == [
+        "Data de extinção não pode ser menor que a de criação"
+    ]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_afastamentos_form_datas_invalidas():
     parlamentar = mommy.make(Parlamentar)
     mandato = mommy.make(
@@ -600,7 +612,6 @@ def test_afastamentos_form_datas_invalidas():
     assert form.is_valid()
 
 
-@pytest.mark.django_db(transaction=False)
 def test_afastamentos_form_campos_invalidos():
     parlamentar = mommy.make(Parlamentar)
     mandato = mommy.make(
@@ -620,7 +631,6 @@ def test_afastamentos_form_campos_invalidos():
     assert form.errors["parlamentar"] == ["Este campo é obrigatório."]
 
 
-@pytest.mark.django_db(transaction=False)
 def test_parlamentar_esta_afastado():
     parlamentar = mommy.make(Parlamentar)
     mandato = mommy.make(

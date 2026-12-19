@@ -1,6 +1,9 @@
+import pytest
 from django.core import mail
 
 from sapl.base.email_utils import enviar_emails, load_email_templates
+
+pytestmark = pytest.mark.django_db
 
 
 def test_email_template_loading():
@@ -36,6 +39,7 @@ def test_html_email_body_with_materia():
     )
 
     assert len(templates) == 2
+    assert all("Assunto de teste" in t and "Arquivado" in t for t in templates)
 
 
 def test_enviar_email_distintos():

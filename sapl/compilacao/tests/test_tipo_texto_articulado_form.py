@@ -6,6 +6,8 @@ from sapl.compilacao import forms
 from sapl.compilacao.models import PerfilEstruturalTextoArticulado, TipoNota
 from sapl.compilacao.views import choice_models_in_extenal_views
 
+pytestmark = pytest.mark.django_db
+
 
 def test_valida_campos_obrigatorios_tipo_texto_articulado_form():
     form = forms.TipoTaForm(data={})
@@ -58,3 +60,7 @@ def test_nota_form_invalido():
     )
 
     assert not form.is_valid()
+    # ids e escolhas inválidos são rejeitados campo a campo
+    assert "dispositivo" in form.errors
+    assert "publicidade" in form.errors
+    assert "tipo" not in form.errors

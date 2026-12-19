@@ -8,7 +8,6 @@ from cmj.sigad.models import CLASSE_TEMPLATES_CHOICE, Classe, Documento
 from sapl.compilacao.forms import TipoDispositivoForm
 from sapl.compilacao.models import TipoDispositivo, TipoTextoArticulado
 from sapl.crispy_layout_mixin import CrispyLayoutFormMixin, get_field_display
-from sapl.lexml.models import LexmlProvedor
 from sapl.parlamentares.models import Parlamentar
 from sapl.protocoloadm.models import TramitacaoAdministrativo
 from sapl.sanitize import (
@@ -137,7 +136,6 @@ def test_rich_preserva_formatacao_do_tinymce():
 def test_sanitize_scope():
     assert sanitize_scope(TramitacaoAdministrativo, "texto") == "plain"
     assert sanitize_scope(ExpedienteSessao, "conteudo") == "rich"
-    # assert sanitize_scope(LexmlProvedor, "xml") == "exempt"
     assert sanitize_scope(TipoTextoArticulado, "rodape_global") == "exempt"
     assert sanitize_scope(Parlamentar, "biografia") == "rich"
 
@@ -145,7 +143,7 @@ def test_sanitize_scope():
 @pytest.mark.django_db
 def test_sanitize_field_respeita_isencao():
     xml = '<xml><a href="javascript:x">y</a></xml>'
-    assert sanitize_field(LexmlProvedor, "xml", xml) == xml
+    assert sanitize_field(TipoTextoArticulado, "rodape_global", xml) == xml
 
 
 @pytest.mark.django_db
@@ -173,9 +171,9 @@ def test_pre_save_sanitiza_campo_rico_preservando_html():
 @pytest.mark.django_db
 def test_pre_save_nao_toca_modelo_isento():
     xml = "<xml>a &amp; b <script>x</script></xml>"
-    p = baker.make(LexmlProvedor, xml=xml)
+    p = baker.make(TipoTextoArticulado, rodape_global=xml)
     p.refresh_from_db()
-    assert p.xml == xml
+    assert p.rodape_global == xml
 
 
 @pytest.mark.django_db
@@ -218,8 +216,8 @@ def test_get_field_display_escapa_texto_puro_uma_unica_vez():
 
 @pytest.mark.django_db
 def test_get_field_display_escapa_campo_isento():
-    p = LexmlProvedor(xml="<xml><script>x</script></xml>")
-    __, display = get_field_display(p, "xml")
+    p = TipoTextoArticulado(rodape_global="<xml><script>x</script></xml>")
+    __, display = get_field_display(p, "rodape_global")
     assert "<script>" not in display
     assert "&lt;xml&gt;" in display
 

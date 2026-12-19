@@ -1,6 +1,6 @@
 from django.apps.registry import apps
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Max
 from django.utils.text import slugify
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotAuthenticated
@@ -22,6 +22,7 @@ from sapl.materia.models import (
     TipoProposicao,
     Tramitacao,
 )
+from sapl.materia.services.s_proposicao import VisibilidadeDaProposicao
 
 ApiViewSetConstrutor.build_class([apps.get_app_config("materia")])
 
@@ -52,67 +53,35 @@ class _TipoProposicaoViewset:
 class _ProposicaoViewSet(ResponseFileMixin):
     """
     list:
-        Retorna lista de Proposições
+        Retorna as proposições que o usuário consulta
 
-        * Permissões:
-
-            * Usuário Dono:
-                * Pode listar todas suas Proposições
-
-            * Usuário Conectado ou Anônimo:
-                * Pode listar todas as Proposições incorporadas
+        * Operador de autor: as dos autores que opera
+        * Protocolo: também as enviadas, as devolvidas e as incorporadas
+        * Superusuário: todas
+        * Anônimo e demais contas: só as incorporadas
 
     retrieve:
-        Retorna uma proposição passada pelo 'id'
+        Retorna uma proposição passada pelo 'id', com a mesma regra da lista
 
-        * Permissões:
-
-            * Usuário Dono:
-                * Pode recuperar qualquer de suas Proposições
-
-            * Usuário Conectado ou Anônimo:
-                * Pode recuperar qualquer das proposições incorporadas
+    partial_update:
+        Altera os campos do formulário da proposição, por operador do autor e antes do
+        envio. Criar e excluir é só pelas telas.
 
     """
 
     class ProposicaoPermission(SaplModelPermissions):
         def has_permission(self, request, view):
             if request.method == "GET":
+                # o get_queryset decide o que cada um consulta
                 return True
-                # se a solicitação é list ou detail, libera o teste de permissão
-                # e deixa o get_queryset filtrar de acordo com a regra de
-                # visibilidade das proposições, ou seja:
-                # 1. proposição incorporada é proposição pública
-                # 2. não incorporada só o autor pode ver
-            else:
-                perm = super().has_permission(request, view)
-                return perm
-                # não é list ou detail, então passa pelas regras de permissão e,
-                # depois disso ainda passa pelo filtro de get_queryset
+            return super().has_permission(request, view)
 
     permission_classes = (ProposicaoPermission,)
 
     def get_queryset(self):
-        qs = super().get_queryset()
-
-        # se usuário anônimo, pode ver apenas proposições recebidas
-        q = Q(data_recebimento__isnull=False, object_id__isnull=False)
-        if not self.request.user.is_anonymous:
-
-            autor_do_usuario_logado = self.request.user.autor_set.first()
-
-            # se usuário logado é operador de algum autor
-            if autor_do_usuario_logado:
-                q = Q(autor=autor_do_usuario_logado)
-            else:
-                q = Q()
-
-            # se é operador de protocolo, ve qualquer coisa enviada
-            if self.request.user.has_perm("protocoloadm.list_protocolo"):
-                q |= Q(data_envio__isnull=False) | Q(data_devolucao__isnull=False)
-
-        qs = qs.filter(q)
-        return qs
+        return VisibilidadeDaProposicao().visiveis(
+            self.request.user, super().get_queryset()
+        )
 
     def custom_filename(self, item):
         arcname = "{}-{}-{:03d}-proposicao-{}.{}".format(

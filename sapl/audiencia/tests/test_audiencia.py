@@ -10,7 +10,6 @@ from sapl.audiencia.models import (
     AudienciaPublica,
     TipoAudienciaPublica,
 )
-from sapl.materia.models import MateriaLegislativa, TipoMateriaLegislativa
 
 
 @pytest.mark.django_db(transaction=False)
@@ -75,24 +74,27 @@ def test_valida_campos_obrigatorios_audiencia_form():
     assert errors["tipo"] == [_("Este campo é obrigatório.")]
     assert errors["data"] == [_("Este campo é obrigatório.")]
     assert errors["hora_inicio"] == [_("Este campo é obrigatório.")]
+    assert errors["audiencia_cancelada"] == [_("Este campo é obrigatório.")]
 
-    assert len(errors) == 5
+    assert len(errors) == 6
 
 
 @pytest.mark.django_db(transaction=False)
 def test_audiencia_form_hora_invalida():
-    tipo_materia = mommy.make(TipoMateriaLegislativa)
-
     tipo = mommy.make(TipoAudienciaPublica)
 
     form = forms.AudienciaForm(
         data={
             "nome": "Nome da Audiencia",
             "tema": "Tema da Audiencia",
-            "tipo": tipo,
+            "tipo": tipo.pk,
             "data": "2016-10-01",
             "hora_inicio": "10:00",
-            "hora_fim": "9:00",
+            "hora_fim": "09:00",
+            "audiencia_cancelada": "False",
         }
     )
     assert not form.is_valid()
+    assert form.errors["__all__"] == [
+        "A hora de fim (09:00) não pode ser anterior a hora de início(10:00)"
+    ]

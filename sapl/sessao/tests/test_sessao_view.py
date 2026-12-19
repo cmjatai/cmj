@@ -22,19 +22,7 @@ from sapl.sessao.models import (
     TipoExpediente,
     TipoSessaoPlenaria,
 )
-from sapl.sessao.views import (
-    get_conteudo_multimidia,
-    get_expedientes,
-    get_identificacao_basica,
-    get_materias_expediente,
-    get_materias_ordem_do_dia,
-    get_mesa_diretora,
-    get_ocorrencias_da_sessao,
-    get_oradores_expediente,
-    get_oradores_explicacoes_pessoais,
-    get_presenca_ordem_do_dia,
-    get_presenca_sessao,
-)
+from sapl.sessao.views.resumos import ResumoMixin
 
 
 @pytest.mark.django_db(transaction=False)
@@ -89,95 +77,105 @@ def test_incluir_sessao_errors(admin_client):
     ]
 
 
+@pytest.fixture
+def sessao_com_mesa():
+    sessao_plenaria = mommy.make(SessaoPlenaria)
+    parlamentar = mommy.make(Parlamentar)
+    cargo_mesa = mommy.make(CargoMesa)
+    IntegranteMesa.objects.create(
+        sessao_plenaria=sessao_plenaria, parlamentar=parlamentar, cargo=cargo_mesa
+    )
+    return sessao_plenaria, parlamentar, cargo_mesa
+
+
 @pytest.mark.django_db(transaction=False)
 class TestResumoView:
-    def setup(self):
-        self.sessao_plenaria = mommy.make(SessaoPlenaria)
-        self.parlamentar = mommy.make(Parlamentar)
-        self.cargo_mesa = mommy.make(CargoMesa)
-
-        self.integrante_mesa = IntegranteMesa(
-            sessao_plenaria=self.sessao_plenaria,
-            parlamentar=self.parlamentar,
-            cargo=self.cargo_mesa,
-        )
-        self.integrante_mesa.save()
-
-    def test_get_identificacao_basica(self):
-        id_basica = get_identificacao_basica(self.sessao_plenaria)
+    def test_get_identificacao_basica(self, sessao_com_mesa):
+        sessao_plenaria = sessao_com_mesa[0]
+        id_basica = ResumoMixin.get_identificacao_basica(sessao_plenaria)
         info_basica = id_basica["basica"]
-        assert info_basica[0] == "Tipo de Sessão: " + str(self.sessao_plenaria.tipo)
+        assert id_basica["sessaoplenaria"] == sessao_plenaria
 
-        data_inicio = self.sessao_plenaria.data_inicio
+        data_inicio = sessao_plenaria.data_inicio
         abertura = data_inicio.strftime("%d/%m/%Y") if data_inicio else ""
-        assert (
-            info_basica[1]
-            == "Abertura: " + abertura + " - " + self.sessao_plenaria.hora_inicio
+        assert info_basica[0] == "Abertura: " + abertura + " - " + (
+            sessao_plenaria.hora_inicio
         )
 
-        data_fim = self.sessao_plenaria.data_fim
+        data_fim = sessao_plenaria.data_fim
         encerramento = data_fim.strftime("%d/%m/%Y") + " -" if data_fim else ""
-        assert (
-            info_basica[2]
-            == "Encerramento: " + encerramento + " " + self.sessao_plenaria.hora_fim
+        assert info_basica[1] == (
+            "Encerramento: " + encerramento + " " + sessao_plenaria.hora_fim
         )
+        assert info_basica[2] == "Tipo de Sessão: " + str(sessao_plenaria.tipo)
 
     def test_get_conteudo_multimidia(self):
-        multimidia = get_conteudo_multimidia(self.sessao_plenaria)
-        url_audio = _("Audio: Indisponível")
-        multimidia_video = _("Video: Indisponível")
-
-        if self.sessao_plenaria.url_audio:
-            url_audio = _("Audio: ") + str(sessao_plenaria.url_audio)
-        if self.sessao_plenaria.url_video:
-            multimidia_video = _("Video: ") + str(sessao_plenaria.url_video)
-
-        assert multimidia == {
-            "multimidia_audio": url_audio,
-            "multimidia_video": multimidia_video,
+        sem_midia = mommy.make(SessaoPlenaria, url_audio="", url_video="")
+        assert ResumoMixin.get_conteudo_multimidia(sem_midia) == {
+            "multimidia_audio": "Audio: Indisponível",
+            "multimidia_video": "Video: Indisponível",
         }
 
-    def test_get_mesa_diretora(self):
-        mesa = get_mesa_diretora(self.sessao_plenaria)
+        com_midia = mommy.make(
+            SessaoPlenaria,
+            url_audio="https://a.example/audio",
+            url_video="https://a.example/video",
+        )
+        assert ResumoMixin.get_conteudo_multimidia(com_midia) == {
+            "multimidia_audio": "Audio: https://a.example/audio",
+            "multimidia_video": "Video: https://a.example/video",
+        }
+
+    def test_get_mesa_diretora(self, sessao_com_mesa):
+        sessao_plenaria, parlamentar, cargo_mesa = sessao_com_mesa
+        mesa = ResumoMixin.get_mesa_diretora(sessao_plenaria)
         assert mesa == {
-            "mesa": [{"cargo": self.cargo_mesa, "parlamentar": self.parlamentar}]
+            "mesa": [
+                {
+                    "cargo": str(cargo_mesa),
+                    "parlamentar": parlamentar,
+                    "assina_ata": IntegranteMesa.objects.get(
+                        sessao_plenaria=sessao_plenaria
+                    ).assina_ata,
+                }
+            ]
         }
 
-    def test_get_presenca_sessao(self):
+    def test_get_presenca_sessao(self, sessao_com_mesa):
+        sessao_plenaria = sessao_com_mesa[0]
         justificativa = mommy.make(
-            JustificativaAusencia, sessao_plenaria=self.sessao_plenaria
+            JustificativaAusencia, sessao_plenaria=sessao_plenaria
         )
-        presenca = mommy.make(
-            SessaoPlenariaPresenca, sessao_plenaria=self.sessao_plenaria
-        )
+        presenca = mommy.make(SessaoPlenariaPresenca, sessao_plenaria=sessao_plenaria)
 
-        resposta_presenca = get_presenca_sessao(self.sessao_plenaria)
+        resposta_presenca = ResumoMixin.get_presenca_sessao(sessao_plenaria)
         assert resposta_presenca["presenca_sessao"] == [presenca.parlamentar]
         assert resposta_presenca["justificativa_ausencia"][0] == justificativa
 
-    def test_get_expedientes(self):
+    def test_get_expedientes(self, sessao_com_mesa):
+        sessao_plenaria = sessao_com_mesa[0]
         tipo_expediente = mommy.make(TipoExpediente)
         expediente = mommy.make(
-            ExpedienteSessao, sessao_plenaria=self.sessao_plenaria, tipo=tipo_expediente
+            ExpedienteSessao, sessao_plenaria=sessao_plenaria, tipo=tipo_expediente
         )
 
-        resposta_expediente = get_expedientes(self.sessao_plenaria)
+        resposta_expediente = ResumoMixin.get_expedientes(sessao_plenaria)
 
         assert resposta_expediente["expedientes"] == [
             {"conteudo": expediente.conteudo, "tipo": tipo_expediente}
         ]
 
-    def test_get_materias_expediente(self):
-        pass
-
-    def test_get_oradores_explicacoes_pessoais(self):
+    def test_get_oradores_explicacoes_pessoais(self, sessao_com_mesa):
+        sessao_plenaria = sessao_com_mesa[0]
         parlamentar = mommy.make(Parlamentar)
         partido_sigla = mommy.make(Filiacao, parlamentar=parlamentar)
         orador = mommy.make(
-            Orador, sessao_plenaria=self.sessao_plenaria, parlamentar=parlamentar
+            Orador, sessao_plenaria=sessao_plenaria, parlamentar=parlamentar
         )
 
-        resultado_get_oradores = get_oradores_explicacoes_pessoais(self.sessao_plenaria)
+        resultado_get_oradores = ResumoMixin.get_oradores_explicacoes_pessoais(
+            sessao_plenaria
+        )
 
         assert resultado_get_oradores["oradores_explicacoes"] == [
             {
@@ -187,8 +185,26 @@ class TestResumoView:
             }
         ]
 
-    def test_get_ocorrencias_da_sessao(self):
-        ocorrencia = mommy.make(OcorrenciaSessao, sessao_plenaria=self.sessao_plenaria)
-        resultado_get_ocorrencia = get_ocorrencias_da_sessao(self.sessao_plenaria)
+    def test_get_ocorrencias_da_sessao(self, sessao_com_mesa):
+        sessao_plenaria = sessao_com_mesa[0]
+        no_inicio = mommy.make(
+            OcorrenciaSessao,
+            sessao_plenaria=sessao_plenaria,
+            local=OcorrenciaSessao.LocalChoices.INICIO,
+            expediente=None,
+            ordemdia=None,
+        )
+        no_fim = mommy.make(
+            OcorrenciaSessao,
+            sessao_plenaria=sessao_plenaria,
+            local=OcorrenciaSessao.LocalChoices.FIM,
+            expediente=None,
+            ordemdia=None,
+        )
 
-        assert resultado_get_ocorrencia["ocorrencias_da_sessao"][0] == ocorrencia
+        resultado = ResumoMixin.get_ocorrencias_da_sessao(sessao_plenaria)
+
+        assert list(resultado["ocorrencias_da_sessao_20"]) == [no_inicio]
+        assert list(resultado["ocorrencias_da_sessao_99"]) == [no_fim]
+        assert not resultado["ocorrencias_da_sessao_10"].exists()
+        assert not resultado["ocorrencias_da_sessao_30"].exists()

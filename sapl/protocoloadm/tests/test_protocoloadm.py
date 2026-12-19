@@ -8,6 +8,7 @@ from django.utils.encoding import force_str
 from django.utils.translation import gettext_lazy as _
 from model_mommy import mommy
 
+from cmj.core.models import AreaTrabalho, OperadorAreaTrabalho
 from sapl.base.models import AppConfig
 from sapl.comissoes.models import Comissao, TipoComissao
 from sapl.materia.models import UnidadeTramitacao
@@ -33,8 +34,40 @@ from sapl.protocoloadm.models import (
 )
 from sapl.utils import lista_anexados
 
+pytestmark = pytest.mark.django_db
 
-@pytest.mark.django_db(transaction=False)
+
+def cria_area(operador=None):
+    """Área de trabalho de que o formulário e a view de tramitação dependem
+    (tipos, status e documentos são filtrados por ela; a view só abre o
+    documento para quem opera a área)."""
+    area = mommy.make(AreaTrabalho, tipo=AreaTrabalho.TIPO_ADMINISTRATIVO, ativo=True)
+    if operador:
+        mommy.make(OperadorAreaTrabalho, user=operador, areatrabalho=area)
+    return area
+
+
+def cria_unidade_tramitacao(descricao):
+    # só comissão ativa, órgão ou parlamentar valem como destino no formulário
+    tipo_comissao = mommy.make(TipoComissao)
+    comissao = mommy.make(
+        Comissao,
+        tipo=tipo_comissao,
+        nome=descricao,
+        sigla="T",
+        data_criacao="2016-03-21",
+        ativa=True,
+    )
+
+    assert comissao.tipo == tipo_comissao
+    assert comissao.nome == descricao
+
+    unidade = mommy.make(UnidadeTramitacao, comissao=comissao)
+    assert unidade.comissao == comissao
+
+    return unidade
+
+
 def test_anular_protocolo_acessivel(admin_client):
     response = admin_client.get(reverse("sapl.protocoloadm:anular_protocolo"))
     assert response.status_code == 200
@@ -136,18 +169,19 @@ def test_form_anular_protocolo_campos_obrigatorios():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_create_tramitacao(admin_client):
+def test_create_tramitacao(admin_client, admin_user):
+    area = cria_area(admin_user)
     tipo_doc = mommy.make(TipoDocumentoAdministrativo, descricao="Teste Tipo_DocAdm")
 
-    documento_adm = mommy.make(DocumentoAdministrativo, tipo=tipo_doc)
+    documento_adm = mommy.make(DocumentoAdministrativo, tipo=tipo_doc, workspace=area)
 
-    unidade_tramitacao_local_1 = mommy.make(UnidadeTramitacao, pk=1)
+    unidade_tramitacao_local_1 = cria_unidade_tramitacao("Local 1")
 
-    unidade_tramitacao_destino_1 = mommy.make(UnidadeTramitacao, pk=2)
+    unidade_tramitacao_destino_1 = cria_unidade_tramitacao("Destino 1")
 
-    unidade_tramitacao_destino_2 = mommy.make(UnidadeTramitacao, pk=3)
+    unidade_tramitacao_destino_2 = cria_unidade_tramitacao("Destino 2")
 
-    status = mommy.make(StatusTramitacaoAdministrativo)
+    status = mommy.make(StatusTramitacaoAdministrativo, workspace=area)
 
     tramitacao = mommy.make(
         TramitacaoAdministrativo,
@@ -343,9 +377,6 @@ def test_anular_protocolo_form_anula_protocolo_anulado():
     assert form.errors["__all__"] == [_("Protocolo 1/2017 já encontra-se anulado")]
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_anular_protocolo_form_anula_protocolo_com_doc_vinculado():
     tipo_materia = mommy.make(TipoMateriaLegislativa)
@@ -390,25 +421,25 @@ def test_anular_protocolo_form_anula_protocolo_com_doc_vinculado():
 
 
 def test_documento_administrativo_invalido():
-    form = DocumentoAdministrativoForm(data={})
+    area = cria_area()
+    form = DocumentoAdministrativoForm(data={}, initial={"workspace": area})
 
     assert not form.is_valid()
 
     errors = form.errors
     assert errors["ano"] == [_("Este campo é obrigatório.")]
     assert errors["tipo"] == [_("Este campo é obrigatório.")]
-    assert errors["assunto"] == [_("Este campo é obrigatório.")]
     assert errors["numero"] == [_("Este campo é obrigatório.")]
     assert errors["data"] == [_("Este campo é obrigatório.")]
-    assert errors["restrito"] == [_("Este campo é obrigatório.")]
+    assert errors["tramitacao"] == [_("Este campo é obrigatório.")]
 
-    assert len(errors) == 6
+    assert len(errors) == 5
 
 
 @pytest.mark.django_db(transaction=False)
 def test_documento_administrativo_protocolo_inexistente():
-
-    tipo = mommy.make(TipoDocumentoAdministrativo)
+    area = cria_area()
+    tipo = mommy.make(TipoDocumentoAdministrativo, workspace=area)
     protocolo = mommy.make(
         Protocolo, ano=2017, numero=10, anulado=False, tipo_documento=tipo
     )
@@ -422,8 +453,9 @@ def test_documento_administrativo_protocolo_inexistente():
             "data": "2017-10-10",
             "numero_protocolo": "11",
             "ano_protocolo": "2017",
-            "restrito": False,
-        }
+            "tramitacao": False,
+        },
+        initial={"workspace": area},
     )
 
     assert not form.is_valid()
@@ -432,14 +464,12 @@ def test_documento_administrativo_protocolo_inexistente():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_protocolo_documento_form_invalido():
-
-    config = mommy.make(AppConfig)
+def test_protocolo_documento_form_invalido(admin_user):
 
     form = ProtocoloDocumentForm(
         data={},
         initial={
-            "user_data_hora_manual": "",
+            "user_data_hora_manual": admin_user.pk,
             "ip_data_hora_manual": "",
             "data": timezone.localdate(timezone.now()),
             "hora": timezone.localtime(timezone.now()),
@@ -461,14 +491,12 @@ def test_protocolo_documento_form_invalido():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_protocolo_materia_invalido():
-
-    config = mommy.make(AppConfig)
+def test_protocolo_materia_invalido(admin_user):
 
     form = ProtocoloMateriaForm(
         data={},
         initial={
-            "user_data_hora_manual": "",
+            "user_data_hora_manual": admin_user.pk,
             "ip_data_hora_manual": "",
             "data": timezone.localdate(timezone.now()),
             "hora": timezone.localtime(timezone.now()),
@@ -485,9 +513,8 @@ def test_protocolo_materia_invalido():
     assert errors["tipo_materia"] == [_("Este campo é obrigatório.")]
     assert errors["numero_paginas"] == [_("Este campo é obrigatório.")]
     assert errors["autor"] == [_("Este campo é obrigatório.")]
-    assert errors["vincular_materia"] == [_("Este campo é obrigatório.")]
 
-    assert len(errors) == 7
+    assert len(errors) == 6
 
 
 @pytest.mark.django_db(transaction=False)
@@ -536,32 +563,10 @@ def test_lista_documentos_anexados():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_make_unidade_tramitacao(descricao):
-    # Cria uma comissão para ser a unidade de tramitação
-    tipo_comissao = mommy.make(TipoComissao)
-    comissao = mommy.make(
-        Comissao,
-        tipo=tipo_comissao,
-        nome=descricao,
-        sigla="T",
-        data_criacao="2016-03-21",
-    )
+def test_tramitacoes_documentos_anexados(admin_client, admin_user):
 
-    # Testa a comissão
-    assert comissao.tipo == tipo_comissao
-    assert comissao.nome == descricao
-
-    # Cria a unidade
-    unidade = mommy.make(UnidadeTramitacao, comissao=comissao)
-    assert unidade.comissao == comissao
-
-    return unidade
-
-
-@pytest.mark.django_db(transaction=False)
-def test_tramitacoes_documentos_anexados(admin_client):
-
-    config = mommy.make(AppConfig, tramitacao_documento=True)
+    AppConfig.attr("tramitacao_documento", _value=True)
+    area = cria_area(admin_user)
 
     tipo_documento = mommy.make(TipoDocumentoAdministrativo, descricao="Tipo_Teste")
     documento_principal = mommy.make(
@@ -570,6 +575,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
         ano=2018,
         data="2018-01-04",
         tipo=tipo_documento,
+        workspace=area,
     )
     documento_anexado = mommy.make(
         DocumentoAdministrativo,
@@ -577,6 +583,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
         ano=2019,
         data="2019-05-04",
         tipo=tipo_documento,
+        workspace=area,
     )
     documento_anexado_anexado = mommy.make(
         DocumentoAdministrativo,
@@ -584,6 +591,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
         ano=2020,
         data="2020-01-05",
         tipo=tipo_documento,
+        workspace=area,
     )
 
     mommy.make(
@@ -599,14 +607,14 @@ def test_tramitacoes_documentos_anexados(admin_client):
         data_anexacao="2020-11-05",
     )
 
-    unidade_tramitacao_local_1 = test_make_unidade_tramitacao(descricao="Teste 1")
-    unidade_tramitacao_destino_1 = test_make_unidade_tramitacao(descricao="Teste 2")
-    unidade_tramitacao_destino_2 = test_make_unidade_tramitacao(descricao="Teste 3")
+    unidade_tramitacao_local_1 = cria_unidade_tramitacao(descricao="Teste 1")
+    unidade_tramitacao_destino_1 = cria_unidade_tramitacao(descricao="Teste 2")
+    unidade_tramitacao_destino_2 = cria_unidade_tramitacao(descricao="Teste 3")
 
-    status = mommy.make(StatusTramitacaoAdministrativo, indicador="R")
+    status = mommy.make(StatusTramitacaoAdministrativo, indicador="R", workspace=area)
 
     # Teste criação de Tramitacao
-    form = TramitacaoAdmForm(data={})
+    form = TramitacaoAdmForm(data={}, initial={"workspace": area})
     form.data = {
         "data_tramitacao": date(2019, 5, 6),
         "unidade_tramitacao_local": unidade_tramitacao_local_1.pk,
@@ -641,7 +649,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     ).tramitacao == (tramitacao_anexada_anexada.status.indicador != "F")
 
     # Teste Edição de Tramitacao
-    form = TramitacaoAdmEditForm(data={})
+    form = TramitacaoAdmEditForm(data={}, initial={"workspace": area})
     # Alterando unidade_tramitacao_destino
     form.data = {
         "data_tramitacao": tramitacao_principal.data_tramitacao,
@@ -689,7 +697,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     )
 
     # Testes para quando as tramitações das anexadas divergem
-    form = TramitacaoAdmForm(data={})
+    form = TramitacaoAdmForm(data={}, initial={"workspace": area})
     form.data = {
         "data_tramitacao": date(2019, 5, 6),
         "unidade_tramitacao_local": unidade_tramitacao_local_1.pk,
@@ -707,7 +715,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
         documento_anexado_anexado.tramitacaoadministrativo_set.last()
     )
 
-    form = TramitacaoAdmEditForm(data={})
+    form = TramitacaoAdmEditForm(data={}, initial={"workspace": area})
     # Alterando unidade_tramitacao_destino
     form.data = {
         "data_tramitacao": tramitacao_anexada.data_tramitacao,
@@ -735,7 +743,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     )
 
     # Editando a tramitação principal, as tramitações anexadas não devem ser editadas
-    form = TramitacaoAdmEditForm(data={})
+    form = TramitacaoAdmEditForm(data={}, initial={"workspace": area})
     # Alterando o texto
     form.data = {
         "data_tramitacao": tramitacao_principal.data_tramitacao,
@@ -795,11 +803,10 @@ def test_tramitacoes_documentos_anexados(admin_client):
 
     # Agora testando para caso não seja desejado tramitar os documentos anexados
     # junto com os documentos principais
-    config.tramitacao_documento = False
-    config.save()
+    AppConfig.attr("tramitacao_documento", _value=False)
 
     # Teste criação de Tramitacao
-    form = TramitacaoAdmForm(data={})
+    form = TramitacaoAdmForm(data={}, initial={"workspace": area})
     form.data = {
         "data_tramitacao": date(2019, 5, 6),
         "unidade_tramitacao_local": unidade_tramitacao_local_1.pk,
@@ -828,7 +835,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     assert not tramitacao_anexada_anexada
 
     # Cria uma tramitação igual na tramitação anexada para testar a edição
-    form = TramitacaoAdmForm(data={})
+    form = TramitacaoAdmForm(data={}, initial={"workspace": area})
     form.data = {
         "data_tramitacao": date(2019, 5, 6),
         "unidade_tramitacao_local": unidade_tramitacao_local_1.pk,
@@ -850,7 +857,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     assert documento_anexado.tramitacaoadministrativo_set.last() == tramitacao_anexada
     assert not tramitacao_anexada_anexada
 
-    form = TramitacaoAdmEditForm(data={})
+    form = TramitacaoAdmEditForm(data={}, initial={"workspace": area})
     # Alterando unidade_tramitacao_destino da matéria principal,
     # as anexadas não devem ser alteradas
     form.data = {
@@ -876,7 +883,7 @@ def test_tramitacoes_documentos_anexados(admin_client):
     assert tramitacao_anexada.unidade_tramitacao_destino == unidade_tramitacao_destino_1
     assert not tramitacao_anexada_anexada
 
-    form = TramitacaoAdmEditForm(data={})
+    form = TramitacaoAdmEditForm(data={}, initial={"workspace": area})
     # Alterando a anexada da principal para testar a remoção de tramitação
     form.data = {
         "data_tramitacao": tramitacao_principal.data_tramitacao,
@@ -927,8 +934,8 @@ def test_tramitacao_lote_documentos_form(admin_client):
         tipo=tipo_documento,
     )
 
-    unidade_tramitacao_local_1 = test_make_unidade_tramitacao(descricao="Teste 1")
-    unidade_tramitacao_destino_1 = test_make_unidade_tramitacao(descricao="Teste 2")
+    unidade_tramitacao_local_1 = cria_unidade_tramitacao(descricao="Teste 1")
+    unidade_tramitacao_destino_1 = cria_unidade_tramitacao(descricao="Teste 2")
 
     status = mommy.make(StatusTramitacaoAdministrativo, indicador="R")
 
@@ -1012,8 +1019,9 @@ def test_tramitacao_lote_documentos_form(admin_client):
 
 
 @pytest.mark.django_db(transaction=False)
-def test_tramitacao_lote_documentos_views(admin_client):
-    config = mommy.make(AppConfig, tramitacao_documento=True)
+def test_tramitacao_lote_documentos_views(admin_client, admin_user):
+    AppConfig.attr("tramitacao_documento", _value=True)
+    area = cria_area(admin_user)
 
     tipo_documento = mommy.make(TipoDocumentoAdministrativo, descricao="Tipo_Teste")
     documento_principal = mommy.make(
@@ -1022,6 +1030,7 @@ def test_tramitacao_lote_documentos_views(admin_client):
         ano=2018,
         data="2018-01-04",
         tipo=tipo_documento,
+        workspace=area,
     )
     documento_anexado = mommy.make(
         DocumentoAdministrativo,
@@ -1029,6 +1038,7 @@ def test_tramitacao_lote_documentos_views(admin_client):
         ano=2019,
         data="2019-05-04",
         tipo=tipo_documento,
+        workspace=area,
     )
     documento_anexado_anexado = mommy.make(
         DocumentoAdministrativo,
@@ -1036,6 +1046,7 @@ def test_tramitacao_lote_documentos_views(admin_client):
         ano=2020,
         data="2020-01-05",
         tipo=tipo_documento,
+        workspace=area,
     )
 
     documento_sem_anexados = mommy.make(
@@ -1044,6 +1055,7 @@ def test_tramitacao_lote_documentos_views(admin_client):
         ano=2020,
         data="2021-01-05",
         tipo=tipo_documento,
+        workspace=area,
     )
 
     mommy.make(
@@ -1059,12 +1071,12 @@ def test_tramitacao_lote_documentos_views(admin_client):
         data_anexacao="2020-11-05",
     )
 
-    unidade_tramitacao_local_1 = test_make_unidade_tramitacao(descricao="Teste 1")
-    unidade_tramitacao_destino_1 = test_make_unidade_tramitacao(descricao="Teste 2")
-    unidade_tramitacao_destino_2 = test_make_unidade_tramitacao(descricao="Teste 3")
-    unidade_tramitacao_destino_3 = test_make_unidade_tramitacao(descricao="Teste 4")
+    unidade_tramitacao_local_1 = cria_unidade_tramitacao(descricao="Teste 1")
+    unidade_tramitacao_destino_1 = cria_unidade_tramitacao(descricao="Teste 2")
+    unidade_tramitacao_destino_2 = cria_unidade_tramitacao(descricao="Teste 3")
+    unidade_tramitacao_destino_3 = cria_unidade_tramitacao(descricao="Teste 4")
 
-    status = mommy.make(StatusTramitacaoAdministrativo, indicador="R")
+    status = mommy.make(StatusTramitacaoAdministrativo, indicador="R", workspace=area)
 
     url = reverse("sapl.protocoloadm:primeira_tramitacao_em_lote_docadm")
     url = url + "?" + urlencode({"tipo": tipo_documento.id, "data_0": "", "data_1": ""})
@@ -1256,8 +1268,7 @@ def test_tramitacao_lote_documentos_views(admin_client):
 
     # Agora testando para caso não seja desejado tramitar os documentos anexados
     # junto com os documentos principais
-    config.tramitacao_documento = False
-    config.save()
+    AppConfig.attr("tramitacao_documento", _value=False)
 
     TramitacaoAdministrativo.objects.all().delete()
     assert TramitacaoAdministrativo.objects.all().count() == 0

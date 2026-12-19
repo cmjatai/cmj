@@ -1,4 +1,8 @@
+import pytest
+
 from sapl.utils import listify
+
+pytestmark = pytest.mark.django_db
 
 
 def test_listify():

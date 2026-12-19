@@ -6,7 +6,8 @@ Status: observado, com API-GER-031 a 037, 040 a 043 e 044 implementadas e API-GE
 Código principal: `autoapi/autoapi.py`, `sapl/api/views.py`, `cmj/api/views.py`,
 `sapl/api/urls.py`, `cmj/settings/drf.py`
 Testes: `sapl/api/tests/test_api_condicional.py`, `sapl/api/tests/test_api_gerador.py`,
-`autoapi/tests/test_autoapi.py`, `autoapi/tests/test_autoapi_servico.py`
+`autoapi/tests/test_autoapi.py`, `autoapi/tests/test_autoapi_servico.py`,
+`sapl/materia/tests/test_proposicao_api.py`
 Quando ler: Antes de expor um model novo na API ou de mexer no registro, no `@customize`, nas rotas
 ou no `Last-Modified`.
 

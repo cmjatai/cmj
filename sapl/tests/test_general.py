@@ -38,10 +38,12 @@ def test_str_sanity():
 
 
 def test_booleanfield_configure():
+    # BooleanField(null=True) é o booleano de três estados (sem resposta, sim,
+    # não) e não tem default; os demais precisam de default bool.
     for app in sapl_appconfs:
         for model in app.get_models():
             for field in model._meta.get_fields():
-                if not isinstance(field, BooleanField):
+                if not isinstance(field, BooleanField) or field.null:
                     continue
                 assert isinstance(field.default, bool), """
                     atributo 'default' não definido em:

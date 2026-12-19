@@ -1,8 +1,11 @@
 from unittest import mock
 
+import pytest
 import yaml
 
 from sapl.crispy_layout_mixin import read_layout_from_yaml
+
+pytestmark = pytest.mark.django_db
 
 
 def test_read_layout_from_yaml(tmpdir):

@@ -18,7 +18,6 @@ collect_ignore_glob = [
     "sapl/tests/test_urls.py",
     "sapl/rules/tests/test_rules.py",
     "cmj/globalrules/tests/test_rules.py",
-    "sapl/sessao/tests/test_sessao_view.py",
     # os testes do módulo que este perfil não tem (docs/specs/infra/perfis.md)
     *(f"{modulo.app.replace('.', '/')}/*" for modulo in PERFIL.modulos_ausentes),
 ]

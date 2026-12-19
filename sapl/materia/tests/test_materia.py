@@ -126,7 +126,7 @@ def test_lista_materias_anexadas_ciclo():
 
 
 @pytest.mark.django_db(transaction=False)
-def test_make_unidade_tramitacao(descricao="Unidade de Tramitação Teste"):
+def make_unidade_tramitacao(descricao="Unidade de Tramitação Teste"):
     # Cria uma comissão para ser a unidade de tramitação
     tipo_comissao = mommy.make(TipoComissao)
     comissao = mommy.make(
@@ -400,12 +400,8 @@ def test_tramitacao_submit(admin_client):
     response = admin_client.post(
         reverse("sapl.materia:tramitacao_create", kwargs={"pk": materia_principal.pk}),
         {
-            "unidade_tramitacao_local": test_make_unidade_tramitacao(
-                "Unidade Local"
-            ).pk,
-            "unidade_tramitacao_destino": test_make_unidade_tramitacao(
-                "Unidade Destino"
-            ).pk,
+            "unidade_tramitacao_local": make_unidade_tramitacao("Unidade Local").pk,
+            "unidade_tramitacao_destino": make_unidade_tramitacao("Unidade Destino").pk,
             "urgente": True,
             "status": status_tramitacao.pk,
             "data_tramitacao": "2016-03-21",
@@ -714,9 +710,6 @@ def test_numeracao_materia_legislativa_por_legislatura(admin_client):
     assert response_content["numero"] == esperado_legislatura2["numero"]
 
 
-@pytest.mark.skip(
-    reason="Chama a API do Telegram: signal de rede social ao salvar a matéria."
-)
 @pytest.mark.django_db(transaction=False)
 def test_numeracao_materia_legislativa_por_ano(admin_client):
 
@@ -770,9 +763,9 @@ def test_tramitacoes_materias_anexadas(admin_client):
         data_anexacao="2020-11-05",
     )
 
-    unidade_tramitacao_local_1 = test_make_unidade_tramitacao(descricao="Teste 1")
-    unidade_tramitacao_destino_1 = test_make_unidade_tramitacao(descricao="Teste 2")
-    unidade_tramitacao_destino_2 = test_make_unidade_tramitacao(descricao="Teste 3")
+    unidade_tramitacao_local_1 = make_unidade_tramitacao(descricao="Teste 1")
+    unidade_tramitacao_destino_1 = make_unidade_tramitacao(descricao="Teste 2")
+    unidade_tramitacao_destino_2 = make_unidade_tramitacao(descricao="Teste 3")
 
     status = mommy.make(StatusTramitacao, indicador="R")
 

@@ -3,6 +3,8 @@ from django.utils.translation import gettext_lazy as _
 
 from sapl.base.forms import CasaLegislativaForm
 
+pytestmark = pytest.mark.django_db
+
 
 def test_valida_campos_obrigatorios_casa_legislativa_form():
     form = CasaLegislativaForm(data={})
@@ -21,7 +23,6 @@ def test_valida_campos_obrigatorios_casa_legislativa_form():
     assert len(errors) == 6
 
 
-@pytest.mark.django_db(transaction=False)
 def test_casa_legislativa_form_invalido():
     form = CasaLegislativaForm(
         data={
